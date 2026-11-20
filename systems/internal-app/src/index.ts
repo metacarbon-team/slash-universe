@@ -9,6 +9,13 @@ import tokensJson from "./tokens.generated.json";
 export { Avatar, avatarStyles, initials, type AvatarProps } from "./components/avatar";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Button, buttonStyles, type ButtonProps } from "./components/button";
+export {
+  CanvasPlayground,
+  control,
+  type CanvasPlaygroundProps,
+  type PlaygroundControl,
+  type PlaygroundValues,
+} from "./components/canvas-playground";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
 export { Dialog, DialogBody, DialogClose, DialogFooter, DialogPopup, DialogTrigger, type DialogPopupProps } from "./components/dialog";
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
@@ -32,6 +39,7 @@ export {
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
 export { SegmentedControl, segmentedStyles, type SegmentedControlProps, type SegmentedOption } from "./components/segmented-control";
 export { Select, type SelectItem, type SelectProps } from "./components/select";
+export { Switch, type SwitchProps } from "./components/switch";
 export { Tab, TabList, TabPanel, Tabs, type TabProps } from "./components/tabs";
 export {
   Table,

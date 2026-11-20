@@ -74,6 +74,9 @@ refs:
   - href: ./components/button.dsds.yaml
     rel: file
     role: component
+  - href: ./components/canvas-playground.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/code-block.dsds.yaml
     rel: file
     role: component
@@ -102,6 +105,9 @@ refs:
     rel: file
     role: component
   - href: ./components/select.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/switch.dsds.yaml
     rel: file
     role: component
   - href: ./components/table.dsds.yaml

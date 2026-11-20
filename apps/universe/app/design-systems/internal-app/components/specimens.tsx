@@ -35,7 +35,9 @@ import {
   Avatar,
   Badge,
   Button,
+  CanvasPlayground,
   CodeBlock,
+  control,
   Dialog,
   DialogBody,
   DialogClose,
@@ -65,6 +67,7 @@ import {
   Select,
   Sidebar,
   SpaceSwitcher,
+  Switch,
   Tab,
   Table,
   TableBody,
@@ -853,10 +856,99 @@ function PageHeaderSpecimen() {
   );
 }
 
+function SwitchSpecimen() {
+  const [notify, setNotify] = useState(true);
+  return (
+    <div className="flex flex-col">
+      <Row label="states">
+        <Switch aria-label="Off" />
+        <Switch aria-label="On" defaultChecked />
+        <Switch aria-label="Off, disabled" disabled />
+        <Switch aria-label="On, disabled" defaultChecked disabled />
+      </Row>
+      <Row label="with label">
+        <div className="flex w-72 flex-col gap-3">
+          <Switch label="Email me when a canvas needs my review" checked={notify} onCheckedChange={setNotify} />
+          <Switch label="Let Claude publish versions" />
+          <Switch label="Show off-system checks" disabled />
+        </div>
+      </Row>
+    </div>
+  );
+}
+
+// ---- Playgrounds -----------------------------------------------------------------------
+
+const BUTTON_CONTROLS = {
+  children: control.text("Save draft", { label: "Label" }),
+  variant: control.enum(["secondary", "primary", "ghost", "destructive"]),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<Plus />}" : null) }),
+  iconEnd: control.boolean({ label: "Trailing icon", code: (on) => (on ? "iconEnd={<CaretDown />}" : null) }),
+  disabled: control.boolean(),
+  loading: control.boolean(),
+};
+
+function ButtonPlayground() {
+  return (
+    <CanvasPlayground title="Button" name="Button" controls={BUTTON_CONTROLS}>
+      {(p) => (
+        <Button
+          variant={p.variant}
+          size={p.size}
+          icon={p.icon ? <Plus /> : undefined}
+          iconEnd={p.iconEnd ? <CaretDown /> : undefined}
+          disabled={p.disabled}
+          loading={p.loading}
+        >
+          {p.children || "Button"}
+        </Button>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const BADGE_CONTROLS = {
+  children: control.text("Pending", { label: "Label" }),
+  variant: control.enum(["neutral", "info", "success", "warning", "danger"]),
+  size: control.enum(["sm", "md"], { default: "md" }),
+  dot: control.enum(["none", "success", "info", "warning", "danger"], {
+    label: "Status dot",
+    code: (d) => (d === "none" ? null : `dot="${d}"`),
+  }),
+  icon: control.boolean({ code: (on) => (on ? "icon={<Flag />}" : null) }),
+};
+
+function BadgePlayground() {
+  return (
+    <CanvasPlayground title="Badge" name="Badge" controls={BADGE_CONTROLS}>
+      {(p) => (
+        <Badge variant={p.variant} size={p.size} dot={p.dot === "none" ? undefined : p.dot} icon={p.icon ? <Flag /> : undefined}>
+          {p.children || "Badge"}
+        </Badge>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+/** The playground for a component's page, if it has one. Add one here as each component gets its turn. */
+export function Playground({ id }: { id: string }) {
+  switch (id) {
+    case "button":
+      return <ButtonPlayground />;
+    default:
+      return null;
+  }
+}
+
 // ---- Switch -------------------------------------------------------------------------
 
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
   switch (id) {
+    case "canvas-playground":
+      return <BadgePlayground />;
+    case "switch":
+      return <SwitchSpecimen />;
     case "button":
       return <ButtonSpecimen />;
     case "icon-button":

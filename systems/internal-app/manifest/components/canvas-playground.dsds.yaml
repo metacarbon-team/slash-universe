@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: canvas-playground
+    name: Canvas playground
+    description: One component on a canvas, with controls for its properties beside it and its code under it. Change a control and the component and the code follow. The showcase on a component's page.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Asked for in design review as a Storybook-like playground built from the system itself. Not in the Paper drafts.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/canvas-playground.tsx
+    imports:
+      - platform: react
+        code: import { CanvasPlayground, control } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: control
+        name: Property controls
+        description: One per property, picked from how the property is declared.
+        values:
+          - id: segmented
+            description: A choice of up to three options, like a size.
+          - id: select
+            description: A choice of four or more, like a button's variant.
+          - id: switch
+            description: On or off, like disabled.
+          - id: text
+            description: Free text, like a label.
+      - kind: boolean
+        traitType: variant
+        id: footer
+        name: Code footer
+        description: The JSX for what's on the canvas, with defaults left out, and a copy button. Shown when the playground has the component's name.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Header actions
+        description: Extra controls in the header, before reset.
+      - kind: boolean
+        traitType: state
+        id: changed
+        name: Changed
+        description: Reset comes alive once any property is off its default.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: header
+            definition: The title in `text-label-13-medium` and a reset icon button, on a divider.
+          - term: content row
+            definition: The canvas and the properties panel side by side.
+          - term: canvas
+            definition: "`bg-secondary` with a 16px dot grid, at least 240px tall. The component sits in the middle, live: hover, press and focus work."
+          - term: properties
+            definition: "`w-panel`, on a divider. One control per property, 16px apart, each with a label."
+          - term: footer
+            definition: Optional. The code for the current values, in a code block without its own frame.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Give a component's page one playground, above its examples. Examples show every case at once; the playground lets people try combinations.
+          - level: should
+            statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.
+          - level: must
+            statement: Start every property at the component's default, so the first thing on the canvas is the component as it ships.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text("…")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.
+          - level: should
+            statement: 'For a property that isn''t a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? "icon={<Plus />}" : null)`.'
+          - level: must
+            statement: Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out.
+    uses:
+      - to: switch
+      - to: segmented-control
+      - to: select
+      - to: input
+      - to: field
+      - to: icon-button
+      - to: code-block
+      - to: size.panel
+      - to: material.small

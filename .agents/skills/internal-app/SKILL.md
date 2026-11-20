@@ -53,9 +53,12 @@ action       Button (secondary · primary · ghost · destructive; sm md lg; ico
 display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              Badge (neutral or a status; dot for a status dot on neutral; icon; sm md)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria)
-             CodeBlock (yaml · shell · text; title; copy)   EmptyState (icon, title, description, actions)
+             CodeBlock (yaml · shell · text; title; copy; frame)   EmptyState (icon, title, description, actions)
+             CanvasPlayground (one component, live, with control.enum / control.boolean / control.text
+             properties beside it and its JSX under it; the showcase on a component's page)
 form         Field (label, description, error, invalid) around one Input or Select
              Input (sm md lg; icon, end)   Select (items, placeholder; sm md lg)
+             Switch (on or off, takes effect at once; label)
 navigation   Tabs + TabList, Tab, TabPanel (views with their own panels)
              SegmentedControl (one of two to five values; iconOnly)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuGroupLabel, MenuSeparator

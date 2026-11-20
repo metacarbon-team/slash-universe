@@ -51,6 +51,11 @@ entries:
         name: Copy button
         description: On by default.
       - kind: boolean
+        traitType: variant
+        id: frame
+        name: Frame
+        description: Its own surface, on by default. Off inside something that already is one, like a playground's footer.
+      - kind: boolean
         traitType: state
         id: copied
         name: Copied

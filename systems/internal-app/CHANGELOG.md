@@ -14,4 +14,5 @@ One version line for the whole system. Tags look like `internal-app@0.1.0`.
 - Foundations: motion and icons, as DTCG tokens with a DSDS entry for each, taken from the Review app screens in Paper.
 - Components, each with a DSDS entry (traits, anatomy, guidelines for people and for agents): Button, IconButton, Avatar, Badge, Input, Field, Select, Menu, Popover, Dialog, Tooltip, Tabs, SegmentedControl, Table, CodeBlock and EmptyState. Built on Base UI, with React Aria for Table and tailwind-variants for variants.
 - Patterns: App shell (sidebar, space switcher, nav, account box) and Page header. Spaces can be shown but not picked (`disabled`); nav section labels are medium, as in the drafts; the sidebar nav scrolls without a bar.
+- CanvasPlayground: one component on a dot-grid canvas, a properties panel built from `control.enum`, `control.boolean` and `control.text`, and the JSX for the current values with defaults left out. Switch, for on and off properties. CodeBlock can drop its own frame (`frame={false}`).
 - `tv()` and `cn()` merge classes with the system's own text styles, sizes and materials, from a generated `merge.generated.json`.

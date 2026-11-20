@@ -623,8 +623,197 @@
       }
     },
     {
+      "path": "manifest/components/canvas-playground.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-playground\n    name: Canvas playground\n    description: One component on a canvas, with controls for its properties beside it and its code under it. Change a control and the component and the code follow. The showcase on a component's page.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Asked for in design review as a Storybook-like playground built from the system itself. Not in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-playground.tsx\n    imports:\n      - platform: react\n        code: import { CanvasPlayground, control } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: control\n        name: Property controls\n        description: One per property, picked from how the property is declared.\n        values:\n          - id: segmented\n            description: A choice of up to three options, like a size.\n          - id: select\n            description: A choice of four or more, like a button's variant.\n          - id: switch\n            description: On or off, like disabled.\n          - id: text\n            description: Free text, like a label.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Code footer\n        description: The JSX for what's on the canvas, with defaults left out, and a copy button. Shown when the playground has the component's name.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Header actions\n        description: Extra controls in the header, before reset.\n      - kind: boolean\n        traitType: state\n        id: changed\n        name: Changed\n        description: Reset comes alive once any property is off its default.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: The title in `text-label-13-medium` and a reset icon button, on a divider.\n          - term: content row\n            definition: The canvas and the properties panel side by side.\n          - term: canvas\n            definition: \"`bg-secondary` with a 16px dot grid, at least 240px tall. The component sits in the middle, live: hover, press and focus work.\"\n          - term: properties\n            definition: \"`w-panel`, on a divider. One control per property, 16px apart, each with a label.\"\n          - term: footer\n            definition: Optional. The code for the current values, in a code block without its own frame.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Give a component's page one playground, above its examples. Examples show every case at once; the playground lets people try combinations.\n          - level: should\n            statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.\n          - level: must\n            statement: Start every property at the component's default, so the first thing on the canvas is the component as it ships.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text(\"…\")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.\n          - level: should\n            statement: 'For a property that isn''t a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? \"icon={<Plus />}\" : null)`.'\n          - level: must\n            statement: Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out.\n    uses:\n      - to: switch\n      - to: segmented-control\n      - to: select\n      - to: input\n      - to: field\n      - to: icon-button\n      - to: code-block\n      - to: size.panel\n      - to: material.small\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "canvas-playground",
+            "name": "Canvas playground",
+            "description": "One component on a canvas, with controls for its properties beside it and its code under it. Change a control and the component and the code follow. The showcase on a component's page.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Asked for in design review as a Storybook-like playground built from the system itself. Not in the Paper drafts."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/canvas-playground.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { CanvasPlayground, control } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "control",
+                "name": "Property controls",
+                "description": "One per property, picked from how the property is declared.",
+                "values": [
+                  {
+                    "id": "segmented",
+                    "description": "A choice of up to three options, like a size."
+                  },
+                  {
+                    "id": "select",
+                    "description": "A choice of four or more, like a button's variant."
+                  },
+                  {
+                    "id": "switch",
+                    "description": "On or off, like disabled."
+                  },
+                  {
+                    "id": "text",
+                    "description": "Free text, like a label."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "footer",
+                "name": "Code footer",
+                "description": "The JSX for what's on the canvas, with defaults left out, and a copy button. Shown when the playground has the component's name."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "actions",
+                "name": "Header actions",
+                "description": "Extra controls in the header, before reset."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "changed",
+                "name": "Changed",
+                "description": "Reset comes alive once any property is off its default."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "header",
+                    "definition": "The title in `text-label-13-medium` and a reset icon button, on a divider."
+                  },
+                  {
+                    "term": "content row",
+                    "definition": "The canvas and the properties panel side by side."
+                  },
+                  {
+                    "term": "canvas",
+                    "definition": "`bg-secondary` with a 16px dot grid, at least 240px tall. The component sits in the middle, live: hover, press and focus work."
+                  },
+                  {
+                    "term": "properties",
+                    "definition": "`w-panel`, on a divider. One control per property, 16px apart, each with a label."
+                  },
+                  {
+                    "term": "footer",
+                    "definition": "Optional. The code for the current values, in a code block without its own frame."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Give a component's page one playground, above its examples. Examples show every case at once; the playground lets people try combinations."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Start every property at the component's default, so the first thing on the canvas is the component as it ships."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Declare properties with `control.enum([...])`, `control.boolean()` and `control.text(\"…\")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a property that isn't a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? \"icon={<Plus />}\" : null)`."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "switch"
+              },
+              {
+                "to": "segmented-control"
+              },
+              {
+                "to": "select"
+              },
+              {
+                "to": "input"
+              },
+              {
+                "to": "field"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "code-block"
+              },
+              {
+                "to": "size.panel"
+              },
+              {
+                "to": "material.small"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/code-block.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: code-block\n    name: Code block\n    description: Code people read or copy, like a DSDS entry in YAML, or the command that connects Claude. Gray highlighting and a copy button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the code in Connect Claude and the entry pages in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/code-block.tsx\n    imports:\n      - platform: react\n        code: import { CodeBlock } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: language\n        name: Language\n        description: How lines are shown.\n        values:\n          - id: text\n            description: The default. Plain.\n          - id: yaml\n            description: Keys strongest, values quieter, comments and punctuation quietest. All gray.\n          - id: shell\n            description: A $ before each command, left out when copying.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: A header row, like a file name, with the copy button in it.\n      - kind: boolean\n        traitType: variant\n        id: oneLine\n        name: One line\n        description: A single command or URL sits in one row with the copy button.\n      - kind: boolean\n        traitType: variant\n        id: copy\n        name: Copy button\n        description: On by default.\n      - kind: boolean\n        traitType: state\n        id: copied\n        name: Copied\n        description: The copy icon becomes a check for a moment.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"`bg-secondary`, `rounded-md`, `material-small`.\"\n          - term: title row\n            definition: Optional. `text-label-12`, secondary, on a divider.\n          - term: code\n            definition: \"`text-mono-body-13`, or `text-mono-label-13` on one line. Scrolls sideways; never wraps.\"\n          - term: copy\n            definition: A small ghost icon button.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Show code exactly as it should be copied. No placeholders people have to spot and replace without a note.\n          - level: should-not\n            statement: Color code by hue. Gray steps keep it in the system's look.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass the code as a string in `code`, with `language=\"yaml\"` for entries and `language=\"shell\"` for commands. Don't add `$` yourself.\n    uses:\n      - to: icon-button\n      - to: material.small\n      - to: font.family.mono\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: code-block\n    name: Code block\n    description: Code people read or copy, like a DSDS entry in YAML, or the command that connects Claude. Gray highlighting and a copy button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the code in Connect Claude and the entry pages in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/code-block.tsx\n    imports:\n      - platform: react\n        code: import { CodeBlock } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: language\n        name: Language\n        description: How lines are shown.\n        values:\n          - id: text\n            description: The default. Plain.\n          - id: yaml\n            description: Keys strongest, values quieter, comments and punctuation quietest. All gray.\n          - id: shell\n            description: A $ before each command, left out when copying.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: A header row, like a file name, with the copy button in it.\n      - kind: boolean\n        traitType: variant\n        id: oneLine\n        name: One line\n        description: A single command or URL sits in one row with the copy button.\n      - kind: boolean\n        traitType: variant\n        id: copy\n        name: Copy button\n        description: On by default.\n      - kind: boolean\n        traitType: variant\n        id: frame\n        name: Frame\n        description: Its own surface, on by default. Off inside something that already is one, like a playground's footer.\n      - kind: boolean\n        traitType: state\n        id: copied\n        name: Copied\n        description: The copy icon becomes a check for a moment.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"`bg-secondary`, `rounded-md`, `material-small`.\"\n          - term: title row\n            definition: Optional. `text-label-12`, secondary, on a divider.\n          - term: code\n            definition: \"`text-mono-body-13`, or `text-mono-label-13` on one line. Scrolls sideways; never wraps.\"\n          - term: copy\n            definition: A small ghost icon button.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Show code exactly as it should be copied. No placeholders people have to spot and replace without a note.\n          - level: should-not\n            statement: Color code by hue. Gray steps keep it in the system's look.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass the code as a string in `code`, with `language=\"yaml\"` for entries and `language=\"shell\"` for commands. Don't add `$` yourself.\n    uses:\n      - to: icon-button\n      - to: material.small\n      - to: font.family.mono\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -704,6 +893,13 @@
                 "id": "copy",
                 "name": "Copy button",
                 "description": "On by default."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "frame",
+                "name": "Frame",
+                "description": "Its own surface, on by default. Off inside something that already is one, like a playground's footer."
               },
               {
                 "kind": "boolean",
@@ -2278,6 +2474,153 @@
               },
               {
                 "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/switch.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: switch\n    name: Switch\n    description: Turns one setting on or off, and it takes effect at once. Inverse when on.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Added for the canvas playground's on and off properties. Not in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/switch.tsx\n    imports:\n      - platform: react\n        code: import { Switch } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: A label at the start of the row and the switch at the end. The whole row toggles it.\n      - kind: boolean\n        traitType: state\n        id: checked\n        name: On\n        description: An inverse track with the thumb at the end.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring around the track.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        description: A muted track and gray label; can't be toggled.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: track\n            definition: \"20 by 32px, `rounded-full`. `bg-selected` off, `bg-inverse-primary` on.\"\n          - term: thumb\n            definition: \"16px, `bg-primary`, `material-small`. Slides 12px when on.\"\n          - term: label\n            definition: Optional. `text-label-14`, at the start of the row.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a switch for a setting that applies as soon as it's flipped. A choice that waits for a Save button belongs in a form.\n          - level: must\n            statement: Label it with what it turns on, like \"Email me when a canvas needs my review\", not \"Enabled\".\n            tags: [accessibility]\n          - level: should-not\n            statement: Use a switch to pick between two values that aren't on and off. Use a segmented control.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass `label`, or `aria-label` when the label sits elsewhere. Use `checked` and `onCheckedChange`, or `defaultChecked`.\n    uses:\n      - to: color.bg.selected\n      - to: color.bg.inverse.primary\n      - to: material.small\n      - to: radius.full\n    alternatives:\n      - to: segmented-control\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "switch",
+            "name": "Switch",
+            "description": "Turns one setting on or off, and it takes effect at once. Inverse when on.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Added for the canvas playground's on and off properties. Not in the Paper drafts."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/switch.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Switch } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "A label at the start of the row and the switch at the end. The whole row toggles it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "checked",
+                "name": "On",
+                "description": "An inverse track with the thumb at the end."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The system's 2px focus ring around the track."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "description": "A muted track and gray label; can't be toggled."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "track",
+                    "definition": "20 by 32px, `rounded-full`. `bg-selected` off, `bg-inverse-primary` on."
+                  },
+                  {
+                    "term": "thumb",
+                    "definition": "16px, `bg-primary`, `material-small`. Slides 12px when on."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Optional. `text-label-14`, at the start of the row."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use a switch for a setting that applies as soon as it's flipped. A choice that waits for a Save button belongs in a form."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Label it with what it turns on, like \"Email me when a canvas needs my review\", not \"Enabled\".",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a switch to pick between two values that aren't on and off. Use a segmented control."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Pass `label`, or `aria-label` when the label sits elsewhere. Use `checked` and `onCheckedChange`, or `defaultChecked`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.selected"
+              },
+              {
+                "to": "color.bg.inverse.primary"
+              },
+              {
+                "to": "material.small"
+              },
+              {
+                "to": "radius.full"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "segmented-control"
               }
             ]
           }
@@ -5675,7 +6018,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -5802,6 +6145,11 @@
             "role": "component"
           },
           {
+            "href": "./components/canvas-playground.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/code-block.dsds.yaml",
             "rel": "file",
             "role": "component"
@@ -5848,6 +6196,11 @@
           },
           {
             "href": "./components/select.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/switch.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

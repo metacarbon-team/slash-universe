@@ -16,6 +16,8 @@ export type CodeBlockProps = {
   title?: ReactNode;
   /** Show a copy button. On by default. */
   copy?: boolean;
+  /** Its own surface. Off when it sits in a surface that already has one, like a playground's footer. */
+  frame?: boolean;
   className?: string;
 };
 
@@ -71,7 +73,7 @@ function shellLine(line: string, i: number) {
   );
 }
 
-export function CodeBlock({ code, language = "text", title, copy = true, className }: CodeBlockProps) {
+export function CodeBlock({ code, language = "text", title, copy = true, frame = true, className }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -91,7 +93,7 @@ export function CodeBlock({ code, language = "text", title, copy = true, classNa
   ) : null;
 
   return (
-    <div className={cn("flex min-w-0 flex-col rounded-md bg-secondary material-small", className)}>
+    <div className={cn("flex min-w-0 flex-col", frame && "rounded-md bg-secondary material-small", className)}>
       {title ? (
         <div className="flex items-center justify-between gap-2 border-b border-divider-secondary py-1 pr-1 pl-3">
           <span className="text-label-12 text-secondary">{title}</span>
