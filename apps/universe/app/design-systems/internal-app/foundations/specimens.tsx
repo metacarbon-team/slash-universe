@@ -201,58 +201,52 @@ export function TypeSpecimen({ tokens }: { tokens: Named[] }) {
 
 // ---- other foundations ----------------------------------------------------------
 
-export function SpaceSpecimen({ tokens }: { tokens: Named[] }) {
-  const scale = tokens.filter((t) => t.id.startsWith("space.scale."));
-  return (
-    <Group title="Scale">
-      {scale.map((t) => {
-        const step = t.id.split(".").pop();
-        return (
-          <div key={t.id} className="grid grid-cols-[48px_120px_80px_1fr] items-center gap-4 border-b border-divider-secondary py-2 last:border-b-0">
-            <Meta>{step}px</Meta>
-            <Utility>{t.utility?.split(" · ")[0]}</Utility>
-            <div className="flex h-4 items-center">
-              <span className="h-4 bg-inverse-primary" style={{ width: `${step}px` }} />
-            </div>
-            <span className="text-body-12 text-secondary">{t.description ?? "None."}</span>
-          </div>
-        );
-      })}
-    </Group>
-  );
+/** A fixed slot for a sample, so names line up when samples differ in size. */
+function Slot({ className, children }: { className: string; children?: React.ReactNode }) {
+  return <span className={`flex shrink-0 items-center ${className}`}>{children}</span>;
 }
+
+export function SpaceSpecimen({ tokens }: { tokens: Named[] }) {
+  const unit = tokens.find((t) => t.id === "space.unit");
+  const scale = tokens.filter((t) => t.id.startsWith("space.scale."));
+  const rows: TokenRow[] = [
+    ...(unit ? [tokenRow(unit, <Slot className="w-16" />)] : []),
+    ...scale.map((t) => {
+      const px = Number(t.id.split(".").pop());
+      // The step as Tailwind reads it: "p-1.5 · gap-1.5" is step 1.5.
+      const step = t.utility?.split(" · ")[0].replace("p-", "") ?? String(px / 4);
+      return {
+        ...tokenRow(t),
+        name: step,
+        use: t.description ?? "None.",
+        sample: (
+          <Slot className="w-16">
+            <span className="h-3 bg-inverse-primary" style={{ width: px }} />
+          </Slot>
+        ),
+      };
+    }),
+  ];
+  return <TokenTable label="Spacing" rows={rows} />;
+}
+
+// Literal class names, so Tailwind sees them in source: each size drawn at its size.
+const SIZE_SAMPLE: Record<string, string> = {
+  "size.icon.sm": "size-icon-sm rounded-xs bg-inverse-primary",
+  "size.icon.md": "size-icon-md rounded-xs bg-inverse-primary",
+  "size.avatar.sm": "size-avatar-sm rounded-full bg-muted",
+  "size.avatar.md": "size-avatar-md rounded-full bg-muted",
+  "size.avatar.lg": "size-avatar-lg rounded-full bg-muted",
+  "size.control.sm": "h-control-sm w-12 rounded-sm bg-primary material-small",
+  "size.control.md": "h-control-md w-12 rounded-sm bg-primary material-small",
+  "size.control.lg": "h-control-lg w-12 rounded-sm bg-primary material-small",
+};
 
 export function SizeSpecimen({ tokens }: { tokens: Named[] }) {
   const sizes = tokens.filter((t) => t.id.startsWith("size."));
-  return (
-    <Group title="Sizes">
-      {sizes.map((t) => {
-        const px = (t.value as { value: number }).value;
-        const kind = t.utility?.split("-")[0];
-        const visual =
-          kind === "size" ? (
-            <span className="rounded-xs border border-tertiary bg-selected" style={{ width: px, height: px }} />
-          ) : kind === "h" ? (
-            <span className="w-30 rounded-xs border border-tertiary bg-selected" style={{ height: px }} />
-          ) : (
-            <span className="h-2 rounded-xs bg-inverse-primary" style={{ width: px }} />
-          );
-        return (
-          <div key={t.id} className="grid grid-cols-[200px_520px_1fr] items-center gap-4 border-b border-divider-secondary py-2.5 last:border-b-0">
-            <div className="flex flex-col">
-              <span className="text-label-14-medium">{t.name}</span>
-              <Utility>{t.utility}</Utility>
-            </div>
-            <div className="flex items-center">{visual}</div>
-            <div className="flex flex-col">
-              <Meta>{t.css}</Meta>
-              <span className="text-body-12 text-secondary">{t.description}</span>
-            </div>
-          </div>
-        );
-      })}
-    </Group>
-  );
+  // Layout widths are too wide for a sample here; the examples show them at full width.
+  const rows = sizes.map((t) => tokenRow(t, <Slot className="w-12">{SIZE_SAMPLE[t.id] ? <span className={SIZE_SAMPLE[t.id]} /> : null}</Slot>));
+  return <TokenTable label="Sizes" rows={rows} />;
 }
 
 /** A token as a row of a TokenTable, with a sample drawn here on the server. */
@@ -379,21 +373,7 @@ const STATUS_RINGS = [
 ];
 
 export function MotionSpecimen({ tokens }: { tokens: Named[] }) {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex gap-4">
-        <div className="flex h-control-md items-center rounded-sm border border-tertiary px-3 transition hover:bg-muted">Hover: fast</div>
-        <div className="flex h-control-md items-center rounded-sm border border-tertiary px-3 transition duration-(--duration-base) hover:bg-muted">
-          Hover: base
-        </div>
-      </div>
-      <Group title="Tokens">
-        {tokens.map((t) => (
-          <Row key={t.id} token={t} visual={<span className="size-2 rounded-full bg-inverse-primary" />} />
-        ))}
-      </Group>
-    </div>
-  );
+  return <TokenTable label="Motion" rows={tokens.map((t) => tokenRow(t))} />;
 }
 
 const ICONS = [
