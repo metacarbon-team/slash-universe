@@ -61,7 +61,8 @@ display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
              on the panel; a reference table like guidelines takes frame, columnDividers,
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
-             align, nowrap and truncate go on TableColumn, and its cells follow)
+             align, nowrap and truncate go on TableColumn, and its cells follow; without selection,
+             row actions or sorting it's a plain table, so controls in cells keep their tab stops)
              CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
              EmptyState (icon, title, description, actions)
              CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, description

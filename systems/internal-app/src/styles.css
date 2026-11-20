@@ -48,4 +48,10 @@
   samp {
     font-family: var(--font-mono);
   }
+
+  /* Header cells, like a static table's row headers, read like other cells until a text style says otherwise. */
+  th {
+    font-weight: inherit;
+    text-align: inherit;
+  }
 }

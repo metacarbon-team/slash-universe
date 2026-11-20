@@ -2,8 +2,6 @@
 
 // Table: rows of records people scan, sort and open, like canvases or
 // members, and reference tables people read, like guidelines or an anatomy.
-// Built on React Aria, so rows and cells work with the keyboard and screen
-// readers announce sorting and selection.
 //
 //   Table                  frame, columnDividers, verticalAlign
 //   ├─ TableHeader         muted, or visuallyHidden
@@ -11,6 +9,13 @@
 //   └─ TableBody
 //      └─ TableRow         muted, dashed (the divider above it)
 //         └─ TableCell     follows its column's align, nowrap and truncate, or sets its own
+//
+// Two kinds, from the same parts. A table people pick from, open rows of or
+// sort is a React Aria grid: arrow keys move between rows and cells, and
+// screen readers announce sorting and selection. A static table, with none
+// of those, is a plain table: the keyboard goes straight to any control in
+// it, each with its own tab stop, and screen readers hear a table. It looks
+// the same either way.
 //
 // Records, sitting straight on the panel:
 //
@@ -24,7 +29,7 @@
 //     </TableBody>
 //   </Table>
 //
-// A reference table, framed, with rows nobody picks:
+// A reference table, framed, with rows nobody picks (static):
 //
 //   <Table aria-label="Guidelines" frame verticalAlign="baseline">
 //     <TableHeader muted>…</TableHeader>
@@ -44,12 +49,13 @@ import {
   TableHeader as AriaTableHeader,
   type CellProps,
   type ColumnProps,
+  type Key,
   type RowProps,
   type TableBodyProps,
   type TableHeaderProps as AriaTableHeaderProps,
   type TableProps as AriaTableProps,
 } from "react-aria-components";
-import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { cn } from "../lib/tv";
 import { Tooltip } from "./tooltip";
 
@@ -60,23 +66,26 @@ type Styled<P> = Omit<P, "className"> & { className?: string };
 
 const focusRing = "outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus";
 
-type ColumnOptions = { align?: Align; nowrap?: boolean; truncate?: boolean };
+type ColumnOptions = { align?: Align; nowrap?: boolean; truncate?: boolean; isRowHeader?: boolean };
 
 // What the table and its header say about every column and cell. `columns` holds each column's
-// align and nowrap, in order, so a cell can follow its column.
+// options, in order, so a cell can follow its column; `isStatic` picks the plain table.
 const TableContext = createContext({
   frame: false,
   columnDividers: false,
   verticalAlign: "middle" as "middle" | "baseline",
   columns: [] as ColumnOptions[],
+  isStatic: false,
 });
 const HeaderContext = createContext({ muted: false });
+// A static row tells each of its cells where it sits, since there's no React Aria to say.
+const CellIndexContext = createContext<number | null>(null);
 
 /**
- * Each column's align and nowrap, read from the TableColumns in the table's TableHeader. A cell
- * learns its column's index only as it renders, and React Aria's table state isn't there yet when
- * our cells are set up, so the table reads its header once and hands the options down. Columns
- * built from a function (dynamic columns) can't be read: give their cells align and nowrap.
+ * Each column's options, read from the TableColumns in the table's TableHeader. A cell learns its
+ * column's index only as it renders, and React Aria's table state isn't there yet when our cells
+ * are set up, so the table reads its header once and hands the options down. Columns built from a
+ * function (dynamic columns) can't be read: give their cells align, nowrap and truncate.
  */
 function columnOptions(children: ReactNode): ColumnOptions[] {
   const header = Children.toArray(children).find((c) => isValidElement(c) && c.type === TableHeader) as
@@ -85,7 +94,7 @@ function columnOptions(children: ReactNode): ColumnOptions[] {
   if (!header || typeof header.props.children === "function") return [];
   return Children.toArray(header.props.children as ReactNode)
     .filter((c): c is ReactElement<TableColumnProps> => isValidElement(c) && c.type === TableColumn)
-    .map((c) => ({ align: c.props.align, nowrap: c.props.nowrap, truncate: c.props.truncate }));
+    .map((c) => ({ align: c.props.align, nowrap: c.props.nowrap, truncate: c.props.truncate, isRowHeader: c.props.isRowHeader }));
 }
 
 export type TableProps = Styled<AriaTableProps> & {
@@ -102,21 +111,34 @@ export type TableProps = Styled<AriaTableProps> & {
 };
 
 export function Table({ frame = false, columnDividers = false, verticalAlign = "middle", className, ...props }: TableProps) {
+  // Nothing to pick, open, sort or drag: a plain table, not a grid.
+  const isStatic =
+    (!props.selectionMode || props.selectionMode === "none") && !props.onRowAction && !props.sortDescriptor && !props.onSortChange && !props.dragAndDropHooks;
+  const classes = cn(
+    // Relative, so a visually hidden header stays inside the table.
+    "relative w-full border-separate border-spacing-0 text-label-14 text-primary",
+    // A dashed row's divider is the bottom of the row before it, a step darker than the solid
+    // ones, since half of it is gaps.
+    "[&_tr:has(+tr[data-dashed])>*]:border-dashed [&_tr:has(+tr[data-dashed])>*]:border-b-secondary",
+    // In a frame, the frame is the last line.
+    frame && "[&_tbody>tr:last-child>*]:border-b-0",
+    !frame && className,
+  );
   const table = (
-    <TableContext.Provider value={{ frame, columnDividers, verticalAlign, columns: columnOptions(props.children as ReactNode) }}>
-      <AriaTable
-        className={cn(
-          // Relative, so a visually hidden header stays inside the table.
-          "relative w-full border-separate border-spacing-0 text-label-14 text-primary",
-          // A dashed row's divider is the bottom of the row before it, a step darker than the solid
-          // ones, since half of it is gaps.
-          "[&_tr:has(+tr[data-dashed])>td]:border-dashed [&_tr:has(+tr[data-dashed])>td]:border-b-secondary",
-          // In a frame, the frame is the last line.
-          frame && "[&_tbody>tr:last-child>td]:border-b-0",
-          !frame && className,
-        )}
-        {...props}
-      />
+    <TableContext.Provider value={{ frame, columnDividers, verticalAlign, columns: columnOptions(props.children as ReactNode), isStatic }}>
+      {isStatic ? (
+        <table
+          aria-label={props["aria-label"]}
+          aria-labelledby={props["aria-labelledby"]}
+          aria-describedby={props["aria-describedby"]}
+          data-static
+          className={classes}
+        >
+          {props.children as ReactNode}
+        </table>
+      ) : (
+        <AriaTable className={classes} {...props} />
+      )}
     </TableContext.Provider>
   );
   // The frame scrolls sideways when the table is wider than it, so no column is cut off; its
@@ -132,9 +154,17 @@ export type TableHeaderProps<T extends object> = Styled<AriaTableHeaderProps<T>>
 };
 
 export function TableHeader<T extends object>({ muted = false, visuallyHidden = false, className, ...props }: TableHeaderProps<T>) {
+  const { isStatic } = useContext(TableContext);
+  const classes = cn("text-left", visuallyHidden && "sr-only", className);
   return (
     <HeaderContext.Provider value={{ muted }}>
-      <AriaTableHeader className={cn("text-left", visuallyHidden && "sr-only", className)} {...props} />
+      {isStatic ? (
+        <thead className={classes}>
+          <tr>{typeof props.children === "function" ? null : props.children}</tr>
+        </thead>
+      ) : (
+        <AriaTableHeader className={classes} {...props} />
+      )}
     </HeaderContext.Provider>
   );
 }
@@ -157,42 +187,78 @@ export type TableColumnProps = Styled<Omit<ColumnProps, "children">> & {
 };
 
 export function TableColumn({ children, align = "start", nowrap: _nowrap, truncate: _truncate, className, ...props }: TableColumnProps) {
-  const { frame, columnDividers } = useContext(TableContext);
+  const { frame, columnDividers, isStatic } = useContext(TableContext);
   const { muted } = useContext(HeaderContext);
+  const classes = cn(
+    // Column names stay on one line; a narrow table scrolls (framed) before they'd break.
+    "border-b border-divider-primary px-3 py-2 whitespace-nowrap text-tertiary first:pl-4 last:pr-4",
+    // Records stick their header to the top of the panel; a framed table is short and keeps it in the frame.
+    !frame && "sticky top-0 z-10",
+    muted ? "bg-secondary text-label-12-medium" : "bg-primary text-label-12",
+    columnDividers && "not-first:border-l not-first:border-l-divider-secondary",
+    "data-allows-sorting:hover:text-primary data-sort-direction:text-primary",
+    align === "end" && "text-right",
+    focusRing,
+    className,
+  );
+  const name = (sort?: ReactNode) => (
+    <span className={cn("inline-flex items-center gap-1", align === "end" && "flex-row-reverse")}>
+      {children}
+      {sort}
+    </span>
+  );
+  if (isStatic) {
+    return (
+      <th scope="col" className={classes}>
+        {name()}
+      </th>
+    );
+  }
   return (
-    <AriaColumn
-      className={cn(
-        // Column names stay on one line; a narrow table scrolls (framed) before they'd break.
-        "border-b border-divider-primary px-3 py-2 whitespace-nowrap text-tertiary first:pl-4 last:pr-4",
-        // Records stick their header to the top of the panel; a framed table is short and keeps it in the frame.
-        !frame && "sticky top-0 z-10",
-        muted ? "bg-secondary text-label-12-medium" : "bg-primary text-label-12",
-        columnDividers && "not-first:border-l not-first:border-l-divider-secondary",
-        "data-allows-sorting:hover:text-primary data-sort-direction:text-primary",
-        align === "end" && "text-right",
-        focusRing,
-        className,
-      )}
-      {...props}
-    >
-      {({ allowsSorting, sortDirection }) => (
-        <span className={cn("inline-flex items-center gap-1", align === "end" && "flex-row-reverse")}>
-          {children}
-          {allowsSorting && sortDirection ? (
+    <AriaColumn className={classes} {...props}>
+      {({ allowsSorting, sortDirection }) =>
+        name(
+          allowsSorting && sortDirection ? (
             sortDirection === "ascending" ? (
               <CaretUp aria-hidden className="size-icon-sm" />
             ) : (
               <CaretDown aria-hidden className="size-icon-sm" />
             )
-          ) : null}
-        </span>
-      )}
+          ) : null,
+        )
+      }
     </AriaColumn>
   );
 }
 
+type EmptyStateProps<T extends object> = Parameters<NonNullable<TableBodyProps<T>["renderEmptyState"]>>[0];
+
 export function TableBody<T extends object>({ className, ...props }: Styled<TableBodyProps<T>>) {
-  return <AriaTableBody className={cn("data-empty:[&_td]:border-b-0", className)} {...props} />;
+  const { isStatic, columns } = useContext(TableContext);
+  const classes = cn("data-empty:[&_td]:border-b-0", className);
+  if (!isStatic) return <AriaTableBody className={classes} {...props} />;
+
+  // Static: rows from `items` and a function, or written out; the empty state across every column.
+  const { items, children, renderEmptyState } = props;
+  const rows =
+    items && typeof children === "function"
+      ? [...items].map((item, i) => {
+          const { id, key } = item as { id?: Key; key?: Key };
+          return <Fragment key={id ?? key ?? i}>{children(item)}</Fragment>;
+        })
+      : Children.toArray(children as ReactNode);
+  const empty = rows.length === 0;
+  return (
+    <tbody data-empty={empty || undefined} className={classes}>
+      {empty && renderEmptyState ? (
+        <tr>
+          <td colSpan={Math.max(columns.length, 1)}>{renderEmptyState({ isEmpty: true } as EmptyStateProps<T>)}</td>
+        </tr>
+      ) : (
+        rows
+      )}
+    </tbody>
+  );
 }
 
 export type TableRowProps<T extends object> = Styled<RowProps<T>> & {
@@ -205,17 +271,23 @@ export type TableRowProps<T extends object> = Styled<RowProps<T>> & {
 // Rows only hover, press and select when the table has selection or row actions. Without them
 // they're static: nothing to pick, and their text can be selected and copied.
 export function TableRow<T extends object>({ muted = false, dashed = false, className, ...props }: TableRowProps<T>) {
+  const { isStatic } = useContext(TableContext);
+  const classes = cn(
+    "transition data-hovered:bg-secondary data-selected:bg-tertiary data-pressed:bg-muted",
+    muted && "bg-secondary text-secondary data-hovered:bg-tertiary",
+    focusRing,
+    className,
+  );
+  if (!isStatic) return <AriaRow data-dashed={dashed || undefined} className={classes} {...props} />;
+  const cells = typeof props.children === "function" ? [] : Children.toArray(props.children);
   return (
-    <AriaRow
-      data-dashed={dashed || undefined}
-      className={cn(
-        "transition data-hovered:bg-secondary data-selected:bg-tertiary data-pressed:bg-muted",
-        muted && "bg-secondary text-secondary data-hovered:bg-tertiary",
-        focusRing,
-        className,
-      )}
-      {...props}
-    />
+    <tr data-dashed={dashed || undefined} data-key={props.id} className={classes}>
+      {cells.map((cell, i) => (
+        <CellIndexContext.Provider key={isValidElement(cell) && cell.key != null ? cell.key : i} value={i}>
+          {cell}
+        </CellIndexContext.Provider>
+      ))}
+    </tr>
   );
 }
 
@@ -229,7 +301,8 @@ export type TableCellProps = Styled<CellProps> & {
 };
 
 export function TableCell({ align, nowrap, truncate, className, children, ...props }: TableCellProps) {
-  const { columnDividers, verticalAlign, columns } = useContext(TableContext);
+  const { columnDividers, verticalAlign, columns, isStatic } = useContext(TableContext);
+  const staticIndex = useContext(CellIndexContext);
   // A cell follows its column's align, nowrap and truncate unless it sets its own. Numbers and
   // dates (end-aligned) stay whole, so "1h ago" never breaks after "1h".
   const resolve = (columnIndex?: number | null) => {
@@ -237,28 +310,38 @@ export function TableCell({ align, nowrap, truncate, className, children, ...pro
     const end = (align ?? column?.align) === "end";
     const cut = truncate ?? column?.truncate ?? false;
     const whole = !cut && (nowrap ?? column?.nowrap ?? end);
-    return { end, cut, whole };
+    return { end, cut, whole, isRowHeader: Boolean(column?.isRowHeader) };
   };
+  const classes = (columnIndex?: number | null) => {
+    // A static row header is a th; styles.css has it read like the other cells, not bold and centred.
+    const { end, whole } = resolve(columnIndex);
+    return cn(
+      "border-b border-divider-secondary px-3 py-2.5 first:pl-4 last:pr-4",
+      verticalAlign === "baseline" ? "align-baseline" : "align-middle",
+      columnDividers && "not-first:border-l",
+      end && "text-right tabular-nums",
+      whole && "whitespace-nowrap",
+      focusRing,
+      className,
+    );
+  };
+  const fill = (content: ReactNode, columnIndex?: number | null) => (resolve(columnIndex).cut ? <Truncated>{content}</Truncated> : content);
+
+  if (isStatic) {
+    const content = fill(typeof children === "function" ? null : children, staticIndex);
+    return resolve(staticIndex).isRowHeader ? (
+      <th scope="row" colSpan={props.colSpan} className={classes(staticIndex)}>
+        {content}
+      </th>
+    ) : (
+      <td colSpan={props.colSpan} className={classes(staticIndex)}>
+        {content}
+      </td>
+    );
+  }
   return (
-    <AriaCell
-      className={({ columnIndex }) => {
-        const { end, cut, whole } = resolve(columnIndex);
-        return cn(
-          "border-b border-divider-secondary px-3 py-2.5 first:pl-4 last:pr-4",
-          verticalAlign === "baseline" ? "align-baseline" : "align-middle",
-          columnDividers && "not-first:border-l",
-          end && "text-right tabular-nums",
-          whole && "whitespace-nowrap",
-          focusRing,
-          className,
-        );
-      }}
-      {...props}
-    >
-      {(values) => {
-        const content = typeof children === "function" ? children(values) : children;
-        return resolve(values.columnIndex).cut ? <Truncated>{content}</Truncated> : content;
-      }}
+    <AriaCell className={({ columnIndex }) => classes(columnIndex)} {...props}>
+      {(values) => fill(typeof children === "function" ? children(values) : children, values.columnIndex)}
     </AriaCell>
   );
 }

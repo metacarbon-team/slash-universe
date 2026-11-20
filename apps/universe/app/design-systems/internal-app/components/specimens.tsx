@@ -97,6 +97,36 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
+/**
+ * Labelled rows of live examples as a framed reference table: each case beside its examples. The
+ * column names are for screen readers only, like an anatomy's. Fill it with ExampleRows.
+ */
+function ExampleTable({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <Table aria-label={label} frame className="w-full">
+      <TableHeader visuallyHidden>
+        <TableColumn isRowHeader nowrap>
+          Case
+        </TableColumn>
+        <TableColumn>Examples</TableColumn>
+      </TableHeader>
+      <TableBody>{children}</TableBody>
+    </Table>
+  );
+}
+
+/** One case in an ExampleTable: its name in mono, then its examples in a row that wraps. */
+function ExampleRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <TableRow id={label}>
+      <TableCell className="w-28 text-mono-label-12 text-tertiary">{label}</TableCell>
+      <TableCell>
+        <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
+      </TableCell>
+    </TableRow>
+  );
+}
+
 function Note({ children }: { children: React.ReactNode }) {
   return <span className="text-label-12 text-tertiary">{children}</span>;
 }
@@ -597,8 +627,8 @@ function TabsSpecimen() {
 
 function SegmentedSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="labels">
+    <ExampleTable label="Segmented control examples">
+      <ExampleRow label="labels">
         <SegmentedControl
           label="Show"
           options={[
@@ -614,8 +644,8 @@ function SegmentedSpecimen() {
             { value: "agent", label: "Agent" },
           ]}
         />
-      </Row>
-      <Row label="icons only">
+      </ExampleRow>
+      <ExampleRow label="icons only">
         <SegmentedControl
           label="Layout"
           iconOnly
@@ -633,8 +663,8 @@ function SegmentedSpecimen() {
             { value: "grid", label: "Grid", icon: <SquaresFour /> },
           ]}
         />
-      </Row>
-      <Row label="states">
+      </ExampleRow>
+      <ExampleRow label="states">
         <SegmentedControl
           label="Range"
           options={[
@@ -643,8 +673,8 @@ function SegmentedSpecimen() {
             { value: "year", label: "Year", disabled: true },
           ]}
         />
-      </Row>
-    </div>
+      </ExampleRow>
+    </ExampleTable>
   );
 }
 
@@ -1498,7 +1528,7 @@ export function Playground({ id }: { id: string }) {
 // ---- Switch -------------------------------------------------------------------------
 
 // Specimens that are made of canvases bring their own frames; the rest sit in one.
-const OWN_CANVASES = new Set(["button", "canvas-playground", "spec-tree", "table"]);
+const OWN_CANVASES = new Set(["button", "canvas-playground", "spec-tree", "table", "segmented-control"]);
 
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
   const content = <SpecimenContent id={id} yaml={yaml} />;

@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: table
     name: Table
-    description: Rows of records people scan, sort and open, like canvases or members, and reference tables people read, like guidelines or an anatomy. Works with the keyboard; screen readers hear sorting and selection.
+    description: Rows of records people scan, sort and open, like canvases or members, and reference tables people read, like guidelines or an anatomy. Works with the keyboard; screen readers hear sorting and selection. Without them it's a plain table, so controls in it keep their own tab stops.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -84,7 +84,7 @@ entries:
         traitType: variant
         id: static
         name: Static rows
-        description: The default, with no selection and no row actions. Rows don't hover, press or get picked, and their text can be selected and copied, like guidelines.
+        description: The default, with no selection, no row actions and no sorting. It's a plain table rather than a grid, though it looks the same. Rows don't hover, press or get picked, and their text can be selected and copied, like guidelines. Arrow keys don't move between cells, so controls in it, like the live examples on a component's page, each keep their own tab stop. Screen readers hear a table, with its row headers.
       - kind: boolean
         traitType: variant
         id: selectable
@@ -181,7 +181,7 @@ entries:
           - level: should
             refines:
               - to: table#rule-order
-            statement: For a reference table, pass `frame` and `verticalAlign="baseline"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Sort people's rules by level (`must`, `must-not`, `should`, `should-not`, `may`), then render the agent rules after them, each `muted` and `dashed`. Leave out selection and row actions, so rows stay static.
+            statement: For a reference table, pass `frame` and `verticalAlign="baseline"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Sort people's rules by level (`must`, `must-not`, `should`, `should-not`, `may`), then render the agent rules after them, each `muted` and `dashed`. Leave out selection, row actions and sorting, so it stays static, a plain table where controls in its cells keep their own tab stops.
           - level: must
             statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on the column, not its cells; they follow it and stay on one line. For other values that mustn't break, like ids or emails, pass `nowrap` to the column; for text that can be cut, pass `truncate`, which brings its own tooltip. Never add `whitespace-nowrap` or `truncate` classes to cells.
           - level: must
