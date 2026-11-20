@@ -21,13 +21,16 @@
       "warning": { "$value": "{orange-dark.3}" },
       "warning-solid": { "$value": "{orange-dark.9}" },
       "danger": { "$value": "{red-dark.3}" },
-      "danger-solid": { "$value": "{red-dark.9}" }
+      "danger-solid": { "$value": "{red-dark.9}" },
+      "danger-bold": { "$value": "{red.10}" },
+      "danger-bold-hover": { "$value": "{red.11}" }
     },
     "content": {
       "primary": { "$value": "{gray-dark.12}" },
       "secondary": { "$value": "{gray-dark.11}" },
       "tertiary": { "$value": "{gray-dark.10}" },
       "disabled": { "$value": "{gray-dark.8}" },
+      "on-solid": { "$value": "{gray.1}" },
       "inverse": {
         "primary": { "$value": "{gray.12}" },
         "secondary": { "$value": "{gray.11}" },

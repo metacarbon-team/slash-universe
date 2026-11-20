@@ -51,7 +51,7 @@ entries:
           - term: description
             definition: Optional. `text-body-13`, secondary.
           - term: actions
-            definition: Optional. One primary, or one secondary and one primary.
+            definition: Optional. One CTA, or a default button and a CTA.
       - kind: guidelines
         for: all
         title: How to use

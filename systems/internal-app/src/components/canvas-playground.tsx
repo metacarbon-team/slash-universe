@@ -16,7 +16,7 @@
 //     name="Button"
 //     controls={{
 //       children: control.text("Save draft", { label: "Label" }),
-//       variant: control.enum(["secondary", "primary", "ghost", "destructive"]),
+//       variant: control.enum(["default", "cta", "ghost", "danger", "danger-bold"]),
 //       disabled: control.boolean(),
 //     }}
 //   >

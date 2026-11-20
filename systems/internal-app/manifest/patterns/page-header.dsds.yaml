@@ -29,7 +29,7 @@ entries:
           - term: meta
             definition: Optional. A badge or two, like a status and a version.
           - term: actions
-            definition: Optional. The page's buttons at the end, the primary one last.
+            definition: Optional. The page's buttons at the end, the CTA last.
           - term: toolbar
             definition: Optional. A row under the title for search, filters and a segmented control.
       - kind: guidelines
@@ -52,7 +52,7 @@ entries:
           - level: must
             refines:
               - to: page-header#one-header
-            statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the primary action in `actions`.
+            statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`.
     uses:
       - to: button
       - to: input

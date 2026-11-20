@@ -15,10 +15,12 @@ Only this system's tokens exist as Tailwind utilities. Tailwind's default palett
 background   bg-primary  bg-secondary  bg-tertiary  bg-muted  bg-selected  bg-overlay
              bg-inverse-primary  bg-inverse-secondary  bg-inverse-tertiary
              bg-info  bg-success  bg-warning  bg-danger                    (status badges, banners)
-             bg-info-solid  bg-success-solid  bg-warning-solid  bg-danger-solid  (dots, solid fills)
+             bg-info-solid  bg-success-solid  bg-warning-solid  bg-danger-solid  (dots, marks)
+             bg-danger-bold  bg-danger-bold-hover                            (the danger-bold button)
 content      text-primary  text-secondary  text-tertiary  text-disabled          (text and icons)
              text-inverse-primary  text-inverse-secondary  text-inverse-tertiary
              text-info  text-success  text-warning  text-danger
+             text-on-solid                                     (on a bold fill; white in both themes)
 border       border-primary  border-secondary  border-tertiary  border-inverse
              border-info  border-success  border-warning  border-danger
 divider      border-divider-primary  border-divider-secondary  (or divide-divider-*)
@@ -50,7 +52,8 @@ motion       transition (120ms, standard easing)  duration-(--duration-base)
 Import everything from `@slash-universe/internal-app`. Each has an entry in `manifest/components/` or `manifest/patterns/`; read its `for: agent` guidelines before using it.
 
 ```
-action       Button (secondary · primary · ghost · destructive; sm md lg; icon, iconEnd, loading)
+action       Button (default · cta · ghost · danger · danger-bold; sm md lg; icon, iconEnd, loading;
+             scales to 97% when pressed)
              IconButton (ghost · secondary · primary; label required, shows as a tooltip)
              buttonStyles() for a link that looks like a button
 display      Avatar (round person or square tile; sm md lg; name, icon, inverse)

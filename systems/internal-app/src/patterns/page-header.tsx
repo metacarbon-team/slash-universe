@@ -2,7 +2,7 @@
 // here, the page's own actions, and a toolbar row under it for search and
 // filters.
 //
-//   <PageHeader title="Members" count={24} actions={<Button variant="primary">Invite</Button>}>
+//   <PageHeader title="Members" count={24} actions={<Button variant="cta">Invite</Button>}>
 //     <Input icon={<MagnifyingGlass />} placeholder="Search people" />
 //   </PageHeader>
 

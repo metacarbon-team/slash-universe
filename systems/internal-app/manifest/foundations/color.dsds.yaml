@@ -47,7 +47,7 @@ entries:
           - level: must
             refines:
               - to: color#semantic-only
-            statement: "Backgrounds: `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-muted`, `bg-selected`, `bg-inverse-primary`, `bg-inverse-secondary`, `bg-inverse-tertiary`, `bg-overlay`, and per status `bg-info` and `bg-info-solid` (same for success, warning, danger). Content (text and icons): `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-inverse-primary`, `text-inverse-secondary`, `text-inverse-tertiary`, `text-info`, `text-success`, `text-warning`, `text-danger`. Borders: `border-primary`, `border-secondary`, `border-tertiary`, `border-inverse`, `border-info`, `border-success`, `border-warning`, `border-danger`. Dividers: `border-divider-primary`, `border-divider-secondary` (also `divide-divider-*`). Focus: `outline-focus`. Tailwind's palette (`bg-gray-100`, `text-red-500`) doesn't exist here."
+            statement: "Backgrounds: `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-muted`, `bg-selected`, `bg-inverse-primary`, `bg-inverse-secondary`, `bg-inverse-tertiary`, `bg-overlay`, and per status `bg-info` and `bg-info-solid` (same for success, warning, danger), plus `bg-danger-bold` and `bg-danger-bold-hover` for the danger-bold button. Content (text and icons): `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-on-solid` (on a bold fill), `text-inverse-primary`, `text-inverse-secondary`, `text-inverse-tertiary`, `text-info`, `text-success`, `text-warning`, `text-danger`. Borders: `border-primary`, `border-secondary`, `border-tertiary`, `border-inverse`, `border-info`, `border-success`, `border-warning`, `border-danger`. Dividers: `border-divider-primary`, `border-divider-secondary` (also `divide-divider-*`). Focus: `outline-focus`. Tailwind's palette (`bg-gray-100`, `text-red-500`) doesn't exist here."
           - level: must
             statement: For a whole inverse or dark area, put `data-theme="dark"` on it and keep using the same semantic utilities; they flip. Use the `*-inverse-*` tokens only for a single inverse element, like a primary button.
           - level: must-not
@@ -250,6 +250,14 @@ entries:
     metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: text-disabled } }
   - kind: token
+    id: color.content.on-solid
+    name: Content on solid
+    description: Text and icons on a bold status fill, like a danger-bold button. White in both themes.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/content/on-solid
+    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-on-solid } }
+  - kind: token
     id: color.content.inverse.primary
     name: Inverse content primary
     description: Text and icons on an inverse surface.
@@ -386,11 +394,27 @@ entries:
   - kind: token
     id: color.bg.danger-solid
     name: Background danger solid
-    description: Solid fill for a destructive button.
+    description: Solid red for dots and marks.
     tokenType: color
     source: ../tokens/color.tokens.json#/color/bg/danger-solid
     metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: bg-danger-solid } }
+  - kind: token
+    id: color.bg.danger-bold
+    name: Background danger bold
+    description: Fill of a danger-bold button. A step darker than danger solid so white text passes AA (5.3:1); the same red in both themes.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/bg/danger-bold
+    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: bg-danger-bold } }
+  - kind: token
+    id: color.bg.danger-bold-hover
+    name: Background danger bold hover
+    description: Fill of a danger-bold button on hover and press.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/bg/danger-bold-hover
+    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: bg-danger-bold-hover } }
 
   # Status content
   - kind: token

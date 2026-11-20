@@ -128,9 +128,10 @@ function ButtonSpecimen() {
     <div className="flex flex-col">
       <Row label="variant">
         <Button>Save draft</Button>
-        <Button variant="primary">Invite member</Button>
+        <Button variant="cta">Invite member</Button>
         <Button variant="ghost">Cancel</Button>
-        <Button variant="destructive">Delete canvas</Button>
+        <Button variant="danger">Delete canvas</Button>
+        <Button variant="danger-bold">Revoke all sessions</Button>
       </Row>
       <Row label="size">
         <Button size="sm">Small</Button>
@@ -138,7 +139,7 @@ function ButtonSpecimen() {
         <Button size="lg">Large</Button>
       </Row>
       <Row label="icons">
-        <Button variant="primary" icon={<Plus />}>
+        <Button variant="cta" icon={<Plus />}>
           New canvas
         </Button>
         <Button iconEnd={<CaretDown />}>Sort</Button>
@@ -148,11 +149,11 @@ function ButtonSpecimen() {
       </Row>
       <Row label="states">
         <Button disabled>Disabled</Button>
-        <Button variant="primary" disabled>
+        <Button variant="cta" disabled>
           Disabled
         </Button>
         <Button loading>Saving</Button>
-        <Button variant="primary" loading>
+        <Button variant="cta" loading>
           Publishing
         </Button>
         <Note>Hover, press and focus are live.</Note>
@@ -413,7 +414,7 @@ function PopoverSpecimen() {
                 <Button size="sm" variant="ghost">
                   Clear
                 </Button>
-                <Button size="sm" variant="primary">
+                <Button size="sm" variant="cta">
                   Apply
                 </Button>
               </div>
@@ -450,7 +451,7 @@ function DialogSpecimen() {
                 <span className="size-1.5 rounded-full bg-success-solid" />
                 Connected as Maya Chen · Builder
               </span>
-              <Button variant="primary" icon={<Copy />}>
+              <Button variant="cta" icon={<Copy />}>
                 Copy prompt for chat
               </Button>
             </DialogFooter>
@@ -459,11 +460,11 @@ function DialogSpecimen() {
       </Row>
       <Row label="confirm">
         <Dialog>
-          <DialogTrigger render={<Button variant="destructive">Delete canvas</Button>} />
+          <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />
           <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too. This can't be undone.">
             <DialogFooter>
               <DialogClose render={<Button variant="ghost">Cancel</Button>} />
-              <Button variant="destructive" icon={<Trash />}>
+              <Button variant="danger-bold" icon={<Trash />}>
                 Delete canvas
               </Button>
             </DialogFooter>
@@ -674,7 +675,7 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
       <CodeBlock
         language="tsx"
         title="invite.tsx"
-        code={`import { Button } from "@slash-universe/internal-app";\n\n// The primary action goes last.\n<Button variant="ghost">Cancel</Button>\n<Button variant="primary" icon={<Plus />}>Invite member</Button>`}
+        code={`import { Button } from "@slash-universe/internal-app";\n\n// The primary action goes last.\n<Button variant="ghost">Cancel</Button>\n<Button variant="cta" icon={<Plus />}>Invite member</Button>`}
       />
     </div>
   );
@@ -685,7 +686,7 @@ function EmptyStateSpecimen() {
     <div className="grid grid-cols-2 gap-6">
       <div className="rounded-md bg-secondary">
         <EmptyState icon={<Browser />} title="No canvases yet" description="Connect Claude and ask it to build one. It shows up here for review.">
-          <Button variant="primary" icon={<Sparkle />}>
+          <Button variant="cta" icon={<Sparkle />}>
             Connect Claude
           </Button>
         </EmptyState>
@@ -761,7 +762,7 @@ function AppShellSpecimen() {
   return (
     <div className="flex flex-col gap-3">
       <AppShell className="h-140 rounded-md" sidebar={<ShellSidebar />}>
-        <PageHeader title="All canvases" count={18} actions={<Button variant="primary" icon={<Plus />}>New canvas</Button>}>
+        <PageHeader title="All canvases" count={18} actions={<Button variant="cta" icon={<Plus />}>New canvas</Button>}>
           <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} className="w-64" />
           <Button iconEnd={<CaretDown />}>Assigned to</Button>
           <Button iconEnd={<CaretDown />}>Area</Button>
@@ -818,7 +819,7 @@ function PageHeaderSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <div className="rounded-md material-small">
-        <PageHeader title="Members" count={24} actions={<Button variant="primary" icon={<Plus />}>Invite</Button>}>
+        <PageHeader title="Members" count={24} actions={<Button variant="cta" icon={<Plus />}>Invite</Button>}>
           <Input aria-label="Search people" placeholder="Search people" icon={<MagnifyingGlass />} className="w-64" />
           <Button iconEnd={<CaretDown />}>Role</Button>
           <SegmentedControl
@@ -885,7 +886,7 @@ function SwitchSpecimen() {
 
 const BUTTON_CONTROLS = {
   children: control.text("Save draft", { label: "Label" }),
-  variant: control.enum(["secondary", "primary", "ghost", "destructive"]),
+  variant: control.enum(["default", "cta", "ghost", "danger", "danger-bold"]),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
   icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<Plus />}" : null) }),
   iconEnd: control.boolean({ label: "Trailing icon", code: (on) => (on ? "iconEnd={<CaretDown />}" : null) }),

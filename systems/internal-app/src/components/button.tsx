@@ -8,16 +8,17 @@ import type { ComponentProps, ReactNode } from "react";
 import { tv, type VariantProps } from "../lib/tv";
 
 export const buttonStyles = tv({
-  base: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm whitespace-nowrap transition select-none disabled:text-disabled aria-busy:cursor-progress [&_svg]:size-icon-md [&_svg]:shrink-0",
+  // Pressing scales it to 97%: not while disabled or loading, and not when reduced motion is on.
+  base: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm whitespace-nowrap transition select-none disabled:text-disabled aria-busy:cursor-progress motion-safe:not-disabled:not-aria-busy:active:scale-97 [&_svg]:size-icon-md [&_svg]:shrink-0",
   variants: {
     variant: {
-      primary:
-        "bg-inverse-primary text-inverse-primary hover:bg-inverse-tertiary active:bg-inverse-secondary disabled:bg-muted",
-      secondary:
+      default:
         "border border-tertiary bg-primary text-primary hover:bg-tertiary active:bg-muted disabled:border-divider-secondary disabled:bg-secondary",
+      cta: "bg-inverse-primary text-inverse-primary hover:bg-inverse-tertiary active:bg-inverse-secondary disabled:bg-muted",
       ghost: "text-primary hover:bg-muted active:bg-selected disabled:bg-transparent",
-      destructive:
+      danger:
         "border border-tertiary bg-primary text-danger hover:border-danger hover:bg-danger active:border-danger active:bg-danger disabled:border-divider-secondary disabled:bg-secondary",
+      "danger-bold": "bg-danger-bold text-on-solid hover:bg-danger-bold-hover active:bg-danger-bold-hover disabled:bg-muted",
     },
     size: {
       sm: "h-control-sm px-2.5 text-label-13-medium",
@@ -25,7 +26,7 @@ export const buttonStyles = tv({
       lg: "h-control-lg px-4 text-label-14-medium",
     },
   },
-  defaultVariants: { variant: "secondary", size: "md" },
+  defaultVariants: { variant: "default", size: "md" },
 });
 
 export type ButtonProps = Omit<ComponentProps<"button">, "children"> &

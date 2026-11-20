@@ -451,7 +451,7 @@
   {
     "id": "color.bg.danger-solid",
     "type": "color",
-    "description": "Solid fill for a destructive button.",
+    "description": "Solid red for dots and marks.",
     "aliasOf": "red.9",
     "css": "#de3b3d",
     "oklch": "oklch(0.6 0.2 25)",
@@ -473,6 +473,62 @@
         "aliasOf": "red-dark.9",
         "css": "#de3b3d",
         "oklch": "oklch(0.6 0.2 25)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.danger-bold",
+    "type": "color",
+    "description": "Fill of a danger-bold button. A step darker than danger-solid so white text passes AA (5.3:1); the same red in both themes.",
+    "aliasOf": "red.10",
+    "css": "#cb2f33",
+    "oklch": "oklch(0.555 0.192 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.555,
+        0.192,
+        25
+      ],
+      "hex": "#cb2f33"
+    },
+    "cssVar": "--background-color-danger-bold",
+    "utility": "bg-danger-bold",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/danger-bold",
+    "themes": {
+      "dark": {
+        "aliasOf": "red.10",
+        "css": "#cb2f33",
+        "oklch": "oklch(0.555 0.192 25)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.danger-bold-hover",
+    "type": "color",
+    "description": "Fill of a danger-bold button on hover and press.",
+    "aliasOf": "red.11",
+    "css": "#af3030",
+    "oklch": "oklch(0.505 0.164 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.164,
+        25
+      ],
+      "hex": "#af3030"
+    },
+    "cssVar": "--background-color-danger-bold-hover",
+    "utility": "bg-danger-bold-hover",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/danger-bold-hover",
+    "themes": {
+      "dark": {
+        "aliasOf": "red.11",
+        "css": "#af3030",
+        "oklch": "oklch(0.505 0.164 25)"
       }
     }
   },
@@ -585,6 +641,34 @@
         "aliasOf": "gray-dark.8",
         "css": "#555555",
         "oklch": "oklch(0.45 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.content.on-solid",
+    "type": "color",
+    "description": "Text and icons on a bold status fill, like a danger-bold button. White in both themes.",
+    "aliasOf": "gray.1",
+    "css": "#ffffff",
+    "oklch": "oklch(1 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        1,
+        0,
+        0
+      ],
+      "hex": "#ffffff"
+    },
+    "cssVar": "--text-color-on-solid",
+    "utility": "text-on-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/on-solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray.1",
+        "css": "#ffffff",
+        "oklch": "oklch(1 0 0)"
       }
     }
   },

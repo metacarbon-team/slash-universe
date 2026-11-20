@@ -70,7 +70,7 @@ entries:
           - level: must-not
             statement: Open a dialog from a dialog.
           - level: should
-            statement: Put one primary action last in the footer, and Cancel before it.
+            statement: Put the main action last in the footer, and Cancel before it.
       - kind: guidelines
         for: agent
         title: React
@@ -78,7 +78,7 @@ entries:
           - level: must
             statement: Use `DialogPopup` with `title`, then `DialogBody` and `DialogFooter`. Use `DialogClose render={<Button>Cancel</Button>}` for a cancel button.
           - level: should
-            statement: For a delete confirmation, the footer's last button is `variant="destructive"` and says what it deletes.
+            statement: For a delete confirmation, the footer's last button is `variant="danger-bold"` and says what it deletes; the button that opened the dialog is `variant="danger"`.
     uses:
       - to: avatar
       - to: icon-button

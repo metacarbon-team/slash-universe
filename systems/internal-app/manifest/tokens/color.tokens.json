@@ -25,7 +25,9 @@
       "warning": { "$value": "{orange.3}", "$description": "Warning badge or banner, like an off-system flag." },
       "warning-solid": { "$value": "{orange.9}", "$description": "Dot for pending requests." },
       "danger": { "$value": "{red.3}", "$description": "Error badge or banner." },
-      "danger-solid": { "$value": "{red.9}", "$description": "Solid fill for a destructive button." }
+      "danger-solid": { "$value": "{red.9}", "$description": "Solid red for dots and marks." },
+      "danger-bold": { "$value": "{red.10}", "$description": "Fill of a danger-bold button. A step darker than danger-solid so white text passes AA (5.3:1); the same red in both themes." },
+      "danger-bold-hover": { "$value": "{red.11}", "$description": "Fill of a danger-bold button on hover and press." }
     },
     "content": {
       "$description": "Text and icons: three levels, disabled, three levels on inverse surfaces, and one per status.",
@@ -33,6 +35,7 @@
       "secondary": { "$value": "{gray.11}", "$description": "Descriptions, labels and inactive nav items." },
       "tertiary": { "$value": "{gray.10}", "$description": "Meta: counts, timestamps, column headers, placeholders. Passes AA on the primary and secondary backgrounds." },
       "disabled": { "$value": "{gray.8}", "$description": "Disabled controls only. Never for something people need to read." },
+      "on-solid": { "$value": "{gray.1}", "$description": "Text and icons on a bold status fill, like a danger-bold button. White in both themes." },
       "inverse": {
         "primary": { "$value": "{gray-dark.12}", "$description": "Text and icons on an inverse surface." },
         "secondary": { "$value": "{gray-dark.11}", "$description": "Secondary text on an inverse surface." },

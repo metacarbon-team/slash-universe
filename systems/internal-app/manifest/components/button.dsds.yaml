@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: button
     name: Button
-    description: Starts an action. One primary button per view, labelled with what it does.
+    description: Starts an action. One CTA per view, labelled with what it does.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -29,14 +29,16 @@ entries:
         name: Variant
         description: How much the button stands out.
         values:
-          - id: secondary
+          - id: default
             description: The default. A bordered button for most actions.
-          - id: primary
-            description: Solid, inverse. The one main action of a view, like Invite or Publish.
+          - id: cta
+            description: Solid, inverse. The call to action, the one main action of a view, like Invite or Publish.
           - id: ghost
             description: No border or fill until hovered. Cancel, and quiet actions in toolbars.
-          - id: destructive
-            description: Red label on a neutral button, red fill on hover. Deletes or revokes something.
+          - id: danger
+            description: Red label on a neutral button, red tint on hover. Deletes or revokes something, where it sits among other actions.
+          - id: danger-bold
+            description: Solid red with white text. The final step of a delete or revoke, like the confirm button in a dialog.
       - kind: enum
         traitType: variant
         id: size
@@ -68,7 +70,7 @@ entries:
         traitType: state
         id: pressed
         name: Pressed
-        description: The fill steps up another level while held.
+        description: The fill steps up another level and the button scales to 97% while held. No scaling when disabled, loading, or when reduced motion is on.
       - kind: boolean
         traitType: state
         id: focus
@@ -107,15 +109,17 @@ entries:
         for: all
         title: How to use
         items:
-          - id: one-primary
+          - id: one-cta
             level: must
-            statement: Use one primary button per view.
+            statement: Use one CTA per view.
           - level: should
             statement: Label with the result, like "Invite member" or "Revoke session", not "OK" or "Submit".
           - level: should
-            statement: Put the primary action last in a group, at the end of the row.
+            statement: Put the main action last in a group, at the end of the row.
           - level: must-not
-            statement: Use destructive for an action that can be undone. Destructive is for deleting and revoking.
+            statement: Use danger or danger bold for an action that can be undone. They're for deleting and revoking.
+          - level: should
+            statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.
           - level: may
             statement: Use small in table rows, toolbars and dense side panels.
       - kind: guidelines
@@ -124,7 +128,7 @@ entries:
         items:
           - level: must
             refines:
-              - to: button#one-primary
+              - to: button#one-cta
             statement: Import `Button` from `@slash-universe/internal-app`. Pass `variant` and `size`, never colors or heights in `className`; `className` is for layout only, like `ml-auto`.
           - level: must
             statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.
@@ -137,5 +141,8 @@ entries:
       - to: color.bg.inverse.primary
       - to: color.border.tertiary
       - to: color.content.danger
+      - to: color.bg.danger-bold
+      - to: color.bg.danger-bold-hover
+      - to: color.content.on-solid
       - to: color.focus
       - to: icons

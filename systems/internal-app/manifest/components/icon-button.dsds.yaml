@@ -32,7 +32,7 @@ entries:
           - id: ghost
             description: The default. Gray icon, no fill until hovered.
           - id: secondary
-            description: Bordered, like a secondary button.
+            description: Bordered, like a default button.
           - id: primary
             description: Solid, inverse. Rare; for a main action that has no room for a label.
       - kind: enum

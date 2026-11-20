@@ -206,7 +206,7 @@ export function Guidelines({ entry }: { entry: Entry }) {
 /**
  * An entry's traits as a text tree, variants first:
  *   button
- *   ├─ variant      secondary · primary · ghost · destructive
+ *   ├─ variant      default · cta · ghost · danger · danger-bold
  *   └─ states       hover · pressed · focus · disabled · loading
  */
 export function TraitTree({ entry }: { entry: Entry }) {
