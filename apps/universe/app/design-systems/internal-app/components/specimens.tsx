@@ -727,6 +727,7 @@ function TableSpecimen() {
       </CanvasPlayground>
       <CanvasPlayground
         id="example-reference"
+        resizable
         title="Reference rows"
         description="Rows nobody picks, like guidelines: a muted header, cells lined up on their first line, and the agent rules below people's, muted, with dashed dividers."
         code={[
@@ -771,6 +772,7 @@ function TableSpecimen() {
       </CanvasPlayground>
       <CanvasPlayground
         id="example-column-dividers"
+        resizable
         title="Column dividers"
         description="A line between columns, for values people compare across them, like a token in each theme."
         code={[`<Table aria-label="Content colors" frame columnDividers>`, `  …`, `</Table>`].join("\n")}
@@ -798,6 +800,7 @@ function TableSpecimen() {
       </CanvasPlayground>
       <CanvasPlayground
         id="example-hidden-header"
+        resizable
         title="Hidden header"
         description="Only screen readers hear the column names, when the cells speak for themselves, like an anatomy."
         code={[`<Table aria-label="Anatomy" frame verticalAlign="baseline">`, `  <TableHeader visuallyHidden>…</TableHeader>`, `  …`, `</Table>`].join("\n")}
@@ -823,6 +826,7 @@ function TableSpecimen() {
       </CanvasPlayground>
       <CanvasPlayground
         id="example-empty"
+        resizable
         title="Empty"
         description="With no rows, the body shows an empty state across every column: what's missing and how to add it."
         code={`<TableBody renderEmptyState={() => <EmptyState … />}>{[]}</TableBody>`}
@@ -1201,6 +1205,7 @@ function SpecTreeSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <CanvasPlayground
+        resizable
         title="Lanes"
         description="A mark per lane on every case: a dot when it's covered, a ring when it's missing. The footer counts both."
         code={`<SpecTree tree={table} lanes={["Example", "Check"]} />`}
@@ -1208,6 +1213,7 @@ function SpecTreeSpecimen() {
         <SpecTree tree={TABLE_TREE} lanes={LANES} className="w-full" />
       </CanvasPlayground>
       <CanvasPlayground
+        resizable
         title="Without lanes"
         description="The tree and the number of cases, as on every entry page until entries say what's covered."
         code={`<SpecTree tree={badge} />`}
@@ -1215,6 +1221,7 @@ function SpecTreeSpecimen() {
         <SpecTree tree={BADGE_TREE} className="w-full" />
       </CanvasPlayground>
       <CanvasPlayground
+        resizable
         title="None"
         description="A case that doesn't apply: muted, with dashes, and left out of the counts."
         code={[
