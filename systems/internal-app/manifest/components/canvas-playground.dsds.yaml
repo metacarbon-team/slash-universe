@@ -98,7 +98,7 @@ entries:
           - term: content row
             definition: The canvas, and the properties panel beside it when there is one. At most 512px tall; the header and footer sit outside that. Expanded, it takes the height they leave.
           - term: canvas
-            definition: "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; it's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift)."
+            definition: "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; something wider than the canvas starts at its edge instead and scrolls, so none of it is out of reach. It's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift)."
           - term: item caption
             definition: "Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up."
           - term: properties

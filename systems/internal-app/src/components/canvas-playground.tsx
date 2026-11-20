@@ -183,8 +183,10 @@ function paneBox(el: HTMLElement | null): Box {
 
 // ---- Stage -----------------------------------------------------------------------------
 
-// What's on a canvas: in a row, 24px apart, wrapping, in the middle.
-const CANVAS_LAYOUT = "flex-wrap content-center items-center justify-center gap-6";
+// What's on a canvas: in a row, 24px apart, wrapping, in the middle. Safely: something wider or
+// taller than the canvas starts at its edge and scrolls, instead of spilling off both sides where
+// scrolling can't reach its start.
+const CANVAS_LAYOUT = "flex-wrap content-center-safe items-center-safe justify-center-safe gap-6";
 const STAGE_MIN = 120;
 
 /**
@@ -431,7 +433,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
         <div
           className={cn(
             "flex min-w-0 flex-1 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8",
-            resizable ? "justify-center" : CANVAS_LAYOUT,
+            resizable ? "justify-center-safe" : CANVAS_LAYOUT,
           )}
         >
           {resizable ? <Stage>{content}</Stage> : content}

@@ -1286,17 +1286,86 @@ function SpecTreeSpecimen() {
 
 // ---- Table playground -----------------------------------------------------------------
 
-const TABLE_ROWS = [
-  { id: "approvals", name: "Expense approvals", summary: "Approve or send back an expense.", updated: "2h ago", order: 1 },
-  { id: "limits", name: "Card limits", summary: "Raise a limit for a set time.", updated: "Yesterday", order: 2 },
-  { id: "notes", name: "Claude's notes", summary: "What Claude checked and flagged.", updated: "Now", order: 0 },
+type CanvasStatus = "draft" | "review" | "changes" | "approved";
+
+// Mock canvases. `order` is how recently each changed, for sorting by Updated.
+const TABLE_ROWS: Array<{ id: string; name: string; summary: string; status: CanvasStatus; owner: string; flags: number; updated: string; order: number }> = [
+  {
+    id: "865",
+    name: "Submission policy",
+    summary: "Who can submit an expense, with which receipts, and what happens when one breaks the policy.",
+    status: "review",
+    owner: "Maya Chen",
+    flags: 3,
+    updated: "Now",
+    order: 0,
+  },
+  {
+    id: "858",
+    name: "Expense approvals",
+    summary: "Approve or send back an expense, with the receipt, the policy it breaks and who asked for it.",
+    status: "changes",
+    owner: "Jonah Park",
+    flags: 2,
+    updated: "2h ago",
+    order: 1,
+  },
+  {
+    id: "879",
+    name: "Platform onboarding prefill",
+    summary: "Fill in a new company's details from what they already gave us, so setup takes minutes.",
+    status: "draft",
+    owner: "Jonah Park",
+    flags: 0,
+    updated: "5h ago",
+    order: 2,
+  },
+  {
+    id: "871",
+    name: "Accounting fields",
+    summary: "Map each expense to its ledger account and tax code before it's exported.",
+    status: "approved",
+    owner: "Priya Rao",
+    flags: 0,
+    updated: "Yesterday",
+    order: 3,
+  },
+  {
+    id: "842",
+    name: "Card limits",
+    summary: "Raise a card's limit for a set time, then let it fall back on its own.",
+    status: "approved",
+    owner: "Theo Walsh",
+    flags: 1,
+    updated: "Nov 12",
+    order: 4,
+  },
+  {
+    id: "833",
+    name: "Claude's notes",
+    summary: "What Claude checked on this canvas and flagged.",
+    status: "review",
+    owner: "Priya Rao",
+    flags: 5,
+    updated: "Nov 8",
+    order: 5,
+  },
 ];
+
+// A status is the one place a hue shows: blue for work in progress, orange for pending work, green for approved.
+const CANVAS_STATUS: Record<CanvasStatus, { label: string; dot?: "info" | "warning" | "success" }> = {
+  draft: { label: "Draft" },
+  review: { label: "In review", dot: "info" },
+  changes: { label: "Changes asked", dot: "warning" },
+  approved: { label: "Approved", dot: "success" },
+};
 
 const TABLE_CONTROLS = {
   header: control.enum(["default", "muted", "visuallyHidden"], { as: "select" }),
   frame: control.boolean(),
   columnDividers: control.boolean(),
   verticalAlign: control.enum(["middle", "baseline"]),
+  summary: control.enum(["wrap", "nowrap", "truncate"], { default: "truncate", label: "Summary text" }),
   rows: control.enum(["static", "selectable", "open"], { label: "Rows" }),
   sortable: control.boolean(),
   muted: control.boolean({ label: "Muted last row" }),
@@ -1318,9 +1387,17 @@ function tableCode(p: TableValues) {
     p.sortable && "sortDescriptor={sort} onSortChange={setSort}",
   ].filter(Boolean);
   const last = [p.muted && "muted", p.dashed && "dashed"].filter(Boolean);
+  const sorts = p.sortable ? " allowsSorting" : "";
   return [
     `<Table ${props.join(" ")}>`,
-    `  <TableHeader${p.header === "default" ? "" : ` ${p.header}`}>…</TableHeader>`,
+    `  <TableHeader${p.header === "default" ? "" : ` ${p.header}`}>`,
+    `    <TableColumn isRowHeader${sorts}>Canvas</TableColumn>`,
+    `    <TableColumn${p.summary === "wrap" ? "" : ` ${p.summary}`}>Summary</TableColumn>`,
+    `    <TableColumn>Status</TableColumn>`,
+    `    <TableColumn nowrap>Owner</TableColumn>`,
+    `    <TableColumn align="end"${sorts}>Flags</TableColumn>`,
+    `    <TableColumn align="end"${sorts}>Updated</TableColumn>`,
+    `  </TableHeader>`,
     ...(p.empty
       ? [`  <TableBody renderEmptyState={() => <EmptyState … />}>{[]}</TableBody>`]
       : [`  <TableBody>`, `    <TableRow>…</TableRow>`, `    <TableRow${last.length ? ` ${last.join(" ")}` : ""}>…</TableRow>`, `  </TableBody>`]),
@@ -1333,7 +1410,7 @@ function PlaygroundTable({ p }: { p: TableValues }) {
   const [sort, setSort] = useState<SortDescriptor>({ column: "name", direction: "ascending" });
   const rows = useMemo(() => {
     if (!p.sortable) return TABLE_ROWS;
-    const key = sort.column === "updated" ? "order" : "name";
+    const key = sort.column === "updated" ? "order" : sort.column === "flags" ? "flags" : "name";
     const sorted = [...TABLE_ROWS].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
     return sort.direction === "descending" ? sorted.reverse() : sorted;
   }, [p.sortable, sort]);
@@ -1351,10 +1428,20 @@ function PlaygroundTable({ p }: { p: TableValues }) {
       // Off the frame, a fill keeps it off the dot grid.
       className={p.frame ? "w-full" : "w-full bg-primary"}
     >
-      {/* Two columns, since the canvas sits beside the properties; the summary wraps under the name. */}
+      {/* Wider than the canvas beside the properties: narrow it, expand it, or switch the summary to see each fit. */}
       <TableHeader muted={p.header === "muted"} visuallyHidden={p.header === "visuallyHidden"}>
         <TableColumn id="name" isRowHeader allowsSorting={p.sortable}>
           Canvas
+        </TableColumn>
+        <TableColumn id="summary" nowrap={p.summary === "nowrap"} truncate={p.summary === "truncate"}>
+          Summary
+        </TableColumn>
+        <TableColumn id="status">Status</TableColumn>
+        <TableColumn id="owner" nowrap>
+          Owner
+        </TableColumn>
+        <TableColumn id="flags" allowsSorting={p.sortable} align="end">
+          Flags
         </TableColumn>
         <TableColumn id="updated" allowsSorting={p.sortable} align="end">
           Updated
@@ -1362,18 +1449,25 @@ function PlaygroundTable({ p }: { p: TableValues }) {
       </TableHeader>
       <TableBody
         items={p.empty ? [] : rows}
-        dependencies={[p.muted, p.dashed, lastId]}
+        // Rows are cached; the summary's setting changes how their cells render, so it's a dependency.
+        dependencies={[p.muted, p.dashed, p.summary, lastId]}
         renderEmptyState={() => <EmptyState icon={<Rows />} title="No canvases yet" description="They show up once a designer publishes one." />}
       >
         {(c) => (
           <TableRow id={c.id} muted={p.muted && c.id === lastId} dashed={p.dashed && c.id === lastId}>
+            <TableCell className="text-label-14-medium">{c.name}</TableCell>
+            <TableCell className="text-secondary">{c.summary}</TableCell>
             <TableCell>
-              <span className="text-label-14-medium">{c.name}</span>
-              <span className="block text-body-13 text-secondary">{c.summary}</span>
+              <Badge dot={CANVAS_STATUS[c.status].dot}>{CANVAS_STATUS[c.status].label}</Badge>
             </TableCell>
-            <TableCell className="text-secondary">
-              {c.updated}
+            <TableCell>
+              <span className="flex items-center gap-2">
+                <Avatar name={c.owner} size="sm" />
+                {c.owner}
+              </span>
             </TableCell>
+            <TableCell className={c.flags ? undefined : "text-tertiary"}>{c.flags || "–"}</TableCell>
+            <TableCell className="text-secondary">{c.updated}</TableCell>
           </TableRow>
         )}
       </TableBody>
