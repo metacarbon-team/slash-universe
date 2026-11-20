@@ -39,6 +39,7 @@ export {
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
 export { SegmentedControl, segmentedStyles, type SegmentedControlProps, type SegmentedOption } from "./components/segmented-control";
 export { Select, type SelectItem, type SelectProps } from "./components/select";
+export { SpecTree, type SpecTreeNode, type SpecTreeProps } from "./components/spec-tree";
 export { Switch, type SwitchProps } from "./components/switch";
 export { Tab, TabList, TabPanel, Tabs, type TabProps } from "./components/tabs";
 export {

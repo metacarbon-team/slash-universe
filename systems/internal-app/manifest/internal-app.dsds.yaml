@@ -107,6 +107,9 @@ refs:
   - href: ./components/select.dsds.yaml
     rel: file
     role: component
+  - href: ./components/spec-tree.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/switch.dsds.yaml
     rel: file
     role: component

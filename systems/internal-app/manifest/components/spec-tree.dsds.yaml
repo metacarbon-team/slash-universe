@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: spec-tree
+    name: Spec tree
+    description: Everything a component has to support, as a tree. Branches group the cases and each leaf is one case, something Claude builds or flags. Lanes on the right, like Example and Check, show which cases are covered, and the footer counts them.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the spec tree on the Table and Button pages in Paper.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/spec-tree.tsx
+    imports:
+      - platform: react
+        code: import { SpecTree, type SpecTreeNode } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: mark
+        name: Lane mark
+        description: What a leaf shows in each lane.
+        values:
+          - id: covered
+            description: A filled dot. The case has it.
+          - id: missing
+            description: A ring. The case is missing it, a gap to fill or flag.
+          - id: none
+            description: A dash, on a case that doesn't apply, like None under errors. Not counted.
+      - kind: enum
+        traitType: variant
+        id: label
+        name: Label
+        description: How a label reads, from where it sits.
+        values:
+          - id: root
+            description: The component. Semibold.
+          - id: group
+            description: A first-level branch, like Variants or States. Medium.
+          - id: subgroup
+            description: A deeper branch. Regular, secondary.
+          - id: case
+            description: A leaf. Regular, primary; tertiary when it doesn't apply.
+      - kind: boolean
+        traitType: variant
+        id: lanes
+        name: Lanes
+        description: Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. Without lanes it's the tree and the number of cases.
+      - kind: boolean
+        traitType: state
+        id: overflow
+        name: Wider than its space
+        description: The whole block scrolls sideways, so the header, the lanes and the counts stay lined up.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: frame
+            definition: "`rounded-sm` with a `border-tertiary` border, on `bg-primary`, like a table's frame."
+          - term: header
+            definition: Optional, with lanes. "Part", then one 56px column per lane, in `text-label-12-medium` `text-tertiary` on `bg-secondary`, over a `divider-primary` rule. 8px top and bottom, 16px at the sides.
+          - term: tree
+            definition: "`text-mono-body-13`, one 20px row per leaf; 20px top and bottom, 16px at the sides. Each level of branches has a column of its own, as wide as its longest label plus 8px and a 16px line, so the levels line up."
+          - term: connector
+            definition: 1px `border-primary` lines from a branch to each of its children, 12px wide and 8px before the child's label.
+          - term: leaf
+            definition: The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane.
+          - term: footer
+            definition: The number of cases and, with lanes, how many are fully covered, in `text-label-12` `text-secondary`; each lane's count under it in `text-label-12-medium` `text-primary`. Under a `divider-secondary` rule; 10px top and bottom, 16px at the sides.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: leaf-is-a-case
+            level: must
+            statement: Make every leaf a case someone can see or test, like a size, a state or a key. Branches only group.
+          - level: should
+            statement: Group cases the same way on every page, starting with variants, sizes and states, then content, keyboard and errors.
+          - level: should
+            statement: Give a branch that doesn't apply a None leaf rather than leaving it out, so people can see it was thought about.
+          - level: must-not
+            statement: Show lanes when you don't know what's covered. Leave them off until the entry says.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: spec-tree#leaf-is-a-case
+            statement: Pass `tree` as nested `{ label, children }`; a node without children is a leaf. For lanes, pass `lanes` and give each leaf `coverage` in the same order, true for covered.
+          - level: should
+            statement: "Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts."
+    uses:
+      - to: color
+      - to: radius.sm
+      - to: type.body.13
+      - to: type.label.12

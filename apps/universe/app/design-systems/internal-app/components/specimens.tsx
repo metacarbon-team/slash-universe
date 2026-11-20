@@ -67,6 +67,7 @@ import {
   Select,
   Sidebar,
   SpaceSwitcher,
+  SpecTree,
   Switch,
   Tab,
   Table,
@@ -80,6 +81,7 @@ import {
   Tabs,
   Tooltip,
   type SortDescriptor,
+  type SpecTreeNode,
 } from "@slash-universe/internal-app";
 
 // ---- Layout helpers -----------------------------------------------------------------
@@ -1036,6 +1038,76 @@ function CanvasPlaygroundSpecimen() {
   );
 }
 
+// ---- Spec tree ------------------------------------------------------------------------
+
+const leaf = (label: string, example: boolean, check: boolean): SpecTreeNode => ({ label, coverage: [example, check] });
+const LANES = ["Example", "Check"];
+
+// Mock coverage, part of the Table page in Paper.
+const TABLE_TREE: SpecTreeNode = {
+  label: "Table",
+  children: [
+    {
+      label: "Row",
+      children: [
+        { label: "Interaction", children: [leaf("Normal", true, true), leaf("Hover", true, true), leaf("Selected", true, true)] },
+        { label: "Actions", children: [leaf("Move up", true, false), leaf("Move down", true, false), leaf("Add new", true, true), leaf("Delete", true, true)] },
+      ],
+    },
+    { label: "Keyboard support", children: [leaf("Enter", true, true), leaf("Tab", true, true), leaf("Arrow up", false, true)] },
+  ],
+};
+
+// Badge's traits, as its own page shows them.
+const BADGE_TREE: SpecTreeNode = {
+  label: "Badge",
+  children: [
+    { label: "Variant", children: ["neutral", "info", "success", "warning", "danger"].map((label) => ({ label })) },
+    { label: "Size", children: [{ label: "md" }, { label: "sm" }] },
+    { label: "Status dot", children: ["success", "info", "warning", "danger"].map((label) => ({ label })) },
+    { label: "Options", children: [{ label: "Icon" }] },
+  ],
+};
+
+const NONE_TREE: SpecTreeNode = {
+  label: "Button",
+  children: [
+    { label: "Keyboard", children: [leaf("Enter", true, true), leaf("Space", false, true)] },
+    { label: "Errors", children: [{ label: "None", none: true }] },
+  ],
+};
+
+function SpecTreeSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        title="Lanes"
+        description="A mark per lane on every case: a dot when it's covered, a ring when it's missing. The footer counts both."
+        code={`<SpecTree tree={table} lanes={["Example", "Check"]} />`}
+      >
+        <SpecTree tree={TABLE_TREE} lanes={LANES} className="w-full" />
+      </CanvasPlayground>
+      <CanvasPlayground
+        title="Without lanes"
+        description="The tree and the number of cases, as on every entry page until entries say what's covered."
+        code={`<SpecTree tree={badge} />`}
+      >
+        <SpecTree tree={BADGE_TREE} className="w-full" />
+      </CanvasPlayground>
+      <CanvasPlayground
+        title="None"
+        description="A case that doesn't apply: muted, with dashes, and left out of the counts."
+        code={[
+          `const errors = { label: "Errors", children: [{ label: "None", none: true }] };`,
+          `<SpecTree tree={{ label: "Button", children: [keyboard, errors] }} lanes={["Example", "Check"]} />`,
+        ].join("\n")}
+      >
+        <SpecTree tree={NONE_TREE} lanes={LANES} className="w-full" />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
 /** The playground for a component's page, if it has one. Add one here as each component gets its turn. */
 export function Playground({ id }: { id: string }) {
   switch (id) {
@@ -1049,7 +1121,7 @@ export function Playground({ id }: { id: string }) {
 // ---- Switch -------------------------------------------------------------------------
 
 // Specimens that are made of canvases bring their own frames; the rest sit in one.
-const OWN_CANVASES = new Set(["button", "canvas-playground"]);
+const OWN_CANVASES = new Set(["button", "canvas-playground", "spec-tree"]);
 
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
   const content = <SpecimenContent id={id} yaml={yaml} />;
@@ -1060,6 +1132,8 @@ function SpecimenContent({ id, yaml }: { id: string; yaml: string }) {
   switch (id) {
     case "canvas-playground":
       return <CanvasPlaygroundSpecimen />;
+    case "spec-tree":
+      return <SpecTreeSpecimen />;
     case "switch":
       return <SwitchSpecimen />;
     case "button":

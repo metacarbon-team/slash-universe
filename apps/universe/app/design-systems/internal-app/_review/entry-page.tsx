@@ -1,9 +1,9 @@
 // One component or pattern on its own page: what it is, how to import it, the
-// live examples, its traits and anatomy, its rules, and its files.
+// live examples, its spec tree and anatomy, its rules, and its files.
 
-import { CodeBlock, manifest } from "@slash-universe/internal-app";
+import { CodeBlock, manifest, SpecTree } from "@slash-universe/internal-app";
 import { Playground, Specimen } from "../components/specimens";
-import { Anatomy, Files, Guidelines, KindLine, Part, ReviewPage, StatusMeta, Text, TraitTree, type Entry, type Group } from "./entry";
+import { Anatomy, Files, Guidelines, KindLine, Part, ReviewPage, specTreeFor, StatusMeta, Text, type Entry, type Group } from "./entry";
 
 // The button entry as it's written, for the code block's examples.
 const buttonYaml = manifest.files.find((f) => f.path.endsWith("components/button.dsds.yaml"))?.yaml ?? "";
@@ -14,6 +14,7 @@ const PLAYGROUNDS = new Set(["button"]);
 
 export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
   const importLine = entry.imports?.[0]?.code;
+  const tree = specTreeFor(entry);
   return (
     <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
       <div className="flex flex-col gap-4">
@@ -31,9 +32,9 @@ export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
       <Part id="examples" title="Examples">
         <Specimen id={entry.id} yaml={excerpt} />
       </Part>
-      {entry.traits ? (
-        <Part id="traits" title="Traits">
-          <TraitTree entry={entry} />
+      {tree ? (
+        <Part id="spec-tree" title="Spec tree">
+          <SpecTree tree={tree} />
         </Part>
       ) : null}
       <Part id="anatomy" title="Anatomy">

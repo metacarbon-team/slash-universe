@@ -65,6 +65,9 @@ display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              a line under the title (no caption above the canvas), code a footer; as many plain canvases
              per page as needed, one per trait; at most one with controls
              (control.enum / control.boolean / control.text) and name, the page's playground)
+             SpecTree (everything a component supports, as a tree of { label, children }; each leaf is
+             a case; lanes like Example and Check with coverage per leaf; none: true for a case that
+             doesn't apply; no lanes until coverage is known)
 form         Field (label, description, error, invalid) around one Input or Select
              Input (sm md lg; icon, end)   Select (items, placeholder; sm md lg)
              Switch (on or off, takes effect at once; label)

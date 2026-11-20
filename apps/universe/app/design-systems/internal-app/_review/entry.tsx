@@ -1,11 +1,11 @@
 // Shared by the Internal app pages in the design system space: the nav (built
 // from the entries), the page frame, and the parts of a DSDS entry a page
-// shows (guidelines, traits, anatomy). Everything is read from the entries;
+// shows (guidelines, spec tree, anatomy). Everything is read from the entries;
 // nothing is hand-copied.
 
 import Link from "next/link";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr";
-import { Badge, manifest, PageHeader } from "@slash-universe/internal-app";
+import { Badge, manifest, PageHeader, type SpecTreeNode } from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "./theme-switcher";
 
 type Item = { id?: string; level?: string; statement?: string; term?: string; definition?: string };
@@ -204,36 +204,26 @@ export function Guidelines({ entry }: { entry: Entry }) {
 }
 
 /**
- * An entry's traits as a text tree, variants first:
- *   button
- *   ├─ variant      default · cta · ghost · danger · danger-bold
- *   └─ states       hover · pressed · focus · disabled · loading
+ * An entry's traits as a spec tree: a branch per enum with its values, then
+ * the on-or-off options, then the states.
+ *   Button ┬ Variant ┬ default
+ *          │         └ …
+ *          ├ Options ─ …
+ *          └ States  ─ …
+ * No lanes yet: entries don't say which cases have an example or a check.
  */
-export function TraitTree({ entry }: { entry: Entry }) {
+export function specTreeFor(entry: Entry): SpecTreeNode | null {
   const traits = entry.traits ?? [];
+  const nameOf = (t: { id: string; name?: string }) => t.name ?? t.id;
   const enums = traits.filter((t) => t.kind === "enum");
   const options = traits.filter((t) => t.kind === "boolean" && t.traitType === "variant");
   const states = traits.filter((t) => t.kind === "boolean" && t.traitType === "state");
-  const rows: Array<{ label: string; values: string[] }> = [
-    ...enums.map((t) => ({ label: (t.name ?? t.id).toLowerCase(), values: (t.values ?? []).map((v) => v.id) })),
-    ...(options.length ? [{ label: "options", values: options.map((t) => (t.name ?? t.id).toLowerCase()) }] : []),
-    ...(states.length ? [{ label: "states", values: states.map((t) => (t.name ?? t.id).toLowerCase()) }] : []),
+  const children: SpecTreeNode[] = [
+    ...enums.map((t) => ({ label: nameOf(t), children: (t.values ?? []).map((v) => ({ label: v.id })) })),
+    ...(options.length ? [{ label: "Options", children: options.map((t) => ({ label: nameOf(t) })) }] : []),
+    ...(states.length ? [{ label: "States", children: states.map((t) => ({ label: nameOf(t) })) }] : []),
   ];
-  if (!rows.length) return null;
-  return (
-    <div className="flex flex-col text-mono-body-13">
-      <span className="text-primary">{entry.id}</span>
-      {rows.map((row, i) => (
-        <div key={row.label} className="grid grid-cols-[28px_120px_1fr] items-baseline">
-          <span aria-hidden className="text-tertiary">
-            {i === rows.length - 1 ? "└─" : "├─"}
-          </span>
-          <span className="text-secondary">{row.label}</span>
-          <span className="text-primary">{row.values.join(" · ")}</span>
-        </div>
-      ))}
-    </div>
-  );
+  return children.length ? { label: entry.name, children } : null;
 }
 
 /** The anatomy definitions, as a two-column list. */

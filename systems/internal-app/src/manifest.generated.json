@@ -641,7 +641,7 @@
     },
     {
       "path": "manifest/components/canvas-playground.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-playground\n    name: Canvas playground\n    description: Components on a canvas, for every page of the design system. The canvas is always there; a header, a properties panel and a code footer show when you give them something. As a plain canvas it shows sizes, traits or a change to the API, as many as a page needs; with properties it's the page's one playground, where a control changes the component and its code.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Asked for in design review as a Storybook-like playground built from the system itself. Not in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-playground.tsx\n    imports:\n      - platform: react\n        code: import { CanvasPlayground, control } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Header\n        description: A header row with a title, shown when there's a title. Holds reset when there are properties.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: A line under the title, saying what the canvas shows or when to use it. Needs a title; it takes the place of a caption above the canvas.\n      - kind: boolean\n        traitType: variant\n        id: controls\n        name: Properties\n        description: A properties panel beside the canvas, shown when there are controls. Makes it a playground; one per page.\n      - kind: enum\n        traitType: variant\n        id: control\n        name: Property controls\n        description: One per property, picked from how the property is declared.\n        values:\n          - id: segmented\n            description: A choice of up to three options, like a size.\n          - id: select\n            description: A choice of four or more, like a button's variant.\n          - id: switch\n            description: On or off, like disabled.\n          - id: text\n            description: Free text, like a label.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Code footer\n        description: Code with a copy button, shown when there's code. A plain canvas takes it as `code`; a playground makes it from its properties, defaults left out, when it has the component's `name`.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Header actions\n        description: Extra controls in the header, before reset.\n      - kind: boolean\n        traitType: state\n        id: changed\n        name: Changed\n        description: Reset comes alive once any property is off its default.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: More controls than fit\n        description: The playground stops at 512px tall and the properties panel scrolls. The header, the footer and the canvas keep their size.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and a reset icon button when there are properties, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.\n          - term: content row\n            definition: The canvas, and the properties panel beside it when there is one. Takes the height left in the playground, which is at most 512px tall.\n          - term: canvas\n            definition: \"Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 16px apart, and wraps; it's live: hover, press and focus work.\"\n          - term: properties\n            definition: \"Optional. `w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit.\"\n          - term: footer\n            definition: Optional. Code, in a code block without its own frame. Same padding as the header.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-playground\n            level: must\n            statement: Give a page at most one canvas with properties, the playground, above its examples. The examples show every case at once; the playground lets people try combinations.\n          - level: should\n            statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title, a one-line description and its code. Use them for any page of the design system, including a change to an API.\n          - level: should-not\n            statement: Leave the title off a canvas that sits among others. Without one, people can't tell what it shows.\n          - level: should-not\n            statement: Put a caption above a canvas. Say it in the description, so each canvas has one header.\n          - level: should\n            statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.\n          - level: must\n            statement: Start every property at the component's default, so the first thing on the canvas is the component as it ships.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: canvas-playground#one-playground\n            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code. Either takes a `title` and, with it, a `description`; the types reject a description without a title.\n          - level: must\n            statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text(\"…\")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.\n          - level: should\n            statement: 'For a property that isn''t a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? \"icon={<Plus />}\" : null)`.'\n          - level: must\n            statement: Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out.\n    uses:\n      - to: switch\n      - to: segmented-control\n      - to: select\n      - to: input\n      - to: field\n      - to: icon-button\n      - to: code-block\n      - to: size.panel\n      - to: material.small\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-playground\n    name: Canvas playground\n    description: Components on a canvas, for every page of the design system. The canvas is always there; a header, a properties panel and a code footer show when you give them something. As a plain canvas it shows sizes, traits or a change to the API, as many as a page needs; with properties it's the page's one playground, where a control changes the component and its code.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Asked for in design review as a Storybook-like playground built from the system itself. Not in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-playground.tsx\n    imports:\n      - platform: react\n        code: import { CanvasPlayground, control } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Header\n        description: A header row with a title, shown when there's a title. Holds reset when there are properties.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: A line under the title, saying what the canvas shows or when to use it. Needs a title; it takes the place of a caption above the canvas.\n      - kind: boolean\n        traitType: variant\n        id: caption\n        name: Item captions\n        description: A small caption under each thing on the canvas, from CanvasPlayground.Item, usually the prop value it shows, like `cta` or `sm`. Captions line up along the bottom.\n      - kind: boolean\n        traitType: variant\n        id: controls\n        name: Properties\n        description: A properties panel beside the canvas, shown when there are controls. Makes it a playground; one per page.\n      - kind: enum\n        traitType: variant\n        id: control\n        name: Property controls\n        description: One per property, picked from how the property is declared.\n        values:\n          - id: segmented\n            description: A choice of up to three options, like a size.\n          - id: select\n            description: A choice of four or more, like a button's variant.\n          - id: switch\n            description: On or off, like disabled.\n          - id: text\n            description: Free text, like a label.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Code footer\n        description: Code with a copy button, shown when there's code. A plain canvas takes it as `code`; a playground makes it from its properties, defaults left out, when it has the component's `name`.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Header actions\n        description: Extra controls in the header, before reset.\n      - kind: boolean\n        traitType: state\n        id: changed\n        name: Changed\n        description: Reset comes alive once any property is off its default.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: More controls than fit\n        description: The playground stops at 512px tall and the properties panel scrolls. The header, the footer and the canvas keep their size.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and a reset icon button when there are properties, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.\n          - term: content row\n            definition: The canvas, and the properties panel beside it when there is one. Takes the height left in the playground, which is at most 512px tall.\n          - term: canvas\n            definition: \"Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; it's live: hover, press and focus work.\"\n          - term: item caption\n            definition: \"Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up.\"\n          - term: properties\n            definition: \"Optional. `w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit.\"\n          - term: footer\n            definition: Optional. Code, in a code block without its own frame. Same padding as the header.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-playground\n            level: must\n            statement: Give a page at most one canvas with properties, the playground, above its examples. The examples show every case at once; the playground lets people try combinations.\n          - level: should\n            statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title, a one-line description and its code. Use them for any page of the design system, including a change to an API.\n          - level: should\n            statement: Caption each thing on an example canvas with the prop value it shows, like `default` or `cta`, in CanvasPlayground.Item. Join two values with a middle dot, like `cta · loading`.\n          - level: should-not\n            statement: Leave the title off a canvas that sits among others. Without one, people can't tell what it shows.\n          - level: should-not\n            statement: Put a caption above a canvas. Say it in the description, so each canvas has one header.\n          - level: should\n            statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.\n          - level: must\n            statement: Start every property at the component's default, so the first thing on the canvas is the component as it ships.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: canvas-playground#one-playground\n            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code. Either takes a `title` and, with it, a `description`; the types reject a description without a title.\n          - level: must\n            statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text(\"…\")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.\n          - level: should\n            statement: 'For a property that isn''t a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? \"icon={<Plus />}\" : null)`.'\n          - level: must\n            statement: Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out.\n    uses:\n      - to: switch\n      - to: segmented-control\n      - to: select\n      - to: input\n      - to: field\n      - to: icon-button\n      - to: code-block\n      - to: size.panel\n      - to: material.small\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -693,6 +693,13 @@
                 "id": "description",
                 "name": "Description",
                 "description": "A line under the title, saying what the canvas shows or when to use it. Needs a title; it takes the place of a caption above the canvas."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "caption",
+                "name": "Item captions",
+                "description": "A small caption under each thing on the canvas, from CanvasPlayground.Item, usually the prop value it shows, like `cta` or `sm`. Captions line up along the bottom."
               },
               {
                 "kind": "boolean",
@@ -772,7 +779,11 @@
                   },
                   {
                     "term": "canvas",
-                    "definition": "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 16px apart, and wraps; it's live: hover, press and focus work."
+                    "definition": "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; it's live: hover, press and focus work."
+                  },
+                  {
+                    "term": "item caption",
+                    "definition": "Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up."
                   },
                   {
                     "term": "properties",
@@ -797,6 +808,10 @@
                   {
                     "level": "should",
                     "statement": "Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title, a one-line description and its code. Use them for any page of the design system, including a change to an API."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Caption each thing on an example canvas with the prop value it shows, like `default` or `cta`, in CanvasPlayground.Item. Join two values with a middle dot, like `cta · loading`."
                   },
                   {
                     "level": "should-not",
@@ -2581,6 +2596,204 @@
               },
               {
                 "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/spec-tree.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: spec-tree\n    name: Spec tree\n    description: Everything a component has to support, as a tree. Branches group the cases and each leaf is one case, something Claude builds or flags. Lanes on the right, like Example and Check, show which cases are covered, and the footer counts them.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the spec tree on the Table and Button pages in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/spec-tree.tsx\n    imports:\n      - platform: react\n        code: import { SpecTree, type SpecTreeNode } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: mark\n        name: Lane mark\n        description: What a leaf shows in each lane.\n        values:\n          - id: covered\n            description: A filled dot. The case has it.\n          - id: missing\n            description: A ring. The case is missing it, a gap to fill or flag.\n          - id: none\n            description: A dash, on a case that doesn't apply, like None under errors. Not counted.\n      - kind: enum\n        traitType: variant\n        id: label\n        name: Label\n        description: How a label reads, from where it sits.\n        values:\n          - id: root\n            description: The component. Semibold.\n          - id: group\n            description: A first-level branch, like Variants or States. Medium.\n          - id: subgroup\n            description: A deeper branch. Regular, secondary.\n          - id: case\n            description: A leaf. Regular, primary; tertiary when it doesn't apply.\n      - kind: boolean\n        traitType: variant\n        id: lanes\n        name: Lanes\n        description: Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. Without lanes it's the tree and the number of cases.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: Wider than its space\n        description: The whole block scrolls sideways, so the header, the lanes and the counts stay lined up.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"`rounded-sm` with a `border-tertiary` border, on `bg-primary`, like a table's frame.\"\n          - term: header\n            definition: Optional, with lanes. \"Part\", then one 56px column per lane, in `text-label-12-medium` `text-tertiary` on `bg-secondary`, over a `divider-primary` rule. 8px top and bottom, 16px at the sides.\n          - term: tree\n            definition: \"`text-mono-body-13`, one 20px row per leaf; 20px top and bottom, 16px at the sides. Each level of branches has a column of its own, as wide as its longest label plus 8px and a 16px line, so the levels line up.\"\n          - term: connector\n            definition: 1px `border-primary` lines from a branch to each of its children, 12px wide and 8px before the child's label.\n          - term: leaf\n            definition: The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane.\n          - term: footer\n            definition: The number of cases and, with lanes, how many are fully covered, in `text-label-12` `text-secondary`; each lane's count under it in `text-label-12-medium` `text-primary`. Under a `divider-secondary` rule; 10px top and bottom, 16px at the sides.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: leaf-is-a-case\n            level: must\n            statement: Make every leaf a case someone can see or test, like a size, a state or a key. Branches only group.\n          - level: should\n            statement: Group cases the same way on every page, starting with variants, sizes and states, then content, keyboard and errors.\n          - level: should\n            statement: Give a branch that doesn't apply a None leaf rather than leaving it out, so people can see it was thought about.\n          - level: must-not\n            statement: Show lanes when you don't know what's covered. Leave them off until the entry says.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: spec-tree#leaf-is-a-case\n            statement: Pass `tree` as nested `{ label, children }`; a node without children is a leaf. For lanes, pass `lanes` and give each leaf `coverage` in the same order, true for covered.\n          - level: should\n            statement: \"Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts.\"\n    uses:\n      - to: color\n      - to: radius.sm\n      - to: type.body.13\n      - to: type.label.12\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "spec-tree",
+            "name": "Spec tree",
+            "description": "Everything a component has to support, as a tree. Branches group the cases and each leaf is one case, something Claude builds or flags. Lanes on the right, like Example and Check, show which cases are covered, and the footer counts them.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "From the spec tree on the Table and Button pages in Paper."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/spec-tree.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { SpecTree, type SpecTreeNode } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "mark",
+                "name": "Lane mark",
+                "description": "What a leaf shows in each lane.",
+                "values": [
+                  {
+                    "id": "covered",
+                    "description": "A filled dot. The case has it."
+                  },
+                  {
+                    "id": "missing",
+                    "description": "A ring. The case is missing it, a gap to fill or flag."
+                  },
+                  {
+                    "id": "none",
+                    "description": "A dash, on a case that doesn't apply, like None under errors. Not counted."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "How a label reads, from where it sits.",
+                "values": [
+                  {
+                    "id": "root",
+                    "description": "The component. Semibold."
+                  },
+                  {
+                    "id": "group",
+                    "description": "A first-level branch, like Variants or States. Medium."
+                  },
+                  {
+                    "id": "subgroup",
+                    "description": "A deeper branch. Regular, secondary."
+                  },
+                  {
+                    "id": "case",
+                    "description": "A leaf. Regular, primary; tertiary when it doesn't apply."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "lanes",
+                "name": "Lanes",
+                "description": "Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. Without lanes it's the tree and the number of cases."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "overflow",
+                "name": "Wider than its space",
+                "description": "The whole block scrolls sideways, so the header, the lanes and the counts stay lined up."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "frame",
+                    "definition": "`rounded-sm` with a `border-tertiary` border, on `bg-primary`, like a table's frame."
+                  },
+                  {
+                    "term": "header",
+                    "definition": "Optional, with lanes. \"Part\", then one 56px column per lane, in `text-label-12-medium` `text-tertiary` on `bg-secondary`, over a `divider-primary` rule. 8px top and bottom, 16px at the sides."
+                  },
+                  {
+                    "term": "tree",
+                    "definition": "`text-mono-body-13`, one 20px row per leaf; 20px top and bottom, 16px at the sides. Each level of branches has a column of its own, as wide as its longest label plus 8px and a 16px line, so the levels line up."
+                  },
+                  {
+                    "term": "connector",
+                    "definition": "1px `border-primary` lines from a branch to each of its children, 12px wide and 8px before the child's label."
+                  },
+                  {
+                    "term": "leaf",
+                    "definition": "The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane."
+                  },
+                  {
+                    "term": "footer",
+                    "definition": "The number of cases and, with lanes, how many are fully covered, in `text-label-12` `text-secondary`; each lane's count under it in `text-label-12-medium` `text-primary`. Under a `divider-secondary` rule; 10px top and bottom, 16px at the sides."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "leaf-is-a-case",
+                    "level": "must",
+                    "statement": "Make every leaf a case someone can see or test, like a size, a state or a key. Branches only group."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Group cases the same way on every page, starting with variants, sizes and states, then content, keyboard and errors."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give a branch that doesn't apply a None leaf rather than leaving it out, so people can see it was thought about."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Show lanes when you don't know what's covered. Leave them off until the entry says."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "spec-tree#leaf-is-a-case"
+                      }
+                    ],
+                    "statement": "Pass `tree` as nested `{ label, children }`; a node without children is a leaf. For lanes, pass `lanes` and give each leaf `coverage` in the same order, true for covered."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color"
+              },
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "type.body.13"
+              },
+              {
+                "to": "type.label.12"
               }
             ]
           }
@@ -6328,7 +6541,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -6506,6 +6719,11 @@
           },
           {
             "href": "./components/select.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/spec-tree.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
