@@ -7,9 +7,10 @@
 //   ├─ header        when there's a title
 //   │  ├─ title
 //   │  ├─ description  when there's one: a line under the title
-//   │  └─ actions, then reset and full screen if there are properties
+//   │  └─ actions, then reset and expand if there are properties
 //   ├─ content row
 //   │  ├─ canvas     always: the components, live, on a dot grid
+//   │  │  └─ stage   when resizable: narrows from a handle on its right edge
 //   │  └─ properties when there are controls: one per property
 //   └─ footer        when there's code: given as `code`, or made from the properties
 //
@@ -39,12 +40,12 @@
 //     {(p) => <Button variant={p.variant} disabled={p.disabled}>{p.children}</Button>}
 //   </CanvasPlayground>
 //
-// A playground with properties can go full screen, for big components like a
-// table: it lays itself over the whole window, in place, so its values and
-// whatever the component keeps (a sort, a picked row) stay as they were.
+// A playground with properties can expand, for big components like a table:
+// it lays itself over the content pane it scrolls in, in place, so its values
+// and whatever the component keeps (a sort, a picked row) stay as they were.
 
 import { ArrowCounterClockwise, CornersIn, CornersOut } from "@phosphor-icons/react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/tv";
 import { CodeBlock } from "./code-block";
 import { Field } from "./field";
@@ -160,6 +161,113 @@ function ControlRow({ name, c, value, onChange }: { name: string; c: PlaygroundC
   );
 }
 
+// ---- Expanding -------------------------------------------------------------------------
+
+type Box = { top: number; left: number; width: number; height: number };
+
+/** The nearest ancestor that scrolls: the content pane a playground expands over. */
+function paneOf(el: HTMLElement) {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const { overflowY } = getComputedStyle(p);
+    if (overflowY === "auto" || overflowY === "scroll") return p;
+  }
+  return null;
+}
+
+/** The pane's box on screen, or the window's when nothing scrolls. */
+function paneBox(el: HTMLElement | null): Box {
+  const pane = el ? paneOf(el) : null;
+  const r = pane?.getBoundingClientRect() ?? { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+  return { top: r.top, left: r.left, width: r.width, height: r.height };
+}
+
+// ---- Stage -----------------------------------------------------------------------------
+
+// What's on a canvas: in a row, 24px apart, wrapping, in the middle.
+const CANVAS_LAYOUT = "flex-wrap content-center items-center justify-center gap-6";
+const STAGE_MIN = 120;
+
+/**
+ * A playground's canvas content, in a stage you can narrow from its right edge to see how the
+ * component wraps and truncates. Full width until dragged; dragging back out, a double-click, End
+ * or Enter fills it again. The stage stays centred, so its edge moves twice as far as the pointer
+ * would on its own and keeps up with it.
+ */
+function Stage({ children }: { children: ReactNode }) {
+  const [width, setWidth] = useState<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; width: number } | null>(null);
+
+  const current = () => stageRef.current?.getBoundingClientRect().width ?? 0;
+  // The widest it can be: the canvas, inside its padding. Reaching it means full width again.
+  const room = () => {
+    const canvas = stageRef.current?.parentElement;
+    if (!canvas) return Infinity;
+    const { paddingLeft, paddingRight } = getComputedStyle(canvas);
+    return canvas.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  };
+  const resize = (next: number) => setWidth(next >= room() ? null : Math.max(STAGE_MIN, Math.round(next)));
+
+  // When the room shrinks under the set width, like on collapsing the playground, fill it again
+  // rather than keep a width the stage can't have.
+  useEffect(() => {
+    const canvas = stageRef.current?.parentElement;
+    if (width === null || !canvas) return;
+    const observer = new ResizeObserver(() => {
+      if (width >= room()) setWidth(null);
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+    // room() reads the canvas each time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width]);
+
+  return (
+    <div
+      ref={stageRef}
+      style={width === null ? undefined : { width }}
+      className={cn("relative flex max-w-full min-w-0", CANVAS_LAYOUT, width === null ? "w-full" : "shrink-0")}
+    >
+      {children}
+      {width !== null ? <span className="absolute -top-6 right-0 text-mono-label-12 text-tertiary tabular-nums">{width}px</span> : null}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Canvas width"
+        aria-valuemin={STAGE_MIN}
+        aria-valuenow={width ?? undefined}
+        aria-valuetext={width === null ? "Full width" : `${width}px`}
+        tabIndex={0}
+        onPointerDown={(e) => {
+          // No text selection while dragging; focus the handle by hand instead.
+          e.preventDefault();
+          e.currentTarget.focus();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          drag.current = { x: e.clientX, width: current() };
+        }}
+        onPointerMove={(e) => {
+          if (drag.current) resize(drag.current.width + (e.clientX - drag.current.x) * 2);
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+        onDoubleClick={() => setWidth(null)}
+        onKeyDown={(e) => {
+          const step = e.shiftKey ? 64 : 8;
+          if (e.key === "ArrowLeft") resize(current() - step);
+          else if (e.key === "ArrowRight") resize(current() + step);
+          else if (e.key === "Home") resize(STAGE_MIN);
+          else if (e.key === "End" || e.key === "Enter") setWidth(null);
+          else return;
+          e.preventDefault();
+        }}
+        className="group absolute inset-y-0 -right-4 flex w-4 cursor-ew-resize touch-none items-center justify-center rounded-xs outline-none select-none focus-visible:outline-2 focus-visible:outline-focus"
+      >
+        <span className="h-8 w-1 rounded-full bg-current text-tertiary transition group-hover:text-primary group-focus-visible:text-primary" />
+      </div>
+    </div>
+  );
+}
+
 // ---- Playground ------------------------------------------------------------------------
 
 type Shell = {
@@ -167,6 +275,11 @@ type Shell = {
   actions?: ReactNode;
   /** An anchor, so a spec tree's example links can point at this canvas. */
   id?: string;
+  /**
+   * A handle on the right edge of what's on the canvas, to narrow it and see how it wraps and
+   * truncates. For components that fill their space, like a table; a button doesn't need it.
+   */
+  resizable?: boolean;
   className?: string;
 } & (
   | {
@@ -206,7 +319,7 @@ type CanvasOnly = Shell & {
 export type CanvasPlaygroundProps<C extends Record<string, PlaygroundControl> = Record<string, never>> = WithProperties<C> | CanvasOnly;
 
 export function CanvasPlayground<const C extends Record<string, PlaygroundControl> = Record<string, never>>(props: CanvasPlaygroundProps<C>) {
-  const { title, description, actions, id, className, children } = props;
+  const { title, description, actions, id, resizable = false, className, children } = props;
   const controls: Record<string, PlaygroundControl> = props.controls ?? {};
   const hasControls = Object.keys(controls).length > 0;
   const trailing = Boolean(actions) || hasControls;
@@ -215,40 +328,53 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
   const [values, setValues] = useState<Record<string, unknown>>(initial);
   const changed = Object.entries(controls).some(([k, c]) => values[k] !== initialOf(c));
 
-  const [fullScreen, setFullScreen] = useState(false);
+  // Expanded, the playground covers the content pane it scrolls in (on the review pages, the panel
+  // under the page header), so the sidebar and the header stay put. This is that pane's box.
+  const [expanded, setExpanded] = useState<Box | null>(null);
+  // The height it leaves behind while expanded, held open so the page under it doesn't move.
+  const [held, setHeld] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
+  const toggle = () => {
+    if (!expanded) setHeld(rootRef.current?.offsetHeight ?? 0);
+    setExpanded((box) => (box ? null : paneBox(rootRef.current)));
+  };
 
-  // Esc leaves full screen. It listens first (capture), while focus is still wherever it was: if a
-  // select or menu is open, focus is in its popup, so Esc closes that instead and leaves the next Esc
-  // to this.
   useEffect(() => {
-    if (!fullScreen) return;
-    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+    const root = rootRef.current;
+    if (!expanded || !root) return;
+    const pane = paneOf(root);
+    // Follow the pane when the window or the pane changes size.
+    const follow = () => setExpanded(paneBox(root));
+    const observer = new ResizeObserver(follow);
+    if (pane) observer.observe(pane);
+    window.addEventListener("resize", follow);
+    // What the playground covers goes inert, so Tab and screen readers skip it.
+    const covered: Element[] = [];
+    for (let el: Element = root; el.parentElement && el !== pane; el = el.parentElement) {
+      for (const sibling of el.parentElement.children) {
+        if (sibling !== el && !sibling.hasAttribute("inert")) {
+          sibling.setAttribute("inert", "");
+          covered.push(sibling);
+        }
+      }
+      if (el.parentElement === pane) break;
+    }
+    // Esc collapses it. It listens first (capture), while focus is still wherever it was: if a select
+    // or menu is open, focus is in its popup, so Esc closes that instead and leaves the next Esc to this.
+    const onKeyDown = (e: KeyboardEvent) => {
       const active = document.activeElement;
-      if (e.key === "Escape" && (active === document.body || rootRef.current?.contains(active))) setFullScreen(false);
+      if (e.key === "Escape" && (active === document.body || root.contains(active))) setExpanded(null);
     };
     document.addEventListener("keydown", onKeyDown, { capture: true });
-    return () => document.removeEventListener("keydown", onKeyDown, { capture: true });
-  }, [fullScreen]);
-
-  // In full screen, Tab goes round the playground and never reaches the page under it.
-  const keepTabInside = (e: KeyboardEvent<HTMLDivElement>) => {
-    const root = rootRef.current;
-    if (!fullScreen || e.key !== "Tab" || !root || !root.contains(e.target as Node)) return;
-    const focusable = [...root.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [tabindex]")].filter(
-      (el) => el.tabIndex >= 0 && !el.matches(":disabled") && el.getClientRects().length > 0,
-    );
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last?.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first?.focus();
-    }
-  };
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", follow);
+      covered.forEach((el) => el.removeAttribute("inert"));
+      document.removeEventListener("keydown", onKeyDown, { capture: true });
+    };
+    // Set up once per expand; following the pane's size updates the box without starting over.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Boolean(expanded)]);
 
   const content = typeof children === "function" ? children(values as PlaygroundValues<C>) : children;
   const code =
@@ -261,21 +387,21 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
         : props.code;
 
   return (
-    // At most 512px tall: the header and footer keep their size, the content row gives way, and the
-    // properties panel scrolls when its controls don't fit. The canvas never gets shorter than 160px,
-    // or 240px beside properties. Full screen, it covers the window instead, under popups (z-50) so a
-    // select or a tooltip still opens above it.
+    // The content row is at most 512px tall; the header and footer add to it, so long code is never
+    // cut off. Past 512px the canvas and the properties panel scroll. The canvas never gets shorter
+    // than 160px, or 240px beside properties. Expanded, it covers the content pane instead, flush with
+    // it (no ring, the shell's bottom corners), under popups (z-50) so a select or a tooltip still opens
+    // above it, and the content row takes what's left.
+    <>
+    {expanded ? <div aria-hidden style={{ height: held }} /> : null}
     <div
       ref={rootRef}
       id={id}
-      role={fullScreen ? "dialog" : undefined}
-      aria-modal={fullScreen || undefined}
-      aria-labelledby={fullScreen && title ? titleId : undefined}
-      onKeyDown={keepTabInside}
+      style={expanded ?? undefined}
       className={cn(
-        "flex max-h-128 min-w-0 scroll-mt-6 flex-col overflow-hidden rounded-md bg-primary material-small",
+        "flex min-w-0 scroll-mt-6 flex-col overflow-hidden bg-primary",
+        expanded ? "fixed z-40 rounded-b-sm" : "rounded-md material-small",
         className,
-        fullScreen && "fixed inset-0 z-40 max-h-none rounded-none",
       )}
     >
       {title || actions ? (
@@ -283,9 +409,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
         // below, so its 20px line centres on their 28px and a description doesn't pull them down.
         <div className="flex shrink-0 items-start gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
           <div className={cn("flex min-w-0 flex-1 flex-col", trailing && "py-1")}>
-            <span id={titleId} className="truncate text-label-14-medium text-primary">
-              {title}
-            </span>
+            <span className="truncate text-label-14-medium text-primary">{title}</span>
             {title && description ? <p className="text-body-13 text-secondary">{description}</p> : null}
           </div>
           {actions}
@@ -293,18 +417,24 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
             <>
               <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
               <IconButton
-                icon={fullScreen ? <CornersIn /> : <CornersOut />}
-                label={fullScreen ? "Exit full screen" : "Full screen"}
+                icon={expanded ? <CornersIn /> : <CornersOut />}
+                label={expanded ? "Collapse" : "Expand"}
+                aria-expanded={Boolean(expanded)}
                 size="sm"
-                onClick={() => setFullScreen((on) => !on)}
+                onClick={toggle}
               />
             </>
           ) : null}
         </div>
       ) : null}
-      <div className={cn("flex flex-1", hasControls ? "min-h-60" : "min-h-40")}>
-        <div className="flex min-w-0 flex-1 flex-wrap content-center items-center justify-center gap-6 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8">
-          {content}
+      <div className={cn("flex flex-1", hasControls ? "min-h-60" : "min-h-40", !expanded && "max-h-128")}>
+        <div
+          className={cn(
+            "flex min-w-0 flex-1 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8",
+            resizable ? "justify-center" : CANVAS_LAYOUT,
+          )}
+        >
+          {resizable ? <Stage>{content}</Stage> : content}
         </div>
         {hasControls ? (
           <div
@@ -325,6 +455,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
         </div>
       ) : null}
     </div>
+    </>
   );
 }
 

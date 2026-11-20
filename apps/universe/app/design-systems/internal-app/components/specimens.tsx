@@ -659,6 +659,7 @@ function TableSpecimen() {
     <div className="flex flex-col gap-6">
       <CanvasPlayground
         id="example-records"
+        resizable
         title="Records"
         description="Rows people scan, sort and pick, like members. On a page they sit straight on the panel, without the frame."
         code={[`<Table aria-label="Members" selectionMode="single" sortDescriptor={sort} onSortChange={setSort}>`, `  …`, `</Table>`].join("\n")}
@@ -1326,7 +1327,7 @@ function PlaygroundTable({ p }: { p: TableValues }) {
 
 function TablePlayground() {
   return (
-    <CanvasPlayground title="Table" controls={TABLE_CONTROLS} code={tableCode}>
+    <CanvasPlayground title="Table" resizable controls={TABLE_CONTROLS} code={tableCode}>
       {(p) => <PlaygroundTable p={p} />}
     </CanvasPlayground>
   );

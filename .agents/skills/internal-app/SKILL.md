@@ -67,7 +67,8 @@ display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              a line under the title (no caption above the canvas), code a footer; as many plain canvases
              per page as needed, one per trait; at most one with controls
              (control.enum / control.boolean / control.text) and name, the page's playground,
-             which has reset and full screen in its header)
+             which has reset and expand in its header; resizable for components that fill
+             their space, like a table, to test wrapping and truncation)
              SpecTree (everything a component supports, as a tree of { label, children }; each leaf is
              a case; lanes like Example and Check with coverage per leaf, a string links the mark;
              none: true for a case that doesn't apply; no lanes until coverage is known)

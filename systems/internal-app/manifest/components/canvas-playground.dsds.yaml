@@ -73,15 +73,20 @@ entries:
         name: Changed
         description: Reset comes alive once any property is off its default.
       - kind: boolean
+        traitType: variant
+        id: resizable
+        name: Resizable
+        description: A handle on the right edge of what's on the canvas narrows it, to see how a component wraps and truncates. For components that fill their space, like a table, not a button.
+      - kind: boolean
         traitType: state
-        id: fullScreen
-        name: Full screen
-        description: A playground with properties can cover the whole window, for big components like a table, with the canvas filling what the properties panel leaves. It stays in place, so the values and the component's own state, like a sort or a picked row, carry over. Esc or the same button closes it; an open select closes first. Tab stays inside, and screen readers hear a dialog named by the title.
+        id: expanded
+        name: Expanded
+        description: A playground with properties can expand over the content pane it scrolls in, for big components like a table, so the sidebar and the page header stay where they are. It stays in place, so the values and the component's own state, like a sort or a picked row, carry over, and the page under it doesn't move. What it covers goes inert. Esc or the same button collapses it; an open select closes first.
       - kind: boolean
         traitType: state
         id: overflow
         name: More controls than fit
-        description: The playground stops at 512px tall and the properties panel scrolls. The header, the footer and the canvas keep their size.
+        description: The content row stops at 512px tall and the properties panel scrolls. The header and the footer add to it, so long code is never cut off.
     sections:
       - kind: definitions
         context: anatomy
@@ -89,11 +94,11 @@ entries:
         title: Anatomy
         items:
           - term: header
-            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and, when there are properties, reset and full-screen icon buttons, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.
+            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and, when there are properties, reset and expand icon buttons, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.
           - term: content row
-            definition: The canvas, and the properties panel beside it when there is one. Takes the height left in the playground, which is at most 512px tall.
+            definition: The canvas, and the properties panel beside it when there is one. At most 512px tall; the header and footer sit outside that. Expanded, it takes the height they leave.
           - term: canvas
-            definition: "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; it's live: hover, press and focus work."
+            definition: "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; it's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift)."
           - term: item caption
             definition: "Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up."
           - term: properties
