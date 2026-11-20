@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: radius
+    name: Radii
+    description: Corner radii. Almost everything is 4px; icon tiles are 8px.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: generated
+        author: generated
+        note: Values taken from the Review app screens in Paper.
+    sections:
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use 4px for anything that holds content or takes input. Step down to 3px only for something nested inside a 4px control.
+          - level: must
+            statement: Keep avatars and status dots fully round, and nothing else.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            statement: Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px) and `rounded-full`. Tailwind's other radii don't exist here.
+
+  - kind: token
+    id: radius.xs
+    name: Extra small
+    description: Things nested inside a 4px control, like a segment or a keyboard hint. 3px.
+    tokenType: dimension
+    source: ../tokens/radius.tokens.json#/radius/xs
+    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: rounded-xs } }
+  - kind: token
+    id: radius.sm
+    name: Small
+    description: "The default: panels, buttons, inputs, badges, menus and dialogs. 4px."
+    tokenType: dimension
+    source: ../tokens/radius.tokens.json#/radius/sm
+    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: rounded-sm } }
+  - kind: token
+    id: radius.md
+    name: Medium
+    description: Icon tiles. 8px.
+    tokenType: dimension
+    source: ../tokens/radius.tokens.json#/radius/md
+    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: rounded-md } }
+  - kind: token
+    id: radius.full
+    name: Full
+    description: Avatars and status dots.
+    tokenType: dimension
+    source: ../tokens/radius.tokens.json#/radius/full
+    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: rounded-full } }

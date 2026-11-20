@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: size
+    name: Sizes
+    description: Fixed heights and widths for icons, controls, rows and layout, so the same thing is the same size everywhere.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: generated
+        author: generated
+        note: Taken from the Review app screens in Paper. Paper's 30px search and filters are 32px here.
+    sections:
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: must
+            statement: Use the size token for a control, row or panel instead of a number, so one change reaches every screen.
+          - level: should
+            statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            statement: Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md`, `h-row-lg` and `w-sidebar`.
+
+  - kind: token
+    id: size.icon.sm
+    name: Icon small
+    description: Icons inside badges, carets and small buttons. 12px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icon/sm
+    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icon-sm } }
+  - kind: token
+    id: size.icon.md
+    name: Icon
+    description: The default icon size. 16px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icon/md
+    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icon-md } }
+  - kind: token
+    id: size.avatar.sm
+    name: Avatar small
+    description: People in tables, menus and the account box. 20px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/avatar/sm
+    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-avatar-sm } }
+  - kind: token
+    id: size.avatar.lg
+    name: Avatar large
+    description: A person's detail panel header. 40px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/avatar/lg
+    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-avatar-lg } }
+  - kind: token
+    id: size.tile
+    name: Tile
+    description: The icon tile that starts a canvas row. 32px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/tile
+    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-tile } }
+  - kind: token
+    id: size.control.sm
+    name: Control small
+    description: Nav items and segments inside a segmented control. 28px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/control/sm
+    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: h-control-sm } }
+  - kind: token
+    id: size.control.md
+    name: Control
+    description: Buttons, inputs, filters and the space switcher. 32px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/control/md
+    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: h-control-md } }
+  - kind: token
+    id: size.control.lg
+    name: Control large
+    description: Selects in a side panel and the account box. 36px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/control/lg
+    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: h-control-lg } }
+  - kind: token
+    id: size.row.md
+    name: Row
+    description: Table rows with one line of text, like members. 52px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/row/md
+    metadata: { group: size.row, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: h-row-md } }
+  - kind: token
+    id: size.row.lg
+    name: Row large
+    description: Table rows with a title and a description, like canvases. 56px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/row/lg
+    metadata: { group: size.row, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: h-row-lg } }
+  - kind: token
+    id: size.table-head
+    name: Table head
+    description: A table's header row. 32px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/table-head
+    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: h-table-head } }
+  - kind: token
+    id: size.header
+    name: Page header
+    description: A page header. 52px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/header
+    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: h-header } }
+  - kind: token
+    id: size.sidebar
+    name: Sidebar
+    description: The navigation panel. 248px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/sidebar
+    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: w-sidebar } }
+  - kind: token
+    id: size.panel
+    name: Detail panel
+    description: A detail panel on the right. 320px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/panel
+    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: w-panel } }
+  - kind: token
+    id: size.popover
+    name: Popover
+    description: Popovers and menus with descriptions. 300px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/popover
+    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: w-popover } }
+  - kind: token
+    id: size.dialog
+    name: Dialog
+    description: A dialog. 520px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/dialog
+    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: w-dialog } }

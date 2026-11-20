@@ -1,0 +1,47 @@
+/* Internal app system styles. Import once, after tailwindcss:
+     @import "tailwindcss";
+     @import "@slash-universe/internal-app/styles.css";
+*/
+
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./theme.css";
+
+/* Let Tailwind see the classes the system's components use. */
+@source "./";
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--background-color-canvas);
+    color: var(--text-color-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--text-body--font-weight);
+  }
+
+  ::selection {
+    background-color: var(--color-selection);
+    color: var(--text-color-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+  }
+}

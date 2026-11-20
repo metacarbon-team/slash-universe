@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: motion
+    name: Motion
+    description: Quick and quiet. Hovers, menus and dialogs fade; nothing bounces or slides far.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: generated
+        author: generated
+        note: Paper has no motion; these are a starting point.
+    sections:
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use fast (120ms) for hover and press feedback, base (200ms) for menus, popovers and dialogs.
+          - level: must
+            statement: Respect reduced motion. Fades may stay; movement goes.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            statement: "`transition` already uses fast and the standard easing. For base, add `duration-(--duration-base)`."
+
+  - kind: token
+    id: motion.duration.fast
+    name: Fast
+    description: Hover and press feedback. The default for transitions. 120ms.
+    tokenType: duration
+    source: ../tokens/motion.tokens.json#/motion/duration/fast
+    metadata: { group: motion.duration, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: transition (default) } }
+  - kind: token
+    id: motion.duration.base
+    name: Base
+    description: Menus, popovers and dialogs opening and closing. 200ms.
+    tokenType: duration
+    source: ../tokens/motion.tokens.json#/motion/duration/base
+    metadata: { group: motion.duration, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: duration-(--duration-base) } }
+  - kind: token
+    id: motion.easing.standard
+    name: Standard
+    description: Every transition.
+    tokenType: cubicBezier
+    source: ../tokens/motion.tokens.json#/motion/easing/standard
+    metadata: { group: motion.easing, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: ease-standard } }

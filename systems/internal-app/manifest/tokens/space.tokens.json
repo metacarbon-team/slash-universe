@@ -1,0 +1,23 @@
+{
+  "$description": "Spacing. One unit is 1px, so a utility's number is its size in pixels: p-12 is 12px, gap-6 is 6px.",
+  "space": {
+    "$type": "dimension",
+    "unit": { "$value": { "value": 1, "unit": "px" }, "$description": "The multiplier behind every spacing and sizing utility." },
+    "scale": {
+      "$description": "The steps to use for padding, gaps and margins.",
+      "0": { "$value": { "value": 0, "unit": "px" } },
+      "2": { "$value": { "value": 2, "unit": "px" }, "$description": "Inside segmented controls and quick filter groups." },
+      "4": { "$value": { "value": 4, "unit": "px" }, "$description": "Popover padding, gaps between chips." },
+      "6": { "$value": { "value": 6, "unit": "px" }, "$description": "App gutter between panels, icon-to-label in small controls." },
+      "8": { "$value": { "value": 8, "unit": "px" }, "$description": "Icon-to-label, nav item padding, gaps in a row of controls." },
+      "10": { "$value": { "value": 10, "unit": "px" }, "$description": "Sidebar padding, input padding." },
+      "12": { "$value": { "value": 12, "unit": "px" }, "$description": "Gaps between sidebar groups, button padding." },
+      "16": { "$value": { "value": 16, "unit": "px" }, "$description": "Page and table side padding, dialog padding." },
+      "20": { "$value": { "value": 20, "unit": "px" }, "$description": "Gaps between table columns." },
+      "24": { "$value": { "value": 24, "unit": "px" }, "$description": "Space between sections inside a page." },
+      "32": { "$value": { "value": 32, "unit": "px" }, "$description": "Space above a page heading." },
+      "48": { "$value": { "value": 48, "unit": "px" }, "$description": "Space between major page sections." },
+      "64": { "$value": { "value": 64, "unit": "px" }, "$description": "Empty-state padding." }
+    }
+  }
+}

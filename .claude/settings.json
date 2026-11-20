@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Bash(vercel env pull:*)",
+      "Bash(npx vercel env pull:*)",
+      "Bash(pnpm dlx vercel env pull:*)",
+      "Bash(pnpm vercel env pull:*)",
+      "Bash(vercel env ls:*)",
+      "Bash(cat .env:*)",
+      "Bash(cat .env.:*)",
+      "Bash(printenv:*)",
+      "Bash(env)"
+    ]
+  }
+}

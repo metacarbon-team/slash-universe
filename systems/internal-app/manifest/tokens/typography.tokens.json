@@ -1,0 +1,130 @@
+{
+  "$description": "Inter for everything, JetBrains Mono for code and ids. Body text is 14px.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": { "$value": ["Inter Variable", "Inter", "system-ui", "sans-serif"], "$description": "Every piece of UI text." },
+      "mono": { "$value": ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "monospace"], "$description": "Code, YAML, ids and commands." }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "normal": { "$value": 400, "$description": "Body text and descriptions." },
+      "medium": { "$value": 500, "$description": "Names, labels and the current nav item." },
+      "semibold": { "$value": 600, "$description": "Page titles and the space name." }
+    }
+  },
+  "type": {
+    "$type": "typography",
+    "$description": "Text styles. lineHeight is a multiplier of fontSize, as DTCG requires; each one lands on a whole pixel.",
+    "display": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 28, "unit": "px" },
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": { "value": -0.56, "unit": "px" },
+        "lineHeight": 1.2857
+      },
+      "$description": "The name at the top of a design system entry page. 28 / 36."
+    },
+    "heading": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 20, "unit": "px" },
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": { "value": -0.2, "unit": "px" },
+        "lineHeight": 1.4
+      },
+      "$description": "Section headings on a long page, like an entry page. 20 / 28."
+    },
+    "title": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 18, "unit": "px" },
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": { "value": -0.18, "unit": "px" },
+        "lineHeight": 1.3333
+      },
+      "$description": "Page titles. 18 / 24."
+    },
+    "lead": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 16, "unit": "px" },
+        "fontWeight": "{font.weight.normal}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.5
+      },
+      "$description": "The one-line description under a display title. 16 / 24."
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 14, "unit": "px" },
+        "fontWeight": "{font.weight.normal}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.4286
+      },
+      "$description": "The default for UI text, names and table cells. 14 / 20."
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 13, "unit": "px" },
+        "fontWeight": "{font.weight.medium}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3846
+      },
+      "$description": "Segmented controls and quick filters. 13 / 18."
+    },
+    "small": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": "{font.weight.normal}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3333
+      },
+      "$description": "Counts, column headers, ids, badges and hints. 12 / 16."
+    },
+    "micro": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 11, "unit": "px" },
+        "fontWeight": "{font.weight.medium}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.2727
+      },
+      "$description": "Keyboard hints. 11 / 14."
+    },
+    "initials": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": { "value": 9, "unit": "px" },
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3333
+      },
+      "$description": "Initials inside a 20px avatar only. 9 / 12."
+    },
+    "code": {
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": "{font.weight.normal}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3333
+      },
+      "$description": "Inline code, ids and commands. 12 / 16."
+    },
+    "code-block": {
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": "{font.weight.normal}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.6667
+      },
+      "$description": "Multi-line code and YAML. 12 / 20."
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$description": "Fixed sizes for controls, rows and layout. Each becomes a sizing utility, like h-control-md or w-sidebar.",
+  "size": {
+    "$type": "dimension",
+    "icon": {
+      "sm": { "$value": { "value": 12, "unit": "px" }, "$description": "Icons inside badges, carets and small buttons." },
+      "md": { "$value": { "value": 16, "unit": "px" }, "$description": "The default icon size." }
+    },
+    "avatar": {
+      "sm": { "$value": { "value": 20, "unit": "px" }, "$description": "People in tables, menus and the account box." },
+      "lg": { "$value": { "value": 40, "unit": "px" }, "$description": "A person's detail panel header." }
+    },
+    "tile": { "$value": { "value": 32, "unit": "px" }, "$description": "The icon tile that starts a canvas row." },
+    "control": {
+      "sm": { "$value": { "value": 28, "unit": "px" }, "$description": "Nav items and segments inside a segmented control." },
+      "md": { "$value": { "value": 32, "unit": "px" }, "$description": "Buttons, inputs, filters and the space switcher." },
+      "lg": { "$value": { "value": 36, "unit": "px" }, "$description": "Selects in a side panel and the account box." }
+    },
+    "row": {
+      "md": { "$value": { "value": 52, "unit": "px" }, "$description": "Table rows with one line of text, like members." },
+      "lg": { "$value": { "value": 56, "unit": "px" }, "$description": "Table rows with a title and a description, like canvases." }
+    },
+    "table-head": { "$value": { "value": 32, "unit": "px" }, "$description": "A table's header row." },
+    "header": { "$value": { "value": 52, "unit": "px" }, "$description": "A page header." },
+    "sidebar": { "$value": { "value": 248, "unit": "px" }, "$description": "The navigation panel." },
+    "panel": { "$value": { "value": 320, "unit": "px" }, "$description": "A detail panel on the right." },
+    "popover": { "$value": { "value": 300, "unit": "px" }, "$description": "Popovers and menus with descriptions." },
+    "dialog": { "$value": { "value": 520, "unit": "px" }, "$description": "A dialog." }
+  }
+}

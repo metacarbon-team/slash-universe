@@ -1,0 +1,1887 @@
+[
+  {
+    "id": "gray.0",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffffff",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/0"
+  },
+  {
+    "id": "gray.25",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fafafa",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9804,
+        0.9804,
+        0.9804
+      ],
+      "hex": "#fafafa"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/25"
+  },
+  {
+    "id": "gray.50",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f5f5f5",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9608,
+        0.9608,
+        0.9608
+      ],
+      "hex": "#f5f5f5"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/50"
+  },
+  {
+    "id": "gray.75",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f2f2f2",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.949,
+        0.949,
+        0.949
+      ],
+      "hex": "#f2f2f2"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/75"
+  },
+  {
+    "id": "gray.100",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f0f0f0",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9412,
+        0.9412,
+        0.9412
+      ],
+      "hex": "#f0f0f0"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/100"
+  },
+  {
+    "id": "gray.125",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ededed",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9294,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#ededed"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/125"
+  },
+  {
+    "id": "gray.150",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ebebeb",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9216,
+        0.9216,
+        0.9216
+      ],
+      "hex": "#ebebeb"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/150"
+  },
+  {
+    "id": "gray.200",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#e5e5e5",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.898,
+        0.898,
+        0.898
+      ],
+      "hex": "#e5e5e5"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/200"
+  },
+  {
+    "id": "gray.300",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#d4d4d4",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8314,
+        0.8314,
+        0.8314
+      ],
+      "hex": "#d4d4d4"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/300"
+  },
+  {
+    "id": "gray.500",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#8a8a8a",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5412,
+        0.5412,
+        0.5412
+      ],
+      "hex": "#8a8a8a"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/500"
+  },
+  {
+    "id": "gray.700",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#5e5e5e",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3686,
+        0.3686,
+        0.3686
+      ],
+      "hex": "#5e5e5e"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/700"
+  },
+  {
+    "id": "gray.900",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#1a1a1a",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.102,
+        0.102,
+        0.102
+      ],
+      "hex": "#1a1a1a"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/900"
+  },
+  {
+    "id": "gray.1000",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#000000",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "hex": "#000000"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/gray/1000"
+  },
+  {
+    "id": "amber.50",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fff4e0",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        0.9569,
+        0.8784
+      ],
+      "hex": "#fff4e0"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/amber/50"
+  },
+  {
+    "id": "amber.400",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#e5b23a",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.898,
+        0.698,
+        0.2275
+      ],
+      "hex": "#e5b23a"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/amber/400"
+  },
+  {
+    "id": "amber.600",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#b07a0e",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6902,
+        0.4784,
+        0.0549
+      ],
+      "hex": "#b07a0e"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/amber/600"
+  },
+  {
+    "id": "amber.800",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#8a5a00",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5412,
+        0.3529,
+        0
+      ],
+      "hex": "#8a5a00"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/amber/800"
+  },
+  {
+    "id": "green.500",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#30a46c",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.6431,
+        0.4235
+      ],
+      "hex": "#30a46c"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/green/500"
+  },
+  {
+    "id": "red.600",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#c93d3d",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7882,
+        0.2392,
+        0.2392
+      ],
+      "hex": "#c93d3d"
+    },
+    "cssVar": null,
+    "utility": null,
+    "source": "manifest/tokens/color.tokens.json#/red/600"
+  },
+  {
+    "id": "color.bg.canvas",
+    "type": "color",
+    "description": "The app background behind the panels.",
+    "aliasOf": "gray.75",
+    "css": "#f2f2f2",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.949,
+        0.949,
+        0.949
+      ],
+      "hex": "#f2f2f2"
+    },
+    "cssVar": "--background-color-canvas",
+    "utility": "bg-canvas",
+    "source": "manifest/tokens/color.tokens.json#/color/bg/canvas"
+  },
+  {
+    "id": "color.bg.surface",
+    "type": "color",
+    "description": "Panels, popovers and dialogs.",
+    "aliasOf": "gray.0",
+    "css": "#ffffff",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "cssVar": "--background-color-surface",
+    "utility": "bg-surface",
+    "source": "manifest/tokens/color.tokens.json#/color/bg/surface"
+  },
+  {
+    "id": "color.bg.subtle",
+    "type": "color",
+    "description": "Row hover and code blocks.",
+    "aliasOf": "gray.25",
+    "css": "#fafafa",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9804,
+        0.9804,
+        0.9804
+      ],
+      "hex": "#fafafa"
+    },
+    "cssVar": "--background-color-subtle",
+    "utility": "bg-subtle",
+    "source": "manifest/tokens/color.tokens.json#/color/bg/subtle"
+  },
+  {
+    "id": "color.bg.muted",
+    "type": "color",
+    "description": "Menu item hover.",
+    "aliasOf": "gray.50",
+    "css": "#f5f5f5",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9608,
+        0.9608,
+        0.9608
+      ],
+      "hex": "#f5f5f5"
+    },
+    "cssVar": "--background-color-muted",
+    "utility": "bg-muted",
+    "source": "manifest/tokens/color.tokens.json#/color/bg/muted"
+  },
+  {
+    "id": "color.bg.selected",
+    "type": "color",
+    "description": "The current nav item, segmented control tracks and icon tiles.",
+    "aliasOf": "gray.100",
+    "css": "#f0f0f0",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9412,
+        0.9412,
+        0.9412
+      ],
+      "hex": "#f0f0f0"
+    },
+    "cssVar": "--background-color-selected",
+    "utility": "bg-selected",
+    "source": "manifest/tokens/color.tokens.json#/color/bg/selected"
+  },
+  {
+    "id": "color.bg.emphasis",
+    "type": "color",
+    "description": "Neutral badges and pressed controls.",
+    "aliasOf": "gray.125",
+    "css": "#ededed",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9294,
+        0.9294,
+        0.9294
+      ],
+      "hex": "#ededed"
+    },
+    "cssVar": "--background-color-emphasis",
+    "utility": "bg-emphasis",
+    "source": "manifest/tokens/color.tokens.json#/color/bg/emphasis"
+  },
+  {
+    "id": "color.bg.inverse",
+    "type": "color",
+    "description": "Primary buttons and the space mark.",
+    "aliasOf": "gray.900",
+    "css": "#1a1a1a",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.102,
+        0.102,
+        0.102
+      ],
+      "hex": "#1a1a1a"
+    },
+    "cssVar": "--background-color-inverse",
+    "utility": "bg-inverse",
+    "source": "manifest/tokens/color.tokens.json#/color/bg/inverse"
+  },
+  {
+    "id": "color.bg.overlay",
+    "type": "color",
+    "description": "The scrim behind a dialog.",
+    "aliasOf": null,
+    "css": "#00000052",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.32,
+      "hex": "#000000"
+    },
+    "cssVar": "--background-color-overlay",
+    "utility": "bg-overlay",
+    "source": "manifest/tokens/color.tokens.json#/color/bg/overlay"
+  },
+  {
+    "id": "color.text.primary",
+    "type": "color",
+    "description": "Titles, values and body text.",
+    "aliasOf": "gray.900",
+    "css": "#1a1a1a",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.102,
+        0.102,
+        0.102
+      ],
+      "hex": "#1a1a1a"
+    },
+    "cssVar": "--text-color-primary",
+    "utility": "text-primary",
+    "source": "manifest/tokens/color.tokens.json#/color/text/primary"
+  },
+  {
+    "id": "color.text.secondary",
+    "type": "color",
+    "description": "Descriptions and inactive nav items.",
+    "aliasOf": "gray.700",
+    "css": "#5e5e5e",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3686,
+        0.3686,
+        0.3686
+      ],
+      "hex": "#5e5e5e"
+    },
+    "cssVar": "--text-color-secondary",
+    "utility": "text-secondary",
+    "source": "manifest/tokens/color.tokens.json#/color/text/secondary"
+  },
+  {
+    "id": "color.text.tertiary",
+    "type": "color",
+    "description": "Counts, column headers, timestamps and hints. Never for something someone has to read to act.",
+    "aliasOf": "gray.500",
+    "css": "#8a8a8a",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5412,
+        0.5412,
+        0.5412
+      ],
+      "hex": "#8a8a8a"
+    },
+    "cssVar": "--text-color-tertiary",
+    "utility": "text-tertiary",
+    "source": "manifest/tokens/color.tokens.json#/color/text/tertiary"
+  },
+  {
+    "id": "color.text.inverse",
+    "type": "color",
+    "description": "Text on inverse backgrounds.",
+    "aliasOf": "gray.0",
+    "css": "#ffffff",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        1,
+        1
+      ],
+      "hex": "#ffffff"
+    },
+    "cssVar": "--text-color-inverse",
+    "utility": "text-inverse",
+    "source": "manifest/tokens/color.tokens.json#/color/text/inverse"
+  },
+  {
+    "id": "color.border.strong",
+    "type": "color",
+    "description": "Dashed outlines on empty filters.",
+    "aliasOf": "gray.300",
+    "css": "#d4d4d4",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8314,
+        0.8314,
+        0.8314
+      ],
+      "hex": "#d4d4d4"
+    },
+    "cssVar": "--border-color-strong",
+    "utility": "border-strong",
+    "source": "manifest/tokens/color.tokens.json#/color/border/strong"
+  },
+  {
+    "id": "color.border.default",
+    "type": "color",
+    "description": "Panels, inputs, badges and menus.",
+    "aliasOf": "gray.200",
+    "css": "#e5e5e5",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.898,
+        0.898,
+        0.898
+      ],
+      "hex": "#e5e5e5"
+    },
+    "cssVar": "--border-color-default",
+    "utility": "border-default",
+    "source": "manifest/tokens/color.tokens.json#/color/border/default"
+  },
+  {
+    "id": "color.border.subtle",
+    "type": "color",
+    "description": "Table header rules and the account box.",
+    "aliasOf": "gray.150",
+    "css": "#ebebeb",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9216,
+        0.9216,
+        0.9216
+      ],
+      "hex": "#ebebeb"
+    },
+    "cssVar": "--border-color-subtle",
+    "utility": "border-subtle",
+    "source": "manifest/tokens/color.tokens.json#/color/border/subtle"
+  },
+  {
+    "id": "color.border.divider",
+    "type": "color",
+    "description": "Lines between table rows and above dialog footers.",
+    "aliasOf": "gray.100",
+    "css": "#f0f0f0",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9412,
+        0.9412,
+        0.9412
+      ],
+      "hex": "#f0f0f0"
+    },
+    "cssVar": "--border-color-divider",
+    "utility": "border-divider",
+    "source": "manifest/tokens/color.tokens.json#/color/border/divider"
+  },
+  {
+    "id": "color.status.warning.solid",
+    "type": "color",
+    "description": "Dot for pending work.",
+    "aliasOf": "amber.400",
+    "css": "#e5b23a",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.898,
+        0.698,
+        0.2275
+      ],
+      "hex": "#e5b23a"
+    },
+    "cssVar": "--color-warning",
+    "utility": "bg-warning",
+    "source": "manifest/tokens/color.tokens.json#/color/status/warning/solid"
+  },
+  {
+    "id": "color.status.warning.surface",
+    "type": "color",
+    "description": "Background of an off-system flag badge.",
+    "aliasOf": "amber.50",
+    "css": "#fff4e0",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        1,
+        0.9569,
+        0.8784
+      ],
+      "hex": "#fff4e0"
+    },
+    "cssVar": "--color-warning-surface",
+    "utility": "bg-warning-surface",
+    "source": "manifest/tokens/color.tokens.json#/color/status/warning/surface"
+  },
+  {
+    "id": "color.status.warning.ink",
+    "type": "color",
+    "description": "Text on the warning surface.",
+    "aliasOf": "amber.800",
+    "css": "#8a5a00",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5412,
+        0.3529,
+        0
+      ],
+      "hex": "#8a5a00"
+    },
+    "cssVar": "--color-warning-ink",
+    "utility": "text-warning-ink",
+    "source": "manifest/tokens/color.tokens.json#/color/status/warning/ink"
+  },
+  {
+    "id": "color.status.warning.icon",
+    "type": "color",
+    "description": "Icon on the warning surface.",
+    "aliasOf": "amber.600",
+    "css": "#b07a0e",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6902,
+        0.4784,
+        0.0549
+      ],
+      "hex": "#b07a0e"
+    },
+    "cssVar": "--color-warning-icon",
+    "utility": "text-warning-icon",
+    "source": "manifest/tokens/color.tokens.json#/color/status/warning/icon"
+  },
+  {
+    "id": "color.status.success.solid",
+    "type": "color",
+    "description": "Dot for a live or connected Claude session.",
+    "aliasOf": "green.500",
+    "css": "#30a46c",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1882,
+        0.6431,
+        0.4235
+      ],
+      "hex": "#30a46c"
+    },
+    "cssVar": "--color-success",
+    "utility": "bg-success",
+    "source": "manifest/tokens/color.tokens.json#/color/status/success/solid"
+  },
+  {
+    "id": "color.status.danger.solid",
+    "type": "color",
+    "description": "Text of a destructive action, like Remove.",
+    "aliasOf": "red.600",
+    "css": "#c93d3d",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7882,
+        0.2392,
+        0.2392
+      ],
+      "hex": "#c93d3d"
+    },
+    "cssVar": "--color-danger",
+    "utility": "text-danger",
+    "source": "manifest/tokens/color.tokens.json#/color/status/danger/solid"
+  },
+  {
+    "id": "color.focus",
+    "type": "color",
+    "description": "Keyboard focus ring.",
+    "aliasOf": "gray.900",
+    "css": "#1a1a1a",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.102,
+        0.102,
+        0.102
+      ],
+      "hex": "#1a1a1a"
+    },
+    "cssVar": "--color-focus",
+    "utility": "outline-focus",
+    "source": "manifest/tokens/color.tokens.json#/color/focus"
+  },
+  {
+    "id": "color.selection",
+    "type": "color",
+    "description": "Selected text. Gray, like everything else.",
+    "aliasOf": "gray.300",
+    "css": "#d4d4d4",
+    "value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8314,
+        0.8314,
+        0.8314
+      ],
+      "hex": "#d4d4d4"
+    },
+    "cssVar": "--color-selection",
+    "utility": "::selection (automatic)",
+    "source": "manifest/tokens/color.tokens.json#/color/selection"
+  },
+  {
+    "id": "motion.duration.fast",
+    "type": "duration",
+    "description": "Hover and press feedback. The default for transitions.",
+    "aliasOf": null,
+    "css": "120ms",
+    "value": {
+      "value": 120,
+      "unit": "ms"
+    },
+    "cssVar": "--duration-fast",
+    "utility": "transition (default)",
+    "source": "manifest/tokens/motion.tokens.json#/motion/duration/fast"
+  },
+  {
+    "id": "motion.duration.base",
+    "type": "duration",
+    "description": "Menus, popovers and dialogs opening and closing.",
+    "aliasOf": null,
+    "css": "200ms",
+    "value": {
+      "value": 200,
+      "unit": "ms"
+    },
+    "cssVar": "--duration-base",
+    "utility": "duration-(--duration-base)",
+    "source": "manifest/tokens/motion.tokens.json#/motion/duration/base"
+  },
+  {
+    "id": "motion.easing.standard",
+    "type": "cubicBezier",
+    "description": "Every transition.",
+    "aliasOf": null,
+    "css": "cubic-bezier(0.2, 0, 0, 1)",
+    "value": [
+      0.2,
+      0,
+      0,
+      1
+    ],
+    "cssVar": "--ease-standard",
+    "utility": "ease-standard",
+    "source": "manifest/tokens/motion.tokens.json#/motion/easing/standard"
+  },
+  {
+    "id": "radius.xs",
+    "type": "dimension",
+    "description": "Things nested inside a 4px control: a segment, a keyboard hint.",
+    "aliasOf": null,
+    "css": "3px",
+    "value": {
+      "value": 3,
+      "unit": "px"
+    },
+    "cssVar": "--radius-xs",
+    "utility": "rounded-xs",
+    "source": "manifest/tokens/radius.tokens.json#/radius/xs"
+  },
+  {
+    "id": "radius.sm",
+    "type": "dimension",
+    "description": "The default: panels, buttons, inputs, badges, menus, dialogs.",
+    "aliasOf": null,
+    "css": "4px",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "cssVar": "--radius-sm",
+    "utility": "rounded-sm",
+    "source": "manifest/tokens/radius.tokens.json#/radius/sm"
+  },
+  {
+    "id": "radius.md",
+    "type": "dimension",
+    "description": "Icon tiles.",
+    "aliasOf": null,
+    "css": "8px",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "cssVar": "--radius-md",
+    "utility": "rounded-md",
+    "source": "manifest/tokens/radius.tokens.json#/radius/md"
+  },
+  {
+    "id": "radius.full",
+    "type": "dimension",
+    "description": "Avatars and status dots.",
+    "aliasOf": null,
+    "css": "9999px",
+    "value": {
+      "value": 9999,
+      "unit": "px"
+    },
+    "cssVar": "--radius-full",
+    "utility": "rounded-full",
+    "source": "manifest/tokens/radius.tokens.json#/radius/full"
+  },
+  {
+    "id": "shadow.raised",
+    "type": "shadow",
+    "description": "The selected segment in a segmented control.",
+    "aliasOf": null,
+    "css": "0px 1px 2px 0px #0000000f",
+    "value": {
+      "color": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0.06,
+        "hex": "#000000"
+      },
+      "offsetX": {
+        "value": 0,
+        "unit": "px"
+      },
+      "offsetY": {
+        "value": 1,
+        "unit": "px"
+      },
+      "blur": {
+        "value": 2,
+        "unit": "px"
+      },
+      "spread": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "cssVar": "--shadow-raised",
+    "utility": "shadow-raised",
+    "source": "manifest/tokens/shadow.tokens.json#/shadow/raised"
+  },
+  {
+    "id": "shadow.popover",
+    "type": "shadow",
+    "description": "Menus, popovers and tooltips.",
+    "aliasOf": null,
+    "css": "0px 8px 24px 0px #00000014, 0px 1px 2px 0px #0000000a",
+    "value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 8,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 24,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.04,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--shadow-popover",
+    "utility": "shadow-popover",
+    "source": "manifest/tokens/shadow.tokens.json#/shadow/popover"
+  },
+  {
+    "id": "shadow.dialog",
+    "type": "shadow",
+    "description": "Dialogs.",
+    "aliasOf": null,
+    "css": "0px 16px 48px 0px #00000029, 0px 2px 6px 0px #0000000f",
+    "value": [
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.16,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 16,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 48,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 2,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 6,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--shadow-dialog",
+    "utility": "shadow-dialog",
+    "source": "manifest/tokens/shadow.tokens.json#/shadow/dialog"
+  },
+  {
+    "id": "size.icon.sm",
+    "type": "dimension",
+    "description": "Icons inside badges, carets and small buttons.",
+    "aliasOf": null,
+    "css": "12px",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-icon-sm",
+    "utility": "size-icon-sm",
+    "source": "manifest/tokens/size.tokens.json#/size/icon/sm"
+  },
+  {
+    "id": "size.icon.md",
+    "type": "dimension",
+    "description": "The default icon size.",
+    "aliasOf": null,
+    "css": "16px",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-icon-md",
+    "utility": "size-icon-md",
+    "source": "manifest/tokens/size.tokens.json#/size/icon/md"
+  },
+  {
+    "id": "size.avatar.sm",
+    "type": "dimension",
+    "description": "People in tables, menus and the account box.",
+    "aliasOf": null,
+    "css": "20px",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-avatar-sm",
+    "utility": "size-avatar-sm",
+    "source": "manifest/tokens/size.tokens.json#/size/avatar/sm"
+  },
+  {
+    "id": "size.avatar.lg",
+    "type": "dimension",
+    "description": "A person's detail panel header.",
+    "aliasOf": null,
+    "css": "40px",
+    "value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-avatar-lg",
+    "utility": "size-avatar-lg",
+    "source": "manifest/tokens/size.tokens.json#/size/avatar/lg"
+  },
+  {
+    "id": "size.tile",
+    "type": "dimension",
+    "description": "The icon tile that starts a canvas row.",
+    "aliasOf": null,
+    "css": "32px",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-tile",
+    "utility": "size-tile",
+    "source": "manifest/tokens/size.tokens.json#/size/tile"
+  },
+  {
+    "id": "size.control.sm",
+    "type": "dimension",
+    "description": "Nav items and segments inside a segmented control.",
+    "aliasOf": null,
+    "css": "28px",
+    "value": {
+      "value": 28,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-control-sm",
+    "utility": "h-control-sm",
+    "source": "manifest/tokens/size.tokens.json#/size/control/sm"
+  },
+  {
+    "id": "size.control.md",
+    "type": "dimension",
+    "description": "Buttons, inputs, filters and the space switcher.",
+    "aliasOf": null,
+    "css": "32px",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-control-md",
+    "utility": "h-control-md",
+    "source": "manifest/tokens/size.tokens.json#/size/control/md"
+  },
+  {
+    "id": "size.control.lg",
+    "type": "dimension",
+    "description": "Selects in a side panel and the account box.",
+    "aliasOf": null,
+    "css": "36px",
+    "value": {
+      "value": 36,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-control-lg",
+    "utility": "h-control-lg",
+    "source": "manifest/tokens/size.tokens.json#/size/control/lg"
+  },
+  {
+    "id": "size.row.md",
+    "type": "dimension",
+    "description": "Table rows with one line of text, like members.",
+    "aliasOf": null,
+    "css": "52px",
+    "value": {
+      "value": 52,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-row-md",
+    "utility": "h-row-md",
+    "source": "manifest/tokens/size.tokens.json#/size/row/md"
+  },
+  {
+    "id": "size.row.lg",
+    "type": "dimension",
+    "description": "Table rows with a title and a description, like canvases.",
+    "aliasOf": null,
+    "css": "56px",
+    "value": {
+      "value": 56,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-row-lg",
+    "utility": "h-row-lg",
+    "source": "manifest/tokens/size.tokens.json#/size/row/lg"
+  },
+  {
+    "id": "size.table-head",
+    "type": "dimension",
+    "description": "A table's header row.",
+    "aliasOf": null,
+    "css": "32px",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-table-head",
+    "utility": "h-table-head",
+    "source": "manifest/tokens/size.tokens.json#/size/table-head"
+  },
+  {
+    "id": "size.header",
+    "type": "dimension",
+    "description": "A page header.",
+    "aliasOf": null,
+    "css": "52px",
+    "value": {
+      "value": 52,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-header",
+    "utility": "h-header",
+    "source": "manifest/tokens/size.tokens.json#/size/header"
+  },
+  {
+    "id": "size.sidebar",
+    "type": "dimension",
+    "description": "The navigation panel.",
+    "aliasOf": null,
+    "css": "248px",
+    "value": {
+      "value": 248,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-sidebar",
+    "utility": "w-sidebar",
+    "source": "manifest/tokens/size.tokens.json#/size/sidebar"
+  },
+  {
+    "id": "size.panel",
+    "type": "dimension",
+    "description": "A detail panel on the right.",
+    "aliasOf": null,
+    "css": "320px",
+    "value": {
+      "value": 320,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-panel",
+    "utility": "w-panel",
+    "source": "manifest/tokens/size.tokens.json#/size/panel"
+  },
+  {
+    "id": "size.popover",
+    "type": "dimension",
+    "description": "Popovers and menus with descriptions.",
+    "aliasOf": null,
+    "css": "300px",
+    "value": {
+      "value": 300,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-popover",
+    "utility": "w-popover",
+    "source": "manifest/tokens/size.tokens.json#/size/popover"
+  },
+  {
+    "id": "size.dialog",
+    "type": "dimension",
+    "description": "A dialog.",
+    "aliasOf": null,
+    "css": "520px",
+    "value": {
+      "value": 520,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-dialog",
+    "utility": "w-dialog",
+    "source": "manifest/tokens/size.tokens.json#/size/dialog"
+  },
+  {
+    "id": "space.unit",
+    "type": "dimension",
+    "description": "The multiplier behind every spacing and sizing utility.",
+    "aliasOf": null,
+    "css": "1px",
+    "value": {
+      "value": 1,
+      "unit": "px"
+    },
+    "cssVar": "--spacing",
+    "utility": "p-12 = 12px",
+    "source": "manifest/tokens/space.tokens.json#/space/unit"
+  },
+  {
+    "id": "space.scale.0",
+    "type": "dimension",
+    "description": null,
+    "aliasOf": null,
+    "css": "0px",
+    "value": {
+      "value": 0,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-0 · gap-0",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/0"
+  },
+  {
+    "id": "space.scale.2",
+    "type": "dimension",
+    "description": "Inside segmented controls and quick filter groups.",
+    "aliasOf": null,
+    "css": "2px",
+    "value": {
+      "value": 2,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-2 · gap-2",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/2"
+  },
+  {
+    "id": "space.scale.4",
+    "type": "dimension",
+    "description": "Popover padding, gaps between chips.",
+    "aliasOf": null,
+    "css": "4px",
+    "value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-4 · gap-4",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/4"
+  },
+  {
+    "id": "space.scale.6",
+    "type": "dimension",
+    "description": "App gutter between panels, icon-to-label in small controls.",
+    "aliasOf": null,
+    "css": "6px",
+    "value": {
+      "value": 6,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-6 · gap-6",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/6"
+  },
+  {
+    "id": "space.scale.8",
+    "type": "dimension",
+    "description": "Icon-to-label, nav item padding, gaps in a row of controls.",
+    "aliasOf": null,
+    "css": "8px",
+    "value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-8 · gap-8",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/8"
+  },
+  {
+    "id": "space.scale.10",
+    "type": "dimension",
+    "description": "Sidebar padding, input padding.",
+    "aliasOf": null,
+    "css": "10px",
+    "value": {
+      "value": 10,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-10 · gap-10",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/10"
+  },
+  {
+    "id": "space.scale.12",
+    "type": "dimension",
+    "description": "Gaps between sidebar groups, button padding.",
+    "aliasOf": null,
+    "css": "12px",
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-12 · gap-12",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/12"
+  },
+  {
+    "id": "space.scale.16",
+    "type": "dimension",
+    "description": "Page and table side padding, dialog padding.",
+    "aliasOf": null,
+    "css": "16px",
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-16 · gap-16",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/16"
+  },
+  {
+    "id": "space.scale.20",
+    "type": "dimension",
+    "description": "Gaps between table columns.",
+    "aliasOf": null,
+    "css": "20px",
+    "value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-20 · gap-20",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/20"
+  },
+  {
+    "id": "space.scale.24",
+    "type": "dimension",
+    "description": "Space between sections inside a page.",
+    "aliasOf": null,
+    "css": "24px",
+    "value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-24 · gap-24",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/24"
+  },
+  {
+    "id": "space.scale.32",
+    "type": "dimension",
+    "description": "Space above a page heading.",
+    "aliasOf": null,
+    "css": "32px",
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-32 · gap-32",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/32"
+  },
+  {
+    "id": "space.scale.48",
+    "type": "dimension",
+    "description": "Space between major page sections.",
+    "aliasOf": null,
+    "css": "48px",
+    "value": {
+      "value": 48,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-48 · gap-48",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/48"
+  },
+  {
+    "id": "space.scale.64",
+    "type": "dimension",
+    "description": "Empty-state padding.",
+    "aliasOf": null,
+    "css": "64px",
+    "value": {
+      "value": 64,
+      "unit": "px"
+    },
+    "cssVar": null,
+    "utility": "p-64 · gap-64",
+    "source": "manifest/tokens/space.tokens.json#/space/scale/64"
+  },
+  {
+    "id": "font.family.sans",
+    "type": "fontFamily",
+    "description": "Every piece of UI text.",
+    "aliasOf": null,
+    "css": "\"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": [
+      "Inter Variable",
+      "Inter",
+      "system-ui",
+      "sans-serif"
+    ],
+    "cssVar": "--font-sans",
+    "utility": "font-sans",
+    "source": "manifest/tokens/typography.tokens.json#/font/family/sans"
+  },
+  {
+    "id": "font.family.mono",
+    "type": "fontFamily",
+    "description": "Code, YAML, ids and commands.",
+    "aliasOf": null,
+    "css": "\"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+    "value": [
+      "JetBrains Mono Variable",
+      "JetBrains Mono",
+      "ui-monospace",
+      "monospace"
+    ],
+    "cssVar": "--font-mono",
+    "utility": "font-mono",
+    "source": "manifest/tokens/typography.tokens.json#/font/family/mono"
+  },
+  {
+    "id": "font.weight.normal",
+    "type": "fontWeight",
+    "description": "Body text and descriptions.",
+    "aliasOf": null,
+    "css": "400",
+    "value": 400,
+    "cssVar": "--font-weight-normal",
+    "utility": "font-normal",
+    "source": "manifest/tokens/typography.tokens.json#/font/weight/normal"
+  },
+  {
+    "id": "font.weight.medium",
+    "type": "fontWeight",
+    "description": "Names, labels and the current nav item.",
+    "aliasOf": null,
+    "css": "500",
+    "value": 500,
+    "cssVar": "--font-weight-medium",
+    "utility": "font-medium",
+    "source": "manifest/tokens/typography.tokens.json#/font/weight/medium"
+  },
+  {
+    "id": "font.weight.semibold",
+    "type": "fontWeight",
+    "description": "Page titles and the space name.",
+    "aliasOf": null,
+    "css": "600",
+    "value": 600,
+    "cssVar": "--font-weight-semibold",
+    "utility": "font-semibold",
+    "source": "manifest/tokens/typography.tokens.json#/font/weight/semibold"
+  },
+  {
+    "id": "type.display",
+    "type": "typography",
+    "description": "The name at the top of a design system entry page. 28 / 36.",
+    "aliasOf": null,
+    "css": "28px / 36px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 28,
+        "unit": "px"
+      },
+      "fontWeight": 600,
+      "letterSpacing": {
+        "value": -0.56,
+        "unit": "px"
+      },
+      "lineHeight": 1.2857
+    },
+    "cssVar": "--text-display",
+    "utility": "text-display",
+    "source": "manifest/tokens/typography.tokens.json#/type/display"
+  },
+  {
+    "id": "type.heading",
+    "type": "typography",
+    "description": "Section headings on a long page, like an entry page. 20 / 28.",
+    "aliasOf": null,
+    "css": "20px / 28px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 20,
+        "unit": "px"
+      },
+      "fontWeight": 600,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      },
+      "lineHeight": 1.4
+    },
+    "cssVar": "--text-heading",
+    "utility": "text-heading",
+    "source": "manifest/tokens/typography.tokens.json#/type/heading"
+  },
+  {
+    "id": "type.title",
+    "type": "typography",
+    "description": "Page titles. 18 / 24.",
+    "aliasOf": null,
+    "css": "18px / 24px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 18,
+        "unit": "px"
+      },
+      "fontWeight": 600,
+      "letterSpacing": {
+        "value": -0.18,
+        "unit": "px"
+      },
+      "lineHeight": 1.3333
+    },
+    "cssVar": "--text-title",
+    "utility": "text-title",
+    "source": "manifest/tokens/typography.tokens.json#/type/title"
+  },
+  {
+    "id": "type.lead",
+    "type": "typography",
+    "description": "The one-line description under a display title. 16 / 24.",
+    "aliasOf": null,
+    "css": "16px / 24px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 16,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.5
+    },
+    "cssVar": "--text-lead",
+    "utility": "text-lead",
+    "source": "manifest/tokens/typography.tokens.json#/type/lead"
+  },
+  {
+    "id": "type.body",
+    "type": "typography",
+    "description": "The default for UI text, names and table cells. 14 / 20.",
+    "aliasOf": null,
+    "css": "14px / 20px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 14,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.4286
+    },
+    "cssVar": "--text-body",
+    "utility": "text-body",
+    "source": "manifest/tokens/typography.tokens.json#/type/body"
+  },
+  {
+    "id": "type.label",
+    "type": "typography",
+    "description": "Segmented controls and quick filters. 13 / 18.",
+    "aliasOf": null,
+    "css": "13px / 18px 500 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 13,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.3846
+    },
+    "cssVar": "--text-label",
+    "utility": "text-label",
+    "source": "manifest/tokens/typography.tokens.json#/type/label"
+  },
+  {
+    "id": "type.small",
+    "type": "typography",
+    "description": "Counts, column headers, ids, badges and hints. 12 / 16.",
+    "aliasOf": null,
+    "css": "12px / 16px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.3333
+    },
+    "cssVar": "--text-small",
+    "utility": "text-small",
+    "source": "manifest/tokens/typography.tokens.json#/type/small"
+  },
+  {
+    "id": "type.micro",
+    "type": "typography",
+    "description": "Keyboard hints. 11 / 14.",
+    "aliasOf": null,
+    "css": "11px / 14px 500 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 11,
+        "unit": "px"
+      },
+      "fontWeight": 500,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.2727
+    },
+    "cssVar": "--text-micro",
+    "utility": "text-micro",
+    "source": "manifest/tokens/typography.tokens.json#/type/micro"
+  },
+  {
+    "id": "type.initials",
+    "type": "typography",
+    "description": "Initials inside a 20px avatar only. 9 / 12.",
+    "aliasOf": null,
+    "css": "9px / 12px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "value": {
+      "fontFamily": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 9,
+        "unit": "px"
+      },
+      "fontWeight": 600,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.3333
+    },
+    "cssVar": "--text-initials",
+    "utility": "text-initials",
+    "source": "manifest/tokens/typography.tokens.json#/type/initials"
+  },
+  {
+    "id": "type.code",
+    "type": "typography",
+    "description": "Inline code, ids and commands. 12 / 16.",
+    "aliasOf": null,
+    "css": "12px / 16px 400 \"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+    "value": {
+      "fontFamily": [
+        "JetBrains Mono Variable",
+        "JetBrains Mono",
+        "ui-monospace",
+        "monospace"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.3333
+    },
+    "cssVar": "--text-code",
+    "utility": "text-code font-mono",
+    "source": "manifest/tokens/typography.tokens.json#/type/code"
+  },
+  {
+    "id": "type.code-block",
+    "type": "typography",
+    "description": "Multi-line code and YAML. 12 / 20.",
+    "aliasOf": null,
+    "css": "12px / 20px 400 \"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+    "value": {
+      "fontFamily": [
+        "JetBrains Mono Variable",
+        "JetBrains Mono",
+        "ui-monospace",
+        "monospace"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.6667
+    },
+    "cssVar": "--text-code-block",
+    "utility": "text-code-block font-mono",
+    "source": "manifest/tokens/typography.tokens.json#/type/code-block"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "$description": "Corner radii. Almost everything is 4px.",
+  "radius": {
+    "$type": "dimension",
+    "xs": { "$value": { "value": 3, "unit": "px" }, "$description": "Things nested inside a 4px control: a segment, a keyboard hint." },
+    "sm": { "$value": { "value": 4, "unit": "px" }, "$description": "The default: panels, buttons, inputs, badges, menus, dialogs." },
+    "md": { "$value": { "value": 8, "unit": "px" }, "$description": "Icon tiles." },
+    "full": { "$value": { "value": 9999, "unit": "px" }, "$description": "Avatars and status dots." }
+  }
+}

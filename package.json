@@ -1,26 +1,20 @@
 {
-  "name": "nextjs",
-  "version": "0.1.0",
+  "name": "slash-universe",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22"
   },
-  "dependencies": {
-    "next": "16.2.4",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+  "scripts": {
+    "dev": "pnpm --filter @slash-universe/universe dev",
+    "build": "pnpm --filter @slash-universe/universe build",
+    "lint": "pnpm --filter @slash-universe/universe lint",
+    "ds:build": "node scripts/build-system.mjs",
+    "ds:check": "node scripts/ds-check.mjs"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.4",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.8.1"
   }
 }

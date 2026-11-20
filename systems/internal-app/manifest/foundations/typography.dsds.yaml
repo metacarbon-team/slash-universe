@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: typography
+    name: Typography
+    description: Inter for all UI text at 14px, JetBrains Mono for code and ids. Eleven text styles, three weights.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: generated
+        author: generated
+        note: Values taken from the Review app screens in Paper.
+    sections:
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: must
+            statement: Use a text style, not a raw size. Body (14 / 20) is the default for everything that isn't a title, a label or meta.
+          - level: should
+            statement: One title per page or panel. Display, heading and lead are for long reading pages, like a design system entry.
+          - level: should
+            statement: Use medium for names and labels, semibold only for page titles and the space name.
+          - level: must-not
+            statement: Write section labels in uppercase or title case. Use sentence case.
+          - level: should
+            statement: Use the mono font only for code, YAML, ids and commands.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            statement: Text styles are `text-display`, `text-heading`, `text-title`, `text-lead`, `text-body`, `text-label`, `text-small`, `text-micro`, `text-initials`, `text-code` and `text-code-block`. Each sets size, line height and weight; add `font-medium` or `font-semibold` only to change the weight. Add `font-mono` with the two code styles. `text-sm`, `text-lg` and the rest of Tailwind's scale don't exist here.
+    uses:
+      - to: type.body
+
+  - kind: token
+    id: font.family.sans
+    name: Inter
+    description: Every piece of UI text. Loaded from `@fontsource-variable/inter`.
+    tokenType: fontFamily
+    source: ../tokens/typography.tokens.json#/font/family/sans
+    metadata: { group: font.family, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-sans } }
+  - kind: token
+    id: font.family.mono
+    name: JetBrains Mono
+    description: Code, YAML, ids and commands. Loaded from `@fontsource-variable/jetbrains-mono`.
+    tokenType: fontFamily
+    source: ../tokens/typography.tokens.json#/font/family/mono
+    metadata: { group: font.family, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-mono } }
+  - kind: token
+    id: font.weight.normal
+    name: Normal
+    description: Body text and descriptions. 400.
+    tokenType: fontWeight
+    source: ../tokens/typography.tokens.json#/font/weight/normal
+    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-normal } }
+  - kind: token
+    id: font.weight.medium
+    name: Medium
+    description: Names, labels and the current nav item. 500.
+    tokenType: fontWeight
+    source: ../tokens/typography.tokens.json#/font/weight/medium
+    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-medium } }
+  - kind: token
+    id: font.weight.semibold
+    name: Semibold
+    description: Page titles and the space name. 600.
+    tokenType: fontWeight
+    source: ../tokens/typography.tokens.json#/font/weight/semibold
+    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-semibold } }
+
+  - kind: token
+    id: type.display
+    name: Display
+    description: The name at the top of a design system entry page. 28 / 36, semibold.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/display
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-display } }
+  - kind: token
+    id: type.heading
+    name: Heading
+    description: Section headings on a long page, like an entry page. 20 / 28, semibold.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/heading
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-heading } }
+  - kind: token
+    id: type.title
+    name: Title
+    description: Page titles. 18 / 24, semibold.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/title
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-title } }
+  - kind: token
+    id: type.lead
+    name: Lead
+    description: The one-line description under a display title. 16 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/lead
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-lead } }
+  - kind: token
+    id: type.body
+    name: Body
+    description: The default for UI text, names and table cells. 14 / 20.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/body
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-body } }
+  - kind: token
+    id: type.label
+    name: Label
+    description: Segmented controls and quick filters. 13 / 18, medium.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label } }
+  - kind: token
+    id: type.small
+    name: Small
+    description: Counts, column headers, ids, badges and hints. 12 / 16.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/small
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-small } }
+  - kind: token
+    id: type.micro
+    name: Micro
+    description: Keyboard hints. 11 / 14, medium.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/micro
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-micro } }
+  - kind: token
+    id: type.initials
+    name: Initials
+    description: Initials inside a 20px avatar, and nowhere else. 9 / 12, semibold.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/initials
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-initials } }
+  - kind: token
+    id: type.code
+    name: Code
+    description: Inline code, ids and commands. 12 / 16, mono.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/code
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-code font-mono } }
+  - kind: token
+    id: type.code-block
+    name: Code block
+    description: Multi-line code and YAML. 12 / 20, mono.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/code-block
+    metadata: { group: type, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-code-block font-mono } }

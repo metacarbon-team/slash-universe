@@ -1,0 +1,2105 @@
+{
+  "files": [
+    {
+      "path": "manifest/foundations/color.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: color\n    name: Colors\n    description: Semantic tokens for backgrounds, text, borders and status. Everything is gray except the three status colors.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Values taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: semantic-only\n            level: must\n            statement: Use the semantic tokens (`bg-*`, `text-*`, `border-*`). Never a palette value or a hex code.\n          - id: color-means-state\n            level: must\n            statement: Use color only for a state. Warning for pending work and flags, success for a live session, danger for a destructive action.\n          - level: must-not\n            statement: Use color to tell areas, people or canvases apart. Avatars and icon tiles stay gray.\n          - level: should\n            statement: Use tertiary text only for meta like counts, timestamps and column headers, never for something people have to read to act.\n          - level: should\n            statement: Sit panels on the canvas with a default border, not a shadow.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            refines:\n              - to: color#semantic-only\n            statement: Backgrounds are `bg-canvas`, `bg-surface`, `bg-subtle`, `bg-muted`, `bg-selected`, `bg-emphasis`, `bg-inverse`, `bg-overlay`. Text is `text-primary`, `text-secondary`, `text-tertiary`, `text-inverse`. Borders are `border-default`, `border-subtle`, `border-divider`, `border-strong`. Classes like `bg-gray-100` or `text-red-500` don't exist in this system.\n    uses:\n      - to: color.bg.surface\n      - to: color.text.primary\n      - to: color.border.default\n\n  # Backgrounds\n  - kind: token\n    id: color.bg.canvas\n    name: Canvas\n    description: The app background behind the panels.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/canvas\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-canvas } }\n  - kind: token\n    id: color.bg.surface\n    name: Surface\n    description: Panels, popovers and dialogs.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/surface\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-surface } }\n  - kind: token\n    id: color.bg.subtle\n    name: Subtle\n    description: Row hover and code blocks.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/subtle\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-subtle } }\n  - kind: token\n    id: color.bg.muted\n    name: Muted\n    description: Menu item hover.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/muted\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-muted } }\n  - kind: token\n    id: color.bg.selected\n    name: Selected\n    description: The current nav item, segmented control tracks and icon tiles.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/selected\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-selected } }\n  - kind: token\n    id: color.bg.emphasis\n    name: Emphasis\n    description: Neutral badges and pressed controls.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/emphasis\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-emphasis } }\n  - kind: token\n    id: color.bg.inverse\n    name: Inverse\n    description: Primary buttons and the space mark.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/inverse\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-inverse } }\n  - kind: token\n    id: color.bg.overlay\n    name: Overlay\n    description: The scrim behind a dialog. Black at 32%.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/overlay\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-overlay } }\n\n  # Text\n  - kind: token\n    id: color.text.primary\n    name: Text primary\n    description: Titles, values and body text.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/text/primary\n    metadata: { group: color.text, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-primary } }\n  - kind: token\n    id: color.text.secondary\n    name: Text secondary\n    description: Descriptions and inactive nav items.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/text/secondary\n    metadata: { group: color.text, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-secondary } }\n  - kind: token\n    id: color.text.tertiary\n    name: Text tertiary\n    description: Counts, column headers, timestamps and hints.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/text/tertiary\n    metadata: { group: color.text, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.text.tertiary}\"\n        level: should\n        items:\n          - \"{color.bg.surface}\"\n          - \"{color.bg.subtle}\"\n        note: Already light; on darker grays it drops below a readable contrast.\n    $extensions: { slash-universe.tailwind: { utility: text-tertiary } }\n  - kind: token\n    id: color.text.inverse\n    name: Text inverse\n    description: Text on inverse backgrounds.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/text/inverse\n    metadata: { group: color.text, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.text.inverse}\"\n        level: must\n        items:\n          - \"{color.bg.inverse}\"\n    $extensions: { slash-universe.tailwind: { utility: text-inverse } }\n\n  # Borders\n  - kind: token\n    id: color.border.strong\n    name: Border strong\n    description: Dashed outlines on empty filters.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/strong\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-strong } }\n  - kind: token\n    id: color.border.default\n    name: Border default\n    description: Panels, inputs, badges and menus.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/default\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-default } }\n  - kind: token\n    id: color.border.subtle\n    name: Border subtle\n    description: Table header rules and the account box.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/subtle\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-subtle } }\n  - kind: token\n    id: color.border.divider\n    name: Divider\n    description: Lines between table rows and above dialog footers.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/divider\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-divider } }\n\n  # Status\n  - kind: token\n    id: color.status.warning.solid\n    name: Warning\n    description: Dot for pending work.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/warning/solid\n    metadata: { group: color.status, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-warning } }\n  - kind: token\n    id: color.status.warning.surface\n    name: Warning surface\n    description: Background of an off-system flag badge.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/warning/surface\n    metadata: { group: color.status, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-warning-surface } }\n  - kind: token\n    id: color.status.warning.ink\n    name: Warning ink\n    description: Text on the warning surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/warning/ink\n    metadata: { group: color.status, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.status.warning.ink}\"\n        level: must\n        items:\n          - \"{color.status.warning.surface}\"\n    $extensions: { slash-universe.tailwind: { utility: text-warning-ink } }\n  - kind: token\n    id: color.status.warning.icon\n    name: Warning icon\n    description: Icon on the warning surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/warning/icon\n    metadata: { group: color.status, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-warning-icon } }\n  - kind: token\n    id: color.status.success.solid\n    name: Success\n    description: Dot for a live or connected Claude session.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/success/solid\n    metadata: { group: color.status, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-success } }\n  - kind: token\n    id: color.status.danger.solid\n    name: Danger\n    description: Text of a destructive action, like Remove.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/danger/solid\n    metadata: { group: color.status, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-danger } }\n\n  # Focus and selection\n  - kind: token\n    id: color.focus\n    name: Focus\n    description: The keyboard focus ring, 2px with a 2px gap.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/focus\n    metadata: { group: color, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: outline-focus } }\n  - kind: token\n    id: color.selection\n    name: Selection\n    description: Selected text. Gray, like everything else.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/selection\n    metadata: { group: color, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: \"::selection (automatic)\" } }\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "color",
+            "name": "Colors",
+            "description": "Semantic tokens for backgrounds, text, borders and status. Everything is gray except the three status colors.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "foundation"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Values taken from the Review app screens in Paper."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "semantic-only",
+                    "level": "must",
+                    "statement": "Use the semantic tokens (`bg-*`, `text-*`, `border-*`). Never a palette value or a hex code."
+                  },
+                  {
+                    "id": "color-means-state",
+                    "level": "must",
+                    "statement": "Use color only for a state. Warning for pending work and flags, success for a live session, danger for a destructive action."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Use color to tell areas, people or canvases apart. Avatars and icon tiles stay gray."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use tertiary text only for meta like counts, timestamps and column headers, never for something people have to read to act."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Sit panels on the canvas with a default border, not a shadow."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "Tailwind",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "color#semantic-only"
+                      }
+                    ],
+                    "statement": "Backgrounds are `bg-canvas`, `bg-surface`, `bg-subtle`, `bg-muted`, `bg-selected`, `bg-emphasis`, `bg-inverse`, `bg-overlay`. Text is `text-primary`, `text-secondary`, `text-tertiary`, `text-inverse`. Borders are `border-default`, `border-subtle`, `border-divider`, `border-strong`. Classes like `bg-gray-100` or `text-red-500` don't exist in this system."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.surface"
+              },
+              {
+                "to": "color.text.primary"
+              },
+              {
+                "to": "color.border.default"
+              }
+            ]
+          },
+          {
+            "kind": "token",
+            "id": "color.bg.canvas",
+            "name": "Canvas",
+            "description": "The app background behind the panels.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/bg/canvas",
+            "metadata": {
+              "group": "color.bg",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-canvas"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.bg.surface",
+            "name": "Surface",
+            "description": "Panels, popovers and dialogs.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/bg/surface",
+            "metadata": {
+              "group": "color.bg",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-surface"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.bg.subtle",
+            "name": "Subtle",
+            "description": "Row hover and code blocks.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/bg/subtle",
+            "metadata": {
+              "group": "color.bg",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-subtle"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.bg.muted",
+            "name": "Muted",
+            "description": "Menu item hover.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/bg/muted",
+            "metadata": {
+              "group": "color.bg",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-muted"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.bg.selected",
+            "name": "Selected",
+            "description": "The current nav item, segmented control tracks and icon tiles.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/bg/selected",
+            "metadata": {
+              "group": "color.bg",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-selected"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.bg.emphasis",
+            "name": "Emphasis",
+            "description": "Neutral badges and pressed controls.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/bg/emphasis",
+            "metadata": {
+              "group": "color.bg",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-emphasis"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.bg.inverse",
+            "name": "Inverse",
+            "description": "Primary buttons and the space mark.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/bg/inverse",
+            "metadata": {
+              "group": "color.bg",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-inverse"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.bg.overlay",
+            "name": "Overlay",
+            "description": "The scrim behind a dialog. Black at 32%.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/bg/overlay",
+            "metadata": {
+              "group": "color.bg",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-overlay"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.text.primary",
+            "name": "Text primary",
+            "description": "Titles, values and body text.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/text/primary",
+            "metadata": {
+              "group": "color.text",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-primary"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.text.secondary",
+            "name": "Text secondary",
+            "description": "Descriptions and inactive nav items.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/text/secondary",
+            "metadata": {
+              "group": "color.text",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-secondary"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.text.tertiary",
+            "name": "Text tertiary",
+            "description": "Counts, column headers, timestamps and hints.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/text/tertiary",
+            "metadata": {
+              "group": "color.text",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "combos": [
+              {
+                "subject": "{color.text.tertiary}",
+                "level": "should",
+                "items": [
+                  "{color.bg.surface}",
+                  "{color.bg.subtle}"
+                ],
+                "note": "Already light; on darker grays it drops below a readable contrast."
+              }
+            ],
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-tertiary"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.text.inverse",
+            "name": "Text inverse",
+            "description": "Text on inverse backgrounds.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/text/inverse",
+            "metadata": {
+              "group": "color.text",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "combos": [
+              {
+                "subject": "{color.text.inverse}",
+                "level": "must",
+                "items": [
+                  "{color.bg.inverse}"
+                ]
+              }
+            ],
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-inverse"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.border.strong",
+            "name": "Border strong",
+            "description": "Dashed outlines on empty filters.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/border/strong",
+            "metadata": {
+              "group": "color.border",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "border-strong"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.border.default",
+            "name": "Border default",
+            "description": "Panels, inputs, badges and menus.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/border/default",
+            "metadata": {
+              "group": "color.border",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "border-default"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.border.subtle",
+            "name": "Border subtle",
+            "description": "Table header rules and the account box.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/border/subtle",
+            "metadata": {
+              "group": "color.border",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "border-subtle"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.border.divider",
+            "name": "Divider",
+            "description": "Lines between table rows and above dialog footers.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/border/divider",
+            "metadata": {
+              "group": "color.border",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "border-divider"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.status.warning.solid",
+            "name": "Warning",
+            "description": "Dot for pending work.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/status/warning/solid",
+            "metadata": {
+              "group": "color.status",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-warning"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.status.warning.surface",
+            "name": "Warning surface",
+            "description": "Background of an off-system flag badge.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/status/warning/surface",
+            "metadata": {
+              "group": "color.status",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-warning-surface"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.status.warning.ink",
+            "name": "Warning ink",
+            "description": "Text on the warning surface.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/status/warning/ink",
+            "metadata": {
+              "group": "color.status",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "combos": [
+              {
+                "subject": "{color.status.warning.ink}",
+                "level": "must",
+                "items": [
+                  "{color.status.warning.surface}"
+                ]
+              }
+            ],
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-warning-ink"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.status.warning.icon",
+            "name": "Warning icon",
+            "description": "Icon on the warning surface.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/status/warning/icon",
+            "metadata": {
+              "group": "color.status",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-warning-icon"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.status.success.solid",
+            "name": "Success",
+            "description": "Dot for a live or connected Claude session.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/status/success/solid",
+            "metadata": {
+              "group": "color.status",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "bg-success"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.status.danger.solid",
+            "name": "Danger",
+            "description": "Text of a destructive action, like Remove.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/status/danger/solid",
+            "metadata": {
+              "group": "color.status",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-danger"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.focus",
+            "name": "Focus",
+            "description": "The keyboard focus ring, 2px with a 2px gap.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/focus",
+            "metadata": {
+              "group": "color",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "outline-focus"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.selection",
+            "name": "Selection",
+            "description": "Selected text. Gray, like everything else.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/selection",
+            "metadata": {
+              "group": "color",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "::selection (automatic)"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/foundations/icons.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: icons\n    name: Icons\n    description: Phosphor icons, regular weight, in the color of the text next to them.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Matches the icons in the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Use Phosphor's regular weight. Fill is for a selected state only.\n          - level: should\n            statement: Use 16px by default, 12px inside badges and next to small text.\n          - level: must\n            statement: Give an icon-only control an accessible name.\n            tags:\n              - accessibility\n          - level: should-not\n            statement: Color an icon on its own. It takes the color of the text beside it, or the warning icon color on a warning badge.\n          - level: may\n            statement: Show a service's own logo, in its own colors, for a link to Linear, Notion, Loom or Paper.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Import icons from `@phosphor-icons/react` and size them with `size-icon-md` or `size-icon-sm`. Don't use another icon set.\n    uses:\n      - to: size.icon.md\n      - to: size.icon.sm\n    refs:\n      - href: https://phosphoricons.com\n        rel: source\n        note: The icon set.\n      - href: npm:@phosphor-icons/react\n        rel: source\n        role: package\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "icons",
+            "name": "Icons",
+            "description": "Phosphor icons, regular weight, in the color of the text next to them.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "foundation"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Matches the icons in the Review app screens in Paper."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Use Phosphor's regular weight. Fill is for a selected state only."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use 16px by default, 12px inside badges and next to small text."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Give an icon-only control an accessible name.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Color an icon on its own. It takes the color of the text beside it, or the warning icon color on a warning badge."
+                  },
+                  {
+                    "level": "may",
+                    "statement": "Show a service's own logo, in its own colors, for a link to Linear, Notion, Loom or Paper."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Import icons from `@phosphor-icons/react` and size them with `size-icon-md` or `size-icon-sm`. Don't use another icon set."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "size.icon.md"
+              },
+              {
+                "to": "size.icon.sm"
+              }
+            ],
+            "refs": [
+              {
+                "href": "https://phosphoricons.com",
+                "rel": "source",
+                "note": "The icon set."
+              },
+              {
+                "href": "npm:@phosphor-icons/react",
+                "rel": "source",
+                "role": "package"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/foundations/motion.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: motion\n    name: Motion\n    description: Quick and quiet. Hovers, menus and dialogs fade; nothing bounces or slides far.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Paper has no motion; these are a starting point.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use fast (120ms) for hover and press feedback, base (200ms) for menus, popovers and dialogs.\n          - level: must\n            statement: Respect reduced motion. Fades may stay; movement goes.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: \"`transition` already uses fast and the standard easing. For base, add `duration-(--duration-base)`.\"\n\n  - kind: token\n    id: motion.duration.fast\n    name: Fast\n    description: Hover and press feedback. The default for transitions. 120ms.\n    tokenType: duration\n    source: ../tokens/motion.tokens.json#/motion/duration/fast\n    metadata: { group: motion.duration, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: transition (default) } }\n  - kind: token\n    id: motion.duration.base\n    name: Base\n    description: Menus, popovers and dialogs opening and closing. 200ms.\n    tokenType: duration\n    source: ../tokens/motion.tokens.json#/motion/duration/base\n    metadata: { group: motion.duration, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: duration-(--duration-base) } }\n  - kind: token\n    id: motion.easing.standard\n    name: Standard\n    description: Every transition.\n    tokenType: cubicBezier\n    source: ../tokens/motion.tokens.json#/motion/easing/standard\n    metadata: { group: motion.easing, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: ease-standard } }\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "motion",
+            "name": "Motion",
+            "description": "Quick and quiet. Hovers, menus and dialogs fade; nothing bounces or slides far.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "foundation"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Paper has no motion; these are a starting point."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use fast (120ms) for hover and press feedback, base (200ms) for menus, popovers and dialogs."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Respect reduced motion. Fades may stay; movement goes."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "Tailwind",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "`transition` already uses fast and the standard easing. For base, add `duration-(--duration-base)`."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "token",
+            "id": "motion.duration.fast",
+            "name": "Fast",
+            "description": "Hover and press feedback. The default for transitions. 120ms.",
+            "tokenType": "duration",
+            "source": "../tokens/motion.tokens.json#/motion/duration/fast",
+            "metadata": {
+              "group": "motion.duration",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "transition (default)"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "motion.duration.base",
+            "name": "Base",
+            "description": "Menus, popovers and dialogs opening and closing. 200ms.",
+            "tokenType": "duration",
+            "source": "../tokens/motion.tokens.json#/motion/duration/base",
+            "metadata": {
+              "group": "motion.duration",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "duration-(--duration-base)"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "motion.easing.standard",
+            "name": "Standard",
+            "description": "Every transition.",
+            "tokenType": "cubicBezier",
+            "source": "../tokens/motion.tokens.json#/motion/easing/standard",
+            "metadata": {
+              "group": "motion.easing",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "ease-standard"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/foundations/radius.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: radius\n    name: Radii\n    description: Corner radii. Almost everything is 4px; icon tiles are 8px.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Values taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use 4px for anything that holds content or takes input. Step down to 3px only for something nested inside a 4px control.\n          - level: must\n            statement: Keep avatars and status dots fully round, and nothing else.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px) and `rounded-full`. Tailwind's other radii don't exist here.\n\n  - kind: token\n    id: radius.xs\n    name: Extra small\n    description: Things nested inside a 4px control, like a segment or a keyboard hint. 3px.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/xs\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-xs } }\n  - kind: token\n    id: radius.sm\n    name: Small\n    description: \"The default: panels, buttons, inputs, badges, menus and dialogs. 4px.\"\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/sm\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-sm } }\n  - kind: token\n    id: radius.md\n    name: Medium\n    description: Icon tiles. 8px.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/md\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-md } }\n  - kind: token\n    id: radius.full\n    name: Full\n    description: Avatars and status dots.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/full\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-full } }\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "radius",
+            "name": "Radii",
+            "description": "Corner radii. Almost everything is 4px; icon tiles are 8px.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "foundation"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Values taken from the Review app screens in Paper."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use 4px for anything that holds content or takes input. Step down to 3px only for something nested inside a 4px control."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Keep avatars and status dots fully round, and nothing else."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "Tailwind",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px) and `rounded-full`. Tailwind's other radii don't exist here."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "token",
+            "id": "radius.xs",
+            "name": "Extra small",
+            "description": "Things nested inside a 4px control, like a segment or a keyboard hint. 3px.",
+            "tokenType": "dimension",
+            "source": "../tokens/radius.tokens.json#/radius/xs",
+            "metadata": {
+              "group": "radius",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "rounded-xs"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "radius.sm",
+            "name": "Small",
+            "description": "The default: panels, buttons, inputs, badges, menus and dialogs. 4px.",
+            "tokenType": "dimension",
+            "source": "../tokens/radius.tokens.json#/radius/sm",
+            "metadata": {
+              "group": "radius",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "rounded-sm"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "radius.md",
+            "name": "Medium",
+            "description": "Icon tiles. 8px.",
+            "tokenType": "dimension",
+            "source": "../tokens/radius.tokens.json#/radius/md",
+            "metadata": {
+              "group": "radius",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "rounded-md"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "radius.full",
+            "name": "Full",
+            "description": "Avatars and status dots.",
+            "tokenType": "dimension",
+            "source": "../tokens/radius.tokens.json#/radius/full",
+            "metadata": {
+              "group": "radius",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "rounded-full"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/foundations/shadow.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: shadow\n    name: Shadows\n    description: Shadows mark what floats above the page. Panels sit flat, with a border instead.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Values taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must-not\n            statement: Put a shadow on a panel, card or table. Use a border.\n          - level: should\n            statement: Give anything that floats over the page a shadow, plus a default border.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Shadows are `shadow-raised`, `shadow-popover` and `shadow-dialog`. Tailwind's other shadows don't exist here.\n\n  - kind: token\n    id: shadow.raised\n    name: Raised\n    description: The selected segment in a segmented control.\n    tokenType: shadow\n    source: ../tokens/shadow.tokens.json#/shadow/raised\n    metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: shadow-raised } }\n  - kind: token\n    id: shadow.popover\n    name: Popover\n    description: Menus, popovers and tooltips.\n    tokenType: shadow\n    source: ../tokens/shadow.tokens.json#/shadow/popover\n    metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: shadow-popover } }\n  - kind: token\n    id: shadow.dialog\n    name: Dialog\n    description: Dialogs.\n    tokenType: shadow\n    source: ../tokens/shadow.tokens.json#/shadow/dialog\n    metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: shadow-dialog } }\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "shadow",
+            "name": "Shadows",
+            "description": "Shadows mark what floats above the page. Panels sit flat, with a border instead.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "foundation"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Values taken from the Review app screens in Paper."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "must-not",
+                    "statement": "Put a shadow on a panel, card or table. Use a border."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give anything that floats over the page a shadow, plus a default border."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "Tailwind",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Shadows are `shadow-raised`, `shadow-popover` and `shadow-dialog`. Tailwind's other shadows don't exist here."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "token",
+            "id": "shadow.raised",
+            "name": "Raised",
+            "description": "The selected segment in a segmented control.",
+            "tokenType": "shadow",
+            "source": "../tokens/shadow.tokens.json#/shadow/raised",
+            "metadata": {
+              "group": "shadow",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "shadow-raised"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "shadow.popover",
+            "name": "Popover",
+            "description": "Menus, popovers and tooltips.",
+            "tokenType": "shadow",
+            "source": "../tokens/shadow.tokens.json#/shadow/popover",
+            "metadata": {
+              "group": "shadow",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "shadow-popover"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "shadow.dialog",
+            "name": "Dialog",
+            "description": "Dialogs.",
+            "tokenType": "shadow",
+            "source": "../tokens/shadow.tokens.json#/shadow/dialog",
+            "metadata": {
+              "group": "shadow",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "shadow-dialog"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/foundations/size.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: size\n    name: Sizes\n    description: Fixed heights and widths for icons, controls, rows and layout, so the same thing is the same size everywhere.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Taken from the Review app screens in Paper. Paper's 30px search and filters are 32px here.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Use the size token for a control, row or panel instead of a number, so one change reaches every screen.\n          - level: should\n            statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md`, `h-row-lg` and `w-sidebar`.\n\n  - kind: token\n    id: size.icon.sm\n    name: Icon small\n    description: Icons inside badges, carets and small buttons. 12px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/sm\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-sm } }\n  - kind: token\n    id: size.icon.md\n    name: Icon\n    description: The default icon size. 16px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/md\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-md } }\n  - kind: token\n    id: size.avatar.sm\n    name: Avatar small\n    description: People in tables, menus and the account box. 20px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/sm\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-sm } }\n  - kind: token\n    id: size.avatar.lg\n    name: Avatar large\n    description: A person's detail panel header. 40px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/lg\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-lg } }\n  - kind: token\n    id: size.tile\n    name: Tile\n    description: The icon tile that starts a canvas row. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/tile\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-tile } }\n  - kind: token\n    id: size.control.sm\n    name: Control small\n    description: Nav items and segments inside a segmented control. 28px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/sm\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-sm } }\n  - kind: token\n    id: size.control.md\n    name: Control\n    description: Buttons, inputs, filters and the space switcher. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/md\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-md } }\n  - kind: token\n    id: size.control.lg\n    name: Control large\n    description: Selects in a side panel and the account box. 36px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/lg\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-lg } }\n  - kind: token\n    id: size.row.md\n    name: Row\n    description: Table rows with one line of text, like members. 52px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/row/md\n    metadata: { group: size.row, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-row-md } }\n  - kind: token\n    id: size.row.lg\n    name: Row large\n    description: Table rows with a title and a description, like canvases. 56px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/row/lg\n    metadata: { group: size.row, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-row-lg } }\n  - kind: token\n    id: size.table-head\n    name: Table head\n    description: A table's header row. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/table-head\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-table-head } }\n  - kind: token\n    id: size.header\n    name: Page header\n    description: A page header. 52px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/header\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-header } }\n  - kind: token\n    id: size.sidebar\n    name: Sidebar\n    description: The navigation panel. 248px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/sidebar\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-sidebar } }\n  - kind: token\n    id: size.panel\n    name: Detail panel\n    description: A detail panel on the right. 320px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/panel\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-panel } }\n  - kind: token\n    id: size.popover\n    name: Popover\n    description: Popovers and menus with descriptions. 300px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/popover\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-popover } }\n  - kind: token\n    id: size.dialog\n    name: Dialog\n    description: A dialog. 520px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/dialog\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-dialog } }\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "size",
+            "name": "Sizes",
+            "description": "Fixed heights and widths for icons, controls, rows and layout, so the same thing is the same size everywhere.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "foundation"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Taken from the Review app screens in Paper. Paper's 30px search and filters are 32px here."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Use the size token for a control, row or panel instead of a number, so one change reaches every screen."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "Tailwind",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md`, `h-row-lg` and `w-sidebar`."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "token",
+            "id": "size.icon.sm",
+            "name": "Icon small",
+            "description": "Icons inside badges, carets and small buttons. 12px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/icon/sm",
+            "metadata": {
+              "group": "size.icon",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "size-icon-sm"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.icon.md",
+            "name": "Icon",
+            "description": "The default icon size. 16px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/icon/md",
+            "metadata": {
+              "group": "size.icon",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "size-icon-md"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.avatar.sm",
+            "name": "Avatar small",
+            "description": "People in tables, menus and the account box. 20px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/avatar/sm",
+            "metadata": {
+              "group": "size.avatar",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "size-avatar-sm"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.avatar.lg",
+            "name": "Avatar large",
+            "description": "A person's detail panel header. 40px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/avatar/lg",
+            "metadata": {
+              "group": "size.avatar",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "size-avatar-lg"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.tile",
+            "name": "Tile",
+            "description": "The icon tile that starts a canvas row. 32px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/tile",
+            "metadata": {
+              "group": "size",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "size-tile"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.control.sm",
+            "name": "Control small",
+            "description": "Nav items and segments inside a segmented control. 28px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/control/sm",
+            "metadata": {
+              "group": "size.control",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "h-control-sm"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.control.md",
+            "name": "Control",
+            "description": "Buttons, inputs, filters and the space switcher. 32px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/control/md",
+            "metadata": {
+              "group": "size.control",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "h-control-md"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.control.lg",
+            "name": "Control large",
+            "description": "Selects in a side panel and the account box. 36px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/control/lg",
+            "metadata": {
+              "group": "size.control",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "h-control-lg"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.row.md",
+            "name": "Row",
+            "description": "Table rows with one line of text, like members. 52px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/row/md",
+            "metadata": {
+              "group": "size.row",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "h-row-md"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.row.lg",
+            "name": "Row large",
+            "description": "Table rows with a title and a description, like canvases. 56px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/row/lg",
+            "metadata": {
+              "group": "size.row",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "h-row-lg"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.table-head",
+            "name": "Table head",
+            "description": "A table's header row. 32px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/table-head",
+            "metadata": {
+              "group": "size",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "h-table-head"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.header",
+            "name": "Page header",
+            "description": "A page header. 52px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/header",
+            "metadata": {
+              "group": "size",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "h-header"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.sidebar",
+            "name": "Sidebar",
+            "description": "The navigation panel. 248px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/sidebar",
+            "metadata": {
+              "group": "size",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "w-sidebar"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.panel",
+            "name": "Detail panel",
+            "description": "A detail panel on the right. 320px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/panel",
+            "metadata": {
+              "group": "size",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "w-panel"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.popover",
+            "name": "Popover",
+            "description": "Popovers and menus with descriptions. 300px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/popover",
+            "metadata": {
+              "group": "size",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "w-popover"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.dialog",
+            "name": "Dialog",
+            "description": "A dialog. 520px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/dialog",
+            "metadata": {
+              "group": "size",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "w-dialog"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/foundations/space.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: space\n    name: Spacing\n    description: A pixel scale for padding, gaps and margins. The number in a utility is its size in pixels.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Steps taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: pixel-utilities\n            level: must\n            statement: Read a spacing utility as pixels. `p-12` is 12px of padding, `gap-6` is a 6px gap.\n          - level: should\n            statement: Use a step from the scale. Tighter gaps group things; wider ones separate them.\n          - level: should-not\n            statement: Use odd values like 5 or 7. Paper has a few; they round to 4, 6 or 8 here.\n      - kind: definitions\n        for: all\n        title: Scale\n        items:\n          - term: \"2\"\n            definition: Inside segmented controls and quick filter groups.\n          - term: \"4\"\n            definition: Popover padding, gaps between chips.\n          - term: \"6\"\n            definition: The app gutter between panels; icon to label in small controls.\n          - term: \"8\"\n            definition: Icon to label, nav item padding, gaps in a row of controls.\n          - term: \"10\"\n            definition: Sidebar padding, input padding.\n          - term: \"12\"\n            definition: Gaps between sidebar groups, button padding.\n          - term: \"16\"\n            definition: Page and table side padding, dialog padding.\n          - term: \"20\"\n            definition: Gaps between table columns.\n          - term: \"24\"\n            definition: Space between sections inside a page.\n          - term: \"32\"\n            definition: Space above a page heading.\n          - term: \"48\"\n            definition: Space between major page sections.\n          - term: \"64\"\n            definition: Empty-state padding.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            refines:\n              - to: space#pixel-utilities\n            statement: \"`--spacing` is 1px here, not Tailwind's 4px. Write `px-16 py-8` for 16px by 8px, `w-248` for 248px. Never translate from Tailwind's default scale.\"\n    uses:\n      - to: space.unit\n\n  - kind: token\n    id: space.unit\n    name: Spacing unit\n    description: The multiplier behind every spacing and sizing utility. 1px.\n    tokenType: dimension\n    source: ../tokens/space.tokens.json#/space/unit\n    metadata: { group: space, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: p-12 = 12px } }\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "space",
+            "name": "Spacing",
+            "description": "A pixel scale for padding, gaps and margins. The number in a utility is its size in pixels.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "foundation"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Steps taken from the Review app screens in Paper."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "pixel-utilities",
+                    "level": "must",
+                    "statement": "Read a spacing utility as pixels. `p-12` is 12px of padding, `gap-6` is a 6px gap."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a step from the scale. Tighter gaps group things; wider ones separate them."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use odd values like 5 or 7. Paper has a few; they round to 4, 6 or 8 here."
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "for": "all",
+                "title": "Scale",
+                "items": [
+                  {
+                    "term": "2",
+                    "definition": "Inside segmented controls and quick filter groups."
+                  },
+                  {
+                    "term": "4",
+                    "definition": "Popover padding, gaps between chips."
+                  },
+                  {
+                    "term": "6",
+                    "definition": "The app gutter between panels; icon to label in small controls."
+                  },
+                  {
+                    "term": "8",
+                    "definition": "Icon to label, nav item padding, gaps in a row of controls."
+                  },
+                  {
+                    "term": "10",
+                    "definition": "Sidebar padding, input padding."
+                  },
+                  {
+                    "term": "12",
+                    "definition": "Gaps between sidebar groups, button padding."
+                  },
+                  {
+                    "term": "16",
+                    "definition": "Page and table side padding, dialog padding."
+                  },
+                  {
+                    "term": "20",
+                    "definition": "Gaps between table columns."
+                  },
+                  {
+                    "term": "24",
+                    "definition": "Space between sections inside a page."
+                  },
+                  {
+                    "term": "32",
+                    "definition": "Space above a page heading."
+                  },
+                  {
+                    "term": "48",
+                    "definition": "Space between major page sections."
+                  },
+                  {
+                    "term": "64",
+                    "definition": "Empty-state padding."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "Tailwind",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "space#pixel-utilities"
+                      }
+                    ],
+                    "statement": "`--spacing` is 1px here, not Tailwind's 4px. Write `px-16 py-8` for 16px by 8px, `w-248` for 248px. Never translate from Tailwind's default scale."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "space.unit"
+              }
+            ]
+          },
+          {
+            "kind": "token",
+            "id": "space.unit",
+            "name": "Spacing unit",
+            "description": "The multiplier behind every spacing and sizing utility. 1px.",
+            "tokenType": "dimension",
+            "source": "../tokens/space.tokens.json#/space/unit",
+            "metadata": {
+              "group": "space",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "p-12 = 12px"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/foundations/typography.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: typography\n    name: Typography\n    description: Inter for all UI text at 14px, JetBrains Mono for code and ids. Eleven text styles, three weights.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Values taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Use a text style, not a raw size. Body (14 / 20) is the default for everything that isn't a title, a label or meta.\n          - level: should\n            statement: One title per page or panel. Display, heading and lead are for long reading pages, like a design system entry.\n          - level: should\n            statement: Use medium for names and labels, semibold only for page titles and the space name.\n          - level: must-not\n            statement: Write section labels in uppercase or title case. Use sentence case.\n          - level: should\n            statement: Use the mono font only for code, YAML, ids and commands.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Text styles are `text-display`, `text-heading`, `text-title`, `text-lead`, `text-body`, `text-label`, `text-small`, `text-micro`, `text-initials`, `text-code` and `text-code-block`. Each sets size, line height and weight; add `font-medium` or `font-semibold` only to change the weight. Add `font-mono` with the two code styles. `text-sm`, `text-lg` and the rest of Tailwind's scale don't exist here.\n    uses:\n      - to: type.body\n\n  - kind: token\n    id: font.family.sans\n    name: Inter\n    description: Every piece of UI text. Loaded from `@fontsource-variable/inter`.\n    tokenType: fontFamily\n    source: ../tokens/typography.tokens.json#/font/family/sans\n    metadata: { group: font.family, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: font-sans } }\n  - kind: token\n    id: font.family.mono\n    name: JetBrains Mono\n    description: Code, YAML, ids and commands. Loaded from `@fontsource-variable/jetbrains-mono`.\n    tokenType: fontFamily\n    source: ../tokens/typography.tokens.json#/font/family/mono\n    metadata: { group: font.family, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: font-mono } }\n  - kind: token\n    id: font.weight.normal\n    name: Normal\n    description: Body text and descriptions. 400.\n    tokenType: fontWeight\n    source: ../tokens/typography.tokens.json#/font/weight/normal\n    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: font-normal } }\n  - kind: token\n    id: font.weight.medium\n    name: Medium\n    description: Names, labels and the current nav item. 500.\n    tokenType: fontWeight\n    source: ../tokens/typography.tokens.json#/font/weight/medium\n    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: font-medium } }\n  - kind: token\n    id: font.weight.semibold\n    name: Semibold\n    description: Page titles and the space name. 600.\n    tokenType: fontWeight\n    source: ../tokens/typography.tokens.json#/font/weight/semibold\n    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: font-semibold } }\n\n  - kind: token\n    id: type.display\n    name: Display\n    description: The name at the top of a design system entry page. 28 / 36, semibold.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/display\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-display } }\n  - kind: token\n    id: type.heading\n    name: Heading\n    description: Section headings on a long page, like an entry page. 20 / 28, semibold.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/heading\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-heading } }\n  - kind: token\n    id: type.title\n    name: Title\n    description: Page titles. 18 / 24, semibold.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/title\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-title } }\n  - kind: token\n    id: type.lead\n    name: Lead\n    description: The one-line description under a display title. 16 / 24.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/lead\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-lead } }\n  - kind: token\n    id: type.body\n    name: Body\n    description: The default for UI text, names and table cells. 14 / 20.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/body\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-body } }\n  - kind: token\n    id: type.label\n    name: Label\n    description: Segmented controls and quick filters. 13 / 18, medium.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/label\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-label } }\n  - kind: token\n    id: type.small\n    name: Small\n    description: Counts, column headers, ids, badges and hints. 12 / 16.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/small\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-small } }\n  - kind: token\n    id: type.micro\n    name: Micro\n    description: Keyboard hints. 11 / 14, medium.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/micro\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-micro } }\n  - kind: token\n    id: type.initials\n    name: Initials\n    description: Initials inside a 20px avatar, and nowhere else. 9 / 12, semibold.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/initials\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-initials } }\n  - kind: token\n    id: type.code\n    name: Code\n    description: Inline code, ids and commands. 12 / 16, mono.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/code\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-code font-mono } }\n  - kind: token\n    id: type.code-block\n    name: Code block\n    description: Multi-line code and YAML. 12 / 20, mono.\n    tokenType: typography\n    source: ../tokens/typography.tokens.json#/type/code-block\n    metadata: { group: type, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-code-block font-mono } }\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "typography",
+            "name": "Typography",
+            "description": "Inter for all UI text at 14px, JetBrains Mono for code and ids. Eleven text styles, three weights.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "foundation"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Values taken from the Review app screens in Paper."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Use a text style, not a raw size. Body (14 / 20) is the default for everything that isn't a title, a label or meta."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "One title per page or panel. Display, heading and lead are for long reading pages, like a design system entry."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use medium for names and labels, semibold only for page titles and the space name."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Write section labels in uppercase or title case. Use sentence case."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use the mono font only for code, YAML, ids and commands."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "Tailwind",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Text styles are `text-display`, `text-heading`, `text-title`, `text-lead`, `text-body`, `text-label`, `text-small`, `text-micro`, `text-initials`, `text-code` and `text-code-block`. Each sets size, line height and weight; add `font-medium` or `font-semibold` only to change the weight. Add `font-mono` with the two code styles. `text-sm`, `text-lg` and the rest of Tailwind's scale don't exist here."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "type.body"
+              }
+            ]
+          },
+          {
+            "kind": "token",
+            "id": "font.family.sans",
+            "name": "Inter",
+            "description": "Every piece of UI text. Loaded from `@fontsource-variable/inter`.",
+            "tokenType": "fontFamily",
+            "source": "../tokens/typography.tokens.json#/font/family/sans",
+            "metadata": {
+              "group": "font.family",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "font-sans"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "font.family.mono",
+            "name": "JetBrains Mono",
+            "description": "Code, YAML, ids and commands. Loaded from `@fontsource-variable/jetbrains-mono`.",
+            "tokenType": "fontFamily",
+            "source": "../tokens/typography.tokens.json#/font/family/mono",
+            "metadata": {
+              "group": "font.family",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "font-mono"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "font.weight.normal",
+            "name": "Normal",
+            "description": "Body text and descriptions. 400.",
+            "tokenType": "fontWeight",
+            "source": "../tokens/typography.tokens.json#/font/weight/normal",
+            "metadata": {
+              "group": "font.weight",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "font-normal"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "font.weight.medium",
+            "name": "Medium",
+            "description": "Names, labels and the current nav item. 500.",
+            "tokenType": "fontWeight",
+            "source": "../tokens/typography.tokens.json#/font/weight/medium",
+            "metadata": {
+              "group": "font.weight",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "font-medium"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "font.weight.semibold",
+            "name": "Semibold",
+            "description": "Page titles and the space name. 600.",
+            "tokenType": "fontWeight",
+            "source": "../tokens/typography.tokens.json#/font/weight/semibold",
+            "metadata": {
+              "group": "font.weight",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "font-semibold"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.display",
+            "name": "Display",
+            "description": "The name at the top of a design system entry page. 28 / 36, semibold.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/display",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-display"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.heading",
+            "name": "Heading",
+            "description": "Section headings on a long page, like an entry page. 20 / 28, semibold.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/heading",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-heading"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.title",
+            "name": "Title",
+            "description": "Page titles. 18 / 24, semibold.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/title",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-title"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.lead",
+            "name": "Lead",
+            "description": "The one-line description under a display title. 16 / 24.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/lead",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-lead"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.body",
+            "name": "Body",
+            "description": "The default for UI text, names and table cells. 14 / 20.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/body",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-body"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.label",
+            "name": "Label",
+            "description": "Segmented controls and quick filters. 13 / 18, medium.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/label",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-label"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.small",
+            "name": "Small",
+            "description": "Counts, column headers, ids, badges and hints. 12 / 16.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/small",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-small"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.micro",
+            "name": "Micro",
+            "description": "Keyboard hints. 11 / 14, medium.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/micro",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-micro"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.initials",
+            "name": "Initials",
+            "description": "Initials inside a 20px avatar, and nowhere else. 9 / 12, semibold.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/initials",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-initials"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.code",
+            "name": "Code",
+            "description": "Inline code, ids and commands. 12 / 16, mono.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/code",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-code font-mono"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "type.code-block",
+            "name": "Code block",
+            "description": "Multi-line code and YAML. 12 / 20, mono.",
+            "tokenType": "typography",
+            "source": "../tokens/typography.tokens.json#/type/code-block",
+            "metadata": {
+              "group": "type",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-code-block font-mono"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/internal-app.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Inter at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing utilities count pixels. `p-12` is 12px and `gap-6` is 6px, not 48px and 24px.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "system",
+            "id": "internal-app",
+            "name": "Internal app",
+            "description": "The grayscale system Slash Universe's own screens are built on. Inter at 14px, Phosphor icons, gray selection, and color only for status.",
+            "metadata": {
+              "version": "0.1.0",
+              "organization": "Slash",
+              "platforms": [
+                "react"
+              ],
+              "status": {
+                "status": "experimental"
+              },
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Drafted by Claude from the Review app screens in Paper; waiting for design review."
+              }
+            },
+            "sections": [
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "Principles",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Prefer information sitting directly on a surface over boxing it in cards."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "Building with it",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Spacing utilities count pixels. `p-12` is 12px and `gap-6` is 6px, not 48px and 24px."
+                  }
+                ]
+              }
+            ],
+            "refs": [
+              {
+                "href": "https://designsystemdocspec.org",
+                "rel": "relates-to",
+                "note": "DSDS 0.23.1, the format these files follow."
+              }
+            ]
+          }
+        ],
+        "refs": [
+          {
+            "href": "./foundations/color.dsds.yaml",
+            "rel": "file",
+            "role": "foundation"
+          },
+          {
+            "href": "./foundations/typography.dsds.yaml",
+            "rel": "file",
+            "role": "foundation"
+          },
+          {
+            "href": "./foundations/space.dsds.yaml",
+            "rel": "file",
+            "role": "foundation"
+          },
+          {
+            "href": "./foundations/size.dsds.yaml",
+            "rel": "file",
+            "role": "foundation"
+          },
+          {
+            "href": "./foundations/radius.dsds.yaml",
+            "rel": "file",
+            "role": "foundation"
+          },
+          {
+            "href": "./foundations/shadow.dsds.yaml",
+            "rel": "file",
+            "role": "foundation"
+          },
+          {
+            "href": "./foundations/motion.dsds.yaml",
+            "rel": "file",
+            "role": "foundation"
+          },
+          {
+            "href": "./foundations/icons.dsds.yaml",
+            "rel": "file",
+            "role": "foundation"
+          }
+        ]
+      }
+    }
+  ]
+}
