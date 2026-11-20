@@ -89,12 +89,12 @@ entries:
         traitType: variant
         id: muted
         name: Muted rows
-        description: A quieter row, secondary fill and text, like an agent's rule among people's.
+        description: A quieter row, secondary fill and text, like an agent's rule below people's.
       - kind: boolean
         traitType: variant
         id: dashed
         name: Dashed divider
-        description: The divider above the row is dashed, tying it to the row before, like an agent rule under the rule it refines.
+        description: The divider above the row is dashed, marking a group that reads apart from the rows above, like the agent rules below people's.
       - kind: boolean
         traitType: state
         id: hover
@@ -152,9 +152,9 @@ entries:
             statement: Show an empty state that says what's missing and how to add it, not a blank table.
           - level: should
             statement: Sit a table of records straight on the main panel, with no frame. Frame a reference table, like guidelines or an anatomy, that sits among other content.
-          - id: agent-under-its-rule
-            level: should
-            statement: Put an agent's rule under the rule it refines, muted, with a dashed divider above it.
+          - id: agent-rules-below
+            level: must
+            statement: Keep every agent rule below people's rules, muted, with dashed dividers, even when it refines one of them. People read their rules first, without agent rules in between.
           - level: should
             statement: Line up rows that wrap on their first line of text, so a level or a term sits beside the start of what it labels.
       - kind: guidelines
@@ -163,8 +163,8 @@ entries:
         items:
           - level: should
             refines:
-              - to: table#agent-under-its-rule
-            statement: For a reference table, pass `frame` and `verticalAlign="baseline"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Give a row that hangs off the one above `muted` and `dashed`. Leave out selection and row actions, so rows stay static.
+              - to: table#agent-rules-below
+            statement: For a reference table, pass `frame` and `verticalAlign="baseline"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Render agent rules after all the others, each `muted` and `dashed`. Leave out selection and row actions, so rows stay static.
           - level: must
             statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on both the column and its cells.
           - level: must

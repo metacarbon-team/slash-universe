@@ -726,7 +726,7 @@ function TableSpecimen() {
       <CanvasPlayground
         id="example-reference"
         title="Reference rows"
-        description="Rows nobody picks, like guidelines: a muted header, cells lined up on their first line, and an agent rule muted under the rule it refines, behind a dashed divider."
+        description="Rows nobody picks, like guidelines: a muted header, cells lined up on their first line, and the agent rules below people's, muted, with dashed dividers."
         code={[
           `<Table aria-label="Guidelines" frame verticalAlign="baseline">`,
           `  <TableHeader muted>…</TableHeader>`,
@@ -749,6 +749,12 @@ function TableSpecimen() {
               </TableCell>
               <TableCell className="text-body-14">Use one CTA per view.</TableCell>
             </TableRow>
+            <TableRow id="label">
+              <TableCell>
+                <span className="rounded-xs bg-muted px-1.5 text-mono-label-12">should</span>
+              </TableCell>
+              <TableCell className="text-body-14">Label with the result, like &ldquo;Invite member&rdquo;, not &ldquo;OK&rdquo;.</TableCell>
+            </TableRow>
             <TableRow id="import" muted dashed>
               <TableCell>
                 <span className="inline-flex items-center gap-1 text-label-12">
@@ -757,12 +763,6 @@ function TableSpecimen() {
                 </span>
               </TableCell>
               <TableCell className="text-body-14">Import Button from the system and pass variant and size, never colors or heights.</TableCell>
-            </TableRow>
-            <TableRow id="label">
-              <TableCell>
-                <span className="rounded-xs bg-muted px-1.5 text-mono-label-12">should</span>
-              </TableCell>
-              <TableCell className="text-body-14">Label with the result, like &ldquo;Invite member&rdquo;, not &ldquo;OK&rdquo;.</TableCell>
             </TableRow>
           </TableBody>
         </Table>

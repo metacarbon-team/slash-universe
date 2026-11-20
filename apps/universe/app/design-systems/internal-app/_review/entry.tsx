@@ -8,7 +8,7 @@ import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { Badge, manifest, PageHeader, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, type SpecTreeNode } from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "./theme-switcher";
 
-type Item = { id?: string; level?: string; statement?: string; term?: string; definition?: string; refines?: Array<{ to?: string }> };
+type Item = { id?: string; level?: string; statement?: string; term?: string; definition?: string };
 
 export type Entry = {
   id: string;
@@ -178,9 +178,8 @@ const LEVEL: Record<string, string> = {
 };
 
 /**
- * Guidelines as a framed table. People's rules in order, each followed by the
- * agent rules that refine it, muted with a dashed divider above; agent rules
- * that refine nothing here come last.
+ * Guidelines as a framed table: people's rules first, then every agent rule
+ * below them, muted, with dashed dividers.
  */
 export function Guidelines({ entry }: { entry: Entry }) {
   const sections = (entry.sections ?? []).filter((s) => s.kind === "guidelines");
@@ -189,13 +188,7 @@ export function Guidelines({ entry }: { entry: Entry }) {
   const people: Row[] = [];
   const agents: Row[] = [];
   sections.forEach((s, si) => (s.items ?? []).forEach((item, ii) => (s.for === "agent" ? agents : people).push({ key: `${si}-${ii}`, item, agent: s.for === "agent" })));
-  const placed = new Set<string>();
-  const rows = people.flatMap((rule) => {
-    const refining = agents.filter((a) => !placed.has(a.key) && rule.item.id && a.item.refines?.some((r) => r.to === `${entry.id}#${rule.item.id}`));
-    refining.forEach((a) => placed.add(a.key));
-    return [rule, ...refining];
-  });
-  rows.push(...agents.filter((a) => !placed.has(a.key)));
+  const rows = [...people, ...agents];
   return (
     <Table aria-label="Guidelines" frame verticalAlign="baseline">
       <TableHeader muted>

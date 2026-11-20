@@ -29,8 +29,8 @@
 //   <Table aria-label="Guidelines" frame verticalAlign="baseline">
 //     <TableHeader muted>…</TableHeader>
 //     <TableBody>
-//       <TableRow>…a rule…</TableRow>
-//       <TableRow muted dashed>…the agent rule that refines it…</TableRow>
+//       <TableRow>…people's rules…</TableRow>
+//       <TableRow muted dashed>…then every agent rule, below them…</TableRow>
 //     </TableBody>
 //   </Table>
 
@@ -156,9 +156,9 @@ export function TableBody<T extends object>({ className, ...props }: Styled<Tabl
 }
 
 export type TableRowProps<T extends object> = Styled<RowProps<T>> & {
-  /** A quieter row: secondary fill and text, like an agent's rule among people's. */
+  /** A quieter row: secondary fill and text, like an agent's rule below people's. */
   muted?: boolean;
-  /** Dashes the divider above it, tying the row to the one before, like an agent rule under the rule it refines. */
+  /** Dashes the divider above it, marking a group that reads apart from the rows above, like the agent rules. */
   dashed?: boolean;
 };
 
