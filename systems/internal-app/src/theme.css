@@ -128,7 +128,10 @@
   /* Start from nothing: only this system's tokens exist as utilities. */
   --color-*: initial;
   --font-*: initial;
+  --font-weight-*: initial;
   --text-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
   --inset-shadow-*: initial;
@@ -204,47 +207,510 @@
   --spacing-popover: 300px;
   --spacing-dialog: 520px;
   --spacing: 1px;
-  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --text-display: 28px;
-  --text-display--line-height: 36px;
-  --text-display--font-weight: 600;
-  --text-display--letter-spacing: -0.56px;
-  --text-heading: 20px;
-  --text-heading--line-height: 28px;
-  --text-heading--font-weight: 600;
-  --text-heading--letter-spacing: -0.2px;
-  --text-title: 18px;
-  --text-title--line-height: 24px;
-  --text-title--font-weight: 600;
-  --text-title--letter-spacing: -0.18px;
-  --text-lead: 16px;
-  --text-lead--line-height: 24px;
-  --text-lead--font-weight: 400;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
-  --text-body--font-weight: 400;
-  --text-label: 13px;
-  --text-label--line-height: 18px;
-  --text-label--font-weight: 500;
-  --text-small: 12px;
-  --text-small--line-height: 16px;
-  --text-small--font-weight: 400;
-  --text-micro: 11px;
-  --text-micro--line-height: 14px;
-  --text-micro--font-weight: 500;
-  --text-initials: 9px;
-  --text-initials--line-height: 12px;
-  --text-initials--font-weight: 600;
-  --text-code: 12px;
-  --text-code--line-height: 16px;
-  --text-code--font-weight: 400;
-  --text-code-block: 12px;
-  --text-code-block--line-height: 20px;
-  --text-code-block--font-weight: 400;
+  --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  --text-heading-16: 16px;
+  --text-heading-16--line-height: 24px;
+  --text-heading-16--font-weight: 400;
+  --text-heading-16--letter-spacing: -0.32px;
+  --text-heading-16-medium: 16px;
+  --text-heading-16-medium--line-height: 24px;
+  --text-heading-16-medium--font-weight: 500;
+  --text-heading-16-medium--letter-spacing: -0.32px;
+  --text-heading-16-semibold: 16px;
+  --text-heading-16-semibold--line-height: 24px;
+  --text-heading-16-semibold--font-weight: 600;
+  --text-heading-16-semibold--letter-spacing: -0.32px;
+  --text-heading-18: 18px;
+  --text-heading-18--line-height: 24px;
+  --text-heading-18--font-weight: 400;
+  --text-heading-18--letter-spacing: -0.36px;
+  --text-heading-18-medium: 18px;
+  --text-heading-18-medium--line-height: 24px;
+  --text-heading-18-medium--font-weight: 500;
+  --text-heading-18-medium--letter-spacing: -0.36px;
+  --text-heading-18-semibold: 18px;
+  --text-heading-18-semibold--line-height: 24px;
+  --text-heading-18-semibold--font-weight: 600;
+  --text-heading-18-semibold--letter-spacing: -0.36px;
+  --text-heading-20: 20px;
+  --text-heading-20--line-height: 28px;
+  --text-heading-20--font-weight: 400;
+  --text-heading-20--letter-spacing: -0.4px;
+  --text-heading-20-medium: 20px;
+  --text-heading-20-medium--line-height: 28px;
+  --text-heading-20-medium--font-weight: 500;
+  --text-heading-20-medium--letter-spacing: -0.4px;
+  --text-heading-20-semibold: 20px;
+  --text-heading-20-semibold--line-height: 28px;
+  --text-heading-20-semibold--font-weight: 600;
+  --text-heading-20-semibold--letter-spacing: -0.4px;
+  --text-heading-24: 24px;
+  --text-heading-24--line-height: 32px;
+  --text-heading-24--font-weight: 400;
+  --text-heading-24--letter-spacing: -0.72px;
+  --text-heading-24-medium: 24px;
+  --text-heading-24-medium--line-height: 32px;
+  --text-heading-24-medium--font-weight: 500;
+  --text-heading-24-medium--letter-spacing: -0.72px;
+  --text-heading-24-semibold: 24px;
+  --text-heading-24-semibold--line-height: 32px;
+  --text-heading-24-semibold--font-weight: 600;
+  --text-heading-24-semibold--letter-spacing: -0.72px;
+  --text-heading-28: 28px;
+  --text-heading-28--line-height: 36px;
+  --text-heading-28--font-weight: 400;
+  --text-heading-28--letter-spacing: -0.84px;
+  --text-heading-28-medium: 28px;
+  --text-heading-28-medium--line-height: 36px;
+  --text-heading-28-medium--font-weight: 500;
+  --text-heading-28-medium--letter-spacing: -0.84px;
+  --text-heading-28-semibold: 28px;
+  --text-heading-28-semibold--line-height: 36px;
+  --text-heading-28-semibold--font-weight: 600;
+  --text-heading-28-semibold--letter-spacing: -0.84px;
+  --text-heading-32: 32px;
+  --text-heading-32--line-height: 40px;
+  --text-heading-32--font-weight: 400;
+  --text-heading-32--letter-spacing: -1.28px;
+  --text-heading-32-medium: 32px;
+  --text-heading-32-medium--line-height: 40px;
+  --text-heading-32-medium--font-weight: 500;
+  --text-heading-32-medium--letter-spacing: -1.28px;
+  --text-heading-32-semibold: 32px;
+  --text-heading-32-semibold--line-height: 40px;
+  --text-heading-32-semibold--font-weight: 600;
+  --text-heading-32-semibold--letter-spacing: -1.28px;
+  --text-label-10: 10px;
+  --text-label-10--line-height: 12px;
+  --text-label-10--font-weight: 400;
+  --text-label-10-medium: 10px;
+  --text-label-10-medium--line-height: 12px;
+  --text-label-10-medium--font-weight: 500;
+  --text-label-10-semibold: 10px;
+  --text-label-10-semibold--line-height: 12px;
+  --text-label-10-semibold--font-weight: 600;
+  --text-label-11: 11px;
+  --text-label-11--line-height: 14px;
+  --text-label-11--font-weight: 400;
+  --text-label-11-medium: 11px;
+  --text-label-11-medium--line-height: 14px;
+  --text-label-11-medium--font-weight: 500;
+  --text-label-11-semibold: 11px;
+  --text-label-11-semibold--line-height: 14px;
+  --text-label-11-semibold--font-weight: 600;
+  --text-label-12: 12px;
+  --text-label-12--line-height: 16px;
+  --text-label-12--font-weight: 400;
+  --text-label-12-medium: 12px;
+  --text-label-12-medium--line-height: 16px;
+  --text-label-12-medium--font-weight: 500;
+  --text-label-12-semibold: 12px;
+  --text-label-12-semibold--line-height: 16px;
+  --text-label-12-semibold--font-weight: 600;
+  --text-label-13: 13px;
+  --text-label-13--line-height: 16px;
+  --text-label-13--font-weight: 400;
+  --text-label-13-medium: 13px;
+  --text-label-13-medium--line-height: 16px;
+  --text-label-13-medium--font-weight: 500;
+  --text-label-13-semibold: 13px;
+  --text-label-13-semibold--line-height: 16px;
+  --text-label-13-semibold--font-weight: 600;
+  --text-label-14: 14px;
+  --text-label-14--line-height: 20px;
+  --text-label-14--font-weight: 400;
+  --text-label-14-medium: 14px;
+  --text-label-14-medium--line-height: 20px;
+  --text-label-14-medium--font-weight: 500;
+  --text-label-14-semibold: 14px;
+  --text-label-14-semibold--line-height: 20px;
+  --text-label-14-semibold--font-weight: 600;
+  --text-label-16: 16px;
+  --text-label-16--line-height: 20px;
+  --text-label-16--font-weight: 400;
+  --text-label-16--letter-spacing: -0.16px;
+  --text-label-16-medium: 16px;
+  --text-label-16-medium--line-height: 20px;
+  --text-label-16-medium--font-weight: 500;
+  --text-label-16-medium--letter-spacing: -0.16px;
+  --text-label-16-semibold: 16px;
+  --text-label-16-semibold--line-height: 20px;
+  --text-label-16-semibold--font-weight: 600;
+  --text-label-16-semibold--letter-spacing: -0.16px;
+  --text-label-18: 18px;
+  --text-label-18--line-height: 24px;
+  --text-label-18--font-weight: 400;
+  --text-label-18--letter-spacing: -0.18px;
+  --text-label-18-medium: 18px;
+  --text-label-18-medium--line-height: 24px;
+  --text-label-18-medium--font-weight: 500;
+  --text-label-18-medium--letter-spacing: -0.18px;
+  --text-label-18-semibold: 18px;
+  --text-label-18-semibold--line-height: 24px;
+  --text-label-18-semibold--font-weight: 600;
+  --text-label-18-semibold--letter-spacing: -0.18px;
+  --text-label-20: 20px;
+  --text-label-20--line-height: 24px;
+  --text-label-20--font-weight: 400;
+  --text-label-20--letter-spacing: -0.2px;
+  --text-label-20-medium: 20px;
+  --text-label-20-medium--line-height: 24px;
+  --text-label-20-medium--font-weight: 500;
+  --text-label-20-medium--letter-spacing: -0.2px;
+  --text-label-20-semibold: 20px;
+  --text-label-20-semibold--line-height: 24px;
+  --text-label-20-semibold--font-weight: 600;
+  --text-label-20-semibold--letter-spacing: -0.2px;
+  --text-body-12: 12px;
+  --text-body-12--line-height: 18px;
+  --text-body-12--font-weight: 400;
+  --text-body-12-medium: 12px;
+  --text-body-12-medium--line-height: 18px;
+  --text-body-12-medium--font-weight: 500;
+  --text-body-12-semibold: 12px;
+  --text-body-12-semibold--line-height: 18px;
+  --text-body-12-semibold--font-weight: 600;
+  --text-body-13: 13px;
+  --text-body-13--line-height: 20px;
+  --text-body-13--font-weight: 400;
+  --text-body-13-medium: 13px;
+  --text-body-13-medium--line-height: 20px;
+  --text-body-13-medium--font-weight: 500;
+  --text-body-13-semibold: 13px;
+  --text-body-13-semibold--line-height: 20px;
+  --text-body-13-semibold--font-weight: 600;
+  --text-body-14: 14px;
+  --text-body-14--line-height: 22px;
+  --text-body-14--font-weight: 400;
+  --text-body-14-medium: 14px;
+  --text-body-14-medium--line-height: 22px;
+  --text-body-14-medium--font-weight: 500;
+  --text-body-14-semibold: 14px;
+  --text-body-14-semibold--line-height: 22px;
+  --text-body-14-semibold--font-weight: 600;
+  --text-body-16: 16px;
+  --text-body-16--line-height: 24px;
+  --text-body-16--font-weight: 400;
+  --text-body-16-medium: 16px;
+  --text-body-16-medium--line-height: 24px;
+  --text-body-16-medium--font-weight: 500;
+  --text-body-16-semibold: 16px;
+  --text-body-16-semibold--line-height: 24px;
+  --text-body-16-semibold--font-weight: 600;
+  --text-body-18: 18px;
+  --text-body-18--line-height: 28px;
+  --text-body-18--font-weight: 400;
+  --text-body-18-medium: 18px;
+  --text-body-18-medium--line-height: 28px;
+  --text-body-18-medium--font-weight: 500;
+  --text-body-18-semibold: 18px;
+  --text-body-18-semibold--line-height: 28px;
+  --text-body-18-semibold--font-weight: 600;
+  --text-body-20: 20px;
+  --text-body-20--line-height: 30px;
+  --text-body-20--font-weight: 400;
+  --text-body-20-medium: 20px;
+  --text-body-20-medium--line-height: 30px;
+  --text-body-20-medium--font-weight: 500;
+  --text-body-20-semibold: 20px;
+  --text-body-20-semibold--line-height: 30px;
+  --text-body-20-semibold--font-weight: 600;
+}
+
+/* Mono text styles: they set the family too, so they can't be plain --text-* variables. */
+@utility text-mono-label-10 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 400;
+}
+
+@utility text-mono-label-10-medium {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 500;
+}
+
+@utility text-mono-label-10-semibold {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 600;
+}
+
+@utility text-mono-label-11 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+}
+
+@utility text-mono-label-11-medium {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+}
+
+@utility text-mono-label-11-semibold {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+}
+
+@utility text-mono-label-12 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+@utility text-mono-label-12-medium {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+@utility text-mono-label-12-semibold {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+@utility text-mono-label-13 {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+@utility text-mono-label-13-medium {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+@utility text-mono-label-13-semibold {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+@utility text-mono-label-14 {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+@utility text-mono-label-14-medium {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+@utility text-mono-label-14-semibold {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+@utility text-mono-label-16 {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+@utility text-mono-label-16-medium {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+@utility text-mono-label-16-semibold {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+@utility text-mono-label-18 {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+@utility text-mono-label-18-medium {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+@utility text-mono-label-18-semibold {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+@utility text-mono-label-20 {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+@utility text-mono-label-20-medium {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+@utility text-mono-label-20-semibold {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+@utility text-mono-body-12 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+@utility text-mono-body-12-medium {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+@utility text-mono-body-12-semibold {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+@utility text-mono-body-13 {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+@utility text-mono-body-13-medium {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+@utility text-mono-body-13-semibold {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+@utility text-mono-body-14 {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+
+@utility text-mono-body-14-medium {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+@utility text-mono-body-14-semibold {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+@utility text-mono-body-16 {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+@utility text-mono-body-16-medium {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+@utility text-mono-body-16-semibold {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+@utility text-mono-body-18 {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+}
+
+@utility text-mono-body-18-medium {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+@utility text-mono-body-18-semibold {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+@utility text-mono-body-20 {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 400;
+}
+
+@utility text-mono-body-20-medium {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 500;
+}
+
+@utility text-mono-body-20-semibold {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 30px;
+  font-weight: 600;
 }
 
 /* OKLCH wherever the browser supports it. */

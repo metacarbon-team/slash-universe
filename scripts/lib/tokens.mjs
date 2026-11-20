@@ -191,20 +191,10 @@ export function tailwindFor(token) {
     if (b === "selection") return { vars: [["--color-selection"]], utility: "::selection (automatic)" };
   }
   if (a === "font" && b === "family") return { vars: [[`--font-${name(rest)}`]], utility: `font-${name(rest)}` };
-  if (a === "font" && b === "weight") return { vars: [[`--font-weight-${name(rest)}`]], utility: `font-${name(rest)}` };
-  if (a === "type") {
-    const t = name([b, ...rest]);
-    const v = token.value;
-    return {
-      vars: [
-        [`--text-${t}`, dim(v.fontSize)],
-        [`--text-${t}--line-height`, `${Math.round(v.fontSize.value * v.lineHeight)}px`],
-        [`--text-${t}--font-weight`, String(v.fontWeight)],
-        ...(v.letterSpacing && v.letterSpacing.value !== 0 ? [[`--text-${t}--letter-spacing`, dim(v.letterSpacing)]] : []),
-      ],
-      utility: `text-${t}${v.fontFamily[0].includes("Mono") ? " font-mono" : ""}`,
-    };
-  }
+  // Weights are composed into text styles (text-label-14-medium), not utilities of their own.
+  if (a === "font" && b === "weight") return { vars: [], utility: null };
+  // Text styles: written by typeStyles(), listed here so they need a DSDS entry.
+  if (a === "type") return { vars: [[`--text-${name([b, ...rest])}`, null]], utility: `text-${name([b, ...rest])}` };
   if (a === "space" && b === "unit") return { vars: [["--spacing"]], utility: "p-12 = 12px" };
   if (a === "space" && b === "scale") return { vars: [], utility: `p-${rest[0]} · gap-${rest[0]}` };
   if (a === "size") {
@@ -222,6 +212,59 @@ export function tailwindFor(token) {
     return { vars: [[`--ease-${n}`], ...(n === "standard" ? [["--default-transition-timing-function"]] : [])], utility: `ease-${n}` };
   }
   return { vars: [], utility: null };
+}
+
+// ---- Text styles --------------------------------------------------------------
+// Each type.<group>.<size> token is one style at normal weight. Utilities compose
+// it with the weights, and with the mono family for label and body:
+//   text-label-14  text-label-14-medium  text-label-14-semibold
+//   text-mono-label-14  text-mono-label-14-medium  text-mono-label-14-semibold
+
+export const MONO_GROUPS = ["label", "body"];
+const WEIGHTS = ["normal", "medium", "semibold"];
+
+/** Every utility a type token becomes, with what it sets. */
+export function typeStyles(token, tokens) {
+  const [, group, size] = token.path;
+  const v = token.value;
+  const base = {
+    fontSize: dim(v.fontSize),
+    lineHeight: `${Math.round(v.fontSize.value * v.lineHeight)}px`,
+    letterSpacing: v.letterSpacing && v.letterSpacing.value !== 0 ? dim(v.letterSpacing) : null,
+  };
+  const families = MONO_GROUPS.includes(group) ? ["sans", "mono"] : ["sans"];
+  return families.flatMap((family) =>
+    WEIGHTS.map((weight) => ({
+      className: `text-${family === "mono" ? "mono-" : ""}${group}-${size}${weight === "normal" ? "" : `-${weight}`}`,
+      family,
+      weight,
+      fontWeight: String(tokens.get(`font.weight.${weight}`)?.value ?? { normal: 400, medium: 500, semibold: 600 }[weight]),
+      ...base,
+      // Mono has no tracking: it would break the grid.
+      ...(family === "mono" ? { letterSpacing: null } : {}),
+    })),
+  );
+}
+
+/** Sans styles become Tailwind --text-* theme variables; mono ones need @utility to set the family. */
+function typeCss(tokens) {
+  const theme = [];
+  const utilities = [];
+  for (const token of tokens.values()) {
+    if (token.path[0] !== "type") continue;
+    for (const s of typeStyles(token, tokens)) {
+      const n = s.className.slice("text-".length);
+      if (s.family === "sans") {
+        theme.push(`  --text-${n}: ${s.fontSize};`, `  --text-${n}--line-height: ${s.lineHeight};`, `  --text-${n}--font-weight: ${s.fontWeight};`);
+        if (s.letterSpacing) theme.push(`  --text-${n}--letter-spacing: ${s.letterSpacing};`);
+      } else {
+        utilities.push(
+          `@utility ${s.className} {\n  font-family: var(--font-mono);\n  font-size: ${s.fontSize};\n  line-height: ${s.lineHeight};\n  font-weight: ${s.fontWeight};\n}`,
+        );
+      }
+    }
+  }
+  return { theme, utilities };
 }
 
 /**
@@ -253,6 +296,7 @@ export function flatten(tokens, themes = {}) {
       palette: t.palette,
       source: `${t.file}${t.pointer}`,
       themes: {},
+      ...(t.path[0] === "type" ? { variants: typeStyles(t, tokens).map((s) => s.className) } : {}),
     };
     for (const [name, theme] of Object.entries(themes)) {
       const o = theme.get(t.id);
@@ -267,7 +311,11 @@ export function themeCss(tokens, systemName, themes = {}) {
   const palette = [...tokens.values()].filter((t) => t.palette);
   const themed = [...tokens.values()].filter((t) => !t.palette);
 
-  const themeLines = themed.flatMap((t) => tailwindFor(t).vars.map(([cssVar, value]) => `  ${cssVar}: ${value ?? themeValue(t, tokens)};`));
+  const type = typeCss(tokens);
+  const themeLines = [
+    ...themed.filter((t) => t.path[0] !== "type").flatMap((t) => tailwindFor(t).vars.map(([cssVar, value]) => `  ${cssVar}: ${value ?? themeValue(t, tokens)};`)),
+    ...type.theme,
+  ];
   const modernRoot = [
     ...palette.map((t) => `    ${paletteVar(t.id)}: ${colorModern(t.value)};`),
     ...themed.filter((t) => needsModern(t, tokens)).flatMap((t) => tailwindFor(t).vars.map(([v]) => `    ${v}: ${colorModern(t.value)};`)),
@@ -298,7 +346,10 @@ ${palette.map((t) => `  ${paletteVar(t.id)}: ${cssValue(t)};`).join("\n")}
   /* Start from nothing: only this system's tokens exist as utilities. */
   --color-*: initial;
   --font-*: initial;
+  --font-weight-*: initial;
   --text-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
   --inset-shadow-*: initial;
@@ -307,6 +358,9 @@ ${palette.map((t) => `  ${paletteVar(t.id)}: ${cssValue(t)};`).join("\n")}
 
 ${themeLines.join("\n")}
 }
+
+/* Mono text styles: they set the family too, so they can't be plain --text-* variables. */
+${type.utilities.join("\n\n")}
 
 /* OKLCH wherever the browser supports it. */
 @supports (color: oklch(0 0 0)) {

@@ -5,7 +5,7 @@ entries:
   - kind: system
     id: internal-app
     name: Internal app
-    description: The grayscale system Slash Universe's own screens are built on. Inter at 14px, Phosphor icons, gray selection, and color only for status.
+    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.
     metadata:
       version: 0.1.0
       organization: Slash

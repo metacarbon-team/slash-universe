@@ -19,36 +19,7 @@ import {
   Sparkle,
 } from "@phosphor-icons/react/dist/ssr";
 
-type Named = Token & { name: string };
-
-// Literal class names, so Tailwind sees them in source.
-const TYPE_CLASS: Record<string, string> = {
-  "type.display": "text-display",
-  "type.heading": "text-heading",
-  "type.title": "text-title",
-  "type.lead": "text-lead",
-  "type.body": "text-body",
-  "type.label": "text-label",
-  "type.small": "text-small",
-  "type.micro": "text-micro",
-  "type.initials": "text-initials",
-  "type.code": "text-code font-mono",
-  "type.code-block": "text-code-block font-mono",
-};
-
-const TYPE_SAMPLE: Record<string, string> = {
-  "type.display": "Button",
-  "type.heading": "Guidelines",
-  "type.title": "Canvases",
-  "type.lead": "Starts an action. One primary per view, labelled with the result it gives.",
-  "type.body": "Collect what the card policy needs and remind people until it's in.",
-  "type.label": "Needs review",
-  "type.small": "DES-865 · changed Oct 28",
-  "type.micro": "⌘ K",
-  "type.initials": "MC",
-  "type.code": "import { Button } from \"@slash-universe/internal-app\"",
-  "type.code-block": "kind: component\nid: button\nstatus: experimental",
-};
+type Named = Token & { name: string; variants?: string[] };
 
 const RADIUS_CLASS: Record<string, string> = {
   "radius.xs": "rounded-xs",
@@ -64,11 +35,11 @@ const SHADOW_CLASS: Record<string, string> = {
 };
 
 function Meta({ children }: { children: React.ReactNode }) {
-  return <span className="text-code font-mono text-tertiary">{children}</span>;
+  return <span className="text-mono-label-12 text-tertiary">{children}</span>;
 }
 
 function Utility({ children }: { children: React.ReactNode }) {
-  return <code className="text-code text-secondary">{children}</code>;
+  return <code className="text-mono-label-12 text-secondary">{children}</code>;
 }
 
 /** A row in a token table: visual, name and utility, value, description. */
@@ -77,65 +48,154 @@ function Row({ visual, token }: { visual: React.ReactNode; token: Named }) {
     <div className="grid grid-cols-[40px_200px_160px_1fr] items-center gap-16 border-b border-divider-secondary py-10 last:border-b-0">
       <div className="flex items-center">{visual}</div>
       <div className="flex min-w-0 flex-col">
-        <span className="font-medium">{token.name}</span>
+        <span className="text-label-14-medium">{token.name}</span>
         <Utility>{token.utility}</Utility>
       </div>
       <div className="flex min-w-0 flex-col">
         <Meta>{token.css}</Meta>
         {token.aliasOf ? <Meta>{token.aliasOf}</Meta> : null}
       </div>
-      <span className="text-small text-secondary">{token.description}</span>
+      <span className="text-body-12 text-secondary">{token.description}</span>
     </div>
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-4">
-      <h3 className="text-small font-medium text-tertiary">{title}</h3>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col">
+        <h3 className="text-label-12-medium text-tertiary">{title}</h3>
+        {description ? <p className="text-body-12 text-tertiary">{description}</p> : null}
+      </div>
       <div className="flex flex-col">{children}</div>
     </div>
   );
 }
 
-type TypeValue = { fontSize: { value: number }; lineHeight: number; fontWeight: number; fontFamily: string[] };
+// ---- typography ---------------------------------------------------------------
+
+type TypeValue = { fontSize: { value: number }; lineHeight: number; letterSpacing: { value: number } };
+
+const SAMPLE: Record<string, string> = {
+  heading: "Review the submission policy",
+  label: "Needs review · 3",
+  body: "Collect what the card policy needs and remind people until it's in. Claude rebuilt the flow on the mock API, so every step plays.",
+  "mono-label": "DES-865 · ds_get_entry",
+  "mono-body": "kind: component\nid: button\nstatus: experimental",
+};
+
+const metrics = (t: Named) => {
+  const v = t.value as TypeValue;
+  const lh = Math.round(v.fontSize.value * v.lineHeight);
+  return `${v.fontSize.value} / ${lh}${v.letterSpacing.value ? ` · ${v.letterSpacing.value}px` : ""}`;
+};
+
+/** How a class is built, as chips. */
+function Anatomy() {
+  const part = (text: string, label: string, optional = false) => (
+    <span className="flex flex-col items-center gap-4">
+      <code className={`rounded-xs px-6 text-mono-label-14 ${optional ? "border border-dashed border-primary text-secondary" : "bg-muted text-primary"}`}>{text}</code>
+      <span className="text-label-11 text-tertiary">{label}</span>
+    </span>
+  );
+  return (
+    <div className="flex items-start gap-16 rounded-sm border border-tertiary bg-tertiary px-16 py-12">
+      {part("text-", "always")}
+      {part("mono-", "label, body", true)}
+      {part("label", "heading, label, body")}
+      {part("-14", "size")}
+      {part("-medium", "medium, semibold", true)}
+    </div>
+  );
+}
+
+function SizeRows({ tokens, mono = false }: { tokens: Named[]; mono?: boolean }) {
+  return (
+    <>
+      {tokens.map((t) => {
+        const group = t.id.split(".")[1];
+        const cls = (t.variants ?? []).find((v) => v === `text-${mono ? "mono-" : ""}${group}-${t.id.split(".")[2]}`)!;
+        return (
+          <div key={`${t.id}${mono}`} className="grid grid-cols-[220px_1fr] items-baseline gap-24 border-b border-divider-secondary py-12 last:border-b-0">
+            <div className="flex flex-col">
+              <Utility>{cls}</Utility>
+              <Meta>{metrics(t)}</Meta>
+            </div>
+            <div className={`${cls} max-w-560 whitespace-pre-wrap`}>{SAMPLE[mono ? `mono-${group}` : group]}</div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** One size in all three weights. */
+function Weights({ token, mono = false }: { token: Named; mono?: boolean }) {
+  const [, group, size] = token.id.split(".");
+  const base = `text-${mono ? "mono-" : ""}${group}-${size}`;
+  const classes = (token.variants ?? []).filter((v) => v === base || v === `${base}-medium` || v === `${base}-semibold`);
+  return (
+    <div className="grid grid-cols-3 gap-16">
+      {classes.map((cls) => (
+        <div key={cls} className="flex flex-col gap-4 rounded-sm border border-tertiary px-16 py-12">
+          <span className={`${cls} truncate`}>{SAMPLE[mono ? `mono-${group}` : group].split("\n")[0]}</span>
+          <Utility>{cls}</Utility>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function TypeSpecimen({ tokens }: { tokens: Named[] }) {
   const families = tokens.filter((t) => t.id.startsWith("font.family."));
-  const weights = tokens.filter((t) => t.id.startsWith("font.weight."));
-  const styles = tokens.filter((t) => t.id.startsWith("type."));
+  const group = (g: string) => tokens.filter((t) => t.id.startsWith(`type.${g}.`));
+  const byId = new Map(tokens.map((t) => [t.id, t]));
   return (
-    <div className="flex flex-col gap-24">
+    <div className="flex flex-col gap-40">
+      <Group title="How a class is built">
+        <Anatomy />
+      </Group>
+
       <Group title="Families">
         {families.map((t) => (
-          <Row key={t.id} token={t} visual={<span className={`text-title ${t.id.endsWith("mono") ? "font-mono" : "font-sans"}`}>Aa</span>} />
+          <Row
+            key={t.id}
+            token={t}
+            visual={<span className={`text-heading-24 ${t.id.endsWith("mono") ? "font-mono" : "font-sans"}`}>Aa</span>}
+          />
         ))}
       </Group>
-      <Group title="Weights">
-        {weights.map((t) => (
-          <Row key={t.id} token={t} visual={<span className="text-title" style={{ fontWeight: Number(t.css) }}>Aa</span>} />
-        ))}
+
+      <Group title="Heading" description="Titles of pages, panels and sections. Usually semibold.">
+        <SizeRows tokens={group("heading")} />
       </Group>
-      <Group title="Text styles">
-        {styles.map((t) => {
-          const v = t.value as TypeValue;
-          return (
-            <div key={t.id} className="grid grid-cols-[1fr_240px] items-baseline gap-24 border-b border-divider-secondary py-16 last:border-b-0">
-              <div className={`${TYPE_CLASS[t.id]} whitespace-pre-wrap`}>{TYPE_SAMPLE[t.id]}</div>
-              <div className="flex flex-col">
-                <span className="font-medium">{t.name}</span>
-                <Utility>{t.utility}</Utility>
-                <Meta>
-                  {v.fontSize.value} / {Math.round(v.fontSize.value * v.lineHeight)} · {v.fontWeight}
-                </Meta>
-              </div>
-            </div>
-          );
-        })}
+      <Group title="Label" description="A single line of UI. Label 14 is the default for app text.">
+        <SizeRows tokens={group("label")} />
+      </Group>
+      <Group title="Body" description="Text that wraps onto more lines.">
+        <SizeRows tokens={group("body")} />
+      </Group>
+
+      <Group title="Weights" description="Normal by default; add -medium or -semibold.">
+        <div className="flex flex-col gap-12">
+          <Weights token={byId.get("type.heading.20")!} />
+          <Weights token={byId.get("type.label.14")!} />
+          <Weights token={byId.get("type.body.14")!} />
+        </div>
+      </Group>
+
+      <Group title="Mono" description="Label and body in Geist Mono, same sizes and weights, no tracking.">
+        <SizeRows tokens={group("label").filter((t) => ["type.label.12", "type.label.13", "type.label.14"].includes(t.id))} mono />
+        <SizeRows tokens={group("body").filter((t) => ["type.body.12", "type.body.13"].includes(t.id))} mono />
+        <div className="pt-12">
+          <Weights token={byId.get("type.label.14")!} mono />
+        </div>
       </Group>
     </div>
   );
 }
+
+// ---- other foundations ----------------------------------------------------------
 
 export function SpaceSpecimen({ tokens }: { tokens: Named[] }) {
   const scale = tokens.filter((t) => t.id.startsWith("space.scale."));
@@ -149,7 +209,7 @@ export function SpaceSpecimen({ tokens }: { tokens: Named[] }) {
             <div className="flex h-16 items-center">
               <span className="h-16 bg-inverse-primary" style={{ width: `${step}px` }} />
             </div>
-            <span className="text-small text-secondary">{t.description ?? "None."}</span>
+            <span className="text-body-12 text-secondary">{t.description ?? "None."}</span>
           </div>
         );
       })}
@@ -175,13 +235,13 @@ export function SizeSpecimen({ tokens }: { tokens: Named[] }) {
         return (
           <div key={t.id} className="grid grid-cols-[200px_520px_1fr] items-center gap-16 border-b border-divider-secondary py-10 last:border-b-0">
             <div className="flex flex-col">
-              <span className="font-medium">{t.name}</span>
+              <span className="text-label-14-medium">{t.name}</span>
               <Utility>{t.utility}</Utility>
             </div>
             <div className="flex items-center">{visual}</div>
             <div className="flex flex-col">
               <Meta>{t.css}</Meta>
-              <span className="text-small text-secondary">{t.description}</span>
+              <span className="text-body-12 text-secondary">{t.description}</span>
             </div>
           </div>
         );
@@ -196,10 +256,10 @@ export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
       {tokens.map((t) => (
         <div key={t.id} className="flex w-160 flex-col gap-8">
           <span className={`size-64 border border-tertiary bg-selected ${RADIUS_CLASS[t.id]}`} />
-          <span className="font-medium">{t.name}</span>
+          <span className="text-label-14-medium">{t.name}</span>
           <Utility>{t.utility}</Utility>
           <Meta>{t.css}</Meta>
-          <span className="text-small text-secondary">{t.description}</span>
+          <span className="text-body-12 text-secondary">{t.description}</span>
         </div>
       ))}
     </div>
@@ -211,9 +271,9 @@ export function ShadowSpecimen({ tokens }: { tokens: Named[] }) {
     <div className="flex flex-wrap gap-24 rounded-sm bg-secondary p-32">
       {tokens.map((t) => (
         <div key={t.id} className={`flex w-200 flex-col gap-4 rounded-sm border border-tertiary bg-primary p-16 ${SHADOW_CLASS[t.id]}`}>
-          <span className="font-medium">{t.name}</span>
+          <span className="text-label-14-medium">{t.name}</span>
           <Utility>{t.utility}</Utility>
-          <span className="text-small text-secondary">{t.description}</span>
+          <span className="text-body-12 text-secondary">{t.description}</span>
         </div>
       ))}
     </div>
@@ -224,9 +284,7 @@ export function MotionSpecimen({ tokens }: { tokens: Named[] }) {
   return (
     <div className="flex flex-col gap-16">
       <div className="flex gap-16">
-        <div className="flex h-control-md items-center rounded-sm border border-tertiary px-12 transition hover:bg-muted">
-          Hover: fast
-        </div>
+        <div className="flex h-control-md items-center rounded-sm border border-tertiary px-12 transition hover:bg-muted">Hover: fast</div>
         <div className="flex h-control-md items-center rounded-sm border border-tertiary px-12 transition duration-(--duration-base) hover:bg-muted">
           Hover: base
         </div>
@@ -272,18 +330,18 @@ export function IconSpecimen() {
       </Group>
       <Group title="12px, in badges and next to small text">
         <div className="flex flex-wrap items-center gap-8 pt-8">
-          <span className="flex h-18 items-center gap-4 rounded-sm bg-warning px-6 text-small font-medium text-warning">
+          <span className="flex h-20 items-center gap-4 rounded-sm bg-warning px-6 text-label-12-medium text-warning">
             <Flag className="size-icon-sm" weight="regular" />3 off-system
           </span>
-          <span className="flex h-18 items-center gap-4 rounded-sm bg-info px-6 text-small font-medium text-info">
+          <span className="flex h-20 items-center gap-4 rounded-sm bg-info px-6 text-label-12-medium text-info">
             <Sparkle className="size-icon-sm" />
             Claude building
           </span>
-          <span className="flex items-center gap-6 text-small font-medium text-secondary">
+          <span className="flex items-center gap-6 text-label-12-medium text-secondary">
             <span className="size-6 rounded-full bg-success-solid" />
             Claude
           </span>
-          <span className="flex items-center gap-6 text-small font-medium text-secondary">
+          <span className="flex items-center gap-6 text-label-12-medium text-secondary">
             <span className="size-6 rounded-full bg-warning-solid" />
             Pending requests
           </span>

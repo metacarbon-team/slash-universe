@@ -63,7 +63,7 @@ function Text({ children }: { children: string }) {
     <>
       {children.split(/(`[^`]+`)/).map((part, i) =>
         part.startsWith("`") ? (
-          <code key={i} className="rounded-xs bg-selected px-4 text-code">
+          <code key={i} className="rounded-xs bg-selected px-4 text-mono-label-12">
             {part.slice(1, -1)}
           </code>
         ) : (
@@ -97,12 +97,12 @@ function Guidelines({ entry }: { entry: Entry }) {
           >
             <span className="flex">
               {section.for === "agent" ? (
-                <span className="flex items-center gap-4 text-small text-secondary">
+                <span className="flex items-center gap-4 text-label-12 text-secondary">
                   <Sparkle className="size-icon-sm" />
                   Agent
                 </span>
               ) : (
-                <span className={`rounded-xs px-6 text-code font-mono ${LEVEL[item.level ?? "may"]}`}>{item.level}</span>
+                <span className={`rounded-xs px-6 text-mono-label-12 ${LEVEL[item.level ?? "may"]}`}>{item.level}</span>
               )}
             </span>
             <span className={section.for === "agent" ? "text-secondary" : ""}>
@@ -125,13 +125,13 @@ export default function FoundationsPage() {
         <header className="flex h-header shrink-0 items-center gap-8 border-b border-divider-primary px-16">
           <span className="text-secondary">{system.name}</span>
           <span className="text-tertiary">/</span>
-          <span className="font-medium">Foundations</span>
-          <span className="flex h-20 items-center gap-6 rounded-sm border border-tertiary px-6 text-small text-secondary">
+          <span className="text-label-14-medium">Foundations</span>
+          <span className="flex h-20 items-center gap-6 rounded-sm border border-tertiary px-6 text-label-12 text-secondary">
             <span className="size-6 rounded-full bg-warning-solid" />
             {system.metadata?.status?.status}
           </span>
           <Meta>v{system.metadata?.version}</Meta>
-          <nav className="ml-auto flex items-center gap-12 text-small text-secondary">
+          <nav className="ml-auto flex items-center gap-12 text-label-12 text-secondary">
             {foundations.map((f) => (
               <a key={f.id} href={`#${f.id}`} className="hover:text-primary">
                 {f.name}
@@ -144,21 +144,21 @@ export default function FoundationsPage() {
         <div className="mx-auto flex w-full max-w-1040 flex-col gap-64 px-32 pt-48 pb-96">
           <section className="flex flex-col gap-12">
             <div className="flex items-center gap-8">
-              <span className="rounded-xs bg-selected px-6 text-code font-mono text-secondary">system</span>
+              <span className="rounded-xs bg-selected px-6 text-mono-label-12 text-secondary">system</span>
               <Meta>id: {system.id}</Meta>
             </div>
-            <h1 className="text-display">Foundations</h1>
-            <p className="max-w-680 text-lead text-secondary">{system.description}</p>
+            <h1 className="text-heading-28-semibold">Foundations</h1>
+            <p className="max-w-680 text-body-16 text-secondary">{system.description}</p>
             <Guidelines entry={system} />
           </section>
 
           {foundations.map((f) => (
             <section key={f.id} id={f.id} className="flex scroll-mt-24 flex-col gap-16">
               <div className="flex items-center gap-8">
-                <span className="rounded-xs bg-selected px-6 text-code font-mono text-secondary">{f.kind}</span>
+                <span className="rounded-xs bg-selected px-6 text-mono-label-12 text-secondary">{f.kind}</span>
                 <Meta>id: {f.id}</Meta>
               </div>
-              <h2 className="text-heading">{f.name}</h2>
+              <h2 className="text-heading-20-semibold">{f.name}</h2>
               <p className="max-w-680 text-secondary">
                 <Text>{f.description}</Text>
               </p>
@@ -174,5 +174,5 @@ export default function FoundationsPage() {
 }
 
 function Meta({ children }: { children: React.ReactNode }) {
-  return <span className="text-code font-mono text-tertiary">{children}</span>;
+  return <span className="text-mono-label-12 text-tertiary">{children}</span>;
 }

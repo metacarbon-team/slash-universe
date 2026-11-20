@@ -23,9 +23,11 @@ border       border-primary  border-secondary  border-tertiary  border-inverse
              border-info  border-success  border-warning  border-danger
 divider      border-divider-primary  border-divider-secondary  (or divide-divider-*)
 focus        outline-focus
-type         text-display  text-heading  text-title  text-lead  text-body  text-label  text-small  text-micro
-             text-initials  text-code font-mono  text-code-block font-mono
-weight       font-normal  font-medium  font-semibold
+type         text-{heading|label|body}-{size}[-medium|-semibold]     Geist, normal weight by default
+             text-mono-{label|body}-{size}[-medium|-semibold]       Geist Mono
+             heading 16 18 20 24 28 32 · label 10 11 12 13 14 16 18 20 · body 12 13 14 16 18 20
+             label for one line of UI, body for text that wraps, heading for titles
+             e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-semibold, text-mono-label-12
 space        1 unit = 1px: p-12 is 12px, gap-6 is 6px, w-248 is 248px
 size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-lg  size-tile
              h-control-sm  h-control-md  h-control-lg  h-row-md  h-row-lg  h-table-head  h-header
@@ -37,6 +39,7 @@ motion       transition (120ms, standard easing)  duration-(--duration-base)
 
 ## Rules
 
+- Never set font size, line height, tracking or weight on their own: `font-medium`, `leading-*`, `tracking-*` and `text-sm` don't exist here. Pick a text style.
 - Never write a hex value, an oklch() value or a palette variable (`--palette-*`). If no semantic token fits, ask before adding one.
 - For a whole dark or inverse area, put `data-theme="dark"` on it and keep the same utilities; they flip. Use `*-inverse-*` only for a single inverse element, like a primary button.
 - The `dark:` variant follows `data-theme="dark"` on an ancestor, not the OS setting. You rarely need it: semantic utilities already flip.

@@ -21,6 +21,8 @@ export type Token = {
   source: string;
   /** Overrides per theme, like dark. */
   themes: Record<string, { aliasOf: string | null; css: string; oklch: string | null }>;
+  /** For text styles: every class it composes into, like text-label-14-medium. */
+  variants?: string[];
 };
 
 export type ManifestFile = {

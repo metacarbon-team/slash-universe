@@ -33,17 +33,17 @@ const ratio = (a: string, b: string) => {
 };
 
 function Ratio({ value, min }: { value: number; min: number }) {
-  return <span className={`font-mono text-code ${value < min ? "text-danger" : "text-secondary"}`}>{value.toFixed(1)}</span>;
+  return <span className={`text-mono-label-12 ${value < min ? "text-danger" : "text-secondary"}`}>{value.toFixed(1)}</span>;
 }
 
 // ---- pieces ---------------------------------------------------------------
 
 function Meta({ children }: { children: React.ReactNode }) {
-  return <span className="text-code font-mono text-tertiary">{children}</span>;
+  return <span className="text-mono-label-12 text-tertiary">{children}</span>;
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-small font-medium text-tertiary">{children}</h3>;
+  return <h3 className="text-label-12-medium text-tertiary">{children}</h3>;
 }
 
 /** How a semantic token looks: a fill, text, a border or a line. */
@@ -52,7 +52,7 @@ function Sample({ token }: { token: Named }) {
   if (token.id.startsWith("color.content.")) {
     const inverse = token.id.includes(".inverse.");
     return (
-      <span className={`flex h-32 items-center justify-center rounded-xs border border-tertiary text-body font-semibold ${inverse ? "bg-inverse-primary" : "bg-primary"}`} style={{ color: v }}>
+      <span className={`flex h-32 items-center justify-center rounded-xs border border-tertiary text-label-14-semibold ${inverse ? "bg-inverse-primary" : "bg-primary"}`} style={{ color: v }}>
         Aa
       </span>
     );
@@ -82,14 +82,14 @@ function SemanticRow({ token }: { token: Named }) {
   return (
     <div className="grid grid-cols-[200px_96px_120px_1fr] items-center gap-16 border-b border-divider-secondary py-8 last:border-b-0">
       <div className="flex min-w-0 flex-col">
-        <span className="font-medium">{token.name}</span>
-        <code className="text-code text-secondary">{token.utility}</code>
+        <span className="text-label-14-medium">{token.name}</span>
+        <code className="text-mono-label-12 text-secondary">{token.utility}</code>
       </div>
       <Sample token={token} />
       <Meta>
         <Themed light={token.aliasOf ?? token.css} dark={dark?.aliasOf ?? dark?.css} />
       </Meta>
-      <span className="text-small text-secondary">{token.description}</span>
+      <span className="text-body-12 text-secondary">{token.description}</span>
     </div>
   );
 }
@@ -116,7 +116,7 @@ function PaletteRows({ tokens, suffix, className }: { tokens: Named[]; suffix: "
     <div className={`${className} flex-col gap-8`}>
       {HUES.map((hue) => (
         <div key={hue} className="grid grid-cols-[96px_repeat(12,1fr)] items-center gap-4">
-          <span className="text-small font-medium">{hue}</span>
+          <span className="text-label-12-medium">{hue}</span>
           {scale(hue + suffix).map((t) => (
             <span
               key={t.id}
@@ -139,13 +139,13 @@ function Palette({ tokens }: { tokens: Named[] }) {
         {ROLES.map((role, i) => (
           <div key={role} className="flex flex-col">
             <Meta>{i + 1}</Meta>
-            <span className="text-small text-tertiary">{role}</span>
+            <span className="text-label-12 text-tertiary">{role}</span>
           </div>
         ))}
       </div>
       <PaletteRows tokens={tokens} suffix="" className="flex dark:hidden" />
       <PaletteRows tokens={tokens} suffix="-dark" className="hidden dark:flex" />
-      <span className="text-small text-tertiary">
+      <span className="text-label-12 text-tertiary">
         Showing the <Themed light="light" dark="dark" /> version. Hover a swatch for its OKLCH value and hex fallback.
       </span>
     </div>
@@ -159,12 +159,12 @@ function MiniUi() {
     <div className="flex flex-col rounded-sm border border-tertiary bg-secondary p-6">
       <div className="flex flex-col rounded-sm border border-tertiary bg-primary">
         <div className="flex h-header items-center gap-8 px-16">
-          <span className="text-title">Canvases</span>
+          <span className="text-heading-18-semibold">Canvases</span>
           <span className="text-tertiary">4</span>
           <span className="ml-auto flex h-control-md items-center rounded-sm border border-secondary bg-primary px-12 text-tertiary">Search canvases</span>
-          <span className="flex h-control-md items-center rounded-sm bg-inverse-primary px-12 font-medium text-inverse-primary">Invite</span>
+          <span className="flex h-control-md items-center rounded-sm bg-inverse-primary px-12 text-label-14-medium text-inverse-primary">Invite</span>
         </div>
-        <div className="flex h-table-head items-center gap-20 border-y border-divider-primary bg-tertiary px-16 text-small font-medium text-tertiary">
+        <div className="flex h-table-head items-center gap-20 border-y border-divider-primary bg-tertiary px-16 text-label-12-medium text-tertiary">
           <span className="w-32" />
           <span className="flex-1">Canvas</span>
           <span className="w-120">Area</span>
@@ -185,33 +185,33 @@ function MiniUi() {
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex items-baseline gap-8 whitespace-nowrap">
-                <span className="font-medium">{row.title}</span>
-                <span className="text-small text-tertiary">{row.key}</span>
+                <span className="text-label-14-medium">{row.title}</span>
+                <span className="text-label-12 text-tertiary">{row.key}</span>
               </div>
               <span className="truncate text-secondary">{row.desc}</span>
             </div>
             <span className="w-120">
-              <span className="rounded-sm border border-tertiary px-6 text-small text-secondary">{row.area}</span>
+              <span className="rounded-sm border border-tertiary px-6 text-label-12 text-secondary">{row.area}</span>
             </span>
             <span className="w-120">
               {row.status === "warning" ? (
-                <span className="inline-flex h-20 items-center gap-4 rounded-sm border border-warning bg-warning px-6 text-small font-medium text-warning">
+                <span className="inline-flex h-20 items-center gap-4 rounded-sm border border-warning bg-warning px-6 text-label-12-medium text-warning">
                   <Flag className="size-icon-sm" />3 off-system
                 </span>
               ) : row.status === "info" ? (
-                <span className="inline-flex h-20 items-center gap-4 rounded-sm border border-info bg-info px-6 text-small font-medium text-info">
+                <span className="inline-flex h-20 items-center gap-4 rounded-sm border border-info bg-info px-6 text-label-12-medium text-info">
                   <Sparkle className="size-icon-sm" />
                   Building
                 </span>
               ) : row.status === "success" ? (
-                <span className="inline-flex h-20 items-center rounded-sm border border-success bg-success px-6 text-small font-medium text-success">Approved</span>
+                <span className="inline-flex h-20 items-center rounded-sm border border-success bg-success px-6 text-label-12-medium text-success">Approved</span>
               ) : (
-                <span className="inline-flex h-20 items-center rounded-sm border border-danger bg-danger px-6 text-small font-medium text-danger">Changes</span>
+                <span className="inline-flex h-20 items-center rounded-sm border border-danger bg-danger px-6 text-label-12-medium text-danger">Changes</span>
               )}
             </span>
           </div>
         ))}
-        <div className="flex items-center gap-16 border-t border-divider-primary px-16 py-12 text-small">
+        <div className="flex items-center gap-16 border-t border-divider-primary px-16 py-12 text-label-12">
           <span className="flex items-center gap-6 text-secondary">
             <span className="size-6 rounded-full bg-success-solid" />
             Claude connected
@@ -225,7 +225,7 @@ function MiniUi() {
             Building
           </span>
           <span className="text-disabled">Disabled</span>
-          <span className="ml-auto font-medium text-danger">Remove</span>
+          <span className="ml-auto text-label-14-medium text-danger">Remove</span>
         </div>
       </div>
     </div>
@@ -246,7 +246,7 @@ function Contrast({ tokens }: { tokens: Named[] }) {
   const bgs = ["color.bg.primary", "color.bg.secondary", "color.bg.tertiary", "color.bg.muted", "color.bg.selected"];
   const content = ["color.content.primary", "color.content.secondary", "color.content.tertiary"];
   const statuses = ["info", "success", "warning", "danger"];
-  const head = "grid grid-cols-[200px_repeat(5,1fr)] gap-12 border-b border-divider-primary pb-6 text-small font-medium text-tertiary";
+  const head = "grid grid-cols-[200px_repeat(5,1fr)] gap-12 border-b border-divider-primary pb-6 text-label-12-medium text-tertiary";
   const row = "grid grid-cols-[200px_repeat(5,1fr)] gap-12 border-b border-divider-secondary py-6 last:border-b-0";
   return (
     <div className="flex flex-col gap-16">
@@ -282,7 +282,7 @@ function Contrast({ tokens }: { tokens: Named[] }) {
           </div>
         ))}
       </div>
-      <span className="text-small text-tertiary">
+      <span className="text-label-12 text-tertiary">
         WCAG 2 contrast in the <Themed light="light" dark="dark" /> theme. Red is under 4.5:1 for text, or 3:1 for a solid.
       </span>
     </div>

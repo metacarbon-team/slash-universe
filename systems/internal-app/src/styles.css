@@ -3,8 +3,8 @@
      @import "@slash-universe/internal-app/styles.css";
 */
 
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @import "./theme.css";
 
 /* Let Tailwind see the classes the system's components use. */
@@ -25,10 +25,11 @@
   body {
     background-color: var(--background-color-secondary);
     color: var(--text-color-primary);
+    /* label-14: the default for app text. */
     font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
-    font-weight: var(--text-body--font-weight);
+    font-size: var(--text-label-14);
+    line-height: var(--text-label-14--line-height);
+    font-weight: var(--text-label-14--font-weight);
   }
 
   ::selection {

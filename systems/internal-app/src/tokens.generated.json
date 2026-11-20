@@ -4579,11 +4579,11 @@
     "type": "fontFamily",
     "description": "Every piece of UI text.",
     "aliasOf": null,
-    "css": "\"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "css": "\"Geist Variable\", \"Geist\", system-ui, sans-serif",
     "oklch": null,
     "value": [
-      "Inter Variable",
-      "Inter",
+      "Geist Variable",
+      "Geist",
       "system-ui",
       "sans-serif"
     ],
@@ -4596,13 +4596,13 @@
   {
     "id": "font.family.mono",
     "type": "fontFamily",
-    "description": "Code, YAML, ids and commands.",
+    "description": "Code, YAML, ids, commands and numbers that should line up.",
     "aliasOf": null,
-    "css": "\"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+    "css": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, monospace",
     "oklch": null,
     "value": [
-      "JetBrains Mono Variable",
-      "JetBrains Mono",
+      "Geist Mono Variable",
+      "Geist Mono",
       "ui-monospace",
       "monospace"
     ],
@@ -4615,13 +4615,13 @@
   {
     "id": "font.weight.normal",
     "type": "fontWeight",
-    "description": "Body text and descriptions.",
+    "description": "The default for every text style.",
     "aliasOf": null,
     "css": "400",
     "oklch": null,
     "value": 400,
-    "cssVar": "--font-weight-normal",
-    "utility": "font-normal",
+    "cssVar": null,
+    "utility": null,
     "palette": false,
     "source": "manifest/tokens/typography.tokens.json#/font/weight/normal",
     "themes": {}
@@ -4629,13 +4629,13 @@
   {
     "id": "font.weight.medium",
     "type": "fontWeight",
-    "description": "Names, labels and the current nav item.",
+    "description": "Names, labels and the current nav item. Add -medium to a text style.",
     "aliasOf": null,
     "css": "500",
     "oklch": null,
     "value": 500,
-    "cssVar": "--font-weight-medium",
-    "utility": "font-medium",
+    "cssVar": null,
+    "utility": null,
     "palette": false,
     "source": "manifest/tokens/typography.tokens.json#/font/weight/medium",
     "themes": {}
@@ -4643,121 +4643,28 @@
   {
     "id": "font.weight.semibold",
     "type": "fontWeight",
-    "description": "Page titles and the space name.",
+    "description": "Headings and the space name. Add -semibold to a text style.",
     "aliasOf": null,
     "css": "600",
     "oklch": null,
     "value": 600,
-    "cssVar": "--font-weight-semibold",
-    "utility": "font-semibold",
+    "cssVar": null,
+    "utility": null,
     "palette": false,
     "source": "manifest/tokens/typography.tokens.json#/font/weight/semibold",
     "themes": {}
   },
   {
-    "id": "type.display",
+    "id": "type.heading.16",
     "type": "typography",
-    "description": "The name at the top of a design system entry page. 28 / 36.",
+    "description": "Panel and dialog titles. 16 / 24.",
     "aliasOf": null,
-    "css": "28px / 36px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "css": "16px / 24px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
     "oklch": null,
     "value": {
       "fontFamily": [
-        "Inter Variable",
-        "Inter",
-        "system-ui",
-        "sans-serif"
-      ],
-      "fontSize": {
-        "value": 28,
-        "unit": "px"
-      },
-      "fontWeight": 600,
-      "letterSpacing": {
-        "value": -0.56,
-        "unit": "px"
-      },
-      "lineHeight": 1.2857
-    },
-    "cssVar": "--text-display",
-    "utility": "text-display",
-    "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/display",
-    "themes": {}
-  },
-  {
-    "id": "type.heading",
-    "type": "typography",
-    "description": "Section headings on a long page, like an entry page. 20 / 28.",
-    "aliasOf": null,
-    "css": "20px / 28px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
-    "oklch": null,
-    "value": {
-      "fontFamily": [
-        "Inter Variable",
-        "Inter",
-        "system-ui",
-        "sans-serif"
-      ],
-      "fontSize": {
-        "value": 20,
-        "unit": "px"
-      },
-      "fontWeight": 600,
-      "letterSpacing": {
-        "value": -0.2,
-        "unit": "px"
-      },
-      "lineHeight": 1.4
-    },
-    "cssVar": "--text-heading",
-    "utility": "text-heading",
-    "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/heading",
-    "themes": {}
-  },
-  {
-    "id": "type.title",
-    "type": "typography",
-    "description": "Page titles. 18 / 24.",
-    "aliasOf": null,
-    "css": "18px / 24px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
-    "oklch": null,
-    "value": {
-      "fontFamily": [
-        "Inter Variable",
-        "Inter",
-        "system-ui",
-        "sans-serif"
-      ],
-      "fontSize": {
-        "value": 18,
-        "unit": "px"
-      },
-      "fontWeight": 600,
-      "letterSpacing": {
-        "value": -0.18,
-        "unit": "px"
-      },
-      "lineHeight": 1.3333
-    },
-    "cssVar": "--text-title",
-    "utility": "text-title",
-    "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/title",
-    "themes": {}
-  },
-  {
-    "id": "type.lead",
-    "type": "typography",
-    "description": "The one-line description under a display title. 16 / 24.",
-    "aliasOf": null,
-    "css": "16px / 24px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
-    "oklch": null,
-    "value": {
-      "fontFamily": [
-        "Inter Variable",
-        "Inter",
+        "Geist Variable",
+        "Geist",
         "system-ui",
         "sans-serif"
       ],
@@ -4767,28 +4674,369 @@
       },
       "fontWeight": 400,
       "letterSpacing": {
-        "value": 0,
+        "value": -0.32,
         "unit": "px"
       },
       "lineHeight": 1.5
     },
-    "cssVar": "--text-lead",
-    "utility": "text-lead",
+    "cssVar": "--text-heading-16",
+    "utility": "text-heading-16",
     "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/lead",
-    "themes": {}
+    "source": "manifest/tokens/typography.tokens.json#/type/heading/16",
+    "themes": {},
+    "variants": [
+      "text-heading-16",
+      "text-heading-16-medium",
+      "text-heading-16-semibold"
+    ]
   },
   {
-    "id": "type.body",
+    "id": "type.heading.18",
     "type": "typography",
-    "description": "The default for UI text, names and table cells. 14 / 20.",
+    "description": "Page titles. 18 / 24.",
     "aliasOf": null,
-    "css": "14px / 20px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "css": "18px / 24px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
     "oklch": null,
     "value": {
       "fontFamily": [
-        "Inter Variable",
-        "Inter",
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 18,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": -0.36,
+        "unit": "px"
+      },
+      "lineHeight": 1.3333
+    },
+    "cssVar": "--text-heading-18",
+    "utility": "text-heading-18",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/heading/18",
+    "themes": {},
+    "variants": [
+      "text-heading-18",
+      "text-heading-18-medium",
+      "text-heading-18-semibold"
+    ]
+  },
+  {
+    "id": "type.heading.20",
+    "type": "typography",
+    "description": "Section headings on a long page. 20 / 28.",
+    "aliasOf": null,
+    "css": "20px / 28px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 20,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": -0.4,
+        "unit": "px"
+      },
+      "lineHeight": 1.4
+    },
+    "cssVar": "--text-heading-20",
+    "utility": "text-heading-20",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/heading/20",
+    "themes": {},
+    "variants": [
+      "text-heading-20",
+      "text-heading-20-medium",
+      "text-heading-20-semibold"
+    ]
+  },
+  {
+    "id": "type.heading.24",
+    "type": "typography",
+    "description": "Large section headings. 24 / 32.",
+    "aliasOf": null,
+    "css": "24px / 32px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 24,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": -0.72,
+        "unit": "px"
+      },
+      "lineHeight": 1.3333
+    },
+    "cssVar": "--text-heading-24",
+    "utility": "text-heading-24",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/heading/24",
+    "themes": {},
+    "variants": [
+      "text-heading-24",
+      "text-heading-24-medium",
+      "text-heading-24-semibold"
+    ]
+  },
+  {
+    "id": "type.heading.28",
+    "type": "typography",
+    "description": "The name at the top of an entry page. 28 / 36.",
+    "aliasOf": null,
+    "css": "28px / 36px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 28,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": -0.84,
+        "unit": "px"
+      },
+      "lineHeight": 1.2857
+    },
+    "cssVar": "--text-heading-28",
+    "utility": "text-heading-28",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/heading/28",
+    "themes": {},
+    "variants": [
+      "text-heading-28",
+      "text-heading-28-medium",
+      "text-heading-28-semibold"
+    ]
+  },
+  {
+    "id": "type.heading.32",
+    "type": "typography",
+    "description": "Empty states and splash moments. 32 / 40.",
+    "aliasOf": null,
+    "css": "32px / 40px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 32,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": -1.28,
+        "unit": "px"
+      },
+      "lineHeight": 1.25
+    },
+    "cssVar": "--text-heading-32",
+    "utility": "text-heading-32",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/heading/32",
+    "themes": {},
+    "variants": [
+      "text-heading-32",
+      "text-heading-32-medium",
+      "text-heading-32-semibold"
+    ]
+  },
+  {
+    "id": "type.label.10",
+    "type": "typography",
+    "description": "Initials in a 20px avatar, and nowhere else. 10 / 12.",
+    "aliasOf": null,
+    "css": "10px / 12px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 10,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.2
+    },
+    "cssVar": "--text-label-10",
+    "utility": "text-label-10",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/label/10",
+    "themes": {},
+    "variants": [
+      "text-label-10",
+      "text-label-10-medium",
+      "text-label-10-semibold",
+      "text-mono-label-10",
+      "text-mono-label-10-medium",
+      "text-mono-label-10-semibold"
+    ]
+  },
+  {
+    "id": "type.label.11",
+    "type": "typography",
+    "description": "Keyboard hints. 11 / 14.",
+    "aliasOf": null,
+    "css": "11px / 14px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 11,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.2727
+    },
+    "cssVar": "--text-label-11",
+    "utility": "text-label-11",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/label/11",
+    "themes": {},
+    "variants": [
+      "text-label-11",
+      "text-label-11-medium",
+      "text-label-11-semibold",
+      "text-mono-label-11",
+      "text-mono-label-11-medium",
+      "text-mono-label-11-semibold"
+    ]
+  },
+  {
+    "id": "type.label.12",
+    "type": "typography",
+    "description": "Counts, column headers, ids, badges and hints. 12 / 16.",
+    "aliasOf": null,
+    "css": "12px / 16px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.3333
+    },
+    "cssVar": "--text-label-12",
+    "utility": "text-label-12",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/label/12",
+    "themes": {},
+    "variants": [
+      "text-label-12",
+      "text-label-12-medium",
+      "text-label-12-semibold",
+      "text-mono-label-12",
+      "text-mono-label-12-medium",
+      "text-mono-label-12-semibold"
+    ]
+  },
+  {
+    "id": "type.label.13",
+    "type": "typography",
+    "description": "Segmented controls and quick filters. 13 / 16.",
+    "aliasOf": null,
+    "css": "13px / 16px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 13,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.2308
+    },
+    "cssVar": "--text-label-13",
+    "utility": "text-label-13",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/label/13",
+    "themes": {},
+    "variants": [
+      "text-label-13",
+      "text-label-13-medium",
+      "text-label-13-semibold",
+      "text-mono-label-13",
+      "text-mono-label-13-medium",
+      "text-mono-label-13-semibold"
+    ]
+  },
+  {
+    "id": "type.label.14",
+    "type": "typography",
+    "description": "The default: nav items, buttons, inputs, table cells. 14 / 20.",
+    "aliasOf": null,
+    "css": "14px / 20px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
         "system-ui",
         "sans-serif"
       ],
@@ -4803,23 +5051,187 @@
       },
       "lineHeight": 1.4286
     },
-    "cssVar": "--text-body",
-    "utility": "text-body",
+    "cssVar": "--text-label-14",
+    "utility": "text-label-14",
     "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/body",
-    "themes": {}
+    "source": "manifest/tokens/typography.tokens.json#/type/label/14",
+    "themes": {},
+    "variants": [
+      "text-label-14",
+      "text-label-14-medium",
+      "text-label-14-semibold",
+      "text-mono-label-14",
+      "text-mono-label-14-medium",
+      "text-mono-label-14-semibold"
+    ]
   },
   {
-    "id": "type.label",
+    "id": "type.label.16",
     "type": "typography",
-    "description": "Segmented controls and quick filters. 13 / 18.",
+    "description": "Large controls and stat labels. 16 / 20.",
     "aliasOf": null,
-    "css": "13px / 18px 500 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "css": "16px / 20px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
     "oklch": null,
     "value": {
       "fontFamily": [
-        "Inter Variable",
-        "Inter",
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 16,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": -0.16,
+        "unit": "px"
+      },
+      "lineHeight": 1.25
+    },
+    "cssVar": "--text-label-16",
+    "utility": "text-label-16",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/label/16",
+    "themes": {},
+    "variants": [
+      "text-label-16",
+      "text-label-16-medium",
+      "text-label-16-semibold",
+      "text-mono-label-16",
+      "text-mono-label-16-medium",
+      "text-mono-label-16-semibold"
+    ]
+  },
+  {
+    "id": "type.label.18",
+    "type": "typography",
+    "description": "Large single-line values. 18 / 24.",
+    "aliasOf": null,
+    "css": "18px / 24px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 18,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": -0.18,
+        "unit": "px"
+      },
+      "lineHeight": 1.3333
+    },
+    "cssVar": "--text-label-18",
+    "utility": "text-label-18",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/label/18",
+    "themes": {},
+    "variants": [
+      "text-label-18",
+      "text-label-18-medium",
+      "text-label-18-semibold",
+      "text-mono-label-18",
+      "text-mono-label-18-medium",
+      "text-mono-label-18-semibold"
+    ]
+  },
+  {
+    "id": "type.label.20",
+    "type": "typography",
+    "description": "Big numbers and stats. 20 / 24.",
+    "aliasOf": null,
+    "css": "20px / 24px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 20,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": -0.2,
+        "unit": "px"
+      },
+      "lineHeight": 1.2
+    },
+    "cssVar": "--text-label-20",
+    "utility": "text-label-20",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/label/20",
+    "themes": {},
+    "variants": [
+      "text-label-20",
+      "text-label-20-medium",
+      "text-label-20-semibold",
+      "text-mono-label-20",
+      "text-mono-label-20-medium",
+      "text-mono-label-20-semibold"
+    ]
+  },
+  {
+    "id": "type.body.12",
+    "type": "typography",
+    "description": "Fine print and helper text. 12 / 18.",
+    "aliasOf": null,
+    "css": "12px / 18px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 12,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.5
+    },
+    "cssVar": "--text-body-12",
+    "utility": "text-body-12",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/body/12",
+    "themes": {},
+    "variants": [
+      "text-body-12",
+      "text-body-12-medium",
+      "text-body-12-semibold",
+      "text-mono-body-12",
+      "text-mono-body-12-medium",
+      "text-mono-body-12-semibold"
+    ]
+  },
+  {
+    "id": "type.body.13",
+    "type": "typography",
+    "description": "Comments and compact descriptions. 13 / 20.",
+    "aliasOf": null,
+    "css": "13px / 20px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
         "system-ui",
         "sans-serif"
       ],
@@ -4827,35 +5239,43 @@
         "value": 13,
         "unit": "px"
       },
-      "fontWeight": 500,
+      "fontWeight": 400,
       "letterSpacing": {
         "value": 0,
         "unit": "px"
       },
-      "lineHeight": 1.3846
+      "lineHeight": 1.5385
     },
-    "cssVar": "--text-label",
-    "utility": "text-label",
+    "cssVar": "--text-body-13",
+    "utility": "text-body-13",
     "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/label",
-    "themes": {}
+    "source": "manifest/tokens/typography.tokens.json#/type/body/13",
+    "themes": {},
+    "variants": [
+      "text-body-13",
+      "text-body-13-medium",
+      "text-body-13-semibold",
+      "text-mono-body-13",
+      "text-mono-body-13-medium",
+      "text-mono-body-13-semibold"
+    ]
   },
   {
-    "id": "type.small",
+    "id": "type.body.14",
     "type": "typography",
-    "description": "Counts, column headers, ids, badges and hints. 12 / 16.",
+    "description": "The default for paragraphs. 14 / 22.",
     "aliasOf": null,
-    "css": "12px / 16px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "css": "14px / 22px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
     "oklch": null,
     "value": {
       "fontFamily": [
-        "Inter Variable",
-        "Inter",
+        "Geist Variable",
+        "Geist",
         "system-ui",
         "sans-serif"
       ],
       "fontSize": {
-        "value": 12,
+        "value": 14,
         "unit": "px"
       },
       "fontWeight": 400,
@@ -4863,92 +5283,38 @@
         "value": 0,
         "unit": "px"
       },
-      "lineHeight": 1.3333
+      "lineHeight": 1.5714
     },
-    "cssVar": "--text-small",
-    "utility": "text-small",
+    "cssVar": "--text-body-14",
+    "utility": "text-body-14",
     "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/small",
-    "themes": {}
+    "source": "manifest/tokens/typography.tokens.json#/type/body/14",
+    "themes": {},
+    "variants": [
+      "text-body-14",
+      "text-body-14-medium",
+      "text-body-14-semibold",
+      "text-mono-body-14",
+      "text-mono-body-14-medium",
+      "text-mono-body-14-semibold"
+    ]
   },
   {
-    "id": "type.micro",
+    "id": "type.body.16",
     "type": "typography",
-    "description": "Keyboard hints. 11 / 14.",
+    "description": "The lead line under an entry's name. 16 / 24.",
     "aliasOf": null,
-    "css": "11px / 14px 500 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "css": "16px / 24px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
     "oklch": null,
     "value": {
       "fontFamily": [
-        "Inter Variable",
-        "Inter",
+        "Geist Variable",
+        "Geist",
         "system-ui",
         "sans-serif"
       ],
       "fontSize": {
-        "value": 11,
-        "unit": "px"
-      },
-      "fontWeight": 500,
-      "letterSpacing": {
-        "value": 0,
-        "unit": "px"
-      },
-      "lineHeight": 1.2727
-    },
-    "cssVar": "--text-micro",
-    "utility": "text-micro",
-    "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/micro",
-    "themes": {}
-  },
-  {
-    "id": "type.initials",
-    "type": "typography",
-    "description": "Initials inside a 20px avatar only. 9 / 12.",
-    "aliasOf": null,
-    "css": "9px / 12px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
-    "oklch": null,
-    "value": {
-      "fontFamily": [
-        "Inter Variable",
-        "Inter",
-        "system-ui",
-        "sans-serif"
-      ],
-      "fontSize": {
-        "value": 9,
-        "unit": "px"
-      },
-      "fontWeight": 600,
-      "letterSpacing": {
-        "value": 0,
-        "unit": "px"
-      },
-      "lineHeight": 1.3333
-    },
-    "cssVar": "--text-initials",
-    "utility": "text-initials",
-    "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/initials",
-    "themes": {}
-  },
-  {
-    "id": "type.code",
-    "type": "typography",
-    "description": "Inline code, ids and commands. 12 / 16.",
-    "aliasOf": null,
-    "css": "12px / 16px 400 \"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
-    "oklch": null,
-    "value": {
-      "fontFamily": [
-        "JetBrains Mono Variable",
-        "JetBrains Mono",
-        "ui-monospace",
-        "monospace"
-      ],
-      "fontSize": {
-        "value": 12,
+        "value": 16,
         "unit": "px"
       },
       "fontWeight": 400,
@@ -4956,30 +5322,38 @@
         "value": 0,
         "unit": "px"
       },
-      "lineHeight": 1.3333
+      "lineHeight": 1.5
     },
-    "cssVar": "--text-code",
-    "utility": "text-code font-mono",
+    "cssVar": "--text-body-16",
+    "utility": "text-body-16",
     "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/code",
-    "themes": {}
+    "source": "manifest/tokens/typography.tokens.json#/type/body/16",
+    "themes": {},
+    "variants": [
+      "text-body-16",
+      "text-body-16-medium",
+      "text-body-16-semibold",
+      "text-mono-body-16",
+      "text-mono-body-16-medium",
+      "text-mono-body-16-semibold"
+    ]
   },
   {
-    "id": "type.code-block",
+    "id": "type.body.18",
     "type": "typography",
-    "description": "Multi-line code and YAML. 12 / 20.",
+    "description": "Large reading text. 18 / 28.",
     "aliasOf": null,
-    "css": "12px / 20px 400 \"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+    "css": "18px / 28px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
     "oklch": null,
     "value": {
       "fontFamily": [
-        "JetBrains Mono Variable",
-        "JetBrains Mono",
-        "ui-monospace",
-        "monospace"
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
       ],
       "fontSize": {
-        "value": 12,
+        "value": 18,
         "unit": "px"
       },
       "fontWeight": 400,
@@ -4987,12 +5361,59 @@
         "value": 0,
         "unit": "px"
       },
-      "lineHeight": 1.6667
+      "lineHeight": 1.5556
     },
-    "cssVar": "--text-code-block",
-    "utility": "text-code-block font-mono",
+    "cssVar": "--text-body-18",
+    "utility": "text-body-18",
     "palette": false,
-    "source": "manifest/tokens/typography.tokens.json#/type/code-block",
-    "themes": {}
+    "source": "manifest/tokens/typography.tokens.json#/type/body/18",
+    "themes": {},
+    "variants": [
+      "text-body-18",
+      "text-body-18-medium",
+      "text-body-18-semibold",
+      "text-mono-body-18",
+      "text-mono-body-18-medium",
+      "text-mono-body-18-semibold"
+    ]
+  },
+  {
+    "id": "type.body.20",
+    "type": "typography",
+    "description": "Intro text on a splash page. 20 / 30.",
+    "aliasOf": null,
+    "css": "20px / 30px 400 \"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "oklch": null,
+    "value": {
+      "fontFamily": [
+        "Geist Variable",
+        "Geist",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontSize": {
+        "value": 20,
+        "unit": "px"
+      },
+      "fontWeight": 400,
+      "letterSpacing": {
+        "value": 0,
+        "unit": "px"
+      },
+      "lineHeight": 1.5
+    },
+    "cssVar": "--text-body-20",
+    "utility": "text-body-20",
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/body/20",
+    "themes": {},
+    "variants": [
+      "text-body-20",
+      "text-body-20-medium",
+      "text-body-20-semibold",
+      "text-mono-body-20",
+      "text-mono-body-20-medium",
+      "text-mono-body-20-semibold"
+    ]
   }
 ]
