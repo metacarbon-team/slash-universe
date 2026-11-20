@@ -1302,7 +1302,7 @@
     },
     {
       "path": "manifest/foundations/radius.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: radius\n    name: Radii\n    description: Corner radii. Almost everything is 4px; icon tiles are 8px.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Values taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use 4px for anything that holds content or takes input. Step down to 3px only for something nested inside a 4px control.\n          - level: must\n            statement: Keep avatars and status dots fully round, and nothing else.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px) and `rounded-full`. Tailwind's other radii don't exist here.\n\n  - kind: token\n    id: radius.xs\n    name: Extra small\n    description: Things nested inside a 4px control, like a segment or a keyboard hint. 3px.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/xs\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-xs } }\n  - kind: token\n    id: radius.sm\n    name: Small\n    description: \"The default: panels, buttons, inputs, badges, menus and dialogs. 4px.\"\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/sm\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-sm } }\n  - kind: token\n    id: radius.md\n    name: Medium\n    description: Icon tiles. 8px.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/md\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-md } }\n  - kind: token\n    id: radius.full\n    name: Full\n    description: Avatars and status dots.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/full\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-full } }\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: radius\n    name: Radii\n    description: Corner radii from 3 to 16px, plus full. Most UI is 4px; larger surfaces step up.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Values taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use 4px for anything that holds content or takes input. Step down to 3px only for something nested inside a 4px control.\n          - level: should\n            statement: Grow the radius with the surface. 8px for avatar tiles and small cards, 12px for cards and large floating surfaces, 16px for the largest.\n          - level: should\n            statement: Nest radii so the gap stays even. An inner corner is the outer radius minus the padding between them.\n          - level: should\n            statement: Use full only for circles, like status dots and round avatars. Avatars can be round or square; square ones use the medium radius.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px), `rounded-lg` (12px), `rounded-xl` (16px) and `rounded-full`. Tailwind's other radii don't exist here.\n\n  - kind: token\n    id: radius.xs\n    name: Extra small\n    description: Things nested inside a 4px control, like a segment or a keyboard hint. 3px.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/xs\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-xs } }\n  - kind: token\n    id: radius.sm\n    name: Small\n    description: \"The default: panels, buttons, inputs, badges, menus and dialogs. 4px.\"\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/sm\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-sm } }\n  - kind: token\n    id: radius.md\n    name: Medium\n    description: Square avatars, avatar tiles and small cards. 8px.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/md\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-md } }\n  - kind: token\n    id: radius.lg\n    name: Large\n    description: Cards and larger floating surfaces. 12px.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/lg\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-lg } }\n  - kind: token\n    id: radius.xl\n    name: Extra large\n    description: The largest surfaces, like a sheet or a full-bleed preview frame. 16px.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/xl\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-xl } }\n  - kind: token\n    id: radius.full\n    name: Full\n    description: Circles, like status dots and round avatars.\n    tokenType: dimension\n    source: ../tokens/radius.tokens.json#/radius/full\n    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: rounded-full } }\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -1311,7 +1311,7 @@
             "kind": "entry",
             "id": "radius",
             "name": "Radii",
-            "description": "Corner radii. Almost everything is 4px; icon tiles are 8px.",
+            "description": "Corner radii from 3 to 16px, plus full. Most UI is 4px; larger surfaces step up.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -1337,8 +1337,16 @@
                     "statement": "Use 4px for anything that holds content or takes input. Step down to 3px only for something nested inside a 4px control."
                   },
                   {
-                    "level": "must",
-                    "statement": "Keep avatars and status dots fully round, and nothing else."
+                    "level": "should",
+                    "statement": "Grow the radius with the surface. 8px for avatar tiles and small cards, 12px for cards and large floating surfaces, 16px for the largest."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Nest radii so the gap stays even. An inner corner is the outer radius minus the padding between them."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use full only for circles, like status dots and round avatars. Avatars can be round or square; square ones use the medium radius."
                   }
                 ]
               },
@@ -1349,7 +1357,7 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px) and `rounded-full`. Tailwind's other radii don't exist here."
+                    "statement": "Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px), `rounded-lg` (12px), `rounded-xl` (16px) and `rounded-full`. Tailwind's other radii don't exist here."
                   }
                 ]
               }
@@ -1399,7 +1407,7 @@
             "kind": "token",
             "id": "radius.md",
             "name": "Medium",
-            "description": "Icon tiles. 8px.",
+            "description": "Square avatars, avatar tiles and small cards. 8px.",
             "tokenType": "dimension",
             "source": "../tokens/radius.tokens.json#/radius/md",
             "metadata": {
@@ -1417,9 +1425,49 @@
           },
           {
             "kind": "token",
+            "id": "radius.lg",
+            "name": "Large",
+            "description": "Cards and larger floating surfaces. 12px.",
+            "tokenType": "dimension",
+            "source": "../tokens/radius.tokens.json#/radius/lg",
+            "metadata": {
+              "group": "radius",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "rounded-lg"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "radius.xl",
+            "name": "Extra large",
+            "description": "The largest surfaces, like a sheet or a full-bleed preview frame. 16px.",
+            "tokenType": "dimension",
+            "source": "../tokens/radius.tokens.json#/radius/xl",
+            "metadata": {
+              "group": "radius",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "rounded-xl"
+              }
+            }
+          },
+          {
+            "kind": "token",
             "id": "radius.full",
             "name": "Full",
-            "description": "Avatars and status dots.",
+            "description": "Circles, like status dots and round avatars.",
             "tokenType": "dimension",
             "source": "../tokens/radius.tokens.json#/radius/full",
             "metadata": {
@@ -1558,7 +1606,7 @@
     },
     {
       "path": "manifest/foundations/size.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: size\n    name: Sizes\n    description: Fixed heights and widths for icons, controls, rows and layout, so the same thing is the same size everywhere.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Taken from the Review app screens in Paper. Paper's 30px search and filters are 32px here.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Use the size token for a control, row or panel instead of a number, so one change reaches every screen.\n          - level: should\n            statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md`, `h-row-lg` and `w-sidebar`.\n\n  - kind: token\n    id: size.icon.sm\n    name: Icon small\n    description: Icons inside badges, carets and small buttons. 12px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/sm\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-sm } }\n  - kind: token\n    id: size.icon.md\n    name: Icon\n    description: The default icon size. 16px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/md\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-md } }\n  - kind: token\n    id: size.avatar.sm\n    name: Avatar small\n    description: People in tables, menus and the account box. 20px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/sm\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-sm } }\n  - kind: token\n    id: size.avatar.lg\n    name: Avatar large\n    description: A person's detail panel header. 40px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/lg\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-lg } }\n  - kind: token\n    id: size.tile\n    name: Tile\n    description: The icon tile that starts a canvas row. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/tile\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-tile } }\n  - kind: token\n    id: size.control.sm\n    name: Control small\n    description: Nav items and segments inside a segmented control. 28px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/sm\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-sm } }\n  - kind: token\n    id: size.control.md\n    name: Control\n    description: Buttons, inputs, filters and the space switcher. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/md\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-md } }\n  - kind: token\n    id: size.control.lg\n    name: Control large\n    description: Selects in a side panel and the account box. 36px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/lg\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-lg } }\n  - kind: token\n    id: size.row.md\n    name: Row\n    description: Table rows with one line of text, like members. 52px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/row/md\n    metadata: { group: size.row, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-row-md } }\n  - kind: token\n    id: size.row.lg\n    name: Row large\n    description: Table rows with a title and a description, like canvases. 56px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/row/lg\n    metadata: { group: size.row, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-row-lg } }\n  - kind: token\n    id: size.table-head\n    name: Table head\n    description: A table's header row. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/table-head\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-table-head } }\n  - kind: token\n    id: size.header\n    name: Page header\n    description: A page header. 52px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/header\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-header } }\n  - kind: token\n    id: size.sidebar\n    name: Sidebar\n    description: The navigation panel. 248px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/sidebar\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-sidebar } }\n  - kind: token\n    id: size.panel\n    name: Detail panel\n    description: A detail panel on the right. 320px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/panel\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-panel } }\n  - kind: token\n    id: size.popover\n    name: Popover\n    description: Popovers and menus with descriptions. 300px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/popover\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-popover } }\n  - kind: token\n    id: size.dialog\n    name: Dialog\n    description: A dialog. 520px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/dialog\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-dialog } }\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: size\n    name: Sizes\n    description: Fixed sizes for icons, avatars and controls, and four layout widths. Rows and headers have no fixed height; they grow from their padding.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Taken from the Review app screens in Paper. Paper's 30px search and filters are 32px here.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Use the size token for an icon, avatar, control or layout width instead of a number, so one change reaches every screen.\n          - level: should\n            statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel.\n          - id: rows-grow\n            level: must\n            statement: Let rows, table headers and page headers grow from their padding and line height. If one needs a minimum, set a min-height in its component, not a token.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md` and `w-sidebar`. There are no row or header heights; size those with padding (`py-*`) and a text style.\n\n  - kind: token\n    id: size.icon.sm\n    name: Icon small\n    description: Icons inside badges, carets and small buttons. 12px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/sm\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-sm } }\n  - kind: token\n    id: size.icon.md\n    name: Icon\n    description: The default icon size. 16px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/md\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-md } }\n  - kind: token\n    id: size.avatar.sm\n    name: Avatar small\n    description: People in tables, menus and the account box. 20px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/sm\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-sm } }\n  - kind: token\n    id: size.avatar.md\n    name: Avatar\n    description: The avatar tile that starts a canvas row. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/md\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-md } }\n  - kind: token\n    id: size.avatar.lg\n    name: Avatar large\n    description: A person's detail panel header. 40px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/lg\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-lg } }\n  - kind: token\n    id: size.control.sm\n    name: Control small\n    description: Nav items and segments inside a segmented control. 28px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/sm\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-sm } }\n  - kind: token\n    id: size.control.md\n    name: Control\n    description: Buttons, inputs, filters and the space switcher. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/md\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-md } }\n  - kind: token\n    id: size.control.lg\n    name: Control large\n    description: Selects in a side panel and the account box. 36px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/lg\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-lg } }\n  - kind: token\n    id: size.sidebar\n    name: Sidebar\n    description: The navigation panel. 248px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/sidebar\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-sidebar } }\n  - kind: token\n    id: size.panel\n    name: Detail panel\n    description: A detail panel on the right. 320px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/panel\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-panel } }\n  - kind: token\n    id: size.popover\n    name: Popover\n    description: Popovers and menus with descriptions. 300px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/popover\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-popover } }\n  - kind: token\n    id: size.dialog\n    name: Dialog\n    description: A dialog. 520px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/dialog\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-dialog } }\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -1567,7 +1615,7 @@
             "kind": "entry",
             "id": "size",
             "name": "Sizes",
-            "description": "Fixed heights and widths for icons, controls, rows and layout, so the same thing is the same size everywhere.",
+            "description": "Fixed sizes for icons, avatars and controls, and four layout widths. Rows and headers have no fixed height; they grow from their padding.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -1590,11 +1638,16 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Use the size token for a control, row or panel instead of a number, so one change reaches every screen."
+                    "statement": "Use the size token for an icon, avatar, control or layout width instead of a number, so one change reaches every screen."
                   },
                   {
                     "level": "should",
                     "statement": "Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel."
+                  },
+                  {
+                    "id": "rows-grow",
+                    "level": "must",
+                    "statement": "Let rows, table headers and page headers grow from their padding and line height. If one needs a minimum, set a min-height in its component, not a token."
                   }
                 ]
               },
@@ -1605,7 +1658,7 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md`, `h-row-lg` and `w-sidebar`."
+                    "statement": "Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md` and `w-sidebar`. There are no row or header heights; size those with padding (`py-*`) and a text style."
                   }
                 ]
               }
@@ -1673,6 +1726,26 @@
           },
           {
             "kind": "token",
+            "id": "size.avatar.md",
+            "name": "Avatar",
+            "description": "The avatar tile that starts a canvas row. 32px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/avatar/md",
+            "metadata": {
+              "group": "size.avatar",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "size-avatar-md"
+              }
+            }
+          },
+          {
+            "kind": "token",
             "id": "size.avatar.lg",
             "name": "Avatar large",
             "description": "A person's detail panel header. 40px.",
@@ -1688,26 +1761,6 @@
             "$extensions": {
               "slash-universe.tailwind": {
                 "utility": "size-avatar-lg"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "size.tile",
-            "name": "Tile",
-            "description": "The icon tile that starts a canvas row. 32px.",
-            "tokenType": "dimension",
-            "source": "../tokens/size.tokens.json#/size/tile",
-            "metadata": {
-              "group": "size",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "size-tile"
               }
             }
           },
@@ -1768,86 +1821,6 @@
             "$extensions": {
               "slash-universe.tailwind": {
                 "utility": "h-control-lg"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "size.row.md",
-            "name": "Row",
-            "description": "Table rows with one line of text, like members. 52px.",
-            "tokenType": "dimension",
-            "source": "../tokens/size.tokens.json#/size/row/md",
-            "metadata": {
-              "group": "size.row",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "h-row-md"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "size.row.lg",
-            "name": "Row large",
-            "description": "Table rows with a title and a description, like canvases. 56px.",
-            "tokenType": "dimension",
-            "source": "../tokens/size.tokens.json#/size/row/lg",
-            "metadata": {
-              "group": "size.row",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "h-row-lg"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "size.table-head",
-            "name": "Table head",
-            "description": "A table's header row. 32px.",
-            "tokenType": "dimension",
-            "source": "../tokens/size.tokens.json#/size/table-head",
-            "metadata": {
-              "group": "size",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "h-table-head"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "size.header",
-            "name": "Page header",
-            "description": "A page header. 52px.",
-            "tokenType": "dimension",
-            "source": "../tokens/size.tokens.json#/size/header",
-            "metadata": {
-              "group": "size",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "h-header"
               }
             }
           },

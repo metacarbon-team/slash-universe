@@ -175,7 +175,8 @@ export const paletteVar = (id) => `--palette-${id.replace(/\./g, "-")}`;
 // Each rule maps a token path to the theme variable(s) it writes and the
 // utility people and Claude use. Palette tokens become plain variables only.
 
-const sizeUtility = (group) => (["icon", "avatar", "tile"].includes(group) ? "size" : ["sidebar", "panel", "popover", "dialog"].includes(group) ? "w" : "h");
+// Icons and avatars are square (size-*), layout widths are w-*, controls are heights (h-*).
+const sizeUtility = (group) => (["icon", "avatar"].includes(group) ? "size" : ["sidebar", "panel", "popover", "dialog"].includes(group) ? "w" : "h");
 
 export function tailwindFor(token) {
   if (token.palette) return { vars: [], utility: null };

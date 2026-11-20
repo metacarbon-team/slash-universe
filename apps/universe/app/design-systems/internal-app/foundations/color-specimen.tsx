@@ -158,13 +158,13 @@ function MiniUi() {
   return (
     <div className="flex flex-col rounded-sm border border-tertiary bg-secondary p-1.5">
       <div className="flex flex-col rounded-sm border border-tertiary bg-primary">
-        <div className="flex h-header items-center gap-2 px-4">
+        <div className="flex items-center gap-2 px-4 py-2.5">
           <span className="text-heading-18-semibold">Canvases</span>
           <span className="text-tertiary">4</span>
           <span className="ml-auto flex h-control-md items-center rounded-sm border border-secondary bg-primary px-3 text-tertiary">Search canvases</span>
           <span className="flex h-control-md items-center rounded-sm bg-inverse-primary px-3 text-label-14-medium text-inverse-primary">Invite</span>
         </div>
-        <div className="flex h-table-head items-center gap-5 border-y border-divider-primary bg-tertiary px-4 text-label-12-medium text-tertiary">
+        <div className="flex items-center gap-5 border-y border-divider-primary bg-tertiary px-4 py-2 text-label-12-medium text-tertiary">
           <span className="w-8" />
           <span className="flex-1">Canvas</span>
           <span className="w-30">Area</span>
@@ -178,9 +178,9 @@ function MiniUi() {
         ].map((row) => (
           <div
             key={row.key}
-            className={`flex h-row-lg items-center gap-5 border-b border-divider-secondary px-4 last:border-b-0 ${row.hover ? "bg-muted" : ""} ${row.selected ? "bg-selected" : ""}`}
+            className={`flex items-center gap-5 border-b border-divider-secondary px-4 py-2 last:border-b-0 ${row.hover ? "bg-muted" : ""} ${row.selected ? "bg-selected" : ""}`}
           >
-            <span className="flex size-tile shrink-0 items-center justify-center rounded-md bg-tertiary text-secondary">
+            <span className="flex size-avatar-md shrink-0 items-center justify-center rounded-md bg-tertiary text-secondary">
               <House className="size-icon-md" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col">

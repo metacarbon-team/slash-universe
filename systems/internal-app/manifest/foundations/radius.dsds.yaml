@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: radius
     name: Radii
-    description: Corner radii. Almost everything is 4px; icon tiles are 8px.
+    description: Corner radii from 3 to 16px, plus full. Most UI is 4px; larger surfaces step up.
     metadata:
       status:
         status: experimental
@@ -23,14 +23,18 @@ entries:
         items:
           - level: should
             statement: Use 4px for anything that holds content or takes input. Step down to 3px only for something nested inside a 4px control.
-          - level: must
-            statement: Keep avatars and status dots fully round, and nothing else.
+          - level: should
+            statement: Grow the radius with the surface. 8px for avatar tiles and small cards, 12px for cards and large floating surfaces, 16px for the largest.
+          - level: should
+            statement: Nest radii so the gap stays even. An inner corner is the outer radius minus the padding between them.
+          - level: should
+            statement: Use full only for circles, like status dots and round avatars. Avatars can be round or square; square ones use the medium radius.
       - kind: guidelines
         for: agent
         title: Tailwind
         items:
           - level: must
-            statement: Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px) and `rounded-full`. Tailwind's other radii don't exist here.
+            statement: Radii are `rounded-xs` (3px), `rounded-sm` (4px), `rounded-md` (8px), `rounded-lg` (12px), `rounded-xl` (16px) and `rounded-full`. Tailwind's other radii don't exist here.
 
   - kind: token
     id: radius.xs
@@ -51,15 +55,31 @@ entries:
   - kind: token
     id: radius.md
     name: Medium
-    description: Icon tiles. 8px.
+    description: Square avatars, avatar tiles and small cards. 8px.
     tokenType: dimension
     source: ../tokens/radius.tokens.json#/radius/md
     metadata: { group: radius, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: rounded-md } }
   - kind: token
+    id: radius.lg
+    name: Large
+    description: Cards and larger floating surfaces. 12px.
+    tokenType: dimension
+    source: ../tokens/radius.tokens.json#/radius/lg
+    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: rounded-lg } }
+  - kind: token
+    id: radius.xl
+    name: Extra large
+    description: The largest surfaces, like a sheet or a full-bleed preview frame. 16px.
+    tokenType: dimension
+    source: ../tokens/radius.tokens.json#/radius/xl
+    metadata: { group: radius, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: rounded-xl } }
+  - kind: token
     id: radius.full
     name: Full
-    description: Avatars and status dots.
+    description: Circles, like status dots and round avatars.
     tokenType: dimension
     source: ../tokens/radius.tokens.json#/radius/full
     metadata: { group: radius, since: 0.1.0, status: { status: experimental } }

@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: size
     name: Sizes
-    description: Fixed heights and widths for icons, controls, rows and layout, so the same thing is the same size everywhere.
+    description: Fixed sizes for icons, avatars and controls, and four layout widths. Rows and headers have no fixed height; they grow from their padding.
     metadata:
       status:
         status: experimental
@@ -22,15 +22,18 @@ entries:
         title: How to use
         items:
           - level: must
-            statement: Use the size token for a control, row or panel instead of a number, so one change reaches every screen.
+            statement: Use the size token for an icon, avatar, control or layout width instead of a number, so one change reaches every screen.
           - level: should
             statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel.
+          - id: rows-grow
+            level: must
+            statement: Let rows, table headers and page headers grow from their padding and line height. If one needs a minimum, set a min-height in its component, not a token.
       - kind: guidelines
         for: agent
         title: Tailwind
         items:
           - level: must
-            statement: Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md`, `h-row-lg` and `w-sidebar`.
+            statement: Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md` and `w-sidebar`. There are no row or header heights; size those with padding (`py-*`) and a text style.
 
   - kind: token
     id: size.icon.sm
@@ -57,6 +60,14 @@ entries:
     metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: size-avatar-sm } }
   - kind: token
+    id: size.avatar.md
+    name: Avatar
+    description: The avatar tile that starts a canvas row. 32px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/avatar/md
+    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-avatar-md } }
+  - kind: token
     id: size.avatar.lg
     name: Avatar large
     description: A person's detail panel header. 40px.
@@ -64,14 +75,6 @@ entries:
     source: ../tokens/size.tokens.json#/size/avatar/lg
     metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: size-avatar-lg } }
-  - kind: token
-    id: size.tile
-    name: Tile
-    description: The icon tile that starts a canvas row. 32px.
-    tokenType: dimension
-    source: ../tokens/size.tokens.json#/size/tile
-    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
-    $extensions: { slash-universe.tailwind: { utility: size-tile } }
   - kind: token
     id: size.control.sm
     name: Control small
@@ -96,38 +99,6 @@ entries:
     source: ../tokens/size.tokens.json#/size/control/lg
     metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: h-control-lg } }
-  - kind: token
-    id: size.row.md
-    name: Row
-    description: Table rows with one line of text, like members. 52px.
-    tokenType: dimension
-    source: ../tokens/size.tokens.json#/size/row/md
-    metadata: { group: size.row, since: 0.1.0, status: { status: experimental } }
-    $extensions: { slash-universe.tailwind: { utility: h-row-md } }
-  - kind: token
-    id: size.row.lg
-    name: Row large
-    description: Table rows with a title and a description, like canvases. 56px.
-    tokenType: dimension
-    source: ../tokens/size.tokens.json#/size/row/lg
-    metadata: { group: size.row, since: 0.1.0, status: { status: experimental } }
-    $extensions: { slash-universe.tailwind: { utility: h-row-lg } }
-  - kind: token
-    id: size.table-head
-    name: Table head
-    description: A table's header row. 32px.
-    tokenType: dimension
-    source: ../tokens/size.tokens.json#/size/table-head
-    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
-    $extensions: { slash-universe.tailwind: { utility: h-table-head } }
-  - kind: token
-    id: size.header
-    name: Page header
-    description: A page header. 52px.
-    tokenType: dimension
-    source: ../tokens/size.tokens.json#/size/header
-    metadata: { group: size, since: 0.1.0, status: { status: experimental } }
-    $extensions: { slash-universe.tailwind: { utility: h-header } }
   - kind: token
     id: size.sidebar
     name: Sidebar

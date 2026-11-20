@@ -29,10 +29,11 @@ type         text-{heading|label|body}-{size}[-medium|-semibold]     Geist, norm
              label for one line of UI, body for text that wraps, heading for titles
              e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-semibold, text-mono-label-12
 space        Tailwind's standard 4px step: p-4 is 16px, gap-1.5 is 6px
-size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-lg  size-tile
-             h-control-sm  h-control-md  h-control-lg  h-row-md  h-row-lg  h-table-head  h-header
+size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-md  size-avatar-lg
+             h-control-sm  h-control-md  h-control-lg
              w-sidebar  w-panel  w-popover  w-dialog
-radius       rounded-xs  rounded-sm  rounded-md  rounded-full
+             rows and headers have no height token: size them with py-* and a text style
+radius       rounded-xs 3  rounded-sm 4 (default)  rounded-md 8  rounded-lg 12  rounded-xl 16  rounded-full
 shadow       shadow-raised  shadow-popover  shadow-dialog
 motion       transition (120ms, standard easing)  duration-(--duration-base)
 ```

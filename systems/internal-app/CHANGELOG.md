@@ -8,4 +8,6 @@ One version line for the whole system. Tags look like `internal-app@0.1.0`.
 - A dark theme that points every semantic color at the same step of the dark palette. Works on a whole page or on one area as an inverse surface.
 - Typography: Geist and Geist Mono. Three groups (heading, label, body), each a set of sizes, composed into classes with a weight and, for label and body, mono: `text-label-14`, `text-heading-18-semibold`, `text-mono-label-12-medium`. Tailwind's own sizes, weights, leading and tracking are off.
 - Spacing: Tailwind's standard 4px step (0.25rem), with a scale of 13 pixel steps from 0 to 64.
-- Foundations: size, radius, shadow, motion and icons, as DTCG tokens with a DSDS entry for each, taken from the Review app screens in Paper.
+- Sizes: icons, avatars (20, 32, 40) and controls (28, 32, 36), plus sidebar, panel, popover and dialog widths. Rows and headers have no height token; they grow from padding.
+- Radii: 3, 4, 8, 12, 16 and full.
+- Foundations: shadow, motion and icons, as DTCG tokens with a DSDS entry for each, taken from the Review app screens in Paper.

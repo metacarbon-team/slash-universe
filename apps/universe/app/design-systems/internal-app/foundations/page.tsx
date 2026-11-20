@@ -122,7 +122,7 @@ export default function FoundationsPage() {
     <div id={ROOT_ID} suppressHydrationWarning className="flex min-h-screen bg-secondary p-1.5 text-primary">
       <InlineScript html={applySavedTheme} />
       <main className="flex min-w-0 flex-1 flex-col rounded-sm border border-tertiary bg-primary">
-        <header className="flex h-header shrink-0 items-center gap-2 border-b border-divider-primary px-4">
+        <header className="flex shrink-0 items-center gap-2 border-b border-divider-primary px-4 py-2.5">
           <span className="text-secondary">{system.name}</span>
           <span className="text-tertiary">/</span>
           <span className="text-label-14-medium">Foundations</span>

@@ -3850,7 +3850,7 @@
   {
     "id": "radius.md",
     "type": "dimension",
-    "description": "Icon tiles.",
+    "description": "Square avatars, avatar tiles and small cards.",
     "aliasOf": null,
     "css": "8px",
     "oklch": null,
@@ -3865,9 +3865,43 @@
     "themes": {}
   },
   {
+    "id": "radius.lg",
+    "type": "dimension",
+    "description": "Cards and larger floating surfaces.",
+    "aliasOf": null,
+    "css": "12px",
+    "oklch": null,
+    "value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "cssVar": "--radius-lg",
+    "utility": "rounded-lg",
+    "palette": false,
+    "source": "manifest/tokens/radius.tokens.json#/radius/lg",
+    "themes": {}
+  },
+  {
+    "id": "radius.xl",
+    "type": "dimension",
+    "description": "The largest surfaces, like a sheet or a full-bleed preview frame.",
+    "aliasOf": null,
+    "css": "16px",
+    "oklch": null,
+    "value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "cssVar": "--radius-xl",
+    "utility": "rounded-xl",
+    "palette": false,
+    "source": "manifest/tokens/radius.tokens.json#/radius/xl",
+    "themes": {}
+  },
+  {
     "id": "radius.full",
     "type": "dimension",
-    "description": "Avatars and status dots.",
+    "description": "Circles, like status dots and round avatars.",
     "aliasOf": null,
     "css": "9999px",
     "oklch": null,
@@ -4116,6 +4150,23 @@
     "themes": {}
   },
   {
+    "id": "size.avatar.md",
+    "type": "dimension",
+    "description": "The avatar tile that starts a canvas row.",
+    "aliasOf": null,
+    "css": "32px",
+    "oklch": null,
+    "value": {
+      "value": 32,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-avatar-md",
+    "utility": "size-avatar-md",
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/avatar/md",
+    "themes": {}
+  },
+  {
     "id": "size.avatar.lg",
     "type": "dimension",
     "description": "A person's detail panel header.",
@@ -4130,23 +4181,6 @@
     "utility": "size-avatar-lg",
     "palette": false,
     "source": "manifest/tokens/size.tokens.json#/size/avatar/lg",
-    "themes": {}
-  },
-  {
-    "id": "size.tile",
-    "type": "dimension",
-    "description": "The icon tile that starts a canvas row.",
-    "aliasOf": null,
-    "css": "32px",
-    "oklch": null,
-    "value": {
-      "value": 32,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-tile",
-    "utility": "size-tile",
-    "palette": false,
-    "source": "manifest/tokens/size.tokens.json#/size/tile",
     "themes": {}
   },
   {
@@ -4198,74 +4232,6 @@
     "utility": "h-control-lg",
     "palette": false,
     "source": "manifest/tokens/size.tokens.json#/size/control/lg",
-    "themes": {}
-  },
-  {
-    "id": "size.row.md",
-    "type": "dimension",
-    "description": "Table rows with one line of text, like members.",
-    "aliasOf": null,
-    "css": "52px",
-    "oklch": null,
-    "value": {
-      "value": 52,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-row-md",
-    "utility": "h-row-md",
-    "palette": false,
-    "source": "manifest/tokens/size.tokens.json#/size/row/md",
-    "themes": {}
-  },
-  {
-    "id": "size.row.lg",
-    "type": "dimension",
-    "description": "Table rows with a title and a description, like canvases.",
-    "aliasOf": null,
-    "css": "56px",
-    "oklch": null,
-    "value": {
-      "value": 56,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-row-lg",
-    "utility": "h-row-lg",
-    "palette": false,
-    "source": "manifest/tokens/size.tokens.json#/size/row/lg",
-    "themes": {}
-  },
-  {
-    "id": "size.table-head",
-    "type": "dimension",
-    "description": "A table's header row.",
-    "aliasOf": null,
-    "css": "32px",
-    "oklch": null,
-    "value": {
-      "value": 32,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-table-head",
-    "utility": "h-table-head",
-    "palette": false,
-    "source": "manifest/tokens/size.tokens.json#/size/table-head",
-    "themes": {}
-  },
-  {
-    "id": "size.header",
-    "type": "dimension",
-    "description": "A page header.",
-    "aliasOf": null,
-    "css": "52px",
-    "oklch": null,
-    "value": {
-      "value": 52,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-header",
-    "utility": "h-header",
-    "palette": false,
-    "source": "manifest/tokens/size.tokens.json#/size/header",
     "themes": {}
   },
   {

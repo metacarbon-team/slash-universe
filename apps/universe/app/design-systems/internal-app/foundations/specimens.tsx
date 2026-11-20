@@ -25,6 +25,8 @@ const RADIUS_CLASS: Record<string, string> = {
   "radius.xs": "rounded-xs",
   "radius.sm": "rounded-sm",
   "radius.md": "rounded-md",
+  "radius.lg": "rounded-lg",
+  "radius.xl": "rounded-xl",
   "radius.full": "rounded-full",
 };
 
