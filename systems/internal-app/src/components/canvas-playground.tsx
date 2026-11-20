@@ -173,7 +173,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
     // properties panel scrolls when its controls don't fit. The canvas never gets shorter than 240px.
     <div className={cn("flex max-h-128 min-w-0 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
       <div className="flex shrink-0 items-center gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
-        <span className="min-w-0 flex-1 truncate text-label-14 text-primary">{title}</span>
+        <span className="min-w-0 flex-1 truncate text-label-14-medium text-primary">{title}</span>
         {actions}
         <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
       </div>
