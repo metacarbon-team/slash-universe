@@ -110,7 +110,7 @@ export function CodeBlock({ code, language = "text", title, copy = true, frame =
           className={cn(
             "min-w-0 flex-1 overflow-x-auto text-primary",
             // One line scrolls without a bar (the copy button gets all of it); more lines get a thin one.
-            oneLine ? "text-mono-label-13 [scrollbar-width:none]" : "px-3 py-2.5 text-mono-body-13 [scrollbar-width:thin]",
+            oneLine ? "text-mono-label-14 [scrollbar-width:none]" : "px-3 py-2.5 text-mono-body-14 [scrollbar-width:thin]",
           )}
         >
           <code className="flex flex-col">

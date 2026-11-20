@@ -73,7 +73,7 @@ entries:
           - term: title row
             definition: Optional. `text-label-12`, secondary, on a divider.
           - term: code
-            definition: "`text-mono-body-13`, or `text-mono-label-13` on one line, in `text-primary`. Scrolls sideways; never wraps. Sugar High splits it into tokens; keywords, strings, components and props take the code colors (`text-code-*`), comments `text-secondary`."
+            definition: "`text-mono-body-14`, or `text-mono-label-14` on one line, in `text-primary`: the same size as the text around it. Scrolls sideways; never wraps. Sugar High splits it into tokens; keywords, strings, components and props take the code colors (`text-code-*`), comments `text-secondary`."
           - term: copy
             definition: A small ghost icon button.
       - kind: guidelines
