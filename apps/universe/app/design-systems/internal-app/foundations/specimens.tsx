@@ -2,6 +2,7 @@
 // the real Tailwind utilities, so what you see is what components get.
 
 import type { Token } from "@slash-universe/internal-app";
+import { TokenTable, type TokenRow } from "./token-table";
 import {
   CaretUpDown,
   ChatCircle,
@@ -254,19 +255,22 @@ export function SizeSpecimen({ tokens }: { tokens: Named[] }) {
   );
 }
 
+/** A token as a row of a TokenTable, with a sample drawn here on the server. */
+const tokenRow = (t: Named, sample?: React.ReactNode): TokenRow => ({
+  id: t.id,
+  name: t.name,
+  utility: t.utility ?? undefined,
+  value: t.css,
+  use: t.description ?? undefined,
+  sample,
+});
+
 export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
   return (
-    <div className="flex flex-wrap gap-6">
-      {tokens.map((t) => (
-        <div key={t.id} className="flex w-40 flex-col gap-2">
-          <span className={`size-16 border border-tertiary bg-selected ${RADIUS_CLASS[t.id]}`} />
-          <span className="text-label-14-medium">{t.name}</span>
-          <Utility>{t.utility}</Utility>
-          <Meta>{t.css}</Meta>
-          <span className="text-body-12 text-secondary">{t.description}</span>
-        </div>
-      ))}
-    </div>
+    <TokenTable
+      label="Radii"
+      rows={tokens.map((t) => tokenRow(t, <span className={`h-8 w-12 shrink-0 bg-primary material-small ${RADIUS_CLASS[t.id]}`} />))}
+    />
   );
 }
 

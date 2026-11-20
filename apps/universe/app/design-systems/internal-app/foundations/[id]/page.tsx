@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Files, GROUPS, Guidelines, KindLine, Part, ReviewPage, StatusMeta, system, Text } from "../../_review/entry";
-import { FoundationSpecimen } from "../specimen";
+import { FoundationExamples } from "../examples";
+import { FoundationSpecimen, hasExamples } from "../specimen";
 
 export const dynamicParams = false;
 
@@ -28,11 +29,17 @@ export default async function FoundationPage({ params }: PageProps<"/design-syst
           <Text>{entry.description}</Text>
         </p>
       </div>
-      <Part id="guidelines" title="Guidelines">
-        <Guidelines entry={entry} />
-      </Part>
+      {/* The same order as a component page: what it looks like in use, what's in it, then how to use it. */}
+      {hasExamples(entry.id) ? (
+        <Part id="examples" title="Examples">
+          <FoundationExamples id={entry.id} />
+        </Part>
+      ) : null}
       <Part id="tokens" title="Tokens">
         <FoundationSpecimen id={entry.id} />
+      </Part>
+      <Part id="guidelines" title="Guidelines">
+        <Guidelines entry={entry} />
       </Part>
       <Files entry={entry} />
     </ReviewPage>

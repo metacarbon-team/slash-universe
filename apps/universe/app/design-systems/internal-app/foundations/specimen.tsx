@@ -7,6 +7,11 @@ import { ColorSpecimen } from "./color-specimen";
 import { IconSpecimen, MaterialSpecimen, MotionSpecimen, RadiusSpecimen, SizeSpecimen, SpaceSpecimen, TypeSpecimen } from "./specimens";
 
 const named = tokens.map((t) => ({ ...t, name: byId.get(t.id)?.name ?? t.id }));
+
+// Foundations whose page shows examples on canvases (see examples.tsx). Grows one at a time. Here,
+// not in examples.tsx, because that's a client module and this is read on the server.
+const EXAMPLES = new Set(["radius"]);
+export const hasExamples = (id: string) => EXAMPLES.has(id);
 const tokensFor = (prefixes: string[]) => named.filter((t: Token) => prefixes.some((p) => t.id === p || t.id.startsWith(p + ".")));
 
 export function FoundationSpecimen({ id }: { id: string }) {
