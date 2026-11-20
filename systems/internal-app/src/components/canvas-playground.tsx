@@ -169,17 +169,23 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
   const changed = Object.entries(controls).some(([k, c]) => values[k] !== initialOf(c));
 
   return (
-    <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
-      <div className="flex items-center gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
+    // At most 512px tall: the header and footer keep their size, the content row gives way, and the
+    // properties panel scrolls when its controls don't fit. The canvas never gets shorter than 240px.
+    <div className={cn("flex max-h-128 min-w-0 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
+      <div className="flex shrink-0 items-center gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
         <span className="min-w-0 flex-1 truncate text-label-13-medium text-primary">{title}</span>
         {actions}
         <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
       </div>
-      <div className="flex min-h-60">
+      <div className="flex min-h-60 flex-1">
         <div className="flex min-w-0 flex-1 items-center justify-center overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8">
           {children(values as PlaygroundValues<C>)}
         </div>
-        <div role="group" aria-label="Properties" className="flex w-panel shrink-0 flex-col gap-4 border-l border-divider-secondary p-4">
+        <div
+          role="group"
+          aria-label="Properties"
+          className="flex w-panel shrink-0 flex-col gap-4 overflow-y-auto border-l border-divider-secondary p-4 [scrollbar-width:thin] *:shrink-0"
+        >
           {Object.entries(controls).map(([key, c]) => (
             <ControlRow key={key} name={key} c={c} value={values[key]} onChange={(v) => setValues((prev) => ({ ...prev, [key]: v }))} />
           ))}
@@ -187,7 +193,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
       </div>
       {name ? (
         // p-1 plus the code block's own row padding: 8px top and bottom, 16px left, 8px right, like the header.
-        <div className="border-t border-divider-secondary p-1">
+        <div className="shrink-0 border-t border-divider-secondary p-1">
           <CodeBlock frame={false} code={jsx(name, controls, values)} />
         </div>
       ) : null}

@@ -52,6 +52,11 @@ entries:
         id: changed
         name: Changed
         description: Reset comes alive once any property is off its default.
+      - kind: boolean
+        traitType: state
+        id: overflow
+        name: More controls than fit
+        description: The playground stops at 512px tall and the properties panel scrolls. The header, the footer and the canvas keep their size.
     sections:
       - kind: definitions
         context: anatomy
@@ -61,11 +66,11 @@ entries:
           - term: header
             definition: The title in `text-label-13-medium` and a reset icon button, on a divider. 8px top and bottom, 16px at the start, 8px at the end; 44px tall.
           - term: content row
-            definition: The canvas and the properties panel side by side.
+            definition: The canvas and the properties panel side by side. Takes the height left in the playground, which is at most 512px tall.
           - term: canvas
             definition: "`bg-secondary` with a 16px dot grid, at least 240px tall. The component sits in the middle, live: hover, press and focus work."
           - term: properties
-            definition: "`w-panel`, on a divider. One control per property, 16px apart, each with a label."
+            definition: "`w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit."
           - term: footer
             definition: Optional. The code for the current values, in a code block without its own frame. Same padding as the header.
       - kind: guidelines
