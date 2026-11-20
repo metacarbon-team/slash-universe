@@ -29,15 +29,15 @@ export default async function FoundationPage({ params }: PageProps<"/design-syst
           <Text>{entry.description}</Text>
         </p>
       </div>
-      {/* The same order as a component page: what it looks like in use, what's in it, then how to use it. */}
+      {/* What's in it first, then what it looks like in use, then how to use it. */}
+      <Part id="tokens" title="Tokens">
+        <FoundationSpecimen id={entry.id} />
+      </Part>
       {hasExamples(entry.id) ? (
         <Part id="examples" title="Examples">
           <FoundationExamples id={entry.id} />
         </Part>
       ) : null}
-      <Part id="tokens" title="Tokens">
-        <FoundationSpecimen id={entry.id} />
-      </Part>
       <Part id="guidelines" title="Guidelines">
         <Guidelines entry={entry} />
       </Part>
