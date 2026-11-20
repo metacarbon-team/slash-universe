@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Until the shell lands, the root opens the Internal app foundations for review.
+// Until the other spaces land, the root opens the design system space.
 export default function Home() {
-  redirect("/design-systems/internal-app/foundations");
+  redirect("/design-systems/internal-app");
 }

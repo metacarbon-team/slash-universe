@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Files, GROUPS, Guidelines, KindLine, Part, ReviewPage, StatusMeta, system, Text } from "../../_review/entry";
+import { FoundationSpecimen } from "../specimen";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return GROUPS.foundations.map((e) => ({ id: e.id }));
+}
+
+const find = (id: string) => GROUPS.foundations.find((e) => e.id === id);
+
+export async function generateMetadata({ params }: PageProps<"/design-systems/internal-app/foundations/[id]">): Promise<Metadata> {
+  const entry = find((await params).id);
+  return { title: entry ? `${entry.name} · ${system.name}` : system.name };
+}
+
+export default async function FoundationPage({ params }: PageProps<"/design-systems/internal-app/foundations/[id]">) {
+  const entry = find((await params).id);
+  if (!entry) notFound();
+  return (
+    <ReviewPage title={entry.name} group="foundations" meta={<StatusMeta entry={entry} />}>
+      <div className="flex flex-col gap-4">
+        <KindLine entry={entry} />
+        <p className="max-w-170 text-body-16 text-secondary">
+          <Text>{entry.description}</Text>
+        </p>
+      </div>
+      <Part id="guidelines" title="Guidelines">
+        <Guidelines entry={entry} />
+      </Part>
+      <Part id="tokens" title="Tokens">
+        <FoundationSpecimen id={entry.id} />
+      </Part>
+      <Files entry={entry} />
+    </ReviewPage>
+  );
+}

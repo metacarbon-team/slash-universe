@@ -32,7 +32,7 @@ entries:
               - to: size.sidebar
           - id: space-switcher
             term: space switcher
-            definition: A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count.
+            definition: A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked.
             uses:
               - to: menu
               - to: avatar
@@ -43,7 +43,7 @@ entries:
               - to: size.control.sm
           - id: nav-section
             term: nav section
-            definition: Nav items under an optional small label, like Workspace or Claude in Settings.
+            definition: Nav items under an optional label in `text-label-12-medium`, tertiary, like Foundations and Components in the design system space. 12px between sections.
           - id: account-box
             term: account box
             definition: "`h-control-lg`, bordered. The person, whether Claude is connected, and a menu with their role, Connect Claude, Members and Sign out."

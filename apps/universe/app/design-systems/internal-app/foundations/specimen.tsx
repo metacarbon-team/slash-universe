@@ -1,0 +1,33 @@
+// The specimen for one foundation, from the resolved DTCG tokens, named from
+// their DSDS entries.
+
+import { tokens, type Token } from "@slash-universe/internal-app";
+import { byId } from "../_review/entry";
+import { ColorSpecimen } from "./color-specimen";
+import { IconSpecimen, MaterialSpecimen, MotionSpecimen, RadiusSpecimen, SizeSpecimen, SpaceSpecimen, TypeSpecimen } from "./specimens";
+
+const named = tokens.map((t) => ({ ...t, name: byId.get(t.id)?.name ?? t.id }));
+const tokensFor = (prefixes: string[]) => named.filter((t: Token) => prefixes.some((p) => t.id === p || t.id.startsWith(p + ".")));
+
+export function FoundationSpecimen({ id }: { id: string }) {
+  switch (id) {
+    case "color":
+      return <ColorSpecimen tokens={named.filter((t) => t.palette || t.id.startsWith("color."))} />;
+    case "typography":
+      return <TypeSpecimen tokens={tokensFor(["font", "type"])} />;
+    case "space":
+      return <SpaceSpecimen tokens={tokensFor(["space"])} />;
+    case "size":
+      return <SizeSpecimen tokens={tokensFor(["size"])} />;
+    case "radius":
+      return <RadiusSpecimen tokens={tokensFor(["radius"])} />;
+    case "material":
+      return <MaterialSpecimen tokens={tokensFor(["material"])} />;
+    case "motion":
+      return <MotionSpecimen tokens={tokensFor(["motion"])} />;
+    case "icons":
+      return <IconSpecimen />;
+    default:
+      return null;
+  }
+}

@@ -1,12 +1,11 @@
-// Shared by the Internal app review pages: the page frame and header, and the
-// parts of a DSDS entry they show (guidelines, traits, anatomy). Everything is
-// read from the entries; nothing is hand-copied.
+// Shared by the Internal app pages in the design system space: the nav (built
+// from the entries), the page frame, and the parts of a DSDS entry a page
+// shows (guidelines, traits, anatomy). Everything is read from the entries;
+// nothing is hand-copied.
 
 import Link from "next/link";
-import { ArrowRight, Sparkle } from "@phosphor-icons/react/dist/ssr";
-import { Badge, manifest, TooltipProvider } from "@slash-universe/internal-app";
-import { InlineScript } from "@/components/inline-script";
-import { applySavedTheme } from "./theme";
+import { Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { Badge, manifest, PageHeader } from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "./theme-switcher";
 
 type Item = { id?: string; level?: string; statement?: string; term?: string; definition?: string };
@@ -28,12 +27,108 @@ export type Entry = {
     values?: Array<{ id: string; description: string }>;
   }>;
   sourceFiles?: Array<{ platform: string; file: string }>;
+  imports?: Array<{ platform: string; code: string }>;
   refs?: Array<{ href?: string; rel?: string }>;
 };
 
 export const entries: Entry[] = manifest.files.flatMap((f) => (f.doc.entries as unknown as Entry[]).map((e) => ({ ...e, file: f.path })));
 export const byId = new Map(entries.map((e) => [e.id, e]));
 export const system = entries.find((e) => e.kind === "system")!;
+
+// ---- Where each entry lives -----------------------------------------------------------
+
+export const BASE = "/design-systems/internal-app";
+
+export type Group = "foundations" | "components" | "patterns";
+export const GROUP_NAME: Record<Group, string> = { foundations: "Foundations", components: "Components", patterns: "Patterns" };
+
+/** Foundations in reading order; components and patterns alphabetically, like the drafts. */
+const FOUNDATIONS = ["color", "typography", "space", "size", "radius", "material", "motion", "icons"];
+const byName = (a: Entry, b: Entry) => a.name.localeCompare(b.name);
+
+export const GROUPS: Record<Group, Entry[]> = {
+  foundations: FOUNDATIONS.map((id) => byId.get(id)!).filter(Boolean),
+  components: entries.filter((e) => e.kind === "component").sort(byName),
+  patterns: entries.filter((e) => e.kind === "entry" && e.metadata?.tags?.includes("pattern")).sort(byName),
+};
+
+export const hrefFor = (group: Group, id: string) => `${BASE}/${group}/${id}`;
+
+/** The sidebar's nav, as plain data so a client component can mark the current page. */
+export type NavGroup = { label: string; items: Array<{ name: string; href: string }> };
+export const NAV: NavGroup[] = [
+  { label: "Getting started", items: [{ name: "Overview", href: BASE }] },
+  ...(Object.keys(GROUPS) as Group[]).map((g) => ({
+    label: GROUP_NAME[g],
+    items: GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
+  })),
+];
+
+// ---- Page frame -----------------------------------------------------------------------
+
+const STATUS_DOT: Record<string, "success" | "warning" | "danger" | "info"> = {
+  stable: "success",
+  experimental: "warning",
+  draft: "info",
+  deprecated: "danger",
+};
+
+/** A status and the system version, for the page header. */
+export function StatusMeta({ entry }: { entry: Entry }) {
+  const status = entry.metadata?.status?.status ?? system.metadata?.status?.status ?? "experimental";
+  return (
+    <>
+      <Badge dot={STATUS_DOT[status] ?? "info"}>{status}</Badge>
+      <Meta>v{system.metadata?.version}</Meta>
+    </>
+  );
+}
+
+/** A page in the main panel: the page header, then content that scrolls under it. */
+export function ReviewPage({
+  title,
+  group,
+  meta,
+  children,
+}: {
+  title: string;
+  group?: Group;
+  meta?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const crumbs = [
+    <Link key="system" href={BASE}>
+      {system.name}
+    </Link>,
+    ...(group ? [<span key="group">{GROUP_NAME[group]}</span>] : []),
+  ];
+  return (
+    <>
+      <PageHeader
+        title={title}
+        breadcrumbs={title === system.name ? undefined : crumbs}
+        meta={meta}
+        actions={<ThemeSwitcher />}
+        className="border-b border-divider-primary"
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex w-full max-w-240 flex-col gap-10 px-8 pt-8 pb-24">{children}</div>
+      </div>
+    </>
+  );
+}
+
+/** A titled part of an entry page. */
+export function Part({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="flex scroll-mt-6 flex-col gap-3">
+      <h2 className="text-heading-18-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+// ---- Entry parts ----------------------------------------------------------------------
 
 /** Inline `code` in DSDS markdown. */
 export function Text({ children }: { children: string }) {
@@ -56,7 +151,7 @@ export function Meta({ children }: { children: React.ReactNode }) {
   return <span className="text-mono-label-12 text-tertiary">{children}</span>;
 }
 
-/** The kind and id above an entry's name. */
+/** The kind and id above an entry's description. */
 export function KindLine({ entry }: { entry: Entry }) {
   const kind = entry.metadata?.tags?.includes("pattern") ? "pattern" : entry.kind;
   return (
@@ -159,44 +254,18 @@ export function Anatomy({ entry }: { entry: Entry }) {
   );
 }
 
-const PAGES = [
-  { id: "foundations", name: "Foundations", href: "/design-systems/internal-app/foundations" },
-  { id: "components", name: "Components", href: "/design-systems/internal-app/components" },
-] as const;
-
-/** The review page frame: the main panel, its top bar, and the saved theme. */
-export function ReviewFrame({
-  page,
-  nav,
-  children,
-}: {
-  page: (typeof PAGES)[number]["id"];
-  nav?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  const current = PAGES.find((p) => p.id === page)!;
-  const other = PAGES.find((p) => p.id !== page)!;
+/** The DSDS file and the source files an entry points at. */
+export function Files({ entry }: { entry: Entry }) {
+  const sources = [
+    ...(entry.sourceFiles ?? []).map((s) => s.file),
+    ...(entry.refs ?? []).filter((r) => r.rel === "source" && r.href?.startsWith(".")).map((r) => r.href!),
+  ];
   return (
-    <div className="flex min-h-screen bg-secondary p-1.5 text-primary">
-      <InlineScript html={applySavedTheme} />
-      <main className="flex min-w-0 flex-1 flex-col rounded-sm bg-primary material-small">
-        <header className="sticky top-0 z-20 flex shrink-0 items-center gap-2 rounded-t-sm border-b border-divider-primary bg-primary px-4 py-2.5">
-          <span className="whitespace-nowrap text-secondary">{system.name}</span>
-          <span className="text-tertiary">/</span>
-          <span className="whitespace-nowrap text-label-14-medium">{current.name}</span>
-          <Badge dot="warning">{system.metadata?.status?.status}</Badge>
-          <Meta>v{system.metadata?.version}</Meta>
-          <div className="ml-auto flex items-center gap-4">
-            {nav}
-            <Link href={other.href} className="flex items-center gap-1 text-label-13-medium text-secondary transition hover:text-primary">
-              {other.name}
-              <ArrowRight className="size-icon-sm" />
-            </Link>
-            <ThemeSwitcher />
-          </div>
-        </header>
-        <TooltipProvider>{children}</TooltipProvider>
-      </main>
+    <div className="flex flex-col">
+      <Meta>{entry.file}</Meta>
+      {sources.map((s) => (
+        <Meta key={s}>{s.replace(/^(\.\.\/)+/, "")}</Meta>
+      ))}
     </div>
   );
 }

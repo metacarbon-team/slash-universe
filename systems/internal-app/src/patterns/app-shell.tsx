@@ -65,7 +65,7 @@ export function Sidebar({ header, children, footer, label = "Main", className }:
   return (
     <aside className={cn("flex w-sidebar shrink-0 flex-col gap-3 rounded-sm bg-primary p-2.5 material-small", className)}>
       {header ? <div className="flex items-center gap-1">{header}</div> : null}
-      <nav aria-label={label} className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1">
+      <nav aria-label={label} className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 [scrollbar-width:none]">
         {children}
       </nav>
       {footer ? <div className="shrink-0">{footer}</div> : null}
@@ -78,7 +78,7 @@ export function Sidebar({ header, children, footer, label = "Main", className }:
 export function NavSection({ label, children, className }: { label?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-0.5", className)}>
-      {label ? <p className="px-2 pb-1 text-label-12 text-tertiary">{label}</p> : null}
+      {label ? <p className="px-2 py-1.5 text-label-12-medium text-tertiary">{label}</p> : null}
       {children}
     </div>
   );
@@ -127,6 +127,8 @@ export type Space = {
   icon: ReactNode;
   /** Quiet text at the end, like a version or a page count. */
   meta?: ReactNode;
+  /** Shown but can't be picked, like a space that isn't built yet or isn't yours. */
+  disabled?: boolean;
 };
 
 export type SpaceSwitcherProps = {
@@ -167,6 +169,7 @@ export function SpaceSwitcher({ spaces, value, defaultValue, onValueChange, clas
             <MenuRadioItem
               key={s.value}
               value={s.value}
+              disabled={s.disabled}
               icon={<Avatar icon={s.icon} inverse={s.value === current} shape="square" size="sm" />}
               meta={s.meta}
             >
