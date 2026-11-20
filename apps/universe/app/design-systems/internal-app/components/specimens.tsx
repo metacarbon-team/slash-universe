@@ -97,36 +97,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-/**
- * Labelled rows of live examples as a framed reference table: each case beside its examples. The
- * column names are for screen readers only, like an anatomy's. Fill it with ExampleRows.
- */
-function ExampleTable({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <Table aria-label={label} frame className="w-full">
-      <TableHeader visuallyHidden>
-        <TableColumn isRowHeader nowrap>
-          Case
-        </TableColumn>
-        <TableColumn>Examples</TableColumn>
-      </TableHeader>
-      <TableBody>{children}</TableBody>
-    </Table>
-  );
-}
-
-/** One case in an ExampleTable: its name in mono, then its examples in a row that wraps. */
-function ExampleRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <TableRow id={label}>
-      <TableCell className="w-28 text-mono-label-12 text-tertiary">{label}</TableCell>
-      <TableCell>
-        <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
-      </TableCell>
-    </TableRow>
-  );
-}
-
 function Note({ children }: { children: React.ReactNode }) {
   return <span className="text-label-12 text-tertiary">{children}</span>;
 }
@@ -1259,84 +1229,241 @@ function TooltipSpecimen() {
   );
 }
 
-function TabsSpecimen() {
+// A canvas's views, for the Tabs examples and playground.
+const CANVAS_TABS = [
+  { value: "overview", label: "Overview", panel: "What the canvas is for, who's on it, and where it stands." },
+  { value: "versions", label: "Versions", count: 5, panel: "Five published versions, newest first." },
+  { value: "comments", label: "Comments", count: 7, panel: "Seven comments, two open." },
+  { value: "checks", label: "Checks", count: 3, panel: "Three off-system checks to look at." },
+];
+
+/** Tabs that fill their width, each with a panel. On a surface, as on a page, so they read off the dot grid. */
+function CanvasTabs({ counts = false, disabled = false }: { counts?: boolean; disabled?: boolean }) {
   return (
-    <Tabs defaultValue="overview" className="flex flex-col gap-4">
+    <Tabs defaultValue="overview" className="flex w-full flex-col gap-4 rounded-md bg-primary px-4 pt-1 pb-4 material-small">
       <TabList>
-        <Tab value="overview">Overview</Tab>
-        <Tab value="versions" count={5}>
-          Versions
-        </Tab>
-        <Tab value="comments" count={7}>
-          Comments
-        </Tab>
-        <Tab value="checks" disabled>
-          Checks
-        </Tab>
+        {CANVAS_TABS.map((t) => (
+          <Tab key={t.value} value={t.value} count={counts ? t.count : undefined} disabled={disabled && t.value === "checks"}>
+            {t.label}
+          </Tab>
+        ))}
       </TabList>
-      <TabPanel value="overview" className="text-body-14 text-secondary">
-        What the canvas is for, who&apos;s on it, and where it stands.
-      </TabPanel>
-      <TabPanel value="versions" className="text-body-14 text-secondary">
-        Five published versions, newest first.
-      </TabPanel>
-      <TabPanel value="comments" className="text-body-14 text-secondary">
-        Seven comments, two open.
-      </TabPanel>
+      {CANVAS_TABS.map((t) => (
+        <TabPanel key={t.value} value={t.value} className="text-body-14 text-secondary">
+          {t.panel}
+        </TabPanel>
+      ))}
     </Tabs>
   );
 }
 
+function TabsSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-views"
+        resizable
+        title="Views"
+        description="Views of the same thing, each with its own panel, like a canvas's overview and versions. One or two words each, five tabs at most. The underline slides to the active one."
+        code={[
+          `<Tabs defaultValue="overview">`,
+          `  <TabList>`,
+          `    <Tab value="overview">Overview</Tab>`,
+          `    <Tab value="versions">Versions</Tab>`,
+          `    …`,
+          `  </TabList>`,
+          `  <TabPanel value="overview">…</TabPanel>`,
+          `  <TabPanel value="versions">…</TabPanel>`,
+          `</Tabs>`,
+        ].join("\n")}
+      >
+        <CanvasTabs />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-counts"
+        resizable
+        title="Counts"
+        description="A count after a label, when how many is worth knowing before opening it."
+        code={[`<Tab value="versions" count={5}>Versions</Tab>`, `<Tab value="comments" count={7}>Comments</Tab>`].join("\n")}
+      >
+        <CanvasTabs counts />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-disabled"
+        resizable
+        title="Disabled"
+        description="A view that isn't there yet, like checks before the first run: gray, and skipped by the arrow keys."
+        code={`<Tab value="checks" disabled>Checks</Tab>`}
+      >
+        <CanvasTabs disabled />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const SETTINGS = [
+  { label: "Email me when a canvas needs my review", on: true },
+  { label: "Let Claude publish versions", on: false },
+  { label: "Show off-system checks", on: false, disabled: true },
+];
+
+function SwitchSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="On or off, and it takes effect at once. Disabled mutes the track. Without a label beside it, pass aria-label."
+        code={[
+          `<Switch aria-label="Email me" />`,
+          `<Switch aria-label="Email me" defaultChecked />`,
+          `<Switch aria-label="Email me" disabled />`,
+          `<Switch aria-label="Email me" defaultChecked disabled />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="off">
+          <Switch aria-label="Email me" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="on">
+          <Switch aria-label="Email me" defaultChecked />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled">
+          <Switch aria-label="Email me" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="on · disabled">
+          <Switch aria-label="Email me" defaultChecked disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-label"
+        resizable
+        title="With a label"
+        description="The label at the start, the switch at the end, and the whole row toggles it. Say what it turns on, not “Enabled”."
+        code={[
+          `<Switch label="Email me when a canvas needs my review" defaultChecked />`,
+          `<Switch label="Let Claude publish versions" />`,
+          `<Switch label="Show off-system checks" disabled />`,
+        ].join("\n")}
+      >
+        <div className="flex w-80 max-w-full flex-col gap-3">
+          {SETTINGS.map((s) => (
+            <Switch key={s.label} label={s.label} defaultChecked={s.on} disabled={s.disabled} />
+          ))}
+        </div>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const SHOW = [
+  { value: "members", label: "Members", count: 21 },
+  { value: "guests", label: "Guests", count: 3 },
+];
+
+const LAYOUTS = [
+  { value: "list", label: "List", icon: <Rows /> },
+  { value: "grid", label: "Grid", icon: <SquaresFour /> },
+];
+
+const SHOW_LABELS = SHOW.map(({ value, label }) => ({ value, label }));
+
 function SegmentedSpecimen() {
   return (
-    <ExampleTable label="Segmented control examples">
-      <ExampleRow label="labels">
-        <SegmentedControl
-          label="Show"
-          options={[
-            { value: "members", label: "Members", count: 21 },
-            { value: "guests", label: "Guests", count: 3 },
-          ]}
-        />
-        <SegmentedControl
-          label="View"
-          size="sm"
-          options={[
-            { value: "human", label: "Human" },
-            { value: "agent", label: "Agent" },
-          ]}
-        />
-      </ExampleRow>
-      <ExampleRow label="icons only">
-        <SegmentedControl
-          label="Layout"
-          iconOnly
-          options={[
-            { value: "list", label: "List", icon: <Rows /> },
-            { value: "grid", label: "Grid", icon: <SquaresFour /> },
-          ]}
-        />
-        <SegmentedControl
-          label="Layout"
-          iconOnly
-          size="sm"
-          options={[
-            { value: "list", label: "List", icon: <Rows /> },
-            { value: "grid", label: "Grid", icon: <SquaresFour /> },
-          ]}
-        />
-      </ExampleRow>
-      <ExampleRow label="states">
-        <SegmentedControl
-          label="Range"
-          options={[
-            { value: "week", label: "Week" },
-            { value: "month", label: "Month" },
-            { value: "year", label: "Year", disabled: true },
-          ]}
-        />
-      </ExampleRow>
-    </ExampleTable>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-labels"
+        title="Labels"
+        description="One of two to five short values that change what a view shows, like members or guests. One is always on. A count after a label when it helps."
+        code={[
+          `<SegmentedControl`,
+          `  label="Show"`,
+          `  options={[`,
+          `    { value: "members", label: "Members", count: 21 },`,
+          `    { value: "guests", label: "Guests", count: 3 },`,
+          `  ]}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="label">
+          <SegmentedControl label="Show" options={SHOW_LABELS} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="count">
+          <SegmentedControl label="Show" options={SHOW} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 32px, is the default. Small in a page's top bar, beside its title."
+        code={[`<SegmentedControl label="View" options={views} />`, `<SegmentedControl label="View" options={views} size="sm" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md">
+          <SegmentedControl
+            label="View"
+            options={[
+              { value: "human", label: "Human" },
+              { value: "agent", label: "Agent" },
+            ]}
+          />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm">
+          <SegmentedControl
+            label="View"
+            size="sm"
+            options={[
+              { value: "human", label: "Human" },
+              { value: "agent", label: "Agent" },
+            ]}
+          />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icons-only"
+        title="Icons only"
+        description="Square segments with an icon each, like a list or grid layout, or the theme switch. Each option's label names it for screen readers."
+        code={[
+          `const layouts = [`,
+          `  { value: "list", label: "List", icon: <Rows /> },`,
+          `  { value: "grid", label: "Grid", icon: <SquaresFour /> },`,
+          `];`,
+          `<SegmentedControl label="Layout" iconOnly options={layouts} />`,
+          `<SegmentedControl label="Layout" iconOnly size="sm" options={layouts} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="iconOnly">
+          <SegmentedControl label="Layout" iconOnly options={LAYOUTS} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="iconOnly · sm">
+          <SegmentedControl label="Layout" iconOnly size="sm" options={LAYOUTS} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-disabled"
+        title="Disabled option"
+        description="An option that can't be picked right now goes gray. The others still work."
+        code={[
+          `<SegmentedControl`,
+          `  label="Range"`,
+          `  options={[`,
+          `    { value: "week", label: "Week" },`,
+          `    { value: "month", label: "Month" },`,
+          `    { value: "year", label: "Year", disabled: true },`,
+          `  ]}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled">
+          <SegmentedControl
+            label="Range"
+            options={[
+              { value: "week", label: "Week" },
+              { value: "month", label: "Month" },
+              { value: "year", label: "Year", disabled: true },
+            ]}
+          />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
   );
 }
 
@@ -1790,27 +1917,6 @@ function PageHeaderSpecimen() {
   );
 }
 
-function SwitchSpecimen() {
-  const [notify, setNotify] = useState(true);
-  return (
-    <div className="flex flex-col">
-      <Row label="states">
-        <Switch aria-label="Off" />
-        <Switch aria-label="On" defaultChecked />
-        <Switch aria-label="Off, disabled" disabled />
-        <Switch aria-label="On, disabled" defaultChecked disabled />
-      </Row>
-      <Row label="with label">
-        <div className="flex w-72 flex-col gap-3">
-          <Switch label="Email me when a canvas needs my review" checked={notify} onCheckedChange={setNotify} />
-          <Switch label="Let Claude publish versions" />
-          <Switch label="Show off-system checks" disabled />
-        </div>
-      </Row>
-    </div>
-  );
-}
-
 // ---- Playgrounds -----------------------------------------------------------------------
 
 const BUTTON_CONTROLS = {
@@ -2197,6 +2303,88 @@ function TooltipPlayground() {
   );
 }
 
+const TABS_CONTROLS = {
+  count: control.boolean({ label: "Counts" }),
+  disabled: control.boolean({ label: "Disabled tab" }),
+};
+
+function tabsCode(p: PlaygroundValues<typeof TABS_CONTROLS>) {
+  return [
+    `<Tabs defaultValue="overview">`,
+    `  <TabList>`,
+    ...CANVAS_TABS.map((t) => {
+      const props = [`value="${t.value}"`, p.count && t.count !== undefined && `count={${t.count}}`, p.disabled && t.value === "checks" && "disabled"].filter(Boolean);
+      return `    <Tab ${props.join(" ")}>${t.label}</Tab>`;
+    }),
+    `  </TabList>`,
+    `  <TabPanel value="overview">…</TabPanel>`,
+    `  …`,
+    `</Tabs>`,
+  ].join("\n");
+}
+
+function TabsPlayground() {
+  return (
+    <CanvasPlayground title="Tabs" resizable controls={TABS_CONTROLS} code={tabsCode}>
+      {(p) => <CanvasTabs counts={p.count} disabled={p.disabled} />}
+    </CanvasPlayground>
+  );
+}
+
+const SWITCH_CONTROLS = {
+  label: control.text("Email me when a canvas needs my review", { code: (v) => (v ? `label="${v}"` : `aria-label="Email me"`) }),
+  defaultChecked: control.boolean({ label: "On" }),
+  disabled: control.boolean(),
+};
+
+function SwitchPlayground() {
+  return (
+    <CanvasPlayground title="Switch" name="Switch" resizable controls={SWITCH_CONTROLS}>
+      {(p) =>
+        p.label ? (
+          // A new starting value from the properties starts it over; a flip on the canvas stays until then.
+          <Switch key={String(p.defaultChecked)} label={p.label} defaultChecked={p.defaultChecked} disabled={p.disabled} className="w-80 max-w-full" />
+        ) : (
+          <Switch key={String(p.defaultChecked)} aria-label="Email me" defaultChecked={p.defaultChecked} disabled={p.disabled} />
+        )
+      }
+    </CanvasPlayground>
+  );
+}
+
+const SEGMENTED_CONTROLS = {
+  size: control.enum(["md", "sm"]),
+  iconOnly: control.boolean({ label: "Icons only" }),
+  count: control.boolean({ label: "Counts" }),
+  disabled: control.boolean({ label: "Disabled option" }),
+};
+
+function SegmentedPlayground() {
+  return (
+    <CanvasPlayground
+      title="Segmented control"
+      controls={SEGMENTED_CONTROLS}
+      code={(p) => {
+        const props = [p.size !== "md" && `size="${p.size}"`, p.iconOnly && "iconOnly"].filter(Boolean);
+        const options = (p.iconOnly ? LAYOUTS : SHOW).map((o, i) => {
+          const parts = [`value: "${o.value}"`, `label: "${o.label}"`];
+          if ("icon" in o) parts.push(`icon: <${o.value === "list" ? "Rows" : "SquaresFour"} />`);
+          if (p.count && "count" in o && !p.iconOnly) parts.push(`count: ${o.count}`);
+          if (p.disabled && i === 1) parts.push("disabled: true");
+          return `    { ${parts.join(", ")} },`;
+        });
+        return [`<SegmentedControl`, `  label="${p.iconOnly ? "Layout" : "Show"}"`, ...props.map((s) => `  ${s}`), `  options={[`, ...options, `  ]}`, `/>`].join("\n");
+      }}
+    >
+      {(p) => {
+        const base = p.iconOnly ? LAYOUTS : p.count ? SHOW : SHOW_LABELS;
+        const options = base.map((o, i) => ({ ...o, disabled: p.disabled && i === 1 }));
+        return <SegmentedControl key={String(p.iconOnly)} label={p.iconOnly ? "Layout" : "Show"} size={p.size} iconOnly={p.iconOnly} options={options} />;
+      }}
+    </CanvasPlayground>
+  );
+}
+
 /** The playground's own examples: each optional part on and off. The bare canvas comes first, since it can't have a title. */
 function CanvasPlaygroundSpecimen() {
   return (
@@ -2532,6 +2720,12 @@ export function Playground({ id }: { id: string }) {
       return <DialogPlayground />;
     case "tooltip":
       return <TooltipPlayground />;
+    case "tabs":
+      return <TabsPlayground />;
+    case "switch":
+      return <SwitchPlayground />;
+    case "segmented-control":
+      return <SegmentedPlayground />;
     case "table":
       return <TablePlayground />;
     default:
@@ -2554,6 +2748,8 @@ const OWN_CANVASES = new Set([
   "popover",
   "dialog",
   "tooltip",
+  "tabs",
+  "switch",
   "canvas-playground", "spec-tree", "table", "segmented-control"]);
 
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
