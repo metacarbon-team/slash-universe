@@ -820,7 +820,7 @@
     },
     {
       "path": "manifest/components/code-block.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: code-block\n    name: Code block\n    description: Code people read or copy, like a DSDS entry in YAML, or the command that connects Claude. Gray highlighting and a copy button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the code in Connect Claude and the entry pages in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/code-block.tsx\n    imports:\n      - platform: react\n        code: import { CodeBlock } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: language\n        name: Language\n        description: How lines are shown.\n        values:\n          - id: text\n            description: The default. Plain.\n          - id: yaml\n            description: Keys strongest, values quieter, comments and punctuation quietest. All gray.\n          - id: shell\n            description: A $ before each command, left out when copying.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: A header row, like a file name, with the copy button in it.\n      - kind: boolean\n        traitType: variant\n        id: oneLine\n        name: One line\n        description: A single command or URL sits in one row with the copy button.\n      - kind: boolean\n        traitType: variant\n        id: copy\n        name: Copy button\n        description: On by default.\n      - kind: boolean\n        traitType: variant\n        id: frame\n        name: Frame\n        description: Its own surface, on by default. Off inside something that already is one, like a playground's footer.\n      - kind: boolean\n        traitType: state\n        id: copied\n        name: Copied\n        description: The copy icon becomes a check for a moment.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"`bg-secondary`, `rounded-md`, `material-small`.\"\n          - term: title row\n            definition: Optional. `text-label-12`, secondary, on a divider.\n          - term: code\n            definition: \"`text-mono-body-13`, or `text-mono-label-13` on one line. Scrolls sideways; never wraps.\"\n          - term: copy\n            definition: A small ghost icon button.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Show code exactly as it should be copied. No placeholders people have to spot and replace without a note.\n          - level: should-not\n            statement: Color code by hue. Gray steps keep it in the system's look.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass the code as a string in `code`, with `language=\"yaml\"` for entries and `language=\"shell\"` for commands. Don't add `$` yourself.\n    uses:\n      - to: icon-button\n      - to: material.small\n      - to: font.family.mono\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: code-block\n    name: Code block\n    description: Code people read or copy, like a component in TSX, a DSDS entry in YAML, or the command that connects Claude. Gray highlighting and a copy button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the code in Connect Claude and the entry pages in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/code-block.tsx\n    imports:\n      - platform: react\n        code: import { CodeBlock } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: language\n        name: Language\n        description: How lines are shown.\n        values:\n          - id: text\n            description: The default. Plain.\n          - id: tsx\n            description: Components, keywords and names strongest; props and strings quieter; punctuation and comments quietest. All gray.\n          - id: yaml\n            description: Keys strongest, values quieter, comments and punctuation quietest. All gray.\n          - id: shell\n            description: A $ before each command, left out when copying. Not highlighted.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: A header row, like a file name, with the copy button in it.\n      - kind: boolean\n        traitType: variant\n        id: oneLine\n        name: One line\n        description: A single command or URL sits in one row with the copy button.\n      - kind: boolean\n        traitType: variant\n        id: copy\n        name: Copy button\n        description: On by default.\n      - kind: boolean\n        traitType: variant\n        id: frame\n        name: Frame\n        description: Its own surface, on by default. Off inside something that already is one, like a playground's footer.\n      - kind: boolean\n        traitType: state\n        id: copied\n        name: Copied\n        description: The copy icon becomes a check for a moment.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"`bg-secondary`, `rounded-md`, `material-small`.\"\n          - term: title row\n            definition: Optional. `text-label-12`, secondary, on a divider.\n          - term: code\n            definition: \"`text-mono-body-13`, or `text-mono-label-13` on one line. Scrolls sideways; never wraps. Sugar High splits it into tokens, and each token takes `text-primary`, `text-secondary` or `text-tertiary`.\"\n          - term: copy\n            definition: A small ghost icon button.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Show code exactly as it should be copied. No placeholders people have to spot and replace without a note.\n          - level: should-not\n            statement: Color code by hue. Gray steps keep it in the system's look.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass the code as a string in `code`, with `language=\"tsx\"` for components and imports, `language=\"yaml\"` for entries and `language=\"shell\"` for commands. Don't add `$` yourself.\n          - level: must-not\n            statement: Add another highlighter or a color theme. Code takes the three content grays through the code block.\n    uses:\n      - to: icon-button\n      - to: material.small\n      - to: font.family.mono\n      - to: color.content.primary\n      - to: color.content.secondary\n      - to: color.content.tertiary\n    refs:\n      - href: npm:sugar-high\n        rel: source\n        role: package\n        note: Splits code into typed tokens. Pinned to 2.6.4; only its YAML and TypeScript settings are imported.\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -829,7 +829,7 @@
             "kind": "component",
             "id": "code-block",
             "name": "Code block",
-            "description": "Code people read or copy, like a DSDS entry in YAML, or the command that connects Claude. Gray highlighting and a copy button.",
+            "description": "Code people read or copy, like a component in TSX, a DSDS entry in YAML, or the command that connects Claude. Gray highlighting and a copy button.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -871,12 +871,16 @@
                     "description": "The default. Plain."
                   },
                   {
+                    "id": "tsx",
+                    "description": "Components, keywords and names strongest; props and strings quieter; punctuation and comments quietest. All gray."
+                  },
+                  {
                     "id": "yaml",
                     "description": "Keys strongest, values quieter, comments and punctuation quietest. All gray."
                   },
                   {
                     "id": "shell",
-                    "description": "A $ before each command, left out when copying."
+                    "description": "A $ before each command, left out when copying. Not highlighted."
                   }
                 ]
               },
@@ -933,7 +937,7 @@
                   },
                   {
                     "term": "code",
-                    "definition": "`text-mono-body-13`, or `text-mono-label-13` on one line. Scrolls sideways; never wraps."
+                    "definition": "`text-mono-body-13`, or `text-mono-label-13` on one line. Scrolls sideways; never wraps. Sugar High splits it into tokens, and each token takes `text-primary`, `text-secondary` or `text-tertiary`."
                   },
                   {
                     "term": "copy",
@@ -963,7 +967,11 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Pass the code as a string in `code`, with `language=\"yaml\"` for entries and `language=\"shell\"` for commands. Don't add `$` yourself."
+                    "statement": "Pass the code as a string in `code`, with `language=\"tsx\"` for components and imports, `language=\"yaml\"` for entries and `language=\"shell\"` for commands. Don't add `$` yourself."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Add another highlighter or a color theme. Code takes the three content grays through the code block."
                   }
                 ]
               }
@@ -977,6 +985,23 @@
               },
               {
                 "to": "font.family.mono"
+              },
+              {
+                "to": "color.content.primary"
+              },
+              {
+                "to": "color.content.secondary"
+              },
+              {
+                "to": "color.content.tertiary"
+              }
+            ],
+            "refs": [
+              {
+                "href": "npm:sugar-high",
+                "rel": "source",
+                "role": "package",
+                "note": "Splits code into typed tokens. Pinned to 2.6.4; only its YAML and TypeScript settings are imported."
               }
             ]
           }

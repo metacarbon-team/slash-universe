@@ -54,7 +54,8 @@ action       Button (secondary · primary · ghost · destructive; sm md lg; ico
 display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              Badge (neutral or a status; dot for a status dot on neutral; icon; sm md)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria)
-             CodeBlock (yaml · shell · text; title; copy; frame)   EmptyState (icon, title, description, actions)
+             CodeBlock (tsx · yaml · shell · text, gray highlighting by Sugar High; title; copy; frame)
+             EmptyState (icon, title, description, actions)
              CanvasPlayground (one component, live, with control.enum / control.boolean / control.text
              properties beside it and its JSX under it; the showcase on a component's page)
 form         Field (label, description, error, invalid) around one Input or Select

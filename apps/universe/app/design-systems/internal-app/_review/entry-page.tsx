@@ -21,7 +21,7 @@ export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
         <p className="max-w-170 text-body-16 text-secondary">
           <Text>{entry.description}</Text>
         </p>
-        {importLine ? <CodeBlock code={importLine} className="max-w-170" /> : null}
+        {importLine ? <CodeBlock language="tsx" code={importLine} className="max-w-170" /> : null}
       </div>
       {PLAYGROUNDS.has(entry.id) ? (
         <Part id="playground" title="Playground">

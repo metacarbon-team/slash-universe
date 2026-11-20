@@ -671,7 +671,11 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
         <CodeBlock language="shell" code="claude mcp add slash-universe https://universe.example.com/mcp" />
         <CodeBlock code="https://universe.example.com/mcp" />
       </div>
-      <CodeBlock code={`<Button variant="primary">Invite member</Button>\n<Button variant="ghost">Cancel</Button>`} />
+      <CodeBlock
+        language="tsx"
+        title="invite.tsx"
+        code={`import { Button } from "@slash-universe/internal-app";\n\n// The primary action goes last.\n<Button variant="ghost">Cancel</Button>\n<Button variant="primary" icon={<Plus />}>Invite member</Button>`}
+      />
     </div>
   );
 }

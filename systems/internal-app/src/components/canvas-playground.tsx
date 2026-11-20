@@ -194,7 +194,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
       {name ? (
         // p-1 plus the code block's own row padding: 8px top and bottom, 16px left, 8px right, like the header.
         <div className="shrink-0 border-t border-divider-secondary p-1">
-          <CodeBlock frame={false} code={jsx(name, controls, values)} />
+          <CodeBlock frame={false} language="tsx" code={jsx(name, controls, values)} />
         </div>
       ) : null}
     </div>

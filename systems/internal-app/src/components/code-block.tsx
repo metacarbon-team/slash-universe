@@ -1,17 +1,25 @@
 "use client";
 
-// CodeBlock: code people read or copy, like a DSDS entry in YAML or a command
-// to connect Claude. Gray highlighting, a copy button, and an optional title.
+// CodeBlock: code people read or copy, like a DSDS entry in YAML, a component
+// in TSX, or a command to connect Claude. Gray highlighting, a copy button,
+// and an optional title.
+//
+// Highlighting is Sugar High (sugar-high): it splits the code into typed
+// tokens, and we draw each token in one of the system's three content grays,
+// so code flips with the theme and never needs a color of its own.
 
 import { Check, Copy } from "@phosphor-icons/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { parse, type ParseOptions, type ParsedToken, type TokenType } from "sugar-high/core";
+import * as typescript from "sugar-high/lang/typescript";
+import * as yaml from "sugar-high/lang/yaml";
 import { cn } from "../lib/tv";
 import { IconButton } from "./icon-button";
 
 export type CodeBlockProps = {
   code: string;
-  /** yaml gets gray highlighting; shell gets a $ before each command. */
-  language?: "yaml" | "shell" | "text";
+  /** tsx and yaml get gray highlighting; shell gets a $ before each command; text stays plain. */
+  language?: "tsx" | "yaml" | "shell" | "text";
   /** A header row, like a file name or "React". */
   title?: ReactNode;
   /** Show a copy button. On by default. */
@@ -21,56 +29,53 @@ export type CodeBlockProps = {
   className?: string;
 };
 
-// YAML, in grays: keys strongest, values quieter, comments and punctuation quietest.
-function yamlLine(line: string, i: number) {
-  const comment = line.match(/^(\s*)(#.*)$/);
-  if (comment) {
-    return (
-      <span key={i}>
-        {comment[1]}
-        <span className="text-tertiary">{comment[2]}</span>
-      </span>
-    );
-  }
-  const m = line.match(/^(\s*)(- )?([^\s:#][^:#]*?|"[^"]*")(:)(\s.*)?$/);
-  if (!m) {
-    const item = line.match(/^(\s*)(- )(.*)$/);
-    if (item) {
-      return (
-        <span key={i}>
-          {item[1]}
-          <span className="text-tertiary">{item[2]}</span>
-          <span className="text-secondary">{item[3]}</span>
-        </span>
-      );
-    }
-    return (
-      <span key={i} className="text-secondary">
-        {line}
-      </span>
-    );
-  }
-  const [, indent, dash, key, colon, rest = ""] = m;
-  return (
-    <span key={i}>
-      {indent}
-      {dash ? <span className="text-tertiary">{dash}</span> : null}
-      <span className="text-primary">{key}</span>
-      <span className="text-tertiary">{colon}</span>
-      <span className="text-secondary">{rest}</span>
-    </span>
+// Sugar High's settings for the two languages we highlight, built the way it
+// builds them itself (lib/presets/configs.js), so its other languages stay
+// out of the bundle.
+const SYNTAX: Record<"tsx" | "yaml", ParseOptions> = {
+  tsx: { ...typescript },
+  yaml: { ...yaml, jsx: false, regex: false, templateStrings: false },
+};
+
+// Names strongest; props and values quieter; punctuation and comments quietest.
+const TONE: Record<TokenType, string> = {
+  keyword: "text-primary",
+  identifier: "text-primary",
+  class: "text-primary",
+  entity: "text-primary",
+  jsxliterals: "text-primary",
+  property: "text-secondary",
+  string: "text-secondary",
+  sign: "text-tertiary",
+  comment: "text-tertiary",
+  break: "",
+  space: "",
+};
+
+// Sugar High doesn't tell YAML keys from values, so: on a line with a colon,
+// what comes before the first one is the key, what comes after is the value.
+function yamlTones(tokens: readonly ParsedToken[]) {
+  const colon = tokens.findIndex((t) => t.type === "sign" && t.value === ":");
+  return tokens.map((t, i) =>
+    t.type === "sign" || t.type === "comment" || t.type === "space" || t.type === "break"
+      ? TONE[t.type]
+      : colon !== -1 && i < colon
+        ? "text-primary"
+        : "text-secondary",
   );
 }
 
-function shellLine(line: string, i: number) {
-  return (
-    <span key={i}>
-      <span aria-hidden className="text-tertiary select-none">
-        ${" "}
-      </span>
-      {line}
-    </span>
-  );
+type Line = Array<{ value: string; tone: string }>;
+
+function toLines(code: string, language: NonNullable<CodeBlockProps["language"]>): Line[] {
+  if (language === "tsx" || language === "yaml") {
+    return parse(code, SYNTAX[language]).lines.map((line) => {
+      const tokens = line.tokens.filter((t) => t.type !== "break");
+      const tones = language === "yaml" ? yamlTones(tokens) : tokens.map((t) => TONE[t.type]);
+      return tokens.map((t, i) => ({ value: t.value, tone: tones[i] }));
+    });
+  }
+  return code.split("\n").map((value) => [{ value, tone: "" }]);
 }
 
 export function CodeBlock({ code, language = "text", title, copy = true, frame = true, className }: CodeBlockProps) {
@@ -81,7 +86,8 @@ export function CodeBlock({ code, language = "text", title, copy = true, frame =
     return () => clearTimeout(t);
   }, [copied]);
 
-  const lines = code.replace(/\n$/, "").split("\n");
+  const source = code.replace(/\n$/, "");
+  const lines = useMemo(() => toLines(source, language), [source, language]);
   const oneLine = lines.length === 1 && !title;
   const copyButton = copy ? (
     <IconButton
@@ -109,9 +115,28 @@ export function CodeBlock({ code, language = "text", title, copy = true, frame =
           )}
         >
           <code className="flex flex-col">
-            {lines.map((line, i) =>
-              language === "yaml" ? yamlLine(line, i) : language === "shell" ? shellLine(line, i) : <span key={i}>{line || " "}</span>,
-            )}
+            {lines.map((line, i) => (
+              <span key={i}>
+                {language === "shell" ? (
+                  <span aria-hidden className="text-tertiary select-none">
+                    ${" "}
+                  </span>
+                ) : null}
+                {line.some((t) => t.value) ? (
+                  line.map((t, j) =>
+                    t.tone ? (
+                      <span key={j} className={t.tone}>
+                        {t.value}
+                      </span>
+                    ) : (
+                      t.value
+                    ),
+                  )
+                ) : (
+                  " "
+                )}
+              </span>
+            ))}
           </code>
         </pre>
         {!title && !oneLine && copyButton ? <div className="pt-1 pr-1">{copyButton}</div> : null}
