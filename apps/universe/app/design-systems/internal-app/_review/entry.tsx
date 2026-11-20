@@ -177,9 +177,17 @@ const LEVEL: Record<string, string> = {
   "must-not": "border border-tertiary text-danger",
 };
 
+/** The order people's rules show in: the strictest first. */
+const LEVEL_ORDER = ["must", "must-not", "should", "should-not", "may"];
+const levelRank = (level?: string) => {
+  const i = LEVEL_ORDER.indexOf(level ?? "may");
+  return i === -1 ? LEVEL_ORDER.length : i;
+};
+
 /**
- * Guidelines as a framed table: people's rules first, then every agent rule
- * below them, muted, with dashed dividers.
+ * Guidelines as a framed table: people's rules by level (must, must-not,
+ * should, should-not, may; written order within a level), then every agent
+ * rule below them in written order, muted, with dashed dividers.
  */
 export function Guidelines({ entry }: { entry: Entry }) {
   const sections = (entry.sections ?? []).filter((s) => s.kind === "guidelines");
@@ -188,6 +196,7 @@ export function Guidelines({ entry }: { entry: Entry }) {
   const people: Row[] = [];
   const agents: Row[] = [];
   sections.forEach((s, si) => (s.items ?? []).forEach((item, ii) => (s.for === "agent" ? agents : people).push({ key: `${si}-${ii}`, item, agent: s.for === "agent" })));
+  people.sort((a, b) => levelRank(a.item.level) - levelRank(b.item.level));
   const rows = [...people, ...agents];
   return (
     <Table aria-label="Guidelines" frame verticalAlign="baseline">
