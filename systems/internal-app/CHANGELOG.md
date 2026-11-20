@@ -10,7 +10,7 @@ One version line for the whole system. Tags look like `internal-app@0.1.0`.
 - Spacing: Tailwind's standard 4px step (0.25rem), with a scale of 13 pixel steps from 0 to 64.
 - Sizes: icons, avatars (20, 32, 40) and controls (28, 32, 36), plus sidebar, panel, popover and dialog widths. Rows and headers have no height token; they grow from padding.
 - Radii: 3, 4, 8, 12, 16 and full.
-- Materials instead of shadows: a 0.5px transparent ring plus soft shadows, as one box-shadow. Base `material-small`, `-medium`, `-large`; floating `material-tooltip`, `-popover`, `-modal`. Each has a dark version. The ring is recolorable per element with `material-info`, `-success`, `-warning` or `-danger`, from new `color.ring` tokens.
+- Materials instead of shadows: a transparent ring (1px, black at 10% or white at 15% in dark) plus soft shadows, as one box-shadow. Base `material-small`, `-medium`, `-large`; floating `material-tooltip`, `-popover`, `-modal`. Each has a dark version. Per element, `material-info`, `-success`, `-warning` or `-danger` recolors the ring and `material-thin` makes it 0.5px.
 - Foundations: motion and icons, as DTCG tokens with a DSDS entry for each, taken from the Review app screens in Paper.
 - Components, each with a DSDS entry (traits, anatomy, guidelines for people and for agents): Button, IconButton, Avatar, Badge, Input, Field, Select, Menu, Popover, Dialog, Tooltip, Tabs, SegmentedControl, Table, CodeBlock and EmptyState. Built on Base UI, with React Aria for Table and tailwind-variants for variants.
 - Patterns: App shell (sidebar, space switcher, nav, account box) and Page header. Spaces can be shown but not picked (`disabled`); nav section labels are medium, as in the drafts; the sidebar nav scrolls without a bar.

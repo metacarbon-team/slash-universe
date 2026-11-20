@@ -209,6 +209,9 @@ export function tailwindFor(token) {
   if (a === "radius") return { vars: [[`--radius-${name([b, ...rest])}`]], utility: `rounded-${name([b, ...rest])}` };
   // Materials are a CSS variable plus a material-* utility (see materialUtilities), not Tailwind shadows.
   if (a === "material") return { vars: [[`--material-${name([b, ...rest])}`]], utility: `material-${name([b, ...rest])}` };
+  // Ring widths: the default feeds every material; the others become material-<name>, like material-thin.
+  if (a === "ring" && b === "width" && rest[0] === "default") return { vars: [["--material-ring-width-default"]], utility: "material-* (automatic)" };
+  if (a === "ring" && b === "width") return { vars: [[`--material-ring-width-${name(rest)}`]], utility: `material-${name(rest)}` };
   if (a === "motion" && b === "duration") {
     const n = name(rest);
     return { vars: [[`--duration-${n}`], ...(n === "fast" ? [["--default-transition-duration"]] : [])], utility: n === "fast" ? "transition (default)" : `duration-(--duration-${n})` };
@@ -292,15 +295,19 @@ function themeValue(token, tokens) {
 // (--material-small) holds only the shadow layers under it, which themes swap.
 
 const RING_VAR = "--material-ring-default";
+const RING_WIDTH_VAR = "--material-ring-width-default";
 const varOf = (token) => (token && !token.palette ? tailwindFor(token).vars[0]?.[0] ?? null : null);
+const refVar = (value, tokens) => (isRef(value) ? varOf(tokens.get(value.slice(1, -1))) : null);
 
 function shadowLayers(token, tokens) {
   const raw = Array.isArray(token.raw) ? token.raw : [token.raw];
   const resolved = Array.isArray(token.value) ? token.value : [token.value];
   return raw.map((layer, i) => {
     const v = resolved[i];
-    const ref = isRef(layer.color) ? varOf(tokens.get(layer.color.slice(1, -1))) : null;
-    const geometry = [v.inset ? "inset" : "", dim(v.offsetX), dim(v.offsetY), dim(v.blur), dim(v.spread)].filter(Boolean).join(" ");
+    const ref = refVar(layer.color, tokens);
+    // A spread pointing at the default ring width reads --material-ring-width first (material-thin sets it).
+    const spread = refVar(layer.spread, tokens) === RING_WIDTH_VAR ? `var(--material-ring-width, var(${RING_WIDTH_VAR}))` : dim(v.spread);
+    const geometry = [v.inset ? "inset" : "", dim(v.offsetX), dim(v.offsetY), dim(v.blur), spread].filter(Boolean).join(" ");
     return { ring: ref === RING_VAR, geometry, color: ref && ref !== RING_VAR ? `var(${ref})` : colorHex(v.color) };
   });
 }
@@ -364,6 +371,7 @@ export function mergeConfig(tokens) {
     sizes: all.filter((t) => t.path[0] === "size").map(tail),
     materials: all.filter((t) => t.path[0] === "material").map((t) => `material-${tail(t)}`),
     rings: all.filter((t) => t.path[0] === "color" && t.path[1] === "ring" && t.path[2] !== "default").map((t) => `material-${t.path.slice(2).join("-")}`),
+    ringWidths: all.filter((t) => t.path[0] === "ring" && t.path[1] === "width" && t.path[2] !== "default").map((t) => `material-${t.path.slice(2).join("-")}`),
     easings: all.filter((t) => t.path[0] === "motion" && t.path[1] === "easing").map((t) => t.path.slice(2).join("-")),
   };
 }
@@ -440,6 +448,18 @@ ${themed
 ${themed
   .filter((t) => t.path[0] === "color" && t.path[1] === "ring" && t.path[2] !== "default")
   .map((t) => `@utility material-${t.path.slice(2).join("-")} {\n  --material-ring: var(--material-ring-${t.path.slice(2).join("-")});\n}`)
+  .join("\n\n")}
+
+/* Ring width for one element only, like the ring color. */
+@property --material-ring-width {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Ring widths: put one next to a material, like material-small material-thin. */
+${themed
+  .filter((t) => t.path[0] === "ring" && t.path[1] === "width" && t.path[2] !== "default")
+  .map((t) => `@utility material-${t.path.slice(2).join("-")} {\n  --material-ring-width: var(--material-ring-width-${t.path.slice(2).join("-")});\n}`)
   .join("\n\n")}
 
 /* OKLCH wherever the browser supports it. */

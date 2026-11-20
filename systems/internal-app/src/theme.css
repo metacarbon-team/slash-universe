@@ -176,13 +176,15 @@
   --border-color-danger: var(--palette-red-7);
   --border-color-divider-primary: var(--palette-gray-6);
   --border-color-divider-secondary: var(--palette-gray-5);
-  --material-ring-default: #00000014;
+  --material-ring-default: #0000001a;
   --material-ring-info: var(--palette-blue-7);
   --material-ring-success: var(--palette-green-7);
   --material-ring-warning: var(--palette-orange-7);
   --material-ring-danger: var(--palette-red-7);
   --color-focus: var(--palette-blue-9);
   --color-selection: var(--palette-gray-7);
+  --material-ring-width-default: 1px;
+  --material-ring-width-thin: 0.5px;
   --material-small: 0px 1px 2px 0px #0000000a;
   --material-medium: 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a;
   --material-large: 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f;
@@ -721,27 +723,27 @@
 
 /* Materials: a transparent ring plus shadows, as one box-shadow. Themes swap the variable. */
 @utility material-small {
-  box-shadow: 0px 0px 0px 0.5px var(--material-ring, var(--material-ring-default)), var(--material-small);
+  box-shadow: 0px 0px 0px var(--material-ring-width, var(--material-ring-width-default)) var(--material-ring, var(--material-ring-default)), var(--material-small);
 }
 
 @utility material-medium {
-  box-shadow: 0px 0px 0px 0.5px var(--material-ring, var(--material-ring-default)), var(--material-medium);
+  box-shadow: 0px 0px 0px var(--material-ring-width, var(--material-ring-width-default)) var(--material-ring, var(--material-ring-default)), var(--material-medium);
 }
 
 @utility material-large {
-  box-shadow: 0px 0px 0px 0.5px var(--material-ring, var(--material-ring-default)), var(--material-large);
+  box-shadow: 0px 0px 0px var(--material-ring-width, var(--material-ring-width-default)) var(--material-ring, var(--material-ring-default)), var(--material-large);
 }
 
 @utility material-tooltip {
-  box-shadow: 0px 0px 0px 0.5px var(--material-ring, var(--material-ring-default)), var(--material-tooltip);
+  box-shadow: 0px 0px 0px var(--material-ring-width, var(--material-ring-width-default)) var(--material-ring, var(--material-ring-default)), var(--material-tooltip);
 }
 
 @utility material-popover {
-  box-shadow: 0px 0px 0px 0.5px var(--material-ring, var(--material-ring-default)), var(--material-popover);
+  box-shadow: 0px 0px 0px var(--material-ring-width, var(--material-ring-width-default)) var(--material-ring, var(--material-ring-default)), var(--material-popover);
 }
 
 @utility material-modal {
-  box-shadow: 0px 0px 0px 0.5px var(--material-ring, var(--material-ring-default)), var(--material-modal);
+  box-shadow: 0px 0px 0px var(--material-ring-width, var(--material-ring-width-default)) var(--material-ring, var(--material-ring-default)), var(--material-modal);
 }
 
 /* Ring color for one element only: it doesn't inherit, so an alert's ring never leaks onto what's inside it. */
@@ -765,6 +767,17 @@
 
 @utility material-danger {
   --material-ring: var(--material-ring-danger);
+}
+
+/* Ring width for one element only, like the ring color. */
+@property --material-ring-width {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Ring widths: put one next to a material, like material-small material-thin. */
+@utility material-thin {
+  --material-ring-width: var(--material-ring-width-thin);
 }
 
 /* OKLCH wherever the browser supports it. */
@@ -891,7 +904,7 @@
     --palette-red-dark-11: oklch(0.79 0.121 25);
     --palette-red-dark-12: oklch(0.94 0.03 25);
     --background-color-overlay: oklch(0 0 0 / 0.4);
-    --material-ring-default: oklch(0 0 0 / 0.08);
+    --material-ring-default: oklch(0 0 0 / 0.1);
   }
 }
 
@@ -937,7 +950,7 @@
   --border-color-danger: var(--palette-red-dark-7);
   --border-color-divider-primary: var(--palette-gray-dark-6);
   --border-color-divider-secondary: var(--palette-gray-dark-5);
-  --material-ring-default: #ffffff1f;
+  --material-ring-default: #ffffff26;
   --material-ring-info: var(--palette-blue-dark-7);
   --material-ring-success: var(--palette-green-dark-7);
   --material-ring-warning: var(--palette-orange-dark-7);
@@ -954,6 +967,6 @@
 @supports (color: oklch(0 0 0)) {
   [data-theme="dark"] {
     --background-color-overlay: oklch(0 0 0 / 0.6);
-    --material-ring-default: oklch(1 0 0 / 0.12);
+    --material-ring-default: oklch(1 0 0 / 0.15);
   }
 }

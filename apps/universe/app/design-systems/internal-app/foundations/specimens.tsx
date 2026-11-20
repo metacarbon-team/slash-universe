@@ -345,11 +345,28 @@ export function MaterialSpecimen({ tokens }: { tokens: Named[] }) {
           ))}
         </div>
       </Group>
+
+      <Group title="Ring width" description="The ring is 1px. Add material-thin next to a material for a 0.5px hairline; it combines with a status ring.">
+        <div className="grid grid-cols-3 gap-6 rounded-lg bg-secondary p-8">
+          {RING_WIDTHS.map(({ className, utility }) => (
+            <div key={utility} className={`flex flex-col gap-1 rounded-md bg-primary p-4 ${className}`}>
+              <span className="text-label-14-medium">{utility.includes("thin") ? "Thin, 0.5px" : "Default, 1px"}</span>
+              <Utility>{utility}</Utility>
+            </div>
+          ))}
+        </div>
+      </Group>
     </div>
   );
 }
 
 // Literal class names, so Tailwind sees them in source.
+const RING_WIDTHS = [
+  { className: "material-medium", utility: "material-medium" },
+  { className: "material-medium material-thin", utility: "material-medium material-thin" },
+  { className: "material-medium material-thin material-info", utility: "material-medium material-thin material-info" },
+];
+
 const STATUS_RINGS = [
   { className: "bg-info text-info material-small material-info", utility: "material-small material-info", title: "Claude is building", text: "Version 3 will be ready to review in a minute." },
   { className: "bg-success text-success material-small material-success", utility: "material-small material-success", title: "Approved", text: "Theo approved version 2. It's ready for handoff." },

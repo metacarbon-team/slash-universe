@@ -62,8 +62,8 @@
     "ring": {
       "$description": "The ring of a material: its hairline edge. Every material uses the default; add material-info (or success, warning, danger) next to a material to recolor it.",
       "default": {
-        "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.08, "hex": "#000000" },
-        "$description": "The ring of every material. Black at 8%, white at 12% in dark."
+        "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.1, "hex": "#000000" },
+        "$description": "The ring of every material. Black at 10%, white at 15% in dark."
       },
       "info": { "$value": "{blue.7}", "$description": "Ring of an info callout or alert. material-info." },
       "success": { "$value": "{green.7}", "$description": "Ring of a success callout or alert. material-success." },

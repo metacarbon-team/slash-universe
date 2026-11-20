@@ -39,6 +39,7 @@ material     material-small  material-medium  material-large           (base: su
              a ring plus shadows; pair with a bg and a radius, never with a border
              recolor the ring: material-info  material-success  material-warning  material-danger
              e.g. bg-info rounded-md material-small material-info  (that element only, not children)
+             ring is 1px; material-thin makes it 0.5px (same rule, combines with a status ring)
 motion       transition (120ms, standard easing)  duration-(--duration-base)
 ```
 

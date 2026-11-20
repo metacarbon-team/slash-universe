@@ -131,6 +131,9 @@
     "material-warning",
     "material-danger"
   ],
+  "ringWidths": [
+    "material-thin"
+  ],
   "easings": [
     "standard"
   ]

@@ -3,7 +3,7 @@
 //   text-label-14 + text-primary      keeps both (a text style and a color)
 //   text-label-14 + text-label-12     keeps the last (both are text styles)
 //   h-control-sm + h-control-md       keeps the last (both are heights)
-//   material-small + material-popover keeps the last; material-info stays beside either
+//   material-small + material-popover keeps the last; material-info and material-thin stay beside either
 // The lists come from the tokens, through pnpm ds:build (merge.generated.json).
 // A custom merge config only works from the tailwind-variants/config entry.
 
@@ -20,6 +20,7 @@ export const twMergeConfig = {
       "font-size": merge.textStyles,
       material: merge.materials,
       "material-ring": merge.rings,
+      "material-ring-width": merge.ringWidths,
     },
   },
 };
