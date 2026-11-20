@@ -170,7 +170,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
 
   return (
     <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
-      <div className="flex items-center gap-2 border-b border-divider-secondary py-1 pr-1 pl-3">
+      <div className="flex items-center gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
         <span className="min-w-0 flex-1 truncate text-label-13-medium text-primary">{title}</span>
         {actions}
         <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
@@ -186,7 +186,8 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
         </div>
       </div>
       {name ? (
-        <div className="border-t border-divider-secondary">
+        // p-1 plus the code block's own row padding: 8px top and bottom, 16px left, 8px right, like the header.
+        <div className="border-t border-divider-secondary p-1">
           <CodeBlock frame={false} code={jsx(name, controls, values)} />
         </div>
       ) : null}
