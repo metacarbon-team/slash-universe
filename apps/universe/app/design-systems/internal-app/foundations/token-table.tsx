@@ -1,11 +1,6 @@
-"use client";
-
 // A foundation's tokens as a framed reference table, like a component's anatomy: each token with a
 // small sample, its utility, its value and what it's for. Static, so its text can be copied.
-//
-// A client module: Table reads its columns' align and row headers from its TableColumns, which it
-// can only do when the table is written out on the client. The rows come from the server, samples
-// already drawn.
+// Written out on the server, samples and all; the cells still follow their columns.
 
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@slash-universe/internal-app";
 import type { ReactNode } from "react";
