@@ -7,6 +7,8 @@
 //   5. each token entry's Tailwind utility matches what the theme generates
 //   6. every token that becomes a utility has an entry
 //   7. the generated files in src/ are up to date (run pnpm ds:build)
+//   8. every OKLCH color fits in sRGB and its hex fallback matches it
+//   9. each theme overrides every semantic color, and each theme entry's source exists
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve as resolvePath } from "node:path";
@@ -14,8 +16,9 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import YAML from "yaml";
-import { listFiles, manifestJson } from "./lib/manifest.mjs";
-import { flatten, loadTokens, tailwindFor, themeCss } from "./lib/tokens.mjs";
+import { buildOutputs } from "./build-system.mjs";
+import { listFiles } from "./lib/manifest.mjs";
+import { loadTheme, loadTokens, oklchHex, tailwindFor, themeNames } from "./lib/tokens.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const schema = YAML.parse(readFileSync(join(root, "schemas", "dsds-0.23.1.bundled.yaml"), "utf8"));
@@ -127,14 +130,36 @@ for (const system of systems) {
   }
 
   // 7. Generated files are current
-  const generated = [[join(dir, "src", "manifest.generated.json"), manifestJson(dir)]];
-  if (hasTokens) {
-    generated.push([join(dir, "src", "theme.css"), themeCss(tokens, system)]);
-    generated.push([join(dir, "src", "tokens.generated.json"), JSON.stringify(flatten(tokens), null, 2) + "\n"]);
-  }
-  for (const [file, expected] of generated) {
+  for (const [file, expected] of Object.entries(buildOutputs(dir, system))) {
     const current = existsSync(file) ? readFileSync(file, "utf8") : "";
     if (current !== expected) report(file, "out of date: run pnpm ds:build");
+  }
+
+  // 8. OKLCH colors: in sRGB, hex fallback matches
+  const themes = hasTokens ? Object.fromEntries(themeNames(dir).map((n) => [n, loadTheme(dir, n, tokens)])) : {};
+  const checkColor = (token, where) => {
+    if (token.type !== "color" || token.aliasOf) return;
+    const v = token.raw;
+    if (v.colorSpace !== "oklch") return;
+    const { hex, inGamut } = oklchHex(v.components);
+    if (!inGamut) report(join(dir, where), `${token.id}: oklch(${v.components.join(" ")}) is outside sRGB; lower its chroma`);
+    if (v.hex && v.hex.toLowerCase() !== hex) report(join(dir, where), `${token.id}: hex is ${v.hex}, oklch(${v.components.join(" ")}) is ${hex}`);
+  };
+  for (const token of tokens.values()) checkColor(token, token.file);
+  for (const theme of Object.values(themes)) for (const token of theme.values()) checkColor(token, token.file);
+
+  // 9. Themes cover every semantic color; theme entries point at real files
+  for (const [name, theme] of Object.entries(themes)) {
+    for (const token of tokens.values()) {
+      if (token.type === "color" && !token.palette && !theme.has(token.id)) {
+        report(join(manifest, "tokens", "themes", `${name}.tokens.json`), `doesn't override ${token.id}`);
+      }
+    }
+  }
+  for (const { entry, file } of entries.values()) {
+    if (entry.kind !== "theme") continue;
+    const source = typeof entry.source === "string" ? entry.source : entry.source?.href;
+    if (!source || !existsSync(resolvePath(dirname(file), source))) report(file, `theme ${entry.id}: source ${source} doesn't exist`);
   }
 
   console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens`);

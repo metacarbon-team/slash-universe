@@ -20,7 +20,7 @@
   }
 
   body {
-    background-color: var(--background-color-canvas);
+    background-color: var(--background-color-secondary);
     color: var(--text-color-primary);
     font-family: var(--font-sans);
     font-size: var(--text-body);

@@ -30,7 +30,7 @@ entries:
             tags:
               - accessibility
           - level: should-not
-            statement: Color an icon on its own. It takes the color of the text beside it, or the warning icon color on a warning badge.
+            statement: Color an icon on its own. It takes the content color of the text beside it, or the status content color inside a status badge.
           - level: may
             statement: Show a service's own logo, in its own colors, for a link to Linear, Notion, Loom or Paper.
       - kind: guidelines

@@ -9,11 +9,18 @@ export type Token = {
   type: string;
   description: string | null;
   aliasOf: string | null;
+  /** Plain CSS value; colors as hex. */
   css: string;
+  /** oklch() form, for OKLCH colors. */
+  oklch: string | null;
   value: unknown;
   cssVar: string | null;
   utility: string | null;
+  /** True for base palette steps, which never become utilities. */
+  palette: boolean;
   source: string;
+  /** Overrides per theme, like dark. */
+  themes: Record<string, { aliasOf: string | null; css: string; oklch: string | null }>;
 };
 
 export type ManifestFile = {

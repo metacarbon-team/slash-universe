@@ -1,86 +1,76 @@
 {
-  "$description": "Internal app colors. Components use the semantic groups (bg, text, border, status); the palette groups are what they point at.",
-  "gray": {
-    "$type": "color",
-    "$description": "Neutral palette, taken from the Review app screens in Paper. Not used directly by components.",
-    "0": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
-    "25": { "$value": { "colorSpace": "srgb", "components": [0.9804, 0.9804, 0.9804], "hex": "#fafafa" } },
-    "50": { "$value": { "colorSpace": "srgb", "components": [0.9608, 0.9608, 0.9608], "hex": "#f5f5f5" } },
-    "75": { "$value": { "colorSpace": "srgb", "components": [0.949, 0.949, 0.949], "hex": "#f2f2f2" } },
-    "100": { "$value": { "colorSpace": "srgb", "components": [0.9412, 0.9412, 0.9412], "hex": "#f0f0f0" } },
-    "125": { "$value": { "colorSpace": "srgb", "components": [0.9294, 0.9294, 0.9294], "hex": "#ededed" } },
-    "150": { "$value": { "colorSpace": "srgb", "components": [0.9216, 0.9216, 0.9216], "hex": "#ebebeb" } },
-    "200": { "$value": { "colorSpace": "srgb", "components": [0.898, 0.898, 0.898], "hex": "#e5e5e5" } },
-    "300": { "$value": { "colorSpace": "srgb", "components": [0.8314, 0.8314, 0.8314], "hex": "#d4d4d4" } },
-    "500": { "$value": { "colorSpace": "srgb", "components": [0.5412, 0.5412, 0.5412], "hex": "#8a8a8a" } },
-    "700": { "$value": { "colorSpace": "srgb", "components": [0.3686, 0.3686, 0.3686], "hex": "#5e5e5e" } },
-    "900": { "$value": { "colorSpace": "srgb", "components": [0.102, 0.102, 0.102], "hex": "#1a1a1a" } },
-    "1000": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" } }
-  },
-  "amber": {
-    "$type": "color",
-    "$description": "Status palette for flags and pending work.",
-    "50": { "$value": { "colorSpace": "srgb", "components": [1, 0.9569, 0.8784], "hex": "#fff4e0" } },
-    "400": { "$value": { "colorSpace": "srgb", "components": [0.898, 0.698, 0.2275], "hex": "#e5b23a" } },
-    "600": { "$value": { "colorSpace": "srgb", "components": [0.6902, 0.4784, 0.0549], "hex": "#b07a0e" } },
-    "800": { "$value": { "colorSpace": "srgb", "components": [0.5412, 0.3529, 0], "hex": "#8a5a00" } }
-  },
-  "green": {
-    "$type": "color",
-    "$description": "Status palette for live and connected states.",
-    "500": { "$value": { "colorSpace": "srgb", "components": [0.1882, 0.6431, 0.4235], "hex": "#30a46c" } }
-  },
-  "red": {
-    "$type": "color",
-    "$description": "Status palette for destructive actions.",
-    "600": { "$value": { "colorSpace": "srgb", "components": [0.7882, 0.2392, 0.2392], "hex": "#c93d3d" } }
-  },
+  "$description": "Semantic colors, light theme. Each one points at a palette step; themes/dark.tokens.json points the same tokens at the same steps of the dark scales.",
   "color": {
     "$type": "color",
     "bg": {
-      "$description": "Backgrounds, from the app canvas up to overlays.",
-      "canvas": { "$value": "{gray.75}", "$description": "The app background behind the panels." },
-      "surface": { "$value": "{gray.0}", "$description": "Panels, popovers and dialogs." },
-      "subtle": { "$value": "{gray.25}", "$description": "Row hover and code blocks." },
-      "muted": { "$value": "{gray.50}", "$description": "Menu item hover." },
-      "selected": { "$value": "{gray.100}", "$description": "The current nav item, segmented control tracks and icon tiles." },
-      "emphasis": { "$value": "{gray.125}", "$description": "Neutral badges and pressed controls." },
-      "inverse": { "$value": "{gray.900}", "$description": "Primary buttons and the space mark." },
+      "$description": "Backgrounds: three surfaces, two interactive states, three inverse surfaces and the overlay.",
+      "primary": { "$value": "{gray.1}", "$description": "The main surface: panels, dialogs, popovers and menus." },
+      "secondary": { "$value": "{gray.2}", "$description": "The app background behind panels, and sidebars." },
+      "tertiary": { "$value": "{gray.3}", "$description": "Wells inside a surface: code blocks, table headers, empty states." },
+      "muted": { "$value": "{gray.4}", "$description": "Hover on rows, menu items and ghost controls; neutral badges." },
+      "selected": { "$value": "{gray.5}", "$description": "The current nav item, a selected row, a pressed control." },
+      "inverse": {
+        "primary": { "$value": "{gray-dark.1}", "$description": "Inverse surface: primary buttons, tooltips, the space mark." },
+        "secondary": { "$value": "{gray-dark.2}", "$description": "Hover on an inverse surface." },
+        "tertiary": { "$value": "{gray-dark.3}", "$description": "Pressed, or a well, on an inverse surface." }
+      },
       "overlay": {
-        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.32, "hex": "#000000" },
+        "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.4, "hex": "#000000" },
         "$description": "The scrim behind a dialog."
       }
     },
-    "text": {
-      "$description": "Three steps of emphasis, plus text on inverse backgrounds.",
-      "primary": { "$value": "{gray.900}", "$description": "Titles, values and body text." },
-      "secondary": { "$value": "{gray.700}", "$description": "Descriptions and inactive nav items." },
-      "tertiary": { "$value": "{gray.500}", "$description": "Counts, column headers, timestamps and hints. Never for something someone has to read to act." },
-      "inverse": { "$value": "{gray.0}", "$description": "Text on inverse backgrounds." }
-    },
-    "border": {
-      "$description": "Lines, from strongest to faintest.",
-      "strong": { "$value": "{gray.300}", "$description": "Dashed outlines on empty filters." },
-      "default": { "$value": "{gray.200}", "$description": "Panels, inputs, badges and menus." },
-      "subtle": { "$value": "{gray.150}", "$description": "Table header rules and the account box." },
-      "divider": { "$value": "{gray.100}", "$description": "Lines between table rows and above dialog footers." }
-    },
-    "status": {
-      "$description": "The only color in the system. Each one marks a state, never decoration.",
-      "warning": {
-        "solid": { "$value": "{amber.400}", "$description": "Dot for pending work." },
-        "surface": { "$value": "{amber.50}", "$description": "Background of an off-system flag badge." },
-        "ink": { "$value": "{amber.800}", "$description": "Text on the warning surface." },
-        "icon": { "$value": "{amber.600}", "$description": "Icon on the warning surface." }
-      },
-      "success": {
-        "solid": { "$value": "{green.500}", "$description": "Dot for a live or connected Claude session." }
-      },
-      "danger": {
-        "solid": { "$value": "{red.600}", "$description": "Text of a destructive action, like Remove." }
+    "content": {
+      "$description": "Text and icons: three levels, disabled, and three levels on inverse surfaces.",
+      "primary": { "$value": "{gray.12}", "$description": "Titles, values, body text and icons." },
+      "secondary": { "$value": "{gray.11}", "$description": "Descriptions, labels and inactive nav items." },
+      "tertiary": { "$value": "{gray.10}", "$description": "Meta: counts, timestamps, column headers, placeholders. Passes AA on the primary and secondary backgrounds." },
+      "disabled": { "$value": "{gray.8}", "$description": "Disabled controls only. Never for something people need to read." },
+      "inverse": {
+        "primary": { "$value": "{gray-dark.12}", "$description": "Text and icons on an inverse surface." },
+        "secondary": { "$value": "{gray-dark.11}", "$description": "Secondary text on an inverse surface." },
+        "tertiary": { "$value": "{gray-dark.10}", "$description": "Meta on an inverse surface, like a shortcut in a tooltip." }
       }
     },
-    "focus": { "$value": "{gray.900}", "$description": "Keyboard focus ring." },
-    "selection": { "$value": "{gray.300}", "$description": "Selected text. Gray, like everything else." }
+    "border": {
+      "$description": "Borders around things, from strongest to faintest.",
+      "primary": { "$value": "{gray.8}", "$description": "Strong: a hovered input, dashed empty filters." },
+      "secondary": { "$value": "{gray.7}", "$description": "Inputs, selects and secondary buttons." },
+      "tertiary": { "$value": "{gray.6}", "$description": "Panels, cards, menus and badges." },
+      "inverse": { "$value": "{gray-dark.7}", "$description": "A border on an inverse surface." }
+    },
+    "divider": {
+      "$description": "Lines between things.",
+      "primary": { "$value": "{gray.6}", "$description": "Table header rules and lines between sections." },
+      "secondary": { "$value": "{gray.5}", "$description": "Lines between table rows and list items." }
+    },
+    "status": {
+      "$description": "The only hues in the system. Each marks a state, never decoration or identity.",
+      "info": {
+        "content": { "$value": "{blue.11}", "$description": "Text and icons for information and work in progress, like Claude building." },
+        "bg": { "$value": "{blue.3}", "$description": "Background of an info badge or banner." },
+        "border": { "$value": "{blue.7}", "$description": "Border of an info badge or banner." },
+        "solid": { "$value": "{blue.9}", "$description": "Info dot or solid fill." }
+      },
+      "success": {
+        "content": { "$value": "{green.11}", "$description": "Text and icons for approved, live or connected." },
+        "bg": { "$value": "{green.3}", "$description": "Background of a success badge or banner." },
+        "border": { "$value": "{green.7}", "$description": "Border of a success badge or banner." },
+        "solid": { "$value": "{green.9}", "$description": "Dot for a live or connected Claude session." }
+      },
+      "warning": {
+        "content": { "$value": "{orange.11}", "$description": "Text and icons for flags and pending work." },
+        "bg": { "$value": "{orange.3}", "$description": "Background of an off-system flag badge." },
+        "border": { "$value": "{orange.7}", "$description": "Border of a warning badge or banner." },
+        "solid": { "$value": "{orange.9}", "$description": "Dot for pending requests." }
+      },
+      "danger": {
+        "content": { "$value": "{red.11}", "$description": "Text and icons for errors and destructive actions, like Remove." },
+        "bg": { "$value": "{red.3}", "$description": "Background of an error badge or banner." },
+        "border": { "$value": "{red.7}", "$description": "Border of an error badge or banner." },
+        "solid": { "$value": "{red.9}", "$description": "Solid fill for a destructive button." }
+      }
+    },
+    "focus": { "$value": "{blue.9}", "$description": "Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue." },
+    "selection": { "$value": "{gray.7}", "$description": "Selected text. Gray, like everything else." }
   }
 }

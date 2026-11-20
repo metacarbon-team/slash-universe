@@ -1,0 +1,68 @@
+{
+  "$description": "Dark theme. Overrides every semantic color with the same step on the dark scales, and the inverse tokens with the light ones. Also used for an inverse surface: put data-theme=\"dark\" on it.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "primary": { "$value": "{gray-dark.1}" },
+      "secondary": { "$value": "{gray-dark.2}" },
+      "tertiary": { "$value": "{gray-dark.3}" },
+      "muted": { "$value": "{gray-dark.4}" },
+      "selected": { "$value": "{gray-dark.5}" },
+      "inverse": {
+        "primary": { "$value": "{gray.1}" },
+        "secondary": { "$value": "{gray.2}" },
+        "tertiary": { "$value": "{gray.3}" }
+      },
+      "overlay": { "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.6, "hex": "#000000" } }
+    },
+    "content": {
+      "primary": { "$value": "{gray-dark.12}" },
+      "secondary": { "$value": "{gray-dark.11}" },
+      "tertiary": { "$value": "{gray-dark.10}" },
+      "disabled": { "$value": "{gray-dark.8}" },
+      "inverse": {
+        "primary": { "$value": "{gray.12}" },
+        "secondary": { "$value": "{gray.11}" },
+        "tertiary": { "$value": "{gray.10}" }
+      }
+    },
+    "border": {
+      "primary": { "$value": "{gray-dark.8}" },
+      "secondary": { "$value": "{gray-dark.7}" },
+      "tertiary": { "$value": "{gray-dark.6}" },
+      "inverse": { "$value": "{gray.7}" }
+    },
+    "divider": {
+      "primary": { "$value": "{gray-dark.6}" },
+      "secondary": { "$value": "{gray-dark.5}" }
+    },
+    "status": {
+      "info": {
+        "content": { "$value": "{blue-dark.11}" },
+        "bg": { "$value": "{blue-dark.3}" },
+        "border": { "$value": "{blue-dark.7}" },
+        "solid": { "$value": "{blue-dark.9}" }
+      },
+      "success": {
+        "content": { "$value": "{green-dark.11}" },
+        "bg": { "$value": "{green-dark.3}" },
+        "border": { "$value": "{green-dark.7}" },
+        "solid": { "$value": "{green-dark.9}" }
+      },
+      "warning": {
+        "content": { "$value": "{orange-dark.11}" },
+        "bg": { "$value": "{orange-dark.3}" },
+        "border": { "$value": "{orange-dark.7}" },
+        "solid": { "$value": "{orange-dark.9}" }
+      },
+      "danger": {
+        "content": { "$value": "{red-dark.11}" },
+        "bg": { "$value": "{red-dark.3}" },
+        "border": { "$value": "{red-dark.7}" },
+        "solid": { "$value": "{red-dark.9}" }
+      }
+    },
+    "focus": { "$value": "{blue-dark.9}" },
+    "selection": { "$value": "{gray-dark.7}" }
+  }
+}

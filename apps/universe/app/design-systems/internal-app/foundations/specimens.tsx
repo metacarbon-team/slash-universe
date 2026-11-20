@@ -74,7 +74,7 @@ function Utility({ children }: { children: React.ReactNode }) {
 /** A row in a token table: visual, name and utility, value, description. */
 function Row({ visual, token }: { visual: React.ReactNode; token: Named }) {
   return (
-    <div className="grid grid-cols-[40px_200px_160px_1fr] items-center gap-16 border-b border-divider py-10 last:border-b-0">
+    <div className="grid grid-cols-[40px_200px_160px_1fr] items-center gap-16 border-b border-divider-secondary py-10 last:border-b-0">
       <div className="flex items-center">{visual}</div>
       <div className="flex min-w-0 flex-col">
         <span className="font-medium">{token.name}</span>
@@ -94,64 +94,6 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
     <div className="flex flex-col gap-4">
       <h3 className="text-small font-medium text-tertiary">{title}</h3>
       <div className="flex flex-col">{children}</div>
-    </div>
-  );
-}
-
-const swatch = "size-28 rounded-xs border border-default";
-
-export function ColorSpecimen({ tokens }: { tokens: Named[] }) {
-  const pick = (prefix: string) => tokens.filter((t) => t.id.startsWith(prefix));
-  const palette = tokens.filter((t) => /^(gray|amber|green|red)\./.test(t.id));
-  return (
-    <div className="flex flex-col gap-24">
-      <Group title="Backgrounds">
-        {pick("color.bg.").map((t) => (
-          <Row key={t.id} token={t} visual={<span className={swatch} style={{ background: `var(${t.cssVar})` }} />} />
-        ))}
-      </Group>
-      <Group title="Text">
-        {pick("color.text.").map((t) => (
-          <Row
-            key={t.id}
-            token={t}
-            visual={
-              <span
-                className={`${swatch} flex items-center justify-center text-body font-semibold`}
-                style={{ color: `var(${t.cssVar})`, background: t.id.endsWith("inverse") ? "var(--background-color-inverse)" : undefined }}
-              >
-                Aa
-              </span>
-            }
-          />
-        ))}
-      </Group>
-      <Group title="Borders">
-        {pick("color.border.").map((t) => (
-          <Row key={t.id} token={t} visual={<span className="size-28 rounded-xs border-2 bg-surface" style={{ borderColor: `var(${t.cssVar})` }} />} />
-        ))}
-      </Group>
-      <Group title="Status">
-        {pick("color.status.").map((t) => (
-          <Row key={t.id} token={t} visual={<span className={swatch} style={{ background: `var(${t.cssVar})` }} />} />
-        ))}
-      </Group>
-      <Group title="Focus and selection">
-        {[...pick("color.focus"), ...pick("color.selection")].map((t) => (
-          <Row key={t.id} token={t} visual={<span className={swatch} style={{ background: `var(${t.cssVar})` }} />} />
-        ))}
-      </Group>
-      <Group title="Palette, not used directly">
-        <div className="flex flex-wrap gap-8 pt-8">
-          {palette.map((t) => (
-            <div key={t.id} className="flex w-72 flex-col gap-4">
-              <span className="h-40 rounded-xs border border-default" style={{ background: t.css }} />
-              <Meta>{t.id}</Meta>
-              <Meta>{t.css}</Meta>
-            </div>
-          ))}
-        </div>
-      </Group>
     </div>
   );
 }
@@ -178,7 +120,7 @@ export function TypeSpecimen({ tokens }: { tokens: Named[] }) {
         {styles.map((t) => {
           const v = t.value as TypeValue;
           return (
-            <div key={t.id} className="grid grid-cols-[1fr_240px] items-baseline gap-24 border-b border-divider py-16 last:border-b-0">
+            <div key={t.id} className="grid grid-cols-[1fr_240px] items-baseline gap-24 border-b border-divider-secondary py-16 last:border-b-0">
               <div className={`${TYPE_CLASS[t.id]} whitespace-pre-wrap`}>{TYPE_SAMPLE[t.id]}</div>
               <div className="flex flex-col">
                 <span className="font-medium">{t.name}</span>
@@ -202,10 +144,10 @@ export function SpaceSpecimen({ tokens }: { tokens: Named[] }) {
       {scale.map((t) => {
         const step = t.id.split(".").pop();
         return (
-          <div key={t.id} className="grid grid-cols-[40px_120px_1fr] items-center gap-16 border-b border-divider py-8 last:border-b-0">
+          <div key={t.id} className="grid grid-cols-[40px_120px_1fr] items-center gap-16 border-b border-divider-secondary py-8 last:border-b-0">
             <Meta>{step}</Meta>
             <div className="flex h-16 items-center">
-              <span className="h-16 bg-inverse" style={{ width: `${step}px` }} />
+              <span className="h-16 bg-inverse-primary" style={{ width: `${step}px` }} />
             </div>
             <span className="text-small text-secondary">{t.description ?? "None."}</span>
           </div>
@@ -224,14 +166,14 @@ export function SizeSpecimen({ tokens }: { tokens: Named[] }) {
         const kind = t.utility?.split("-")[0];
         const visual =
           kind === "size" ? (
-            <span className="rounded-xs border border-default bg-selected" style={{ width: px, height: px }} />
+            <span className="rounded-xs border border-tertiary bg-selected" style={{ width: px, height: px }} />
           ) : kind === "h" ? (
-            <span className="w-120 rounded-xs border border-default bg-selected" style={{ height: px }} />
+            <span className="w-120 rounded-xs border border-tertiary bg-selected" style={{ height: px }} />
           ) : (
-            <span className="h-8 rounded-xs bg-inverse" style={{ width: px }} />
+            <span className="h-8 rounded-xs bg-inverse-primary" style={{ width: px }} />
           );
         return (
-          <div key={t.id} className="grid grid-cols-[200px_520px_1fr] items-center gap-16 border-b border-divider py-10 last:border-b-0">
+          <div key={t.id} className="grid grid-cols-[200px_520px_1fr] items-center gap-16 border-b border-divider-secondary py-10 last:border-b-0">
             <div className="flex flex-col">
               <span className="font-medium">{t.name}</span>
               <Utility>{t.utility}</Utility>
@@ -253,7 +195,7 @@ export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
     <div className="flex flex-wrap gap-24">
       {tokens.map((t) => (
         <div key={t.id} className="flex w-160 flex-col gap-8">
-          <span className={`size-64 border border-default bg-selected ${RADIUS_CLASS[t.id]}`} />
+          <span className={`size-64 border border-tertiary bg-selected ${RADIUS_CLASS[t.id]}`} />
           <span className="font-medium">{t.name}</span>
           <Utility>{t.utility}</Utility>
           <Meta>{t.css}</Meta>
@@ -266,9 +208,9 @@ export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
 
 export function ShadowSpecimen({ tokens }: { tokens: Named[] }) {
   return (
-    <div className="flex flex-wrap gap-24 rounded-sm bg-canvas p-32">
+    <div className="flex flex-wrap gap-24 rounded-sm bg-secondary p-32">
       {tokens.map((t) => (
-        <div key={t.id} className={`flex w-200 flex-col gap-4 rounded-sm border border-default bg-surface p-16 ${SHADOW_CLASS[t.id]}`}>
+        <div key={t.id} className={`flex w-200 flex-col gap-4 rounded-sm border border-tertiary bg-primary p-16 ${SHADOW_CLASS[t.id]}`}>
           <span className="font-medium">{t.name}</span>
           <Utility>{t.utility}</Utility>
           <span className="text-small text-secondary">{t.description}</span>
@@ -282,16 +224,16 @@ export function MotionSpecimen({ tokens }: { tokens: Named[] }) {
   return (
     <div className="flex flex-col gap-16">
       <div className="flex gap-16">
-        <div className="flex h-control-md items-center rounded-sm border border-default px-12 transition hover:bg-emphasis">
+        <div className="flex h-control-md items-center rounded-sm border border-tertiary px-12 transition hover:bg-muted">
           Hover: fast
         </div>
-        <div className="flex h-control-md items-center rounded-sm border border-default px-12 transition duration-(--duration-base) hover:bg-emphasis">
+        <div className="flex h-control-md items-center rounded-sm border border-tertiary px-12 transition duration-(--duration-base) hover:bg-muted">
           Hover: base
         </div>
       </div>
       <Group title="Tokens">
         {tokens.map((t) => (
-          <Row key={t.id} token={t} visual={<span className="size-8 rounded-full bg-inverse" />} />
+          <Row key={t.id} token={t} visual={<span className="size-8 rounded-full bg-inverse-primary" />} />
         ))}
       </Group>
     </div>
@@ -321,7 +263,7 @@ export function IconSpecimen() {
       <Group title="16px, the default">
         <div className="flex flex-wrap gap-8 pt-8">
           {ICONS.map(([name, Icon]) => (
-            <div key={name} className="flex w-120 flex-col items-center gap-8 rounded-sm border border-divider py-12">
+            <div key={name} className="flex w-120 flex-col items-center gap-8 rounded-sm border border-divider-secondary py-12">
               <Icon className="size-icon-md" />
               <Meta>{name}</Meta>
             </div>
@@ -330,19 +272,19 @@ export function IconSpecimen() {
       </Group>
       <Group title="12px, in badges and next to small text">
         <div className="flex flex-wrap items-center gap-8 pt-8">
-          <span className="flex h-18 items-center gap-4 rounded-sm bg-warning-surface px-6 text-small font-medium text-warning-ink">
-            <Flag className="size-icon-sm text-warning-icon" weight="regular" />3 off-system
+          <span className="flex h-18 items-center gap-4 rounded-sm bg-warning px-6 text-small font-medium text-warning">
+            <Flag className="size-icon-sm" weight="regular" />3 off-system
           </span>
-          <span className="flex h-18 items-center gap-4 rounded-sm bg-emphasis px-6 text-small font-medium">
+          <span className="flex h-18 items-center gap-4 rounded-sm bg-info px-6 text-small font-medium text-info">
             <Sparkle className="size-icon-sm" />
             Claude building
           </span>
           <span className="flex items-center gap-6 text-small font-medium text-secondary">
-            <span className="size-6 rounded-full bg-success" />
+            <span className="size-6 rounded-full bg-success-solid" />
             Claude
           </span>
           <span className="flex items-center gap-6 text-small font-medium text-secondary">
-            <span className="size-6 rounded-full bg-warning" />
+            <span className="size-6 rounded-full bg-warning-solid" />
             Pending requests
           </span>
         </div>

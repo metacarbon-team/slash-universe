@@ -1,821 +1,1124 @@
 [
   {
-    "id": "gray.0",
+    "id": "color.bg.primary",
     "type": "color",
-    "description": null,
-    "aliasOf": null,
+    "description": "The main surface: panels, dialogs, popovers and menus.",
+    "aliasOf": "gray.1",
     "css": "#ffffff",
+    "oklch": "oklch(1 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
         1,
-        1,
-        1
-      ],
-      "hex": "#ffffff"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/0"
-  },
-  {
-    "id": "gray.25",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#fafafa",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.9804,
-        0.9804,
-        0.9804
-      ],
-      "hex": "#fafafa"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/25"
-  },
-  {
-    "id": "gray.50",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#f5f5f5",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.9608,
-        0.9608,
-        0.9608
-      ],
-      "hex": "#f5f5f5"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/50"
-  },
-  {
-    "id": "gray.75",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#f2f2f2",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.949,
-        0.949,
-        0.949
-      ],
-      "hex": "#f2f2f2"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/75"
-  },
-  {
-    "id": "gray.100",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#f0f0f0",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.9412,
-        0.9412,
-        0.9412
-      ],
-      "hex": "#f0f0f0"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/100"
-  },
-  {
-    "id": "gray.125",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#ededed",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.9294,
-        0.9294,
-        0.9294
-      ],
-      "hex": "#ededed"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/125"
-  },
-  {
-    "id": "gray.150",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#ebebeb",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.9216,
-        0.9216,
-        0.9216
-      ],
-      "hex": "#ebebeb"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/150"
-  },
-  {
-    "id": "gray.200",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#e5e5e5",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.898,
-        0.898,
-        0.898
-      ],
-      "hex": "#e5e5e5"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/200"
-  },
-  {
-    "id": "gray.300",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#d4d4d4",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.8314,
-        0.8314,
-        0.8314
-      ],
-      "hex": "#d4d4d4"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/300"
-  },
-  {
-    "id": "gray.500",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#8a8a8a",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.5412,
-        0.5412,
-        0.5412
-      ],
-      "hex": "#8a8a8a"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/500"
-  },
-  {
-    "id": "gray.700",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#5e5e5e",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.3686,
-        0.3686,
-        0.3686
-      ],
-      "hex": "#5e5e5e"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/700"
-  },
-  {
-    "id": "gray.900",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#1a1a1a",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.102,
-        0.102,
-        0.102
-      ],
-      "hex": "#1a1a1a"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/900"
-  },
-  {
-    "id": "gray.1000",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#000000",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0,
         0,
         0
       ],
-      "hex": "#000000"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/gray/1000"
-  },
-  {
-    "id": "amber.50",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#fff4e0",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        1,
-        0.9569,
-        0.8784
-      ],
-      "hex": "#fff4e0"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/amber/50"
-  },
-  {
-    "id": "amber.400",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#e5b23a",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.898,
-        0.698,
-        0.2275
-      ],
-      "hex": "#e5b23a"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/amber/400"
-  },
-  {
-    "id": "amber.600",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#b07a0e",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.6902,
-        0.4784,
-        0.0549
-      ],
-      "hex": "#b07a0e"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/amber/600"
-  },
-  {
-    "id": "amber.800",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#8a5a00",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.5412,
-        0.3529,
-        0
-      ],
-      "hex": "#8a5a00"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/amber/800"
-  },
-  {
-    "id": "green.500",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#30a46c",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.1882,
-        0.6431,
-        0.4235
-      ],
-      "hex": "#30a46c"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/green/500"
-  },
-  {
-    "id": "red.600",
-    "type": "color",
-    "description": null,
-    "aliasOf": null,
-    "css": "#c93d3d",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.7882,
-        0.2392,
-        0.2392
-      ],
-      "hex": "#c93d3d"
-    },
-    "cssVar": null,
-    "utility": null,
-    "source": "manifest/tokens/color.tokens.json#/red/600"
-  },
-  {
-    "id": "color.bg.canvas",
-    "type": "color",
-    "description": "The app background behind the panels.",
-    "aliasOf": "gray.75",
-    "css": "#f2f2f2",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.949,
-        0.949,
-        0.949
-      ],
-      "hex": "#f2f2f2"
-    },
-    "cssVar": "--background-color-canvas",
-    "utility": "bg-canvas",
-    "source": "manifest/tokens/color.tokens.json#/color/bg/canvas"
-  },
-  {
-    "id": "color.bg.surface",
-    "type": "color",
-    "description": "Panels, popovers and dialogs.",
-    "aliasOf": "gray.0",
-    "css": "#ffffff",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        1,
-        1,
-        1
-      ],
       "hex": "#ffffff"
     },
-    "cssVar": "--background-color-surface",
-    "utility": "bg-surface",
-    "source": "manifest/tokens/color.tokens.json#/color/bg/surface"
+    "cssVar": "--background-color-primary",
+    "utility": "bg-primary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/primary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.1",
+        "css": "#121212",
+        "oklch": "oklch(0.18 0 0)"
+      }
+    }
   },
   {
-    "id": "color.bg.subtle",
+    "id": "color.bg.secondary",
     "type": "color",
-    "description": "Row hover and code blocks.",
-    "aliasOf": "gray.25",
+    "description": "The app background behind panels, and sidebars.",
+    "aliasOf": "gray.2",
     "css": "#fafafa",
+    "oklch": "oklch(0.985 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.9804,
-        0.9804,
-        0.9804
+        0.985,
+        0,
+        0
       ],
       "hex": "#fafafa"
     },
-    "cssVar": "--background-color-subtle",
-    "utility": "bg-subtle",
-    "source": "manifest/tokens/color.tokens.json#/color/bg/subtle"
+    "cssVar": "--background-color-secondary",
+    "utility": "bg-secondary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/secondary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.2",
+        "css": "#181818",
+        "oklch": "oklch(0.21 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.tertiary",
+    "type": "color",
+    "description": "Wells inside a surface: code blocks, table headers, empty states.",
+    "aliasOf": "gray.3",
+    "css": "#f4f4f4",
+    "oklch": "oklch(0.968 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.968,
+        0,
+        0
+      ],
+      "hex": "#f4f4f4"
+    },
+    "cssVar": "--background-color-tertiary",
+    "utility": "bg-tertiary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/tertiary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.3",
+        "css": "#1f1f1f",
+        "oklch": "oklch(0.24 0 0)"
+      }
+    }
   },
   {
     "id": "color.bg.muted",
     "type": "color",
-    "description": "Menu item hover.",
-    "aliasOf": "gray.50",
-    "css": "#f5f5f5",
+    "description": "Hover on rows, menu items and ghost controls; neutral badges.",
+    "aliasOf": "gray.4",
+    "css": "#eeeeee",
+    "oklch": "oklch(0.95 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.9608,
-        0.9608,
-        0.9608
+        0.95,
+        0,
+        0
       ],
-      "hex": "#f5f5f5"
+      "hex": "#eeeeee"
     },
     "cssVar": "--background-color-muted",
     "utility": "bg-muted",
-    "source": "manifest/tokens/color.tokens.json#/color/bg/muted"
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/muted",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.4",
+        "css": "#252525",
+        "oklch": "oklch(0.265 0 0)"
+      }
+    }
   },
   {
     "id": "color.bg.selected",
     "type": "color",
-    "description": "The current nav item, segmented control tracks and icon tiles.",
-    "aliasOf": "gray.100",
-    "css": "#f0f0f0",
+    "description": "The current nav item, a selected row, a pressed control.",
+    "aliasOf": "gray.5",
+    "css": "#e8e8e8",
+    "oklch": "oklch(0.93 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.9412,
-        0.9412,
-        0.9412
+        0.93,
+        0,
+        0
       ],
-      "hex": "#f0f0f0"
+      "hex": "#e8e8e8"
     },
     "cssVar": "--background-color-selected",
     "utility": "bg-selected",
-    "source": "manifest/tokens/color.tokens.json#/color/bg/selected"
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/selected",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.5",
+        "css": "#2b2b2b",
+        "oklch": "oklch(0.29 0 0)"
+      }
+    }
   },
   {
-    "id": "color.bg.emphasis",
+    "id": "color.bg.inverse.primary",
     "type": "color",
-    "description": "Neutral badges and pressed controls.",
-    "aliasOf": "gray.125",
-    "css": "#ededed",
+    "description": "Inverse surface: primary buttons, tooltips, the space mark.",
+    "aliasOf": "gray-dark.1",
+    "css": "#121212",
+    "oklch": "oklch(0.18 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.9294,
-        0.9294,
-        0.9294
+        0.18,
+        0,
+        0
       ],
-      "hex": "#ededed"
+      "hex": "#121212"
     },
-    "cssVar": "--background-color-emphasis",
-    "utility": "bg-emphasis",
-    "source": "manifest/tokens/color.tokens.json#/color/bg/emphasis"
+    "cssVar": "--background-color-inverse-primary",
+    "utility": "bg-inverse-primary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/inverse/primary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray.1",
+        "css": "#ffffff",
+        "oklch": "oklch(1 0 0)"
+      }
+    }
   },
   {
-    "id": "color.bg.inverse",
+    "id": "color.bg.inverse.secondary",
     "type": "color",
-    "description": "Primary buttons and the space mark.",
-    "aliasOf": "gray.900",
-    "css": "#1a1a1a",
+    "description": "Hover on an inverse surface.",
+    "aliasOf": "gray-dark.2",
+    "css": "#181818",
+    "oklch": "oklch(0.21 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.102,
-        0.102,
-        0.102
+        0.21,
+        0,
+        0
       ],
-      "hex": "#1a1a1a"
+      "hex": "#181818"
     },
-    "cssVar": "--background-color-inverse",
-    "utility": "bg-inverse",
-    "source": "manifest/tokens/color.tokens.json#/color/bg/inverse"
+    "cssVar": "--background-color-inverse-secondary",
+    "utility": "bg-inverse-secondary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/inverse/secondary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray.2",
+        "css": "#fafafa",
+        "oklch": "oklch(0.985 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.inverse.tertiary",
+    "type": "color",
+    "description": "Pressed, or a well, on an inverse surface.",
+    "aliasOf": "gray-dark.3",
+    "css": "#1f1f1f",
+    "oklch": "oklch(0.24 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.24,
+        0,
+        0
+      ],
+      "hex": "#1f1f1f"
+    },
+    "cssVar": "--background-color-inverse-tertiary",
+    "utility": "bg-inverse-tertiary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/inverse/tertiary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray.3",
+        "css": "#f4f4f4",
+        "oklch": "oklch(0.968 0 0)"
+      }
+    }
   },
   {
     "id": "color.bg.overlay",
     "type": "color",
     "description": "The scrim behind a dialog.",
     "aliasOf": null,
-    "css": "#00000052",
+    "css": "#00000066",
+    "oklch": "oklch(0 0 0 / 0.4)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
         0,
         0,
         0
       ],
-      "alpha": 0.32,
+      "alpha": 0.4,
       "hex": "#000000"
     },
     "cssVar": "--background-color-overlay",
     "utility": "bg-overlay",
-    "source": "manifest/tokens/color.tokens.json#/color/bg/overlay"
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/overlay",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "#00000099",
+        "oklch": "oklch(0 0 0 / 0.6)"
+      }
+    }
   },
   {
-    "id": "color.text.primary",
+    "id": "color.content.primary",
     "type": "color",
-    "description": "Titles, values and body text.",
-    "aliasOf": "gray.900",
-    "css": "#1a1a1a",
+    "description": "Titles, values, body text and icons.",
+    "aliasOf": "gray.12",
+    "css": "#191919",
+    "oklch": "oklch(0.215 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.102,
-        0.102,
-        0.102
+        0.215,
+        0,
+        0
       ],
-      "hex": "#1a1a1a"
+      "hex": "#191919"
     },
     "cssVar": "--text-color-primary",
     "utility": "text-primary",
-    "source": "manifest/tokens/color.tokens.json#/color/text/primary"
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/primary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.12",
+        "css": "#f0f0f0",
+        "oklch": "oklch(0.955 0 0)"
+      }
+    }
   },
   {
-    "id": "color.text.secondary",
+    "id": "color.content.secondary",
     "type": "color",
-    "description": "Descriptions and inactive nav items.",
-    "aliasOf": "gray.700",
-    "css": "#5e5e5e",
+    "description": "Descriptions, labels and inactive nav items.",
+    "aliasOf": "gray.11",
+    "css": "#585858",
+    "oklch": "oklch(0.46 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.3686,
-        0.3686,
-        0.3686
+        0.46,
+        0,
+        0
       ],
-      "hex": "#5e5e5e"
+      "hex": "#585858"
     },
     "cssVar": "--text-color-secondary",
     "utility": "text-secondary",
-    "source": "manifest/tokens/color.tokens.json#/color/text/secondary"
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/secondary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.11",
+        "css": "#b6b6b6",
+        "oklch": "oklch(0.775 0 0)"
+      }
+    }
   },
   {
-    "id": "color.text.tertiary",
+    "id": "color.content.tertiary",
     "type": "color",
-    "description": "Counts, column headers, timestamps and hints. Never for something someone has to read to act.",
-    "aliasOf": "gray.500",
-    "css": "#8a8a8a",
+    "description": "Meta: counts, timestamps, column headers, placeholders. Passes AA on the primary and secondary backgrounds.",
+    "aliasOf": "gray.10",
+    "css": "#737373",
+    "oklch": "oklch(0.555 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.5412,
-        0.5412,
-        0.5412
+        0.555,
+        0,
+        0
       ],
-      "hex": "#8a8a8a"
+      "hex": "#737373"
     },
     "cssVar": "--text-color-tertiary",
     "utility": "text-tertiary",
-    "source": "manifest/tokens/color.tokens.json#/color/text/tertiary"
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/tertiary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.10",
+        "css": "#8c8c8c",
+        "oklch": "oklch(0.64 0 0)"
+      }
+    }
   },
   {
-    "id": "color.text.inverse",
+    "id": "color.content.disabled",
     "type": "color",
-    "description": "Text on inverse backgrounds.",
-    "aliasOf": "gray.0",
-    "css": "#ffffff",
+    "description": "Disabled controls only. Never for something people need to read.",
+    "aliasOf": "gray.8",
+    "css": "#bababa",
+    "oklch": "oklch(0.79 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        1,
-        1,
-        1
+        0.79,
+        0,
+        0
       ],
-      "hex": "#ffffff"
+      "hex": "#bababa"
     },
-    "cssVar": "--text-color-inverse",
-    "utility": "text-inverse",
-    "source": "manifest/tokens/color.tokens.json#/color/text/inverse"
+    "cssVar": "--text-color-disabled",
+    "utility": "text-disabled",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/disabled",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.8",
+        "css": "#555555",
+        "oklch": "oklch(0.45 0 0)"
+      }
+    }
   },
   {
-    "id": "color.border.strong",
+    "id": "color.content.inverse.primary",
     "type": "color",
-    "description": "Dashed outlines on empty filters.",
-    "aliasOf": "gray.300",
-    "css": "#d4d4d4",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.8314,
-        0.8314,
-        0.8314
-      ],
-      "hex": "#d4d4d4"
-    },
-    "cssVar": "--border-color-strong",
-    "utility": "border-strong",
-    "source": "manifest/tokens/color.tokens.json#/color/border/strong"
-  },
-  {
-    "id": "color.border.default",
-    "type": "color",
-    "description": "Panels, inputs, badges and menus.",
-    "aliasOf": "gray.200",
-    "css": "#e5e5e5",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.898,
-        0.898,
-        0.898
-      ],
-      "hex": "#e5e5e5"
-    },
-    "cssVar": "--border-color-default",
-    "utility": "border-default",
-    "source": "manifest/tokens/color.tokens.json#/color/border/default"
-  },
-  {
-    "id": "color.border.subtle",
-    "type": "color",
-    "description": "Table header rules and the account box.",
-    "aliasOf": "gray.150",
-    "css": "#ebebeb",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.9216,
-        0.9216,
-        0.9216
-      ],
-      "hex": "#ebebeb"
-    },
-    "cssVar": "--border-color-subtle",
-    "utility": "border-subtle",
-    "source": "manifest/tokens/color.tokens.json#/color/border/subtle"
-  },
-  {
-    "id": "color.border.divider",
-    "type": "color",
-    "description": "Lines between table rows and above dialog footers.",
-    "aliasOf": "gray.100",
+    "description": "Text and icons on an inverse surface.",
+    "aliasOf": "gray-dark.12",
     "css": "#f0f0f0",
+    "oklch": "oklch(0.955 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.9412,
-        0.9412,
-        0.9412
+        0.955,
+        0,
+        0
       ],
       "hex": "#f0f0f0"
     },
-    "cssVar": "--border-color-divider",
-    "utility": "border-divider",
-    "source": "manifest/tokens/color.tokens.json#/color/border/divider"
+    "cssVar": "--text-color-inverse-primary",
+    "utility": "text-inverse-primary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/inverse/primary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray.12",
+        "css": "#191919",
+        "oklch": "oklch(0.215 0 0)"
+      }
+    }
   },
   {
-    "id": "color.status.warning.solid",
+    "id": "color.content.inverse.secondary",
     "type": "color",
-    "description": "Dot for pending work.",
-    "aliasOf": "amber.400",
-    "css": "#e5b23a",
+    "description": "Secondary text on an inverse surface.",
+    "aliasOf": "gray-dark.11",
+    "css": "#b6b6b6",
+    "oklch": "oklch(0.775 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.898,
-        0.698,
-        0.2275
-      ],
-      "hex": "#e5b23a"
-    },
-    "cssVar": "--color-warning",
-    "utility": "bg-warning",
-    "source": "manifest/tokens/color.tokens.json#/color/status/warning/solid"
-  },
-  {
-    "id": "color.status.warning.surface",
-    "type": "color",
-    "description": "Background of an off-system flag badge.",
-    "aliasOf": "amber.50",
-    "css": "#fff4e0",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        1,
-        0.9569,
-        0.8784
-      ],
-      "hex": "#fff4e0"
-    },
-    "cssVar": "--color-warning-surface",
-    "utility": "bg-warning-surface",
-    "source": "manifest/tokens/color.tokens.json#/color/status/warning/surface"
-  },
-  {
-    "id": "color.status.warning.ink",
-    "type": "color",
-    "description": "Text on the warning surface.",
-    "aliasOf": "amber.800",
-    "css": "#8a5a00",
-    "value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.5412,
-        0.3529,
+        0.775,
+        0,
         0
       ],
-      "hex": "#8a5a00"
+      "hex": "#b6b6b6"
     },
-    "cssVar": "--color-warning-ink",
-    "utility": "text-warning-ink",
-    "source": "manifest/tokens/color.tokens.json#/color/status/warning/ink"
+    "cssVar": "--text-color-inverse-secondary",
+    "utility": "text-inverse-secondary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/inverse/secondary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray.11",
+        "css": "#585858",
+        "oklch": "oklch(0.46 0 0)"
+      }
+    }
   },
   {
-    "id": "color.status.warning.icon",
+    "id": "color.content.inverse.tertiary",
     "type": "color",
-    "description": "Icon on the warning surface.",
-    "aliasOf": "amber.600",
-    "css": "#b07a0e",
+    "description": "Meta on an inverse surface, like a shortcut in a tooltip.",
+    "aliasOf": "gray-dark.10",
+    "css": "#8c8c8c",
+    "oklch": "oklch(0.64 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.6902,
-        0.4784,
-        0.0549
+        0.64,
+        0,
+        0
       ],
-      "hex": "#b07a0e"
+      "hex": "#8c8c8c"
     },
-    "cssVar": "--color-warning-icon",
-    "utility": "text-warning-icon",
-    "source": "manifest/tokens/color.tokens.json#/color/status/warning/icon"
+    "cssVar": "--text-color-inverse-tertiary",
+    "utility": "text-inverse-tertiary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/inverse/tertiary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray.10",
+        "css": "#737373",
+        "oklch": "oklch(0.555 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.border.primary",
+    "type": "color",
+    "description": "Strong: a hovered input, dashed empty filters.",
+    "aliasOf": "gray.8",
+    "css": "#bababa",
+    "oklch": "oklch(0.79 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.79,
+        0,
+        0
+      ],
+      "hex": "#bababa"
+    },
+    "cssVar": "--border-color-primary",
+    "utility": "border-primary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/border/primary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.8",
+        "css": "#555555",
+        "oklch": "oklch(0.45 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.border.secondary",
+    "type": "color",
+    "description": "Inputs, selects and secondary buttons.",
+    "aliasOf": "gray.7",
+    "css": "#d3d3d3",
+    "oklch": "oklch(0.868 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.868,
+        0,
+        0
+      ],
+      "hex": "#d3d3d3"
+    },
+    "cssVar": "--border-color-secondary",
+    "utility": "border-secondary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/border/secondary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.7",
+        "css": "#404040",
+        "oklch": "oklch(0.37 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.border.tertiary",
+    "type": "color",
+    "description": "Panels, cards, menus and badges.",
+    "aliasOf": "gray.6",
+    "css": "#dfdfdf",
+    "oklch": "oklch(0.905 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.905,
+        0,
+        0
+      ],
+      "hex": "#dfdfdf"
+    },
+    "cssVar": "--border-color-tertiary",
+    "utility": "border-tertiary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/border/tertiary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.6",
+        "css": "#333333",
+        "oklch": "oklch(0.32 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.border.inverse",
+    "type": "color",
+    "description": "A border on an inverse surface.",
+    "aliasOf": "gray-dark.7",
+    "css": "#404040",
+    "oklch": "oklch(0.37 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.37,
+        0,
+        0
+      ],
+      "hex": "#404040"
+    },
+    "cssVar": "--border-color-inverse",
+    "utility": "border-inverse",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/border/inverse",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray.7",
+        "css": "#d3d3d3",
+        "oklch": "oklch(0.868 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.divider.primary",
+    "type": "color",
+    "description": "Table header rules and lines between sections.",
+    "aliasOf": "gray.6",
+    "css": "#dfdfdf",
+    "oklch": "oklch(0.905 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.905,
+        0,
+        0
+      ],
+      "hex": "#dfdfdf"
+    },
+    "cssVar": "--border-color-divider-primary",
+    "utility": "border-divider-primary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/divider/primary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.6",
+        "css": "#333333",
+        "oklch": "oklch(0.32 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.divider.secondary",
+    "type": "color",
+    "description": "Lines between table rows and list items.",
+    "aliasOf": "gray.5",
+    "css": "#e8e8e8",
+    "oklch": "oklch(0.93 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.93,
+        0,
+        0
+      ],
+      "hex": "#e8e8e8"
+    },
+    "cssVar": "--border-color-divider-secondary",
+    "utility": "border-divider-secondary",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/divider/secondary",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.5",
+        "css": "#2b2b2b",
+        "oklch": "oklch(0.29 0 0)"
+      }
+    }
+  },
+  {
+    "id": "color.status.info.content",
+    "type": "color",
+    "description": "Text and icons for information and work in progress, like Claude building.",
+    "aliasOf": "blue.11",
+    "css": "#1363ba",
+    "oklch": "oklch(0.505 0.155 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.155,
+        255
+      ],
+      "hex": "#1363ba"
+    },
+    "cssVar": "--text-color-info",
+    "utility": "text-info",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/info/content",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.11",
+        "css": "#8bbeff",
+        "oklch": "oklch(0.79 0.108 255)"
+      }
+    }
+  },
+  {
+    "id": "color.status.info.bg",
+    "type": "color",
+    "description": "Background of an info badge or banner.",
+    "aliasOf": "blue.3",
+    "css": "#e8f2ff",
+    "oklch": "oklch(0.958 0.02 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.02,
+        255
+      ],
+      "hex": "#e8f2ff"
+    },
+    "cssVar": "--background-color-info",
+    "utility": "bg-info",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/info/bg",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.3",
+        "css": "#162539",
+        "oklch": "oklch(0.262 0.042 255)"
+      }
+    }
+  },
+  {
+    "id": "color.status.info.border",
+    "type": "color",
+    "description": "Border of an info badge or banner.",
+    "aliasOf": "blue.7",
+    "css": "#99c6ff",
+    "oklch": "oklch(0.815 0.094 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.094,
+        255
+      ],
+      "hex": "#99c6ff"
+    },
+    "cssVar": "--border-color-info",
+    "utility": "border-info",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/info/border",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.7",
+        "css": "#204c82",
+        "oklch": "oklch(0.415 0.102 255)"
+      }
+    }
+  },
+  {
+    "id": "color.status.info.solid",
+    "type": "color",
+    "description": "Info dot or solid fill.",
+    "aliasOf": "blue.9",
+    "css": "#127eee",
+    "oklch": "oklch(0.6 0.19 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6,
+        0.19,
+        255
+      ],
+      "hex": "#127eee"
+    },
+    "cssVar": "--background-color-info-solid",
+    "utility": "bg-info-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/info/solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.9",
+        "css": "#127eee",
+        "oklch": "oklch(0.6 0.19 255)"
+      }
+    }
+  },
+  {
+    "id": "color.status.success.content",
+    "type": "color",
+    "description": "Text and icons for approved, live or connected.",
+    "aliasOf": "green.11",
+    "css": "#147839",
+    "oklch": "oklch(0.505 0.131 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.131,
+        150
+      ],
+      "hex": "#147839"
+    },
+    "cssVar": "--text-color-success",
+    "utility": "text-success",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/success/content",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.11",
+        "css": "#82cf93",
+        "oklch": "oklch(0.79 0.115 150)"
+      }
+    }
+  },
+  {
+    "id": "color.status.success.bg",
+    "type": "color",
+    "description": "Background of a success badge or banner.",
+    "aliasOf": "green.3",
+    "css": "#e3f8e6",
+    "oklch": "oklch(0.958 0.032 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.032,
+        150
+      ],
+      "hex": "#e3f8e6"
+    },
+    "cssVar": "--background-color-success",
+    "utility": "bg-success",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/success/bg",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.3",
+        "css": "#142a19",
+        "oklch": "oklch(0.262 0.042 150)"
+      }
+    }
+  },
+  {
+    "id": "color.status.success.border",
+    "type": "color",
+    "description": "Border of a success badge or banner.",
+    "aliasOf": "green.7",
+    "css": "#8dd79d",
+    "oklch": "oklch(0.815 0.11 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.11,
+        150
+      ],
+      "hex": "#8dd79d"
+    },
+    "cssVar": "--border-color-success",
+    "utility": "border-success",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/success/border",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.7",
+        "css": "#155b2c",
+        "oklch": "oklch(0.415 0.102 150)"
+      }
+    }
   },
   {
     "id": "color.status.success.solid",
     "type": "color",
     "description": "Dot for a live or connected Claude session.",
-    "aliasOf": "green.500",
-    "css": "#30a46c",
+    "aliasOf": "green.9",
+    "css": "#2aa654",
+    "oklch": "oklch(0.64 0.16 150)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.1882,
-        0.6431,
-        0.4235
+        0.64,
+        0.16,
+        150
       ],
-      "hex": "#30a46c"
+      "hex": "#2aa654"
     },
-    "cssVar": "--color-success",
-    "utility": "bg-success",
-    "source": "manifest/tokens/color.tokens.json#/color/status/success/solid"
+    "cssVar": "--background-color-success-solid",
+    "utility": "bg-success-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/success/solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.9",
+        "css": "#2aa654",
+        "oklch": "oklch(0.64 0.16 150)"
+      }
+    }
+  },
+  {
+    "id": "color.status.warning.content",
+    "type": "color",
+    "description": "Text and icons for flags and pending work.",
+    "aliasOf": "orange.11",
+    "css": "#994d00",
+    "oklch": "oklch(0.505 0.125 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.125,
+        55
+      ],
+      "hex": "#994d00"
+    },
+    "cssVar": "--text-color-warning",
+    "utility": "text-warning",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/warning/content",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.11",
+        "css": "#f7a56b",
+        "oklch": "oklch(0.79 0.122 55)"
+      }
+    }
+  },
+  {
+    "id": "color.status.warning.bg",
+    "type": "color",
+    "description": "Background of an off-system flag badge.",
+    "aliasOf": "orange.3",
+    "css": "#ffede2",
+    "oklch": "oklch(0.958 0.024 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.024,
+        55
+      ],
+      "hex": "#ffede2"
+    },
+    "cssVar": "--background-color-warning",
+    "utility": "bg-warning",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/warning/bg",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.3",
+        "css": "#341f10",
+        "oklch": "oklch(0.262 0.042 55)"
+      }
+    }
+  },
+  {
+    "id": "color.status.warning.border",
+    "type": "color",
+    "description": "Border of a warning badge or banner.",
+    "aliasOf": "orange.7",
+    "css": "#faaf7c",
+    "oklch": "oklch(0.815 0.11 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.11,
+        55
+      ],
+      "hex": "#faaf7c"
+    },
+    "cssVar": "--border-color-warning",
+    "utility": "border-warning",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/warning/border",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.7",
+        "css": "#743901",
+        "oklch": "oklch(0.415 0.102 55)"
+      }
+    }
+  },
+  {
+    "id": "color.status.warning.solid",
+    "type": "color",
+    "description": "Dot for pending requests.",
+    "aliasOf": "orange.9",
+    "css": "#f3821d",
+    "oklch": "oklch(0.72 0.17 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.72,
+        0.17,
+        55
+      ],
+      "hex": "#f3821d"
+    },
+    "cssVar": "--background-color-warning-solid",
+    "utility": "bg-warning-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/warning/solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.9",
+        "css": "#f3821d",
+        "oklch": "oklch(0.72 0.17 55)"
+      }
+    }
+  },
+  {
+    "id": "color.status.danger.content",
+    "type": "color",
+    "description": "Text and icons for errors and destructive actions, like Remove.",
+    "aliasOf": "red.11",
+    "css": "#af3030",
+    "oklch": "oklch(0.505 0.164 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.164,
+        25
+      ],
+      "hex": "#af3030"
+    },
+    "cssVar": "--text-color-danger",
+    "utility": "text-danger",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/danger/content",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.11",
+        "css": "#ff9b93",
+        "oklch": "oklch(0.79 0.121 25)"
+      }
+    }
+  },
+  {
+    "id": "color.status.danger.bg",
+    "type": "color",
+    "description": "Background of an error badge or banner.",
+    "aliasOf": "red.3",
+    "css": "#ffecea",
+    "oklch": "oklch(0.958 0.02 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.02,
+        25
+      ],
+      "hex": "#ffecea"
+    },
+    "cssVar": "--background-color-danger",
+    "utility": "bg-danger",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/danger/bg",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.3",
+        "css": "#361c1a",
+        "oklch": "oklch(0.262 0.042 25)"
+      }
+    }
+  },
+  {
+    "id": "color.status.danger.border",
+    "type": "color",
+    "description": "Border of an error badge or banner.",
+    "aliasOf": "red.7",
+    "css": "#ffa8a0",
+    "oklch": "oklch(0.815 0.104 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.104,
+        25
+      ],
+      "hex": "#ffa8a0"
+    },
+    "cssVar": "--border-color-danger",
+    "utility": "border-danger",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/danger/border",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.7",
+        "css": "#7a312e",
+        "oklch": "oklch(0.415 0.102 25)"
+      }
+    }
   },
   {
     "id": "color.status.danger.solid",
     "type": "color",
-    "description": "Text of a destructive action, like Remove.",
-    "aliasOf": "red.600",
-    "css": "#c93d3d",
+    "description": "Solid fill for a destructive button.",
+    "aliasOf": "red.9",
+    "css": "#de3b3d",
+    "oklch": "oklch(0.6 0.2 25)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.7882,
-        0.2392,
-        0.2392
+        0.6,
+        0.2,
+        25
       ],
-      "hex": "#c93d3d"
+      "hex": "#de3b3d"
     },
-    "cssVar": "--color-danger",
-    "utility": "text-danger",
-    "source": "manifest/tokens/color.tokens.json#/color/status/danger/solid"
+    "cssVar": "--background-color-danger-solid",
+    "utility": "bg-danger-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/status/danger/solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.9",
+        "css": "#de3b3d",
+        "oklch": "oklch(0.6 0.2 25)"
+      }
+    }
   },
   {
     "id": "color.focus",
     "type": "color",
-    "description": "Keyboard focus ring.",
-    "aliasOf": "gray.900",
-    "css": "#1a1a1a",
+    "description": "Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue.",
+    "aliasOf": "blue.9",
+    "css": "#127eee",
+    "oklch": "oklch(0.6 0.19 255)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.102,
-        0.102,
-        0.102
+        0.6,
+        0.19,
+        255
       ],
-      "hex": "#1a1a1a"
+      "hex": "#127eee"
     },
     "cssVar": "--color-focus",
     "utility": "outline-focus",
-    "source": "manifest/tokens/color.tokens.json#/color/focus"
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/focus",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.9",
+        "css": "#127eee",
+        "oklch": "oklch(0.6 0.19 255)"
+      }
+    }
   },
   {
     "id": "color.selection",
     "type": "color",
     "description": "Selected text. Gray, like everything else.",
-    "aliasOf": "gray.300",
-    "css": "#d4d4d4",
+    "aliasOf": "gray.7",
+    "css": "#d3d3d3",
+    "oklch": "oklch(0.868 0 0)",
     "value": {
-      "colorSpace": "srgb",
+      "colorSpace": "oklch",
       "components": [
-        0.8314,
-        0.8314,
-        0.8314
+        0.868,
+        0,
+        0
       ],
-      "hex": "#d4d4d4"
+      "hex": "#d3d3d3"
     },
     "cssVar": "--color-selection",
     "utility": "::selection (automatic)",
-    "source": "manifest/tokens/color.tokens.json#/color/selection"
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/selection",
+    "themes": {
+      "dark": {
+        "aliasOf": "gray-dark.7",
+        "css": "#404040",
+        "oklch": "oklch(0.37 0 0)"
+      }
+    }
   },
   {
     "id": "motion.duration.fast",
@@ -823,13 +1126,16 @@
     "description": "Hover and press feedback. The default for transitions.",
     "aliasOf": null,
     "css": "120ms",
+    "oklch": null,
     "value": {
       "value": 120,
       "unit": "ms"
     },
     "cssVar": "--duration-fast",
     "utility": "transition (default)",
-    "source": "manifest/tokens/motion.tokens.json#/motion/duration/fast"
+    "palette": false,
+    "source": "manifest/tokens/motion.tokens.json#/motion/duration/fast",
+    "themes": {}
   },
   {
     "id": "motion.duration.base",
@@ -837,13 +1143,16 @@
     "description": "Menus, popovers and dialogs opening and closing.",
     "aliasOf": null,
     "css": "200ms",
+    "oklch": null,
     "value": {
       "value": 200,
       "unit": "ms"
     },
     "cssVar": "--duration-base",
     "utility": "duration-(--duration-base)",
-    "source": "manifest/tokens/motion.tokens.json#/motion/duration/base"
+    "palette": false,
+    "source": "manifest/tokens/motion.tokens.json#/motion/duration/base",
+    "themes": {}
   },
   {
     "id": "motion.easing.standard",
@@ -851,6 +1160,7 @@
     "description": "Every transition.",
     "aliasOf": null,
     "css": "cubic-bezier(0.2, 0, 0, 1)",
+    "oklch": null,
     "value": [
       0.2,
       0,
@@ -859,7 +1169,2649 @@
     ],
     "cssVar": "--ease-standard",
     "utility": "ease-standard",
-    "source": "manifest/tokens/motion.tokens.json#/motion/easing/standard"
+    "palette": false,
+    "source": "manifest/tokens/motion.tokens.json#/motion/easing/standard",
+    "themes": {}
+  },
+  {
+    "id": "gray.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffffff",
+    "oklch": "oklch(1 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        1,
+        0,
+        0
+      ],
+      "hex": "#ffffff"
+    },
+    "cssVar": "--palette-gray-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/1",
+    "themes": {}
+  },
+  {
+    "id": "gray.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fafafa",
+    "oklch": "oklch(0.985 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.985,
+        0,
+        0
+      ],
+      "hex": "#fafafa"
+    },
+    "cssVar": "--palette-gray-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/2",
+    "themes": {}
+  },
+  {
+    "id": "gray.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f4f4f4",
+    "oklch": "oklch(0.968 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.968,
+        0,
+        0
+      ],
+      "hex": "#f4f4f4"
+    },
+    "cssVar": "--palette-gray-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/3",
+    "themes": {}
+  },
+  {
+    "id": "gray.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#eeeeee",
+    "oklch": "oklch(0.95 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.95,
+        0,
+        0
+      ],
+      "hex": "#eeeeee"
+    },
+    "cssVar": "--palette-gray-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/4",
+    "themes": {}
+  },
+  {
+    "id": "gray.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#e8e8e8",
+    "oklch": "oklch(0.93 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.93,
+        0,
+        0
+      ],
+      "hex": "#e8e8e8"
+    },
+    "cssVar": "--palette-gray-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/5",
+    "themes": {}
+  },
+  {
+    "id": "gray.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#dfdfdf",
+    "oklch": "oklch(0.905 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.905,
+        0,
+        0
+      ],
+      "hex": "#dfdfdf"
+    },
+    "cssVar": "--palette-gray-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/6",
+    "themes": {}
+  },
+  {
+    "id": "gray.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#d3d3d3",
+    "oklch": "oklch(0.868 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.868,
+        0,
+        0
+      ],
+      "hex": "#d3d3d3"
+    },
+    "cssVar": "--palette-gray-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/7",
+    "themes": {}
+  },
+  {
+    "id": "gray.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#bababa",
+    "oklch": "oklch(0.79 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.79,
+        0,
+        0
+      ],
+      "hex": "#bababa"
+    },
+    "cssVar": "--palette-gray-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/8",
+    "themes": {}
+  },
+  {
+    "id": "gray.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#8c8c8c",
+    "oklch": "oklch(0.64 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.64,
+        0,
+        0
+      ],
+      "hex": "#8c8c8c"
+    },
+    "cssVar": "--palette-gray-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/9",
+    "themes": {}
+  },
+  {
+    "id": "gray.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#737373",
+    "oklch": "oklch(0.555 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.555,
+        0,
+        0
+      ],
+      "hex": "#737373"
+    },
+    "cssVar": "--palette-gray-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/10",
+    "themes": {}
+  },
+  {
+    "id": "gray.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#585858",
+    "oklch": "oklch(0.46 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.46,
+        0,
+        0
+      ],
+      "hex": "#585858"
+    },
+    "cssVar": "--palette-gray-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/11",
+    "themes": {}
+  },
+  {
+    "id": "gray.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#191919",
+    "oklch": "oklch(0.215 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.215,
+        0,
+        0
+      ],
+      "hex": "#191919"
+    },
+    "cssVar": "--palette-gray-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray/12",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#121212",
+    "oklch": "oklch(0.18 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.18,
+        0,
+        0
+      ],
+      "hex": "#121212"
+    },
+    "cssVar": "--palette-gray-dark-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/1",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#181818",
+    "oklch": "oklch(0.21 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.21,
+        0,
+        0
+      ],
+      "hex": "#181818"
+    },
+    "cssVar": "--palette-gray-dark-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/2",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#1f1f1f",
+    "oklch": "oklch(0.24 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.24,
+        0,
+        0
+      ],
+      "hex": "#1f1f1f"
+    },
+    "cssVar": "--palette-gray-dark-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/3",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#252525",
+    "oklch": "oklch(0.265 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.265,
+        0,
+        0
+      ],
+      "hex": "#252525"
+    },
+    "cssVar": "--palette-gray-dark-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/4",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#2b2b2b",
+    "oklch": "oklch(0.29 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.29,
+        0,
+        0
+      ],
+      "hex": "#2b2b2b"
+    },
+    "cssVar": "--palette-gray-dark-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/5",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#333333",
+    "oklch": "oklch(0.32 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.32,
+        0,
+        0
+      ],
+      "hex": "#333333"
+    },
+    "cssVar": "--palette-gray-dark-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/6",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#404040",
+    "oklch": "oklch(0.37 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.37,
+        0,
+        0
+      ],
+      "hex": "#404040"
+    },
+    "cssVar": "--palette-gray-dark-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/7",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#555555",
+    "oklch": "oklch(0.45 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.45,
+        0,
+        0
+      ],
+      "hex": "#555555"
+    },
+    "cssVar": "--palette-gray-dark-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/8",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#747474",
+    "oklch": "oklch(0.56 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.56,
+        0,
+        0
+      ],
+      "hex": "#747474"
+    },
+    "cssVar": "--palette-gray-dark-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/9",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#8c8c8c",
+    "oklch": "oklch(0.64 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.64,
+        0,
+        0
+      ],
+      "hex": "#8c8c8c"
+    },
+    "cssVar": "--palette-gray-dark-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/10",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#b6b6b6",
+    "oklch": "oklch(0.775 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.775,
+        0,
+        0
+      ],
+      "hex": "#b6b6b6"
+    },
+    "cssVar": "--palette-gray-dark-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/11",
+    "themes": {}
+  },
+  {
+    "id": "gray-dark.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f0f0f0",
+    "oklch": "oklch(0.955 0 0)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.955,
+        0,
+        0
+      ],
+      "hex": "#f0f0f0"
+    },
+    "cssVar": "--palette-gray-dark-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/gray-dark/12",
+    "themes": {}
+  },
+  {
+    "id": "blue.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fcfdfe",
+    "oklch": "oklch(0.994 0.002 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.994,
+        0.002,
+        255
+      ],
+      "hex": "#fcfdfe"
+    },
+    "cssVar": "--palette-blue-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/1",
+    "themes": {}
+  },
+  {
+    "id": "blue.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f5f9ff",
+    "oklch": "oklch(0.981 0.009 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.981,
+        0.009,
+        255
+      ],
+      "hex": "#f5f9ff"
+    },
+    "cssVar": "--palette-blue-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/2",
+    "themes": {}
+  },
+  {
+    "id": "blue.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#e8f2ff",
+    "oklch": "oklch(0.958 0.02 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.02,
+        255
+      ],
+      "hex": "#e8f2ff"
+    },
+    "cssVar": "--palette-blue-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/3",
+    "themes": {}
+  },
+  {
+    "id": "blue.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#dcebff",
+    "oklch": "oklch(0.935 0.031 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.935,
+        0.031,
+        255
+      ],
+      "hex": "#dcebff"
+    },
+    "cssVar": "--palette-blue-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/4",
+    "themes": {}
+  },
+  {
+    "id": "blue.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#cce2ff",
+    "oklch": "oklch(0.906 0.046 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.906,
+        0.046,
+        255
+      ],
+      "hex": "#cce2ff"
+    },
+    "cssVar": "--palette-blue-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/5",
+    "themes": {}
+  },
+  {
+    "id": "blue.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#bad8fe",
+    "oklch": "oklch(0.872 0.063 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.872,
+        0.063,
+        255
+      ],
+      "hex": "#bad8fe"
+    },
+    "cssVar": "--palette-blue-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/6",
+    "themes": {}
+  },
+  {
+    "id": "blue.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#99c6ff",
+    "oklch": "oklch(0.815 0.094 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.094,
+        255
+      ],
+      "hex": "#99c6ff"
+    },
+    "cssVar": "--palette-blue-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/7",
+    "themes": {}
+  },
+  {
+    "id": "blue.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#6aacff",
+    "oklch": "oklch(0.735 0.139 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.735,
+        0.139,
+        255
+      ],
+      "hex": "#6aacff"
+    },
+    "cssVar": "--palette-blue-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/8",
+    "themes": {}
+  },
+  {
+    "id": "blue.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#127eee",
+    "oklch": "oklch(0.6 0.19 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6,
+        0.19,
+        255
+      ],
+      "hex": "#127eee"
+    },
+    "cssVar": "--palette-blue-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/9",
+    "themes": {}
+  },
+  {
+    "id": "blue.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#0270da",
+    "oklch": "oklch(0.555 0.182 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.555,
+        0.182,
+        255
+      ],
+      "hex": "#0270da"
+    },
+    "cssVar": "--palette-blue-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/10",
+    "themes": {}
+  },
+  {
+    "id": "blue.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#1363ba",
+    "oklch": "oklch(0.505 0.155 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.155,
+        255
+      ],
+      "hex": "#1363ba"
+    },
+    "cssVar": "--palette-blue-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/11",
+    "themes": {}
+  },
+  {
+    "id": "blue.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#0b3260",
+    "oklch": "oklch(0.32 0.091 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.32,
+        0.091,
+        255
+      ],
+      "hex": "#0b3260"
+    },
+    "cssVar": "--palette-blue-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue/12",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#10141a",
+    "oklch": "oklch(0.19 0.014 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.19,
+        0.014,
+        255
+      ],
+      "hex": "#10141a"
+    },
+    "cssVar": "--palette-blue-dark-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/1",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#131b24",
+    "oklch": "oklch(0.218 0.022 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.218,
+        0.022,
+        255
+      ],
+      "hex": "#131b24"
+    },
+    "cssVar": "--palette-blue-dark-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/2",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#162539",
+    "oklch": "oklch(0.262 0.042 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.262,
+        0.042,
+        255
+      ],
+      "hex": "#162539"
+    },
+    "cssVar": "--palette-blue-dark-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/3",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#172c48",
+    "oklch": "oklch(0.292 0.058 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.292,
+        0.058,
+        255
+      ],
+      "hex": "#172c48"
+    },
+    "cssVar": "--palette-blue-dark-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/4",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#173457",
+    "oklch": "oklch(0.322 0.072 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.322,
+        0.072,
+        255
+      ],
+      "hex": "#173457"
+    },
+    "cssVar": "--palette-blue-dark-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/5",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#1a3e69",
+    "oklch": "oklch(0.36 0.086 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.36,
+        0.086,
+        255
+      ],
+      "hex": "#1a3e69"
+    },
+    "cssVar": "--palette-blue-dark-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/6",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#204c82",
+    "oklch": "oklch(0.415 0.102 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.415,
+        0.102,
+        255
+      ],
+      "hex": "#204c82"
+    },
+    "cssVar": "--palette-blue-dark-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/7",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#2a62a6",
+    "oklch": "oklch(0.495 0.124 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.495,
+        0.124,
+        255
+      ],
+      "hex": "#2a62a6"
+    },
+    "cssVar": "--palette-blue-dark-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/8",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#127eee",
+    "oklch": "oklch(0.6 0.19 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6,
+        0.19,
+        255
+      ],
+      "hex": "#127eee"
+    },
+    "cssVar": "--palette-blue-dark-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/9",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#308df9",
+    "oklch": "oklch(0.645 0.182 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.645,
+        0.182,
+        255
+      ],
+      "hex": "#308df9"
+    },
+    "cssVar": "--palette-blue-dark-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/10",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#8bbeff",
+    "oklch": "oklch(0.79 0.108 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.79,
+        0.108,
+        255
+      ],
+      "hex": "#8bbeff"
+    },
+    "cssVar": "--palette-blue-dark-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/11",
+    "themes": {}
+  },
+  {
+    "id": "blue-dark.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#dfedff",
+    "oklch": "oklch(0.94 0.029 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.94,
+        0.029,
+        255
+      ],
+      "hex": "#dfedff"
+    },
+    "cssVar": "--palette-blue-dark-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/blue-dark/12",
+    "themes": {}
+  },
+  {
+    "id": "green.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fafefb",
+    "oklch": "oklch(0.994 0.006 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.994,
+        0.006,
+        150
+      ],
+      "hex": "#fafefb"
+    },
+    "cssVar": "--palette-green-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/1",
+    "themes": {}
+  },
+  {
+    "id": "green.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f3fcf4",
+    "oklch": "oklch(0.981 0.014 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.981,
+        0.014,
+        150
+      ],
+      "hex": "#f3fcf4"
+    },
+    "cssVar": "--palette-green-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/2",
+    "themes": {}
+  },
+  {
+    "id": "green.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#e3f8e6",
+    "oklch": "oklch(0.958 0.032 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.032,
+        150
+      ],
+      "hex": "#e3f8e6"
+    },
+    "cssVar": "--palette-green-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/3",
+    "themes": {}
+  },
+  {
+    "id": "green.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#d3f4d8",
+    "oklch": "oklch(0.935 0.05 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.935,
+        0.05,
+        150
+      ],
+      "hex": "#d3f4d8"
+    },
+    "cssVar": "--palette-green-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/4",
+    "themes": {}
+  },
+  {
+    "id": "green.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#c1edc9",
+    "oklch": "oklch(0.906 0.068 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.906,
+        0.068,
+        150
+      ],
+      "hex": "#c1edc9"
+    },
+    "cssVar": "--palette-green-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/5",
+    "themes": {}
+  },
+  {
+    "id": "green.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ace6b7",
+    "oklch": "oklch(0.872 0.088 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.872,
+        0.088,
+        150
+      ],
+      "hex": "#ace6b7"
+    },
+    "cssVar": "--palette-green-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/6",
+    "themes": {}
+  },
+  {
+    "id": "green.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#8dd79d",
+    "oklch": "oklch(0.815 0.11 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.11,
+        150
+      ],
+      "hex": "#8dd79d"
+    },
+    "cssVar": "--palette-green-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/7",
+    "themes": {}
+  },
+  {
+    "id": "green.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#60c279",
+    "oklch": "oklch(0.735 0.14 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.735,
+        0.14,
+        150
+      ],
+      "hex": "#60c279"
+    },
+    "cssVar": "--palette-green-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/8",
+    "themes": {}
+  },
+  {
+    "id": "green.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#2aa654",
+    "oklch": "oklch(0.64 0.16 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.64,
+        0.16,
+        150
+      ],
+      "hex": "#2aa654"
+    },
+    "cssVar": "--palette-green-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/9",
+    "themes": {}
+  },
+  {
+    "id": "green.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#1e974a",
+    "oklch": "oklch(0.595 0.153 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.595,
+        0.153,
+        150
+      ],
+      "hex": "#1e974a"
+    },
+    "cssVar": "--palette-green-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/10",
+    "themes": {}
+  },
+  {
+    "id": "green.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#147839",
+    "oklch": "oklch(0.505 0.131 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.131,
+        150
+      ],
+      "hex": "#147839"
+    },
+    "cssVar": "--palette-green-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/11",
+    "themes": {}
+  },
+  {
+    "id": "green.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#0e3d1d",
+    "oklch": "oklch(0.32 0.076 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.32,
+        0.076,
+        150
+      ],
+      "hex": "#0e3d1d"
+    },
+    "cssVar": "--palette-green-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green/12",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#0f1610",
+    "oklch": "oklch(0.19 0.014 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.19,
+        0.014,
+        150
+      ],
+      "hex": "#0f1610"
+    },
+    "cssVar": "--palette-green-dark-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/1",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#131d15",
+    "oklch": "oklch(0.218 0.022 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.218,
+        0.022,
+        150
+      ],
+      "hex": "#131d15"
+    },
+    "cssVar": "--palette-green-dark-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/2",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#142a19",
+    "oklch": "oklch(0.262 0.042 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.262,
+        0.042,
+        150
+      ],
+      "hex": "#142a19"
+    },
+    "cssVar": "--palette-green-dark-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/3",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#13341c",
+    "oklch": "oklch(0.292 0.058 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.292,
+        0.058,
+        150
+      ],
+      "hex": "#13341c"
+    },
+    "cssVar": "--palette-green-dark-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/4",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#123d1f",
+    "oklch": "oklch(0.322 0.072 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.322,
+        0.072,
+        150
+      ],
+      "hex": "#123d1f"
+    },
+    "cssVar": "--palette-green-dark-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/5",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#124923",
+    "oklch": "oklch(0.36 0.086 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.36,
+        0.086,
+        150
+      ],
+      "hex": "#124923"
+    },
+    "cssVar": "--palette-green-dark-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/6",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#155b2c",
+    "oklch": "oklch(0.415 0.102 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.415,
+        0.102,
+        150
+      ],
+      "hex": "#155b2c"
+    },
+    "cssVar": "--palette-green-dark-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/7",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#1a7539",
+    "oklch": "oklch(0.495 0.124 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.495,
+        0.124,
+        150
+      ],
+      "hex": "#1a7539"
+    },
+    "cssVar": "--palette-green-dark-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/8",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#2aa654",
+    "oklch": "oklch(0.64 0.16 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.64,
+        0.16,
+        150
+      ],
+      "hex": "#2aa654"
+    },
+    "cssVar": "--palette-green-dark-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/9",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#44b365",
+    "oklch": "oklch(0.685 0.153 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.685,
+        0.153,
+        150
+      ],
+      "hex": "#44b365"
+    },
+    "cssVar": "--palette-green-dark-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/10",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#82cf93",
+    "oklch": "oklch(0.79 0.115 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.79,
+        0.115,
+        150
+      ],
+      "hex": "#82cf93"
+    },
+    "cssVar": "--palette-green-dark-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/11",
+    "themes": {}
+  },
+  {
+    "id": "green-dark.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#d5f5db",
+    "oklch": "oklch(0.94 0.048 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.94,
+        0.048,
+        150
+      ],
+      "hex": "#d5f5db"
+    },
+    "cssVar": "--palette-green-dark-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/green-dark/12",
+    "themes": {}
+  },
+  {
+    "id": "orange.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fffdfb",
+    "oklch": "oklch(0.994 0.003 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.994,
+        0.003,
+        55
+      ],
+      "hex": "#fffdfb"
+    },
+    "cssVar": "--palette-orange-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/1",
+    "themes": {}
+  },
+  {
+    "id": "orange.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fef7f3",
+    "oklch": "oklch(0.981 0.01 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.981,
+        0.01,
+        55
+      ],
+      "hex": "#fef7f3"
+    },
+    "cssVar": "--palette-orange-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/2",
+    "themes": {}
+  },
+  {
+    "id": "orange.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffede2",
+    "oklch": "oklch(0.958 0.024 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.024,
+        55
+      ],
+      "hex": "#ffede2"
+    },
+    "cssVar": "--palette-orange-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/3",
+    "themes": {}
+  },
+  {
+    "id": "orange.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffe4d2",
+    "oklch": "oklch(0.935 0.038 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.935,
+        0.038,
+        55
+      ],
+      "hex": "#ffe4d2"
+    },
+    "cssVar": "--palette-orange-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/4",
+    "themes": {}
+  },
+  {
+    "id": "orange.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffd7bd",
+    "oklch": "oklch(0.906 0.057 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.906,
+        0.057,
+        55
+      ],
+      "hex": "#ffd7bd"
+    },
+    "cssVar": "--palette-orange-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/5",
+    "themes": {}
+  },
+  {
+    "id": "orange.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffc8a3",
+    "oklch": "oklch(0.872 0.079 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.872,
+        0.079,
+        55
+      ],
+      "hex": "#ffc8a3"
+    },
+    "cssVar": "--palette-orange-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/6",
+    "themes": {}
+  },
+  {
+    "id": "orange.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#faaf7c",
+    "oklch": "oklch(0.815 0.11 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.11,
+        55
+      ],
+      "hex": "#faaf7c"
+    },
+    "cssVar": "--palette-orange-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/7",
+    "themes": {}
+  },
+  {
+    "id": "orange.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f89a56",
+    "oklch": "oklch(0.77 0.14 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.77,
+        0.14,
+        55
+      ],
+      "hex": "#f89a56"
+    },
+    "cssVar": "--palette-orange-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/8",
+    "themes": {}
+  },
+  {
+    "id": "orange.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f3821d",
+    "oklch": "oklch(0.72 0.17 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.72,
+        0.17,
+        55
+      ],
+      "hex": "#f3821d"
+    },
+    "cssVar": "--palette-orange-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/9",
+    "themes": {}
+  },
+  {
+    "id": "orange.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#e17610",
+    "oklch": "oklch(0.675 0.163 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.675,
+        0.163,
+        55
+      ],
+      "hex": "#e17610"
+    },
+    "cssVar": "--palette-orange-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/10",
+    "themes": {}
+  },
+  {
+    "id": "orange.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#994d00",
+    "oklch": "oklch(0.505 0.125 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.125,
+        55
+      ],
+      "hex": "#994d00"
+    },
+    "cssVar": "--palette-orange-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/11",
+    "themes": {}
+  },
+  {
+    "id": "orange.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#502600",
+    "oklch": "oklch(0.32 0.079 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.32,
+        0.079,
+        55
+      ],
+      "hex": "#502600"
+    },
+    "cssVar": "--palette-orange-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange/12",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#19120e",
+    "oklch": "oklch(0.19 0.014 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.19,
+        0.014,
+        55
+      ],
+      "hex": "#19120e"
+    },
+    "cssVar": "--palette-orange-dark-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/1",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#221710",
+    "oklch": "oklch(0.218 0.022 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.218,
+        0.022,
+        55
+      ],
+      "hex": "#221710"
+    },
+    "cssVar": "--palette-orange-dark-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/2",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#341f10",
+    "oklch": "oklch(0.262 0.042 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.262,
+        0.042,
+        55
+      ],
+      "hex": "#341f10"
+    },
+    "cssVar": "--palette-orange-dark-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/3",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#42230c",
+    "oklch": "oklch(0.292 0.058 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.292,
+        0.058,
+        55
+      ],
+      "hex": "#42230c"
+    },
+    "cssVar": "--palette-orange-dark-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/4",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#4f2808",
+    "oklch": "oklch(0.322 0.072 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.322,
+        0.072,
+        55
+      ],
+      "hex": "#4f2808"
+    },
+    "cssVar": "--palette-orange-dark-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/5",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#5e2e04",
+    "oklch": "oklch(0.36 0.086 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.36,
+        0.086,
+        55
+      ],
+      "hex": "#5e2e04"
+    },
+    "cssVar": "--palette-orange-dark-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/6",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#743901",
+    "oklch": "oklch(0.415 0.102 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.415,
+        0.102,
+        55
+      ],
+      "hex": "#743901"
+    },
+    "cssVar": "--palette-orange-dark-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/7",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#954b01",
+    "oklch": "oklch(0.495 0.122 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.495,
+        0.122,
+        55
+      ],
+      "hex": "#954b01"
+    },
+    "cssVar": "--palette-orange-dark-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/8",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f3821d",
+    "oklch": "oklch(0.72 0.17 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.72,
+        0.17,
+        55
+      ],
+      "hex": "#f3821d"
+    },
+    "cssVar": "--palette-orange-dark-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/9",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ff9440",
+    "oklch": "oklch(0.765 0.16 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.765,
+        0.16,
+        55
+      ],
+      "hex": "#ff9440"
+    },
+    "cssVar": "--palette-orange-dark-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/10",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f7a56b",
+    "oklch": "oklch(0.79 0.122 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.79,
+        0.122,
+        55
+      ],
+      "hex": "#f7a56b"
+    },
+    "cssVar": "--palette-orange-dark-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/11",
+    "themes": {}
+  },
+  {
+    "id": "orange-dark.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffe6d6",
+    "oklch": "oklch(0.94 0.035 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.94,
+        0.035,
+        55
+      ],
+      "hex": "#ffe6d6"
+    },
+    "cssVar": "--palette-orange-dark-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/orange-dark/12",
+    "themes": {}
+  },
+  {
+    "id": "red.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fefdfc",
+    "oklch": "oklch(0.994 0.002 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.994,
+        0.002,
+        25
+      ],
+      "hex": "#fefdfc"
+    },
+    "cssVar": "--palette-red-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/1",
+    "themes": {}
+  },
+  {
+    "id": "red.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#fff7f6",
+    "oklch": "oklch(0.981 0.009 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.981,
+        0.009,
+        25
+      ],
+      "hex": "#fff7f6"
+    },
+    "cssVar": "--palette-red-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/2",
+    "themes": {}
+  },
+  {
+    "id": "red.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffecea",
+    "oklch": "oklch(0.958 0.02 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.02,
+        25
+      ],
+      "hex": "#ffecea"
+    },
+    "cssVar": "--palette-red-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/3",
+    "themes": {}
+  },
+  {
+    "id": "red.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffe2df",
+    "oklch": "oklch(0.935 0.032 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.935,
+        0.032,
+        25
+      ],
+      "hex": "#ffe2df"
+    },
+    "cssVar": "--palette-red-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/4",
+    "themes": {}
+  },
+  {
+    "id": "red.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffd4d0",
+    "oklch": "oklch(0.906 0.048 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.906,
+        0.048,
+        25
+      ],
+      "hex": "#ffd4d0"
+    },
+    "cssVar": "--palette-red-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/5",
+    "themes": {}
+  },
+  {
+    "id": "red.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffc4be",
+    "oklch": "oklch(0.872 0.068 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.872,
+        0.068,
+        25
+      ],
+      "hex": "#ffc4be"
+    },
+    "cssVar": "--palette-red-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/6",
+    "themes": {}
+  },
+  {
+    "id": "red.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffa8a0",
+    "oklch": "oklch(0.815 0.104 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.104,
+        25
+      ],
+      "hex": "#ffa8a0"
+    },
+    "cssVar": "--palette-red-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/7",
+    "themes": {}
+  },
+  {
+    "id": "red.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f5837c",
+    "oklch": "oklch(0.735 0.14 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.735,
+        0.14,
+        25
+      ],
+      "hex": "#f5837c"
+    },
+    "cssVar": "--palette-red-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/8",
+    "themes": {}
+  },
+  {
+    "id": "red.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#de3b3d",
+    "oklch": "oklch(0.6 0.2 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6,
+        0.2,
+        25
+      ],
+      "hex": "#de3b3d"
+    },
+    "cssVar": "--palette-red-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/9",
+    "themes": {}
+  },
+  {
+    "id": "red.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#cb2f33",
+    "oklch": "oklch(0.555 0.192 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.555,
+        0.192,
+        25
+      ],
+      "hex": "#cb2f33"
+    },
+    "cssVar": "--palette-red-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/10",
+    "themes": {}
+  },
+  {
+    "id": "red.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#af3030",
+    "oklch": "oklch(0.505 0.164 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.164,
+        25
+      ],
+      "hex": "#af3030"
+    },
+    "cssVar": "--palette-red-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/11",
+    "themes": {}
+  },
+  {
+    "id": "red.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#5a1918",
+    "oklch": "oklch(0.32 0.096 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.32,
+        0.096,
+        25
+      ],
+      "hex": "#5a1918"
+    },
+    "cssVar": "--palette-red-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red/12",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.1",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#1a1111",
+    "oklch": "oklch(0.19 0.014 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.19,
+        0.014,
+        25
+      ],
+      "hex": "#1a1111"
+    },
+    "cssVar": "--palette-red-dark-1",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/1",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.2",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#231615",
+    "oklch": "oklch(0.218 0.022 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.218,
+        0.022,
+        25
+      ],
+      "hex": "#231615"
+    },
+    "cssVar": "--palette-red-dark-2",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/2",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.3",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#361c1a",
+    "oklch": "oklch(0.262 0.042 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.262,
+        0.042,
+        25
+      ],
+      "hex": "#361c1a"
+    },
+    "cssVar": "--palette-red-dark-3",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/3",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.4",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#441f1d",
+    "oklch": "oklch(0.292 0.058 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.292,
+        0.058,
+        25
+      ],
+      "hex": "#441f1d"
+    },
+    "cssVar": "--palette-red-dark-4",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/4",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.5",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#522320",
+    "oklch": "oklch(0.322 0.072 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.322,
+        0.072,
+        25
+      ],
+      "hex": "#522320"
+    },
+    "cssVar": "--palette-red-dark-5",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/5",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.6",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#632825",
+    "oklch": "oklch(0.36 0.086 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.36,
+        0.086,
+        25
+      ],
+      "hex": "#632825"
+    },
+    "cssVar": "--palette-red-dark-6",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/6",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.7",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#7a312e",
+    "oklch": "oklch(0.415 0.102 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.415,
+        0.102,
+        25
+      ],
+      "hex": "#7a312e"
+    },
+    "cssVar": "--palette-red-dark-7",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/7",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.8",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#9c403c",
+    "oklch": "oklch(0.495 0.124 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.495,
+        0.124,
+        25
+      ],
+      "hex": "#9c403c"
+    },
+    "cssVar": "--palette-red-dark-8",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/8",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.9",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#de3b3d",
+    "oklch": "oklch(0.6 0.2 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6,
+        0.2,
+        25
+      ],
+      "hex": "#de3b3d"
+    },
+    "cssVar": "--palette-red-dark-9",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/9",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ec504e",
+    "oklch": "oklch(0.645 0.192 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.645,
+        0.192,
+        25
+      ],
+      "hex": "#ec504e"
+    },
+    "cssVar": "--palette-red-dark-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/10",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ff9b93",
+    "oklch": "oklch(0.79 0.121 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.79,
+        0.121,
+        25
+      ],
+      "hex": "#ff9b93"
+    },
+    "cssVar": "--palette-red-dark-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/11",
+    "themes": {}
+  },
+  {
+    "id": "red-dark.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ffe4e1",
+    "oklch": "oklch(0.94 0.03 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.94,
+        0.03,
+        25
+      ],
+      "hex": "#ffe4e1"
+    },
+    "cssVar": "--palette-red-dark-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/red-dark/12",
+    "themes": {}
   },
   {
     "id": "radius.xs",
@@ -867,13 +3819,16 @@
     "description": "Things nested inside a 4px control: a segment, a keyboard hint.",
     "aliasOf": null,
     "css": "3px",
+    "oklch": null,
     "value": {
       "value": 3,
       "unit": "px"
     },
     "cssVar": "--radius-xs",
     "utility": "rounded-xs",
-    "source": "manifest/tokens/radius.tokens.json#/radius/xs"
+    "palette": false,
+    "source": "manifest/tokens/radius.tokens.json#/radius/xs",
+    "themes": {}
   },
   {
     "id": "radius.sm",
@@ -881,13 +3836,16 @@
     "description": "The default: panels, buttons, inputs, badges, menus, dialogs.",
     "aliasOf": null,
     "css": "4px",
+    "oklch": null,
     "value": {
       "value": 4,
       "unit": "px"
     },
     "cssVar": "--radius-sm",
     "utility": "rounded-sm",
-    "source": "manifest/tokens/radius.tokens.json#/radius/sm"
+    "palette": false,
+    "source": "manifest/tokens/radius.tokens.json#/radius/sm",
+    "themes": {}
   },
   {
     "id": "radius.md",
@@ -895,13 +3853,16 @@
     "description": "Icon tiles.",
     "aliasOf": null,
     "css": "8px",
+    "oklch": null,
     "value": {
       "value": 8,
       "unit": "px"
     },
     "cssVar": "--radius-md",
     "utility": "rounded-md",
-    "source": "manifest/tokens/radius.tokens.json#/radius/md"
+    "palette": false,
+    "source": "manifest/tokens/radius.tokens.json#/radius/md",
+    "themes": {}
   },
   {
     "id": "radius.full",
@@ -909,13 +3870,16 @@
     "description": "Avatars and status dots.",
     "aliasOf": null,
     "css": "9999px",
+    "oklch": null,
     "value": {
       "value": 9999,
       "unit": "px"
     },
     "cssVar": "--radius-full",
     "utility": "rounded-full",
-    "source": "manifest/tokens/radius.tokens.json#/radius/full"
+    "palette": false,
+    "source": "manifest/tokens/radius.tokens.json#/radius/full",
+    "themes": {}
   },
   {
     "id": "shadow.raised",
@@ -923,6 +3887,7 @@
     "description": "The selected segment in a segmented control.",
     "aliasOf": null,
     "css": "0px 1px 2px 0px #0000000f",
+    "oklch": null,
     "value": {
       "color": {
         "colorSpace": "srgb",
@@ -953,7 +3918,9 @@
     },
     "cssVar": "--shadow-raised",
     "utility": "shadow-raised",
-    "source": "manifest/tokens/shadow.tokens.json#/shadow/raised"
+    "palette": false,
+    "source": "manifest/tokens/shadow.tokens.json#/shadow/raised",
+    "themes": {}
   },
   {
     "id": "shadow.popover",
@@ -961,6 +3928,7 @@
     "description": "Menus, popovers and tooltips.",
     "aliasOf": null,
     "css": "0px 8px 24px 0px #00000014, 0px 1px 2px 0px #0000000a",
+    "oklch": null,
     "value": [
       {
         "color": {
@@ -1021,7 +3989,9 @@
     ],
     "cssVar": "--shadow-popover",
     "utility": "shadow-popover",
-    "source": "manifest/tokens/shadow.tokens.json#/shadow/popover"
+    "palette": false,
+    "source": "manifest/tokens/shadow.tokens.json#/shadow/popover",
+    "themes": {}
   },
   {
     "id": "shadow.dialog",
@@ -1029,6 +3999,7 @@
     "description": "Dialogs.",
     "aliasOf": null,
     "css": "0px 16px 48px 0px #00000029, 0px 2px 6px 0px #0000000f",
+    "oklch": null,
     "value": [
       {
         "color": {
@@ -1089,7 +4060,9 @@
     ],
     "cssVar": "--shadow-dialog",
     "utility": "shadow-dialog",
-    "source": "manifest/tokens/shadow.tokens.json#/shadow/dialog"
+    "palette": false,
+    "source": "manifest/tokens/shadow.tokens.json#/shadow/dialog",
+    "themes": {}
   },
   {
     "id": "size.icon.sm",
@@ -1097,13 +4070,16 @@
     "description": "Icons inside badges, carets and small buttons.",
     "aliasOf": null,
     "css": "12px",
+    "oklch": null,
     "value": {
       "value": 12,
       "unit": "px"
     },
     "cssVar": "--spacing-icon-sm",
     "utility": "size-icon-sm",
-    "source": "manifest/tokens/size.tokens.json#/size/icon/sm"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/icon/sm",
+    "themes": {}
   },
   {
     "id": "size.icon.md",
@@ -1111,13 +4087,16 @@
     "description": "The default icon size.",
     "aliasOf": null,
     "css": "16px",
+    "oklch": null,
     "value": {
       "value": 16,
       "unit": "px"
     },
     "cssVar": "--spacing-icon-md",
     "utility": "size-icon-md",
-    "source": "manifest/tokens/size.tokens.json#/size/icon/md"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/icon/md",
+    "themes": {}
   },
   {
     "id": "size.avatar.sm",
@@ -1125,13 +4104,16 @@
     "description": "People in tables, menus and the account box.",
     "aliasOf": null,
     "css": "20px",
+    "oklch": null,
     "value": {
       "value": 20,
       "unit": "px"
     },
     "cssVar": "--spacing-avatar-sm",
     "utility": "size-avatar-sm",
-    "source": "manifest/tokens/size.tokens.json#/size/avatar/sm"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/avatar/sm",
+    "themes": {}
   },
   {
     "id": "size.avatar.lg",
@@ -1139,13 +4121,16 @@
     "description": "A person's detail panel header.",
     "aliasOf": null,
     "css": "40px",
+    "oklch": null,
     "value": {
       "value": 40,
       "unit": "px"
     },
     "cssVar": "--spacing-avatar-lg",
     "utility": "size-avatar-lg",
-    "source": "manifest/tokens/size.tokens.json#/size/avatar/lg"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/avatar/lg",
+    "themes": {}
   },
   {
     "id": "size.tile",
@@ -1153,13 +4138,16 @@
     "description": "The icon tile that starts a canvas row.",
     "aliasOf": null,
     "css": "32px",
+    "oklch": null,
     "value": {
       "value": 32,
       "unit": "px"
     },
     "cssVar": "--spacing-tile",
     "utility": "size-tile",
-    "source": "manifest/tokens/size.tokens.json#/size/tile"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/tile",
+    "themes": {}
   },
   {
     "id": "size.control.sm",
@@ -1167,13 +4155,16 @@
     "description": "Nav items and segments inside a segmented control.",
     "aliasOf": null,
     "css": "28px",
+    "oklch": null,
     "value": {
       "value": 28,
       "unit": "px"
     },
     "cssVar": "--spacing-control-sm",
     "utility": "h-control-sm",
-    "source": "manifest/tokens/size.tokens.json#/size/control/sm"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/control/sm",
+    "themes": {}
   },
   {
     "id": "size.control.md",
@@ -1181,13 +4172,16 @@
     "description": "Buttons, inputs, filters and the space switcher.",
     "aliasOf": null,
     "css": "32px",
+    "oklch": null,
     "value": {
       "value": 32,
       "unit": "px"
     },
     "cssVar": "--spacing-control-md",
     "utility": "h-control-md",
-    "source": "manifest/tokens/size.tokens.json#/size/control/md"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/control/md",
+    "themes": {}
   },
   {
     "id": "size.control.lg",
@@ -1195,13 +4189,16 @@
     "description": "Selects in a side panel and the account box.",
     "aliasOf": null,
     "css": "36px",
+    "oklch": null,
     "value": {
       "value": 36,
       "unit": "px"
     },
     "cssVar": "--spacing-control-lg",
     "utility": "h-control-lg",
-    "source": "manifest/tokens/size.tokens.json#/size/control/lg"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/control/lg",
+    "themes": {}
   },
   {
     "id": "size.row.md",
@@ -1209,13 +4206,16 @@
     "description": "Table rows with one line of text, like members.",
     "aliasOf": null,
     "css": "52px",
+    "oklch": null,
     "value": {
       "value": 52,
       "unit": "px"
     },
     "cssVar": "--spacing-row-md",
     "utility": "h-row-md",
-    "source": "manifest/tokens/size.tokens.json#/size/row/md"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/row/md",
+    "themes": {}
   },
   {
     "id": "size.row.lg",
@@ -1223,13 +4223,16 @@
     "description": "Table rows with a title and a description, like canvases.",
     "aliasOf": null,
     "css": "56px",
+    "oklch": null,
     "value": {
       "value": 56,
       "unit": "px"
     },
     "cssVar": "--spacing-row-lg",
     "utility": "h-row-lg",
-    "source": "manifest/tokens/size.tokens.json#/size/row/lg"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/row/lg",
+    "themes": {}
   },
   {
     "id": "size.table-head",
@@ -1237,13 +4240,16 @@
     "description": "A table's header row.",
     "aliasOf": null,
     "css": "32px",
+    "oklch": null,
     "value": {
       "value": 32,
       "unit": "px"
     },
     "cssVar": "--spacing-table-head",
     "utility": "h-table-head",
-    "source": "manifest/tokens/size.tokens.json#/size/table-head"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/table-head",
+    "themes": {}
   },
   {
     "id": "size.header",
@@ -1251,13 +4257,16 @@
     "description": "A page header.",
     "aliasOf": null,
     "css": "52px",
+    "oklch": null,
     "value": {
       "value": 52,
       "unit": "px"
     },
     "cssVar": "--spacing-header",
     "utility": "h-header",
-    "source": "manifest/tokens/size.tokens.json#/size/header"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/header",
+    "themes": {}
   },
   {
     "id": "size.sidebar",
@@ -1265,13 +4274,16 @@
     "description": "The navigation panel.",
     "aliasOf": null,
     "css": "248px",
+    "oklch": null,
     "value": {
       "value": 248,
       "unit": "px"
     },
     "cssVar": "--spacing-sidebar",
     "utility": "w-sidebar",
-    "source": "manifest/tokens/size.tokens.json#/size/sidebar"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/sidebar",
+    "themes": {}
   },
   {
     "id": "size.panel",
@@ -1279,13 +4291,16 @@
     "description": "A detail panel on the right.",
     "aliasOf": null,
     "css": "320px",
+    "oklch": null,
     "value": {
       "value": 320,
       "unit": "px"
     },
     "cssVar": "--spacing-panel",
     "utility": "w-panel",
-    "source": "manifest/tokens/size.tokens.json#/size/panel"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/panel",
+    "themes": {}
   },
   {
     "id": "size.popover",
@@ -1293,13 +4308,16 @@
     "description": "Popovers and menus with descriptions.",
     "aliasOf": null,
     "css": "300px",
+    "oklch": null,
     "value": {
       "value": 300,
       "unit": "px"
     },
     "cssVar": "--spacing-popover",
     "utility": "w-popover",
-    "source": "manifest/tokens/size.tokens.json#/size/popover"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/popover",
+    "themes": {}
   },
   {
     "id": "size.dialog",
@@ -1307,13 +4325,16 @@
     "description": "A dialog.",
     "aliasOf": null,
     "css": "520px",
+    "oklch": null,
     "value": {
       "value": 520,
       "unit": "px"
     },
     "cssVar": "--spacing-dialog",
     "utility": "w-dialog",
-    "source": "manifest/tokens/size.tokens.json#/size/dialog"
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/dialog",
+    "themes": {}
   },
   {
     "id": "space.unit",
@@ -1321,13 +4342,16 @@
     "description": "The multiplier behind every spacing and sizing utility.",
     "aliasOf": null,
     "css": "1px",
+    "oklch": null,
     "value": {
       "value": 1,
       "unit": "px"
     },
     "cssVar": "--spacing",
     "utility": "p-12 = 12px",
-    "source": "manifest/tokens/space.tokens.json#/space/unit"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/unit",
+    "themes": {}
   },
   {
     "id": "space.scale.0",
@@ -1335,13 +4359,16 @@
     "description": null,
     "aliasOf": null,
     "css": "0px",
+    "oklch": null,
     "value": {
       "value": 0,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-0 · gap-0",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/0"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/0",
+    "themes": {}
   },
   {
     "id": "space.scale.2",
@@ -1349,13 +4376,16 @@
     "description": "Inside segmented controls and quick filter groups.",
     "aliasOf": null,
     "css": "2px",
+    "oklch": null,
     "value": {
       "value": 2,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-2 · gap-2",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/2"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/2",
+    "themes": {}
   },
   {
     "id": "space.scale.4",
@@ -1363,13 +4393,16 @@
     "description": "Popover padding, gaps between chips.",
     "aliasOf": null,
     "css": "4px",
+    "oklch": null,
     "value": {
       "value": 4,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-4 · gap-4",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/4"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/4",
+    "themes": {}
   },
   {
     "id": "space.scale.6",
@@ -1377,13 +4410,16 @@
     "description": "App gutter between panels, icon-to-label in small controls.",
     "aliasOf": null,
     "css": "6px",
+    "oklch": null,
     "value": {
       "value": 6,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-6 · gap-6",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/6"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/6",
+    "themes": {}
   },
   {
     "id": "space.scale.8",
@@ -1391,13 +4427,16 @@
     "description": "Icon-to-label, nav item padding, gaps in a row of controls.",
     "aliasOf": null,
     "css": "8px",
+    "oklch": null,
     "value": {
       "value": 8,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-8 · gap-8",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/8"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/8",
+    "themes": {}
   },
   {
     "id": "space.scale.10",
@@ -1405,13 +4444,16 @@
     "description": "Sidebar padding, input padding.",
     "aliasOf": null,
     "css": "10px",
+    "oklch": null,
     "value": {
       "value": 10,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-10 · gap-10",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/10"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/10",
+    "themes": {}
   },
   {
     "id": "space.scale.12",
@@ -1419,13 +4461,16 @@
     "description": "Gaps between sidebar groups, button padding.",
     "aliasOf": null,
     "css": "12px",
+    "oklch": null,
     "value": {
       "value": 12,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-12 · gap-12",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/12"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/12",
+    "themes": {}
   },
   {
     "id": "space.scale.16",
@@ -1433,13 +4478,16 @@
     "description": "Page and table side padding, dialog padding.",
     "aliasOf": null,
     "css": "16px",
+    "oklch": null,
     "value": {
       "value": 16,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-16 · gap-16",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/16"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/16",
+    "themes": {}
   },
   {
     "id": "space.scale.20",
@@ -1447,13 +4495,16 @@
     "description": "Gaps between table columns.",
     "aliasOf": null,
     "css": "20px",
+    "oklch": null,
     "value": {
       "value": 20,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-20 · gap-20",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/20"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/20",
+    "themes": {}
   },
   {
     "id": "space.scale.24",
@@ -1461,13 +4512,16 @@
     "description": "Space between sections inside a page.",
     "aliasOf": null,
     "css": "24px",
+    "oklch": null,
     "value": {
       "value": 24,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-24 · gap-24",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/24"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/24",
+    "themes": {}
   },
   {
     "id": "space.scale.32",
@@ -1475,13 +4529,16 @@
     "description": "Space above a page heading.",
     "aliasOf": null,
     "css": "32px",
+    "oklch": null,
     "value": {
       "value": 32,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-32 · gap-32",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/32"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/32",
+    "themes": {}
   },
   {
     "id": "space.scale.48",
@@ -1489,13 +4546,16 @@
     "description": "Space between major page sections.",
     "aliasOf": null,
     "css": "48px",
+    "oklch": null,
     "value": {
       "value": 48,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-48 · gap-48",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/48"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/48",
+    "themes": {}
   },
   {
     "id": "space.scale.64",
@@ -1503,13 +4563,16 @@
     "description": "Empty-state padding.",
     "aliasOf": null,
     "css": "64px",
+    "oklch": null,
     "value": {
       "value": 64,
       "unit": "px"
     },
     "cssVar": null,
     "utility": "p-64 · gap-64",
-    "source": "manifest/tokens/space.tokens.json#/space/scale/64"
+    "palette": false,
+    "source": "manifest/tokens/space.tokens.json#/space/scale/64",
+    "themes": {}
   },
   {
     "id": "font.family.sans",
@@ -1517,6 +4580,7 @@
     "description": "Every piece of UI text.",
     "aliasOf": null,
     "css": "\"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": [
       "Inter Variable",
       "Inter",
@@ -1525,7 +4589,9 @@
     ],
     "cssVar": "--font-sans",
     "utility": "font-sans",
-    "source": "manifest/tokens/typography.tokens.json#/font/family/sans"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/font/family/sans",
+    "themes": {}
   },
   {
     "id": "font.family.mono",
@@ -1533,6 +4599,7 @@
     "description": "Code, YAML, ids and commands.",
     "aliasOf": null,
     "css": "\"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+    "oklch": null,
     "value": [
       "JetBrains Mono Variable",
       "JetBrains Mono",
@@ -1541,7 +4608,9 @@
     ],
     "cssVar": "--font-mono",
     "utility": "font-mono",
-    "source": "manifest/tokens/typography.tokens.json#/font/family/mono"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/font/family/mono",
+    "themes": {}
   },
   {
     "id": "font.weight.normal",
@@ -1549,10 +4618,13 @@
     "description": "Body text and descriptions.",
     "aliasOf": null,
     "css": "400",
+    "oklch": null,
     "value": 400,
     "cssVar": "--font-weight-normal",
     "utility": "font-normal",
-    "source": "manifest/tokens/typography.tokens.json#/font/weight/normal"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/font/weight/normal",
+    "themes": {}
   },
   {
     "id": "font.weight.medium",
@@ -1560,10 +4632,13 @@
     "description": "Names, labels and the current nav item.",
     "aliasOf": null,
     "css": "500",
+    "oklch": null,
     "value": 500,
     "cssVar": "--font-weight-medium",
     "utility": "font-medium",
-    "source": "manifest/tokens/typography.tokens.json#/font/weight/medium"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/font/weight/medium",
+    "themes": {}
   },
   {
     "id": "font.weight.semibold",
@@ -1571,10 +4646,13 @@
     "description": "Page titles and the space name.",
     "aliasOf": null,
     "css": "600",
+    "oklch": null,
     "value": 600,
     "cssVar": "--font-weight-semibold",
     "utility": "font-semibold",
-    "source": "manifest/tokens/typography.tokens.json#/font/weight/semibold"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/font/weight/semibold",
+    "themes": {}
   },
   {
     "id": "type.display",
@@ -1582,6 +4660,7 @@
     "description": "The name at the top of a design system entry page. 28 / 36.",
     "aliasOf": null,
     "css": "28px / 36px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1602,7 +4681,9 @@
     },
     "cssVar": "--text-display",
     "utility": "text-display",
-    "source": "manifest/tokens/typography.tokens.json#/type/display"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/display",
+    "themes": {}
   },
   {
     "id": "type.heading",
@@ -1610,6 +4691,7 @@
     "description": "Section headings on a long page, like an entry page. 20 / 28.",
     "aliasOf": null,
     "css": "20px / 28px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1630,7 +4712,9 @@
     },
     "cssVar": "--text-heading",
     "utility": "text-heading",
-    "source": "manifest/tokens/typography.tokens.json#/type/heading"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/heading",
+    "themes": {}
   },
   {
     "id": "type.title",
@@ -1638,6 +4722,7 @@
     "description": "Page titles. 18 / 24.",
     "aliasOf": null,
     "css": "18px / 24px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1658,7 +4743,9 @@
     },
     "cssVar": "--text-title",
     "utility": "text-title",
-    "source": "manifest/tokens/typography.tokens.json#/type/title"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/title",
+    "themes": {}
   },
   {
     "id": "type.lead",
@@ -1666,6 +4753,7 @@
     "description": "The one-line description under a display title. 16 / 24.",
     "aliasOf": null,
     "css": "16px / 24px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1686,7 +4774,9 @@
     },
     "cssVar": "--text-lead",
     "utility": "text-lead",
-    "source": "manifest/tokens/typography.tokens.json#/type/lead"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/lead",
+    "themes": {}
   },
   {
     "id": "type.body",
@@ -1694,6 +4784,7 @@
     "description": "The default for UI text, names and table cells. 14 / 20.",
     "aliasOf": null,
     "css": "14px / 20px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1714,7 +4805,9 @@
     },
     "cssVar": "--text-body",
     "utility": "text-body",
-    "source": "manifest/tokens/typography.tokens.json#/type/body"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/body",
+    "themes": {}
   },
   {
     "id": "type.label",
@@ -1722,6 +4815,7 @@
     "description": "Segmented controls and quick filters. 13 / 18.",
     "aliasOf": null,
     "css": "13px / 18px 500 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1742,7 +4836,9 @@
     },
     "cssVar": "--text-label",
     "utility": "text-label",
-    "source": "manifest/tokens/typography.tokens.json#/type/label"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/label",
+    "themes": {}
   },
   {
     "id": "type.small",
@@ -1750,6 +4846,7 @@
     "description": "Counts, column headers, ids, badges and hints. 12 / 16.",
     "aliasOf": null,
     "css": "12px / 16px 400 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1770,7 +4867,9 @@
     },
     "cssVar": "--text-small",
     "utility": "text-small",
-    "source": "manifest/tokens/typography.tokens.json#/type/small"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/small",
+    "themes": {}
   },
   {
     "id": "type.micro",
@@ -1778,6 +4877,7 @@
     "description": "Keyboard hints. 11 / 14.",
     "aliasOf": null,
     "css": "11px / 14px 500 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1798,7 +4898,9 @@
     },
     "cssVar": "--text-micro",
     "utility": "text-micro",
-    "source": "manifest/tokens/typography.tokens.json#/type/micro"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/micro",
+    "themes": {}
   },
   {
     "id": "type.initials",
@@ -1806,6 +4908,7 @@
     "description": "Initials inside a 20px avatar only. 9 / 12.",
     "aliasOf": null,
     "css": "9px / 12px 600 \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "Inter Variable",
@@ -1826,7 +4929,9 @@
     },
     "cssVar": "--text-initials",
     "utility": "text-initials",
-    "source": "manifest/tokens/typography.tokens.json#/type/initials"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/initials",
+    "themes": {}
   },
   {
     "id": "type.code",
@@ -1834,6 +4939,7 @@
     "description": "Inline code, ids and commands. 12 / 16.",
     "aliasOf": null,
     "css": "12px / 16px 400 \"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "JetBrains Mono Variable",
@@ -1854,7 +4960,9 @@
     },
     "cssVar": "--text-code",
     "utility": "text-code font-mono",
-    "source": "manifest/tokens/typography.tokens.json#/type/code"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/code",
+    "themes": {}
   },
   {
     "id": "type.code-block",
@@ -1862,6 +4970,7 @@
     "description": "Multi-line code and YAML. 12 / 20.",
     "aliasOf": null,
     "css": "12px / 20px 400 \"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+    "oklch": null,
     "value": {
       "fontFamily": [
         "JetBrains Mono Variable",
@@ -1882,6 +4991,8 @@
     },
     "cssVar": "--text-code-block",
     "utility": "text-code-block font-mono",
-    "source": "manifest/tokens/typography.tokens.json#/type/code-block"
+    "palette": false,
+    "source": "manifest/tokens/typography.tokens.json#/type/code-block",
+    "themes": {}
   }
 ]

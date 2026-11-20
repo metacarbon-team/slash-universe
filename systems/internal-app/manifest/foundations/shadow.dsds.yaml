@@ -24,7 +24,7 @@ entries:
           - level: must-not
             statement: Put a shadow on a panel, card or table. Use a border.
           - level: should
-            statement: Give anything that floats over the page a shadow, plus a default border.
+            statement: Give anything that floats over the page a shadow, plus a tertiary border.
       - kind: guidelines
         for: agent
         title: Tailwind

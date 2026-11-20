@@ -5,8 +5,8 @@
 import type { Metadata } from "next";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { manifest, tokens, type Token } from "@slash-universe/internal-app";
+import { ColorSpecimen } from "./color-specimen";
 import {
-  ColorSpecimen,
   IconSpecimen,
   MotionSpecimen,
   RadiusSpecimen,
@@ -44,7 +44,7 @@ const named = tokens.map((t) => ({ ...t, name: byId.get(t.id)?.name ?? t.id }));
 const tokensFor = (prefixes: string[]) => named.filter((t: Token) => prefixes.some((p) => t.id === p || t.id.startsWith(p + ".")));
 
 const SPECIMEN: Record<(typeof ORDER)[number], React.ReactNode> = {
-  color: <ColorSpecimen tokens={tokensFor(["color", "gray", "amber", "green", "red"])} />,
+  color: <ColorSpecimen tokens={named.filter((t) => t.palette || t.id.startsWith("color."))} />,
   typography: <TypeSpecimen tokens={tokensFor(["font", "type"])} />,
   space: <SpaceSpecimen tokens={tokensFor(["space"])} />,
   size: <SizeSpecimen tokens={tokensFor(["size"])} />,
@@ -72,24 +72,24 @@ function Text({ children }: { children: string }) {
 }
 
 const LEVEL: Record<string, string> = {
-  must: "bg-inverse text-inverse",
-  should: "bg-emphasis text-primary",
-  may: "border border-default text-secondary",
-  "should-not": "bg-emphasis text-danger",
-  "must-not": "border border-default text-danger",
+  must: "bg-inverse-primary text-inverse-primary",
+  should: "bg-muted text-primary",
+  may: "border border-tertiary text-secondary",
+  "should-not": "bg-muted text-danger",
+  "must-not": "border border-tertiary text-danger",
 };
 
 function Guidelines({ entry }: { entry: Entry }) {
   const sections = (entry.sections ?? []).filter((s) => s.kind === "guidelines");
   if (!sections.length) return null;
   return (
-    <div className="flex flex-col rounded-sm border border-default">
+    <div className="flex flex-col rounded-sm border border-tertiary">
       {sections.flatMap((section, si) =>
         (section.items ?? []).map((item, ii) => (
           <div
             key={`${si}-${ii}`}
-            className={`grid grid-cols-[88px_1fr] items-baseline gap-12 border-b border-divider px-12 py-10 last:border-b-0 ${
-              section.for === "agent" ? "bg-subtle" : ""
+            className={`grid grid-cols-[88px_1fr] items-baseline gap-12 border-b border-divider-secondary px-12 py-10 last:border-b-0 ${
+              section.for === "agent" ? "bg-secondary" : ""
             }`}
           >
             <span className="flex">
@@ -116,13 +116,13 @@ export default function FoundationsPage() {
   const foundations = ORDER.map((id) => byId.get(id)!).filter(Boolean);
   return (
     <div className="flex min-h-screen p-6">
-      <main className="flex min-w-0 flex-1 flex-col rounded-sm border border-default bg-surface">
-        <header className="flex h-header shrink-0 items-center gap-8 border-b border-subtle px-16">
+      <main className="flex min-w-0 flex-1 flex-col rounded-sm border border-tertiary bg-primary">
+        <header className="flex h-header shrink-0 items-center gap-8 border-b border-divider-primary px-16">
           <span className="text-secondary">{system.name}</span>
           <span className="text-tertiary">/</span>
           <span className="font-medium">Foundations</span>
-          <span className="flex h-20 items-center gap-6 rounded-sm border border-default px-6 text-small text-secondary">
-            <span className="size-6 rounded-full bg-warning" />
+          <span className="flex h-20 items-center gap-6 rounded-sm border border-tertiary px-6 text-small text-secondary">
+            <span className="size-6 rounded-full bg-warning-solid" />
             {system.metadata?.status?.status}
           </span>
           <Meta>v{system.metadata?.version}</Meta>
