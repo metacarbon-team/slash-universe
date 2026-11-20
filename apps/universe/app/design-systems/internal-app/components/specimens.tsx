@@ -264,95 +264,306 @@ function ButtonSpecimen() {
 
 function IconButtonSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="variant">
-        <IconButton icon={<MagnifyingGlass />} label="Search" />
-        <IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />
-        <IconButton icon={<Plus />} label="New canvas" variant="primary" />
-      </Row>
-      <Row label="size">
-        <IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />
-        <IconButton icon={<Copy />} label="Copy" variant="secondary" />
-        <IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />
-      </Row>
-      <Row label="states">
-        <IconButton icon={<Trash />} label="Delete" disabled />
-        <IconButton icon={<Trash />} label="Delete" variant="secondary" disabled />
-        <Note>Hover one to see its tooltip.</Note>
-      </Row>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-variants"
+        title="Variants"
+        description="Ghost, the default, for toolbars and headers. Secondary beside default buttons. Primary rarely, for a main action with no room for a label."
+        code={[
+          `<IconButton icon={<MagnifyingGlass />} label="Search" />`,
+          `<IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />`,
+          `<IconButton icon={<Plus />} label="New canvas" variant="primary" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="ghost">
+          <IconButton icon={<MagnifyingGlass />} label="Search" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="secondary">
+          <IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="primary">
+          <IconButton icon={<Plus />} label="New canvas" variant="primary" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 32px, is the default. Small inside code blocks, dialog headers and dense rows, large beside a large input."
+        code={[
+          `<IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />`,
+          `<IconButton icon={<Copy />} label="Copy" variant="secondary" />`,
+          `<IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm">
+          <IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <IconButton icon={<Copy />} label="Copy" variant="secondary" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tooltip"
+        title="Tooltip"
+        description="Hover or focus one and its label shows in a tooltip. Move to the next and its tooltip opens at once."
+        code={[
+          `<IconButton icon={<MagnifyingGlass />} label="Search" />`,
+          `<IconButton icon={<LinkSimple />} label="Copy link" />`,
+          `<IconButton icon={<GearSix />} label="Settings" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="in a toolbar">
+          <span className="flex items-center gap-1">
+            <IconButton icon={<MagnifyingGlass />} label="Search" />
+            <IconButton icon={<LinkSimple />} label="Copy link" />
+            <IconButton icon={<GearSix />} label="Settings" />
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="Disabled grays the icon and drops the hover. As a menu's trigger it stays filled while its menu is open: open the last one."
+        code={[
+          `<IconButton icon={<Trash />} label="Delete" disabled />`,
+          `<IconButton icon={<Trash />} label="Delete" variant="secondary" disabled />`,
+          `<Menu>`,
+          `  <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />`,
+          `  <MenuPopup>…</MenuPopup>`,
+          `</Menu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled">
+          <IconButton icon={<Trash />} label="Delete" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="secondary · disabled">
+          <IconButton icon={<Trash />} label="Delete" variant="secondary" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="menu open">
+          <Menu>
+            <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />
+            <MenuPopup className="w-56">
+              <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
+              <MenuItem icon={<LinkSimple />}>Copy link</MenuItem>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
 
 function AvatarSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="person">
-        <Avatar name="Maya Chen" size="sm" />
-        <Avatar name="Maya Chen" />
-        <Avatar name="Maya Chen" size="lg" />
-        <Avatar name="Jonah Park" shape="square" size="sm" />
-        <Avatar name="Jonah Park" shape="square" />
-        <Avatar name="Jonah Park" shape="square" size="lg" />
-      </Row>
-      <Row label="icon tile">
-        <Avatar icon={<Browser />} shape="square" size="sm" />
-        <Avatar icon={<Browser />} shape="square" />
-        <Avatar icon={<Browser />} shape="square" size="lg" />
-        <Avatar icon={<SquaresFour />} shape="square" size="sm" inverse />
-        <Avatar icon={<SquaresFour />} shape="square" inverse />
-      </Row>
-      <Row label="in a row">
-        <span className="flex items-center gap-2">
-          <Avatar name="Priya Rao" size="sm" />
-          <span>Priya Rao</span>
-        </span>
-        <span className="flex items-center gap-3">
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-shapes"
+        title="Shapes"
+        description="Round for people, square for things, like a space or a canvas, so the two never look alike."
+        code={[`<Avatar name="Maya Chen" />`, `<Avatar name="Design systems" shape="square" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="round">
+          <Avatar name="Maya Chen" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="square">
+          <Avatar name="Design systems" shape="square" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 32px, is the default and starts a canvas row. Small for people in tables and menus, large for a person's detail panel. A square's corners grow with it."
+        code={[
+          `<Avatar name="Maya Chen" size="sm" />`,
+          `<Avatar name="Maya Chen" />`,
+          `<Avatar name="Maya Chen" size="lg" />`,
+          `<Avatar name="Design systems" shape="square" size="sm" />`,
+          `<Avatar name="Design systems" shape="square" />`,
+          `<Avatar name="Design systems" shape="square" size="lg" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm">
+          <Avatar name="Maya Chen" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <Avatar name="Maya Chen" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <Avatar name="Maya Chen" size="lg" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="square · sm">
+          <Avatar name="Design systems" shape="square" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="square · md">
+          <Avatar name="Design systems" shape="square" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="square · lg">
+          <Avatar name="Design systems" shape="square" size="lg" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icon-tiles"
+        title="Icon tiles"
+        description="An icon instead of initials, on a lighter tile with a ring, for a thing like a canvas. Inverse marks the current space in the switcher."
+        code={[
+          `<Avatar icon={<Browser />} shape="square" size="sm" />`,
+          `<Avatar icon={<Browser />} shape="square" />`,
+          `<Avatar icon={<Browser />} shape="square" size="lg" />`,
+          `<Avatar icon={<SquaresFour />} shape="square" inverse />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · sm">
+          <Avatar icon={<Browser />} shape="square" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon">
           <Avatar icon={<Browser />} shape="square" />
-          <span className="flex flex-col">
-            <span className="text-label-14-medium">Submission policy</span>
-            <span className="text-label-12 text-tertiary">Expenses</span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon · lg">
+          <Avatar icon={<Browser />} shape="square" size="lg" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="inverse">
+          <Avatar icon={<SquaresFour />} shape="square" inverse />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-with-a-name"
+        title="With a name"
+        description="Show the name beside a person's avatar: small in a table or a menu. A medium tile starts a canvas row, above its area."
+        code={[
+          `<span className="flex items-center gap-2">`,
+          `  <Avatar name="Priya Rao" size="sm" />`,
+          `  Priya Rao`,
+          `</span>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm · person">
+          <span className="flex items-center gap-2">
+            <Avatar name="Priya Rao" size="sm" />
+            <span>Priya Rao</span>
           </span>
-        </span>
-      </Row>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md · icon tile">
+          <span className="flex items-center gap-3">
+            <Avatar icon={<Browser />} shape="square" />
+            <span className="flex flex-col">
+              <span className="text-label-14-medium">Submission policy</span>
+              <span className="text-label-12 text-tertiary">Expenses</span>
+            </span>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
 
 function BadgeSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="variant">
-        <Badge>Expenses</Badge>
-        <Badge variant="info">In progress</Badge>
-        <Badge variant="success">Approved</Badge>
-        <Badge variant="warning">Pending</Badge>
-        <Badge variant="danger">Failed</Badge>
-      </Row>
-      <Row label="dot">
-        <Badge dot="success">Live</Badge>
-        <Badge dot="info">Building</Badge>
-        <Badge dot="warning">Experimental</Badge>
-        <Badge dot="danger">Check failed</Badge>
-      </Row>
-      <Row label="icon">
-        <Badge variant="warning" icon={<Flag />}>
-          3 off-system
-        </Badge>
-        <Badge variant="info" icon={<Sparkle />}>
-          Claude building
-        </Badge>
-        <Badge icon={<ChatCircle />}>7 comments</Badge>
-      </Row>
-      <Row label="size">
-        <span className="flex items-center gap-2">
-          <span className="text-label-14-medium">Submission policy</span>
-          <Badge size="sm" variant="warning" icon={<Flag />}>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-variants"
+        title="Variants"
+        description="Neutral for areas, roles and versions. A status color only for a state: info, success, warning or danger."
+        code={[
+          `<Badge>Expenses</Badge>`,
+          `<Badge variant="info">In progress</Badge>`,
+          `<Badge variant="success">Approved</Badge>`,
+          `<Badge variant="warning">Pending</Badge>`,
+          `<Badge variant="danger">Failed</Badge>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="neutral">
+          <Badge>Expenses</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="info">
+          <Badge variant="info">In progress</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="success">
+          <Badge variant="success">Approved</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="warning">
+          <Badge variant="warning">Pending</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="danger">
+          <Badge variant="danger">Failed</Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-status-dots"
+        title="Status dots"
+        description="A dot on a neutral badge: the quiet way to show a state. Prefer it to a filled badge when there are many on screen."
+        code={[
+          `<Badge dot="success">Live</Badge>`,
+          `<Badge dot="info">Building</Badge>`,
+          `<Badge dot="warning">Experimental</Badge>`,
+          `<Badge dot="danger">Check failed</Badge>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption='dot="success"'>
+          <Badge dot="success">Live</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='dot="info"'>
+          <Badge dot="info">Building</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='dot="warning"'>
+          <Badge dot="warning">Experimental</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='dot="danger"'>
+          <Badge dot="danger">Check failed</Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icons"
+        title="Icons"
+        description="A 12px icon before the label, when it says what the count is, like flags or comments."
+        code={[
+          `<Badge variant="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `<Badge variant="info" icon={<Sparkle />}>Claude building</Badge>`,
+          `<Badge icon={<ChatCircle />}>7 comments</Badge>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="warning · icon">
+          <Badge variant="warning" icon={<Flag />}>
             3 off-system
           </Badge>
-          <Badge size="sm">v4</Badge>
-        </span>
-      </Row>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="info · icon">
+          <Badge variant="info" icon={<Sparkle />}>
+            Claude building
+          </Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="neutral · icon">
+          <Badge icon={<ChatCircle />}>7 comments</Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 22px, is the default. Small, 16px, sits inline with 14px text, like after a canvas title. No more than two after a title."
+        code={[
+          `<Badge>v4</Badge>`,
+          `<span className="flex items-center gap-2">`,
+          `  Submission policy`,
+          `  <Badge size="sm" variant="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `  <Badge size="sm">v4</Badge>`,
+          `</span>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md">
+          <Badge>v4</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm · after a title">
+          <span className="flex items-center gap-2">
+            <span className="text-label-14-medium">Submission policy</span>
+            <Badge size="sm" variant="warning" icon={<Flag />}>
+              3 off-system
+            </Badge>
+            <Badge size="sm">v4</Badge>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
@@ -1203,6 +1414,42 @@ function BadgePlayground({ title = "Badge", description }: { title?: string; des
   );
 }
 
+const AVATAR_CONTROLS = {
+  // Always in the code: it's the initials and the accessible name.
+  name: control.text("Maya Chen", { code: (v) => (v ? `name="${v}"` : null) }),
+  shape: control.enum(["round", "square"]),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  icon: control.boolean({ label: "Icon tile", code: (on) => (on ? "icon={<Browser />}" : null) }),
+  inverse: control.boolean(),
+};
+
+function AvatarPlayground() {
+  return (
+    <CanvasPlayground title="Avatar" name="Avatar" controls={AVATAR_CONTROLS}>
+      {(p) => <Avatar name={p.name || undefined} shape={p.shape} size={p.size} icon={p.icon ? <Browser /> : undefined} inverse={p.inverse} />}
+    </CanvasPlayground>
+  );
+}
+
+const ICON_BUTTON_CONTROLS = {
+  // The icon isn't a property here, but the code needs it, so it rides along with the label.
+  label: control.text("Search", { code: (v) => `icon={<MagnifyingGlass />} label="${v || "Search"}"` }),
+  variant: control.enum(["ghost", "secondary", "primary"]),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  tooltip: control.boolean({ default: true }),
+  disabled: control.boolean(),
+};
+
+function IconButtonPlayground() {
+  return (
+    <CanvasPlayground title="Icon button" name="IconButton" controls={ICON_BUTTON_CONTROLS}>
+      {(p) => (
+        <IconButton icon={<MagnifyingGlass />} label={p.label || "Search"} variant={p.variant} size={p.size} tooltip={p.tooltip} disabled={p.disabled} />
+      )}
+    </CanvasPlayground>
+  );
+}
+
 /** The playground's own examples: each optional part on and off. The bare canvas comes first, since it can't have a title. */
 function CanvasPlaygroundSpecimen() {
   return (
@@ -1518,6 +1765,12 @@ export function Playground({ id }: { id: string }) {
   switch (id) {
     case "button":
       return <ButtonPlayground />;
+    case "icon-button":
+      return <IconButtonPlayground />;
+    case "avatar":
+      return <AvatarPlayground />;
+    case "badge":
+      return <BadgePlayground />;
     case "table":
       return <TablePlayground />;
     default:
@@ -1528,7 +1781,7 @@ export function Playground({ id }: { id: string }) {
 // ---- Switch -------------------------------------------------------------------------
 
 // Specimens that are made of canvases bring their own frames; the rest sit in one.
-const OWN_CANVASES = new Set(["button", "canvas-playground", "spec-tree", "table", "segmented-control"]);
+const OWN_CANVASES = new Set(["button", "icon-button", "avatar", "badge", "canvas-playground", "spec-tree", "table", "segmented-control"]);
 
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
   const content = <SpecimenContent id={id} yaml={yaml} />;
