@@ -1322,7 +1322,7 @@ function PlaygroundTable({ p }: { p: TableValues }) {
               <span className="text-label-14-medium">{c.name}</span>
               <span className="block text-body-13 text-secondary">{c.summary}</span>
             </TableCell>
-            <TableCell align="end" className="whitespace-nowrap text-secondary">
+            <TableCell align="end" className="text-secondary">
               {c.updated}
             </TableCell>
           </TableRow>

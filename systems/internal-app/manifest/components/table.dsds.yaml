@@ -134,11 +134,11 @@ entries:
           - term: frame
             definition: Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table. Scrolls sideways when the table is wider than it.
           - term: header
-            definition: Column names in `text-label-12` `text-tertiary` on `bg-primary`, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom.
+            definition: Column names in `text-label-12` `text-tertiary` on `bg-primary`, each on one line, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom.
           - term: row
             definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.
           - term: cell
-            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline.
+            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but an end-aligned cell, a number or a date, stays on one line.
           - term: column divider
             definition: Optional. A `divider-secondary` line on the start of every column but the first.
           - term: empty state
@@ -171,7 +171,7 @@ entries:
               - to: table#rule-order
             statement: For a reference table, pass `frame` and `verticalAlign="baseline"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Sort people's rules by level (`must`, `must-not`, `should`, `should-not`, `may`), then render the agent rules after them, each `muted` and `dashed`. Leave out selection and row actions, so rows stay static.
           - level: must
-            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on both the column and its cells.
+            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on both the column and its cells; it also keeps a number or a date on one line, so don't add `whitespace-nowrap`.
           - level: must
             statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.
           - level: should

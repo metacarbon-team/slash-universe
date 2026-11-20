@@ -116,7 +116,7 @@ export function TableHeader<T extends object>({ muted = false, visuallyHidden = 
 
 export type TableColumnProps = Styled<Omit<ColumnProps, "children">> & {
   children: ReactNode;
-  /** End-align numbers and dates, here and in their cells. */
+  /** End-align numbers and dates, here and in their cells, which then stay on one line. */
   align?: Align;
 };
 
@@ -126,7 +126,8 @@ export function TableColumn({ children, align = "start", className, ...props }: 
   return (
     <AriaColumn
       className={cn(
-        "border-b border-divider-primary px-3 py-2 text-tertiary first:pl-4 last:pr-4",
+        // Column names stay on one line; a narrow table scrolls (framed) before they'd break.
+        "border-b border-divider-primary px-3 py-2 whitespace-nowrap text-tertiary first:pl-4 last:pr-4",
         // Records stick their header to the top of the panel; a framed table is short and keeps it in the frame.
         !frame && "sticky top-0 z-10",
         muted ? "bg-secondary text-label-12-medium" : "bg-primary text-label-12",
@@ -194,7 +195,8 @@ export function TableCell({ align = "start", className, ...props }: TableCellPro
         "border-b border-divider-secondary px-3 py-2.5 first:pl-4 last:pr-4",
         verticalAlign === "baseline" ? "align-baseline" : "align-middle",
         columnDividers && "not-first:border-l",
-        align === "end" && "text-right tabular-nums",
+        // Numbers and dates stay whole: "1h ago" never breaks after "1h".
+        align === "end" && "text-right tabular-nums whitespace-nowrap",
         focusRing,
         className,
       )}
