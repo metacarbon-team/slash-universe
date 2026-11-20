@@ -430,9 +430,11 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
         </div>
       ) : null}
       <div className={cn("flex flex-1", hasControls ? "min-h-60" : "min-h-40", !expanded && "max-h-128")}>
+        {/* Relative, so something absolute in a component on it, like a screen reader's label, stays
+            inside the canvas and scrolls with it, rather than stretching the page. */}
         <div
           className={cn(
-            "flex min-w-0 flex-1 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8",
+            "relative flex min-w-0 flex-1 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8",
             resizable ? "justify-center-safe" : CANVAS_LAYOUT,
           )}
         >

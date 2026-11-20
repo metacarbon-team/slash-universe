@@ -85,22 +85,6 @@ import {
   type SpecTreeNode,
 } from "@slash-universe/internal-app";
 
-// ---- Layout helpers -----------------------------------------------------------------
-
-/** One labelled row of examples. */
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[112px_1fr] items-center gap-4 border-b border-divider-secondary py-4 first:pt-0 last:border-b-0 last:pb-0">
-      <span className="text-mono-label-12 text-tertiary">{label}</span>
-      <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
-    </div>
-  );
-}
-
-function Note({ children }: { children: React.ReactNode }) {
-  return <span className="text-label-12 text-tertiary">{children}</span>;
-}
-
 // ---- Mock data ------------------------------------------------------------------------
 
 const ROLES = [
@@ -1720,41 +1704,196 @@ function TableSpecimen() {
   );
 }
 
+// Mock code, one per language.
+const SAMPLE_CODE = {
+  tsx: `import { Button } from "@slash-universe/internal-app";\n\n// The main action goes last.\n<Button variant="ghost">Cancel</Button>\n<Button variant="cta" icon={<Plus />}>Invite member</Button>`,
+  yaml: `- kind: component\n  id: button\n  name: Button\n  description: Starts an action.\n  metadata:\n    status: { status: experimental }`,
+  shell: "claude mcp add slash-universe https://universe.example.com/mcp",
+  text: "https://universe.example.com/mcp",
+};
+
 function CodeBlockSpecimen({ yaml }: { yaml: string }) {
   return (
-    <div className="flex flex-col gap-4">
-      <CodeBlock language="yaml" title="components/button.dsds.yaml" code={yaml} />
-      <div className="grid grid-cols-2 gap-4">
-        <CodeBlock language="shell" code="claude mcp add slash-universe https://universe.example.com/mcp" />
-        <CodeBlock code="https://universe.example.com/mcp" />
-      </div>
-      <CodeBlock
-        language="tsx"
-        title="invite.tsx"
-        code={`import { Button } from "@slash-universe/internal-app";\n\n// The primary action goes last.\n<Button variant="ghost">Cancel</Button>\n<Button variant="cta" icon={<Plus />}>Invite member</Button>`}
-      />
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-languages"
+        resizable
+        title="Languages"
+        description="TSX for components and imports, YAML for entries, each colored by the code block. Shell and plain text are under One line."
+        code={[`<CodeBlock language="tsx" code={code} />`, `<CodeBlock language="yaml" code={entry} />`].join("\n")}
+      >
+        {(["tsx", "yaml"] as const).map((language) => (
+          <CanvasPlayground.Item key={language} caption={language} className="w-full">
+            <CodeBlock language={language} code={SAMPLE_CODE[language]} className="w-full" />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-title"
+        resizable
+        title="Title"
+        description="A header row, like a file name, with the copy button in it."
+        code={`<CodeBlock language="yaml" title="components/button.dsds.yaml" code={entry} />`}
+      >
+        {/* The start of Button's entry: enough to show the title, short enough to fit the canvas. */}
+        <CodeBlock language="yaml" title="components/button.dsds.yaml" code={yaml.split("\n").slice(0, 12).join("\n")} className="w-full" />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-one-line"
+        resizable
+        title="One line"
+        description="A single command or URL sits in one row with its copy button. Shell puts a $ before it that isn't copied; text stays plain. Leave the button off only for code nobody copies."
+        code={[
+          `<CodeBlock`,
+          `  language="shell"`,
+          `  code="claude mcp add slash-universe https://universe.example.com/mcp"`,
+          `/>`,
+          `<CodeBlock code="https://universe.example.com/mcp" />`,
+          `<CodeBlock code="https://universe.example.com/mcp" copy={false} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="shell" className="w-full">
+          <CodeBlock language="shell" code={SAMPLE_CODE.shell} className="w-full" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="text" className="w-full">
+          <CodeBlock code={SAMPLE_CODE.text} className="w-full" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="copy={false}" className="w-full">
+          <CodeBlock code={SAMPLE_CODE.text} copy={false} className="w-full" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-frame"
+        resizable
+        title="Without a frame"
+        description="Inside something that already has a surface, like a playground's footer or a panel, the code block drops its own."
+        code={[`<div className="rounded-md bg-primary material-small">`, `  …`, `  <CodeBlock frame={false} language="tsx" code={code} />`, `</div>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="frame={false}" className="w-full">
+          <div className="flex w-full flex-col rounded-md bg-primary material-small">
+            <p className="border-b border-divider-secondary px-4 py-2 text-label-14-medium">Invite</p>
+            <div className="p-1">
+              <CodeBlock frame={false} language="tsx" code={`<Button variant="cta" icon={<Plus />}>Invite member</Button>`} />
+            </div>
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
 
+/** Empty states sit on a surface, as they would in a panel or a table. */
+const EMPTY_SURFACE = "w-120 max-w-full rounded-md bg-primary material-small";
+
 function EmptyStateSpecimen() {
   return (
-    <div className="grid grid-cols-2 gap-6">
-      <div className="rounded-md bg-secondary">
-        <EmptyState icon={<Browser />} title="No canvases yet" description="Connect Claude and ask it to build one. It shows up here for review.">
-          <Button variant="cta" icon={<Sparkle />}>
-            Connect Claude
-          </Button>
-        </EmptyState>
-      </div>
-      <div className="rounded-md bg-secondary">
-        <EmptyState icon={<CheckCircle />} title="Nothing to review" description="When someone asks for your review, the canvas shows up here." />
-      </div>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-action"
+        resizable
+        title="With an action"
+        description="Say what's empty plainly, then how it fills up, and offer the action that fills it when the person can take it."
+        code={[
+          `<EmptyState`,
+          `  icon={<Browser />}`,
+          `  title="No canvases yet"`,
+          `  description="Connect Claude and ask it to build one. It shows up here for review."`,
+          `>`,
+          `  <Button variant="cta" icon={<Sparkle />}>Connect Claude</Button>`,
+          `</EmptyState>`,
+        ].join("\n")}
+      >
+        <div className={EMPTY_SURFACE}>
+          <EmptyState icon={<Browser />} title="No canvases yet" description="Connect Claude and ask it to build one. It shows up here for review.">
+            <Button variant="cta" icon={<Sparkle />}>
+              Connect Claude
+            </Button>
+          </EmptyState>
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-no-action"
+        resizable
+        title="Without an action"
+        description="When the person can't fill it themselves, like a reviewer with nothing to review, leave the button out."
+        code={[
+          `<EmptyState`,
+          `  icon={<CheckCircle />}`,
+          `  title="Nothing to review"`,
+          `  description="When someone asks for your review, the canvas shows up here."`,
+          `/>`,
+        ].join("\n")}
+      >
+        <div className={EMPTY_SURFACE}>
+          <EmptyState icon={<CheckCircle />} title="Nothing to review" description="When someone asks for your review, the canvas shows up here." />
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-in-a-table"
+        resizable
+        title="In a table"
+        description="Returned from the table body when there are no rows. Filters that match nothing get their own message and a way out."
+        code={[
+          `<TableBody`,
+          `  renderEmptyState={() => (`,
+          `    <EmptyState icon={<MagnifyingGlass />} title="No canvases match these filters" description="…">`,
+          `      <Button size="sm">Clear filters</Button>`,
+          `    </EmptyState>`,
+          `  )}`,
+          `>`,
+          `  {[]}`,
+          `</TableBody>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Canvases matching filters" frame className="w-full">
+          <TableHeader>
+            <TableColumn isRowHeader>Canvas</TableColumn>
+            <TableColumn>Area</TableColumn>
+            <TableColumn align="end">Changed</TableColumn>
+          </TableHeader>
+          <TableBody
+            renderEmptyState={() => (
+              <EmptyState icon={<MagnifyingGlass />} title="No canvases match these filters" description="Try another area, or clear the filters to see all 18.">
+                <Button size="sm">Clear filters</Button>
+              </EmptyState>
+            )}
+          >
+            {[]}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
     </div>
   );
 }
 
 // ---- Patterns -------------------------------------------------------------------------
+
+function ShellAccountBox() {
+  return (
+    <AccountBox
+      name="Maya Chen"
+      detail="maya@slash.com · via Google"
+      status={{ label: "Claude", on: true }}
+      summary={
+        <dl className="grid grid-cols-[64px_1fr] gap-y-1 text-label-13">
+          <dt className="text-tertiary">Role</dt>
+          <dd>Builder</dd>
+          <dt className="text-tertiary">Areas</dt>
+          <dd>Expenses, Cards</dd>
+        </dl>
+      }
+    >
+      <MenuItem icon={<Sparkle />} meta="2 sessions">
+        Connect Claude
+      </MenuItem>
+      <MenuItem icon={<GearSix />} meta="Settings">
+        Members
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={<SignOut />}>Sign out</MenuItem>
+    </AccountBox>
+  );
+}
 
 function ShellSidebar() {
   return (
@@ -1765,30 +1904,7 @@ function ShellSidebar() {
           <IconButton icon={<MagnifyingGlass />} label="Search" />
         </>
       }
-      footer={
-        <AccountBox
-          name="Maya Chen"
-          detail="maya@slash.com · via Google"
-          status={{ label: "Claude", on: true }}
-          summary={
-            <dl className="grid grid-cols-[64px_1fr] gap-y-1 text-label-13">
-              <dt className="text-tertiary">Role</dt>
-              <dd>Builder</dd>
-              <dt className="text-tertiary">Areas</dt>
-              <dd>Expenses, Cards</dd>
-            </dl>
-          }
-        >
-          <MenuItem icon={<Sparkle />} meta="2 sessions">
-            Connect Claude
-          </MenuItem>
-          <MenuItem icon={<GearSix />} meta="Settings">
-            Members
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem icon={<SignOut />}>Sign out</MenuItem>
-        </AccountBox>
-      }
+      footer={<ShellAccountBox />}
     >
       <NavSection>
         <NavItem href="#app-shell" icon={<ListBullets />} count={18} active>
@@ -1814,21 +1930,134 @@ const CANVASES = [
   { id: "871", name: "Accounting fields", area: "Expenses", who: "Priya Rao", changed: "Yesterday", flags: 1 },
 ];
 
+// The switcher's spaces: one shows but can't be picked, like a space that isn't built yet.
+const SWITCHER_SPACES = SPACES.map((s) => (s.value === "marketing" ? { ...s, meta: "Soon", disabled: true } : s));
+
 function AppShellSpecimen() {
   return (
-    <div className="flex flex-col gap-3">
-      <AppShell className="h-140 rounded-md" sidebar={<ShellSidebar />}>
-        <PageHeader title="All canvases" count={18} actions={<Button variant="cta" icon={<Plus />}>New canvas</Button>}>
-          <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} className="w-64" />
-          <Button iconEnd={<CaretDown />}>Assigned to</Button>
-          <Button iconEnd={<CaretDown />}>Area</Button>
-        </PageHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <Table aria-label="Canvases" onRowAction={() => {}}>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-shell"
+        resizable
+        title="Shell"
+        description="The frame every screen sits in: the sidebar, and the main panel with the page header and the page. Open the space switcher and the account box. Narrow it: the main panel gives way, the sidebar keeps its width."
+        code={[
+          `<AppShell`,
+          `  sidebar={`,
+          `    <Sidebar header={<SpaceSwitcher spaces={spaces} />} footer={<AccountBox name="Maya Chen" … />}>`,
+          `      <NavSection>`,
+          `        <NavItem href="/canvases" icon={<ListBullets />} count={18} active>All canvases</NavItem>`,
+          `        …`,
+          `      </NavSection>`,
+          `    </Sidebar>`,
+          `  }`,
+          `>`,
+          `  <PageHeader title="All canvases" count={18} actions={…}>…</PageHeader>`,
+          `  …`,
+          `</AppShell>`,
+        ].join("\n")}
+      >
+        <ShellSpecimen />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-space-switcher"
+        title="Space switcher"
+        description="The current space's dark tile and name. Open it: each space shows its tile, name and a version or page count, and one that isn't built yet shows but can't be picked."
+        code={[
+          `<SpaceSwitcher`,
+          `  defaultValue="app"`,
+          `  spaces={[`,
+          `    { value: "app", name: "App design", icon: <Browser />, meta: "18 canvases" },`,
+          `    …`,
+          `    { value: "marketing", name: "Marketing website", icon: <BookOpen />, meta: "Soon", disabled: true },`,
+          `  ]}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled space" className="w-sidebar">
+          <div className="flex w-full rounded-sm bg-primary p-2.5 material-small">
+            <SpaceSwitcher spaces={SWITCHER_SPACES} defaultValue="app" />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-nav"
+        title="Nav"
+        description="Nav items under an optional section label, each with an icon and a count when it helps. The current page has a muted fill and a medium label. Seven items or fewer."
+        code={[
+          `<NavSection>`,
+          `  <NavItem href="/canvases" icon={<ListBullets />} count={18} active>All canvases</NavItem>`,
+          `  <NavItem href="/review" icon={<CheckCircle />} count={3}>Needs my review</NavItem>`,
+          `</NavSection>`,
+          `<NavSection label="Areas">`,
+          `  <NavItem href="/areas/expenses">Expenses</NavItem>`,
+          `</NavSection>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="active · count · label" className="w-sidebar">
+          <nav aria-label="Example" className="flex w-full flex-col gap-3 rounded-sm bg-primary p-2.5 material-small">
+            <NavSection>
+              <NavItem href="#app-shell" icon={<ListBullets />} count={18} active>
+                All canvases
+              </NavItem>
+              <NavItem href="#app-shell" icon={<CheckCircle />} count={3}>
+                Needs my review
+              </NavItem>
+              <NavItem href="#app-shell" icon={<Clock />}>
+                Recently viewed
+              </NavItem>
+            </NavSection>
+            <NavSection label="Areas">
+              <NavItem href="#app-shell" count={9}>
+                Expenses
+              </NavItem>
+              <NavItem href="#app-shell" count={5}>
+                Cards
+              </NavItem>
+            </NavSection>
+          </nav>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-account-box"
+        title="Account box"
+        description="The person, and whether Claude is connected. Open it: their role and areas, Connect Claude, Members and Sign out. It opens upward, from the bottom of the sidebar."
+        code={[
+          `<AccountBox`,
+          `  name="Maya Chen"`,
+          `  detail="maya@slash.com · via Google"`,
+          `  status={{ label: "Claude", on: true }}`,
+          `  summary={…}`,
+          `>`,
+          `  <MenuItem icon={<Sparkle />} meta="2 sessions">Connect Claude</MenuItem>`,
+          `  …`,
+          `</AccountBox>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="Claude connected" className="w-sidebar">
+          <div className="w-full rounded-sm bg-primary p-2.5 material-small">
+            <ShellAccountBox />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** The whole shell, 448px tall so it fits a canvas: the sidebar, a list page's header and its table. */
+function ShellSpecimen() {
+  return (
+    <AppShell className="h-112 w-full rounded-md" sidebar={<ShellSidebar />}>
+      <PageHeader title="All canvases" count={18} actions={<Button variant="cta" icon={<Plus />}>New canvas</Button>}>
+        <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} className="w-64" />
+        <Button iconEnd={<CaretDown />}>Assigned to</Button>
+        <Button iconEnd={<CaretDown />}>Area</Button>
+      </PageHeader>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <Table aria-label="Canvases" onRowAction={() => {}}>
             <TableHeader>
               <TableColumn isRowHeader>Canvas</TableColumn>
               <TableColumn>Area</TableColumn>
-              <TableColumn>Assigned to</TableColumn>
               <TableColumn align="end">Changed</TableColumn>
             </TableHeader>
             <TableBody items={CANVASES}>
@@ -1851,12 +2080,6 @@ function AppShellSpecimen() {
                   <TableCell>
                     <Badge>{c.area}</Badge>
                   </TableCell>
-                  <TableCell>
-                    <span className="flex items-center gap-2">
-                      <Avatar name={c.who} size="sm" />
-                      {c.who}
-                    </span>
-                  </TableCell>
                   <TableCell className="text-secondary">
                     {c.changed}
                   </TableCell>
@@ -1864,55 +2087,107 @@ function AppShellSpecimen() {
               )}
             </TableBody>
           </Table>
-        </div>
-      </AppShell>
-      <Note>Open the space switcher and the account box. Mock data.</Note>
-    </div>
+      </div>
+    </AppShell>
   );
 }
+
+/** A page header sits at the top of the main panel; on a canvas, on a panel of its own. */
+const HEADER_SURFACE = "w-full rounded-md bg-primary material-small";
+
+const SEARCH_PEOPLE_CODE = [
+  `  <Input`,
+  `    aria-label="Search people"`,
+  `    placeholder="Search people"`,
+  `    icon={<MagnifyingGlass />}`,
+  `    className="w-64"`,
+  `  />`,
+];
+
+const MEMBERS_TOOLBAR = (
+  <>
+    <Input aria-label="Search people" placeholder="Search people" icon={<MagnifyingGlass />} className="w-64" />
+    <Button iconEnd={<CaretDown />}>Role</Button>
+    <SegmentedControl label="Show" className="ml-auto" options={SHOW} />
+  </>
+);
+
+const ENTRY_META = (
+  <>
+    <Badge dot="warning">experimental</Badge>
+    <Badge>v0.1.0</Badge>
+  </>
+);
+
+const ENTRY_ACTIONS = (
+  <>
+    <SegmentedControl
+      label="View"
+      size="sm"
+      options={[
+        { value: "human", label: "Human" },
+        { value: "agent", label: "Agent" },
+      ]}
+    />
+    <IconButton icon={<ArrowUpRight />} label="Open source file" />
+  </>
+);
 
 function PageHeaderSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-md material-small">
-        <PageHeader title="Members" count={24} actions={<Button variant="cta" icon={<Plus />}>Invite</Button>}>
-          <Input aria-label="Search people" placeholder="Search people" icon={<MagnifyingGlass />} className="w-64" />
-          <Button iconEnd={<CaretDown />}>Role</Button>
-          <SegmentedControl
-            label="Show"
-            className="ml-auto"
-            options={[
-              { value: "members", label: "Members", count: 21 },
-              { value: "guests", label: "Guests", count: 3 },
-            ]}
-          />
-        </PageHeader>
-      </div>
-      <div className="rounded-md material-small">
-        <PageHeader
-          breadcrumbs={[<a key="c" href="#page-header">Components</a>]}
-          title="Button"
-          meta={
-            <>
-              <Badge dot="warning">experimental</Badge>
-              <Badge>v0.1.0</Badge>
-            </>
-          }
-          actions={
-            <>
-              <SegmentedControl
-                label="View"
-                size="sm"
-                options={[
-                  { value: "human", label: "Human" },
-                  { value: "agent", label: "Agent" },
-                ]}
-              />
-              <IconButton icon={<ArrowUpRight />} label="Open source file" />
-            </>
-          }
-        />
-      </div>
+      <CanvasPlayground
+        id="example-list"
+        resizable
+        title="A list page"
+        description="The title and how many things the page lists, the CTA at the end, and a toolbar under it for search, filters and a segmented control. Narrow it: the toolbar wraps."
+        code={[
+          `<PageHeader`,
+          `  title="Members"`,
+          `  count={24}`,
+          `  actions={<Button variant="cta" icon={<Plus />}>Invite</Button>}`,
+          `>`,
+          ...SEARCH_PEOPLE_CODE,
+          `  <Button iconEnd={<CaretDown />}>Role</Button>`,
+          `  <SegmentedControl label="Show" className="ml-auto" options={show} />`,
+          `</PageHeader>`,
+        ].join("\n")}
+      >
+        <div className={HEADER_SURFACE}>
+          <PageHeader title="Members" count={24} actions={<Button variant="cta" icon={<Plus />}>Invite</Button>}>
+            {MEMBERS_TOOLBAR}
+          </PageHeader>
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-detail"
+        resizable
+        title="A detail page"
+        description="Breadcrumbs back up before the title, a badge or two after it, like a status and a version, and the page's own actions at the end."
+        code={[
+          `<PageHeader`,
+          `  breadcrumbs={[<Link href="/components">Components</Link>]}`,
+          `  title="Button"`,
+          `  meta={<><Badge dot="warning">experimental</Badge><Badge>v0.1.0</Badge></>}`,
+          `  actions={<IconButton icon={<ArrowUpRight />} label="Open source file" />}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <div className={HEADER_SURFACE}>
+          <PageHeader breadcrumbs={[<a key="c" href="#page-header">Components</a>]} title="Button" meta={ENTRY_META} actions={ENTRY_ACTIONS} />
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-title-only"
+        resizable
+        title="Title only"
+        description="Every page has one page header, even with nothing else in it, like Settings. Don't repeat the space's name; the switcher already says it."
+        code={`<PageHeader title="Settings" />`}
+      >
+        <div className={HEADER_SURFACE}>
+          <PageHeader title="Settings" />
+        </div>
+      </CanvasPlayground>
     </div>
   );
 }
@@ -1959,9 +2234,9 @@ const BADGE_CONTROLS = {
   icon: control.boolean({ code: (on) => (on ? "icon={<Flag />}" : null) }),
 };
 
-function BadgePlayground({ title = "Badge", description }: { title?: string; description?: string }) {
+function BadgePlayground({ id, title = "Badge", description }: { id?: string; title?: string; description?: string }) {
   return (
-    <CanvasPlayground title={title} description={description} name="Badge" controls={BADGE_CONTROLS}>
+    <CanvasPlayground id={id} title={title} description={description} name="Badge" controls={BADGE_CONTROLS}>
       {(p) => (
         <Badge variant={p.variant} size={p.size} dot={p.dot === "none" ? undefined : p.dot} icon={p.icon ? <Flag /> : undefined}>
           {p.children || "Badge"}
@@ -2385,11 +2660,134 @@ function SegmentedPlayground() {
   );
 }
 
+const CODE_BLOCK_CONTROLS = {
+  // The first option is the component's default, plain text. The code it shows follows the language.
+  language: control.enum(["text", "tsx", "yaml", "shell"], { code: (v) => (v === "text" ? "code={code}" : `language="${v}" code={code}`) }),
+  title: control.text(""),
+  copy: control.boolean({ default: true }),
+  frame: control.boolean({ default: true }),
+};
+
+function CodeBlockPlayground() {
+  return (
+    <CanvasPlayground title="Code block" name="CodeBlock" resizable controls={CODE_BLOCK_CONTROLS}>
+      {(p) => (
+        <CodeBlock
+          language={p.language}
+          code={SAMPLE_CODE[p.language]}
+          title={p.title || undefined}
+          copy={p.copy}
+          frame={p.frame}
+          // Off its frame it's on the dot grid; a fill keeps it readable.
+          className={p.frame ? "w-full" : "w-full bg-primary"}
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const EMPTY_STATE_CONTROLS = {
+  title: control.text("No canvases yet"),
+  icon: control.boolean({ label: "Icon tile" }),
+  description: control.boolean(),
+  actions: control.enum(["none", "one", "two"]),
+};
+
+const EMPTY_DESCRIPTION = "Connect Claude and ask it to build one. It shows up here for review.";
+
+function emptyStateCode(p: PlaygroundValues<typeof EMPTY_STATE_CONTROLS>) {
+  const props = [p.icon && "icon={<Browser />}", `title="${p.title || "No canvases yet"}"`, p.description && `description="${EMPTY_DESCRIPTION}"`].filter(
+    Boolean,
+  ) as string[];
+  const buttons = [
+    ...(p.actions === "two" ? [`  <Button>Read the guide</Button>`] : []),
+    ...(p.actions === "none" ? [] : [`  <Button variant="cta" icon={<Sparkle />}>Connect Claude</Button>`]),
+  ];
+  const open = props.join(" ").length > 64 ? [`<EmptyState`, ...props.map((s) => `  ${s}`), buttons.length ? `>` : `/>`] : [`<EmptyState ${props.join(" ")}${buttons.length ? ">" : " />"}`];
+  return [...open, ...buttons, ...(buttons.length ? [`</EmptyState>`] : [])].join("\n");
+}
+
+function EmptyStatePlayground() {
+  return (
+    <CanvasPlayground title="Empty state" resizable controls={EMPTY_STATE_CONTROLS} code={emptyStateCode}>
+      {(p) => (
+        <div className={EMPTY_SURFACE}>
+          <EmptyState icon={p.icon ? <Browser /> : undefined} title={p.title || "No canvases yet"} description={p.description ? EMPTY_DESCRIPTION : undefined}>
+            {p.actions === "none" ? null : (
+              <>
+                {p.actions === "two" ? <Button>Read the guide</Button> : null}
+                <Button variant="cta" icon={<Sparkle />}>
+                  Connect Claude
+                </Button>
+              </>
+            )}
+          </EmptyState>
+        </div>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const PAGE_HEADER_CONTROLS = {
+  title: control.text("Members"),
+  count: control.boolean(),
+  breadcrumbs: control.boolean(),
+  meta: control.boolean(),
+  actions: control.boolean(),
+  toolbar: control.boolean(),
+};
+
+function pageHeaderCode(p: PlaygroundValues<typeof PAGE_HEADER_CONTROLS>) {
+  const props = [
+    p.breadcrumbs && `breadcrumbs={[<Link href="/settings">Settings</Link>]}`,
+    `title="${p.title || "Members"}"`,
+    p.count && "count={24}",
+    p.meta && `meta={<Badge>Admin only</Badge>}`,
+    p.actions && `actions={<Button variant="cta" icon={<Plus />}>Invite</Button>}`,
+  ].filter(Boolean) as string[];
+  const toolbar = p.toolbar
+    ? [
+        ...SEARCH_PEOPLE_CODE,
+        `  <Button iconEnd={<CaretDown />}>Role</Button>`,
+        `  <SegmentedControl label="Show" className="ml-auto" options={show} />`,
+      ]
+    : [];
+  const end = toolbar.length ? ">" : "/>";
+  const open = props.join(" ").length > 64 ? [`<PageHeader`, ...props.map((s) => `  ${s}`), end] : [`<PageHeader ${props.join(" ")}${toolbar.length ? ">" : " />"}`];
+  return [...open, ...toolbar, ...(toolbar.length ? [`</PageHeader>`] : [])].join("\n");
+}
+
+function PageHeaderPlayground() {
+  return (
+    <CanvasPlayground title="Page header" resizable controls={PAGE_HEADER_CONTROLS} code={pageHeaderCode}>
+      {(p) => (
+        <div className={HEADER_SURFACE}>
+          <PageHeader
+            breadcrumbs={p.breadcrumbs ? [<a key="s" href="#page-header">Settings</a>] : undefined}
+            title={p.title || "Members"}
+            count={p.count ? 24 : undefined}
+            meta={p.meta ? <Badge>Admin only</Badge> : undefined}
+            actions={
+              p.actions ? (
+                <Button variant="cta" icon={<Plus />}>
+                  Invite
+                </Button>
+              ) : undefined
+            }
+          >
+            {p.toolbar ? MEMBERS_TOOLBAR : null}
+          </PageHeader>
+        </div>
+      )}
+    </CanvasPlayground>
+  );
+}
+
 /** The playground's own examples: each optional part on and off. The bare canvas comes first, since it can't have a title. */
 function CanvasPlaygroundSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground>
+      <CanvasPlayground id="example-canvas">
         <CanvasPlayground.Item caption='dot="success"'>
           <Badge dot="success">Live</Badge>
         </CanvasPlayground.Item>
@@ -2400,6 +2798,7 @@ function CanvasPlaygroundSpecimen() {
         </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
+        id="example-header"
         title="Header"
         description="A title, and a line like this one when it helps. Without a title there's no header, as above. Under each thing, a caption with the prop value it shows."
       >
@@ -2413,12 +2812,21 @@ function CanvasPlaygroundSpecimen() {
           <Avatar name="Maya Chen" size="lg" />
         </CanvasPlayground.Item>
       </CanvasPlayground>
-      <CanvasPlayground title="Code footer" description="The code for what's on the canvas, with a copy button." code={`<Badge dot="success">Live</Badge>`}>
+      <CanvasPlayground
+        id="example-code-footer"
+        title="Code footer"
+        description="The code for what's on the canvas, with a copy button."
+        code={`<Badge dot="success">Live</Badge>`}
+      >
         <CanvasPlayground.Item caption='dot="success"'>
           <Badge dot="success">Live</Badge>
         </CanvasPlayground.Item>
       </CanvasPlayground>
-      <BadgePlayground title="Properties" description="Controls beside the canvas, and the code they make. One per page, above the examples." />
+      <BadgePlayground
+        id="example-properties"
+        title="Properties"
+        description="Controls beside the canvas, and the code they make. One per page, above the examples."
+      />
     </div>
   );
 }
@@ -2466,6 +2874,7 @@ function SpecTreeSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <CanvasPlayground
+        id="example-lanes"
         resizable
         title="Lanes"
         description="A mark per lane on every case: a dot when it's covered, a ring when it's missing. The footer counts both."
@@ -2474,6 +2883,7 @@ function SpecTreeSpecimen() {
         <SpecTree tree={TABLE_TREE} lanes={LANES} className="w-full" />
       </CanvasPlayground>
       <CanvasPlayground
+        id="example-without-lanes"
         resizable
         title="Without lanes"
         description="The tree and the number of cases, as on every entry page until entries say what's covered."
@@ -2482,6 +2892,7 @@ function SpecTreeSpecimen() {
         <SpecTree tree={BADGE_TREE} className="w-full" />
       </CanvasPlayground>
       <CanvasPlayground
+        id="example-none"
         resizable
         title="None"
         description="A case that doesn't apply: muted, with dashes, and left out of the counts."
@@ -2726,6 +3137,12 @@ export function Playground({ id }: { id: string }) {
       return <SwitchPlayground />;
     case "segmented-control":
       return <SegmentedPlayground />;
+    case "code-block":
+      return <CodeBlockPlayground />;
+    case "empty-state":
+      return <EmptyStatePlayground />;
+    case "page-header":
+      return <PageHeaderPlayground />;
     case "table":
       return <TablePlayground />;
     default:
@@ -2735,29 +3152,12 @@ export function Playground({ id }: { id: string }) {
 
 // ---- Switch -------------------------------------------------------------------------
 
-// Specimens that are made of canvases bring their own frames; the rest sit in one.
-const OWN_CANVASES = new Set([
-  "button",
-  "icon-button",
-  "avatar",
-  "badge",
-  "input",
-  "field",
-  "select",
-  "menu",
-  "popover",
-  "dialog",
-  "tooltip",
-  "tabs",
-  "switch",
-  "canvas-playground", "spec-tree", "table", "segmented-control"]);
-
+/**
+ * A page's examples: a canvas per variant, size or trait, each with a title, a line on when to use
+ * it, captions, its code and an `example-` anchor that its spec tree can link to. Every page draws
+ * its own canvases, as Button's do.
+ */
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
-  const content = <SpecimenContent id={id} yaml={yaml} />;
-  return OWN_CANVASES.has(id) ? content : <div className="rounded-md bg-primary p-6 material-small">{content}</div>;
-}
-
-function SpecimenContent({ id, yaml }: { id: string; yaml: string }) {
   switch (id) {
     case "canvas-playground":
       return <CanvasPlaygroundSpecimen />;
@@ -2802,6 +3202,6 @@ function SpecimenContent({ id, yaml }: { id: string; yaml: string }) {
     case "page-header":
       return <PageHeaderSpecimen />;
     default:
-      return <Note>No example yet.</Note>;
+      return <p className="text-body-14 text-tertiary">No examples yet.</p>;
   }
 }
