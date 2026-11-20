@@ -568,71 +568,284 @@ function BadgeSpecimen() {
   );
 }
 
+// Inputs, selects and fields fill their width, so their canvases are resizable and each item has a
+// width the control fills; narrowing the canvas wraps the items, then narrows them.
+const FILL = "w-60 max-w-full";
+const FILL_WIDE = "w-72 max-w-full";
+
+const SLASH_KEY = <kbd className="rounded-xs border border-tertiary px-1 text-mono-label-11 text-tertiary">/</kbd>;
+
 function InputSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="default">
-        <Input aria-label="Name" placeholder="Name" className="w-60" />
-        <Input aria-label="Canvas name" defaultValue="Submission policy" className="w-60" />
-      </Row>
-      <Row label="icon and end">
-        <Input
-          aria-label="Search canvases"
-          placeholder="Search canvases"
-          icon={<MagnifyingGlass />}
-          end={<kbd className="rounded-xs border border-tertiary px-1 text-mono-label-11 text-tertiary">/</kbd>}
-          className="w-72"
-        />
-      </Row>
-      <Row label="size">
-        <Input aria-label="Small" placeholder="Small" size="sm" className="w-40" />
-        <Input aria-label="Medium" placeholder="Medium" className="w-40" />
-        <Input aria-label="Large" placeholder="Large" size="lg" className="w-40" />
-      </Row>
-      <Row label="states">
-        <Input aria-label="Email" defaultValue="maya@" invalid className="w-48" />
-        <Input aria-label="Workspace" defaultValue="Slash" disabled className="w-48" />
-        <Note>Focus is live.</Note>
-      </Row>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-text"
+        resizable
+        title="Text"
+        description="One line of text, like a name, a URL or a search. The placeholder is an example of what goes in, never the label."
+        code={[`<Input aria-label="Email" placeholder="name@slash.com" />`, `<Input aria-label="Canvas name" defaultValue="Submission policy" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+          <Input aria-label="Email" placeholder="name@slash.com" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="value" className={FILL}>
+          <Input aria-label="Canvas name" defaultValue="Submission policy" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        resizable
+        title="Sizes"
+        description="Medium, 32px, is the default. Small for filters in a dense toolbar, large for forms in a side panel. The same heights as Select and Button."
+        code={[
+          `<Input aria-label="Search" placeholder="Small" size="sm" />`,
+          `<Input aria-label="Search" placeholder="Medium" />`,
+          `<Input aria-label="Search" placeholder="Large" size="lg" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm" className={FILL}>
+          <Input aria-label="Search" placeholder="Small" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md" className={FILL}>
+          <Input aria-label="Search" placeholder="Medium" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg" className={FILL}>
+          <Input aria-label="Search" placeholder="Large" size="lg" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icon-and-end"
+        resizable
+        title="Icon and end"
+        description="An icon at the start, like a magnifying glass on search. Something at the end, like a shortcut hint or a unit."
+        code={[
+          `<Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={<kbd>/</kbd>} />`,
+          `<Input aria-label="Limit" defaultValue="2,500" end={<span>USD</span>} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · end" className={FILL_WIDE}>
+          <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={SLASH_KEY} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="end" className={FILL}>
+          <Input aria-label="Limit" defaultValue="2,500" end={<span className="text-label-13 text-tertiary">USD</span>} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        resizable
+        title="States"
+        description="Invalid draws a red border; the field around it says what's wrong. Disabled fills it and grays the text. Hover and focus are live."
+        code={[`<Input aria-label="Email" defaultValue="maya@" invalid />`, `<Input aria-label="Workspace" defaultValue="Slash" disabled />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid" className={FILL}>
+          <Input aria-label="Email" defaultValue="maya@" invalid />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <Input aria-label="Workspace" defaultValue="Slash" disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
 
 function FieldSpecimen() {
   return (
-    <div className="grid grid-cols-3 gap-6">
-      <Field label="Canvas name" description="People see this in the canvases table.">
-        <Input placeholder="Submission policy" />
-      </Field>
-      <Field label="Email" invalid error="Use a work email, like name@slash.com.">
-        <Input defaultValue="maya@" />
-      </Field>
-      <Field label="Role" description="What they can do in their areas.">
-        <Select items={ROLES} defaultValue="builder" />
-      </Field>
-      <Field label="Workspace" disabled description="Set by your admin.">
-        <Input defaultValue="Slash" />
-      </Field>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-hint"
+        resizable
+        title="Label and hint"
+        description="A label that says what goes in, always visible, and a hint of one line under the control when it helps. Around one input or one select."
+        code={[
+          `<Field label="Canvas name" description="People see this in the canvases table.">`,
+          `  <Input placeholder="Submission policy" />`,
+          `</Field>`,
+          `<Field label="Role" description="What they can do in their areas.">`,
+          `  <Select items={roles} defaultValue="builder" />`,
+          `</Field>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="input · description" className={FILL_WIDE}>
+          <Field label="Canvas name" description="People see this in the canvases table." className="w-full">
+            <Input placeholder="Submission policy" />
+          </Field>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="select · description" className={FILL_WIDE}>
+          <Field label="Role" description="What they can do in their areas." className="w-full">
+            <Select items={ROLES} defaultValue="builder" />
+          </Field>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-error"
+        resizable
+        title="Error"
+        description="Invalid turns the control red and the error takes the hint's place. Write it as what to do, not what went wrong."
+        code={[
+          `<Field`,
+          `  label="Email"`,
+          `  description="Where review requests go."`,
+          `  invalid`,
+          `  error="Use a work email, like name@slash.com."`,
+          `>`,
+          `  <Input defaultValue="maya@" />`,
+          `</Field>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid · error" className={FILL_WIDE}>
+          <Field label="Email" description="Where review requests go." invalid error="Use a work email, like name@slash.com." className="w-full">
+            <Input defaultValue="maya@" />
+          </Field>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-disabled"
+        resizable
+        title="Disabled"
+        description="The label and the control turn gray. Use the hint to say why it can't be changed."
+        code={[`<Field label="Workspace" description="Set by your admin." disabled>`, `  <Input defaultValue="Slash" />`, `</Field>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled" className={FILL_WIDE}>
+          <Field label="Workspace" description="Set by your admin." disabled className="w-full">
+            <Input defaultValue="Slash" />
+          </Field>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-stacked"
+        resizable
+        title="Stacked"
+        description="Fields in a form go in one column: 6px between a label and its control, 16px between fields."
+        code={[
+          `<div className="flex flex-col gap-4">`,
+          `  <Field label="Name">`,
+          `    <Input defaultValue="Maya Chen" />`,
+          `  </Field>`,
+          `  <Field label="Email" description="Where review requests go.">`,
+          `    <Input defaultValue="maya@slash.com" />`,
+          `  </Field>`,
+          `  <Field label="Role">`,
+          `    <Select items={roles} defaultValue="builder" />`,
+          `  </Field>`,
+          `</div>`,
+        ].join("\n")}
+      >
+        <div className="flex w-80 max-w-full flex-col gap-4">
+          <Field label="Name">
+            <Input defaultValue="Maya Chen" />
+          </Field>
+          <Field label="Email" description="Where review requests go.">
+            <Input defaultValue="maya@slash.com" />
+          </Field>
+          <Field label="Role">
+            <Select items={ROLES} defaultValue="builder" />
+          </Field>
+        </div>
+      </CanvasPlayground>
     </div>
   );
 }
 
+const MEMBER_ROLES = [
+  { id: "mc", name: "Maya Chen", role: "builder" },
+  { id: "jp", name: "Jonah Park", role: "reviewer" },
+  { id: "tw", name: "Theo Walsh", role: "admin" },
+];
+
 function SelectSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="default">
-        <Select aria-label="Role" items={ROLES} placeholder="Role" className="w-48" />
-        <Select aria-label="Role" items={ROLES} defaultValue="builder" className="w-48" />
-      </Row>
-      <Row label="size">
-        <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="sm" className="w-40" />
-        <Select aria-label="Role" items={ROLES} defaultValue="reviewer" className="w-40" />
-        <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="lg" className="w-40" />
-      </Row>
-      <Row label="states">
-        <Select aria-label="Role" items={ROLES} placeholder="Role" invalid className="w-40" />
-        <Select aria-label="Role" items={ROLES} defaultValue="admin" disabled className="w-40" />
-      </Row>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-placeholder"
+        resizable
+        title="Placeholder and value"
+        description="Pick one from a short list. Until something is picked, the placeholder says what to pick."
+        code={[`<Select aria-label="Role" items={roles} placeholder="Role" />`, `<Select aria-label="Role" items={roles} defaultValue="builder" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+          <Select aria-label="Role" items={ROLES} placeholder="Role" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="value" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="builder" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        resizable
+        title="Sizes"
+        description="Medium, 32px, is the default. Small inside a table row, large in a side panel. The same heights as Input."
+        code={[
+          `<Select aria-label="Role" items={roles} defaultValue="reviewer" size="sm" />`,
+          `<Select aria-label="Role" items={roles} defaultValue="reviewer" />`,
+          `<Select aria-label="Role" items={roles} defaultValue="reviewer" size="lg" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="reviewer" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="lg" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        resizable
+        title="States"
+        description="Invalid draws a red border. Disabled grays it and keeps it shut. Open one: the list sits below, at least as wide, with a check on the current option."
+        code={[
+          `<Select aria-label="Role" items={roles} placeholder="Role" invalid />`,
+          `<Select aria-label="Role" items={roles} defaultValue="admin" disabled />`,
+          `<Select aria-label="Role" items={roles} defaultValue="builder" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid" className={FILL}>
+          <Select aria-label="Role" items={ROLES} placeholder="Role" invalid />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="admin" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="open" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="builder" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-in-a-table"
+        resizable
+        title="In a table row"
+        description="Small, with a name that says whose it is, like “Role for Maya Chen”."
+        code={[
+          `<TableCell>`,
+          `  <Select aria-label={\`Role for \${m.name}\`} items={roles} defaultValue={m.role} size="sm" />`,
+          `</TableCell>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Member roles" frame className="w-full">
+          <TableHeader>
+            <TableColumn isRowHeader nowrap>
+              Member
+            </TableColumn>
+            <TableColumn className="w-40">Role</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {MEMBER_ROLES.map((m) => (
+              <TableRow key={m.id} id={m.id}>
+                <TableCell>
+                  <span className="flex items-center gap-2">
+                    <Avatar name={m.name} size="sm" />
+                    {m.name}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <Select aria-label={`Role for ${m.name}`} items={ROLES} defaultValue={m.role} size="sm" />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
     </div>
   );
 }
@@ -1450,6 +1663,110 @@ function IconButtonPlayground() {
   );
 }
 
+const INPUT_CONTROLS = {
+  // A search box: the one input that may go without a Field, so it needs a name of its own.
+  placeholder: control.text("Search canvases", { code: (v) => `aria-label="Search canvases"${v ? ` placeholder="${v}"` : ""}` }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<MagnifyingGlass />}" : null) }),
+  end: control.boolean({ label: "End slot", code: (on) => (on ? "end={<kbd>/</kbd>}" : null) }),
+  invalid: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function InputPlayground() {
+  return (
+    <CanvasPlayground title="Input" name="Input" resizable controls={INPUT_CONTROLS}>
+      {(p) => (
+        <Input
+          aria-label="Search canvases"
+          placeholder={p.placeholder}
+          size={p.size}
+          icon={p.icon ? <MagnifyingGlass /> : undefined}
+          end={p.end ? SLASH_KEY : undefined}
+          invalid={p.invalid}
+          disabled={p.disabled}
+          className="w-80 max-w-full"
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const FIELD_CONTROLS = {
+  label: control.text("Email"),
+  description: control.text("Where review requests go.", { label: "Hint" }),
+  error: control.text("Use a work email, like name@slash.com."),
+  control: control.enum(["input", "select"]),
+  invalid: control.boolean(),
+  disabled: control.boolean(),
+};
+
+type FieldValues = PlaygroundValues<typeof FIELD_CONTROLS>;
+
+/** A Field wraps its control, so its code is written out rather than made from one element. */
+function fieldCode(p: FieldValues) {
+  const props = [
+    `label="${p.label || "Label"}"`,
+    p.description && `description="${p.description}"`,
+    p.invalid && "invalid",
+    // The error only shows when invalid, so it's only in the code then.
+    p.invalid && p.error && `error="${p.error}"`,
+    p.disabled && "disabled",
+  ].filter(Boolean) as string[];
+  const child = p.control === "select" ? `<Select items={roles} placeholder="Role" />` : `<Input defaultValue="maya@" />`;
+  // Props on lines of their own once they don't fit on one.
+  const open = props.join(" ").length > 72 ? [`<Field`, ...props.map((s) => `  ${s}`), `>`] : [`<Field ${props.join(" ")}>`];
+  return [...open, `  ${child}`, `</Field>`].join("\n");
+}
+
+function FieldPlayground() {
+  return (
+    <CanvasPlayground title="Field" resizable controls={FIELD_CONTROLS} code={fieldCode}>
+      {(p) => (
+        <Field
+          label={p.label || "Label"}
+          description={p.description || undefined}
+          error={p.error || undefined}
+          invalid={p.invalid}
+          disabled={p.disabled}
+          className="w-80 max-w-full"
+        >
+          {p.control === "select" ? <Select items={ROLES} placeholder="Role" invalid={p.invalid} /> : <Input defaultValue="maya@" />}
+        </Field>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const SELECT_CONTROLS = {
+  placeholder: control.text("Role", { code: (v) => `aria-label="Role" items={roles}${v ? ` placeholder="${v}"` : ""}` }),
+  defaultValue: control.enum(["none", "reviewer", "builder", "admin"], { label: "Value", code: (v) => (v === "none" ? null : `defaultValue="${v}"`) }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  invalid: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function SelectPlayground() {
+  return (
+    <CanvasPlayground title="Select" name="Select" resizable controls={SELECT_CONTROLS}>
+      {(p) => (
+        <Select
+          // A new value from the properties starts it over; a pick on the canvas stays until then.
+          key={p.defaultValue}
+          aria-label="Role"
+          items={ROLES}
+          placeholder={p.placeholder || undefined}
+          defaultValue={p.defaultValue === "none" ? null : p.defaultValue}
+          size={p.size}
+          invalid={p.invalid}
+          disabled={p.disabled}
+          className="w-60 max-w-full"
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
 /** The playground's own examples: each optional part on and off. The bare canvas comes first, since it can't have a title. */
 function CanvasPlaygroundSpecimen() {
   return (
@@ -1771,6 +2088,12 @@ export function Playground({ id }: { id: string }) {
       return <AvatarPlayground />;
     case "badge":
       return <BadgePlayground />;
+    case "input":
+      return <InputPlayground />;
+    case "field":
+      return <FieldPlayground />;
+    case "select":
+      return <SelectPlayground />;
     case "table":
       return <TablePlayground />;
     default:
@@ -1781,7 +2104,7 @@ export function Playground({ id }: { id: string }) {
 // ---- Switch -------------------------------------------------------------------------
 
 // Specimens that are made of canvases bring their own frames; the rest sit in one.
-const OWN_CANVASES = new Set(["button", "icon-button", "avatar", "badge", "canvas-playground", "spec-tree", "table", "segmented-control"]);
+const OWN_CANVASES = new Set(["button", "icon-button", "avatar", "badge", "input", "field", "select", "canvas-playground", "spec-tree", "table", "segmented-control"]);
 
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
   const content = <SpecimenContent id={id} yaml={yaml} />;

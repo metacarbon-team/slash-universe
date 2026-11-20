@@ -138,6 +138,8 @@ entries:
             statement: 'For a property that isn''t a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? "icon={<Plus />}" : null)`.'
           - level: must
             statement: Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out.
+          - level: should
+            statement: For a component that fills its width, like an input, a select or a field, make the canvas `resizable` and give each CanvasPlayground.Item a width, like `className="w-64 max-w-full"`; the component fills the item and narrows with the canvas. A Field also needs `className="w-full"`.
     uses:
       - to: switch
       - to: segmented-control

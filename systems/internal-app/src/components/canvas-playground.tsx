@@ -471,12 +471,14 @@ export type CanvasItemProps = {
 /**
  * One thing on a canvas with a small caption under it. It stretches to the
  * row's height and keeps its caption at the bottom, so captions line up even
- * when the things above them differ in size.
+ * when the things above them differ in size. Give it a width, like
+ * `w-64 max-w-full`, and something that fills its width, like an input, fills
+ * the item, and narrows with a resizable canvas.
  */
 function CanvasItem({ caption, children, className }: CanvasItemProps) {
   return (
     <figure className={cn("flex flex-col items-center gap-2 self-stretch", className)}>
-      <div className="flex flex-1 items-center justify-center">{children}</div>
+      <div className="flex flex-1 items-center justify-center self-stretch">{children}</div>
       <figcaption className="text-mono-label-12 text-tertiary">{caption}</figcaption>
     </figure>
   );
