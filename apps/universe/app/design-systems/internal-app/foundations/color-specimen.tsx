@@ -49,6 +49,13 @@ function Heading({ children }: { children: React.ReactNode }) {
 /** How a semantic token looks: a fill, text, a border or a line. */
 function Sample({ token }: { token: Named }) {
   const v = `var(${token.cssVar})`;
+  if (token.id.startsWith("color.code.")) {
+    return (
+      <span className="flex h-8 items-center justify-center rounded-xs bg-secondary text-mono-label-13" style={{ color: v }}>
+        {"{ }"}
+      </span>
+    );
+  }
   if (token.id.startsWith("color.content.")) {
     const inverse = token.id.includes(".inverse.");
     return (
@@ -316,6 +323,7 @@ export function ColorSpecimen({ tokens }: { tokens: Named[] }) {
       <SemanticGroup title="Dividers" tokens={pick("color.divider.")} />
       <SemanticGroup title="Material rings" tokens={pick("color.ring.")} />
       <SemanticGroup title="Focus and selection" tokens={[...pick("color.focus"), ...pick("color.selection")]} />
+      <SemanticGroup title="Code, inside code blocks only" tokens={pick("color.code.")} />
       <div className="flex flex-col gap-3">
         <Heading>Contrast</Heading>
         <Contrast tokens={tokens} />

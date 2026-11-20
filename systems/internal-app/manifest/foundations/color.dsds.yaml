@@ -27,6 +27,11 @@ entries:
           - id: color-means-state
             level: must
             statement: Use a hue only for a state. Info (blue) for work in progress, success (green) for approved or live, warning (orange) for flags and pending work, danger (red) for errors and destructive actions.
+          - id: code-is-the-exception
+            level: may
+            statement: Color code by syntax inside a code block, with the code colors. It's the one place hue marks something other than a state, so it never leaves a code block.
+            refines:
+              - to: color#color-means-state
           - level: must-not
             statement: Use color to tell areas, people or canvases apart. Avatars and icon tiles stay gray.
           - level: should
@@ -45,6 +50,10 @@ entries:
             statement: "Backgrounds: `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-muted`, `bg-selected`, `bg-inverse-primary`, `bg-inverse-secondary`, `bg-inverse-tertiary`, `bg-overlay`, and per status `bg-info` and `bg-info-solid` (same for success, warning, danger). Content (text and icons): `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-inverse-primary`, `text-inverse-secondary`, `text-inverse-tertiary`, `text-info`, `text-success`, `text-warning`, `text-danger`. Borders: `border-primary`, `border-secondary`, `border-tertiary`, `border-inverse`, `border-info`, `border-success`, `border-warning`, `border-danger`. Dividers: `border-divider-primary`, `border-divider-secondary` (also `divide-divider-*`). Focus: `outline-focus`. Tailwind's palette (`bg-gray-100`, `text-red-500`) doesn't exist here."
           - level: must
             statement: For a whole inverse or dark area, put `data-theme="dark"` on it and keep using the same semantic utilities; they flip. Use the `*-inverse-*` tokens only for a single inverse element, like a primary button.
+          - level: must-not
+            refines:
+              - to: color#code-is-the-exception
+            statement: Use `text-code-keyword`, `text-code-string`, `text-code-component` or `text-code-property` outside the CodeBlock component. They're for syntax, not for meaning.
     uses:
       - to: palette
       - to: light
@@ -538,3 +547,35 @@ entries:
     source: ../tokens/color.tokens.json#/color/selection
     metadata: { group: color, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: "::selection (automatic)" } }
+  - kind: token
+    id: color.code.keyword
+    name: Code keyword
+    description: Keywords in code, like import, from, const and true. Pink. Code blocks only.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/code/keyword
+    metadata: { group: color.code, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-code-keyword } }
+  - kind: token
+    id: color.code.string
+    name: Code string
+    description: Strings in code, and values in YAML. Green. Code blocks only.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/code/string
+    metadata: { group: color.code, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-code-string } }
+  - kind: token
+    id: color.code.component
+    name: Code component
+    description: Components and classes in code, like Button. Green, like strings. Code blocks only.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/code/component
+    metadata: { group: color.code, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-code-component } }
+  - kind: token
+    id: color.code.property
+    name: Code property
+    description: Props and object keys in code, and keys in YAML. Red. Code blocks only.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/code/property
+    metadata: { group: color.code, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-code-property } }

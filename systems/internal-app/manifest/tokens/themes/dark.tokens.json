@@ -60,7 +60,13 @@
       "danger": { "$value": "{red-dark.7}" }
     },
     "focus": { "$value": "{blue-dark.9}" },
-    "selection": { "$value": "{gray-dark.7}" }
+    "selection": { "$value": "{gray-dark.7}" },
+    "code": {
+      "keyword": { "$value": { "colorSpace": "oklch", "components": [0.69, 0.213, 3.6], "hex": "#ff518d" } },
+      "string": { "$value": { "colorSpace": "oklch", "components": [0.732, 0.211, 148.1], "hex": "#02ca53" } },
+      "component": { "$value": { "colorSpace": "oklch", "components": [0.732, 0.211, 148.1], "hex": "#02ca53" } },
+      "property": { "$value": { "colorSpace": "oklch", "components": [0.694, 0.196, 22], "hex": "#ff5e63" } }
+    }
   },
   "material": {
     "$type": "shadow",

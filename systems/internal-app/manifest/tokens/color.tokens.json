@@ -71,6 +71,25 @@
       "danger": { "$value": "{red.7}", "$description": "Ring of an error callout or alert. material-danger." }
     },
     "focus": { "$value": "{blue.9}", "$description": "Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue." },
-    "selection": { "$value": "{gray.7}", "$description": "Selected text. Gray, like everything else." }
+    "selection": { "$value": "{gray.7}", "$description": "Selected text. Gray, like everything else." },
+    "code": {
+      "$description": "Syntax colors, only inside a code block: the one place hue marks something other than a state. Geist's code block palette, by way of Sugar High's vercel theme. Names, punctuation and JSX text stay in content primary; comments in content secondary.",
+      "keyword": {
+        "$value": { "colorSpace": "oklch", "components": [0.536, 0.206, 2.9], "hex": "#c41662" },
+        "$description": "Keywords, like import, from, const and true. Pink."
+      },
+      "string": {
+        "$value": { "colorSpace": "oklch", "components": [0.516, 0.144, 147.8], "hex": "#107d32" },
+        "$description": "Strings, and values in YAML. Green."
+      },
+      "component": {
+        "$value": { "colorSpace": "oklch", "components": [0.516, 0.144, 147.8], "hex": "#107d32" },
+        "$description": "Components and classes, like Button. Green, like strings."
+      },
+      "property": {
+        "$value": { "colorSpace": "oklch", "components": [0.552, 0.224, 25.5], "hex": "#d60020" },
+        "$description": "Props and object keys, and keys in YAML. Red."
+      }
+    }
   }
 }

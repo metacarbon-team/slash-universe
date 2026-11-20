@@ -5,8 +5,8 @@
 // and an optional title.
 //
 // Highlighting is Sugar High (sugar-high): it splits the code into typed
-// tokens, and we draw each token in one of the system's three content grays,
-// so code flips with the theme and never needs a color of its own.
+// tokens, and we color each one with the system's code colors (Geist's code
+// block palette, as text-code-* utilities), so code flips with the theme.
 
 import { Check, Copy } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -37,32 +37,31 @@ const SYNTAX: Record<"tsx" | "yaml", ParseOptions> = {
   yaml: { ...yaml, jsx: false, regex: false, templateStrings: false },
 };
 
-// Names strongest; props and values quieter; punctuation and comments quietest.
+// Keywords pink, strings and components green, props red; names, punctuation
+// and JSX text keep the code's own text-primary; comments are secondary.
 const TONE: Record<TokenType, string> = {
-  keyword: "text-primary",
-  identifier: "text-primary",
-  class: "text-primary",
-  entity: "text-primary",
-  jsxliterals: "text-primary",
-  property: "text-secondary",
-  string: "text-secondary",
-  sign: "text-tertiary",
-  comment: "text-tertiary",
+  keyword: "text-code-keyword",
+  string: "text-code-string",
+  class: "text-code-component",
+  entity: "text-code-component",
+  property: "text-code-property",
+  comment: "text-secondary",
+  identifier: "",
+  jsxliterals: "",
+  sign: "",
   break: "",
   space: "",
 };
 
 // Sugar High doesn't tell YAML keys from values, so: on a line with a colon,
-// what comes before the first one is the key, what comes after is the value.
+// what comes before the first one is the key (a property), what comes after
+// is the value (a string, unless it's a keyword like true).
 function yamlTones(tokens: readonly ParsedToken[]) {
   const colon = tokens.findIndex((t) => t.type === "sign" && t.value === ":");
-  return tokens.map((t, i) =>
-    t.type === "sign" || t.type === "comment" || t.type === "space" || t.type === "break"
-      ? TONE[t.type]
-      : colon !== -1 && i < colon
-        ? "text-primary"
-        : "text-secondary",
-  );
+  return tokens.map((t, i) => {
+    if (t.type === "sign" || t.type === "comment" || t.type === "space" || t.type === "break" || t.type === "keyword") return TONE[t.type];
+    return colon !== -1 && i < colon ? TONE.property : TONE.string;
+  });
 }
 
 type Line = Array<{ value: string; tone: string }>;

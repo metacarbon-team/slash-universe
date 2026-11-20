@@ -23,6 +23,8 @@ border       border-primary  border-secondary  border-tertiary  border-inverse
              border-info  border-success  border-warning  border-danger
 divider      border-divider-primary  border-divider-secondary  (or divide-divider-*)
 focus        outline-focus
+code         text-code-keyword  text-code-string  text-code-component  text-code-property
+             syntax colors (Geist's code palette); only CodeBlock uses them, never a screen
 type         text-{heading|label|body}-{size}[-medium|-semibold]     Geist, normal weight by default
              text-mono-{label|body}-{size}[-medium|-semibold]       Geist Mono
              heading 16 18 20 24 28 32 · label 10 11 12 13 14 16 18 20 · body 12 13 14 16 18 20
@@ -54,7 +56,7 @@ action       Button (secondary · primary · ghost · destructive; sm md lg; ico
 display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              Badge (neutral or a status; dot for a status dot on neutral; icon; sm md)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria)
-             CodeBlock (tsx · yaml · shell · text, gray highlighting by Sugar High; title; copy; frame)
+             CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
              EmptyState (icon, title, description, actions)
              CanvasPlayground (one component, live, with control.enum / control.boolean / control.text
              properties beside it and its JSX under it; the showcase on a component's page)

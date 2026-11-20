@@ -183,6 +183,10 @@
   --material-ring-danger: var(--palette-red-7);
   --color-focus: var(--palette-blue-9);
   --color-selection: var(--palette-gray-7);
+  --text-color-code-keyword: #c41662;
+  --text-color-code-string: #107d32;
+  --text-color-code-component: #107d32;
+  --text-color-code-property: #d60020;
   --material-ring-width-default: 1px;
   --material-ring-width-thin: 0.5px;
   --material-small: 0px 1px 2px 0px #0000000a;
@@ -905,6 +909,10 @@
     --palette-red-dark-12: oklch(0.94 0.03 25);
     --background-color-overlay: oklch(0 0 0 / 0.4);
     --material-ring-default: oklch(0 0 0 / 0.1);
+    --text-color-code-keyword: oklch(0.536 0.206 2.9);
+    --text-color-code-string: oklch(0.516 0.144 147.8);
+    --text-color-code-component: oklch(0.516 0.144 147.8);
+    --text-color-code-property: oklch(0.552 0.224 25.5);
   }
 }
 
@@ -957,6 +965,10 @@
   --material-ring-danger: var(--palette-red-dark-7);
   --color-focus: var(--palette-blue-dark-9);
   --color-selection: var(--palette-gray-dark-7);
+  --text-color-code-keyword: #ff518d;
+  --text-color-code-string: #02ca53;
+  --text-color-code-component: #02ca53;
+  --text-color-code-property: #ff5e63;
   --material-small: 0px 1px 2px 0px #0000003d;
   --material-medium: 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d;
   --material-large: 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052;
@@ -968,5 +980,9 @@
   [data-theme="dark"] {
     --background-color-overlay: oklch(0 0 0 / 0.6);
     --material-ring-default: oklch(1 0 0 / 0.15);
+    --text-color-code-keyword: oklch(0.69 0.213 3.6);
+    --text-color-code-string: oklch(0.732 0.211 148.1);
+    --text-color-code-component: oklch(0.732 0.211 148.1);
+    --text-color-code-property: oklch(0.694 0.196 22);
   }
 }

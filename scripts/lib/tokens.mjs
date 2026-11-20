@@ -193,6 +193,8 @@ export function tailwindFor(token) {
     if (b === "ring") return { vars: [[`--material-ring-${name(rest)}`]], utility: `material-${name(rest)}` };
     if (b === "focus") return { vars: [["--color-focus"]], utility: "outline-focus" };
     if (b === "selection") return { vars: [["--color-selection"]], utility: "::selection (automatic)" };
+    // Syntax colors: text utilities like text-code-keyword, for code blocks only.
+    if (b === "code") return { vars: [[`--text-color-code-${name(rest)}`]], utility: `text-code-${name(rest)}` };
   }
   if (a === "font" && b === "family") return { vars: [[`--font-${name(rest)}`]], utility: `font-${name(rest)}` };
   // Weights are composed into text styles (text-label-14-medium), not utilities of their own.

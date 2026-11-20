@@ -32,9 +32,9 @@ entries:
           - id: text
             description: The default. Plain.
           - id: tsx
-            description: Components, keywords and names strongest; props and strings quieter; punctuation and comments quietest. All gray.
+            description: Keywords pink, strings and components green, props red; names, punctuation and JSX text in the code's own color; comments secondary.
           - id: yaml
-            description: Keys strongest, values quieter, comments and punctuation quietest. All gray.
+            description: Keys red, values green, keywords like true pink; punctuation in the code's own color; comments secondary.
           - id: shell
             description: A $ before each command, left out when copying. Not highlighted.
       - kind: boolean
@@ -73,7 +73,7 @@ entries:
           - term: title row
             definition: Optional. `text-label-12`, secondary, on a divider.
           - term: code
-            definition: "`text-mono-body-13`, or `text-mono-label-13` on one line. Scrolls sideways; never wraps. Sugar High splits it into tokens, and each token takes `text-primary`, `text-secondary` or `text-tertiary`."
+            definition: "`text-mono-body-13`, or `text-mono-label-13` on one line, in `text-primary`. Scrolls sideways; never wraps. Sugar High splits it into tokens; keywords, strings, components and props take the code colors (`text-code-*`), comments `text-secondary`."
           - term: copy
             definition: A small ghost icon button.
       - kind: guidelines
@@ -82,8 +82,11 @@ entries:
         items:
           - level: must
             statement: Show code exactly as it should be copied. No placeholders people have to spot and replace without a note.
-          - level: should-not
-            statement: Color code by hue. Gray steps keep it in the system's look.
+          - level: should
+            statement: Let the code block color the code. Its colors are Geist's code palette, made into the system's code colors, and they flip with the theme.
+            refs:
+              - to: color#code-is-the-exception
+                rel: relates-to
       - kind: guidelines
         for: agent
         title: React
@@ -91,14 +94,17 @@ entries:
           - level: must
             statement: Pass the code as a string in `code`, with `language="tsx"` for components and imports, `language="yaml"` for entries and `language="shell"` for commands. Don't add `$` yourself.
           - level: must-not
-            statement: Add another highlighter or a color theme. Code takes the three content grays through the code block.
+            statement: Add another highlighter or a color theme. Code takes the system's code colors through the code block.
     uses:
       - to: icon-button
       - to: material.small
       - to: font.family.mono
       - to: color.content.primary
       - to: color.content.secondary
-      - to: color.content.tertiary
+      - to: color.code.keyword
+      - to: color.code.string
+      - to: color.code.component
+      - to: color.code.property
     refs:
       - href: npm:sugar-high
         rel: source

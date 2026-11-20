@@ -1262,6 +1262,118 @@
     }
   },
   {
+    "id": "color.code.keyword",
+    "type": "color",
+    "description": "Keywords, like import, from, const and true. Pink.",
+    "aliasOf": null,
+    "css": "#c41662",
+    "oklch": "oklch(0.536 0.206 2.9)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.536,
+        0.206,
+        2.9
+      ],
+      "hex": "#c41662"
+    },
+    "cssVar": "--text-color-code-keyword",
+    "utility": "text-code-keyword",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/code/keyword",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "#ff518d",
+        "oklch": "oklch(0.69 0.213 3.6)"
+      }
+    }
+  },
+  {
+    "id": "color.code.string",
+    "type": "color",
+    "description": "Strings, and values in YAML. Green.",
+    "aliasOf": null,
+    "css": "#107d32",
+    "oklch": "oklch(0.516 0.144 147.8)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.516,
+        0.144,
+        147.8
+      ],
+      "hex": "#107d32"
+    },
+    "cssVar": "--text-color-code-string",
+    "utility": "text-code-string",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/code/string",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "#02ca53",
+        "oklch": "oklch(0.732 0.211 148.1)"
+      }
+    }
+  },
+  {
+    "id": "color.code.component",
+    "type": "color",
+    "description": "Components and classes, like Button. Green, like strings.",
+    "aliasOf": null,
+    "css": "#107d32",
+    "oklch": "oklch(0.516 0.144 147.8)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.516,
+        0.144,
+        147.8
+      ],
+      "hex": "#107d32"
+    },
+    "cssVar": "--text-color-code-component",
+    "utility": "text-code-component",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/code/component",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "#02ca53",
+        "oklch": "oklch(0.732 0.211 148.1)"
+      }
+    }
+  },
+  {
+    "id": "color.code.property",
+    "type": "color",
+    "description": "Props and object keys, and keys in YAML. Red.",
+    "aliasOf": null,
+    "css": "#d60020",
+    "oklch": "oklch(0.552 0.224 25.5)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.552,
+        0.224,
+        25.5
+      ],
+      "hex": "#d60020"
+    },
+    "cssVar": "--text-color-code-property",
+    "utility": "text-code-property",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/code/property",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "#ff5e63",
+        "oklch": "oklch(0.694 0.196 22)"
+      }
+    }
+  },
+  {
     "id": "ring.width.default",
     "type": "dimension",
     "description": "The ring of every material.",
