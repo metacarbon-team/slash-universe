@@ -25,8 +25,11 @@ export type SpecTreeNode = {
   label: string;
   /** Leave out for a leaf: one case. */
   children?: SpecTreeNode[];
-  /** A leaf's lanes, in the tree's lane order: true is covered, false is a gap. Missing ones are gaps. */
-  coverage?: boolean[];
+  /**
+   * A leaf's lanes, in the tree's lane order: true is covered, false is a gap, and missing ones are
+   * gaps. A link is covered too, and its dot goes there, like "#example-sizes" for the canvas showing it.
+   */
+  coverage?: Array<boolean | string>;
   /** A case that doesn't apply, like None under errors: muted, dashes in the lanes, left out of the counts. */
   none?: boolean;
 };
@@ -65,11 +68,13 @@ function Connector({ first, last }: { first: boolean; last: boolean }) {
 }
 
 function Mark({ lane, leaf, index }: { lane: string; leaf: SpecTreeNode; index: number }) {
-  const covered = leaf.coverage?.[index] ?? false;
-  return (
+  const value = leaf.coverage?.[index] ?? false;
+  const covered = Boolean(value) && !leaf.none;
+  const href = typeof value === "string" && !leaf.none ? value : undefined;
+  const mark = (
     // Marks take the content colors, like icons: a dot in primary, a ring or a dash in tertiary, so a
     // gap still reads at 6px in both themes.
-    <span className="flex w-14 shrink-0 items-center justify-center">
+    <>
       {leaf.none ? (
         <span aria-hidden className="w-1.5 border-t border-current text-tertiary" />
       ) : covered ? (
@@ -80,7 +85,19 @@ function Mark({ lane, leaf, index }: { lane: string; leaf: SpecTreeNode; index: 
       <span className="sr-only">
         {lane}: {leaf.none ? "doesn't apply" : covered ? "covered" : "missing"}
       </span>
-    </span>
+    </>
+  );
+  // Relative, so the sr-only label stays inside its scroller instead of stretching the page.
+  const cell = "relative flex w-14 shrink-0 items-center justify-center";
+  return href ? (
+    <a
+      href={href}
+      className={cn(cell, "rounded-sm transition outline-none hover:bg-tertiary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus")}
+    >
+      {mark}
+    </a>
+  ) : (
+    <span className={cell}>{mark}</span>
   );
 }
 
@@ -132,8 +149,9 @@ export function SpecTree({ tree, lanes = [], label = "Part", className }: SpecTr
   const full = cases.filter((l) => lanes.every((_, i) => l.coverage?.[i])).length;
 
   return (
-    // Scrolls sideways as a whole, so the header, the lanes and the counts stay lined up.
-    <div className={cn("overflow-x-auto rounded-sm border border-tertiary bg-primary", className)}>
+    // A raised surface like the canvas playground. Scrolls sideways as a whole, so the header, the
+    // lanes and the counts stay lined up.
+    <div className={cn("overflow-x-auto rounded-md bg-primary material-small", className)}>
       <div className="flex min-w-min flex-col">
         {lanes.length ? (
           <div className="flex items-center gap-2 border-b border-divider-primary bg-secondary px-4 py-2 text-label-12-medium text-tertiary">

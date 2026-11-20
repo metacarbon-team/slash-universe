@@ -161,6 +161,8 @@ function ControlRow({ name, c, value, onChange }: { name: string; c: PlaygroundC
 type Shell = {
   /** Extra things in the header, after the title. */
   actions?: ReactNode;
+  /** An anchor, so a spec tree's example links can point at this canvas. */
+  id?: string;
   className?: string;
 } & (
   | {
@@ -196,7 +198,7 @@ type CanvasOnly = Shell & {
 export type CanvasPlaygroundProps<C extends Record<string, PlaygroundControl> = Record<string, never>> = WithProperties<C> | CanvasOnly;
 
 export function CanvasPlayground<const C extends Record<string, PlaygroundControl> = Record<string, never>>(props: CanvasPlaygroundProps<C>) {
-  const { title, description, actions, className, children } = props;
+  const { title, description, actions, id, className, children } = props;
   const controls: Record<string, PlaygroundControl> = props.controls ?? {};
   const hasControls = Object.keys(controls).length > 0;
   const trailing = Boolean(actions) || hasControls;
@@ -212,7 +214,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
     // At most 512px tall: the header and footer keep their size, the content row gives way, and the
     // properties panel scrolls when its controls don't fit. The canvas never gets shorter than 160px,
     // or 240px beside properties.
-    <div className={cn("flex max-h-128 min-w-0 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
+    <div id={id} className={cn("flex max-h-128 min-w-0 scroll-mt-6 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
       {title || actions ? (
         // Actions and reset stay on the title's line. Beside them the title gets 4px above and below,
         // so its 20px line centres on their 28px and a description doesn't pull them down.

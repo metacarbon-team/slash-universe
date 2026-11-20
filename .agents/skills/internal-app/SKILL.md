@@ -66,8 +66,8 @@ display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              per page as needed, one per trait; at most one with controls
              (control.enum / control.boolean / control.text) and name, the page's playground)
              SpecTree (everything a component supports, as a tree of { label, children }; each leaf is
-             a case; lanes like Example and Check with coverage per leaf; none: true for a case that
-             doesn't apply; no lanes until coverage is known)
+             a case; lanes like Example and Check with coverage per leaf, a string links the mark;
+             none: true for a case that doesn't apply; no lanes until coverage is known)
 form         Field (label, description, error, invalid) around one Input or Select
              Input (sm md lg; icon, end)   Select (items, placeholder; sm md lg)
              Switch (on or off, takes effect at once; label)
@@ -98,7 +98,7 @@ patterns     AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox
 
 ## Changing the system
 
-1. Edit the DTCG file or the DSDS entry.
+1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section in its entry: branches are `label` + `items`, cases link an `example` (the id of a canvas on its page, `id="example-<id>"`) and a `check` (a test file), or are `none: true`. End with Keyboard and Errors; every trait must show up as cases.
 2. `pnpm ds:build` to regenerate `src/theme.css` and the generated JSON.
 3. `pnpm ds:check` must pass.
 4. Add a line to `CHANGELOG.md`.

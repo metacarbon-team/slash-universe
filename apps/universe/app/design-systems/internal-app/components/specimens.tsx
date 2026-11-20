@@ -127,10 +127,12 @@ const MEMBERS: Member[] = [
 
 // Button's examples are plain canvases (no properties), each with a title, a
 // description and its code: the pattern for every component page, one canvas per trait.
+// Each id is "example-" plus the id its spec tree cases link to (exampleAnchor in _review/entry.tsx).
 function ButtonSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <CanvasPlayground
+        id="example-variants"
         title="Variants"
         description="Default for most actions, cta for the main one, ghost for quiet ones, danger and danger bold to delete."
         code={[
@@ -158,6 +160,7 @@ function ButtonSpecimen() {
         </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
+        id="example-sizes"
         title="Sizes"
         description="Medium, 32px, is the default. Small for table rows and toolbars, large beside a large select."
         code={[`<Button size="sm">Small</Button>`, `<Button>Medium</Button>`, `<Button size="lg">Large</Button>`].join("\n")}
@@ -173,6 +176,7 @@ function ButtonSpecimen() {
         </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
+        id="example-icons"
         title="Icons"
         description="An icon before the label, or after it, like a caret that opens a menu or an arrow that leaves the page."
         code={[
@@ -196,6 +200,7 @@ function ButtonSpecimen() {
         </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
+        id="example-states"
         title="States"
         description="Disabled grays it out. Loading puts a spinner in place of the leading icon and blocks clicks."
         code={[

@@ -369,7 +369,7 @@
     },
     {
       "path": "manifest/components/button.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. One CTA per view, labelled with what it does.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the Button draft in Paper (Review app · Screens, artboard 8), mapped onto the system's tokens.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button, buttonStyles } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much the button stands out.\n        values:\n          - id: default\n            description: The default. A bordered button for most actions.\n          - id: cta\n            description: Solid, inverse. The call to action, the one main action of a view, like Invite or Publish.\n          - id: ghost\n            description: No border or fill until hovered. Cancel, and quiet actions in toolbars.\n          - id: danger\n            description: Red label on a neutral button, red tint on hover. Deletes or revokes something, where it sits among other actions.\n          - id: danger-bold\n            description: Solid red with white text. The final step of a delete or revoke, like the confirm button in a dialog.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control height.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Table rows, toolbars and dense panels.\n          - id: lg\n            description: 36px. Next to a large select in a side panel.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Leading icon\n        description: An icon before the label. Replaced by the spinner while loading.\n      - kind: boolean\n        traitType: variant\n        id: iconEnd\n        name: Trailing icon\n        description: An icon after the label, like a caret that opens a menu or an arrow that leaves the page.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The fill steps up one level.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The fill steps up another level and the button scales to 97% while held. No scaling when disabled, loading, or when reduced motion is on.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring, outside the button.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray label and fill, no hover. Prefer explaining why an action isn't available.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner in place of the leading icon. Keeps its colors and blocks clicks, so the action can't run twice.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The control. `h-control-*`, `rounded-sm`, and the variant's fill or border.\n          - term: leading icon\n            definition: Optional. 16px, in the label's color.\n          - term: label\n            definition: A verb, in sentence case. `text-label-14-medium`, or `-13-` at small.\n          - term: trailing icon\n            definition: Optional. A caret or an arrow.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one CTA per view.\n          - level: should\n            statement: Label with the result, like \"Invite member\" or \"Revoke session\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of the row.\n          - level: must-not\n            statement: Use danger or danger bold for an action that can be undone. They're for deleting and revoking.\n          - level: should\n            statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.\n          - level: may\n            statement: Use small in table rows, toolbars and dense side panels.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: Import `Button` from `@slash-universe/internal-app`. Pass `variant` and `size`, never colors or heights in `className`; `className` is for layout only, like `ml-auto`.\n          - level: must\n            statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.\n          - level: should\n            statement: Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them.\n    uses:\n      - to: size.control.md\n      - to: radius.sm\n      - to: type.label.14\n      - to: color.bg.inverse.primary\n      - to: color.border.tertiary\n      - to: color.content.danger\n      - to: color.bg.danger-bold\n      - to: color.bg.danger-bold-hover\n      - to: color.content.on-solid\n      - to: color.focus\n      - to: icons\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. One CTA per view, labelled with what it does.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the Button draft in Paper (Review app · Screens, artboard 8), mapped onto the system's tokens.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button, buttonStyles } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much the button stands out.\n        values:\n          - id: default\n            description: The default. A bordered button for most actions.\n          - id: cta\n            description: Solid, inverse. The call to action, the one main action of a view, like Invite or Publish.\n          - id: ghost\n            description: No border or fill until hovered. Cancel, and quiet actions in toolbars.\n          - id: danger\n            description: Red label on a neutral button, red tint on hover. Deletes or revokes something, where it sits among other actions.\n          - id: danger-bold\n            description: Solid red with white text. The final step of a delete or revoke, like the confirm button in a dialog.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control height.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Table rows, toolbars and dense panels.\n          - id: lg\n            description: 36px. Next to a large select in a side panel.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Leading icon\n        description: An icon before the label. Replaced by the spinner while loading.\n      - kind: boolean\n        traitType: variant\n        id: iconEnd\n        name: Trailing icon\n        description: An icon after the label, like a caret that opens a menu or an arrow that leaves the page.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The fill steps up one level.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The fill steps up another level and the button scales to 97% while held. No scaling when disabled, loading, or when reduced motion is on.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring, outside the button.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray label and fill, no hover. Prefer explaining why an action isn't available.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner in place of the leading icon. Keeps its colors and blocks clicks, so the action can't run twice.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button has to support. Each case links to the example that shows it and the test that checks it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: variants }\n              - { label: cta, example: variants }\n              - { label: ghost, example: variants }\n              - { label: danger, example: variants }\n              - { label: danger-bold, example: variants }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Disabled, example: states }\n              - { label: Loading, example: states }\n          - label: Content\n            items:\n              - { label: Label, example: variants }\n              - { label: Leading icon, example: icons }\n              - { label: Trailing icon, example: icons }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The control. `h-control-*`, `rounded-sm`, and the variant's fill or border.\n          - term: leading icon\n            definition: Optional. 16px, in the label's color.\n          - term: label\n            definition: A verb, in sentence case. `text-label-14-medium`, or `-13-` at small.\n          - term: trailing icon\n            definition: Optional. A caret or an arrow.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one CTA per view.\n          - level: should\n            statement: Label with the result, like \"Invite member\" or \"Revoke session\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of the row.\n          - level: must-not\n            statement: Use danger or danger bold for an action that can be undone. They're for deleting and revoking.\n          - level: should\n            statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.\n          - level: may\n            statement: Use small in table rows, toolbars and dense side panels.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: Import `Button` from `@slash-universe/internal-app`. Pass `variant` and `size`, never colors or heights in `className`; `className` is for layout only, like `ml-auto`.\n          - level: must\n            statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.\n          - level: should\n            statement: Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them.\n    uses:\n      - to: size.control.md\n      - to: radius.sm\n      - to: type.label.14\n      - to: color.bg.inverse.primary\n      - to: color.border.tertiary\n      - to: color.content.danger\n      - to: color.bg.danger-bold\n      - to: color.bg.danger-bold-hover\n      - to: color.content.on-solid\n      - to: color.focus\n      - to: icons\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -519,6 +519,115 @@
               }
             ],
             "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a button has to support. Each case links to the example that shows it and the test that checks it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "default",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "cta",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "ghost",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "danger-bold",
+                        "example": "variants"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover"
+                      },
+                      {
+                        "label": "Pressed"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Loading",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "Leading icon",
+                        "example": "icons"
+                      },
+                      {
+                        "label": "Trailing icon",
+                        "example": "icons"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Enter"
+                      },
+                      {
+                        "label": "Space"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
               {
                 "kind": "definitions",
                 "context": "anatomy",
@@ -2604,7 +2713,7 @@
     },
     {
       "path": "manifest/components/spec-tree.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: spec-tree\n    name: Spec tree\n    description: Everything a component has to support, as a tree. Branches group the cases and each leaf is one case, something Claude builds or flags. Lanes on the right, like Example and Check, show which cases are covered, and the footer counts them.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the spec tree on the Table and Button pages in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/spec-tree.tsx\n    imports:\n      - platform: react\n        code: import { SpecTree, type SpecTreeNode } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: mark\n        name: Lane mark\n        description: What a leaf shows in each lane.\n        values:\n          - id: covered\n            description: A filled dot. The case has it.\n          - id: missing\n            description: A ring. The case is missing it, a gap to fill or flag.\n          - id: none\n            description: A dash, on a case that doesn't apply, like None under errors. Not counted.\n      - kind: enum\n        traitType: variant\n        id: label\n        name: Label\n        description: How a label reads, from where it sits.\n        values:\n          - id: root\n            description: The component. Semibold.\n          - id: group\n            description: A first-level branch, like Variants or States. Medium.\n          - id: subgroup\n            description: A deeper branch. Regular, secondary.\n          - id: case\n            description: A leaf. Regular, primary; tertiary when it doesn't apply.\n      - kind: boolean\n        traitType: variant\n        id: lanes\n        name: Lanes\n        description: Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. Without lanes it's the tree and the number of cases.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: Wider than its space\n        description: The whole block scrolls sideways, so the header, the lanes and the counts stay lined up.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"`rounded-sm` with a `border-tertiary` border, on `bg-primary`, like a table's frame.\"\n          - term: header\n            definition: Optional, with lanes. \"Part\", then one 56px column per lane, in `text-label-12-medium` `text-tertiary` on `bg-secondary`, over a `divider-primary` rule. 8px top and bottom, 16px at the sides.\n          - term: tree\n            definition: \"`text-mono-body-13`, one 20px row per leaf; 20px top and bottom, 16px at the sides. Each level of branches has a column of its own, as wide as its longest label plus 8px and a 16px line, so the levels line up.\"\n          - term: connector\n            definition: 1px `border-primary` lines from a branch to each of its children, 12px wide and 8px before the child's label.\n          - term: leaf\n            definition: The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane.\n          - term: footer\n            definition: The number of cases and, with lanes, how many are fully covered, in `text-label-12` `text-secondary`; each lane's count under it in `text-label-12-medium` `text-primary`. Under a `divider-secondary` rule; 10px top and bottom, 16px at the sides.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: leaf-is-a-case\n            level: must\n            statement: Make every leaf a case someone can see or test, like a size, a state or a key. Branches only group.\n          - level: should\n            statement: Group cases the same way on every page, starting with variants, sizes and states, then content, keyboard and errors.\n          - level: should\n            statement: Give a branch that doesn't apply a None leaf rather than leaving it out, so people can see it was thought about.\n          - level: must-not\n            statement: Show lanes when you don't know what's covered. Leave them off until the entry says.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: spec-tree#leaf-is-a-case\n            statement: Pass `tree` as nested `{ label, children }`; a node without children is a leaf. For lanes, pass `lanes` and give each leaf `coverage` in the same order, true for covered.\n          - level: should\n            statement: \"Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts.\"\n    uses:\n      - to: color\n      - to: radius.sm\n      - to: type.body.13\n      - to: type.label.12\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: spec-tree\n    name: Spec tree\n    description: Everything a component has to support, as a tree. Branches group the cases and each leaf is one case, something Claude builds or flags. Lanes on the right, like Example and Check, show which cases are covered, and the footer counts them.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the spec tree on the Table and Button pages in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/spec-tree.tsx\n    imports:\n      - platform: react\n        code: import { SpecTree, type SpecTreeNode } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: mark\n        name: Lane mark\n        description: What a leaf shows in each lane.\n        values:\n          - id: covered\n            description: A filled dot. The case has it.\n          - id: missing\n            description: A ring. The case is missing it, a gap to fill or flag.\n          - id: none\n            description: A dash, on a case that doesn't apply, like None under errors. Not counted.\n      - kind: enum\n        traitType: variant\n        id: label\n        name: Label\n        description: How a label reads, from where it sits.\n        values:\n          - id: root\n            description: The component. Semibold.\n          - id: group\n            description: A first-level branch, like Variants or States. Medium.\n          - id: subgroup\n            description: A deeper branch. Regular, secondary.\n          - id: case\n            description: A leaf. Regular, primary; tertiary when it doesn't apply.\n      - kind: boolean\n        traitType: variant\n        id: lanes\n        name: Lanes\n        description: Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. A covered mark can link somewhere, like an Example dot to its canvas on the page. Without lanes it's the tree and the number of cases.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: Wider than its space\n        description: The whole block scrolls sideways, so the header, the lanes and the counts stay lined up.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"`rounded-md`, `bg-primary` and `material-small`, the same surface as the canvas playground.\"\n          - term: header\n            definition: Optional, with lanes. \"Part\", then one 56px column per lane, in `text-label-12-medium` `text-tertiary` on `bg-secondary`, over a `divider-primary` rule. 8px top and bottom, 16px at the sides.\n          - term: tree\n            definition: \"`text-mono-body-13`, one 20px row per leaf; 20px top and bottom, 16px at the sides. Each level of branches has a column of its own, as wide as its longest label plus 8px and a 16px line, so the levels line up.\"\n          - term: connector\n            definition: 1px `border-primary` lines from a branch to each of its children, 12px wide and 8px before the child's label.\n          - term: leaf\n            definition: The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane. A linked mark fills its lane with `bg-tertiary` on hover and takes the focus ring.\n          - term: footer\n            definition: The number of cases and, with lanes, how many are fully covered, in `text-label-12` `text-secondary`; each lane's count under it in `text-label-12-medium` `text-primary`. Under a `divider-secondary` rule; 10px top and bottom, 16px at the sides.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: leaf-is-a-case\n            level: must\n            statement: Make every leaf a case someone can see or test, like a size, a state or a key. Branches only group.\n          - id: keyboard-and-errors\n            level: must\n            statement: Start with parts or variants and end with Keyboard and Errors. Write None instead of dropping a branch, so people can see it was thought about.\n          - id: link-each-case\n            level: must\n            statement: Link each case to the example that shows it and the test that checks it. A missing link is a gap; Claude builds it or flags it.\n          - level: must-not\n            statement: Show lanes when you don't know what's covered. Leave them off until the entry says.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: spec-tree#leaf-is-a-case\n            statement: Pass `tree` as nested `{ label, children }`; a node without children is a leaf. For lanes, pass `lanes` and give each leaf `coverage` in the same order, true for covered.\n          - level: should\n            statement: \"Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts. A string in `coverage` is covered and makes the mark a link.\"\n          - level: must\n            refines:\n              - to: spec-tree#link-each-case\n              - to: spec-tree#keyboard-and-errors\n            statement: \"In an entry, write the tree as a `slash.spec-tree` section: a branch is `label` and `items`; a case takes `example`, the id of its canvas on the page (the canvas's `id` is `example-` plus it), and `check`, a test file as `{ href, role: test }`, or `none: true`. ds:check checks the shape, the Keyboard and Errors branches, and that every trait has its cases.\"\n    uses:\n      - to: color\n      - to: radius.md\n      - to: material.small\n      - to: type.body.13\n      - to: type.label.12\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -2694,7 +2803,7 @@
                 "traitType": "variant",
                 "id": "lanes",
                 "name": "Lanes",
-                "description": "Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. Without lanes it's the tree and the number of cases."
+                "description": "Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. A covered mark can link somewhere, like an Example dot to its canvas on the page. Without lanes it's the tree and the number of cases."
               },
               {
                 "kind": "boolean",
@@ -2713,7 +2822,7 @@
                 "items": [
                   {
                     "term": "frame",
-                    "definition": "`rounded-sm` with a `border-tertiary` border, on `bg-primary`, like a table's frame."
+                    "definition": "`rounded-md`, `bg-primary` and `material-small`, the same surface as the canvas playground."
                   },
                   {
                     "term": "header",
@@ -2729,7 +2838,7 @@
                   },
                   {
                     "term": "leaf",
-                    "definition": "The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane."
+                    "definition": "The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane. A linked mark fills its lane with `bg-tertiary` on hover and takes the focus ring."
                   },
                   {
                     "term": "footer",
@@ -2748,12 +2857,14 @@
                     "statement": "Make every leaf a case someone can see or test, like a size, a state or a key. Branches only group."
                   },
                   {
-                    "level": "should",
-                    "statement": "Group cases the same way on every page, starting with variants, sizes and states, then content, keyboard and errors."
+                    "id": "keyboard-and-errors",
+                    "level": "must",
+                    "statement": "Start with parts or variants and end with Keyboard and Errors. Write None instead of dropping a branch, so people can see it was thought about."
                   },
                   {
-                    "level": "should",
-                    "statement": "Give a branch that doesn't apply a None leaf rather than leaving it out, so people can see it was thought about."
+                    "id": "link-each-case",
+                    "level": "must",
+                    "statement": "Link each case to the example that shows it and the test that checks it. A missing link is a gap; Claude builds it or flags it."
                   },
                   {
                     "level": "must-not",
@@ -2777,7 +2888,19 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts."
+                    "statement": "Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts. A string in `coverage` is covered and makes the mark a link."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "spec-tree#link-each-case"
+                      },
+                      {
+                        "to": "spec-tree#keyboard-and-errors"
+                      }
+                    ],
+                    "statement": "In an entry, write the tree as a `slash.spec-tree` section: a branch is `label` and `items`; a case takes `example`, the id of its canvas on the page (the canvas's `id` is `example-` plus it), and `check`, a test file as `{ href, role: test }`, or `none: true`. ds:check checks the shape, the Keyboard and Errors branches, and that every trait has its cases."
                   }
                 ]
               }
@@ -2787,7 +2910,10 @@
                 "to": "color"
               },
               {
-                "to": "radius.sm"
+                "to": "radius.md"
+              },
+              {
+                "to": "material.small"
               },
               {
                 "to": "type.body.13"

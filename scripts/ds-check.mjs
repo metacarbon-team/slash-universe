@@ -13,6 +13,9 @@
 //      at it (a component's sourceFiles, a pattern's rel: source ref), every such file exists, and
 //      each component or pattern entry has traits (components), guidelines for all and for agent,
 //      and an anatomy
+//  11. a slash.spec-tree section is a tree of labelled branches and cases; a case links to an
+//      example on its page and a test file that exists, or is marked none; the tree has Keyboard
+//      and Errors branches, and every trait shows up in it as cases
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve as resolvePath } from "node:path";
@@ -215,6 +218,49 @@ for (const system of systems) {
     if (!pointedAt.has(f)) report(f, "has no DSDS entry pointing at it (sourceFiles for a component, a rel: source ref for a pattern)");
   }
   for (const f of exported) if (!existsSync(f)) report(index, `exports ./${relative(src, f).replace(/\.tsx$/, "")}, which doesn't exist`);
+
+  // 11. Spec trees. Branches group (`label`, `items`); each leaf is a case, linking to the example that
+  // shows it (`example`, an id on the entry's page) and the test that checks it (`check`, a file), or
+  // marked `none: true` when it doesn't apply. A missing link is a gap, not an error.
+  const SPEC_FIELDS = new Set(["label", "items", "example", "check", "none"]);
+  const exampleId = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  for (const { entry, file } of entries.values()) {
+    for (const section of (entry.sections ?? []).filter((s) => s.kind === "slash.spec-tree")) {
+      const cases = new Set();
+      const walk = (items, path) => {
+        for (const item of items) {
+          const where = `${entry.id} spec tree ${[...path, item.label ?? "?"].join(" > ")}`;
+          for (const key of Object.keys(item)) if (!SPEC_FIELDS.has(key)) report(file, `${where}: unknown field ${key}`);
+          if (typeof item.label !== "string" || !item.label.trim()) report(file, `${where}: needs a label`);
+          if ("items" in item) {
+            if (!Array.isArray(item.items) || !item.items.length) report(file, `${where}: a branch needs cases; write None instead of leaving it empty`);
+            if ("example" in item || "check" in item || "none" in item) report(file, `${where}: only a case takes example, check or none`);
+            walk(Array.isArray(item.items) ? item.items : [], [...path, item.label]);
+            continue;
+          }
+          cases.add(String(item.label));
+          if (item.none && ("example" in item || "check" in item)) report(file, `${where}: a case that doesn't apply has no example or check`);
+          if ("example" in item && !(typeof item.example === "string" && exampleId.test(item.example))) {
+            report(file, `${where}: example is the id of an example on the page, like variants`);
+          }
+          if ("check" in item) {
+            const href = hrefOf(item.check);
+            if (!isLocal(href) || !existsSync(resolvePath(dirname(file), href))) report(file, `${where}: check ${href} doesn't exist`);
+          }
+        }
+      };
+      walk(section.items ?? [], []);
+      const branches = (section.items ?? []).map((i) => String(i.label).toLowerCase());
+      for (const need of ["Keyboard", "Errors"]) {
+        if (!branches.includes(need.toLowerCase())) report(file, `${entry.id} spec tree: needs a ${need} branch; write None if nothing applies`);
+      }
+      // Enum values by id, on-or-off traits by name.
+      for (const trait of entry.traits ?? []) {
+        const expected = trait.kind === "enum" ? (trait.values ?? []).map((v) => String(v.id)) : [trait.name ?? trait.id];
+        for (const c of expected) if (!cases.has(c)) report(file, `${entry.id} spec tree: no case for ${trait.id} ${c}`);
+      }
+    }
+  }
 
   console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens, ${codeFiles.length} components and patterns`);
 }

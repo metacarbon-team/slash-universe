@@ -17,7 +17,7 @@ export type Entry = {
   description: string;
   file: string;
   metadata?: { version?: string; status?: { status: string }; tags?: string[] };
-  sections?: Array<{ kind: string; for: "all" | "human" | "agent"; context?: string; title?: string; items?: Item[] }>;
+  sections?: Array<{ kind: string; for: "all" | "human" | "agent"; context?: string; title?: string; description?: string; items?: Item[] }>;
   traits?: Array<{
     id: string;
     name?: string;
@@ -118,11 +118,18 @@ export function ReviewPage({
   );
 }
 
-/** A titled part of an entry page. */
-export function Part({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+/** A titled part of an entry page, with an optional line under the title. */
+export function Part({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="flex scroll-mt-6 flex-col gap-3">
-      <h2 className="text-heading-18-semibold">{title}</h2>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-heading-18-semibold">{title}</h2>
+        {description ? (
+          <p className="max-w-170 text-body-14 text-secondary">
+            <Text>{description}</Text>
+          </p>
+        ) : null}
+      </div>
       {children}
     </section>
   );
@@ -203,16 +210,31 @@ export function Guidelines({ entry }: { entry: Entry }) {
   );
 }
 
+/** A case or branch in an entry's slash.spec-tree section. ds:check keeps the shape. */
+type SpecItem = { label: string; items?: SpecItem[]; example?: string; check?: string | { href: string }; none?: boolean };
+
+/** The anchor of an example canvas on an entry's page, for a spec tree's example links. */
+export const exampleAnchor = (id: string) => `example-${id}`;
+
+export const SPEC_LANES = ["Example", "Check"];
+
 /**
- * An entry's traits as a spec tree: a branch per enum with its values, then
- * the on-or-off options, then the states.
- *   Button ┬ Variant ┬ default
- *          │         └ …
- *          ├ Options ─ …
- *          └ States  ─ …
- * No lanes yet: entries don't say which cases have an example or a check.
+ * An entry's spec tree. From its slash.spec-tree section when it has one, with
+ * Example and Check lanes: an example links to its canvas on the page, and a
+ * check is a test file. Otherwise from its traits, without lanes: a branch per
+ * enum with its values, then the on-or-off options, then the states.
  */
-export function specTreeFor(entry: Entry): SpecTreeNode | null {
+export function specTreeFor(entry: Entry): { tree: SpecTreeNode; lanes?: string[]; description?: string } | null {
+  const section = entry.sections?.find((s) => s.kind === "slash.spec-tree");
+  if (section) {
+    const toNode = (item: SpecItem): SpecTreeNode =>
+      item.items?.length
+        ? { label: item.label, children: item.items.map(toNode) }
+        : { label: item.label, none: item.none, coverage: [item.example ? `#${exampleAnchor(item.example)}` : false, Boolean(item.check)] };
+    const items = (section.items ?? []) as unknown as SpecItem[];
+    return { tree: { label: entry.name, children: items.map(toNode) }, lanes: SPEC_LANES, description: section.description };
+  }
+
   const traits = entry.traits ?? [];
   const nameOf = (t: { id: string; name?: string }) => t.name ?? t.id;
   const enums = traits.filter((t) => t.kind === "enum");
@@ -223,7 +245,7 @@ export function specTreeFor(entry: Entry): SpecTreeNode | null {
     ...(options.length ? [{ label: "Options", children: options.map((t) => ({ label: nameOf(t) })) }] : []),
     ...(states.length ? [{ label: "States", children: states.map((t) => ({ label: nameOf(t) })) }] : []),
   ];
-  return children.length ? { label: entry.name, children } : null;
+  return children.length ? { tree: { label: entry.name, children } } : null;
 }
 
 /** The anatomy definitions, as a two-column list. */

@@ -92,6 +92,42 @@ entries:
         items: [disabled]
         note: A button is either working or unavailable, not both.
     sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a button has to support. Each case links to the example that shows it and the test that checks it; a case without one is a gap.
+        items:
+          - label: Variants
+            items:
+              - { label: default, example: variants }
+              - { label: cta, example: variants }
+              - { label: ghost, example: variants }
+              - { label: danger, example: variants }
+              - { label: danger-bold, example: variants }
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: States
+            items:
+              - label: Hover
+              - label: Pressed
+              - label: Keyboard focus
+              - { label: Disabled, example: states }
+              - { label: Loading, example: states }
+          - label: Content
+            items:
+              - { label: Label, example: variants }
+              - { label: Leading icon, example: icons }
+              - { label: Trailing icon, example: icons }
+          - label: Keyboard
+            items:
+              - label: Enter
+              - label: Space
+          - label: Errors
+            items:
+              - { label: None, none: true }
       - kind: definitions
         context: anatomy
         for: all

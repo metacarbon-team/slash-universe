@@ -53,7 +53,7 @@ entries:
         traitType: variant
         id: lanes
         name: Lanes
-        description: Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. Without lanes it's the tree and the number of cases.
+        description: Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. A covered mark can link somewhere, like an Example dot to its canvas on the page. Without lanes it's the tree and the number of cases.
       - kind: boolean
         traitType: state
         id: overflow
@@ -66,7 +66,7 @@ entries:
         title: Anatomy
         items:
           - term: frame
-            definition: "`rounded-sm` with a `border-tertiary` border, on `bg-primary`, like a table's frame."
+            definition: "`rounded-md`, `bg-primary` and `material-small`, the same surface as the canvas playground."
           - term: header
             definition: Optional, with lanes. "Part", then one 56px column per lane, in `text-label-12-medium` `text-tertiary` on `bg-secondary`, over a `divider-primary` rule. 8px top and bottom, 16px at the sides.
           - term: tree
@@ -74,7 +74,7 @@ entries:
           - term: connector
             definition: 1px `border-primary` lines from a branch to each of its children, 12px wide and 8px before the child's label.
           - term: leaf
-            definition: The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane.
+            definition: The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane. A linked mark fills its lane with `bg-tertiary` on hover and takes the focus ring.
           - term: footer
             definition: The number of cases and, with lanes, how many are fully covered, in `text-label-12` `text-secondary`; each lane's count under it in `text-label-12-medium` `text-primary`. Under a `divider-secondary` rule; 10px top and bottom, 16px at the sides.
       - kind: guidelines
@@ -84,10 +84,12 @@ entries:
           - id: leaf-is-a-case
             level: must
             statement: Make every leaf a case someone can see or test, like a size, a state or a key. Branches only group.
-          - level: should
-            statement: Group cases the same way on every page, starting with variants, sizes and states, then content, keyboard and errors.
-          - level: should
-            statement: Give a branch that doesn't apply a None leaf rather than leaving it out, so people can see it was thought about.
+          - id: keyboard-and-errors
+            level: must
+            statement: Start with parts or variants and end with Keyboard and Errors. Write None instead of dropping a branch, so people can see it was thought about.
+          - id: link-each-case
+            level: must
+            statement: Link each case to the example that shows it and the test that checks it. A missing link is a gap; Claude builds it or flags it.
           - level: must-not
             statement: Show lanes when you don't know what's covered. Leave them off until the entry says.
       - kind: guidelines
@@ -99,9 +101,15 @@ entries:
               - to: spec-tree#leaf-is-a-case
             statement: Pass `tree` as nested `{ label, children }`; a node without children is a leaf. For lanes, pass `lanes` and give each leaf `coverage` in the same order, true for covered.
           - level: should
-            statement: "Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts."
+            statement: "Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts. A string in `coverage` is covered and makes the mark a link."
+          - level: must
+            refines:
+              - to: spec-tree#link-each-case
+              - to: spec-tree#keyboard-and-errors
+            statement: "In an entry, write the tree as a `slash.spec-tree` section: a branch is `label` and `items`; a case takes `example`, the id of its canvas on the page (the canvas's `id` is `example-` plus it), and `check`, a test file as `{ href, role: test }`, or `none: true`. ds:check checks the shape, the Keyboard and Errors branches, and that every trait has its cases."
     uses:
       - to: color
-      - to: radius.sm
+      - to: radius.md
+      - to: material.small
       - to: type.body.13
       - to: type.label.12

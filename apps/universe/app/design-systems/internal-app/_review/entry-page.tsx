@@ -14,7 +14,7 @@ const PLAYGROUNDS = new Set(["button"]);
 
 export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
   const importLine = entry.imports?.[0]?.code;
-  const tree = specTreeFor(entry);
+  const spec = specTreeFor(entry);
   return (
     <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
       <div className="flex flex-col gap-4">
@@ -32,9 +32,9 @@ export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
       <Part id="examples" title="Examples">
         <Specimen id={entry.id} yaml={excerpt} />
       </Part>
-      {tree ? (
-        <Part id="spec-tree" title="Spec tree">
-          <SpecTree tree={tree} />
+      {spec ? (
+        <Part id="spec-tree" title="Spec tree" description={spec.description}>
+          <SpecTree tree={spec.tree} lanes={spec.lanes} />
         </Part>
       ) : null}
       <Part id="anatomy" title="Anatomy">
