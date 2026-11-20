@@ -10,7 +10,7 @@ const named = tokens.map((t) => ({ ...t, name: byId.get(t.id)?.name ?? t.id }));
 
 // Foundations whose page shows examples on canvases (see examples.tsx). Grows one at a time. Here,
 // not in examples.tsx, because that's a client module and this is read on the server.
-const EXAMPLES = new Set(["radius", "space", "size", "motion", "material", "icons"]);
+const EXAMPLES = new Set(["radius", "space", "size", "motion", "material", "icons", "typography", "color"]);
 export const hasExamples = (id: string) => EXAMPLES.has(id);
 // Icons have no tokens of their own; their sizes are on the Sizes page.
 export const hasTokens = (id: string) => id !== "icons";

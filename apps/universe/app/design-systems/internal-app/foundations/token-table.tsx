@@ -5,7 +5,8 @@
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@slash-universe/internal-app";
 import type { ReactNode } from "react";
 
-export type TokenRow = { id: string; name: string; utility?: string; value: string; use?: string; sample?: ReactNode };
+/** A value can be a node, like one that shows the light or dark theme's value. */
+export type TokenRow = { id: string; name: string; utility?: string; value: ReactNode; use?: string; sample?: ReactNode };
 
 export function TokenTable({ label, rows }: { label: string; rows: TokenRow[] }) {
   return (

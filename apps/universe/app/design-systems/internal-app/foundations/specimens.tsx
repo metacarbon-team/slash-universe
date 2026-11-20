@@ -15,41 +15,15 @@ const RADIUS_CLASS: Record<string, string> = {
   "radius.full": "rounded-full",
 };
 
-
-function Meta({ children }: { children: React.ReactNode }) {
-  return <span className="text-mono-label-12 text-tertiary">{children}</span>;
-}
-
-function Utility({ children }: { children: React.ReactNode }) {
-  return <code className="text-mono-label-12 text-secondary">{children}</code>;
-}
-
-/** A row in a token table: visual, name and utility, value, description. */
-function Row({ visual, token }: { visual: React.ReactNode; token: Named }) {
-  return (
-    <div className="grid grid-cols-[40px_200px_160px_1fr] items-center gap-4 border-b border-divider-secondary py-2.5 last:border-b-0">
-      <div className="flex items-center">{visual}</div>
-      <div className="flex min-w-0 flex-col">
-        <span className="text-label-14-medium">{token.name}</span>
-        <Utility>{token.utility}</Utility>
-      </div>
-      <div className="flex min-w-0 flex-col">
-        <Meta>{token.css}</Meta>
-        {token.aliasOf ? <Meta>{token.aliasOf}</Meta> : null}
-      </div>
-      <span className="text-body-12 text-secondary">{token.description}</span>
-    </div>
-  );
-}
-
-function Group({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+/** Several token tables on one page, each under a small heading. */
+export function Group({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-col">
-        <h3 className="text-label-12-medium text-tertiary">{title}</h3>
-        {description ? <p className="text-body-12 text-tertiary">{description}</p> : null}
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-label-14-medium">{title}</h3>
+        {description ? <p className="text-body-13 text-secondary">{description}</p> : null}
       </div>
-      <div className="flex flex-col">{children}</div>
+      {children}
     </div>
   );
 }
@@ -58,120 +32,69 @@ function Group({ title, description, children }: { title: string; description?: 
 
 type TypeValue = { fontSize: { value: number }; lineHeight: number; letterSpacing: { value: number } };
 
-const SAMPLE: Record<string, string> = {
-  heading: "Review the submission policy",
-  label: "Needs review · 3",
-  body: "Collect what the card policy needs and remind people until it's in. Claude rebuilt the flow on the mock API, so every step plays.",
-  "mono-label": "DES-865 · ds_get_entry",
-  "mono-body": "kind: component\nid: button\nstatus: experimental",
-};
-
+/** "16 / 24", and the tracking when there is some. */
 const metrics = (t: Named) => {
   const v = t.value as TypeValue;
   const lh = Math.round(v.fontSize.value * v.lineHeight);
   return `${v.fontSize.value} / ${lh}${v.letterSpacing.value ? ` · ${v.letterSpacing.value}px` : ""}`;
 };
 
-/** How a class is built, as chips. */
-function Anatomy() {
-  const part = (text: string, label: string, optional = false) => (
-    <span className="flex flex-col items-center gap-1">
-      <code className={`rounded-xs px-1.5 text-mono-label-14 ${optional ? "border border-dashed border-primary text-secondary" : "bg-muted text-primary"}`}>{text}</code>
-      <span className="text-label-11 text-tertiary">{label}</span>
-    </span>
-  );
-  return (
-    <div className="flex items-start gap-4 rounded-sm border border-tertiary bg-tertiary px-4 py-3">
-      {part("text-", "always")}
-      {part("mono-", "label, body", true)}
-      {part("label", "heading, label, body")}
-      {part("-14", "size")}
-      {part("-medium", "medium, semibold", true)}
-    </div>
-  );
-}
+// Literal class names, so Tailwind sees them in source.
+const WEIGHT_SAMPLE: Record<string, { className: string; utility: string }> = {
+  "font.weight.normal": { className: "text-label-16", utility: "(default)" },
+  "font.weight.medium": { className: "text-label-16-medium", utility: "-medium" },
+  "font.weight.semibold": { className: "text-label-16-semibold", utility: "-semibold" },
+};
 
-function SizeRows({ tokens, mono = false }: { tokens: Named[]; mono?: boolean }) {
-  return (
-    <>
-      {tokens.map((t) => {
-        const group = t.id.split(".")[1];
-        const cls = (t.variants ?? []).find((v) => v === `text-${mono ? "mono-" : ""}${group}-${t.id.split(".")[2]}`)!;
-        return (
-          <div key={`${t.id}${mono}`} className="grid grid-cols-[220px_1fr] items-baseline gap-6 border-b border-divider-secondary py-3 last:border-b-0">
-            <div className="flex flex-col">
-              <Utility>{cls}</Utility>
-              <Meta>{metrics(t)}</Meta>
-            </div>
-            <div className={`${cls} max-w-140 whitespace-pre-wrap`}>{SAMPLE[mono ? `mono-${group}` : group]}</div>
-          </div>
-        );
-      })}
-    </>
-  );
-}
-
-/** One size in all three weights. */
-function Weights({ token, mono = false }: { token: Named; mono?: boolean }) {
-  const [, group, size] = token.id.split(".");
-  const base = `text-${mono ? "mono-" : ""}${group}-${size}`;
-  const classes = (token.variants ?? []).filter((v) => v === base || v === `${base}-medium` || v === `${base}-semibold`);
-  return (
-    <div className="grid grid-cols-3 gap-4">
-      {classes.map((cls) => (
-        <div key={cls} className="flex flex-col gap-1 rounded-sm border border-tertiary px-4 py-3">
-          <span className={`${cls} truncate`}>{SAMPLE[mono ? `mono-${group}` : group].split("\n")[0]}</span>
-          <Utility>{cls}</Utility>
-        </div>
-      ))}
-    </div>
-  );
-}
+// A style's own description ends with its metrics, which the Value column already shows.
+const withoutMetrics = (s?: string | null) => s?.replace(/\s*\d+ \/ \d+\.?$/, "") ?? undefined;
 
 export function TypeSpecimen({ tokens }: { tokens: Named[] }) {
   const families = tokens.filter((t) => t.id.startsWith("font.family."));
-  const group = (g: string) => tokens.filter((t) => t.id.startsWith(`type.${g}.`));
-  const byId = new Map(tokens.map((t) => [t.id, t]));
+  const weights = tokens.filter((t) => t.id.startsWith("font.weight."));
+  const styles = (g: string) =>
+    tokens
+      .filter((t) => t.id.startsWith(`type.${g}.`))
+      .map((t) => ({
+        ...tokenRow(t, <Slot className="w-12">{<span className={t.utility ?? ""}>Aa</span>}</Slot>),
+        value: metrics(t),
+        use: withoutMetrics(t.description),
+      }));
   return (
-    <div className="flex flex-col gap-10">
-      <Group title="How a class is built">
-        <Anatomy />
+    <div className="flex flex-col gap-6">
+      <Group title="Families and weights" description="Geist for everything, Geist Mono for code and ids. Normal weight unless a style adds medium or semibold.">
+        <TokenTable
+          label="Families and weights"
+          rows={[
+            ...families.map((t) => ({
+              ...tokenRow(
+                t,
+                <Slot className="w-12">
+                  <span className={t.id.endsWith("mono") ? "text-mono-label-20" : "text-label-20"}>Aa</span>
+                </Slot>,
+              ),
+              value: (t.value as string[])[1] ?? t.css,
+            })),
+            ...weights.map((t) => ({
+              ...tokenRow(
+                t,
+                <Slot className="w-12">
+                  <span className={WEIGHT_SAMPLE[t.id]?.className}>Aa</span>
+                </Slot>,
+              ),
+              utility: WEIGHT_SAMPLE[t.id]?.utility,
+            })),
+          ]}
+        />
       </Group>
-
-      <Group title="Families">
-        {families.map((t) => (
-          <Row
-            key={t.id}
-            token={t}
-            visual={<span className={`text-heading-24 ${t.id.endsWith("mono") ? "font-mono" : "font-sans"}`}>Aa</span>}
-          />
-        ))}
+      <Group title="Heading" description="Titles of pages, panels and sections, usually semibold.">
+        <TokenTable label="Heading styles" rows={styles("heading")} />
       </Group>
-
-      <Group title="Heading" description="Titles of pages, panels and sections. Usually semibold.">
-        <SizeRows tokens={group("heading")} />
+      <Group title="Label" description="One line of UI. Label 14 is the default for app text. Each comes in mono too: text-mono-label-14.">
+        <TokenTable label="Label styles" rows={styles("label")} />
       </Group>
-      <Group title="Label" description="A single line of UI. Label 14 is the default for app text.">
-        <SizeRows tokens={group("label")} />
-      </Group>
-      <Group title="Body" description="Text that wraps onto more lines.">
-        <SizeRows tokens={group("body")} />
-      </Group>
-
-      <Group title="Weights" description="Normal by default; add -medium or -semibold.">
-        <div className="flex flex-col gap-3">
-          <Weights token={byId.get("type.heading.20")!} />
-          <Weights token={byId.get("type.label.14")!} />
-          <Weights token={byId.get("type.body.14")!} />
-        </div>
-      </Group>
-
-      <Group title="Mono" description="Label and body in Geist Mono, same sizes and weights, no tracking.">
-        <SizeRows tokens={group("label").filter((t) => ["type.label.12", "type.label.13", "type.label.14"].includes(t.id))} mono />
-        <SizeRows tokens={group("body").filter((t) => ["type.body.12", "type.body.13"].includes(t.id))} mono />
-        <div className="pt-3">
-          <Weights token={byId.get("type.label.14")!} mono />
-        </div>
+      <Group title="Body" description="Text that wraps onto more lines, with a looser line height. Each comes in mono too: text-mono-body-13.">
+        <TokenTable label="Body styles" rows={styles("body")} />
       </Group>
     </div>
   );

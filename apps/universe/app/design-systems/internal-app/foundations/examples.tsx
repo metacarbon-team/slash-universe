@@ -29,17 +29,20 @@ import {
   Badge,
   Button,
   CanvasPlayground,
+  CodeBlock,
   IconButton,
   Input,
   Menu,
   MenuItem,
   MenuPopup,
   MenuTrigger,
+  PageHeader,
   SegmentedControl,
   Switch,
   Tab,
   TabList,
   Tabs,
+  tokens,
 } from "@slash-universe/internal-app";
 
 // ---- Radii ------------------------------------------------------------------------------
@@ -625,6 +628,295 @@ function IconExamples() {
   );
 }
 
+// ---- Typography -------------------------------------------------------------------------
+
+/** One part of a class name, as a chip; optional parts are dashed. */
+function ClassPart({ text, label, optional = false }: { text: string; label: string; optional?: boolean }) {
+  return (
+    <span className="flex flex-col items-center gap-1.5">
+      <code className={`rounded-xs px-1.5 py-0.5 text-mono-label-14 ${optional ? "border border-dashed border-primary bg-primary text-secondary" : "bg-primary text-primary material-small"}`}>
+        {text}
+      </code>
+      <span className="text-label-12 text-tertiary">{label}</span>
+    </span>
+  );
+}
+
+const PARAGRAPH = "Collect what the card policy needs and remind people until it's in. Claude rebuilt the flow on the mock API, so every step plays.";
+
+function TypographyExamples() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-class"
+        title="How a class is built"
+        description="A text style is one class: the group, the size, and a weight when it isn't normal. Label and body come in mono too. Line height and tracking come with the size; never set them on their own."
+        code={[`<span className="text-label-14-medium">Maya Chen</span>`, `<span className="text-mono-label-12">DES-865</span>`, `<h1 className="text-heading-18-semibold">All canvases</h1>`].join("\n")}
+      >
+        <span className="flex items-start gap-2">
+          <ClassPart text="text-" label="always" />
+          <ClassPart text="mono-" label="label, body" optional />
+          <ClassPart text="label" label="heading, label, body" />
+          <ClassPart text="-14" label="size" />
+          <ClassPart text="-medium" label="medium, semibold" optional />
+        </span>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-groups"
+        resizable
+        title="Heading, label and body"
+        description="Heading for titles, label for anything on one line, body for anything that wraps. Narrow the canvas: body text wraps on its looser line height."
+        code={[`<h2 className="text-heading-18-semibold">Review the submission policy</h2>`, `<span className="text-label-14">Needs review · 3</span>`, `<p className="text-body-14">…</p>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="heading-18-semibold" className="w-72 max-w-full">
+          <span className="text-heading-18-semibold">Review the submission policy</span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="label-14" className="w-48 max-w-full">
+          <span className="truncate text-label-14">Needs review · 3</span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="body-14" className="w-72 max-w-full">
+          <span className="text-body-14 text-secondary">{PARAGRAPH}</span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-weights"
+        title="Weights"
+        description="Normal by default. Medium for names and labels that need to stand out, semibold for headings and the space name."
+        code={[`<span className="text-label-14">Maya Chen</span>`, `<span className="text-label-14-medium">Maya Chen</span>`, `<span className="text-label-14-semibold">Maya Chen</span>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="normal">
+          <span className="text-label-16">Submission policy</span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="-medium">
+          <span className="text-label-16-medium">Submission policy</span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="-semibold">
+          <span className="text-label-16-semibold">Submission policy</span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-mono"
+        title="Mono"
+        description="Geist Mono for code, YAML, ids, commands and numbers that line up in a column. The same sizes as label and body, without tracking."
+        code={[`<span className="text-mono-label-12">DES-865</span>`, `<span className="text-mono-label-14">pnpm ds:check</span>`, `<pre className="text-mono-body-13">kind: component …</pre>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="mono-label-12">
+          <span className="text-mono-label-12 text-secondary">DES-865</span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="mono-label-14">
+          <span className="text-mono-label-14">pnpm ds:check</span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="mono-body-13">
+          <span className="whitespace-pre text-mono-body-13">{"kind: component\nid: button\nstatus: experimental"}</span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-defaults"
+        resizable
+        title="Defaults"
+        description="Heading 18 semibold for a page title, label 14 for app text, label 12 for meta like counts and times, and body 14 for paragraphs."
+        code={[
+          `<h1 className="text-heading-18-semibold">Submission policy</h1>`,
+          `<p className="text-body-14 text-secondary">…</p>`,
+          `<span className="text-label-14">Maya Chen</span>`,
+          `<span className="text-label-12 text-tertiary">2h ago</span>`,
+        ].join("\n")}
+      >
+        <span className="flex w-120 max-w-full flex-col gap-3 rounded-md bg-primary p-4 material-small">
+          <span className="flex items-baseline gap-2">
+            <span className="text-heading-18-semibold">Submission policy</span>
+            <span className="text-label-12 text-tertiary">DES-865</span>
+          </span>
+          <span className="text-body-14 text-secondary">{PARAGRAPH}</span>
+          <span className="flex items-center gap-2 border-t border-divider-secondary pt-3">
+            <Avatar name="Maya Chen" size="sm" />
+            <span className="text-label-14">Maya Chen</span>
+            <span className="text-label-12 text-tertiary">published version 3 · 2h ago</span>
+          </span>
+        </span>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// ---- Colors -----------------------------------------------------------------------------
+
+const HUES = ["gray", "blue", "green", "orange", "red"] as const;
+const ROLES = ["App bg", "Subtle bg", "Element", "Hover", "Selected", "Subtle border", "Border", "Strong border", "Solid", "Solid hover", "Text low", "Text high"];
+const PALETTE = tokens.filter((t) => t.palette);
+
+/** One version of the palette, light or dark: five hues of twelve steps. */
+function PaletteRows({ suffix, className }: { suffix: "" | "-dark"; className: string }) {
+  const scale = (name: string) => PALETTE.filter((t) => t.id.startsWith(name + ".")).sort((a, b) => Number(a.id.split(".")[1]) - Number(b.id.split(".")[1]));
+  return (
+    <span className={`${className} flex-col gap-1`}>
+      {HUES.map((hue) => (
+        <span key={hue} className="grid grid-cols-[64px_repeat(12,1fr)] items-center gap-1">
+          <span className="text-label-12-medium">{hue}</span>
+          {scale(hue + suffix).map((t) => (
+            <span key={t.id} title={`${t.id}\n${t.oklch}\n${t.css}`} className="h-8 rounded-xs material-small" style={{ background: `var(${t.cssVar})` }} />
+          ))}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Literal class names, so Tailwind sees them in source. A status in each of its forms. */
+const STATES = [
+  { state: "info", dot: "info", badge: "info", label: "Claude building", icon: <Sparkle /> },
+  { state: "success", dot: "success", badge: "success", label: "Approved", icon: undefined },
+  { state: "warning", dot: "warning", badge: "warning", label: "3 off-system", icon: <Flag /> },
+  { state: "danger", dot: "danger", badge: "danger", label: "Check failed", icon: undefined },
+] as const;
+
+const SCREEN_ROWS = [
+  { title: "Submission policy", key: "DES-865", desc: "Collect what the card policy needs and remind people until it's in.", area: "Expenses", status: 2, row: "bg-muted" },
+  { title: "Fund envelope", key: "DES-850", desc: "Move money between accounts with a clear, foldable summary.", area: "Cards", status: 0, row: "bg-selected" },
+  { title: "Merchant controls", key: "DES-842", desc: "Block or allow merchant categories for each card group.", area: "Cards", status: 1, row: "" },
+  { title: "Receipts inbox", key: "DES-829", desc: "Forward receipts by email and match them to transactions.", area: "Expenses", status: 3, row: "" },
+];
+
+/** A small screen in the semantic colors: surfaces, text levels, hover and selection, and states. */
+function ColorScreen() {
+  return (
+    <span className="flex w-full flex-col rounded-md bg-secondary p-1.5">
+      <span className="flex flex-col overflow-hidden rounded-sm bg-primary material-small">
+        <PageHeader title="Canvases" count={4} actions={<Button variant="cta">Invite</Button>}>
+          <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} className="w-56" />
+        </PageHeader>
+        {SCREEN_ROWS.map((r) => {
+          const s = STATES[r.status];
+          return (
+            <span key={r.key} className={`flex items-center gap-4 border-t border-divider-secondary px-4 py-2 ${r.row}`}>
+              <Avatar icon={<Browser />} shape="square" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex items-baseline gap-2 whitespace-nowrap">
+                  <span className="text-label-14-medium">{r.title}</span>
+                  <span className="text-label-12 text-tertiary">{r.key}</span>
+                </span>
+                <span className="truncate text-label-13 text-secondary">{r.desc}</span>
+              </span>
+              <Badge>{r.area}</Badge>
+              <Badge variant={s.badge} icon={s.icon}>
+                {s.label}
+              </Badge>
+            </span>
+          );
+        })}
+        <span className="flex flex-wrap items-center gap-3 border-t border-divider-primary px-4 py-3">
+          <Badge dot="success">Claude connected</Badge>
+          <Badge dot="warning">3 pending</Badge>
+          <span className="text-label-13 text-disabled">Disabled</span>
+          <Button size="sm" variant="danger" className="ml-auto">
+            Remove
+          </Button>
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function ColorExamples() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-palette"
+        resizable
+        title="Base palette"
+        description="Five hues of twelve steps, in a light and a dark version; step N does the same job in both, so a theme flips by pointing at the other. This is the current theme's version. Screens never use a step: semantic tokens point at them. Hover a swatch for its OKLCH value."
+        code={`<div className="bg-primary text-primary border-tertiary" />`}
+      >
+        <span className="flex w-full flex-col gap-2">
+          <span className="grid grid-cols-[64px_repeat(12,1fr)] gap-1">
+            <span />
+            {ROLES.map((role, i) => (
+              <span key={role} className="flex min-w-0 flex-col">
+                <span className="text-mono-label-12 text-tertiary">{i + 1}</span>
+                <span className="truncate text-label-11 text-tertiary" title={role}>
+                  {role}
+                </span>
+              </span>
+            ))}
+          </span>
+          <PaletteRows suffix="" className="flex dark:hidden" />
+          <PaletteRows suffix="-dark" className="hidden dark:flex" />
+        </span>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-in-use"
+        resizable
+        title="In use"
+        description="A screen in the semantic colors: the app background behind a panel, three levels of text, a hovered row, a selected one, borders on inputs and badges, and hue only where a state is. Switch the theme in the header: the same utilities flip."
+        code={[`<div className="bg-secondary">`, `  <div className="bg-primary material-small">`, `    <span className="text-primary">…</span>`, `    <span className="text-secondary">…</span>`, `  </div>`, `</div>`].join("\n")}
+      >
+        <ColorScreen />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="Hue only for a state: info for work in progress, success for approved or live, warning for flags and pending work, danger for errors. Status text sits on its own status background, or as a dot on a neutral one."
+        code={[
+          `<Badge variant="info" icon={<Sparkle />}>Claude building</Badge>`,
+          `<Badge variant="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `<Badge dot="success">Approved</Badge>`,
+          `<Badge dot="danger">Check failed</Badge>`,
+        ].join("\n")}
+      >
+        {STATES.map((s) => (
+          <CanvasPlayground.Item key={s.state} caption={s.state}>
+            <span className="flex flex-col items-center gap-2">
+              <Badge variant={s.badge} icon={s.icon}>
+                {s.label}
+              </Badge>
+              <Badge dot={s.dot}>{s.label}</Badge>
+            </span>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-inverse"
+        title="Inverse and dark"
+        description="For a whole dark area, put data-theme=&quot;dark&quot; on it and keep the same utilities; they flip. The inverse tokens are for one element on its own, like a CTA or a tooltip."
+        code={[
+          `<div data-theme="dark" className="bg-primary text-primary">…</div>`,
+          `<Button variant="cta">Invite member</Button>`,
+          `<span className="bg-inverse-primary text-inverse-primary">…</span>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption='data-theme="dark"'>
+          <span data-theme="dark" className="flex w-60 flex-col gap-1 rounded-md bg-primary p-4 text-primary material-small">
+            <span className="text-label-14-medium">Submission policy</span>
+            <span className="text-label-12 text-secondary">Expenses · 3 versions</span>
+            <span className="mt-2 flex gap-2">
+              <Badge dot="success">Live</Badge>
+              <Button size="sm" className="ml-auto">
+                Open
+              </Button>
+            </span>
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="inverse · cta">
+          <Button variant="cta">Invite member</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="inverse · tooltip">
+          <span className="rounded-sm bg-inverse-primary px-2 py-1 text-label-12 text-inverse-primary material-tooltip">
+            Copy link <span className="text-inverse-tertiary">⌘L</span>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-code"
+        title="Code"
+        description="Syntax colors, only inside a code block: the one place hue marks something other than a state, so they never leave it."
+        code={`<CodeBlock language="tsx" code={code} />`}
+      >
+        <CodeBlock language="tsx" code={`import { Button } from "@slash-universe/internal-app";\n\n// The main action goes last.\n<Button variant="cta" icon={<Plus />}>Invite member</Button>`} className="w-120 max-w-full" />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
 /** A foundation's examples, if it has any (see hasExamples in specimen.tsx). */
 export function FoundationExamples({ id }: { id: string }) {
   switch (id) {
@@ -640,6 +932,10 @@ export function FoundationExamples({ id }: { id: string }) {
       return <MaterialExamples />;
     case "icons":
       return <IconExamples />;
+    case "typography":
+      return <TypographyExamples />;
+    case "color":
+      return <ColorExamples />;
     default:
       return null;
   }
