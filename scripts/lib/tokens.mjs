@@ -187,13 +187,6 @@ export function tailwindFor(token) {
     if (b === "content") return { vars: [[`--text-color-${name(rest)}`]], utility: `text-${name(rest)}` };
     if (b === "border") return { vars: [[`--border-color-${name(rest)}`]], utility: `border-${name(rest)}` };
     if (b === "divider") return { vars: [[`--border-color-divider-${name(rest)}`]], utility: `border-divider-${name(rest)}` };
-    if (b === "status") {
-      const [status, role] = rest;
-      if (role === "content") return { vars: [[`--text-color-${status}`]], utility: `text-${status}` };
-      if (role === "bg") return { vars: [[`--background-color-${status}`]], utility: `bg-${status}` };
-      if (role === "border") return { vars: [[`--border-color-${status}`]], utility: `border-${status}` };
-      if (role === "solid") return { vars: [[`--background-color-${status}-solid`]], utility: `bg-${status}-solid` };
-    }
     if (b === "focus") return { vars: [["--color-focus"]], utility: "outline-focus" };
     if (b === "selection") return { vars: [["--color-selection"]], utility: "::selection (automatic)" };
   }
@@ -283,7 +276,10 @@ export function themeCss(tokens, systemName, themes = {}) {
   const themeBlocks = Object.entries(themes).map(([name, theme]) => {
     const lines = [...theme.values()].flatMap((o) => tailwindFor(tokens.get(o.id)).vars.map(([v]) => `  ${v}: ${themeValue(o, tokens)};`));
     const modern = [...theme.values()].filter((o) => needsModern(o, tokens)).flatMap((o) => tailwindFor(tokens.get(o.id)).vars.map(([v]) => `    ${v}: ${colorModern(o.value)};`));
-    const scheme = name === "dark" || name === "light" ? `  color-scheme: ${name};\n` : "";
+    const scheme =
+      (name === "dark" || name === "light" ? `  color-scheme: ${name};\n` : "") +
+      // So text inside a themed subtree picks up the theme without its own class.
+      (themed.some((t) => tailwindFor(t).vars.some(([v]) => v === "--text-color-primary")) ? "  color: var(--text-color-primary);\n" : "");
     return `/* ${name} theme, from manifest/tokens/themes/${name}.tokens.json. Works on any subtree too, for an inverse surface. */
 [data-theme="${name}"] {
 ${scheme}${lines.join("\n")}

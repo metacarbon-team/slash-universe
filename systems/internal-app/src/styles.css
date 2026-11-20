@@ -10,6 +10,9 @@
 /* Let Tailwind see the classes the system's components use. */
 @source "./";
 
+/* dark: follows data-theme="dark" on any ancestor, not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @layer base {
   html {
     color-scheme: light;

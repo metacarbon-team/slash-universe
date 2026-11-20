@@ -14,11 +14,14 @@ Only this system's tokens exist as Tailwind utilities. Tailwind's default palett
 ```
 background   bg-primary  bg-secondary  bg-tertiary  bg-muted  bg-selected  bg-overlay
              bg-inverse-primary  bg-inverse-secondary  bg-inverse-tertiary
+             bg-info  bg-success  bg-warning  bg-danger                    (status badges, banners)
+             bg-info-solid  bg-success-solid  bg-warning-solid  bg-danger-solid  (dots, solid fills)
 content      text-primary  text-secondary  text-tertiary  text-disabled          (text and icons)
              text-inverse-primary  text-inverse-secondary  text-inverse-tertiary
+             text-info  text-success  text-warning  text-danger
 border       border-primary  border-secondary  border-tertiary  border-inverse
+             border-info  border-success  border-warning  border-danger
 divider      border-divider-primary  border-divider-secondary  (or divide-divider-*)
-status       text-info  bg-info  border-info  bg-info-solid    same for success, warning, danger
 focus        outline-focus
 type         text-display  text-heading  text-title  text-lead  text-body  text-label  text-small  text-micro
              text-initials  text-code font-mono  text-code-block font-mono
@@ -36,6 +39,7 @@ motion       transition (120ms, standard easing)  duration-(--duration-base)
 
 - Never write a hex value, an oklch() value or a palette variable (`--palette-*`). If no semantic token fits, ask before adding one.
 - For a whole dark or inverse area, put `data-theme="dark"` on it and keep the same utilities; they flip. Use `*-inverse-*` only for a single inverse element, like a primary button.
+- The `dark:` variant follows `data-theme="dark"` on an ancestor, not the OS setting. You rarely need it: semantic utilities already flip.
 - Spacing steps: 0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64.
 - Hue means state only: info (blue), success (green), warning (orange), danger (red).
 - Icons come from `@phosphor-icons/react` (`/dist/ssr` in server components), regular weight, `size-icon-md` or `size-icon-sm`.

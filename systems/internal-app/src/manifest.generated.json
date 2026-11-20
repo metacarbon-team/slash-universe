@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "manifest/foundations/color.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: color\n    name: Colors\n    description: Two layers. A base palette of 12-step OKLCH scales, and the semantic tokens screens use, which point at palette steps. Gray everywhere; blue, green, orange and red only for states.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Designed by Claude to the brief; checked for WCAG contrast in both themes.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: semantic-only\n            level: must\n            statement: Use semantic tokens only. Never a palette step, a hex code or an oklch() value in a screen.\n          - id: color-means-state\n            level: must\n            statement: Use a hue only for a state. Info (blue) for work in progress, success (green) for approved or live, warning (orange) for flags and pending work, danger (red) for errors and destructive actions.\n          - level: must-not\n            statement: Use color to tell areas, people or canvases apart. Avatars and icon tiles stay gray.\n          - level: should\n            statement: Use tertiary content only for meta like counts, timestamps and column headers. It passes AA on the primary and secondary backgrounds, not on muted or selected ones.\n          - level: should\n            statement: Put a status text color on its own status background, or on a primary or secondary background.\n          - level: should\n            statement: Separate panels with a tertiary border, not a shadow.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            refines:\n              - to: color#semantic-only\n            statement: \"Backgrounds: `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-muted`, `bg-selected`, `bg-inverse-primary`, `bg-inverse-secondary`, `bg-inverse-tertiary`, `bg-overlay`. Content (text and icons): `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-inverse-primary`, `text-inverse-secondary`, `text-inverse-tertiary`. Borders: `border-primary`, `border-secondary`, `border-tertiary`, `border-inverse`. Dividers: `border-divider-primary`, `border-divider-secondary` (also `divide-divider-*`). Status: `text-info`, `bg-info`, `border-info`, `bg-info-solid`, and the same for success, warning and danger. Focus: `outline-focus`. Tailwind's palette (`bg-gray-100`, `text-red-500`) doesn't exist here.\"\n          - level: must\n            statement: For a whole inverse or dark area, put `data-theme=\"dark\"` on it and keep using the same semantic utilities; they flip. Use the `*-inverse-*` tokens only for a single inverse element, like a primary button.\n    uses:\n      - to: palette\n      - to: light\n      - to: dark\n\n  - kind: entry\n    id: palette\n    name: Base palette\n    description: Five hues of 12 steps each, in a light and a dark version. Step N does the same job in both versions, so a theme flips by pointing at the other version. Every value is OKLCH with a hex fallback inside sRGB.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n    sections:\n      - kind: definitions\n        for: all\n        title: Steps\n        description: The same in every hue, light and dark.\n        items:\n          - term: \"1\"\n            definition: App background. Gray 1 is the main surface.\n          - term: \"2\"\n            definition: Subtle background.\n          - term: \"3\"\n            definition: Element background, and status badge backgrounds.\n          - term: \"4\"\n            definition: Hovered element background.\n          - term: \"5\"\n            definition: Active or selected element background, and the faintest divider.\n          - term: \"6\"\n            definition: Subtle border and divider.\n          - term: \"7\"\n            definition: Border, and status badge borders.\n          - term: \"8\"\n            definition: Strong border, and disabled content.\n          - term: \"9\"\n            definition: Solid. The purest version of the hue, for dots and solid fills.\n          - term: \"10\"\n            definition: Hovered solid. Gray 10 is tertiary content.\n          - term: \"11\"\n            definition: Low-contrast text. Status content in light; secondary content in gray.\n          - term: \"12\"\n            definition: High-contrast text. Primary content.\n      - kind: guidelines\n        for: all\n        title: How to change it\n        items:\n          - level: must\n            statement: Edit the oklch() components, keep the color inside sRGB, and update its hex. `pnpm ds:check` tells you the right hex and catches anything out of gamut.\n          - level: should\n            statement: Change a step in the light and dark versions together, so the step keeps doing the same job.\n    refs:\n      - href: ../tokens/palette.tokens.json\n        rel: source\n\n  - kind: theme\n    id: light\n    name: Light\n    description: The default theme. Semantic colors point at the light palette, inverse ones at the dark palette.\n    colorScheme: light\n    source: ../tokens/color.tokens.json\n    metadata: { since: 0.1.0, status: { status: experimental } }\n  - kind: theme\n    id: dark\n    name: Dark\n    description: Every semantic color points at the same step of the dark palette, and inverse ones at the light palette. Put `data-theme=\"dark\"` on the page, or on one area to make it an inverse surface.\n    colorScheme: dark\n    source: ../tokens/themes/dark.tokens.json\n    extends:\n      - to: light\n    metadata: { since: 0.1.0, status: { status: experimental } }\n\n  # Backgrounds\n  - kind: token\n    id: color.bg.primary\n    name: Background primary\n    description: \"The main surface: panels, dialogs, popovers and menus.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/primary\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-primary } }\n  - kind: token\n    id: color.bg.secondary\n    name: Background secondary\n    description: The app background behind panels, and sidebars.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/secondary\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-secondary } }\n  - kind: token\n    id: color.bg.tertiary\n    name: Background tertiary\n    description: \"Wells inside a surface: code blocks, table headers, empty states.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/tertiary\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-tertiary } }\n  - kind: token\n    id: color.bg.muted\n    name: Background muted\n    description: Hover on rows, menu items and ghost controls; neutral badges.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/muted\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-muted } }\n  - kind: token\n    id: color.bg.selected\n    name: Background selected\n    description: The current nav item, a selected row, a pressed control.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/selected\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-selected } }\n  - kind: token\n    id: color.bg.inverse.primary\n    name: Inverse primary\n    description: \"Inverse surface: primary buttons, tooltips, the space mark.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/inverse/primary\n    metadata: { group: color.bg.inverse, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.bg.inverse.primary}\"\n        level: must\n        items:\n          - \"{color.content.inverse.primary}\"\n          - \"{color.content.inverse.secondary}\"\n          - \"{color.content.inverse.tertiary}\"\n    $extensions: { slash-universe.tailwind: { utility: bg-inverse-primary } }\n  - kind: token\n    id: color.bg.inverse.secondary\n    name: Inverse secondary\n    description: Hover on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/inverse/secondary\n    metadata: { group: color.bg.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-inverse-secondary } }\n  - kind: token\n    id: color.bg.inverse.tertiary\n    name: Inverse tertiary\n    description: Pressed, or a well, on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/inverse/tertiary\n    metadata: { group: color.bg.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-inverse-tertiary } }\n  - kind: token\n    id: color.bg.overlay\n    name: Overlay\n    description: The scrim behind a dialog. Black at 40%, 60% in dark.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/overlay\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-overlay } }\n\n  # Content\n  - kind: token\n    id: color.content.primary\n    name: Content primary\n    description: Titles, values, body text and icons.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/primary\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-primary } }\n  - kind: token\n    id: color.content.secondary\n    name: Content secondary\n    description: Descriptions, labels and inactive nav items.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/secondary\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-secondary } }\n  - kind: token\n    id: color.content.tertiary\n    name: Content tertiary\n    description: \"Meta: counts, timestamps, column headers, placeholders.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/tertiary\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.content.tertiary}\"\n        level: should\n        items:\n          - \"{color.bg.primary}\"\n          - \"{color.bg.secondary}\"\n        note: Passes AA (4.5:1) on these two. On tertiary, muted and selected backgrounds it drops to about 4.1–4.3:1.\n    $extensions: { slash-universe.tailwind: { utility: text-tertiary } }\n  - kind: token\n    id: color.content.disabled\n    name: Content disabled\n    description: Disabled controls only. Never for something people need to read.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/disabled\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-disabled } }\n  - kind: token\n    id: color.content.inverse.primary\n    name: Inverse content primary\n    description: Text and icons on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/inverse/primary\n    metadata: { group: color.content.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-inverse-primary } }\n  - kind: token\n    id: color.content.inverse.secondary\n    name: Inverse content secondary\n    description: Secondary text on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/inverse/secondary\n    metadata: { group: color.content.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-inverse-secondary } }\n  - kind: token\n    id: color.content.inverse.tertiary\n    name: Inverse content tertiary\n    description: Meta on an inverse surface, like a shortcut in a tooltip.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/inverse/tertiary\n    metadata: { group: color.content.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-inverse-tertiary } }\n\n  # Borders\n  - kind: token\n    id: color.border.primary\n    name: Border primary\n    description: \"Strong: a hovered input, dashed empty filters.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/primary\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-primary } }\n  - kind: token\n    id: color.border.secondary\n    name: Border secondary\n    description: Inputs, selects and secondary buttons.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/secondary\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-secondary } }\n  - kind: token\n    id: color.border.tertiary\n    name: Border tertiary\n    description: Panels, cards, menus and badges.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/tertiary\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-tertiary } }\n  - kind: token\n    id: color.border.inverse\n    name: Border inverse\n    description: A border on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/inverse\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-inverse } }\n\n  # Dividers\n  - kind: token\n    id: color.divider.primary\n    name: Divider primary\n    description: Table header rules and lines between sections.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/divider/primary\n    metadata: { group: color.divider, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-divider-primary } }\n  - kind: token\n    id: color.divider.secondary\n    name: Divider secondary\n    description: Lines between table rows and list items.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/divider/secondary\n    metadata: { group: color.divider, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-divider-secondary } }\n\n  # Status: info\n  - kind: token\n    id: color.status.info.content\n    name: Info content\n    description: Text and icons for information and work in progress, like Claude building.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/info/content\n    metadata: { group: color.status.info, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-info } }\n  - kind: token\n    id: color.status.info.bg\n    name: Info background\n    description: Background of an info badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/info/bg\n    metadata: { group: color.status.info, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-info } }\n  - kind: token\n    id: color.status.info.border\n    name: Info border\n    description: Border of an info badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/info/border\n    metadata: { group: color.status.info, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-info } }\n  - kind: token\n    id: color.status.info.solid\n    name: Info solid\n    description: Info dot or solid fill.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/info/solid\n    metadata: { group: color.status.info, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-info-solid } }\n\n  # Status: success\n  - kind: token\n    id: color.status.success.content\n    name: Success content\n    description: Text and icons for approved, live or connected.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/success/content\n    metadata: { group: color.status.success, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-success } }\n  - kind: token\n    id: color.status.success.bg\n    name: Success background\n    description: Background of a success badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/success/bg\n    metadata: { group: color.status.success, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-success } }\n  - kind: token\n    id: color.status.success.border\n    name: Success border\n    description: Border of a success badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/success/border\n    metadata: { group: color.status.success, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-success } }\n  - kind: token\n    id: color.status.success.solid\n    name: Success solid\n    description: Dot for a live or connected Claude session.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/success/solid\n    metadata: { group: color.status.success, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-success-solid } }\n\n  # Status: warning\n  - kind: token\n    id: color.status.warning.content\n    name: Warning content\n    description: Text and icons for flags and pending work.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/warning/content\n    metadata: { group: color.status.warning, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-warning } }\n  - kind: token\n    id: color.status.warning.bg\n    name: Warning background\n    description: Background of an off-system flag badge.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/warning/bg\n    metadata: { group: color.status.warning, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-warning } }\n  - kind: token\n    id: color.status.warning.border\n    name: Warning border\n    description: Border of a warning badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/warning/border\n    metadata: { group: color.status.warning, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-warning } }\n  - kind: token\n    id: color.status.warning.solid\n    name: Warning solid\n    description: Dot for pending requests.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/warning/solid\n    metadata: { group: color.status.warning, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-warning-solid } }\n\n  # Status: danger\n  - kind: token\n    id: color.status.danger.content\n    name: Danger content\n    description: Text and icons for errors and destructive actions, like Remove.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/danger/content\n    metadata: { group: color.status.danger, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-danger } }\n  - kind: token\n    id: color.status.danger.bg\n    name: Danger background\n    description: Background of an error badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/danger/bg\n    metadata: { group: color.status.danger, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-danger } }\n  - kind: token\n    id: color.status.danger.border\n    name: Danger border\n    description: Border of an error badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/danger/border\n    metadata: { group: color.status.danger, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-danger } }\n  - kind: token\n    id: color.status.danger.solid\n    name: Danger solid\n    description: Solid fill for a destructive button.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/status/danger/solid\n    metadata: { group: color.status.danger, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-danger-solid } }\n\n  # Focus and selection\n  - kind: token\n    id: color.focus\n    name: Focus\n    description: Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/focus\n    metadata: { group: color, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: outline-focus } }\n  - kind: token\n    id: color.selection\n    name: Selection\n    description: Selected text. Gray, like everything else.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/selection\n    metadata: { group: color, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: \"::selection (automatic)\" } }\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: color\n    name: Colors\n    description: Two layers. A base palette of 12-step OKLCH scales, and the semantic tokens screens use, which point at palette steps. Gray everywhere; blue, green, orange and red only for states.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Designed by Claude to the brief; checked for WCAG contrast in both themes.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: semantic-only\n            level: must\n            statement: Use semantic tokens only. Never a palette step, a hex code or an oklch() value in a screen.\n          - id: color-means-state\n            level: must\n            statement: Use a hue only for a state. Info (blue) for work in progress, success (green) for approved or live, warning (orange) for flags and pending work, danger (red) for errors and destructive actions.\n          - level: must-not\n            statement: Use color to tell areas, people or canvases apart. Avatars and icon tiles stay gray.\n          - level: should\n            statement: Use tertiary content only for meta like counts, timestamps and column headers. It passes AA on the primary and secondary backgrounds, not on muted or selected ones.\n          - level: should\n            statement: Put a status text color on its own status background, or on a primary or secondary background.\n          - level: should\n            statement: Separate panels with a tertiary border, not a shadow.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            refines:\n              - to: color#semantic-only\n            statement: \"Backgrounds: `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-muted`, `bg-selected`, `bg-inverse-primary`, `bg-inverse-secondary`, `bg-inverse-tertiary`, `bg-overlay`, and per status `bg-info` and `bg-info-solid` (same for success, warning, danger). Content (text and icons): `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-inverse-primary`, `text-inverse-secondary`, `text-inverse-tertiary`, `text-info`, `text-success`, `text-warning`, `text-danger`. Borders: `border-primary`, `border-secondary`, `border-tertiary`, `border-inverse`, `border-info`, `border-success`, `border-warning`, `border-danger`. Dividers: `border-divider-primary`, `border-divider-secondary` (also `divide-divider-*`). Focus: `outline-focus`. Tailwind's palette (`bg-gray-100`, `text-red-500`) doesn't exist here.\"\n          - level: must\n            statement: For a whole inverse or dark area, put `data-theme=\"dark\"` on it and keep using the same semantic utilities; they flip. Use the `*-inverse-*` tokens only for a single inverse element, like a primary button.\n    uses:\n      - to: palette\n      - to: light\n      - to: dark\n\n  - kind: entry\n    id: palette\n    name: Base palette\n    description: Five hues of 12 steps each, in a light and a dark version. Step N does the same job in both versions, so a theme flips by pointing at the other version. Every value is OKLCH with a hex fallback inside sRGB.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n    sections:\n      - kind: definitions\n        for: all\n        title: Steps\n        description: The same in every hue, light and dark.\n        items:\n          - term: \"1\"\n            definition: App background. Gray 1 is the main surface.\n          - term: \"2\"\n            definition: Subtle background.\n          - term: \"3\"\n            definition: Element background, and status badge backgrounds.\n          - term: \"4\"\n            definition: Hovered element background.\n          - term: \"5\"\n            definition: Active or selected element background, and the faintest divider.\n          - term: \"6\"\n            definition: Subtle border and divider.\n          - term: \"7\"\n            definition: Border, and status badge borders.\n          - term: \"8\"\n            definition: Strong border, and disabled content.\n          - term: \"9\"\n            definition: Solid. The purest version of the hue, for dots and solid fills.\n          - term: \"10\"\n            definition: Hovered solid. Gray 10 is tertiary content.\n          - term: \"11\"\n            definition: Low-contrast text. Status content in light; secondary content in gray.\n          - term: \"12\"\n            definition: High-contrast text. Primary content.\n      - kind: guidelines\n        for: all\n        title: How to change it\n        items:\n          - level: must\n            statement: Edit the oklch() components, keep the color inside sRGB, and update its hex. `pnpm ds:check` tells you the right hex and catches anything out of gamut.\n          - level: should\n            statement: Change a step in the light and dark versions together, so the step keeps doing the same job.\n    refs:\n      - href: ../tokens/palette.tokens.json\n        rel: source\n\n  - kind: theme\n    id: light\n    name: Light\n    description: The default theme. Semantic colors point at the light palette, inverse ones at the dark palette.\n    colorScheme: light\n    source: ../tokens/color.tokens.json\n    metadata: { since: 0.1.0, status: { status: experimental } }\n  - kind: theme\n    id: dark\n    name: Dark\n    description: Every semantic color points at the same step of the dark palette, and inverse ones at the light palette. Put `data-theme=\"dark\"` on the page, or on one area to make it an inverse surface.\n    colorScheme: dark\n    source: ../tokens/themes/dark.tokens.json\n    extends:\n      - to: light\n    metadata: { since: 0.1.0, status: { status: experimental } }\n\n  # Backgrounds\n  - kind: token\n    id: color.bg.primary\n    name: Background primary\n    description: \"The main surface: panels, dialogs, popovers and menus.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/primary\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-primary } }\n  - kind: token\n    id: color.bg.secondary\n    name: Background secondary\n    description: The app background behind panels, and sidebars.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/secondary\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-secondary } }\n  - kind: token\n    id: color.bg.tertiary\n    name: Background tertiary\n    description: \"Wells inside a surface: code blocks, table headers, empty states.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/tertiary\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-tertiary } }\n  - kind: token\n    id: color.bg.muted\n    name: Background muted\n    description: Hover on rows, menu items and ghost controls; neutral badges.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/muted\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-muted } }\n  - kind: token\n    id: color.bg.selected\n    name: Background selected\n    description: The current nav item, a selected row, a pressed control.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/selected\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-selected } }\n  - kind: token\n    id: color.bg.inverse.primary\n    name: Inverse primary\n    description: \"Inverse surface: primary buttons, tooltips, the space mark.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/inverse/primary\n    metadata: { group: color.bg.inverse, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.bg.inverse.primary}\"\n        level: must\n        items:\n          - \"{color.content.inverse.primary}\"\n          - \"{color.content.inverse.secondary}\"\n          - \"{color.content.inverse.tertiary}\"\n    $extensions: { slash-universe.tailwind: { utility: bg-inverse-primary } }\n  - kind: token\n    id: color.bg.inverse.secondary\n    name: Inverse secondary\n    description: Hover on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/inverse/secondary\n    metadata: { group: color.bg.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-inverse-secondary } }\n  - kind: token\n    id: color.bg.inverse.tertiary\n    name: Inverse tertiary\n    description: Pressed, or a well, on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/inverse/tertiary\n    metadata: { group: color.bg.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-inverse-tertiary } }\n  - kind: token\n    id: color.bg.overlay\n    name: Overlay\n    description: The scrim behind a dialog. Black at 40%, 60% in dark.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/overlay\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-overlay } }\n\n  # Content\n  - kind: token\n    id: color.content.primary\n    name: Content primary\n    description: Titles, values, body text and icons.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/primary\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-primary } }\n  - kind: token\n    id: color.content.secondary\n    name: Content secondary\n    description: Descriptions, labels and inactive nav items.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/secondary\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-secondary } }\n  - kind: token\n    id: color.content.tertiary\n    name: Content tertiary\n    description: \"Meta: counts, timestamps, column headers, placeholders.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/tertiary\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.content.tertiary}\"\n        level: should\n        items:\n          - \"{color.bg.primary}\"\n          - \"{color.bg.secondary}\"\n        note: Passes AA (4.5:1) on these two. On tertiary, muted and selected backgrounds it drops to about 4.1–4.3:1.\n    $extensions: { slash-universe.tailwind: { utility: text-tertiary } }\n  - kind: token\n    id: color.content.disabled\n    name: Content disabled\n    description: Disabled controls only. Never for something people need to read.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/disabled\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-disabled } }\n  - kind: token\n    id: color.content.inverse.primary\n    name: Inverse content primary\n    description: Text and icons on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/inverse/primary\n    metadata: { group: color.content.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-inverse-primary } }\n  - kind: token\n    id: color.content.inverse.secondary\n    name: Inverse content secondary\n    description: Secondary text on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/inverse/secondary\n    metadata: { group: color.content.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-inverse-secondary } }\n  - kind: token\n    id: color.content.inverse.tertiary\n    name: Inverse content tertiary\n    description: Meta on an inverse surface, like a shortcut in a tooltip.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/inverse/tertiary\n    metadata: { group: color.content.inverse, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: text-inverse-tertiary } }\n\n  # Borders\n  - kind: token\n    id: color.border.primary\n    name: Border primary\n    description: \"Strong: a hovered input, dashed empty filters.\"\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/primary\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-primary } }\n  - kind: token\n    id: color.border.secondary\n    name: Border secondary\n    description: Inputs, selects and secondary buttons.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/secondary\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-secondary } }\n  - kind: token\n    id: color.border.tertiary\n    name: Border tertiary\n    description: Panels, cards, menus and badges.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/tertiary\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-tertiary } }\n  - kind: token\n    id: color.border.inverse\n    name: Border inverse\n    description: A border on an inverse surface.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/inverse\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-inverse } }\n\n  # Dividers\n  - kind: token\n    id: color.divider.primary\n    name: Divider primary\n    description: Table header rules and lines between sections.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/divider/primary\n    metadata: { group: color.divider, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-divider-primary } }\n  - kind: token\n    id: color.divider.secondary\n    name: Divider secondary\n    description: Lines between table rows and list items.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/divider/secondary\n    metadata: { group: color.divider, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-divider-secondary } }\n\n  # Status backgrounds\n  - kind: token\n    id: color.bg.info\n    name: Background info\n    description: Info badge or banner, like Claude building.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/info\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-info } }\n  - kind: token\n    id: color.bg.info-solid\n    name: Background info solid\n    description: Info dot or solid fill.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/info-solid\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-info-solid } }\n  - kind: token\n    id: color.bg.success\n    name: Background success\n    description: Success badge or banner, like approved.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/success\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-success } }\n  - kind: token\n    id: color.bg.success-solid\n    name: Background success solid\n    description: Dot for a live or connected Claude session.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/success-solid\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-success-solid } }\n  - kind: token\n    id: color.bg.warning\n    name: Background warning\n    description: Warning badge or banner, like an off-system flag.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/warning\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-warning } }\n  - kind: token\n    id: color.bg.warning-solid\n    name: Background warning solid\n    description: Dot for pending requests.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/warning-solid\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-warning-solid } }\n  - kind: token\n    id: color.bg.danger\n    name: Background danger\n    description: Error badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/danger\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-danger } }\n  - kind: token\n    id: color.bg.danger-solid\n    name: Background danger solid\n    description: Solid fill for a destructive button.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/bg/danger-solid\n    metadata: { group: color.bg, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: bg-danger-solid } }\n\n  # Status content\n  - kind: token\n    id: color.content.info\n    name: Content info\n    description: Text and icons for information and work in progress.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/info\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.content.info}\"\n        level: should\n        items:\n          - \"{color.bg.info}\"\n          - \"{color.bg.primary}\"\n          - \"{color.bg.secondary}\"\n    $extensions: { slash-universe.tailwind: { utility: text-info } }\n  - kind: token\n    id: color.content.success\n    name: Content success\n    description: Text and icons for approved, live or connected.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/success\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.content.success}\"\n        level: should\n        items:\n          - \"{color.bg.success}\"\n          - \"{color.bg.primary}\"\n          - \"{color.bg.secondary}\"\n    $extensions: { slash-universe.tailwind: { utility: text-success } }\n  - kind: token\n    id: color.content.warning\n    name: Content warning\n    description: Text and icons for flags and pending work.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/warning\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.content.warning}\"\n        level: should\n        items:\n          - \"{color.bg.warning}\"\n          - \"{color.bg.primary}\"\n          - \"{color.bg.secondary}\"\n    $extensions: { slash-universe.tailwind: { utility: text-warning } }\n  - kind: token\n    id: color.content.danger\n    name: Content danger\n    description: Text and icons for errors and destructive actions, like Remove.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/content/danger\n    metadata: { group: color.content, since: 0.1.0, status: { status: experimental } }\n    combos:\n      - subject: \"{color.content.danger}\"\n        level: should\n        items:\n          - \"{color.bg.danger}\"\n          - \"{color.bg.primary}\"\n          - \"{color.bg.secondary}\"\n    $extensions: { slash-universe.tailwind: { utility: text-danger } }\n\n  # Status borders\n  - kind: token\n    id: color.border.info\n    name: Border info\n    description: Border of an info badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/info\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-info } }\n  - kind: token\n    id: color.border.success\n    name: Border success\n    description: Border of a success badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/success\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-success } }\n  - kind: token\n    id: color.border.warning\n    name: Border warning\n    description: Border of a warning badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/warning\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-warning } }\n  - kind: token\n    id: color.border.danger\n    name: Border danger\n    description: Border of an error badge or banner.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/border/danger\n    metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: border-danger } }\n\n  # Focus and selection\n  - kind: token\n    id: color.focus\n    name: Focus\n    description: Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/focus\n    metadata: { group: color, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: outline-focus } }\n  - kind: token\n    id: color.selection\n    name: Selection\n    description: Selected text. Gray, like everything else.\n    tokenType: color\n    source: ../tokens/color.tokens.json#/color/selection\n    metadata: { group: color, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: \"::selection (automatic)\" } }\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -72,7 +72,7 @@
                         "to": "color#semantic-only"
                       }
                     ],
-                    "statement": "Backgrounds: `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-muted`, `bg-selected`, `bg-inverse-primary`, `bg-inverse-secondary`, `bg-inverse-tertiary`, `bg-overlay`. Content (text and icons): `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-inverse-primary`, `text-inverse-secondary`, `text-inverse-tertiary`. Borders: `border-primary`, `border-secondary`, `border-tertiary`, `border-inverse`. Dividers: `border-divider-primary`, `border-divider-secondary` (also `divide-divider-*`). Status: `text-info`, `bg-info`, `border-info`, `bg-info-solid`, and the same for success, warning and danger. Focus: `outline-focus`. Tailwind's palette (`bg-gray-100`, `text-red-500`) doesn't exist here."
+                    "statement": "Backgrounds: `bg-primary`, `bg-secondary`, `bg-tertiary`, `bg-muted`, `bg-selected`, `bg-inverse-primary`, `bg-inverse-secondary`, `bg-inverse-tertiary`, `bg-overlay`, and per status `bg-info` and `bg-info-solid` (same for success, warning, danger). Content (text and icons): `text-primary`, `text-secondary`, `text-tertiary`, `text-disabled`, `text-inverse-primary`, `text-inverse-secondary`, `text-inverse-tertiary`, `text-info`, `text-success`, `text-warning`, `text-danger`. Borders: `border-primary`, `border-secondary`, `border-tertiary`, `border-inverse`, `border-info`, `border-success`, `border-warning`, `border-danger`. Dividers: `border-divider-primary`, `border-divider-secondary` (also `divide-divider-*`). Focus: `outline-focus`. Tailwind's palette (`bg-gray-100`, `text-red-500`) doesn't exist here."
                   },
                   {
                     "level": "must",
@@ -684,33 +684,13 @@
           },
           {
             "kind": "token",
-            "id": "color.status.info.content",
-            "name": "Info content",
-            "description": "Text and icons for information and work in progress, like Claude building.",
+            "id": "color.bg.info",
+            "name": "Background info",
+            "description": "Info badge or banner, like Claude building.",
             "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/info/content",
+            "source": "../tokens/color.tokens.json#/color/bg/info",
             "metadata": {
-              "group": "color.status.info",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "text-info"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "color.status.info.bg",
-            "name": "Info background",
-            "description": "Background of an info badge or banner.",
-            "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/info/bg",
-            "metadata": {
-              "group": "color.status.info",
+              "group": "color.bg",
               "since": "0.1.0",
               "status": {
                 "status": "experimental"
@@ -724,33 +704,13 @@
           },
           {
             "kind": "token",
-            "id": "color.status.info.border",
-            "name": "Info border",
-            "description": "Border of an info badge or banner.",
-            "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/info/border",
-            "metadata": {
-              "group": "color.status.info",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "border-info"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "color.status.info.solid",
-            "name": "Info solid",
+            "id": "color.bg.info-solid",
+            "name": "Background info solid",
             "description": "Info dot or solid fill.",
             "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/info/solid",
+            "source": "../tokens/color.tokens.json#/color/bg/info-solid",
             "metadata": {
-              "group": "color.status.info",
+              "group": "color.bg",
               "since": "0.1.0",
               "status": {
                 "status": "experimental"
@@ -764,33 +724,13 @@
           },
           {
             "kind": "token",
-            "id": "color.status.success.content",
-            "name": "Success content",
-            "description": "Text and icons for approved, live or connected.",
+            "id": "color.bg.success",
+            "name": "Background success",
+            "description": "Success badge or banner, like approved.",
             "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/success/content",
+            "source": "../tokens/color.tokens.json#/color/bg/success",
             "metadata": {
-              "group": "color.status.success",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "text-success"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "color.status.success.bg",
-            "name": "Success background",
-            "description": "Background of a success badge or banner.",
-            "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/success/bg",
-            "metadata": {
-              "group": "color.status.success",
+              "group": "color.bg",
               "since": "0.1.0",
               "status": {
                 "status": "experimental"
@@ -804,33 +744,13 @@
           },
           {
             "kind": "token",
-            "id": "color.status.success.border",
-            "name": "Success border",
-            "description": "Border of a success badge or banner.",
-            "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/success/border",
-            "metadata": {
-              "group": "color.status.success",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "border-success"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "color.status.success.solid",
-            "name": "Success solid",
+            "id": "color.bg.success-solid",
+            "name": "Background success solid",
             "description": "Dot for a live or connected Claude session.",
             "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/success/solid",
+            "source": "../tokens/color.tokens.json#/color/bg/success-solid",
             "metadata": {
-              "group": "color.status.success",
+              "group": "color.bg",
               "since": "0.1.0",
               "status": {
                 "status": "experimental"
@@ -844,33 +764,13 @@
           },
           {
             "kind": "token",
-            "id": "color.status.warning.content",
-            "name": "Warning content",
-            "description": "Text and icons for flags and pending work.",
+            "id": "color.bg.warning",
+            "name": "Background warning",
+            "description": "Warning badge or banner, like an off-system flag.",
             "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/warning/content",
+            "source": "../tokens/color.tokens.json#/color/bg/warning",
             "metadata": {
-              "group": "color.status.warning",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "text-warning"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "color.status.warning.bg",
-            "name": "Warning background",
-            "description": "Background of an off-system flag badge.",
-            "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/warning/bg",
-            "metadata": {
-              "group": "color.status.warning",
+              "group": "color.bg",
               "since": "0.1.0",
               "status": {
                 "status": "experimental"
@@ -884,33 +784,13 @@
           },
           {
             "kind": "token",
-            "id": "color.status.warning.border",
-            "name": "Warning border",
-            "description": "Border of a warning badge or banner.",
-            "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/warning/border",
-            "metadata": {
-              "group": "color.status.warning",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "border-warning"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "color.status.warning.solid",
-            "name": "Warning solid",
+            "id": "color.bg.warning-solid",
+            "name": "Background warning solid",
             "description": "Dot for pending requests.",
             "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/warning/solid",
+            "source": "../tokens/color.tokens.json#/color/bg/warning-solid",
             "metadata": {
-              "group": "color.status.warning",
+              "group": "color.bg",
               "since": "0.1.0",
               "status": {
                 "status": "experimental"
@@ -924,33 +804,13 @@
           },
           {
             "kind": "token",
-            "id": "color.status.danger.content",
-            "name": "Danger content",
-            "description": "Text and icons for errors and destructive actions, like Remove.",
+            "id": "color.bg.danger",
+            "name": "Background danger",
+            "description": "Error badge or banner.",
             "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/danger/content",
+            "source": "../tokens/color.tokens.json#/color/bg/danger",
             "metadata": {
-              "group": "color.status.danger",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "text-danger"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "color.status.danger.bg",
-            "name": "Danger background",
-            "description": "Background of an error badge or banner.",
-            "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/danger/bg",
-            "metadata": {
-              "group": "color.status.danger",
+              "group": "color.bg",
               "since": "0.1.0",
               "status": {
                 "status": "experimental"
@@ -964,33 +824,13 @@
           },
           {
             "kind": "token",
-            "id": "color.status.danger.border",
-            "name": "Danger border",
-            "description": "Border of an error badge or banner.",
-            "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/danger/border",
-            "metadata": {
-              "group": "color.status.danger",
-              "since": "0.1.0",
-              "status": {
-                "status": "experimental"
-              }
-            },
-            "$extensions": {
-              "slash-universe.tailwind": {
-                "utility": "border-danger"
-              }
-            }
-          },
-          {
-            "kind": "token",
-            "id": "color.status.danger.solid",
-            "name": "Danger solid",
+            "id": "color.bg.danger-solid",
+            "name": "Background danger solid",
             "description": "Solid fill for a destructive button.",
             "tokenType": "color",
-            "source": "../tokens/color.tokens.json#/color/status/danger/solid",
+            "source": "../tokens/color.tokens.json#/color/bg/danger-solid",
             "metadata": {
-              "group": "color.status.danger",
+              "group": "color.bg",
               "since": "0.1.0",
               "status": {
                 "status": "experimental"
@@ -999,6 +839,210 @@
             "$extensions": {
               "slash-universe.tailwind": {
                 "utility": "bg-danger-solid"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.content.info",
+            "name": "Content info",
+            "description": "Text and icons for information and work in progress.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/content/info",
+            "metadata": {
+              "group": "color.content",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "combos": [
+              {
+                "subject": "{color.content.info}",
+                "level": "should",
+                "items": [
+                  "{color.bg.info}",
+                  "{color.bg.primary}",
+                  "{color.bg.secondary}"
+                ]
+              }
+            ],
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-info"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.content.success",
+            "name": "Content success",
+            "description": "Text and icons for approved, live or connected.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/content/success",
+            "metadata": {
+              "group": "color.content",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "combos": [
+              {
+                "subject": "{color.content.success}",
+                "level": "should",
+                "items": [
+                  "{color.bg.success}",
+                  "{color.bg.primary}",
+                  "{color.bg.secondary}"
+                ]
+              }
+            ],
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-success"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.content.warning",
+            "name": "Content warning",
+            "description": "Text and icons for flags and pending work.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/content/warning",
+            "metadata": {
+              "group": "color.content",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "combos": [
+              {
+                "subject": "{color.content.warning}",
+                "level": "should",
+                "items": [
+                  "{color.bg.warning}",
+                  "{color.bg.primary}",
+                  "{color.bg.secondary}"
+                ]
+              }
+            ],
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-warning"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.content.danger",
+            "name": "Content danger",
+            "description": "Text and icons for errors and destructive actions, like Remove.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/content/danger",
+            "metadata": {
+              "group": "color.content",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "combos": [
+              {
+                "subject": "{color.content.danger}",
+                "level": "should",
+                "items": [
+                  "{color.bg.danger}",
+                  "{color.bg.primary}",
+                  "{color.bg.secondary}"
+                ]
+              }
+            ],
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "text-danger"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.border.info",
+            "name": "Border info",
+            "description": "Border of an info badge or banner.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/border/info",
+            "metadata": {
+              "group": "color.border",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "border-info"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.border.success",
+            "name": "Border success",
+            "description": "Border of a success badge or banner.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/border/success",
+            "metadata": {
+              "group": "color.border",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "border-success"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.border.warning",
+            "name": "Border warning",
+            "description": "Border of a warning badge or banner.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/border/warning",
+            "metadata": {
+              "group": "color.border",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "border-warning"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "color.border.danger",
+            "name": "Border danger",
+            "description": "Border of an error badge or banner.",
+            "tokenType": "color",
+            "source": "../tokens/color.tokens.json#/color/border/danger",
+            "metadata": {
+              "group": "color.border",
+              "since": "0.1.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "border-danger"
               }
             }
           },

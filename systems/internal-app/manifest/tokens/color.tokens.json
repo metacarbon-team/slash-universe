@@ -3,7 +3,7 @@
   "color": {
     "$type": "color",
     "bg": {
-      "$description": "Backgrounds: three surfaces, two interactive states, three inverse surfaces and the overlay.",
+      "$description": "Backgrounds: three surfaces, two interactive states, three inverse surfaces, the overlay, and a subtle and a solid background per status.",
       "primary": { "$value": "{gray.1}", "$description": "The main surface: panels, dialogs, popovers and menus." },
       "secondary": { "$value": "{gray.2}", "$description": "The app background behind panels, and sidebars." },
       "tertiary": { "$value": "{gray.3}", "$description": "Wells inside a surface: code blocks, table headers, empty states." },
@@ -17,10 +17,18 @@
       "overlay": {
         "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.4, "hex": "#000000" },
         "$description": "The scrim behind a dialog."
-      }
+      },
+      "info": { "$value": "{blue.3}", "$description": "Info badge or banner, like Claude building." },
+      "info-solid": { "$value": "{blue.9}", "$description": "Info dot or solid fill." },
+      "success": { "$value": "{green.3}", "$description": "Success badge or banner, like approved." },
+      "success-solid": { "$value": "{green.9}", "$description": "Dot for a live or connected Claude session." },
+      "warning": { "$value": "{orange.3}", "$description": "Warning badge or banner, like an off-system flag." },
+      "warning-solid": { "$value": "{orange.9}", "$description": "Dot for pending requests." },
+      "danger": { "$value": "{red.3}", "$description": "Error badge or banner." },
+      "danger-solid": { "$value": "{red.9}", "$description": "Solid fill for a destructive button." }
     },
     "content": {
-      "$description": "Text and icons: three levels, disabled, and three levels on inverse surfaces.",
+      "$description": "Text and icons: three levels, disabled, three levels on inverse surfaces, and one per status.",
       "primary": { "$value": "{gray.12}", "$description": "Titles, values, body text and icons." },
       "secondary": { "$value": "{gray.11}", "$description": "Descriptions, labels and inactive nav items." },
       "tertiary": { "$value": "{gray.10}", "$description": "Meta: counts, timestamps, column headers, placeholders. Passes AA on the primary and secondary backgrounds." },
@@ -29,46 +37,27 @@
         "primary": { "$value": "{gray-dark.12}", "$description": "Text and icons on an inverse surface." },
         "secondary": { "$value": "{gray-dark.11}", "$description": "Secondary text on an inverse surface." },
         "tertiary": { "$value": "{gray-dark.10}", "$description": "Meta on an inverse surface, like a shortcut in a tooltip." }
-      }
+      },
+      "info": { "$value": "{blue.11}", "$description": "Text and icons for information and work in progress." },
+      "success": { "$value": "{green.11}", "$description": "Text and icons for approved, live or connected." },
+      "warning": { "$value": "{orange.11}", "$description": "Text and icons for flags and pending work." },
+      "danger": { "$value": "{red.11}", "$description": "Text and icons for errors and destructive actions, like Remove." }
     },
     "border": {
-      "$description": "Borders around things, from strongest to faintest.",
+      "$description": "Borders around things, from strongest to faintest, an inverse border, and one per status.",
       "primary": { "$value": "{gray.8}", "$description": "Strong: a hovered input, dashed empty filters." },
       "secondary": { "$value": "{gray.7}", "$description": "Inputs, selects and secondary buttons." },
       "tertiary": { "$value": "{gray.6}", "$description": "Panels, cards, menus and badges." },
-      "inverse": { "$value": "{gray-dark.7}", "$description": "A border on an inverse surface." }
+      "inverse": { "$value": "{gray-dark.7}", "$description": "A border on an inverse surface." },
+      "info": { "$value": "{blue.7}", "$description": "Border of an info badge or banner." },
+      "success": { "$value": "{green.7}", "$description": "Border of a success badge or banner." },
+      "warning": { "$value": "{orange.7}", "$description": "Border of a warning badge or banner." },
+      "danger": { "$value": "{red.7}", "$description": "Border of an error badge or banner." }
     },
     "divider": {
       "$description": "Lines between things.",
       "primary": { "$value": "{gray.6}", "$description": "Table header rules and lines between sections." },
       "secondary": { "$value": "{gray.5}", "$description": "Lines between table rows and list items." }
-    },
-    "status": {
-      "$description": "The only hues in the system. Each marks a state, never decoration or identity.",
-      "info": {
-        "content": { "$value": "{blue.11}", "$description": "Text and icons for information and work in progress, like Claude building." },
-        "bg": { "$value": "{blue.3}", "$description": "Background of an info badge or banner." },
-        "border": { "$value": "{blue.7}", "$description": "Border of an info badge or banner." },
-        "solid": { "$value": "{blue.9}", "$description": "Info dot or solid fill." }
-      },
-      "success": {
-        "content": { "$value": "{green.11}", "$description": "Text and icons for approved, live or connected." },
-        "bg": { "$value": "{green.3}", "$description": "Background of a success badge or banner." },
-        "border": { "$value": "{green.7}", "$description": "Border of a success badge or banner." },
-        "solid": { "$value": "{green.9}", "$description": "Dot for a live or connected Claude session." }
-      },
-      "warning": {
-        "content": { "$value": "{orange.11}", "$description": "Text and icons for flags and pending work." },
-        "bg": { "$value": "{orange.3}", "$description": "Background of an off-system flag badge." },
-        "border": { "$value": "{orange.7}", "$description": "Border of a warning badge or banner." },
-        "solid": { "$value": "{orange.9}", "$description": "Dot for pending requests." }
-      },
-      "danger": {
-        "content": { "$value": "{red.11}", "$description": "Text and icons for errors and destructive actions, like Remove." },
-        "bg": { "$value": "{red.3}", "$description": "Background of an error badge or banner." },
-        "border": { "$value": "{red.7}", "$description": "Border of an error badge or banner." },
-        "solid": { "$value": "{red.9}", "$description": "Solid fill for a destructive button." }
-      }
     },
     "focus": { "$value": "{blue.9}", "$description": "Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue." },
     "selection": { "$value": "{gray.7}", "$description": "Selected text. Gray, like everything else." }

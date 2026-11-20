@@ -6,6 +6,9 @@ import type { Metadata } from "next";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { manifest, tokens, type Token } from "@slash-universe/internal-app";
 import { ColorSpecimen } from "./color-specimen";
+import { InlineScript } from "@/components/inline-script";
+import { ROOT_ID, applySavedTheme } from "./theme";
+import { ThemeSwitcher } from "./theme-switcher";
 import {
   IconSpecimen,
   MotionSpecimen,
@@ -115,7 +118,9 @@ function Guidelines({ entry }: { entry: Entry }) {
 export default function FoundationsPage() {
   const foundations = ORDER.map((id) => byId.get(id)!).filter(Boolean);
   return (
-    <div className="flex min-h-screen p-6">
+    // The theme switcher sets data-theme on this root; everything inside flips.
+    <div id={ROOT_ID} suppressHydrationWarning className="flex min-h-screen bg-secondary p-6 text-primary">
+      <InlineScript html={applySavedTheme} />
       <main className="flex min-w-0 flex-1 flex-col rounded-sm border border-tertiary bg-primary">
         <header className="flex h-header shrink-0 items-center gap-8 border-b border-divider-primary px-16">
           <span className="text-secondary">{system.name}</span>
@@ -133,6 +138,7 @@ export default function FoundationsPage() {
               </a>
             ))}
           </nav>
+          <ThemeSwitcher />
         </header>
 
         <div className="mx-auto flex w-full max-w-1040 flex-col gap-64 px-32 pt-48 pb-96">

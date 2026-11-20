@@ -253,6 +253,230 @@
     }
   },
   {
+    "id": "color.bg.info",
+    "type": "color",
+    "description": "Info badge or banner, like Claude building.",
+    "aliasOf": "blue.3",
+    "css": "#e8f2ff",
+    "oklch": "oklch(0.958 0.02 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.02,
+        255
+      ],
+      "hex": "#e8f2ff"
+    },
+    "cssVar": "--background-color-info",
+    "utility": "bg-info",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/info",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.3",
+        "css": "#162539",
+        "oklch": "oklch(0.262 0.042 255)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.info-solid",
+    "type": "color",
+    "description": "Info dot or solid fill.",
+    "aliasOf": "blue.9",
+    "css": "#127eee",
+    "oklch": "oklch(0.6 0.19 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6,
+        0.19,
+        255
+      ],
+      "hex": "#127eee"
+    },
+    "cssVar": "--background-color-info-solid",
+    "utility": "bg-info-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/info-solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.9",
+        "css": "#127eee",
+        "oklch": "oklch(0.6 0.19 255)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.success",
+    "type": "color",
+    "description": "Success badge or banner, like approved.",
+    "aliasOf": "green.3",
+    "css": "#e3f8e6",
+    "oklch": "oklch(0.958 0.032 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.032,
+        150
+      ],
+      "hex": "#e3f8e6"
+    },
+    "cssVar": "--background-color-success",
+    "utility": "bg-success",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/success",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.3",
+        "css": "#142a19",
+        "oklch": "oklch(0.262 0.042 150)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.success-solid",
+    "type": "color",
+    "description": "Dot for a live or connected Claude session.",
+    "aliasOf": "green.9",
+    "css": "#2aa654",
+    "oklch": "oklch(0.64 0.16 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.64,
+        0.16,
+        150
+      ],
+      "hex": "#2aa654"
+    },
+    "cssVar": "--background-color-success-solid",
+    "utility": "bg-success-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/success-solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.9",
+        "css": "#2aa654",
+        "oklch": "oklch(0.64 0.16 150)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.warning",
+    "type": "color",
+    "description": "Warning badge or banner, like an off-system flag.",
+    "aliasOf": "orange.3",
+    "css": "#ffede2",
+    "oklch": "oklch(0.958 0.024 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.024,
+        55
+      ],
+      "hex": "#ffede2"
+    },
+    "cssVar": "--background-color-warning",
+    "utility": "bg-warning",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/warning",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.3",
+        "css": "#341f10",
+        "oklch": "oklch(0.262 0.042 55)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.warning-solid",
+    "type": "color",
+    "description": "Dot for pending requests.",
+    "aliasOf": "orange.9",
+    "css": "#f3821d",
+    "oklch": "oklch(0.72 0.17 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.72,
+        0.17,
+        55
+      ],
+      "hex": "#f3821d"
+    },
+    "cssVar": "--background-color-warning-solid",
+    "utility": "bg-warning-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/warning-solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.9",
+        "css": "#f3821d",
+        "oklch": "oklch(0.72 0.17 55)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.danger",
+    "type": "color",
+    "description": "Error badge or banner.",
+    "aliasOf": "red.3",
+    "css": "#ffecea",
+    "oklch": "oklch(0.958 0.02 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.958,
+        0.02,
+        25
+      ],
+      "hex": "#ffecea"
+    },
+    "cssVar": "--background-color-danger",
+    "utility": "bg-danger",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/danger",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.3",
+        "css": "#361c1a",
+        "oklch": "oklch(0.262 0.042 25)"
+      }
+    }
+  },
+  {
+    "id": "color.bg.danger-solid",
+    "type": "color",
+    "description": "Solid fill for a destructive button.",
+    "aliasOf": "red.9",
+    "css": "#de3b3d",
+    "oklch": "oklch(0.6 0.2 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6,
+        0.2,
+        25
+      ],
+      "hex": "#de3b3d"
+    },
+    "cssVar": "--background-color-danger-solid",
+    "utility": "bg-danger-solid",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/bg/danger-solid",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.9",
+        "css": "#de3b3d",
+        "oklch": "oklch(0.6 0.2 25)"
+      }
+    }
+  },
+  {
     "id": "color.content.primary",
     "type": "color",
     "description": "Titles, values, body text and icons.",
@@ -449,6 +673,118 @@
     }
   },
   {
+    "id": "color.content.info",
+    "type": "color",
+    "description": "Text and icons for information and work in progress.",
+    "aliasOf": "blue.11",
+    "css": "#1363ba",
+    "oklch": "oklch(0.505 0.155 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.155,
+        255
+      ],
+      "hex": "#1363ba"
+    },
+    "cssVar": "--text-color-info",
+    "utility": "text-info",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/info",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.11",
+        "css": "#8bbeff",
+        "oklch": "oklch(0.79 0.108 255)"
+      }
+    }
+  },
+  {
+    "id": "color.content.success",
+    "type": "color",
+    "description": "Text and icons for approved, live or connected.",
+    "aliasOf": "green.11",
+    "css": "#147839",
+    "oklch": "oklch(0.505 0.131 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.131,
+        150
+      ],
+      "hex": "#147839"
+    },
+    "cssVar": "--text-color-success",
+    "utility": "text-success",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/success",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.11",
+        "css": "#82cf93",
+        "oklch": "oklch(0.79 0.115 150)"
+      }
+    }
+  },
+  {
+    "id": "color.content.warning",
+    "type": "color",
+    "description": "Text and icons for flags and pending work.",
+    "aliasOf": "orange.11",
+    "css": "#994d00",
+    "oklch": "oklch(0.505 0.125 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.125,
+        55
+      ],
+      "hex": "#994d00"
+    },
+    "cssVar": "--text-color-warning",
+    "utility": "text-warning",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/warning",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.11",
+        "css": "#f7a56b",
+        "oklch": "oklch(0.79 0.122 55)"
+      }
+    }
+  },
+  {
+    "id": "color.content.danger",
+    "type": "color",
+    "description": "Text and icons for errors and destructive actions, like Remove.",
+    "aliasOf": "red.11",
+    "css": "#af3030",
+    "oklch": "oklch(0.505 0.164 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.505,
+        0.164,
+        25
+      ],
+      "hex": "#af3030"
+    },
+    "cssVar": "--text-color-danger",
+    "utility": "text-danger",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/content/danger",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.11",
+        "css": "#ff9b93",
+        "oklch": "oklch(0.79 0.121 25)"
+      }
+    }
+  },
+  {
     "id": "color.border.primary",
     "type": "color",
     "description": "Strong: a hovered input, dashed empty filters.",
@@ -561,6 +897,118 @@
     }
   },
   {
+    "id": "color.border.info",
+    "type": "color",
+    "description": "Border of an info badge or banner.",
+    "aliasOf": "blue.7",
+    "css": "#99c6ff",
+    "oklch": "oklch(0.815 0.094 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.094,
+        255
+      ],
+      "hex": "#99c6ff"
+    },
+    "cssVar": "--border-color-info",
+    "utility": "border-info",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/border/info",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.7",
+        "css": "#204c82",
+        "oklch": "oklch(0.415 0.102 255)"
+      }
+    }
+  },
+  {
+    "id": "color.border.success",
+    "type": "color",
+    "description": "Border of a success badge or banner.",
+    "aliasOf": "green.7",
+    "css": "#8dd79d",
+    "oklch": "oklch(0.815 0.11 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.11,
+        150
+      ],
+      "hex": "#8dd79d"
+    },
+    "cssVar": "--border-color-success",
+    "utility": "border-success",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/border/success",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.7",
+        "css": "#155b2c",
+        "oklch": "oklch(0.415 0.102 150)"
+      }
+    }
+  },
+  {
+    "id": "color.border.warning",
+    "type": "color",
+    "description": "Border of a warning badge or banner.",
+    "aliasOf": "orange.7",
+    "css": "#faaf7c",
+    "oklch": "oklch(0.815 0.11 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.11,
+        55
+      ],
+      "hex": "#faaf7c"
+    },
+    "cssVar": "--border-color-warning",
+    "utility": "border-warning",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/border/warning",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.7",
+        "css": "#743901",
+        "oklch": "oklch(0.415 0.102 55)"
+      }
+    }
+  },
+  {
+    "id": "color.border.danger",
+    "type": "color",
+    "description": "Border of an error badge or banner.",
+    "aliasOf": "red.7",
+    "css": "#ffa8a0",
+    "oklch": "oklch(0.815 0.104 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.104,
+        25
+      ],
+      "hex": "#ffa8a0"
+    },
+    "cssVar": "--border-color-danger",
+    "utility": "border-danger",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/border/danger",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.7",
+        "css": "#7a312e",
+        "oklch": "oklch(0.415 0.102 25)"
+      }
+    }
+  },
+  {
     "id": "color.divider.primary",
     "type": "color",
     "description": "Table header rules and lines between sections.",
@@ -613,454 +1061,6 @@
         "aliasOf": "gray-dark.5",
         "css": "#2b2b2b",
         "oklch": "oklch(0.29 0 0)"
-      }
-    }
-  },
-  {
-    "id": "color.status.info.content",
-    "type": "color",
-    "description": "Text and icons for information and work in progress, like Claude building.",
-    "aliasOf": "blue.11",
-    "css": "#1363ba",
-    "oklch": "oklch(0.505 0.155 255)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.505,
-        0.155,
-        255
-      ],
-      "hex": "#1363ba"
-    },
-    "cssVar": "--text-color-info",
-    "utility": "text-info",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/info/content",
-    "themes": {
-      "dark": {
-        "aliasOf": "blue-dark.11",
-        "css": "#8bbeff",
-        "oklch": "oklch(0.79 0.108 255)"
-      }
-    }
-  },
-  {
-    "id": "color.status.info.bg",
-    "type": "color",
-    "description": "Background of an info badge or banner.",
-    "aliasOf": "blue.3",
-    "css": "#e8f2ff",
-    "oklch": "oklch(0.958 0.02 255)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.958,
-        0.02,
-        255
-      ],
-      "hex": "#e8f2ff"
-    },
-    "cssVar": "--background-color-info",
-    "utility": "bg-info",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/info/bg",
-    "themes": {
-      "dark": {
-        "aliasOf": "blue-dark.3",
-        "css": "#162539",
-        "oklch": "oklch(0.262 0.042 255)"
-      }
-    }
-  },
-  {
-    "id": "color.status.info.border",
-    "type": "color",
-    "description": "Border of an info badge or banner.",
-    "aliasOf": "blue.7",
-    "css": "#99c6ff",
-    "oklch": "oklch(0.815 0.094 255)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.815,
-        0.094,
-        255
-      ],
-      "hex": "#99c6ff"
-    },
-    "cssVar": "--border-color-info",
-    "utility": "border-info",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/info/border",
-    "themes": {
-      "dark": {
-        "aliasOf": "blue-dark.7",
-        "css": "#204c82",
-        "oklch": "oklch(0.415 0.102 255)"
-      }
-    }
-  },
-  {
-    "id": "color.status.info.solid",
-    "type": "color",
-    "description": "Info dot or solid fill.",
-    "aliasOf": "blue.9",
-    "css": "#127eee",
-    "oklch": "oklch(0.6 0.19 255)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.19,
-        255
-      ],
-      "hex": "#127eee"
-    },
-    "cssVar": "--background-color-info-solid",
-    "utility": "bg-info-solid",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/info/solid",
-    "themes": {
-      "dark": {
-        "aliasOf": "blue-dark.9",
-        "css": "#127eee",
-        "oklch": "oklch(0.6 0.19 255)"
-      }
-    }
-  },
-  {
-    "id": "color.status.success.content",
-    "type": "color",
-    "description": "Text and icons for approved, live or connected.",
-    "aliasOf": "green.11",
-    "css": "#147839",
-    "oklch": "oklch(0.505 0.131 150)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.505,
-        0.131,
-        150
-      ],
-      "hex": "#147839"
-    },
-    "cssVar": "--text-color-success",
-    "utility": "text-success",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/success/content",
-    "themes": {
-      "dark": {
-        "aliasOf": "green-dark.11",
-        "css": "#82cf93",
-        "oklch": "oklch(0.79 0.115 150)"
-      }
-    }
-  },
-  {
-    "id": "color.status.success.bg",
-    "type": "color",
-    "description": "Background of a success badge or banner.",
-    "aliasOf": "green.3",
-    "css": "#e3f8e6",
-    "oklch": "oklch(0.958 0.032 150)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.958,
-        0.032,
-        150
-      ],
-      "hex": "#e3f8e6"
-    },
-    "cssVar": "--background-color-success",
-    "utility": "bg-success",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/success/bg",
-    "themes": {
-      "dark": {
-        "aliasOf": "green-dark.3",
-        "css": "#142a19",
-        "oklch": "oklch(0.262 0.042 150)"
-      }
-    }
-  },
-  {
-    "id": "color.status.success.border",
-    "type": "color",
-    "description": "Border of a success badge or banner.",
-    "aliasOf": "green.7",
-    "css": "#8dd79d",
-    "oklch": "oklch(0.815 0.11 150)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.815,
-        0.11,
-        150
-      ],
-      "hex": "#8dd79d"
-    },
-    "cssVar": "--border-color-success",
-    "utility": "border-success",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/success/border",
-    "themes": {
-      "dark": {
-        "aliasOf": "green-dark.7",
-        "css": "#155b2c",
-        "oklch": "oklch(0.415 0.102 150)"
-      }
-    }
-  },
-  {
-    "id": "color.status.success.solid",
-    "type": "color",
-    "description": "Dot for a live or connected Claude session.",
-    "aliasOf": "green.9",
-    "css": "#2aa654",
-    "oklch": "oklch(0.64 0.16 150)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.64,
-        0.16,
-        150
-      ],
-      "hex": "#2aa654"
-    },
-    "cssVar": "--background-color-success-solid",
-    "utility": "bg-success-solid",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/success/solid",
-    "themes": {
-      "dark": {
-        "aliasOf": "green-dark.9",
-        "css": "#2aa654",
-        "oklch": "oklch(0.64 0.16 150)"
-      }
-    }
-  },
-  {
-    "id": "color.status.warning.content",
-    "type": "color",
-    "description": "Text and icons for flags and pending work.",
-    "aliasOf": "orange.11",
-    "css": "#994d00",
-    "oklch": "oklch(0.505 0.125 55)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.505,
-        0.125,
-        55
-      ],
-      "hex": "#994d00"
-    },
-    "cssVar": "--text-color-warning",
-    "utility": "text-warning",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/warning/content",
-    "themes": {
-      "dark": {
-        "aliasOf": "orange-dark.11",
-        "css": "#f7a56b",
-        "oklch": "oklch(0.79 0.122 55)"
-      }
-    }
-  },
-  {
-    "id": "color.status.warning.bg",
-    "type": "color",
-    "description": "Background of an off-system flag badge.",
-    "aliasOf": "orange.3",
-    "css": "#ffede2",
-    "oklch": "oklch(0.958 0.024 55)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.958,
-        0.024,
-        55
-      ],
-      "hex": "#ffede2"
-    },
-    "cssVar": "--background-color-warning",
-    "utility": "bg-warning",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/warning/bg",
-    "themes": {
-      "dark": {
-        "aliasOf": "orange-dark.3",
-        "css": "#341f10",
-        "oklch": "oklch(0.262 0.042 55)"
-      }
-    }
-  },
-  {
-    "id": "color.status.warning.border",
-    "type": "color",
-    "description": "Border of a warning badge or banner.",
-    "aliasOf": "orange.7",
-    "css": "#faaf7c",
-    "oklch": "oklch(0.815 0.11 55)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.815,
-        0.11,
-        55
-      ],
-      "hex": "#faaf7c"
-    },
-    "cssVar": "--border-color-warning",
-    "utility": "border-warning",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/warning/border",
-    "themes": {
-      "dark": {
-        "aliasOf": "orange-dark.7",
-        "css": "#743901",
-        "oklch": "oklch(0.415 0.102 55)"
-      }
-    }
-  },
-  {
-    "id": "color.status.warning.solid",
-    "type": "color",
-    "description": "Dot for pending requests.",
-    "aliasOf": "orange.9",
-    "css": "#f3821d",
-    "oklch": "oklch(0.72 0.17 55)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.72,
-        0.17,
-        55
-      ],
-      "hex": "#f3821d"
-    },
-    "cssVar": "--background-color-warning-solid",
-    "utility": "bg-warning-solid",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/warning/solid",
-    "themes": {
-      "dark": {
-        "aliasOf": "orange-dark.9",
-        "css": "#f3821d",
-        "oklch": "oklch(0.72 0.17 55)"
-      }
-    }
-  },
-  {
-    "id": "color.status.danger.content",
-    "type": "color",
-    "description": "Text and icons for errors and destructive actions, like Remove.",
-    "aliasOf": "red.11",
-    "css": "#af3030",
-    "oklch": "oklch(0.505 0.164 25)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.505,
-        0.164,
-        25
-      ],
-      "hex": "#af3030"
-    },
-    "cssVar": "--text-color-danger",
-    "utility": "text-danger",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/danger/content",
-    "themes": {
-      "dark": {
-        "aliasOf": "red-dark.11",
-        "css": "#ff9b93",
-        "oklch": "oklch(0.79 0.121 25)"
-      }
-    }
-  },
-  {
-    "id": "color.status.danger.bg",
-    "type": "color",
-    "description": "Background of an error badge or banner.",
-    "aliasOf": "red.3",
-    "css": "#ffecea",
-    "oklch": "oklch(0.958 0.02 25)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.958,
-        0.02,
-        25
-      ],
-      "hex": "#ffecea"
-    },
-    "cssVar": "--background-color-danger",
-    "utility": "bg-danger",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/danger/bg",
-    "themes": {
-      "dark": {
-        "aliasOf": "red-dark.3",
-        "css": "#361c1a",
-        "oklch": "oklch(0.262 0.042 25)"
-      }
-    }
-  },
-  {
-    "id": "color.status.danger.border",
-    "type": "color",
-    "description": "Border of an error badge or banner.",
-    "aliasOf": "red.7",
-    "css": "#ffa8a0",
-    "oklch": "oklch(0.815 0.104 25)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.815,
-        0.104,
-        25
-      ],
-      "hex": "#ffa8a0"
-    },
-    "cssVar": "--border-color-danger",
-    "utility": "border-danger",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/danger/border",
-    "themes": {
-      "dark": {
-        "aliasOf": "red-dark.7",
-        "css": "#7a312e",
-        "oklch": "oklch(0.415 0.102 25)"
-      }
-    }
-  },
-  {
-    "id": "color.status.danger.solid",
-    "type": "color",
-    "description": "Solid fill for a destructive button.",
-    "aliasOf": "red.9",
-    "css": "#de3b3d",
-    "oklch": "oklch(0.6 0.2 25)",
-    "value": {
-      "colorSpace": "oklch",
-      "components": [
-        0.6,
-        0.2,
-        25
-      ],
-      "hex": "#de3b3d"
-    },
-    "cssVar": "--background-color-danger-solid",
-    "utility": "bg-danger-solid",
-    "palette": false,
-    "source": "manifest/tokens/color.tokens.json#/color/status/danger/solid",
-    "themes": {
-      "dark": {
-        "aliasOf": "red-dark.9",
-        "css": "#de3b3d",
-        "oklch": "oklch(0.6 0.2 25)"
       }
     }
   },
