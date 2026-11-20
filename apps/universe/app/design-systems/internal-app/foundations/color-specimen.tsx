@@ -67,6 +67,13 @@ function Sample({ token }: { token: Named }) {
       </span>
     );
   }
+  if (token.id.startsWith("color.ring.")) {
+    return (
+      <span className="flex h-8 items-center justify-center rounded-xs bg-secondary">
+        <span className="h-4 w-10 rounded-xs bg-primary" style={{ boxShadow: `0 0 0 1px ${v}` }} />
+      </span>
+    );
+  }
   if (token.id === "color.focus") {
     return (
       <span className="flex h-8 items-center justify-center rounded-xs border border-tertiary bg-primary">
@@ -307,6 +314,7 @@ export function ColorSpecimen({ tokens }: { tokens: Named[] }) {
       <SemanticGroup title="Content" tokens={pick("color.content.")} />
       <SemanticGroup title="Borders" tokens={pick("color.border.")} />
       <SemanticGroup title="Dividers" tokens={pick("color.divider.")} />
+      <SemanticGroup title="Material rings" tokens={pick("color.ring.")} />
       <SemanticGroup title="Focus and selection" tokens={[...pick("color.focus"), ...pick("color.selection")]} />
       <div className="flex flex-col gap-3">
         <Heading>Contrast</Heading>

@@ -10,5 +10,5 @@ One version line for the whole system. Tags look like `internal-app@0.1.0`.
 - Spacing: Tailwind's standard 4px step (0.25rem), with a scale of 13 pixel steps from 0 to 64.
 - Sizes: icons, avatars (20, 32, 40) and controls (28, 32, 36), plus sidebar, panel, popover and dialog widths. Rows and headers have no height token; they grow from padding.
 - Radii: 3, 4, 8, 12, 16 and full.
-- Materials instead of shadows: a 0.5px transparent ring plus soft shadows, as one box-shadow. Base `material-small`, `-medium`, `-large`; floating `material-tooltip`, `-popover`, `-modal`. Each has a dark version.
+- Materials instead of shadows: a 0.5px transparent ring plus soft shadows, as one box-shadow. Base `material-small`, `-medium`, `-large`; floating `material-tooltip`, `-popover`, `-modal`. Each has a dark version. The ring is recolorable per element with `material-info`, `-success`, `-warning` or `-danger`, from new `color.ring` tokens.
 - Foundations: motion and icons, as DTCG tokens with a DSDS entry for each, taken from the Review app screens in Paper.

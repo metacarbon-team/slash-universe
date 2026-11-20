@@ -327,9 +327,35 @@ export function MaterialSpecimen({ tokens }: { tokens: Named[] }) {
           </div>
         </div>
       </Group>
+
+      <Group title="Status rings" description="Add material-info, -success, -warning or -danger next to a material. It recolors that element's ring only: the card inside the first callout keeps the default ring.">
+        <div className="grid grid-cols-2 gap-6 rounded-lg bg-secondary p-8">
+          {STATUS_RINGS.map(({ className, title, text, utility }, i) => (
+            <div key={utility} className={`flex flex-col gap-2 rounded-md p-4 ${className}`}>
+              <span className="text-label-14-medium">{title}</span>
+              <span className="text-body-13">{text}</span>
+              <Utility>{utility}</Utility>
+              {i === 0 ? (
+                <div className="mt-1 flex flex-col gap-0.5 rounded-sm bg-primary px-3 py-2 text-primary material-small">
+                  <span className="text-label-13-medium">Nested card</span>
+                  <Utility>material-small</Utility>
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </Group>
     </div>
   );
 }
+
+// Literal class names, so Tailwind sees them in source.
+const STATUS_RINGS = [
+  { className: "bg-info text-info material-small material-info", utility: "material-small material-info", title: "Claude is building", text: "Version 3 will be ready to review in a minute." },
+  { className: "bg-success text-success material-small material-success", utility: "material-small material-success", title: "Approved", text: "Theo approved version 2. It's ready for handoff." },
+  { className: "bg-warning text-warning material-small material-warning", utility: "material-small material-warning", title: "3 off-system", text: "Three frames use components outside the Slash app system." },
+  { className: "bg-danger text-danger material-small material-danger", utility: "material-small material-danger", title: "Build failed", text: "The prototype didn't compile. Claude is looking at it." },
+];
 
 export function MotionSpecimen({ tokens }: { tokens: Named[] }) {
   return (

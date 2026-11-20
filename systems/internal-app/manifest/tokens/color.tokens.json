@@ -59,6 +59,17 @@
       "primary": { "$value": "{gray.6}", "$description": "Table header rules and lines between sections." },
       "secondary": { "$value": "{gray.5}", "$description": "Lines between table rows and list items." }
     },
+    "ring": {
+      "$description": "The ring of a material: its hairline edge. Every material uses the default; add material-info (or success, warning, danger) next to a material to recolor it.",
+      "default": {
+        "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.08, "hex": "#000000" },
+        "$description": "The ring of every material. Black at 8%, white at 12% in dark."
+      },
+      "info": { "$value": "{blue.7}", "$description": "Ring of an info callout or alert. material-info." },
+      "success": { "$value": "{green.7}", "$description": "Ring of a success callout or alert. material-success." },
+      "warning": { "$value": "{orange.7}", "$description": "Ring of a warning callout or alert. material-warning." },
+      "danger": { "$value": "{red.7}", "$description": "Ring of an error callout or alert. material-danger." }
+    },
     "focus": { "$value": "{blue.9}", "$description": "Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue." },
     "selection": { "$value": "{gray.7}", "$description": "Selected text. Gray, like everything else." }
   }

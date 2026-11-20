@@ -479,6 +479,48 @@ entries:
     metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: border-danger } }
 
+  # Material rings
+  - kind: token
+    id: color.ring.default
+    name: Ring
+    description: The hairline ring of every material. Black at 8%, white at 12% in dark.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/ring/default
+    metadata: { group: color.ring, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-* (automatic) } }
+  - kind: token
+    id: color.ring.info
+    name: Ring info
+    description: Ring of an info callout or alert. Add `material-info` next to a material.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/ring/info
+    metadata: { group: color.ring, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-info } }
+  - kind: token
+    id: color.ring.success
+    name: Ring success
+    description: Ring of a success callout or alert. Add `material-success` next to a material.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/ring/success
+    metadata: { group: color.ring, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-success } }
+  - kind: token
+    id: color.ring.warning
+    name: Ring warning
+    description: Ring of a warning callout or alert. Add `material-warning` next to a material.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/ring/warning
+    metadata: { group: color.ring, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-warning } }
+  - kind: token
+    id: color.ring.danger
+    name: Ring danger
+    description: Ring of an error callout or alert. Add `material-danger` next to a material.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/ring/danger
+    metadata: { group: color.ring, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-danger } }
+
   # Focus and selection
   - kind: token
     id: color.focus

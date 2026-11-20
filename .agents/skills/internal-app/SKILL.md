@@ -37,6 +37,8 @@ radius       rounded-xs 3  rounded-sm 4 (default)  rounded-md 8  rounded-lg 12  
 material     material-small  material-medium  material-large           (base: surfaces on the page)
              material-tooltip  material-popover  material-modal       (floating: above the page)
              a ring plus shadows; pair with a bg and a radius, never with a border
+             recolor the ring: material-info  material-success  material-warning  material-danger
+             e.g. bg-info rounded-md material-small material-info  (that element only, not children)
 motion       transition (120ms, standard easing)  duration-(--duration-base)
 ```
 

@@ -188,6 +188,9 @@ export function tailwindFor(token) {
     if (b === "content") return { vars: [[`--text-color-${name(rest)}`]], utility: `text-${name(rest)}` };
     if (b === "border") return { vars: [[`--border-color-${name(rest)}`]], utility: `border-${name(rest)}` };
     if (b === "divider") return { vars: [[`--border-color-divider-${name(rest)}`]], utility: `border-divider-${name(rest)}` };
+    // Material rings: the default feeds every material; the others become material-<status> (see themeCss).
+    if (b === "ring" && rest[0] === "default") return { vars: [["--material-ring-default"]], utility: "material-* (automatic)" };
+    if (b === "ring") return { vars: [[`--material-ring-${name(rest)}`]], utility: `material-${name(rest)}` };
     if (b === "focus") return { vars: [["--color-focus"]], utility: "outline-focus" };
     if (b === "selection") return { vars: [["--color-selection"]], utility: "::selection (automatic)" };
   }
@@ -277,7 +280,44 @@ function typeCss(tokens) {
  */
 function themeValue(token, tokens) {
   if (token.type === "color" && token.aliasOf && tokens.get(token.aliasOf)?.palette) return `var(${paletteVar(token.aliasOf)})`;
+  if (token.type === "shadow" && !isRef(token.raw)) return shadowThemeValue(token, tokens);
   return cssValue(token);
+}
+
+// ---- Materials ------------------------------------------------------------------
+// A material's ring layer (the one pointing at the default ring color) can't live
+// in a theme variable: a var() inside a custom property is resolved where that
+// property is defined (:root), so a per-element --material-ring would never reach
+// it. So the material-* utility writes the ring itself, and the theme variable
+// (--material-small) holds only the shadow layers under it, which themes swap.
+
+const RING_VAR = "--material-ring-default";
+const varOf = (token) => (token && !token.palette ? tailwindFor(token).vars[0]?.[0] ?? null : null);
+
+function shadowLayers(token, tokens) {
+  const raw = Array.isArray(token.raw) ? token.raw : [token.raw];
+  const resolved = Array.isArray(token.value) ? token.value : [token.value];
+  return raw.map((layer, i) => {
+    const v = resolved[i];
+    const ref = isRef(layer.color) ? varOf(tokens.get(layer.color.slice(1, -1))) : null;
+    const geometry = [v.inset ? "inset" : "", dim(v.offsetX), dim(v.offsetY), dim(v.blur), dim(v.spread)].filter(Boolean).join(" ");
+    return { ring: ref === RING_VAR, geometry, color: ref && ref !== RING_VAR ? `var(${ref})` : colorHex(v.color) };
+  });
+}
+
+/** The theme variable: every layer except the ring. */
+function shadowThemeValue(token, tokens) {
+  const layers = shadowLayers(token, tokens).filter((l) => !l.ring);
+  return layers.length ? layers.map((l) => `${l.geometry} ${l.color}`).join(", ") : "0 0 #0000";
+}
+
+/** The material-* utility: the ring, resolved on the element, then the theme variable. */
+function materialUtility(token, tokens) {
+  const n = token.path.slice(1).join("-");
+  const rings = shadowLayers(token, tokens)
+    .filter((l) => l.ring)
+    .map((l) => `${l.geometry} var(--material-ring, var(${RING_VAR}))`);
+  return `@utility material-${n} {\n  box-shadow: ${[...rings, `var(--material-${n})`].join(", ")};\n}`;
 }
 const needsModern = (token, tokens) =>
   token.type === "color" && !(token.aliasOf && tokens.get(token.aliasOf)?.palette) && token.value.colorSpace === "oklch";
@@ -368,7 +408,19 @@ ${type.utilities.join("\n\n")}
 /* Materials: a transparent ring plus shadows, as one box-shadow. Themes swap the variable. */
 ${themed
   .filter((t) => t.path[0] === "material")
-  .map((t) => `@utility material-${t.path.slice(1).join("-")} {\n  box-shadow: var(--material-${t.path.slice(1).join("-")});\n}`)
+  .map((t) => materialUtility(t, tokens))
+  .join("\n\n")}
+
+/* Ring color for one element only: it doesn't inherit, so an alert's ring never leaks onto what's inside it. */
+@property --material-ring {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Status rings: put one next to a material, like material-small material-info. */
+${themed
+  .filter((t) => t.path[0] === "color" && t.path[1] === "ring" && t.path[2] !== "default")
+  .map((t) => `@utility material-${t.path.slice(2).join("-")} {\n  --material-ring: var(--material-ring-${t.path.slice(2).join("-")});\n}`)
   .join("\n\n")}
 
 /* OKLCH wherever the browser supports it. */

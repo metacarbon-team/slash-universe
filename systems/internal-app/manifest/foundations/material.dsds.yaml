@@ -33,6 +33,8 @@ entries:
             definition: Floating. Popovers, menus, selects and the space switcher. Pairs with `rounded-md`.
           - term: modal
             definition: Floating. Dialogs, sheets, overlays and full-screen views. Pairs with `rounded-lg`, or `rounded-xl` for a sheet.
+          - term: status ring
+            definition: "`material-info`, `material-success`, `material-warning` or `material-danger` next to any material recolors its ring, like `material-small material-info`. It applies to that element only, never to what's inside it."
       - kind: guidelines
         for: all
         title: How to use
@@ -46,6 +48,8 @@ entries:
             statement: Use the floating material that matches the job, not the size of the thing. A large menu is still a popover.
           - level: should
             statement: Put a material on a solid background (`bg-primary`, or `bg-inverse-primary` for a tooltip). On a transparent surface the ring has nothing to edge.
+          - level: should
+            statement: Recolor the ring only for a state, like an alert or a callout, and pair it with the matching status background. A status ring on its own doesn't say what the state is; the text does.
       - kind: guidelines
         for: agent
         title: Tailwind
@@ -53,7 +57,7 @@ entries:
           - level: must
             refines:
               - to: material#ring-is-the-edge
-            statement: Materials are `material-small`, `material-medium`, `material-large`, `material-tooltip`, `material-popover` and `material-modal`. Pair one with a background and a radius, like `bg-primary rounded-md material-popover`, and no `border`. `shadow-*` utilities don't exist here.
+            statement: Materials are `material-small`, `material-medium`, `material-large`, `material-tooltip`, `material-popover` and `material-modal`. Pair one with a background and a radius, like `bg-primary rounded-md material-popover`, and no `border`. To recolor the ring add `material-info`, `material-success`, `material-warning` or `material-danger`, like `bg-info rounded-md material-small material-info`. `shadow-*` utilities don't exist here.
     uses:
       - to: material.small
 

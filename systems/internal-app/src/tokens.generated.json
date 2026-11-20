@@ -1065,6 +1065,147 @@
     }
   },
   {
+    "id": "color.ring.default",
+    "type": "color",
+    "description": "The ring of every material. Black at 8%, white at 12% in dark.",
+    "aliasOf": null,
+    "css": "#00000014",
+    "oklch": "oklch(0 0 0 / 0.08)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0,
+        0,
+        0
+      ],
+      "alpha": 0.08,
+      "hex": "#000000"
+    },
+    "cssVar": "--material-ring-default",
+    "utility": "material-* (automatic)",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/ring/default",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "#ffffff1f",
+        "oklch": "oklch(1 0 0 / 0.12)"
+      }
+    }
+  },
+  {
+    "id": "color.ring.info",
+    "type": "color",
+    "description": "Ring of an info callout or alert. material-info.",
+    "aliasOf": "blue.7",
+    "css": "#99c6ff",
+    "oklch": "oklch(0.815 0.094 255)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.094,
+        255
+      ],
+      "hex": "#99c6ff"
+    },
+    "cssVar": "--material-ring-info",
+    "utility": "material-info",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/ring/info",
+    "themes": {
+      "dark": {
+        "aliasOf": "blue-dark.7",
+        "css": "#204c82",
+        "oklch": "oklch(0.415 0.102 255)"
+      }
+    }
+  },
+  {
+    "id": "color.ring.success",
+    "type": "color",
+    "description": "Ring of a success callout or alert. material-success.",
+    "aliasOf": "green.7",
+    "css": "#8dd79d",
+    "oklch": "oklch(0.815 0.11 150)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.11,
+        150
+      ],
+      "hex": "#8dd79d"
+    },
+    "cssVar": "--material-ring-success",
+    "utility": "material-success",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/ring/success",
+    "themes": {
+      "dark": {
+        "aliasOf": "green-dark.7",
+        "css": "#155b2c",
+        "oklch": "oklch(0.415 0.102 150)"
+      }
+    }
+  },
+  {
+    "id": "color.ring.warning",
+    "type": "color",
+    "description": "Ring of a warning callout or alert. material-warning.",
+    "aliasOf": "orange.7",
+    "css": "#faaf7c",
+    "oklch": "oklch(0.815 0.11 55)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.11,
+        55
+      ],
+      "hex": "#faaf7c"
+    },
+    "cssVar": "--material-ring-warning",
+    "utility": "material-warning",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/ring/warning",
+    "themes": {
+      "dark": {
+        "aliasOf": "orange-dark.7",
+        "css": "#743901",
+        "oklch": "oklch(0.415 0.102 55)"
+      }
+    }
+  },
+  {
+    "id": "color.ring.danger",
+    "type": "color",
+    "description": "Ring of an error callout or alert. material-danger.",
+    "aliasOf": "red.7",
+    "css": "#ffa8a0",
+    "oklch": "oklch(0.815 0.104 25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.815,
+        0.104,
+        25
+      ],
+      "hex": "#ffa8a0"
+    },
+    "cssVar": "--material-ring-danger",
+    "utility": "material-danger",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/ring/danger",
+    "themes": {
+      "dark": {
+        "aliasOf": "red-dark.7",
+        "css": "#7a312e",
+        "oklch": "oklch(0.415 0.102 25)"
+      }
+    }
+  },
+  {
     "id": "color.focus",
     "type": "color",
     "description": "Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue.",
@@ -1192,7 +1333,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 0.5px #ffffff1a, 0px 1px 2px 0px #0000003d",
+        "css": "0px 0px 0px 0.5px #00000014, 0px 1px 2px 0px #0000003d",
         "oklch": null
       }
     }
@@ -1297,7 +1438,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 0.5px #ffffff1a, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
+        "css": "0px 0px 0px 0.5px #00000014, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
         "oklch": null
       }
     }
@@ -1402,7 +1543,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 0.5px #ffffff1a, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
+        "css": "0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
         "oklch": null
       }
     }
@@ -1507,7 +1648,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 0.5px #ffffff1f, 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052",
+        "css": "0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052",
         "oklch": null
       }
     }
@@ -1640,7 +1781,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 0.5px #ffffff1f, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066",
+        "css": "0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066",
         "oklch": null
       }
     }
@@ -1773,7 +1914,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 0.5px #ffffff1f, 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a",
+        "css": "0px 0px 0px 0.5px #00000014, 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a",
         "oklch": null
       }
     }
