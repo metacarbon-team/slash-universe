@@ -12,3 +12,6 @@ One version line for the whole system. Tags look like `internal-app@0.1.0`.
 - Radii: 3, 4, 8, 12, 16 and full.
 - Materials instead of shadows: a 0.5px transparent ring plus soft shadows, as one box-shadow. Base `material-small`, `-medium`, `-large`; floating `material-tooltip`, `-popover`, `-modal`. Each has a dark version. The ring is recolorable per element with `material-info`, `-success`, `-warning` or `-danger`, from new `color.ring` tokens.
 - Foundations: motion and icons, as DTCG tokens with a DSDS entry for each, taken from the Review app screens in Paper.
+- Components, each with a DSDS entry (traits, anatomy, guidelines for people and for agents): Button, IconButton, Avatar, Badge, Input, Field, Select, Menu, Popover, Dialog, Tooltip, Tabs, SegmentedControl, Table, CodeBlock and EmptyState. Built on Base UI, with React Aria for Table and tailwind-variants for variants.
+- Patterns: App shell (sidebar, space switcher, nav, account box) and Page header.
+- `tv()` and `cn()` merge classes with the system's own text styles, sizes and materials, from a generated `merge.generated.json`.

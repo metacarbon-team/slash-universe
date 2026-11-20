@@ -1,14 +1,15 @@
 // pnpm ds:build [system]
-// For each design system in systems/, writes three generated files into src/:
+// For each design system in systems/, writes four generated files into src/:
 //   theme.css               palette variables, the Tailwind theme, OKLCH upgrades, themes
 //   tokens.generated.json   every token, resolved, with its utility and theme values
 //   manifest.generated.json every DSDS file, parsed and as raw YAML, for the app to show
+//   merge.generated.json    the system's own classes, for tailwind-variants to merge right
 
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { manifestJson } from "./lib/manifest.mjs";
-import { flatten, loadTheme, loadTokens, themeCss, themeNames } from "./lib/tokens.mjs";
+import { flatten, loadTheme, loadTokens, mergeConfig, themeCss, themeNames } from "./lib/tokens.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const only = process.argv[2];
@@ -23,6 +24,7 @@ export function buildOutputs(dir, system) {
     const themes = Object.fromEntries(themeNames(dir).map((n) => [n, loadTheme(dir, n, tokens)]));
     out[join(dir, "src", "theme.css")] = themeCss(tokens, system, themes);
     out[join(dir, "src", "tokens.generated.json")] = JSON.stringify(flatten(tokens, themes), null, 2) + "\n";
+    out[join(dir, "src", "merge.generated.json")] = JSON.stringify(mergeConfig(tokens), null, 2) + "\n";
   }
   return out;
 }

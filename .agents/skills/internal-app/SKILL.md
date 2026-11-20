@@ -42,6 +42,34 @@ material     material-small  material-medium  material-large           (base: su
 motion       transition (120ms, standard easing)  duration-(--duration-base)
 ```
 
+## Components and patterns
+
+Import everything from `@slash-universe/internal-app`. Each has an entry in `manifest/components/` or `manifest/patterns/`; read its `for: agent` guidelines before using it.
+
+```
+action       Button (secondary · primary · ghost · destructive; sm md lg; icon, iconEnd, loading)
+             IconButton (ghost · secondary · primary; label required, shows as a tooltip)
+             buttonStyles() for a link that looks like a button
+display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
+             Badge (neutral or a status; dot for a status dot on neutral; icon; sm md)
+             Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria)
+             CodeBlock (yaml · shell · text; title; copy)   EmptyState (icon, title, description, actions)
+form         Field (label, description, error, invalid) around one Input or Select
+             Input (sm md lg; icon, end)   Select (items, placeholder; sm md lg)
+navigation   Tabs + TabList, Tab, TabPanel (views with their own panels)
+             SegmentedControl (one of two to five values; iconOnly)
+overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuGroupLabel, MenuSeparator
+             Popover + PopoverTrigger, PopoverPopup (content, not actions)
+             Dialog + DialogTrigger, DialogPopup, DialogBody, DialogFooter, DialogClose
+             Tooltip (wrap one focusable element); TooltipProvider once around the app
+patterns     AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox
+             PageHeader (title, count, breadcrumbs, meta, actions; children are the toolbar)
+```
+
+- Triggers take the control through `render`: `<MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`.
+- Pass variants as props. `className` is for layout (`ml-auto`, `w-60`), never colors, heights or text styles.
+- Writing a new component in the system: use `tv()` and `cn()` from `src/lib/tv.ts`, not `tailwind-variants` directly; they know the system's text styles, sizes and materials. Shared row, popup and field classes are in `src/lib/styles.ts`. Then add its entry, export it from `src/index.ts`, and run `pnpm ds:check`.
+
 ## Rules
 
 - Never set font size, line height, tracking or weight on their own: `font-medium`, `leading-*`, `tracking-*` and `text-sm` don't exist here. Pick a text style.

@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: menu
+    name: Menu
+    description: A list of actions or choices that opens from a button. The space switcher and the account box are menus too.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the switcher and account menus in Paper (artboards 1b and 1c).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/menu.tsx
+    imports:
+      - platform: react
+        code: import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Item icon
+        description: An icon or a small tile before an item's label.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Item meta
+        description: Quiet text at the end of an item, like a count, a version or a shortcut.
+      - kind: boolean
+        traitType: variant
+        id: destructive
+        name: Destructive item
+        description: A red item, for deleting or revoking. Last in its menu.
+      - kind: boolean
+        traitType: variant
+        id: radio
+        name: Choice items
+        description: Items in a radio group, with a check on the current one. Picks close the menu.
+      - kind: boolean
+        traitType: variant
+        id: group
+        name: Groups
+        description: Items under a small label, split by separators.
+      - kind: boolean
+        traitType: state
+        id: highlighted
+        name: Highlighted item
+        description: The item under the pointer or the arrow keys gets a muted fill.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled item
+        description: Gray, skipped by the keyboard.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: trigger
+            definition: Any Button or IconButton. Stays pressed while the menu is open.
+          - term: popup
+            definition: "`bg-primary`, `rounded-md`, `material-popover`, 4px padding, at least as wide as the trigger."
+          - term: item
+            definition: A row with an optional icon, a label and optional meta. Grows from its padding.
+          - term: group label
+            definition: Optional. `text-label-12-medium`, tertiary.
+          - term: separator
+            definition: A divider between groups.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Keep a menu under ten items. Group related ones and split groups with a separator.
+          - level: should
+            statement: Put destructive items last, after a separator.
+          - level: should-not
+            statement: Put content people need to read in a menu. Use a Popover for that.
+          - level: must
+            statement: Every item does something or picks something. No plain text rows except a header, like the account box's.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Render the trigger through `MenuTrigger`'s `render` prop, like `render={<Button iconEnd={<CaretDown />}>Sort</Button>}`.
+          - level: should
+            statement: For a pick-one menu, use `MenuRadioGroup` with `MenuRadioItem`s; it shows the check and closes on pick.
+    uses:
+      - to: button
+      - to: icon-button
+      - to: material.popover
+      - to: radius.md
+      - to: color.bg.muted
+      - to: motion.duration.base

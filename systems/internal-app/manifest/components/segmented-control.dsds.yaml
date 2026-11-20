@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: segmented-control
+    name: Segmented control
+    description: Pick one of two to five options that change what a view shows, like members or guests, or the theme. One option is always on.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From Members and Guests in Settings › Members, and Human and Agent on the entry pages, in Paper.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/segmented-control.tsx
+    imports:
+      - platform: react
+        code: import { SegmentedControl } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        values:
+          - id: md
+            description: 32px. The default.
+          - id: sm
+            description: 28px. In a page's top bar.
+        description: The control height; segments sit 2px inside it.
+      - kind: boolean
+        traitType: variant
+        id: iconOnly
+        name: Icons only
+        description: Square segments with an icon each, named by their label for screen readers. The theme switch.
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: A count after a segment's label.
+      - kind: boolean
+        traitType: state
+        id: on
+        name: On
+        description: The current option sits on a raised primary segment with a small material.
+      - kind: boolean
+        traitType: state
+        id: hover
+        description: The label darkens.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        description: Gray; can't be picked.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: track
+            definition: "`bg-muted`, `rounded-sm`, 2px padding."
+          - term: segment
+            definition: A label, an icon, or both, with an optional count.
+          - term: on segment
+            definition: "`bg-primary`, `material-small`, `rounded-xs`."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use it for two to five short options. More belong in a Select.
+          - level: must
+            statement: Name the group, like "Show" or "Theme", and every icon-only segment.
+            tags: [accessibility]
+          - level: should-not
+            statement: Use it to move between pages. That's navigation, in the sidebar or tabs.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Pass `label` and `options={[{ value, label, icon?, count? }]}`. With `iconOnly`, each option's `label` becomes its accessible name.
+    uses:
+      - to: size.control.md
+      - to: size.control.sm
+      - to: color.bg.muted
+      - to: material.small
+    alternatives:
+      - to: tabs
+      - to: select

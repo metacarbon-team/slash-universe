@@ -65,3 +65,57 @@ refs:
   - href: ./foundations/icons.dsds.yaml
     rel: file
     role: foundation
+  - href: ./components/avatar.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/badge.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/button.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/code-block.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/dialog.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/empty-state.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/field.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/icon-button.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/input.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/menu.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/popover.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/segmented-control.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/select.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/table.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/tabs.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/tooltip.dsds.yaml
+    rel: file
+    role: component
+  - href: ./patterns/app-shell.dsds.yaml
+    rel: file
+    role: pattern
+  - href: ./patterns/page-header.dsds.yaml
+    rel: file
+    role: pattern

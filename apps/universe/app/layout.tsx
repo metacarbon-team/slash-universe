@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the review pages' theme script sets data-theme here before React hydrates.
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

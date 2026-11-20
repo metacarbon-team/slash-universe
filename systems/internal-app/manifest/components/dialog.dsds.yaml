@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: dialog
+    name: Dialog
+    description: A focused task above the page, like connecting Claude or confirming a delete. The page behind is dimmed until it closes.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From Connect Claude in Paper (artboard 13).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/dialog.tsx
+    imports:
+      - platform: react
+        code: import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogFooter, DialogClose } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon tile
+        description: An icon tile before the title.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: One or two sentences under the title.
+      - kind: boolean
+        traitType: variant
+        id: footer
+        name: Footer
+        description: A bar at the end with the actions, the primary one last, and room for a status at the start.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: overlay
+            definition: "`bg-overlay` over the whole page."
+          - term: popup
+            definition: "`w-dialog`, `bg-primary`, `rounded-lg`, `material-modal`."
+          - term: header
+            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description, and a close button.
+          - term: body
+            definition: The task. 16px padding at the sides.
+          - term: footer
+            definition: Optional. A secondary bar with the actions at the end.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a side panel.
+          - level: must
+            statement: Title it with what it does, like "Connect Claude" or "Delete canvas?".
+          - level: must-not
+            statement: Open a dialog from a dialog.
+          - level: should
+            statement: Put one primary action last in the footer, and Cancel before it.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Use `DialogPopup` with `title`, then `DialogBody` and `DialogFooter`. Use `DialogClose render={<Button>Cancel</Button>}` for a cancel button.
+          - level: should
+            statement: For a delete confirmation, the footer's last button is `variant="destructive"` and says what it deletes.
+    uses:
+      - to: avatar
+      - to: icon-button
+      - to: button
+      - to: material.modal
+      - to: size.dialog
+      - to: color.bg.overlay

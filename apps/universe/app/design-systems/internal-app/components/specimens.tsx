@@ -1,0 +1,899 @@
+"use client";
+
+// Live examples for the components page: each component in its variants and
+// states, built only from the Internal app system. Mock data only.
+
+import { useMemo, useState } from "react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Browser,
+  CaretDown,
+  ChatCircle,
+  CheckCircle,
+  Clock,
+  Copy,
+  DotsThree,
+  Flag,
+  GearSix,
+  LinkSimple,
+  ListBullets,
+  MagnifyingGlass,
+  PencilSimple,
+  Plus,
+  Rows,
+  SignOut,
+  Sparkle,
+  SquaresFour,
+  Trash,
+  User,
+  Users,
+} from "@phosphor-icons/react";
+import {
+  AccountBox,
+  AppShell,
+  Avatar,
+  Badge,
+  Button,
+  CodeBlock,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogPopup,
+  DialogTrigger,
+  EmptyState,
+  Field,
+  IconButton,
+  Input,
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+  NavItem,
+  NavSection,
+  PageHeader,
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+  SegmentedControl,
+  Select,
+  Sidebar,
+  SpaceSwitcher,
+  Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+  TabList,
+  TabPanel,
+  Tabs,
+  Tooltip,
+  type SortDescriptor,
+} from "@slash-universe/internal-app";
+
+// ---- Layout helpers -----------------------------------------------------------------
+
+/** One labelled row of examples. */
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[112px_1fr] items-center gap-4 border-b border-divider-secondary py-4 first:pt-0 last:border-b-0 last:pb-0">
+      <span className="text-mono-label-12 text-tertiary">{label}</span>
+      <div className="flex min-w-0 flex-wrap items-center gap-3">{children}</div>
+    </div>
+  );
+}
+
+function Note({ children }: { children: React.ReactNode }) {
+  return <span className="text-label-12 text-tertiary">{children}</span>;
+}
+
+// ---- Mock data ------------------------------------------------------------------------
+
+const ROLES = [
+  { value: "reviewer", label: "Reviewer" },
+  { value: "builder", label: "Builder" },
+  { value: "admin", label: "Admin" },
+];
+
+const SPACES = [
+  { value: "app", name: "App design", icon: <Browser />, meta: "18 canvases" },
+  { value: "systems", name: "Design systems", icon: <SquaresFour />, meta: "v0.1.0" },
+  { value: "marketing", name: "Marketing website", icon: <BookOpen />, meta: "12 pages" },
+];
+
+type Member = { id: string; name: string; email: string; role: string; areas: string[]; sessions: number; active: string; order: number };
+
+const MEMBERS: Member[] = [
+  { id: "mc", name: "Maya Chen", email: "maya@slash.com", role: "Builder", areas: ["Expenses", "Cards"], sessions: 2, active: "Now", order: 0 },
+  { id: "jp", name: "Jonah Park", email: "jonah@slash.com", role: "Builder", areas: ["Onboarding"], sessions: 1, active: "1h ago", order: 1 },
+  { id: "pr", name: "Priya Rao", email: "priya@slash.com", role: "Reviewer", areas: ["Expenses"], sessions: 0, active: "3h ago", order: 2 },
+  { id: "tw", name: "Theo Walsh", email: "theo@slash.com", role: "Admin", areas: [], sessions: 0, active: "Nov 8", order: 3 },
+];
+
+// ---- Components -----------------------------------------------------------------------
+
+function ButtonSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="variant">
+        <Button>Save draft</Button>
+        <Button variant="primary">Invite member</Button>
+        <Button variant="ghost">Cancel</Button>
+        <Button variant="destructive">Delete canvas</Button>
+      </Row>
+      <Row label="size">
+        <Button size="sm">Small</Button>
+        <Button>Medium</Button>
+        <Button size="lg">Large</Button>
+      </Row>
+      <Row label="icons">
+        <Button variant="primary" icon={<Plus />}>
+          New canvas
+        </Button>
+        <Button iconEnd={<CaretDown />}>Sort</Button>
+        <Button variant="ghost" iconEnd={<ArrowUpRight />}>
+          Source
+        </Button>
+      </Row>
+      <Row label="states">
+        <Button disabled>Disabled</Button>
+        <Button variant="primary" disabled>
+          Disabled
+        </Button>
+        <Button loading>Saving</Button>
+        <Button variant="primary" loading>
+          Publishing
+        </Button>
+        <Note>Hover, press and focus are live.</Note>
+      </Row>
+    </div>
+  );
+}
+
+function IconButtonSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="variant">
+        <IconButton icon={<MagnifyingGlass />} label="Search" />
+        <IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />
+        <IconButton icon={<Plus />} label="New canvas" variant="primary" />
+      </Row>
+      <Row label="size">
+        <IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />
+        <IconButton icon={<Copy />} label="Copy" variant="secondary" />
+        <IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />
+      </Row>
+      <Row label="states">
+        <IconButton icon={<Trash />} label="Delete" disabled />
+        <IconButton icon={<Trash />} label="Delete" variant="secondary" disabled />
+        <Note>Hover one to see its tooltip.</Note>
+      </Row>
+    </div>
+  );
+}
+
+function AvatarSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="person">
+        <Avatar name="Maya Chen" size="sm" />
+        <Avatar name="Maya Chen" />
+        <Avatar name="Maya Chen" size="lg" />
+        <Avatar name="Jonah Park" shape="square" size="sm" />
+        <Avatar name="Jonah Park" shape="square" />
+        <Avatar name="Jonah Park" shape="square" size="lg" />
+      </Row>
+      <Row label="icon tile">
+        <Avatar icon={<Browser />} shape="square" size="sm" />
+        <Avatar icon={<Browser />} shape="square" />
+        <Avatar icon={<Browser />} shape="square" size="lg" />
+        <Avatar icon={<SquaresFour />} shape="square" size="sm" inverse />
+        <Avatar icon={<SquaresFour />} shape="square" inverse />
+      </Row>
+      <Row label="in a row">
+        <span className="flex items-center gap-2">
+          <Avatar name="Priya Rao" size="sm" />
+          <span>Priya Rao</span>
+        </span>
+        <span className="flex items-center gap-3">
+          <Avatar icon={<Browser />} shape="square" />
+          <span className="flex flex-col">
+            <span className="text-label-14-medium">Submission policy</span>
+            <span className="text-label-12 text-tertiary">Expenses</span>
+          </span>
+        </span>
+      </Row>
+    </div>
+  );
+}
+
+function BadgeSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="variant">
+        <Badge>Expenses</Badge>
+        <Badge variant="info">In progress</Badge>
+        <Badge variant="success">Approved</Badge>
+        <Badge variant="warning">Pending</Badge>
+        <Badge variant="danger">Failed</Badge>
+      </Row>
+      <Row label="dot">
+        <Badge dot="success">Live</Badge>
+        <Badge dot="info">Building</Badge>
+        <Badge dot="warning">Experimental</Badge>
+        <Badge dot="danger">Check failed</Badge>
+      </Row>
+      <Row label="icon">
+        <Badge variant="warning" icon={<Flag />}>
+          3 off-system
+        </Badge>
+        <Badge variant="info" icon={<Sparkle />}>
+          Claude building
+        </Badge>
+        <Badge icon={<ChatCircle />}>7 comments</Badge>
+      </Row>
+      <Row label="size">
+        <span className="flex items-center gap-2">
+          <span className="text-label-14-medium">Submission policy</span>
+          <Badge size="sm" variant="warning" icon={<Flag />}>
+            3 off-system
+          </Badge>
+          <Badge size="sm">v4</Badge>
+        </span>
+      </Row>
+    </div>
+  );
+}
+
+function InputSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="default">
+        <Input aria-label="Name" placeholder="Name" className="w-60" />
+        <Input aria-label="Canvas name" defaultValue="Submission policy" className="w-60" />
+      </Row>
+      <Row label="icon and end">
+        <Input
+          aria-label="Search canvases"
+          placeholder="Search canvases"
+          icon={<MagnifyingGlass />}
+          end={<kbd className="rounded-xs border border-tertiary px-1 text-mono-label-11 text-tertiary">/</kbd>}
+          className="w-72"
+        />
+      </Row>
+      <Row label="size">
+        <Input aria-label="Small" placeholder="Small" size="sm" className="w-40" />
+        <Input aria-label="Medium" placeholder="Medium" className="w-40" />
+        <Input aria-label="Large" placeholder="Large" size="lg" className="w-40" />
+      </Row>
+      <Row label="states">
+        <Input aria-label="Email" defaultValue="maya@" invalid className="w-48" />
+        <Input aria-label="Workspace" defaultValue="Slash" disabled className="w-48" />
+        <Note>Focus is live.</Note>
+      </Row>
+    </div>
+  );
+}
+
+function FieldSpecimen() {
+  return (
+    <div className="grid grid-cols-3 gap-6">
+      <Field label="Canvas name" description="People see this in the canvases table.">
+        <Input placeholder="Submission policy" />
+      </Field>
+      <Field label="Email" invalid error="Use a work email, like name@slash.com.">
+        <Input defaultValue="maya@" />
+      </Field>
+      <Field label="Role" description="What they can do in their areas.">
+        <Select items={ROLES} defaultValue="builder" />
+      </Field>
+      <Field label="Workspace" disabled description="Set by your admin.">
+        <Input defaultValue="Slash" />
+      </Field>
+    </div>
+  );
+}
+
+function SelectSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="default">
+        <Select aria-label="Role" items={ROLES} placeholder="Role" className="w-48" />
+        <Select aria-label="Role" items={ROLES} defaultValue="builder" className="w-48" />
+      </Row>
+      <Row label="size">
+        <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="sm" className="w-40" />
+        <Select aria-label="Role" items={ROLES} defaultValue="reviewer" className="w-40" />
+        <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="lg" className="w-40" />
+      </Row>
+      <Row label="states">
+        <Select aria-label="Role" items={ROLES} placeholder="Role" invalid className="w-40" />
+        <Select aria-label="Role" items={ROLES} defaultValue="admin" disabled className="w-40" />
+      </Row>
+    </div>
+  );
+}
+
+function MenuSpecimen() {
+  const [sort, setSort] = useState("changed");
+  return (
+    <div className="flex flex-col">
+      <Row label="actions">
+        <Menu>
+          <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />
+          <MenuPopup className="w-56">
+            <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
+            <MenuItem icon={<LinkSimple />} meta="⌘L">
+              Copy link
+            </MenuItem>
+            <MenuItem icon={<Copy />} disabled>
+              Duplicate
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem icon={<Trash />} destructive>
+              Delete canvas
+            </MenuItem>
+          </MenuPopup>
+        </Menu>
+        <Note>Open it: icons, meta, a disabled item, a destructive one last.</Note>
+      </Row>
+      <Row label="choices">
+        <Menu>
+          <MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />
+          <MenuPopup className="w-56">
+            <MenuGroup>
+              <MenuGroupLabel>Sort by</MenuGroupLabel>
+              <MenuRadioGroup value={sort} onValueChange={(v: string) => setSort(v)}>
+                <MenuRadioItem value="changed">Date changed</MenuRadioItem>
+                <MenuRadioItem value="created">Date created</MenuRadioItem>
+                <MenuRadioItem value="name">Name</MenuRadioItem>
+              </MenuRadioGroup>
+            </MenuGroup>
+          </MenuPopup>
+        </Menu>
+        <Note>A pick-one menu, grouped under a label.</Note>
+      </Row>
+    </div>
+  );
+}
+
+const LINKS = [
+  { name: "DES-865 Submission policy", app: "Linear" },
+  { name: "Card policy spec", app: "Notion" },
+  { name: "Walkthrough · 3 min", app: "Loom" },
+  { name: "Explorations", app: "Paper" },
+];
+
+function PopoverSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="links">
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button size="sm" icon={<LinkSimple />} aria-label={`${LINKS.length} links`}>
+                {LINKS.length}
+              </Button>
+            }
+          />
+          <PopoverPopup title="Links" meta={LINKS.length}>
+            {LINKS.map((l) => (
+              <a
+                key={l.name}
+                href="#popover"
+                className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-label-14 transition outline-none hover:bg-muted focus-visible:bg-muted"
+              >
+                <LinkSimple className="size-icon-md shrink-0 text-secondary" />
+                <span className="min-w-0 flex-1 truncate">{l.name}</span>
+                <span className="text-label-12 text-tertiary">{l.app}</span>
+              </a>
+            ))}
+          </PopoverPopup>
+        </Popover>
+        <Note>Content, not actions: a canvas&apos;s links.</Note>
+      </Row>
+      <Row label="form">
+        <Popover>
+          <PopoverTrigger render={<Button iconEnd={<CaretDown />}>Changed</Button>} />
+          <PopoverPopup title="Changed">
+            <div className="flex flex-col gap-3 px-2 pt-1 pb-2">
+              <Select aria-label="Changed within" items={[{ value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }]} defaultValue="30" />
+              <div className="flex justify-end gap-2">
+                <Button size="sm" variant="ghost">
+                  Clear
+                </Button>
+                <Button size="sm" variant="primary">
+                  Apply
+                </Button>
+              </div>
+            </div>
+          </PopoverPopup>
+        </Popover>
+        <Note>A small filter form.</Note>
+      </Row>
+    </div>
+  );
+}
+
+function DialogSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="task">
+        <Dialog>
+          <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />
+          <DialogPopup
+            icon={<Sparkle />}
+            title="Connect Claude"
+            description="Claude builds canvases right here, with the Slash app system and a mock API. People review."
+          >
+            <DialogBody>
+              <Field label="Claude Code">
+                <CodeBlock language="shell" code="claude mcp add slash-universe https://universe.example.com/mcp" />
+              </Field>
+              <Field label="MCP server">
+                <Input readOnly defaultValue="https://universe.example.com/mcp" />
+              </Field>
+            </DialogBody>
+            <DialogFooter>
+              <span className="mr-auto flex items-center gap-2 text-label-13 text-secondary">
+                <span className="size-1.5 rounded-full bg-success-solid" />
+                Connected as Maya Chen · Builder
+              </span>
+              <Button variant="primary" icon={<Copy />}>
+                Copy prompt for chat
+              </Button>
+            </DialogFooter>
+          </DialogPopup>
+        </Dialog>
+      </Row>
+      <Row label="confirm">
+        <Dialog>
+          <DialogTrigger render={<Button variant="destructive">Delete canvas</Button>} />
+          <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too. This can't be undone.">
+            <DialogFooter>
+              <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+              <Button variant="destructive" icon={<Trash />}>
+                Delete canvas
+              </Button>
+            </DialogFooter>
+          </DialogPopup>
+        </Dialog>
+      </Row>
+    </div>
+  );
+}
+
+function TooltipSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="side">
+        {(["top", "right", "bottom", "left"] as const).map((side) => (
+          <Tooltip key={side} content={`On the ${side}`} side={side}>
+            <Button size="sm">{side}</Button>
+          </Tooltip>
+        ))}
+      </Row>
+      <Row label="shortcut">
+        <Tooltip content="Search  /">
+          <Button size="sm" variant="ghost" icon={<MagnifyingGlass />}>
+            Search
+          </Button>
+        </Tooltip>
+        <Note>Move between tooltips: the next one opens at once.</Note>
+      </Row>
+    </div>
+  );
+}
+
+function TabsSpecimen() {
+  return (
+    <Tabs defaultValue="overview" className="flex flex-col gap-4">
+      <TabList>
+        <Tab value="overview">Overview</Tab>
+        <Tab value="versions" count={5}>
+          Versions
+        </Tab>
+        <Tab value="comments" count={7}>
+          Comments
+        </Tab>
+        <Tab value="checks" disabled>
+          Checks
+        </Tab>
+      </TabList>
+      <TabPanel value="overview" className="text-body-14 text-secondary">
+        What the canvas is for, who&apos;s on it, and where it stands.
+      </TabPanel>
+      <TabPanel value="versions" className="text-body-14 text-secondary">
+        Five published versions, newest first.
+      </TabPanel>
+      <TabPanel value="comments" className="text-body-14 text-secondary">
+        Seven comments, two open.
+      </TabPanel>
+    </Tabs>
+  );
+}
+
+function SegmentedSpecimen() {
+  return (
+    <div className="flex flex-col">
+      <Row label="labels">
+        <SegmentedControl
+          label="Show"
+          options={[
+            { value: "members", label: "Members", count: 21 },
+            { value: "guests", label: "Guests", count: 3 },
+          ]}
+        />
+        <SegmentedControl
+          label="View"
+          size="sm"
+          options={[
+            { value: "human", label: "Human" },
+            { value: "agent", label: "Agent" },
+          ]}
+        />
+      </Row>
+      <Row label="icons only">
+        <SegmentedControl
+          label="Layout"
+          iconOnly
+          options={[
+            { value: "list", label: "List", icon: <Rows /> },
+            { value: "grid", label: "Grid", icon: <SquaresFour /> },
+          ]}
+        />
+        <SegmentedControl
+          label="Layout"
+          iconOnly
+          size="sm"
+          options={[
+            { value: "list", label: "List", icon: <Rows /> },
+            { value: "grid", label: "Grid", icon: <SquaresFour /> },
+          ]}
+        />
+      </Row>
+      <Row label="states">
+        <SegmentedControl
+          label="Range"
+          options={[
+            { value: "week", label: "Week" },
+            { value: "month", label: "Month" },
+            { value: "year", label: "Year", disabled: true },
+          ]}
+        />
+      </Row>
+    </div>
+  );
+}
+
+function TableSpecimen() {
+  const [sort, setSort] = useState<SortDescriptor>({ column: "name", direction: "ascending" });
+  const rows = useMemo(() => {
+    const key = sort.column === "active" ? "order" : "name";
+    const sorted = [...MEMBERS].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
+    return sort.direction === "descending" ? sorted.reverse() : sorted;
+  }, [sort]);
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="-mx-6">
+        <Table aria-label="Members" sortDescriptor={sort} onSortChange={setSort} selectionMode="single" defaultSelectedKeys={["mc"]}>
+          <TableHeader>
+            <TableColumn id="name" isRowHeader allowsSorting>
+              Member
+            </TableColumn>
+            <TableColumn id="role">Role</TableColumn>
+            <TableColumn id="areas">Areas</TableColumn>
+            <TableColumn id="claude">Claude</TableColumn>
+            <TableColumn id="active" allowsSorting align="end">
+              Last active
+            </TableColumn>
+          </TableHeader>
+          <TableBody items={rows}>
+            {(m) => (
+              <TableRow id={m.id}>
+                <TableCell>
+                  <span className="flex items-center gap-2.5">
+                    <Avatar name={m.name} size="md" />
+                    <span className="flex flex-col">
+                      <span className="text-label-14-medium">{m.name}</span>
+                      <span className="text-label-12 text-tertiary">{m.email}</span>
+                    </span>
+                  </span>
+                </TableCell>
+                <TableCell>{m.role}</TableCell>
+                <TableCell>
+                  {m.areas.length ? (
+                    <span className="flex gap-1">
+                      {m.areas.map((a) => (
+                        <Badge key={a}>{a}</Badge>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="text-tertiary">All areas</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {m.sessions ? (
+                    <Badge dot="success">
+                      {m.sessions} {m.sessions === 1 ? "session" : "sessions"}
+                    </Badge>
+                  ) : (
+                    <span className="text-tertiary">–</span>
+                  )}
+                </TableCell>
+                <TableCell align="end" className="text-secondary">
+                  {m.active}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+      <Note>Sort by member or last active; pick a row; arrow keys move between rows.</Note>
+      <div className="-mx-6 border-t border-divider-secondary pt-6">
+        <Table aria-label="Members matching filters">
+          <TableHeader>
+            <TableColumn isRowHeader>Member</TableColumn>
+            <TableColumn>Role</TableColumn>
+            <TableColumn align="end">Last active</TableColumn>
+          </TableHeader>
+          <TableBody
+            renderEmptyState={() => (
+              <EmptyState icon={<Users />} title="No members match" description="Try another role or area, or clear the filters.">
+                <Button size="sm">Clear filters</Button>
+              </EmptyState>
+            )}
+          >
+            {[]}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
+
+function CodeBlockSpecimen({ yaml }: { yaml: string }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <CodeBlock language="yaml" title="components/button.dsds.yaml" code={yaml} />
+      <div className="grid grid-cols-2 gap-4">
+        <CodeBlock language="shell" code="claude mcp add slash-universe https://universe.example.com/mcp" />
+        <CodeBlock code="https://universe.example.com/mcp" />
+      </div>
+      <CodeBlock code={`<Button variant="primary">Invite member</Button>\n<Button variant="ghost">Cancel</Button>`} />
+    </div>
+  );
+}
+
+function EmptyStateSpecimen() {
+  return (
+    <div className="grid grid-cols-2 gap-6">
+      <div className="rounded-md bg-secondary">
+        <EmptyState icon={<Browser />} title="No canvases yet" description="Connect Claude and ask it to build one. It shows up here for review.">
+          <Button variant="primary" icon={<Sparkle />}>
+            Connect Claude
+          </Button>
+        </EmptyState>
+      </div>
+      <div className="rounded-md bg-secondary">
+        <EmptyState icon={<CheckCircle />} title="Nothing to review" description="When someone asks for your review, the canvas shows up here." />
+      </div>
+    </div>
+  );
+}
+
+// ---- Patterns -------------------------------------------------------------------------
+
+function ShellSidebar() {
+  return (
+    <Sidebar
+      header={
+        <>
+          <SpaceSwitcher spaces={SPACES} defaultValue="app" />
+          <IconButton icon={<MagnifyingGlass />} label="Search" />
+        </>
+      }
+      footer={
+        <AccountBox
+          name="Maya Chen"
+          detail="maya@slash.com · via Google"
+          status={{ label: "Claude", on: true }}
+          summary={
+            <dl className="grid grid-cols-[64px_1fr] gap-y-1 text-label-13">
+              <dt className="text-tertiary">Role</dt>
+              <dd>Builder</dd>
+              <dt className="text-tertiary">Areas</dt>
+              <dd>Expenses, Cards</dd>
+            </dl>
+          }
+        >
+          <MenuItem icon={<Sparkle />} meta="2 sessions">
+            Connect Claude
+          </MenuItem>
+          <MenuItem icon={<GearSix />} meta="Settings">
+            Members
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={<SignOut />}>Sign out</MenuItem>
+        </AccountBox>
+      }
+    >
+      <NavSection>
+        <NavItem href="#app-shell" icon={<ListBullets />} count={18} active>
+          All canvases
+        </NavItem>
+        <NavItem href="#app-shell" icon={<CheckCircle />} count={3}>
+          Needs my review
+        </NavItem>
+        <NavItem href="#app-shell" icon={<User />} count={6}>
+          Assigned to me
+        </NavItem>
+        <NavItem href="#app-shell" icon={<Clock />}>
+          Recently viewed
+        </NavItem>
+      </NavSection>
+    </Sidebar>
+  );
+}
+
+const CANVASES = [
+  { id: "865", name: "Submission policy", area: "Expenses", who: "Maya Chen", changed: "Now", flags: 3 },
+  { id: "879", name: "Platform onboarding prefill", area: "Onboarding", who: "Jonah Park", changed: "5h ago", flags: 0 },
+  { id: "871", name: "Accounting fields", area: "Expenses", who: "Priya Rao", changed: "Yesterday", flags: 1 },
+];
+
+function AppShellSpecimen() {
+  return (
+    <div className="flex flex-col gap-3">
+      <AppShell className="h-140 rounded-md" sidebar={<ShellSidebar />}>
+        <PageHeader title="All canvases" count={18} actions={<Button variant="primary" icon={<Plus />}>New canvas</Button>}>
+          <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} className="w-64" />
+          <Button iconEnd={<CaretDown />}>Assigned to</Button>
+          <Button iconEnd={<CaretDown />}>Area</Button>
+        </PageHeader>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <Table aria-label="Canvases" onRowAction={() => {}}>
+            <TableHeader>
+              <TableColumn isRowHeader>Canvas</TableColumn>
+              <TableColumn>Area</TableColumn>
+              <TableColumn>Assigned to</TableColumn>
+              <TableColumn align="end">Changed</TableColumn>
+            </TableHeader>
+            <TableBody items={CANVASES}>
+              {(c) => (
+                <TableRow id={c.id}>
+                  <TableCell>
+                    <span className="flex items-center gap-3">
+                      <Avatar icon={<Browser />} shape="square" />
+                      <span className="flex items-center gap-2">
+                        <span className="text-label-14-medium">{c.name}</span>
+                        <span className="text-label-12 text-tertiary">DES-{c.id}</span>
+                        {c.flags ? (
+                          <Badge size="sm" variant="warning" icon={<Flag />}>
+                            {c.flags} off-system
+                          </Badge>
+                        ) : null}
+                      </span>
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge>{c.area}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <span className="flex items-center gap-2">
+                      <Avatar name={c.who} size="sm" />
+                      {c.who}
+                    </span>
+                  </TableCell>
+                  <TableCell align="end" className="text-secondary">
+                    {c.changed}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </AppShell>
+      <Note>Open the space switcher and the account box. Mock data.</Note>
+    </div>
+  );
+}
+
+function PageHeaderSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="rounded-md material-small">
+        <PageHeader title="Members" count={24} actions={<Button variant="primary" icon={<Plus />}>Invite</Button>}>
+          <Input aria-label="Search people" placeholder="Search people" icon={<MagnifyingGlass />} className="w-64" />
+          <Button iconEnd={<CaretDown />}>Role</Button>
+          <SegmentedControl
+            label="Show"
+            className="ml-auto"
+            options={[
+              { value: "members", label: "Members", count: 21 },
+              { value: "guests", label: "Guests", count: 3 },
+            ]}
+          />
+        </PageHeader>
+      </div>
+      <div className="rounded-md material-small">
+        <PageHeader
+          breadcrumbs={[<a key="c" href="#page-header">Components</a>]}
+          title="Button"
+          meta={
+            <>
+              <Badge dot="warning">experimental</Badge>
+              <Badge>v0.1.0</Badge>
+            </>
+          }
+          actions={
+            <>
+              <SegmentedControl
+                label="View"
+                size="sm"
+                options={[
+                  { value: "human", label: "Human" },
+                  { value: "agent", label: "Agent" },
+                ]}
+              />
+              <IconButton icon={<ArrowUpRight />} label="Open source file" />
+            </>
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
+// ---- Switch -------------------------------------------------------------------------
+
+export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
+  switch (id) {
+    case "button":
+      return <ButtonSpecimen />;
+    case "icon-button":
+      return <IconButtonSpecimen />;
+    case "avatar":
+      return <AvatarSpecimen />;
+    case "badge":
+      return <BadgeSpecimen />;
+    case "input":
+      return <InputSpecimen />;
+    case "field":
+      return <FieldSpecimen />;
+    case "select":
+      return <SelectSpecimen />;
+    case "menu":
+      return <MenuSpecimen />;
+    case "popover":
+      return <PopoverSpecimen />;
+    case "dialog":
+      return <DialogSpecimen />;
+    case "tooltip":
+      return <TooltipSpecimen />;
+    case "tabs":
+      return <TabsSpecimen />;
+    case "segmented-control":
+      return <SegmentedSpecimen />;
+    case "table":
+      return <TableSpecimen />;
+    case "code-block":
+      return <CodeBlockSpecimen yaml={yaml} />;
+    case "empty-state":
+      return <EmptyStateSpecimen />;
+    case "app-shell":
+      return <AppShellSpecimen />;
+    case "page-header":
+      return <PageHeaderSpecimen />;
+    default:
+      return <Note>No example yet.</Note>;
+  }
+}

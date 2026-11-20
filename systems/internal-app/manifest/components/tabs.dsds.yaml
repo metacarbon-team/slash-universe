@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: tabs
+    name: Tabs
+    description: Switch between views of the same thing, each in its own panel, like a canvas's overview and activity. An underline marks the current one.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the tabs in the App shell draft in Paper (artboard 12).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/tabs.tsx
+    imports:
+      - platform: react
+        code: import { Tabs, TabList, Tab, TabPanel } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: A count after a tab's label.
+      - kind: boolean
+        traitType: state
+        id: active
+        name: Active
+        description: Primary text and a 2px underline that slides to it.
+      - kind: boolean
+        traitType: state
+        id: hover
+        description: The label darkens.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        description: Gray, skipped by the keyboard.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: list
+            definition: A row of tabs, 16px apart, on a divider.
+          - term: tab
+            definition: "`text-label-14`, secondary; primary when active."
+          - term: indicator
+            definition: A 2px inverse line under the active tab.
+          - term: panel
+            definition: The content of the active tab.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: tabs-or-segments
+            level: should
+            statement: Use tabs when each option has its own content. To change what one list shows, like members or guests, use a segmented control.
+          - level: should
+            statement: Keep labels to one or two words, and keep the tabs to five or fewer.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Give each `Tab` and its `TabPanel` the same `value`. Arrow keys move between tabs.
+    uses:
+      - to: type.label.14
+      - to: color.divider.primary
+      - to: color.bg.inverse.primary
+    alternatives:
+      - to: segmented-control

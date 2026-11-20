@@ -349,6 +349,25 @@ export function flatten(tokens, themes = {}) {
   });
 }
 
+/**
+ * What tailwind-variants needs to merge this system's classes right. Its merge
+ * logic follows tailwind-merge, which would read text-label-14 as a text color
+ * (and drop it next to text-primary) and wouldn't know h-control-md or
+ * material-popover at all. The components' tv() and cn() extend the merge
+ * config with these lists.
+ */
+export function mergeConfig(tokens) {
+  const all = [...tokens.values()].filter((t) => !t.palette);
+  const tail = (t) => t.path.slice(1).join("-");
+  return {
+    textStyles: all.filter((t) => t.path[0] === "type").flatMap((t) => typeStyles(t, tokens).map((s) => s.className)),
+    sizes: all.filter((t) => t.path[0] === "size").map(tail),
+    materials: all.filter((t) => t.path[0] === "material").map((t) => `material-${tail(t)}`),
+    rings: all.filter((t) => t.path[0] === "color" && t.path[1] === "ring" && t.path[2] !== "default").map((t) => `material-${t.path.slice(2).join("-")}`),
+    easings: all.filter((t) => t.path[0] === "motion" && t.path[1] === "easing").map((t) => t.path.slice(2).join("-")),
+  };
+}
+
 /** The generated stylesheet: palette variables, the Tailwind @theme, OKLCH upgrades and themes. */
 export function themeCss(tokens, systemName, themes = {}) {
   const palette = [...tokens.values()].filter((t) => t.palette);

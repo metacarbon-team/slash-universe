@@ -9,6 +9,10 @@
 //   7. the generated files in src/ are up to date (run pnpm ds:build)
 //   8. every OKLCH color fits in sRGB and its hex fallback matches it
 //   9. each theme overrides every semantic color and material, and each theme entry's source exists
+//  10. every component and pattern in src/ is exported from src/index.ts and has an entry pointing
+//      at it (a component's sourceFiles, a pattern's rel: source ref), every such file exists, and
+//      each component or pattern entry has traits (components), guidelines for all and for agent,
+//      and an anatomy
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve as resolvePath } from "node:path";
@@ -163,7 +167,56 @@ for (const system of systems) {
     if (!source || !existsSync(resolvePath(dirname(file), source))) report(file, `theme ${entry.id}: source ${source} doesn't exist`);
   }
 
-  console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens`);
+  // 10. Components and patterns: code and entries match
+  const src = join(dir, "src");
+  const index = join(src, "index.ts");
+  const codeDirs = ["components", "patterns"].filter((d) => existsSync(join(src, d)));
+  const codeFiles = codeDirs.flatMap((d) => listFiles(join(src, d), ".tsx"));
+  const exported = new Set();
+  if (existsSync(index)) {
+    for (const m of readFileSync(index, "utf8").matchAll(/from\s+["']\.\/((?:components|patterns)\/[\w-]+)["']/g)) {
+      exported.add(join(src, `${m[1]}.tsx`));
+    }
+  }
+  // sourceFiles start from the system's metadata.sourceRoot when it has one (DSDS-11).
+  const systemEntry = [...entries.values()].find(({ entry }) => entry.kind === "system");
+  const sourceRoot = systemEntry?.entry.metadata?.sourceRoot;
+  const isLocal = (href) => typeof href === "string" && !/^[a-z][a-z0-9+.-]*:/i.test(href);
+  const hrefOf = (target) => (typeof target === "string" ? target : target?.href);
+  const pointedAt = new Set();
+  for (const { entry, file } of entries.values()) {
+    const targets = [];
+    if (entry.kind === "component") {
+      if (!entry.sourceFiles?.length) report(file, `${entry.id}: a component needs sourceFiles`);
+      const base = sourceRoot && isLocal(sourceRoot) ? resolvePath(dirname(systemEntry.file), sourceRoot) : dirname(file);
+      for (const s of entry.sourceFiles ?? []) targets.push([base, hrefOf(s.file)]);
+    }
+    for (const r of entry.refs ?? []) if (r.rel === "source") targets.push([dirname(file), r.href]);
+    for (const [base, href] of targets) {
+      if (!isLocal(href)) continue;
+      const path = resolvePath(base, href);
+      if (!existsSync(path)) report(file, `${entry.id}: ${href} doesn't exist`);
+      else pointedAt.add(path);
+    }
+    const isPattern = entry.kind === "entry" && relative(manifest, file).startsWith("patterns");
+    if (entry.kind === "component" || isPattern) {
+      const sections = entry.sections ?? [];
+      if (entry.kind === "component" && !entry.traits?.length) report(file, `${entry.id}: a component needs traits for its variants, sizes and states`);
+      for (const who of ["all", "agent"]) {
+        if (!sections.some((s) => s.kind === "guidelines" && s.for === who)) report(file, `${entry.id}: needs a guidelines section for: ${who}`);
+      }
+      if (!sections.some((s) => s.kind === "definitions" && s.context === "anatomy")) {
+        report(file, `${entry.id}: needs an anatomy (a definitions section with context: anatomy)`);
+      }
+    }
+  }
+  for (const f of codeFiles) {
+    if (!exported.has(f)) report(f, "isn't exported from src/index.ts");
+    if (!pointedAt.has(f)) report(f, "has no DSDS entry pointing at it (sourceFiles for a component, a rel: source ref for a pattern)");
+  }
+  for (const f of exported) if (!existsSync(f)) report(index, `exports ./${relative(src, f).replace(/\.tsx$/, "")}, which doesn't exist`);
+
+  console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens, ${codeFiles.length} components and patterns`);
 }
 
 if (problems.length) {

@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: table
+    name: Table
+    description: Rows of records people scan, sort and open, like canvases or members. Works with the keyboard; screen readers hear sorting and selection.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From App tickets and Settings › Members in Paper (artboards 1 and 14), on React Aria's Table.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/table.tsx
+    imports:
+      - platform: react
+        code: import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: align
+        name: Alignment
+        description: Per column and its cells.
+        values:
+          - id: start
+            description: The default. Text.
+          - id: end
+            description: Numbers and dates, with tabular figures.
+      - kind: boolean
+        traitType: variant
+        id: sortable
+        name: Sortable columns
+        description: Pressing a column header sorts by it; a caret shows the direction.
+      - kind: boolean
+        traitType: variant
+        id: selectable
+        name: Selectable rows
+        description: Rows can be picked, like the member whose details show in the side panel.
+      - kind: boolean
+        traitType: variant
+        id: actionable
+        name: Rows that open
+        description: Pressing a row opens what it shows, like a canvas.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Row hover
+        description: Rows that open or can be picked get a secondary fill.
+      - kind: boolean
+        traitType: state
+        id: selected
+        name: Selected row
+        description: A tertiary fill, one step under avatars so they stay visible.
+      - kind: boolean
+        traitType: state
+        id: sorted
+        name: Sorted column
+        description: Primary header text and a caret.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: A 2px ring inside the focused row or cell.
+      - kind: boolean
+        traitType: state
+        id: empty
+        name: Empty
+        description: The body shows an EmptyState across all columns.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: header
+            definition: Column names in `text-label-12`, tertiary, over a primary divider. Sticks to the top when the panel scrolls.
+          - term: row
+            definition: Cells on a secondary divider. Grows from the cells' padding and content; no fixed height.
+          - term: cell
+            definition: 12px side padding, 16px at the table's edges, 10px top and bottom.
+          - term: empty state
+            definition: Optional. What the table shows with no rows.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Right-align numbers and dates, and their column headers.
+          - level: should
+            statement: Put the thing a row is about first, as the row header, like a canvas's name.
+          - level: must-not
+            statement: Open a dialog to edit a single cell. Edit in place, or in a side panel.
+          - level: should
+            statement: Show an empty state that says what's missing and how to add it, not a blank table.
+          - level: should
+            statement: Sit a table straight on the main panel. No card or frame around it.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on both the column and its cells.
+          - level: must
+            statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.
+          - level: should
+            statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.
+    uses:
+      - to: empty-state
+      - to: type.label.12
+      - to: type.label.14
+      - to: color.divider.primary
+      - to: color.divider.secondary
+      - to: color.bg.muted
+    refs:
+      - href: https://react-spectrum.adobe.com/react-aria/Table.html
+        rel: relates-to
+        note: React Aria's Table, which this builds on.
