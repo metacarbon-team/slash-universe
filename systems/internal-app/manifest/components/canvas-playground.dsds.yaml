@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: canvas-playground
     name: Canvas playground
-    description: One component on a canvas, with controls for its properties beside it and its code under it. Change a control and the component and the code follow. The showcase on a component's page.
+    description: Components on a canvas, for every page of the design system. The canvas is always there; a header, a properties panel and a code footer show when you give them something. As a plain canvas it shows sizes, traits or a change to the API, as many as a page needs; with properties it's the page's one playground, where a control changes the component and its code.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -23,6 +23,16 @@ entries:
         code: import { CanvasPlayground, control } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
+      - kind: boolean
+        traitType: variant
+        id: title
+        name: Header
+        description: A header row with a title, shown when there's a title. Holds reset when there are properties.
+      - kind: boolean
+        traitType: variant
+        id: controls
+        name: Properties
+        description: A properties panel beside the canvas, shown when there are controls. Makes it a playground; one per page.
       - kind: enum
         traitType: variant
         id: control
@@ -41,7 +51,7 @@ entries:
         traitType: variant
         id: footer
         name: Code footer
-        description: The JSX for what's on the canvas, with defaults left out, and a copy button. Shown when the playground has the component's name.
+        description: Code with a copy button, shown when there's code. A plain canvas takes it as `code`; a playground makes it from its properties, defaults left out, when it has the component's `name`.
       - kind: boolean
         traitType: variant
         id: actions
@@ -64,21 +74,26 @@ entries:
         title: Anatomy
         items:
           - term: header
-            definition: The title in `text-label-14-medium`, the base label at medium weight, and a reset icon button, on a divider. 8px top and bottom, 16px at the start, 8px at the end; 44px tall.
+            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, then any actions, and a reset icon button when there are properties, on a divider. 8px top and bottom, 16px at the start, 8px at the end; 44px tall.
           - term: content row
-            definition: The canvas and the properties panel side by side. Takes the height left in the playground, which is at most 512px tall.
+            definition: The canvas, and the properties panel beside it when there is one. Takes the height left in the playground, which is at most 512px tall.
           - term: canvas
-            definition: "`bg-secondary` with a 16px dot grid, at least 240px tall. The component sits in the middle, live: hover, press and focus work."
+            definition: "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 16px apart, and wraps; it's live: hover, press and focus work."
           - term: properties
-            definition: "`w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit."
+            definition: "Optional. `w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit."
           - term: footer
-            definition: Optional. The code for the current values, in a code block without its own frame. Same padding as the header.
+            definition: Optional. Code, in a code block without its own frame. Same padding as the header.
       - kind: guidelines
         for: all
         title: How to use
         items:
+          - id: one-playground
+            level: must
+            statement: Give a page at most one canvas with properties, the playground, above its examples. The examples show every case at once; the playground lets people try combinations.
           - level: should
-            statement: Give a component's page one playground, above its examples. Examples show every case at once; the playground lets people try combinations.
+            statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title and its code. Use them for any page of the design system, including a change to an API.
+          - level: should-not
+            statement: Leave the title off a canvas that sits among others. Without one, people can't tell what it shows.
           - level: should
             statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.
           - level: must
@@ -87,6 +102,10 @@ entries:
         for: agent
         title: React
         items:
+          - level: must
+            refines:
+              - to: canvas-playground#one-playground
+            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code.
           - level: must
             statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text("…")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.
           - level: should

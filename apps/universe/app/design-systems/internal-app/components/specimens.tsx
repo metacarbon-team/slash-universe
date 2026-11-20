@@ -123,22 +123,43 @@ const MEMBERS: Member[] = [
 
 // ---- Components -----------------------------------------------------------------------
 
+// Button's examples are plain canvases (no properties), each with its code: the
+// pattern for every component page, one canvas per trait.
 function ButtonSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="variant">
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        title="Variants"
+        code={[
+          `<Button>Save draft</Button>`,
+          `<Button variant="cta">Invite member</Button>`,
+          `<Button variant="ghost">Cancel</Button>`,
+          `<Button variant="danger">Delete canvas</Button>`,
+          `<Button variant="danger-bold">Revoke all sessions</Button>`,
+        ].join("\n")}
+      >
         <Button>Save draft</Button>
         <Button variant="cta">Invite member</Button>
         <Button variant="ghost">Cancel</Button>
         <Button variant="danger">Delete canvas</Button>
         <Button variant="danger-bold">Revoke all sessions</Button>
-      </Row>
-      <Row label="size">
+      </CanvasPlayground>
+      <CanvasPlayground
+        title="Sizes"
+        code={[`<Button size="sm">Small</Button>`, `<Button>Medium</Button>`, `<Button size="lg">Large</Button>`].join("\n")}
+      >
         <Button size="sm">Small</Button>
         <Button>Medium</Button>
         <Button size="lg">Large</Button>
-      </Row>
-      <Row label="icons">
+      </CanvasPlayground>
+      <CanvasPlayground
+        title="Icons"
+        code={[
+          `<Button variant="cta" icon={<Plus />}>New canvas</Button>`,
+          `<Button iconEnd={<CaretDown />}>Sort</Button>`,
+          `<Button variant="ghost" iconEnd={<ArrowUpRight />}>Source</Button>`,
+        ].join("\n")}
+      >
         <Button variant="cta" icon={<Plus />}>
           New canvas
         </Button>
@@ -146,8 +167,16 @@ function ButtonSpecimen() {
         <Button variant="ghost" iconEnd={<ArrowUpRight />}>
           Source
         </Button>
-      </Row>
-      <Row label="states">
+      </CanvasPlayground>
+      <CanvasPlayground
+        title="States"
+        code={[
+          `<Button disabled>Disabled</Button>`,
+          `<Button variant="cta" disabled>Disabled</Button>`,
+          `<Button loading>Saving</Button>`,
+          `<Button variant="cta" loading>Publishing</Button>`,
+        ].join("\n")}
+      >
         <Button disabled>Disabled</Button>
         <Button variant="cta" disabled>
           Disabled
@@ -156,8 +185,7 @@ function ButtonSpecimen() {
         <Button variant="cta" loading>
           Publishing
         </Button>
-        <Note>Hover, press and focus are live.</Note>
-      </Row>
+      </CanvasPlayground>
     </div>
   );
 }
@@ -936,6 +964,42 @@ function BadgePlayground() {
   );
 }
 
+/** The playground's own examples: each optional part on and off. */
+function CanvasPlaygroundSpecimen() {
+  const caption = (text: string) => <span className="text-mono-label-12 text-tertiary">{text}</span>;
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        {caption("canvas")}
+        <CanvasPlayground>
+          <Badge dot="success">Live</Badge>
+          <Badge variant="warning" icon={<Flag />}>
+            3 off-system
+          </Badge>
+        </CanvasPlayground>
+      </div>
+      <div className="flex flex-col gap-2">
+        {caption("header · canvas")}
+        <CanvasPlayground title="Avatar sizes">
+          <Avatar name="Maya Chen" size="sm" />
+          <Avatar name="Maya Chen" />
+          <Avatar name="Maya Chen" size="lg" />
+        </CanvasPlayground>
+      </div>
+      <div className="flex flex-col gap-2">
+        {caption("header · canvas · footer")}
+        <CanvasPlayground title="Status dot" code={`<Badge dot="success">Live</Badge>`}>
+          <Badge dot="success">Live</Badge>
+        </CanvasPlayground>
+      </div>
+      <div className="flex flex-col gap-2">
+        {caption("header · canvas · properties · footer   one per page")}
+        <BadgePlayground />
+      </div>
+    </div>
+  );
+}
+
 /** The playground for a component's page, if it has one. Add one here as each component gets its turn. */
 export function Playground({ id }: { id: string }) {
   switch (id) {
@@ -948,10 +1012,18 @@ export function Playground({ id }: { id: string }) {
 
 // ---- Switch -------------------------------------------------------------------------
 
+// Specimens that are made of canvases bring their own frames; the rest sit in one.
+const OWN_CANVASES = new Set(["button", "canvas-playground"]);
+
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
+  const content = <SpecimenContent id={id} yaml={yaml} />;
+  return OWN_CANVASES.has(id) ? content : <div className="rounded-md bg-primary p-6 material-small">{content}</div>;
+}
+
+function SpecimenContent({ id, yaml }: { id: string; yaml: string }) {
   switch (id) {
     case "canvas-playground":
-      return <BadgePlayground />;
+      return <CanvasPlaygroundSpecimen />;
     case "switch":
       return <SwitchSpecimen />;
     case "button":

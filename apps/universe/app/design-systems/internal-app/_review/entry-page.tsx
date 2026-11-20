@@ -29,9 +29,7 @@ export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
         </Part>
       ) : null}
       <Part id="examples" title="Examples">
-        <div className="rounded-md bg-primary p-6 material-small">
-          <Specimen id={entry.id} yaml={excerpt} />
-        </div>
+        <Specimen id={entry.id} yaml={excerpt} />
       </Part>
       {entry.traits ? (
         <Part id="traits" title="Traits">

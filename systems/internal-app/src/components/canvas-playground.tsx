@@ -1,15 +1,23 @@
 "use client";
 
-// CanvasPlayground: one component on a canvas, with controls for its
-// properties beside it and its code under it. Change a control and the
-// component and the code follow.
+// CanvasPlayground: components on a canvas. Every part but the canvas is
+// optional, and shows only when you give it something:
 //
 //   CanvasPlayground
-//   ├─ header        title, reset
+//   ├─ header        when there's a title: title, actions, and reset if there are properties
 //   ├─ content row
-//   │  ├─ canvas     the component, live, on a dot grid
-//   │  └─ properties one control per property
-//   └─ footer        the code for what's on the canvas, with copy
+//   │  ├─ canvas     always: the components, live, on a dot grid
+//   │  └─ properties when there are controls: one per property
+//   └─ footer        when there's code: given as `code`, or made from the properties
+//
+// As a plain canvas, as many as a page needs, for sizes, traits or a change
+// to the API:
+//
+//   <CanvasPlayground title="Sizes" code={`<Button size="sm">Small</Button>`}>
+//     <Button size="sm">Small</Button>
+//   </CanvasPlayground>
+//
+// As the playground, one per page, with properties:
 //
 //   <CanvasPlayground
 //     title="Button"
@@ -142,59 +150,83 @@ function ControlRow({ name, c, value, onChange }: { name: string; c: PlaygroundC
 
 // ---- Playground ------------------------------------------------------------------------
 
-export type CanvasPlaygroundProps<C extends Record<string, PlaygroundControl>> = {
-  /** The header's title, like the component's name. */
-  title: ReactNode;
-  /** One control per property, built with `control.enum`, `control.boolean` or `control.text`. */
-  controls: C;
-  /** Draws the component from the current values. */
-  children: (values: PlaygroundValues<C>) => ReactNode;
-  /** The component's name in the generated code. Leave out for no footer. */
-  name?: string;
-  /** Extra things in the header, before reset. */
+type Shell = {
+  /** A header row with this title. Leave it out for no header. */
+  title?: ReactNode;
+  /** Extra things in the header, after the title. */
   actions?: ReactNode;
   className?: string;
 };
 
-export function CanvasPlayground<const C extends Record<string, PlaygroundControl>>({
-  title,
-  controls,
-  children,
-  name,
-  actions,
-  className,
-}: CanvasPlaygroundProps<C>) {
+/** The playground: properties beside the canvas. One per page. */
+type WithProperties<C extends Record<string, PlaygroundControl>> = Shell & {
+  /** One control per property, built with `control.enum`, `control.boolean` or `control.text`. */
+  controls: C;
+  /** Draws the component from the current values. */
+  children: (values: PlaygroundValues<C>) => ReactNode;
+  /** The component's name, for the code in the footer. Leave it out for no footer. */
+  name?: string;
+  code?: never;
+};
+
+/** A plain canvas, as many as a page needs: sizes, traits, a change to the API. */
+type CanvasOnly = Shell & {
+  controls?: never;
+  /** What's on the canvas. Several things sit in a row, 16px apart, and wrap. */
+  children: ReactNode;
+  /** Code for the footer. Leave it out for no footer. */
+  code?: string;
+  name?: never;
+};
+
+export type CanvasPlaygroundProps<C extends Record<string, PlaygroundControl> = Record<string, never>> = WithProperties<C> | CanvasOnly;
+
+export function CanvasPlayground<const C extends Record<string, PlaygroundControl> = Record<string, never>>(props: CanvasPlaygroundProps<C>) {
+  const { title, actions, className, children } = props;
+  const controls: Record<string, PlaygroundControl> = props.controls ?? {};
+  const hasControls = Object.keys(controls).length > 0;
+
   const initial = () => Object.fromEntries(Object.entries(controls).map(([k, c]) => [k, initialOf(c)]));
   const [values, setValues] = useState<Record<string, unknown>>(initial);
   const changed = Object.entries(controls).some(([k, c]) => values[k] !== initialOf(c));
 
+  const content = typeof children === "function" ? children(values as PlaygroundValues<C>) : children;
+  const code = hasControls ? (props.name ? jsx(props.name, controls, values) : undefined) : props.code;
+
   return (
     // At most 512px tall: the header and footer keep their size, the content row gives way, and the
-    // properties panel scrolls when its controls don't fit. The canvas never gets shorter than 240px.
+    // properties panel scrolls when its controls don't fit. The canvas never gets shorter than 160px,
+    // or 240px beside properties.
     <div className={cn("flex max-h-128 min-w-0 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
-      <div className="flex shrink-0 items-center gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
-        <span className="min-w-0 flex-1 truncate text-label-14-medium text-primary">{title}</span>
-        {actions}
-        <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
-      </div>
-      <div className="flex min-h-60 flex-1">
-        <div className="flex min-w-0 flex-1 items-center justify-center overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8">
-          {children(values as PlaygroundValues<C>)}
+      {title || actions ? (
+        <div className="flex shrink-0 items-center gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
+          <span className="min-w-0 flex-1 truncate text-label-14-medium text-primary">{title}</span>
+          {actions}
+          {hasControls ? (
+            <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
+          ) : null}
         </div>
-        <div
-          role="group"
-          aria-label="Properties"
-          className="flex w-panel shrink-0 flex-col gap-4 overflow-y-auto border-l border-divider-secondary p-4 [scrollbar-width:thin] *:shrink-0"
-        >
-          {Object.entries(controls).map(([key, c]) => (
-            <ControlRow key={key} name={key} c={c} value={values[key]} onChange={(v) => setValues((prev) => ({ ...prev, [key]: v }))} />
-          ))}
+      ) : null}
+      <div className={cn("flex flex-1", hasControls ? "min-h-60" : "min-h-40")}>
+        <div className="flex min-w-0 flex-1 flex-wrap content-center items-center justify-center gap-4 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8">
+          {content}
         </div>
+        {hasControls ? (
+          <div
+            role="group"
+            aria-label="Properties"
+            className="flex w-panel shrink-0 flex-col gap-4 overflow-y-auto border-l border-divider-secondary p-4 [scrollbar-width:thin] *:shrink-0"
+          >
+            {Object.entries(controls).map(([key, c]) => (
+              <ControlRow key={key} name={key} c={c} value={values[key]} onChange={(v) => setValues((prev) => ({ ...prev, [key]: v }))} />
+            ))}
+          </div>
+        ) : null}
       </div>
-      {name ? (
+      {code ? (
         // p-1 plus the code block's own row padding: 8px top and bottom, 16px left, 8px right, like the header.
         <div className="shrink-0 border-t border-divider-secondary p-1">
-          <CodeBlock frame={false} language="tsx" code={jsx(name, controls, values)} />
+          <CodeBlock frame={false} language="tsx" code={code} />
         </div>
       ) : null}
     </div>

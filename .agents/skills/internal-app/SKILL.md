@@ -61,8 +61,9 @@ display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria)
              CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
              EmptyState (icon, title, description, actions)
-             CanvasPlayground (one component, live, with control.enum / control.boolean / control.text
-             properties beside it and its JSX under it; the showcase on a component's page)
+             CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, code a footer;
+             as many plain canvases per page as needed, one per trait; at most one with controls
+             (control.enum / control.boolean / control.text) and name, the page's playground)
 form         Field (label, description, error, invalid) around one Input or Select
              Input (sm md lg; icon, end)   Select (items, placeholder; sm md lg)
              Switch (on or off, takes effect at once; label)
