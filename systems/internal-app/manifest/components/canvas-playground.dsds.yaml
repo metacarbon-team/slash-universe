@@ -64,7 +64,7 @@ entries:
         title: Anatomy
         items:
           - term: header
-            definition: The title in `text-label-13-medium` and a reset icon button, on a divider. 8px top and bottom, 16px at the start, 8px at the end; 44px tall.
+            definition: The title in `text-label-14`, the base label, and a reset icon button, on a divider. 8px top and bottom, 16px at the start, 8px at the end; 44px tall.
           - term: content row
             definition: The canvas and the properties panel side by side. Takes the height left in the playground, which is at most 512px tall.
           - term: canvas
