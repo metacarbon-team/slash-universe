@@ -850,45 +850,125 @@ function SelectSpecimen() {
   );
 }
 
+// Overlays open from their triggers, so each canvas shows the trigger and says to open it.
+
+// Each in its entry's order, the default first.
+const POPOVER_SIDES = ["bottom", "top", "left", "right"] as const;
+const TOOLTIP_SIDES = ["top", "bottom", "left", "right"] as const;
+const sideName = (side: string) => side[0].toUpperCase() + side.slice(1);
+
 function MenuSpecimen() {
   const [sort, setSort] = useState("changed");
   return (
-    <div className="flex flex-col">
-      <Row label="actions">
-        <Menu>
-          <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />
-          <MenuPopup className="w-56">
-            <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
-            <MenuItem icon={<LinkSimple />} meta="⌘L">
-              Copy link
-            </MenuItem>
-            <MenuItem icon={<Copy />} disabled>
-              Duplicate
-            </MenuItem>
-            <MenuSeparator />
-            <MenuItem icon={<Trash />} destructive>
-              Delete canvas
-            </MenuItem>
-          </MenuPopup>
-        </Menu>
-        <Note>Open it: icons, meta, a disabled item, a destructive one last.</Note>
-      </Row>
-      <Row label="choices">
-        <Menu>
-          <MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />
-          <MenuPopup className="w-56">
-            <MenuGroup>
-              <MenuGroupLabel>Sort by</MenuGroupLabel>
-              <MenuRadioGroup value={sort} onValueChange={(v: string) => setSort(v)}>
-                <MenuRadioItem value="changed">Date changed</MenuRadioItem>
-                <MenuRadioItem value="created">Date created</MenuRadioItem>
-                <MenuRadioItem value="name">Name</MenuRadioItem>
-              </MenuRadioGroup>
-            </MenuGroup>
-          </MenuPopup>
-        </Menu>
-        <Note>A pick-one menu, grouped under a label.</Note>
-      </Row>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-actions"
+        title="Actions"
+        description="Actions on one thing, like a canvas. Icons before labels, a shortcut as meta, a disabled item, and the destructive one last after a separator. Open it."
+        code={[
+          `<Menu>`,
+          `  <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />`,
+          `  <MenuPopup>`,
+          `    <MenuItem icon={<PencilSimple />}>Rename</MenuItem>`,
+          `    <MenuItem icon={<LinkSimple />} meta="⌘L">Copy link</MenuItem>`,
+          `    <MenuItem icon={<Copy />} disabled>Duplicate</MenuItem>`,
+          `    <MenuSeparator />`,
+          `    <MenuItem icon={<Trash />} destructive>Delete canvas</MenuItem>`,
+          `  </MenuPopup>`,
+          `</Menu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · meta · disabled · destructive">
+          <Menu>
+            <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />
+            <MenuPopup className="w-56">
+              <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
+              <MenuItem icon={<LinkSimple />} meta="⌘L">
+                Copy link
+              </MenuItem>
+              <MenuItem icon={<Copy />} disabled>
+                Duplicate
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem icon={<Trash />} destructive>
+                Delete canvas
+              </MenuItem>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-choices"
+        title="Choices"
+        description="Pick one, like a sort order: a check on the current choice, and a pick closes the menu. A button with a caret opens it."
+        code={[
+          `<Menu>`,
+          `  <MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`,
+          `  <MenuPopup>`,
+          `    <MenuGroup>`,
+          `      <MenuGroupLabel>Sort by</MenuGroupLabel>`,
+          `      <MenuRadioGroup value={sort} onValueChange={setSort}>`,
+          `        <MenuRadioItem value="changed">Date changed</MenuRadioItem>`,
+          `        <MenuRadioItem value="created">Date created</MenuRadioItem>`,
+          `        <MenuRadioItem value="name">Name</MenuRadioItem>`,
+          `      </MenuRadioGroup>`,
+          `    </MenuGroup>`,
+          `  </MenuPopup>`,
+          `</Menu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="radio">
+          <Menu>
+            <MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />
+            <MenuPopup className="w-56">
+              <MenuGroup>
+                <MenuGroupLabel>Sort by</MenuGroupLabel>
+                <MenuRadioGroup value={sort} onValueChange={(v: string) => setSort(v)}>
+                  <MenuRadioItem value="changed">Date changed</MenuRadioItem>
+                  <MenuRadioItem value="created">Date created</MenuRadioItem>
+                  <MenuRadioItem value="name">Name</MenuRadioItem>
+                </MenuRadioGroup>
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-groups"
+        title="Groups"
+        description="Related items under a small label, split by separators. A small tile can stand in for an icon, like a space's. Keep a menu under ten items."
+        code={[
+          `<MenuPopup>`,
+          `  <MenuItem icon={<PencilSimple />}>Rename</MenuItem>`,
+          `  <MenuItem icon={<LinkSimple />}>Copy link</MenuItem>`,
+          `  <MenuSeparator />`,
+          `  <MenuGroup>`,
+          `    <MenuGroupLabel>Move to</MenuGroupLabel>`,
+          `    <MenuItem icon={<Avatar icon={<Browser />} shape="square" size="sm" />}>App design</MenuItem>`,
+          `    …`,
+          `  </MenuGroup>`,
+          `</MenuPopup>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="group · label · separator">
+          <Menu>
+            <MenuTrigger render={<Button iconEnd={<CaretDown />}>Canvas</Button>} />
+            <MenuPopup className="w-60">
+              <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
+              <MenuItem icon={<LinkSimple />}>Copy link</MenuItem>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuGroupLabel>Move to</MenuGroupLabel>
+                {SPACES.map((s) => (
+                  <MenuItem key={s.value} icon={<Avatar icon={s.icon} shape="square" size="sm" />} meta={s.meta}>
+                    {s.name}
+                  </MenuItem>
+                ))}
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
@@ -900,123 +980,281 @@ const LINKS = [
   { name: "Explorations", app: "Paper" },
 ];
 
+/** A canvas's links: content, not actions. Rows sized from padding, like menu items. */
+function LinkRows() {
+  return LINKS.map((l) => (
+    <a
+      key={l.name}
+      href="#popover"
+      className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-label-14 transition outline-none hover:bg-muted focus-visible:bg-muted"
+    >
+      <LinkSimple className="size-icon-md shrink-0 text-secondary" />
+      <span className="min-w-0 flex-1 truncate">{l.name}</span>
+      <span className="text-label-12 text-tertiary">{l.app}</span>
+    </a>
+  ));
+}
+
 function PopoverSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="links">
-        <Popover>
-          <PopoverTrigger
-            render={
-              <Button size="sm" icon={<LinkSimple />} aria-label={`${LINKS.length} links`}>
-                {LINKS.length}
-              </Button>
-            }
-          />
-          <PopoverPopup title="Links" meta={LINKS.length}>
-            {LINKS.map((l) => (
-              <a
-                key={l.name}
-                href="#popover"
-                className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-label-14 transition outline-none hover:bg-muted focus-visible:bg-muted"
-              >
-                <LinkSimple className="size-icon-md shrink-0 text-secondary" />
-                <span className="min-w-0 flex-1 truncate">{l.name}</span>
-                <span className="text-label-12 text-tertiary">{l.app}</span>
-              </a>
-            ))}
-          </PopoverPopup>
-        </Popover>
-        <Note>Content, not actions: a canvas&apos;s links.</Note>
-      </Row>
-      <Row label="form">
-        <Popover>
-          <PopoverTrigger render={<Button iconEnd={<CaretDown />}>Changed</Button>} />
-          <PopoverPopup title="Changed">
-            <div className="flex flex-col gap-3 px-2 pt-1 pb-2">
-              <Select aria-label="Changed within" items={[{ value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }]} defaultValue="30" />
-              <div className="flex justify-end gap-2">
-                <Button size="sm" variant="ghost">
-                  Clear
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-content"
+        title="Content"
+        description="Something to read or follow, not a list of actions, like a canvas's links. A heading row names it, with a count at the end. Open it."
+        code={[
+          `<Popover>`,
+          `  <PopoverTrigger render={<Button size="sm" icon={<LinkSimple />} aria-label="4 links">4</Button>} />`,
+          `  <PopoverPopup title="Links" meta={4}>`,
+          `    <a href="…" className="flex items-center gap-2 rounded-sm px-2 py-1.5 …">…</a>`,
+          `  </PopoverPopup>`,
+          `</Popover>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="title · meta">
+          <Popover>
+            <PopoverTrigger
+              render={
+                <Button size="sm" icon={<LinkSimple />} aria-label={`${LINKS.length} links`}>
+                  {LINKS.length}
                 </Button>
-                <Button size="sm" variant="cta">
-                  Apply
-                </Button>
+              }
+            />
+            <PopoverPopup title="Links" meta={LINKS.length}>
+              <LinkRows />
+            </PopoverPopup>
+          </Popover>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-form"
+        title="A small form"
+        description="A filter or a setting that takes a moment, like when a canvas changed. Anything longer belongs in a dialog or a side panel."
+        code={[
+          `<Popover>`,
+          `  <PopoverTrigger render={<Button iconEnd={<CaretDown />}>Changed</Button>} />`,
+          `  <PopoverPopup title="Changed">`,
+          `    <Select aria-label="Changed within" items={ranges} defaultValue="30" />`,
+          `    <Button size="sm" variant="ghost">Clear</Button>`,
+          `    <Button size="sm" variant="cta">Apply</Button>`,
+          `  </PopoverPopup>`,
+          `</Popover>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="title">
+          <Popover>
+            <PopoverTrigger render={<Button iconEnd={<CaretDown />}>Changed</Button>} />
+            <PopoverPopup title="Changed">
+              <div className="flex flex-col gap-3 px-2 pt-1 pb-2">
+                <Select aria-label="Changed within" items={[{ value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }]} defaultValue="30" />
+                <div className="flex justify-end gap-2">
+                  <Button size="sm" variant="ghost">
+                    Clear
+                  </Button>
+                  <Button size="sm" variant="cta">
+                    Apply
+                  </Button>
+                </div>
               </div>
-            </div>
-          </PopoverPopup>
-        </Popover>
-        <Note>A small filter form.</Note>
-      </Row>
+            </PopoverPopup>
+          </Popover>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sides"
+        title="Sides"
+        description="Below by default, and it flips when there's no room. Above, like from the account box at the bottom of the sidebar."
+        code={POPOVER_SIDES.map((side) => `<PopoverPopup title="Links"${side === "bottom" ? "" : ` side="${side}"`}>…</PopoverPopup>`).join("\n")}
+      >
+        {POPOVER_SIDES.map((side) => (
+          <CanvasPlayground.Item key={side} caption={side}>
+            <Popover>
+              <PopoverTrigger render={<Button size="sm">{sideName(side)}</Button>} />
+              <PopoverPopup title="Links" meta={LINKS.length} side={side}>
+                <LinkRows />
+              </PopoverPopup>
+            </Popover>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
     </div>
   );
 }
 
 function DialogSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="task">
-        <Dialog>
-          <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />
-          <DialogPopup
-            icon={<Sparkle />}
-            title="Connect Claude"
-            description="Claude builds canvases right here, with the Slash app system and a mock API. People review."
-          >
-            <DialogBody>
-              <Field label="Claude Code">
-                <CodeBlock language="shell" code="claude mcp add slash-universe https://universe.example.com/mcp" />
-              </Field>
-              <Field label="MCP server">
-                <Input readOnly defaultValue="https://universe.example.com/mcp" />
-              </Field>
-            </DialogBody>
-            <DialogFooter>
-              <span className="mr-auto flex items-center gap-2 text-label-13 text-secondary">
-                <span className="size-1.5 rounded-full bg-success-solid" />
-                Connected as Maya Chen · Builder
-              </span>
-              <Button variant="cta" icon={<Copy />}>
-                Copy prompt for chat
-              </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </Dialog>
-      </Row>
-      <Row label="confirm">
-        <Dialog>
-          <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />
-          <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too. This can't be undone.">
-            <DialogFooter>
-              <DialogClose render={<Button variant="ghost">Cancel</Button>} />
-              <Button variant="danger-bold" icon={<Trash />}>
-                Delete canvas
-              </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </Dialog>
-      </Row>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-task"
+        title="Task"
+        description="A task that has to finish or be cancelled before going on, like connecting Claude. An icon tile, a description, and a footer with a status at the start. Open it."
+        code={[
+          `<Dialog>`,
+          `  <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />`,
+          `  <DialogPopup icon={<Sparkle />} title="Connect Claude" description="…">`,
+          `    <DialogBody>…</DialogBody>`,
+          `    <DialogFooter>`,
+          `      <span className="mr-auto …">Connected as Maya Chen · Builder</span>`,
+          `      <Button variant="cta" icon={<Copy />}>Copy prompt for chat</Button>`,
+          `    </DialogFooter>`,
+          `  </DialogPopup>`,
+          `</Dialog>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · description · footer">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />
+            <DialogPopup
+              icon={<Sparkle />}
+              title="Connect Claude"
+              description="Claude builds canvases right here, with the Slash app system and a mock API. People review."
+            >
+              <DialogBody>
+                <Field label="Claude Code">
+                  <CodeBlock language="shell" code="claude mcp add slash-universe https://universe.example.com/mcp" />
+                </Field>
+                <Field label="MCP server">
+                  <Input readOnly defaultValue="https://universe.example.com/mcp" />
+                </Field>
+              </DialogBody>
+              <DialogFooter>
+                <span className="mr-auto flex items-center gap-2 text-label-13 text-secondary">
+                  <span className="size-1.5 rounded-full bg-success-solid" />
+                  Connected as Maya Chen · Builder
+                </span>
+                <Button variant="cta" icon={<Copy />}>
+                  Copy prompt for chat
+                </Button>
+              </DialogFooter>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-form"
+        title="A form"
+        description="A short form, titled with what it does. Cancel, then the main action last in the footer."
+        code={[
+          `<DialogPopup title="Rename canvas">`,
+          `  <DialogBody>`,
+          `    <Field label="Name"><Input defaultValue="Submission policy" /></Field>`,
+          `  </DialogBody>`,
+          `  <DialogFooter>`,
+          `    <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
+          `    <Button variant="cta">Rename</Button>`,
+          `  </DialogFooter>`,
+          `</DialogPopup>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="body · footer">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
+            <DialogPopup title="Rename canvas">
+              <DialogBody>
+                <Field label="Name" description="People see this in the canvases table.">
+                  <Input defaultValue="Submission policy" />
+                </Field>
+              </DialogBody>
+              <DialogFooter>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Rename</Button>} />
+              </DialogFooter>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-confirm"
+        title="Confirm a delete"
+        description="A danger button opens it; the title asks, the description says what goes with it. The last button is danger bold and says what it deletes."
+        code={[
+          `<Dialog>`,
+          `  <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />`,
+          `  <DialogPopup`,
+          `    title="Delete Submission policy?"`,
+          `    description="Its versions, comments and links go too. This can't be undone."`,
+          `  >`,
+          `    <DialogFooter>`,
+          `      <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
+          `      <Button variant="danger-bold" icon={<Trash />}>Delete canvas</Button>`,
+          `    </DialogFooter>`,
+          `  </DialogPopup>`,
+          `</Dialog>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="description · footer">
+          <Dialog>
+            <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />
+            <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too. This can't be undone.">
+              <DialogFooter>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <Button variant="danger-bold" icon={<Trash />}>
+                  Delete canvas
+                </Button>
+              </DialogFooter>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
 
 function TooltipSpecimen() {
   return (
-    <div className="flex flex-col">
-      <Row label="side">
-        {(["top", "right", "bottom", "left"] as const).map((side) => (
-          <Tooltip key={side} content={`On the ${side}`} side={side}>
-            <Button size="sm">{side}</Button>
-          </Tooltip>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-sides"
+        title="Sides"
+        description="Above by default, and it flips when there's no room. To the right, like beside a collapsed sidebar. Hover or focus each."
+        code={TOOLTIP_SIDES.map((side) => `<Tooltip content="Copy link"${side === "top" ? "" : ` side="${side}"`}>…</Tooltip>`).join("\n")}
+      >
+        {TOOLTIP_SIDES.map((side) => (
+          <CanvasPlayground.Item key={side} caption={side}>
+            <Tooltip content="Copy link" side={side}>
+              <Button size="sm" icon={<LinkSimple />}>
+                {sideName(side)}
+              </Button>
+            </Tooltip>
+          </CanvasPlayground.Item>
         ))}
-      </Row>
-      <Row label="shortcut">
-        <Tooltip content="Search  /">
-          <Button size="sm" variant="ghost" icon={<MagnifyingGlass />}>
-            Search
-          </Button>
-        </Tooltip>
-        <Note>Move between tooltips: the next one opens at once.</Note>
-      </Row>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-shortcuts"
+        title="Shortcuts"
+        description="A shortcut for a control that already shows its name. Move from one to the next: the next opens at once, without the delay or the fade."
+        code={[
+          `<Tooltip content="/">`,
+          `  <Button size="sm" variant="ghost" icon={<MagnifyingGlass />}>Search</Button>`,
+          `</Tooltip>`,
+          `<Tooltip content="⌘L">`,
+          `  <Button size="sm" variant="ghost" icon={<LinkSimple />}>Copy link</Button>`,
+          `</Tooltip>`,
+          `<Tooltip content="C">`,
+          `  <Button size="sm" variant="ghost" icon={<Plus />}>New canvas</Button>`,
+          `</Tooltip>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="instant">
+          <span className="flex items-center gap-1">
+            <Tooltip content="/">
+              <Button size="sm" variant="ghost" icon={<MagnifyingGlass />}>
+                Search
+              </Button>
+            </Tooltip>
+            <Tooltip content="⌘L">
+              <Button size="sm" variant="ghost" icon={<LinkSimple />}>
+                Copy link
+              </Button>
+            </Tooltip>
+            <Tooltip content="C">
+              <Button size="sm" variant="ghost" icon={<Plus />}>
+                New canvas
+              </Button>
+            </Tooltip>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
@@ -1767,6 +2005,198 @@ function SelectPlayground() {
   );
 }
 
+// Overlay playgrounds: change a property, then open the popup again to see it.
+
+const PLACEMENT = {
+  side: control.enum(POPOVER_SIDES, { as: "segmented" }),
+  align: control.enum(["start", "center", "end"]),
+};
+
+/** ` side="top" align="end"`, leaving out defaults. */
+const placementCode = (p: { side: string; align: string }, defaults = { side: "bottom", align: "start" }) =>
+  `${p.side === defaults.side ? "" : ` side="${p.side}"`}${p.align === defaults.align ? "" : ` align="${p.align}"`}`;
+
+const MENU_CONTROLS = {
+  ...PLACEMENT,
+  icons: control.boolean({ label: "Item icons" }),
+  meta: control.boolean({ label: "Item meta" }),
+  disabled: control.boolean({ label: "Disabled item" }),
+  destructive: control.boolean({ label: "Destructive item" }),
+};
+
+function menuCode(p: PlaygroundValues<typeof MENU_CONTROLS>) {
+  const icon = (name: string) => (p.icons ? ` icon={<${name} />}` : "");
+  return [
+    `<Menu>`,
+    `  <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />`,
+    `  <MenuPopup${placementCode(p)}>`,
+    `    <MenuItem${icon("PencilSimple")}>Rename</MenuItem>`,
+    `    <MenuItem${icon("LinkSimple")}${p.meta ? ` meta="⌘L"` : ""}>Copy link</MenuItem>`,
+    `    <MenuItem${icon("Copy")}${p.disabled ? " disabled" : ""}>Duplicate</MenuItem>`,
+    ...(p.destructive ? [`    <MenuSeparator />`, `    <MenuItem${icon("Trash")} destructive>Delete canvas</MenuItem>`] : []),
+    `  </MenuPopup>`,
+    `</Menu>`,
+  ].join("\n");
+}
+
+function MenuPlayground() {
+  return (
+    <CanvasPlayground title="Menu" controls={MENU_CONTROLS} code={menuCode}>
+      {(p) => (
+        <Menu>
+          <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />
+          <MenuPopup side={p.side} align={p.align} className="w-56">
+            <MenuItem icon={p.icons ? <PencilSimple /> : undefined}>Rename</MenuItem>
+            <MenuItem icon={p.icons ? <LinkSimple /> : undefined} meta={p.meta ? "⌘L" : undefined}>
+              Copy link
+            </MenuItem>
+            <MenuItem icon={p.icons ? <Copy /> : undefined} disabled={p.disabled}>
+              Duplicate
+            </MenuItem>
+            {p.destructive ? (
+              <>
+                <MenuSeparator />
+                <MenuItem icon={p.icons ? <Trash /> : undefined} destructive>
+                  Delete canvas
+                </MenuItem>
+              </>
+            ) : null}
+          </MenuPopup>
+        </Menu>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const POPOVER_CONTROLS = {
+  title: control.text("Links"),
+  meta: control.boolean({ label: "Count" }),
+  ...PLACEMENT,
+};
+
+function popoverCode(p: PlaygroundValues<typeof POPOVER_CONTROLS>) {
+  const props = `${p.title ? ` title="${p.title}"` : ""}${p.meta ? ` meta={${LINKS.length}}` : ""}${placementCode(p)}`;
+  return [
+    `<Popover>`,
+    `  <PopoverTrigger render={<Button size="sm" icon={<LinkSimple />} aria-label="${LINKS.length} links">${LINKS.length}</Button>} />`,
+    `  <PopoverPopup${props}>…</PopoverPopup>`,
+    `</Popover>`,
+  ].join("\n");
+}
+
+function PopoverPlayground() {
+  return (
+    <CanvasPlayground title="Popover" controls={POPOVER_CONTROLS} code={popoverCode}>
+      {(p) => (
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button size="sm" icon={<LinkSimple />} aria-label={`${LINKS.length} links`}>
+                {LINKS.length}
+              </Button>
+            }
+          />
+          <PopoverPopup title={p.title || undefined} meta={p.meta ? LINKS.length : undefined} side={p.side} align={p.align}>
+            <LinkRows />
+          </PopoverPopup>
+        </Popover>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const DIALOG_CONTROLS = {
+  title: control.text("Rename canvas"),
+  description: control.boolean(),
+  icon: control.boolean({ label: "Icon tile" }),
+  footer: control.boolean({ default: true }),
+};
+
+const DIALOG_DESCRIPTION = "People see the name in the canvases table and in links.";
+
+function dialogCode(p: PlaygroundValues<typeof DIALOG_CONTROLS>) {
+  const props = [p.icon && "icon={<PencilSimple />}", `title="${p.title || "Rename canvas"}"`, p.description && `description="${DIALOG_DESCRIPTION}"`].filter(
+    Boolean,
+  ) as string[];
+  // Props on lines of their own once they don't fit on one.
+  const open = props.join(" ").length > 64 ? [`  <DialogPopup`, ...props.map((s) => `    ${s}`), `  >`] : [`  <DialogPopup ${props.join(" ")}>`];
+  return [
+    `<Dialog>`,
+    `  <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />`,
+    ...open,
+    `    <DialogBody>`,
+    `      <Field label="Name"><Input defaultValue="Submission policy" /></Field>`,
+    `    </DialogBody>`,
+    ...(p.footer
+      ? [
+          `    <DialogFooter>`,
+          `      <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
+          `      <Button variant="cta">Rename</Button>`,
+          `    </DialogFooter>`,
+        ]
+      : []),
+    `  </DialogPopup>`,
+    `</Dialog>`,
+  ].join("\n");
+}
+
+function DialogPlayground() {
+  return (
+    <CanvasPlayground title="Dialog" controls={DIALOG_CONTROLS} code={dialogCode}>
+      {(p) => (
+        <Dialog>
+          <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
+          <DialogPopup
+            title={p.title || "Rename canvas"}
+            description={p.description ? DIALOG_DESCRIPTION : undefined}
+            icon={p.icon ? <PencilSimple /> : undefined}
+          >
+            <DialogBody>
+              <Field label="Name">
+                <Input defaultValue="Submission policy" />
+              </Field>
+            </DialogBody>
+            {p.footer ? (
+              <DialogFooter>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Rename</Button>} />
+              </DialogFooter>
+            ) : null}
+          </DialogPopup>
+        </Dialog>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const TOOLTIP_CONTROLS = {
+  content: control.text("⌘L"),
+  side: control.enum(TOOLTIP_SIDES, { as: "segmented" }),
+  align: control.enum(["center", "start", "end"]),
+};
+
+function TooltipPlayground() {
+  return (
+    <CanvasPlayground
+      title="Tooltip"
+      controls={TOOLTIP_CONTROLS}
+      code={(p) =>
+        [
+          `<Tooltip content="${p.content}"${placementCode(p, { side: "top", align: "center" })}>`,
+          `  <Button icon={<LinkSimple />}>Copy link</Button>`,
+          `</Tooltip>`,
+        ].join("\n")
+      }
+    >
+      {(p) => (
+        <Tooltip content={p.content || "⌘L"} side={p.side} align={p.align}>
+          <Button icon={<LinkSimple />}>Copy link</Button>
+        </Tooltip>
+      )}
+    </CanvasPlayground>
+  );
+}
+
 /** The playground's own examples: each optional part on and off. The bare canvas comes first, since it can't have a title. */
 function CanvasPlaygroundSpecimen() {
   return (
@@ -2094,6 +2524,14 @@ export function Playground({ id }: { id: string }) {
       return <FieldPlayground />;
     case "select":
       return <SelectPlayground />;
+    case "menu":
+      return <MenuPlayground />;
+    case "popover":
+      return <PopoverPlayground />;
+    case "dialog":
+      return <DialogPlayground />;
+    case "tooltip":
+      return <TooltipPlayground />;
     case "table":
       return <TablePlayground />;
     default:
@@ -2104,7 +2542,19 @@ export function Playground({ id }: { id: string }) {
 // ---- Switch -------------------------------------------------------------------------
 
 // Specimens that are made of canvases bring their own frames; the rest sit in one.
-const OWN_CANVASES = new Set(["button", "icon-button", "avatar", "badge", "input", "field", "select", "canvas-playground", "spec-tree", "table", "segmented-control"]);
+const OWN_CANVASES = new Set([
+  "button",
+  "icon-button",
+  "avatar",
+  "badge",
+  "input",
+  "field",
+  "select",
+  "menu",
+  "popover",
+  "dialog",
+  "tooltip",
+  "canvas-playground", "spec-tree", "table", "segmented-control"]);
 
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
   const content = <SpecimenContent id={id} yaml={yaml} />;
