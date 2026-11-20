@@ -35,6 +35,11 @@ entries:
         description: A line under the title, saying what the canvas shows or when to use it. Needs a title; it takes the place of a caption above the canvas.
       - kind: boolean
         traitType: variant
+        id: caption
+        name: Item captions
+        description: A small caption under each thing on the canvas, from CanvasPlayground.Item, usually the prop value it shows, like `cta` or `sm`. Captions line up along the bottom.
+      - kind: boolean
+        traitType: variant
         id: controls
         name: Properties
         description: A properties panel beside the canvas, shown when there are controls. Makes it a playground; one per page.
@@ -83,7 +88,9 @@ entries:
           - term: content row
             definition: The canvas, and the properties panel beside it when there is one. Takes the height left in the playground, which is at most 512px tall.
           - term: canvas
-            definition: "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 16px apart, and wraps; it's live: hover, press and focus work."
+            definition: "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; it's live: hover, press and focus work."
+          - term: item caption
+            definition: "Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up."
           - term: properties
             definition: "Optional. `w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit."
           - term: footer
@@ -97,6 +104,8 @@ entries:
             statement: Give a page at most one canvas with properties, the playground, above its examples. The examples show every case at once; the playground lets people try combinations.
           - level: should
             statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title, a one-line description and its code. Use them for any page of the design system, including a change to an API.
+          - level: should
+            statement: Caption each thing on an example canvas with the prop value it shows, like `default` or `cta`, in CanvasPlayground.Item. Join two values with a middle dot, like `cta · loading`.
           - level: should-not
             statement: Leave the title off a canvas that sits among others. Without one, people can't tell what it shows.
           - level: should-not

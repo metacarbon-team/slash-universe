@@ -17,8 +17,13 @@
 // to the API:
 //
 //   <CanvasPlayground title="Sizes" description="Small is for table rows and toolbars." code={`<Button size="sm">Small</Button>`}>
-//     <Button size="sm">Small</Button>
+//     <CanvasPlayground.Item caption="sm">
+//       <Button size="sm">Small</Button>
+//     </CanvasPlayground.Item>
 //   </CanvasPlayground>
+//
+// CanvasPlayground.Item puts a small caption under one thing on the canvas,
+// like the variant or size it shows. Captions line up along the bottom.
 //
 // As the playground, one per page, with properties:
 //
@@ -181,7 +186,7 @@ type WithProperties<C extends Record<string, PlaygroundControl>> = Shell & {
 /** A plain canvas, as many as a page needs: sizes, traits, a change to the API. */
 type CanvasOnly = Shell & {
   controls?: never;
-  /** What's on the canvas. Several things sit in a row, 16px apart, and wrap. */
+  /** What's on the canvas. Several things sit in a row, 24px apart, and wrap. Wrap each in CanvasPlayground.Item for a caption. */
   children: ReactNode;
   /** Code for the footer. Leave it out for no footer. */
   code?: string;
@@ -223,7 +228,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
         </div>
       ) : null}
       <div className={cn("flex flex-1", hasControls ? "min-h-60" : "min-h-40")}>
-        <div className="flex min-w-0 flex-1 flex-wrap content-center items-center justify-center gap-4 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8">
+        <div className="flex min-w-0 flex-1 flex-wrap content-center items-center justify-center gap-6 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8">
           {content}
         </div>
         {hasControls ? (
@@ -247,3 +252,26 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
     </div>
   );
 }
+
+export type CanvasItemProps = {
+  /** What this one shows, usually the prop value: `default`, `cta`, `sm`. */
+  caption: ReactNode;
+  children: ReactNode;
+  className?: string;
+};
+
+/**
+ * One thing on a canvas with a small caption under it. It stretches to the
+ * row's height and keeps its caption at the bottom, so captions line up even
+ * when the things above them differ in size.
+ */
+function CanvasItem({ caption, children, className }: CanvasItemProps) {
+  return (
+    <figure className={cn("flex flex-col items-center gap-2 self-stretch", className)}>
+      <div className="flex flex-1 items-center justify-center">{children}</div>
+      <figcaption className="text-mono-label-12 text-tertiary">{caption}</figcaption>
+    </figure>
+  );
+}
+
+CanvasPlayground.Item = CanvasItem;

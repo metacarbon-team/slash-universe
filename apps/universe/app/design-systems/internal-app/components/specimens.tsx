@@ -139,20 +139,36 @@ function ButtonSpecimen() {
           `<Button variant="danger-bold">Revoke all sessions</Button>`,
         ].join("\n")}
       >
-        <Button>Save draft</Button>
-        <Button variant="cta">Invite member</Button>
-        <Button variant="ghost">Cancel</Button>
-        <Button variant="danger">Delete canvas</Button>
-        <Button variant="danger-bold">Revoke all sessions</Button>
+        <CanvasPlayground.Item caption="default">
+          <Button>Save draft</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="cta">
+          <Button variant="cta">Invite member</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="ghost">
+          <Button variant="ghost">Cancel</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="danger">
+          <Button variant="danger">Delete canvas</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="danger-bold">
+          <Button variant="danger-bold">Revoke all sessions</Button>
+        </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
         title="Sizes"
         description="Medium, 32px, is the default. Small for table rows and toolbars, large beside a large select."
         code={[`<Button size="sm">Small</Button>`, `<Button>Medium</Button>`, `<Button size="lg">Large</Button>`].join("\n")}
       >
-        <Button size="sm">Small</Button>
-        <Button>Medium</Button>
-        <Button size="lg">Large</Button>
+        <CanvasPlayground.Item caption="sm">
+          <Button size="sm">Small</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <Button>Medium</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <Button size="lg">Large</Button>
+        </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
         title="Icons"
@@ -163,13 +179,19 @@ function ButtonSpecimen() {
           `<Button variant="ghost" iconEnd={<ArrowUpRight />}>Source</Button>`,
         ].join("\n")}
       >
-        <Button variant="cta" icon={<Plus />}>
-          New canvas
-        </Button>
-        <Button iconEnd={<CaretDown />}>Sort</Button>
-        <Button variant="ghost" iconEnd={<ArrowUpRight />}>
-          Source
-        </Button>
+        <CanvasPlayground.Item caption="icon">
+          <Button variant="cta" icon={<Plus />}>
+            New canvas
+          </Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="iconEnd">
+          <Button iconEnd={<CaretDown />}>Sort</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="ghost · iconEnd">
+          <Button variant="ghost" iconEnd={<ArrowUpRight />}>
+            Source
+          </Button>
+        </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
         title="States"
@@ -181,14 +203,22 @@ function ButtonSpecimen() {
           `<Button variant="cta" loading>Publishing</Button>`,
         ].join("\n")}
       >
-        <Button disabled>Disabled</Button>
-        <Button variant="cta" disabled>
-          Disabled
-        </Button>
-        <Button loading>Saving</Button>
-        <Button variant="cta" loading>
-          Publishing
-        </Button>
+        <CanvasPlayground.Item caption="disabled">
+          <Button disabled>Disabled</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="cta · disabled">
+          <Button variant="cta" disabled>
+            Disabled
+          </Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="loading">
+          <Button loading>Saving</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="cta · loading">
+          <Button variant="cta" loading>
+            Publishing
+          </Button>
+        </CanvasPlayground.Item>
       </CanvasPlayground>
     </div>
   );
@@ -973,18 +1003,33 @@ function CanvasPlaygroundSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <CanvasPlayground>
-        <Badge dot="success">Live</Badge>
-        <Badge variant="warning" icon={<Flag />}>
-          3 off-system
-        </Badge>
+        <CanvasPlayground.Item caption='dot="success"'>
+          <Badge dot="success">Live</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='variant="warning"'>
+          <Badge variant="warning" icon={<Flag />}>
+            3 off-system
+          </Badge>
+        </CanvasPlayground.Item>
       </CanvasPlayground>
-      <CanvasPlayground title="Header" description="A title, and a line like this one when it helps. Without a title there's no header, as above.">
-        <Avatar name="Maya Chen" size="sm" />
-        <Avatar name="Maya Chen" />
-        <Avatar name="Maya Chen" size="lg" />
+      <CanvasPlayground
+        title="Header"
+        description="A title, and a line like this one when it helps. Without a title there's no header, as above. Under each thing, a caption with the prop value it shows."
+      >
+        <CanvasPlayground.Item caption="sm">
+          <Avatar name="Maya Chen" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <Avatar name="Maya Chen" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <Avatar name="Maya Chen" size="lg" />
+        </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground title="Code footer" description="The code for what's on the canvas, with a copy button." code={`<Badge dot="success">Live</Badge>`}>
-        <Badge dot="success">Live</Badge>
+        <CanvasPlayground.Item caption='dot="success"'>
+          <Badge dot="success">Live</Badge>
+        </CanvasPlayground.Item>
       </CanvasPlayground>
       <BadgePlayground title="Properties" description="Controls beside the canvas, and the code they make. One per page, above the examples." />
     </div>
