@@ -717,7 +717,7 @@ function TableSpecimen() {
                     <span className="text-tertiary">–</span>
                   )}
                 </TableCell>
-                <TableCell align="end" className="text-secondary">
+                <TableCell className="text-secondary">
                   {m.active}
                 </TableCell>
               </TableRow>
@@ -774,12 +774,22 @@ function TableSpecimen() {
         id="example-column-dividers"
         resizable
         title="Column dividers"
-        description="A line between columns, for values people compare across them, like a token in each theme."
-        code={[`<Table aria-label="Content colors" frame columnDividers>`, `  …`, `</Table>`].join("\n")}
+        description="A line between columns, for values people compare across them, like a token in each theme. The token column is nowrap, so a name never breaks at a dash."
+        code={[
+          `<Table aria-label="Content colors" frame columnDividers>`,
+          `  <TableHeader muted>`,
+          `    <TableColumn isRowHeader nowrap>Token</TableColumn>`,
+          `    …`,
+          `  </TableHeader>`,
+          `  …`,
+          `</Table>`,
+        ].join("\n")}
       >
         <Table aria-label="Content colors" frame columnDividers className="w-full">
           <TableHeader muted>
-            <TableColumn isRowHeader>Token</TableColumn>
+            <TableColumn isRowHeader nowrap>
+              Token
+            </TableColumn>
             <TableColumn>Light</TableColumn>
             <TableColumn>Dark</TableColumn>
           </TableHeader>
@@ -793,6 +803,45 @@ function TableSpecimen() {
                 <TableCell className="text-mono-label-13">{token}</TableCell>
                 <TableCell className="text-secondary">{light}</TableCell>
                 <TableCell className="text-secondary">{dark}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-truncate"
+        resizable
+        title="Truncate"
+        description="A column of text people scan, not read, cut to one line. Hover a cut summary for the whole of it. Narrow the canvas: the summary column gives way first."
+        code={[
+          `<Table aria-label="Canvases" frame>`,
+          `  <TableHeader>`,
+          `    <TableColumn isRowHeader nowrap>Canvas</TableColumn>`,
+          `    <TableColumn truncate>Summary</TableColumn>`,
+          `    <TableColumn align="end">Updated</TableColumn>`,
+          `  </TableHeader>`,
+          `  …`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Canvases" frame className="w-full">
+          <TableHeader>
+            <TableColumn isRowHeader nowrap>
+              Canvas
+            </TableColumn>
+            <TableColumn truncate>Summary</TableColumn>
+            <TableColumn align="end">Updated</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {[
+              ["Expense approvals", "Approve or send back an expense, with the receipt, the policy it breaks and who asked for it.", "2h ago"],
+              ["Card limits", "Raise a card's limit for a set time, then let it fall back on its own.", "Yesterday"],
+              ["Claude's notes", "What Claude checked on this canvas and flagged.", "Now"],
+            ].map(([name, summary, updated]) => (
+              <TableRow key={name} id={name}>
+                <TableCell className="text-label-14-medium">{name}</TableCell>
+                <TableCell className="text-secondary">{summary}</TableCell>
+                <TableCell className="text-secondary">{updated}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -989,7 +1038,7 @@ function AppShellSpecimen() {
                       {c.who}
                     </span>
                   </TableCell>
-                  <TableCell align="end" className="text-secondary">
+                  <TableCell className="text-secondary">
                     {c.changed}
                   </TableCell>
                 </TableRow>
@@ -1322,7 +1371,7 @@ function PlaygroundTable({ p }: { p: TableValues }) {
               <span className="text-label-14-medium">{c.name}</span>
               <span className="block text-body-13 text-secondary">{c.summary}</span>
             </TableCell>
-            <TableCell align="end" className="text-secondary">
+            <TableCell className="text-secondary">
               {c.updated}
             </TableCell>
           </TableRow>

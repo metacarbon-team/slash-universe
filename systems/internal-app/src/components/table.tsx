@@ -7,10 +7,10 @@
 //
 //   Table                  frame, columnDividers, verticalAlign
 //   ├─ TableHeader         muted, or visuallyHidden
-//   │  └─ TableColumn      align, allowsSorting
+//   │  └─ TableColumn      align, nowrap, truncate, allowsSorting
 //   └─ TableBody
 //      └─ TableRow         muted, dashed (the divider above it)
-//         └─ TableCell     align
+//         └─ TableCell     follows its column's align, nowrap and truncate, or sets its own
 //
 // Records, sitting straight on the panel:
 //
@@ -49,8 +49,9 @@ import {
   type TableHeaderProps as AriaTableHeaderProps,
   type TableProps as AriaTableProps,
 } from "react-aria-components";
-import { createContext, useContext, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { cn } from "../lib/tv";
+import { Tooltip } from "./tooltip";
 
 export type { Key, Selection, SortDescriptor } from "react-aria-components";
 
@@ -59,9 +60,33 @@ type Styled<P> = Omit<P, "className"> & { className?: string };
 
 const focusRing = "outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus";
 
-// What the table and its header say about every column and cell.
-const TableContext = createContext({ frame: false, columnDividers: false, verticalAlign: "middle" as "middle" | "baseline" });
+type ColumnOptions = { align?: Align; nowrap?: boolean; truncate?: boolean };
+
+// What the table and its header say about every column and cell. `columns` holds each column's
+// align and nowrap, in order, so a cell can follow its column.
+const TableContext = createContext({
+  frame: false,
+  columnDividers: false,
+  verticalAlign: "middle" as "middle" | "baseline",
+  columns: [] as ColumnOptions[],
+});
 const HeaderContext = createContext({ muted: false });
+
+/**
+ * Each column's align and nowrap, read from the TableColumns in the table's TableHeader. A cell
+ * learns its column's index only as it renders, and React Aria's table state isn't there yet when
+ * our cells are set up, so the table reads its header once and hands the options down. Columns
+ * built from a function (dynamic columns) can't be read: give their cells align and nowrap.
+ */
+function columnOptions(children: ReactNode): ColumnOptions[] {
+  const header = Children.toArray(children).find((c) => isValidElement(c) && c.type === TableHeader) as
+    | ReactElement<{ children?: unknown }>
+    | undefined;
+  if (!header || typeof header.props.children === "function") return [];
+  return Children.toArray(header.props.children as ReactNode)
+    .filter((c): c is ReactElement<TableColumnProps> => isValidElement(c) && c.type === TableColumn)
+    .map((c) => ({ align: c.props.align, nowrap: c.props.nowrap, truncate: c.props.truncate }));
+}
 
 export type TableProps = Styled<AriaTableProps> & {
   /**
@@ -78,7 +103,7 @@ export type TableProps = Styled<AriaTableProps> & {
 
 export function Table({ frame = false, columnDividers = false, verticalAlign = "middle", className, ...props }: TableProps) {
   const table = (
-    <TableContext.Provider value={{ frame, columnDividers, verticalAlign }}>
+    <TableContext.Provider value={{ frame, columnDividers, verticalAlign, columns: columnOptions(props.children as ReactNode) }}>
       <AriaTable
         className={cn(
           // Relative, so a visually hidden header stays inside the table.
@@ -116,11 +141,22 @@ export function TableHeader<T extends object>({ muted = false, visuallyHidden = 
 
 export type TableColumnProps = Styled<Omit<ColumnProps, "children">> & {
   children: ReactNode;
-  /** End-align numbers and dates, here and in their cells, which then stay on one line. */
+  /** End-align numbers and dates, here and in the column's cells, which then stay on one line. */
   align?: Align;
+  /**
+   * Keep the column's cells on one line, for values that read badly broken, like ids or emails.
+   * On for end-aligned columns, since numbers and dates never wrap; `nowrap={false}` turns it off.
+   */
+  nowrap?: boolean;
+  /**
+   * Cut the column's cells to one line with an ellipsis, and show the whole text in a tooltip on
+   * hover when it's cut. For plain text people scan, like a summary. The column gives way first
+   * when the table narrows, down to the width of its name.
+   */
+  truncate?: boolean;
 };
 
-export function TableColumn({ children, align = "start", className, ...props }: TableColumnProps) {
+export function TableColumn({ children, align = "start", nowrap: _nowrap, truncate: _truncate, className, ...props }: TableColumnProps) {
   const { frame, columnDividers } = useContext(TableContext);
   const { muted } = useContext(HeaderContext);
   return (
@@ -184,23 +220,75 @@ export function TableRow<T extends object>({ muted = false, dashed = false, clas
 }
 
 export type TableCellProps = Styled<CellProps> & {
+  /** The column's, unless set here. */
   align?: Align;
+  /** The column's, unless set here. */
+  nowrap?: boolean;
+  /** The column's, unless set here. */
+  truncate?: boolean;
 };
 
-export function TableCell({ align = "start", className, ...props }: TableCellProps) {
-  const { columnDividers, verticalAlign } = useContext(TableContext);
+export function TableCell({ align, nowrap, truncate, className, children, ...props }: TableCellProps) {
+  const { columnDividers, verticalAlign, columns } = useContext(TableContext);
+  // A cell follows its column's align, nowrap and truncate unless it sets its own. Numbers and
+  // dates (end-aligned) stay whole, so "1h ago" never breaks after "1h".
+  const resolve = (columnIndex?: number | null) => {
+    const column = columnIndex == null ? undefined : columns[columnIndex];
+    const end = (align ?? column?.align) === "end";
+    const cut = truncate ?? column?.truncate ?? false;
+    const whole = !cut && (nowrap ?? column?.nowrap ?? end);
+    return { end, cut, whole };
+  };
   return (
     <AriaCell
-      className={cn(
-        "border-b border-divider-secondary px-3 py-2.5 first:pl-4 last:pr-4",
-        verticalAlign === "baseline" ? "align-baseline" : "align-middle",
-        columnDividers && "not-first:border-l",
-        // Numbers and dates stay whole: "1h ago" never breaks after "1h".
-        align === "end" && "text-right tabular-nums whitespace-nowrap",
-        focusRing,
-        className,
-      )}
+      className={({ columnIndex }) => {
+        const { end, cut, whole } = resolve(columnIndex);
+        return cn(
+          "border-b border-divider-secondary px-3 py-2.5 first:pl-4 last:pr-4",
+          verticalAlign === "baseline" ? "align-baseline" : "align-middle",
+          columnDividers && "not-first:border-l",
+          end && "text-right tabular-nums",
+          whole && "whitespace-nowrap",
+          focusRing,
+          className,
+        );
+      }}
       {...props}
-    />
+    >
+      {(values) => {
+        const content = typeof children === "function" ? children(values) : children;
+        return resolve(values.columnIndex).cut ? <Truncated>{content}</Truncated> : content;
+      }}
+    </AriaCell>
+  );
+}
+
+/**
+ * Text cut to one line with an ellipsis. Hovering it shows the whole text, only when it's cut.
+ * Clamped to a line rather than kept from wrapping, so the column still asks for the text's full
+ * width when there's room, and gives way, down to its name's width, when there isn't.
+ */
+function Truncated({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [cut, setCut] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setCut(el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [children]);
+  // The tooltip's trigger is the outer span; the inner one is measured, since the trigger's own
+  // ref belongs to the tooltip.
+  return (
+    <Tooltip content={children} disabled={!cut}>
+      <span className="block">
+        <span ref={ref} className="line-clamp-1 wrap-anywhere">
+          {children}
+        </span>
+      </span>
+    </Tooltip>
   );
 }

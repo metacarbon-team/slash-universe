@@ -27,12 +27,22 @@ entries:
         traitType: variant
         id: align
         name: Alignment
-        description: Per column and its cells.
+        description: Set on a column; its cells follow, unless one sets its own.
         values:
           - id: start
             description: The default. Text.
           - id: end
-            description: Numbers and dates, with tabular figures.
+            description: Numbers and dates, with tabular figures, each on one line.
+      - kind: boolean
+        traitType: variant
+        id: nowrap
+        name: One line per cell
+        description: Set on a column, its cells never wrap, for values that read badly broken, like ids, emails or token names. On for end-aligned columns; `nowrap={false}` turns it off. A cell can set its own.
+      - kind: boolean
+        traitType: variant
+        id: truncate
+        name: Truncated cells
+        description: Set on a column, its cells cut their text to one line with an ellipsis, and hovering a cut one shows the whole text in a tooltip. The column still takes its text's full width when there's room, and gives way, down to its name's width, when there isn't. For plain text people scan, like a summary. A cell can set its own.
       - kind: enum
         traitType: variant
         id: header
@@ -138,7 +148,7 @@ entries:
           - term: row
             definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.
           - term: cell
-            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but an end-aligned cell, a number or a date, stays on one line.
+            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but a cell in an end-aligned or `nowrap` column stays on one line, and one in a `truncate` column is cut to one line with an ellipsis, its whole text in a tooltip.
           - term: column divider
             definition: Optional. A `divider-secondary` line on the start of every column but the first.
           - term: empty state
@@ -149,6 +159,8 @@ entries:
         items:
           - level: should
             statement: Right-align numbers and dates, and their column headers.
+          - level: should
+            statement: Truncate text people scan, like a summary, and let text people read wrap, like a guideline. Never truncate the row header, the thing a row is about.
           - level: should
             statement: Put the thing a row is about first, as the row header, like a canvas's name.
           - level: must-not
@@ -171,13 +183,14 @@ entries:
               - to: table#rule-order
             statement: For a reference table, pass `frame` and `verticalAlign="baseline"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Sort people's rules by level (`must`, `must-not`, `should`, `should-not`, `may`), then render the agent rules after them, each `muted` and `dashed`. Leave out selection and row actions, so rows stay static.
           - level: must
-            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on both the column and its cells; it also keeps a number or a date on one line, so don't add `whitespace-nowrap`.
+            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on the column, not its cells; they follow it and stay on one line. For other values that mustn't break, like ids or emails, pass `nowrap` to the column; for text that can be cut, pass `truncate`, which brings its own tooltip. Never add `whitespace-nowrap` or `truncate` classes to cells.
           - level: must
             statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.
           - level: should
             statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.
     uses:
       - to: empty-state
+      - to: tooltip
       - to: type.label.12
       - to: type.label.14
       - to: color.divider.primary
