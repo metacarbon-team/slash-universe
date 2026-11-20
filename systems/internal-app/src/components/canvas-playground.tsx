@@ -4,7 +4,10 @@
 // optional, and shows only when you give it something:
 //
 //   CanvasPlayground
-//   ├─ header        when there's a title: title, actions, and reset if there are properties
+//   ├─ header        when there's a title
+//   │  ├─ title
+//   │  ├─ description  when there's one: a line under the title
+//   │  └─ actions, and reset if there are properties
 //   ├─ content row
 //   │  ├─ canvas     always: the components, live, on a dot grid
 //   │  └─ properties when there are controls: one per property
@@ -13,7 +16,7 @@
 // As a plain canvas, as many as a page needs, for sizes, traits or a change
 // to the API:
 //
-//   <CanvasPlayground title="Sizes" code={`<Button size="sm">Small</Button>`}>
+//   <CanvasPlayground title="Sizes" description="Small is for table rows and toolbars." code={`<Button size="sm">Small</Button>`}>
 //     <Button size="sm">Small</Button>
 //   </CanvasPlayground>
 //
@@ -151,12 +154,18 @@ function ControlRow({ name, c, value, onChange }: { name: string; c: PlaygroundC
 // ---- Playground ------------------------------------------------------------------------
 
 type Shell = {
-  /** A header row with this title. Leave it out for no header. */
-  title?: ReactNode;
   /** Extra things in the header, after the title. */
   actions?: ReactNode;
   className?: string;
-};
+} & (
+  | {
+      /** A header row with this title. Leave it out for no header. */
+      title: ReactNode;
+      /** A line under the title: what the canvas shows, or when to use it. Needs a title. */
+      description?: ReactNode;
+    }
+  | { title?: never; description?: never }
+);
 
 /** The playground: properties beside the canvas. One per page. */
 type WithProperties<C extends Record<string, PlaygroundControl>> = Shell & {
@@ -182,9 +191,10 @@ type CanvasOnly = Shell & {
 export type CanvasPlaygroundProps<C extends Record<string, PlaygroundControl> = Record<string, never>> = WithProperties<C> | CanvasOnly;
 
 export function CanvasPlayground<const C extends Record<string, PlaygroundControl> = Record<string, never>>(props: CanvasPlaygroundProps<C>) {
-  const { title, actions, className, children } = props;
+  const { title, description, actions, className, children } = props;
   const controls: Record<string, PlaygroundControl> = props.controls ?? {};
   const hasControls = Object.keys(controls).length > 0;
+  const trailing = Boolean(actions) || hasControls;
 
   const initial = () => Object.fromEntries(Object.entries(controls).map(([k, c]) => [k, initialOf(c)]));
   const [values, setValues] = useState<Record<string, unknown>>(initial);
@@ -199,8 +209,13 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
     // or 240px beside properties.
     <div className={cn("flex max-h-128 min-w-0 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
       {title || actions ? (
-        <div className="flex shrink-0 items-center gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
-          <span className="min-w-0 flex-1 truncate text-label-14-medium text-primary">{title}</span>
+        // Actions and reset stay on the title's line. Beside them the title gets 4px above and below,
+        // so its 20px line centres on their 28px and a description doesn't pull them down.
+        <div className="flex shrink-0 items-start gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
+          <div className={cn("flex min-w-0 flex-1 flex-col", trailing && "py-1")}>
+            <span className="truncate text-label-14-medium text-primary">{title}</span>
+            {title && description ? <p className="text-body-13 text-secondary">{description}</p> : null}
+          </div>
           {actions}
           {hasControls ? (
             <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />

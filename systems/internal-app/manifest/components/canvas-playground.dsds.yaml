@@ -30,6 +30,11 @@ entries:
         description: A header row with a title, shown when there's a title. Holds reset when there are properties.
       - kind: boolean
         traitType: variant
+        id: description
+        name: Description
+        description: A line under the title, saying what the canvas shows or when to use it. Needs a title; it takes the place of a caption above the canvas.
+      - kind: boolean
+        traitType: variant
         id: controls
         name: Properties
         description: A properties panel beside the canvas, shown when there are controls. Makes it a playground; one per page.
@@ -74,7 +79,7 @@ entries:
         title: Anatomy
         items:
           - term: header
-            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, then any actions, and a reset icon button when there are properties, on a divider. 8px top and bottom, 16px at the start, 8px at the end; 44px tall.
+            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and a reset icon button when there are properties, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.
           - term: content row
             definition: The canvas, and the properties panel beside it when there is one. Takes the height left in the playground, which is at most 512px tall.
           - term: canvas
@@ -91,9 +96,11 @@ entries:
             level: must
             statement: Give a page at most one canvas with properties, the playground, above its examples. The examples show every case at once; the playground lets people try combinations.
           - level: should
-            statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title and its code. Use them for any page of the design system, including a change to an API.
+            statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title, a one-line description and its code. Use them for any page of the design system, including a change to an API.
           - level: should-not
             statement: Leave the title off a canvas that sits among others. Without one, people can't tell what it shows.
+          - level: should-not
+            statement: Put a caption above a canvas. Say it in the description, so each canvas has one header.
           - level: should
             statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.
           - level: must
@@ -105,7 +112,7 @@ entries:
           - level: must
             refines:
               - to: canvas-playground#one-playground
-            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code.
+            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code. Either takes a `title` and, with it, a `description`; the types reject a description without a title.
           - level: must
             statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text("…")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.
           - level: should

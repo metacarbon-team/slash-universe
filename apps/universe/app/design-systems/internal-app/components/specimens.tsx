@@ -123,13 +123,14 @@ const MEMBERS: Member[] = [
 
 // ---- Components -----------------------------------------------------------------------
 
-// Button's examples are plain canvases (no properties), each with its code: the
-// pattern for every component page, one canvas per trait.
+// Button's examples are plain canvases (no properties), each with a title, a
+// description and its code: the pattern for every component page, one canvas per trait.
 function ButtonSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <CanvasPlayground
         title="Variants"
+        description="Default for most actions, cta for the main one, ghost for quiet ones, danger and danger bold to delete."
         code={[
           `<Button>Save draft</Button>`,
           `<Button variant="cta">Invite member</Button>`,
@@ -146,6 +147,7 @@ function ButtonSpecimen() {
       </CanvasPlayground>
       <CanvasPlayground
         title="Sizes"
+        description="Medium, 32px, is the default. Small for table rows and toolbars, large beside a large select."
         code={[`<Button size="sm">Small</Button>`, `<Button>Medium</Button>`, `<Button size="lg">Large</Button>`].join("\n")}
       >
         <Button size="sm">Small</Button>
@@ -154,6 +156,7 @@ function ButtonSpecimen() {
       </CanvasPlayground>
       <CanvasPlayground
         title="Icons"
+        description="An icon before the label, or after it, like a caret that opens a menu or an arrow that leaves the page."
         code={[
           `<Button variant="cta" icon={<Plus />}>New canvas</Button>`,
           `<Button iconEnd={<CaretDown />}>Sort</Button>`,
@@ -170,6 +173,7 @@ function ButtonSpecimen() {
       </CanvasPlayground>
       <CanvasPlayground
         title="States"
+        description="Disabled grays it out. Loading puts a spinner in place of the leading icon and blocks clicks."
         code={[
           `<Button disabled>Disabled</Button>`,
           `<Button variant="cta" disabled>Disabled</Button>`,
@@ -952,9 +956,9 @@ const BADGE_CONTROLS = {
   icon: control.boolean({ code: (on) => (on ? "icon={<Flag />}" : null) }),
 };
 
-function BadgePlayground() {
+function BadgePlayground({ title = "Badge", description }: { title?: string; description?: string }) {
   return (
-    <CanvasPlayground title="Badge" name="Badge" controls={BADGE_CONTROLS}>
+    <CanvasPlayground title={title} description={description} name="Badge" controls={BADGE_CONTROLS}>
       {(p) => (
         <Badge variant={p.variant} size={p.size} dot={p.dot === "none" ? undefined : p.dot} icon={p.icon ? <Flag /> : undefined}>
           {p.children || "Badge"}
@@ -964,38 +968,25 @@ function BadgePlayground() {
   );
 }
 
-/** The playground's own examples: each optional part on and off. */
+/** The playground's own examples: each optional part on and off. The bare canvas comes first, since it can't have a title. */
 function CanvasPlaygroundSpecimen() {
-  const caption = (text: string) => <span className="text-mono-label-12 text-tertiary">{text}</span>;
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        {caption("canvas")}
-        <CanvasPlayground>
-          <Badge dot="success">Live</Badge>
-          <Badge variant="warning" icon={<Flag />}>
-            3 off-system
-          </Badge>
-        </CanvasPlayground>
-      </div>
-      <div className="flex flex-col gap-2">
-        {caption("header · canvas")}
-        <CanvasPlayground title="Avatar sizes">
-          <Avatar name="Maya Chen" size="sm" />
-          <Avatar name="Maya Chen" />
-          <Avatar name="Maya Chen" size="lg" />
-        </CanvasPlayground>
-      </div>
-      <div className="flex flex-col gap-2">
-        {caption("header · canvas · footer")}
-        <CanvasPlayground title="Status dot" code={`<Badge dot="success">Live</Badge>`}>
-          <Badge dot="success">Live</Badge>
-        </CanvasPlayground>
-      </div>
-      <div className="flex flex-col gap-2">
-        {caption("header · canvas · properties · footer   one per page")}
-        <BadgePlayground />
-      </div>
+      <CanvasPlayground>
+        <Badge dot="success">Live</Badge>
+        <Badge variant="warning" icon={<Flag />}>
+          3 off-system
+        </Badge>
+      </CanvasPlayground>
+      <CanvasPlayground title="Header" description="A title, and a line like this one when it helps. Without a title there's no header, as above.">
+        <Avatar name="Maya Chen" size="sm" />
+        <Avatar name="Maya Chen" />
+        <Avatar name="Maya Chen" size="lg" />
+      </CanvasPlayground>
+      <CanvasPlayground title="Code footer" description="The code for what's on the canvas, with a copy button." code={`<Badge dot="success">Live</Badge>`}>
+        <Badge dot="success">Live</Badge>
+      </CanvasPlayground>
+      <BadgePlayground title="Properties" description="Controls beside the canvas, and the code they make. One per page, above the examples." />
     </div>
   );
 }
