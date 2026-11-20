@@ -12,6 +12,7 @@ export default function Overview() {
     <ReviewPage title={system.name} meta={<StatusMeta entry={system} />}>
       <div className="flex flex-col gap-4">
         <KindLine entry={system} />
+        <h2 className="text-heading-28-semibold">{system.name}</h2>
         <p className="max-w-170 text-body-16 text-secondary">{system.description}</p>
       </div>
       <Part id="principles" title="Principles">

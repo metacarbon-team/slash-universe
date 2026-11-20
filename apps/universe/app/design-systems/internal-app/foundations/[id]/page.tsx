@@ -23,6 +23,7 @@ export default async function FoundationPage({ params }: PageProps<"/design-syst
     <ReviewPage title={entry.name} group="foundations" meta={<StatusMeta entry={entry} />}>
       <div className="flex flex-col gap-4">
         <KindLine entry={entry} />
+        <h2 className="text-heading-28-semibold">{entry.name}</h2>
         <p className="max-w-170 text-body-16 text-secondary">
           <Text>{entry.description}</Text>
         </p>
