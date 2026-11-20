@@ -66,7 +66,8 @@ display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
              CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, description
              a line under the title (no caption above the canvas), code a footer; as many plain canvases
              per page as needed, one per trait; at most one with controls
-             (control.enum / control.boolean / control.text) and name, the page's playground)
+             (control.enum / control.boolean / control.text) and name, the page's playground,
+             which has reset and full screen in its header)
              SpecTree (everything a component supports, as a tree of { label, children }; each leaf is
              a case; lanes like Example and Check with coverage per leaf, a string links the mark;
              none: true for a case that doesn't apply; no lanes until coverage is known)

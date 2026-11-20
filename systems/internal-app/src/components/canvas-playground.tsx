@@ -7,7 +7,7 @@
 //   ├─ header        when there's a title
 //   │  ├─ title
 //   │  ├─ description  when there's one: a line under the title
-//   │  └─ actions, and reset if there are properties
+//   │  └─ actions, then reset and full screen if there are properties
 //   ├─ content row
 //   │  ├─ canvas     always: the components, live, on a dot grid
 //   │  └─ properties when there are controls: one per property
@@ -38,9 +38,13 @@
 //   >
 //     {(p) => <Button variant={p.variant} disabled={p.disabled}>{p.children}</Button>}
 //   </CanvasPlayground>
+//
+// A playground with properties can go full screen, for big components like a
+// table: it lays itself over the whole window, in place, so its values and
+// whatever the component keeps (a sort, a picked row) stay as they were.
 
-import { ArrowCounterClockwise } from "@phosphor-icons/react";
-import { useState, type ReactNode } from "react";
+import { ArrowCounterClockwise, CornersIn, CornersOut } from "@phosphor-icons/react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/tv";
 import { CodeBlock } from "./code-block";
 import { Field } from "./field";
@@ -211,6 +215,41 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
   const [values, setValues] = useState<Record<string, unknown>>(initial);
   const changed = Object.entries(controls).some(([k, c]) => values[k] !== initialOf(c));
 
+  const [fullScreen, setFullScreen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  // Esc leaves full screen. It listens first (capture), while focus is still wherever it was: if a
+  // select or menu is open, focus is in its popup, so Esc closes that instead and leaves the next Esc
+  // to this.
+  useEffect(() => {
+    if (!fullScreen) return;
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      const active = document.activeElement;
+      if (e.key === "Escape" && (active === document.body || rootRef.current?.contains(active))) setFullScreen(false);
+    };
+    document.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => document.removeEventListener("keydown", onKeyDown, { capture: true });
+  }, [fullScreen]);
+
+  // In full screen, Tab goes round the playground and never reaches the page under it.
+  const keepTabInside = (e: KeyboardEvent<HTMLDivElement>) => {
+    const root = rootRef.current;
+    if (!fullScreen || e.key !== "Tab" || !root || !root.contains(e.target as Node)) return;
+    const focusable = [...root.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [tabindex]")].filter(
+      (el) => el.tabIndex >= 0 && !el.matches(":disabled") && el.getClientRects().length > 0,
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last?.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first?.focus();
+    }
+  };
+
   const content = typeof children === "function" ? children(values as PlaygroundValues<C>) : children;
   const code =
     typeof props.code === "function"
@@ -224,19 +263,42 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
   return (
     // At most 512px tall: the header and footer keep their size, the content row gives way, and the
     // properties panel scrolls when its controls don't fit. The canvas never gets shorter than 160px,
-    // or 240px beside properties.
-    <div id={id} className={cn("flex max-h-128 min-w-0 scroll-mt-6 flex-col overflow-hidden rounded-md bg-primary material-small", className)}>
+    // or 240px beside properties. Full screen, it covers the window instead, under popups (z-50) so a
+    // select or a tooltip still opens above it.
+    <div
+      ref={rootRef}
+      id={id}
+      role={fullScreen ? "dialog" : undefined}
+      aria-modal={fullScreen || undefined}
+      aria-labelledby={fullScreen && title ? titleId : undefined}
+      onKeyDown={keepTabInside}
+      className={cn(
+        "flex max-h-128 min-w-0 scroll-mt-6 flex-col overflow-hidden rounded-md bg-primary material-small",
+        className,
+        fullScreen && "fixed inset-0 z-40 max-h-none rounded-none",
+      )}
+    >
       {title || actions ? (
-        // Actions and reset stay on the title's line. Beside them the title gets 4px above and below,
-        // so its 20px line centres on their 28px and a description doesn't pull them down.
+        // Actions and the buttons stay on the title's line. Beside them the title gets 4px above and
+        // below, so its 20px line centres on their 28px and a description doesn't pull them down.
         <div className="flex shrink-0 items-start gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
           <div className={cn("flex min-w-0 flex-1 flex-col", trailing && "py-1")}>
-            <span className="truncate text-label-14-medium text-primary">{title}</span>
+            <span id={titleId} className="truncate text-label-14-medium text-primary">
+              {title}
+            </span>
             {title && description ? <p className="text-body-13 text-secondary">{description}</p> : null}
           </div>
           {actions}
           {hasControls ? (
-            <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
+            <>
+              <IconButton icon={<ArrowCounterClockwise />} label="Reset properties" size="sm" disabled={!changed} onClick={() => setValues(initial())} />
+              <IconButton
+                icon={fullScreen ? <CornersIn /> : <CornersOut />}
+                label={fullScreen ? "Exit full screen" : "Full screen"}
+                size="sm"
+                onClick={() => setFullScreen((on) => !on)}
+              />
+            </>
           ) : null}
         </div>
       ) : null}
