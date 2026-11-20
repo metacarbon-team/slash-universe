@@ -54,6 +54,9 @@ export {
   type SortDescriptor,
   type TableCellProps,
   type TableColumnProps,
+  type TableHeaderProps,
+  type TableProps,
+  type TableRowProps,
 } from "./components/table";
 export { Tooltip, TooltipProvider, type TooltipProps } from "./components/tooltip";
 

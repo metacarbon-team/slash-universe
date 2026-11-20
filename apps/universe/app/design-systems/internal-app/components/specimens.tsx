@@ -655,9 +655,22 @@ function TableSpecimen() {
     return sort.direction === "descending" ? sorted.reverse() : sorted;
   }, [sort]);
   return (
-    <div className="flex flex-col gap-8">
-      <div className="-mx-6">
-        <Table aria-label="Members" sortDescriptor={sort} onSortChange={setSort} selectionMode="single" defaultSelectedKeys={["mc"]}>
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-records"
+        title="Records"
+        description="Rows people scan, sort and pick, like members. On a page they sit straight on the panel, without the frame."
+        code={[`<Table aria-label="Members" selectionMode="single" sortDescriptor={sort} onSortChange={setSort}>`, `  …`, `</Table>`].join("\n")}
+      >
+        <Table
+          aria-label="Members"
+          frame
+          className="w-full"
+          sortDescriptor={sort}
+          onSortChange={setSort}
+          selectionMode="single"
+          defaultSelectedKeys={["mc"]}
+        >
           <TableHeader>
             <TableColumn id="name" isRowHeader allowsSorting>
               Member
@@ -709,10 +722,88 @@ function TableSpecimen() {
             )}
           </TableBody>
         </Table>
-      </div>
-      <Note>Sort by member or last active; pick a row; arrow keys move between rows.</Note>
-      <div className="-mx-6 border-t border-divider-secondary pt-6">
-        <Table aria-label="Members matching filters">
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-reference"
+        title="Reference rows"
+        description="Rows nobody picks, like guidelines: a muted header, cells lined up on their first line, and an agent rule muted under the rule it refines, behind a dashed divider."
+        code={[
+          `<Table aria-label="Guidelines" frame verticalAlign="baseline">`,
+          `  <TableHeader muted>…</TableHeader>`,
+          `  <TableBody>`,
+          `    <TableRow id="one-cta">…</TableRow>`,
+          `    <TableRow id="import" muted dashed>…</TableRow>`,
+          `  </TableBody>`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Guidelines" frame verticalAlign="baseline" className="w-full">
+          <TableHeader muted>
+            <TableColumn className="w-28">Level</TableColumn>
+            <TableColumn isRowHeader>How to use</TableColumn>
+          </TableHeader>
+          <TableBody>
+            <TableRow id="one-cta">
+              <TableCell>
+                <span className="rounded-xs bg-inverse-primary px-1.5 text-mono-label-12 text-inverse-primary">must</span>
+              </TableCell>
+              <TableCell className="text-body-14">Use one CTA per view.</TableCell>
+            </TableRow>
+            <TableRow id="import" muted dashed>
+              <TableCell>
+                <span className="inline-flex items-center gap-1 text-label-12">
+                  <Sparkle aria-hidden className="size-icon-sm" />
+                  Agent
+                </span>
+              </TableCell>
+              <TableCell className="text-body-14">Import Button from the system and pass variant and size, never colors or heights.</TableCell>
+            </TableRow>
+            <TableRow id="label">
+              <TableCell>
+                <span className="rounded-xs bg-muted px-1.5 text-mono-label-12">should</span>
+              </TableCell>
+              <TableCell className="text-body-14">Label with the result, like &ldquo;Invite member&rdquo;, not &ldquo;OK&rdquo;.</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-column-dividers"
+        title="Column dividers"
+        description="A line between columns, and a header only screen readers hear, like an anatomy."
+        code={[
+          `<Table aria-label="Anatomy" frame columnDividers verticalAlign="baseline">`,
+          `  <TableHeader visuallyHidden>…</TableHeader>`,
+          `  <TableBody>…</TableBody>`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Anatomy" frame columnDividers verticalAlign="baseline" className="w-full">
+          <TableHeader visuallyHidden>
+            <TableColumn isRowHeader>Part</TableColumn>
+            <TableColumn>What it is</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {[
+              ["container", "The control, with the variant's fill or border."],
+              ["leading icon", "Optional. 16px, in the label's color."],
+              ["label", "A verb, in sentence case."],
+            ].map(([part, what]) => (
+              <TableRow key={part} id={part}>
+                <TableCell className="w-40 text-label-14-medium">{part}</TableCell>
+                <TableCell className="text-body-14 text-secondary">{what}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-empty"
+        title="Empty"
+        description="With no rows, the body shows an empty state across every column: what's missing and how to add it."
+        code={`<TableBody renderEmptyState={() => <EmptyState … />}>{[]}</TableBody>`}
+      >
+        <Table aria-label="Members matching filters" frame className="w-full">
           <TableHeader>
             <TableColumn isRowHeader>Member</TableColumn>
             <TableColumn>Role</TableColumn>
@@ -728,7 +819,7 @@ function TableSpecimen() {
             {[]}
           </TableBody>
         </Table>
-      </div>
+      </CanvasPlayground>
     </div>
   );
 }
@@ -1126,7 +1217,7 @@ export function Playground({ id }: { id: string }) {
 // ---- Switch -------------------------------------------------------------------------
 
 // Specimens that are made of canvases bring their own frames; the rest sit in one.
-const OWN_CANVASES = new Set(["button", "canvas-playground", "spec-tree"]);
+const OWN_CANVASES = new Set(["button", "canvas-playground", "spec-tree", "table"]);
 
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
   const content = <SpecimenContent id={id} yaml={yaml} />;

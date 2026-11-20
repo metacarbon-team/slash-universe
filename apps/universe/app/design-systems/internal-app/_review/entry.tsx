@@ -5,10 +5,10 @@
 
 import Link from "next/link";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr";
-import { Badge, manifest, PageHeader, type SpecTreeNode } from "@slash-universe/internal-app";
+import { Badge, manifest, PageHeader, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, type SpecTreeNode } from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "./theme-switcher";
 
-type Item = { id?: string; level?: string; statement?: string; term?: string; definition?: string };
+type Item = { id?: string; level?: string; statement?: string; term?: string; definition?: string; refines?: Array<{ to?: string }> };
 
 export type Entry = {
   id: string;
@@ -177,36 +177,51 @@ const LEVEL: Record<string, string> = {
   "must-not": "border border-tertiary text-danger",
 };
 
+/**
+ * Guidelines as a framed table. People's rules in order, each followed by the
+ * agent rules that refine it, muted with a dashed divider above; agent rules
+ * that refine nothing here come last.
+ */
 export function Guidelines({ entry }: { entry: Entry }) {
   const sections = (entry.sections ?? []).filter((s) => s.kind === "guidelines");
   if (!sections.length) return null;
+  type Row = { key: string; item: Item; agent: boolean };
+  const people: Row[] = [];
+  const agents: Row[] = [];
+  sections.forEach((s, si) => (s.items ?? []).forEach((item, ii) => (s.for === "agent" ? agents : people).push({ key: `${si}-${ii}`, item, agent: s.for === "agent" })));
+  const placed = new Set<string>();
+  const rows = people.flatMap((rule) => {
+    const refining = agents.filter((a) => !placed.has(a.key) && rule.item.id && a.item.refines?.some((r) => r.to === `${entry.id}#${rule.item.id}`));
+    refining.forEach((a) => placed.add(a.key));
+    return [rule, ...refining];
+  });
+  rows.push(...agents.filter((a) => !placed.has(a.key)));
   return (
-    <div className="flex flex-col rounded-sm border border-tertiary">
-      {sections.flatMap((section, si) =>
-        (section.items ?? []).map((item, ii) => (
-          <div
-            key={`${si}-${ii}`}
-            className={`grid grid-cols-[88px_1fr] items-baseline gap-3 border-b border-divider-secondary px-3 py-2.5 last:border-b-0 ${
-              section.for === "agent" ? "bg-secondary" : ""
-            }`}
-          >
-            <span className="flex">
-              {section.for === "agent" ? (
-                <span className="flex items-center gap-1 text-label-12 text-secondary">
-                  <Sparkle className="size-icon-sm" />
+    <Table aria-label="Guidelines" frame verticalAlign="baseline">
+      <TableHeader muted>
+        <TableColumn className="w-28">Level</TableColumn>
+        <TableColumn isRowHeader>How to use</TableColumn>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow key={row.key} id={row.key} muted={row.agent} dashed={row.agent}>
+            <TableCell>
+              {row.agent ? (
+                <span className="inline-flex items-center gap-1 text-label-12 text-secondary">
+                  <Sparkle aria-hidden className="size-icon-sm" />
                   Agent
                 </span>
               ) : (
-                <span className={`rounded-xs px-1.5 text-mono-label-12 ${LEVEL[item.level ?? "may"]}`}>{item.level}</span>
+                <span className={`rounded-xs px-1.5 text-mono-label-12 whitespace-nowrap ${LEVEL[row.item.level ?? "may"]}`}>{row.item.level}</span>
               )}
-            </span>
-            <span className={section.for === "agent" ? "text-secondary" : ""}>
-              <Text>{item.statement ?? ""}</Text>
-            </span>
-          </div>
-        )),
-      )}
-    </div>
+            </TableCell>
+            <TableCell className="text-body-14">
+              <Text>{row.item.statement ?? ""}</Text>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 
@@ -248,21 +263,27 @@ export function specTreeFor(entry: Entry): { tree: SpecTreeNode; lanes?: string[
   return children.length ? { tree: { label: entry.name, children } } : null;
 }
 
-/** The anatomy definitions, as a two-column list. */
+/** The anatomy as a framed table: each part beside what it is, a line between them, and no visible header. */
 export function Anatomy({ entry }: { entry: Entry }) {
   const section = (entry.sections ?? []).find((s) => s.kind === "definitions" && s.context === "anatomy");
   if (!section?.items?.length) return null;
   return (
-    <dl className="grid grid-cols-[140px_1fr] gap-x-4 gap-y-2">
-      {section.items.map((item) => (
-        <div key={item.term} className="contents">
-          <dt className="text-label-13-medium text-primary">{item.term}</dt>
-          <dd className="text-body-13 text-secondary">
-            <Text>{item.definition ?? ""}</Text>
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <Table aria-label="Anatomy" frame columnDividers verticalAlign="baseline">
+      <TableHeader visuallyHidden>
+        <TableColumn isRowHeader>Part</TableColumn>
+        <TableColumn>What it is</TableColumn>
+      </TableHeader>
+      <TableBody>
+        {section.items.map((item) => (
+          <TableRow key={item.term} id={item.term}>
+            <TableCell className="w-40 text-label-14-medium">{item.term}</TableCell>
+            <TableCell className="text-body-14 text-secondary">
+              <Text>{item.definition ?? ""}</Text>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 

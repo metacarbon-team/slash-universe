@@ -3075,7 +3075,7 @@
     },
     {
       "path": "manifest/components/table.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Rows of records people scan, sort and open, like canvases or members. Works with the keyboard; screen readers hear sorting and selection.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From App tickets and Settings › Members in Paper (artboards 1 and 14), on React Aria's Table.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Alignment\n        description: Per column and its cells.\n        values:\n          - id: start\n            description: The default. Text.\n          - id: end\n            description: Numbers and dates, with tabular figures.\n      - kind: boolean\n        traitType: variant\n        id: sortable\n        name: Sortable columns\n        description: Pressing a column header sorts by it; a caret shows the direction.\n      - kind: boolean\n        traitType: variant\n        id: selectable\n        name: Selectable rows\n        description: Rows can be picked, like the member whose details show in the side panel.\n      - kind: boolean\n        traitType: variant\n        id: actionable\n        name: Rows that open\n        description: Pressing a row opens what it shows, like a canvas.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Row hover\n        description: Rows that open or can be picked get a secondary fill.\n      - kind: boolean\n        traitType: state\n        id: selected\n        name: Selected row\n        description: A tertiary fill, one step under avatars so they stay visible.\n      - kind: boolean\n        traitType: state\n        id: sorted\n        name: Sorted column\n        description: Primary header text and a caret.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: A 2px ring inside the focused row or cell.\n      - kind: boolean\n        traitType: state\n        id: empty\n        name: Empty\n        description: The body shows an EmptyState across all columns.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: Column names in `text-label-12`, tertiary, over a primary divider. Sticks to the top when the panel scrolls.\n          - term: row\n            definition: Cells on a secondary divider. Grows from the cells' padding and content; no fixed height.\n          - term: cell\n            definition: 12px side padding, 16px at the table's edges, 10px top and bottom.\n          - term: empty state\n            definition: Optional. What the table shows with no rows.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Right-align numbers and dates, and their column headers.\n          - level: should\n            statement: Put the thing a row is about first, as the row header, like a canvas's name.\n          - level: must-not\n            statement: Open a dialog to edit a single cell. Edit in place, or in a side panel.\n          - level: should\n            statement: Show an empty state that says what's missing and how to add it, not a blank table.\n          - level: should\n            statement: Sit a table straight on the main panel. No card or frame around it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align=\"end\"` on both the column and its cells.\n          - level: must\n            statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.\n          - level: should\n            statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.\n    uses:\n      - to: empty-state\n      - to: type.label.12\n      - to: type.label.14\n      - to: color.divider.primary\n      - to: color.divider.secondary\n      - to: color.bg.muted\n    refs:\n      - href: https://react-spectrum.adobe.com/react-aria/Table.html\n        rel: relates-to\n        note: React Aria's Table, which this builds on.\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Rows of records people scan, sort and open, like canvases or members, and reference tables people read, like guidelines or an anatomy. Works with the keyboard; screen readers hear sorting and selection.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From App tickets and Settings › Members in Paper (artboards 1 and 14), on React Aria's Table.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Alignment\n        description: Per column and its cells.\n        values:\n          - id: start\n            description: The default. Text.\n          - id: end\n            description: Numbers and dates, with tabular figures.\n      - kind: enum\n        traitType: variant\n        id: header\n        name: Header\n        description: How the column names show. A table always has them, for screen readers.\n        values:\n          - id: default\n            description: The default. Tertiary names on the panel's fill, sticking to the top when the panel scrolls. For records.\n          - id: muted\n            description: A secondary fill and medium names, for a framed reference table, like guidelines.\n          - id: visuallyHidden\n            description: Heard but not shown, when the cells speak for themselves, like an anatomy's parts.\n      - kind: enum\n        traitType: variant\n        id: verticalAlign\n        name: Vertical alignment\n        description: How cells in a row line up.\n        values:\n          - id: middle\n            description: The default. For one-line rows, and rows with avatars.\n          - id: baseline\n            description: On their first line of text, for rows that wrap, like a rule beside its level.\n      - kind: boolean\n        traitType: variant\n        id: frame\n        name: Frame\n        description: A frame around the table, the same surface as the canvas playground, for a reference table among other content. Its header doesn't stick, and its last row has no divider of its own.\n      - kind: boolean\n        traitType: variant\n        id: columnDividers\n        name: Column dividers\n        description: A line between columns, like between an anatomy's parts and what they are.\n      - kind: boolean\n        traitType: variant\n        id: sortable\n        name: Sortable columns\n        description: Pressing a column header sorts by it; a caret shows the direction.\n      - kind: boolean\n        traitType: variant\n        id: static\n        name: Static rows\n        description: The default, with no selection and no row actions. Rows don't hover, press or get picked, and their text can be selected and copied, like guidelines.\n      - kind: boolean\n        traitType: variant\n        id: selectable\n        name: Selectable rows\n        description: Rows can be picked, like the member whose details show in the side panel.\n      - kind: boolean\n        traitType: variant\n        id: actionable\n        name: Rows that open\n        description: Pressing a row opens what it shows, like a canvas.\n      - kind: boolean\n        traitType: variant\n        id: muted\n        name: Muted rows\n        description: A quieter row, secondary fill and text, like an agent's rule among people's.\n      - kind: boolean\n        traitType: variant\n        id: dashed\n        name: Dashed divider\n        description: The divider above the row is dashed, tying it to the row before, like an agent rule under the rule it refines.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Row hover\n        description: Rows that open or can be picked get a secondary fill.\n      - kind: boolean\n        traitType: state\n        id: selected\n        name: Selected row\n        description: A tertiary fill, one step under avatars so they stay visible.\n      - kind: boolean\n        traitType: state\n        id: sorted\n        name: Sorted column\n        description: Primary header text and a caret.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: A 2px ring inside the focused row or cell.\n      - kind: boolean\n        traitType: state\n        id: empty\n        name: Empty\n        description: The body shows an EmptyState across all columns.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table.\n          - term: header\n            definition: Column names in `text-label-12` `text-tertiary` on `bg-primary`, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom.\n          - term: row\n            definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.\n          - term: cell\n            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline.\n          - term: column divider\n            definition: Optional. A `divider-secondary` line on the start of every column but the first.\n          - term: empty state\n            definition: Optional. What the table shows with no rows.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Right-align numbers and dates, and their column headers.\n          - level: should\n            statement: Put the thing a row is about first, as the row header, like a canvas's name.\n          - level: must-not\n            statement: Open a dialog to edit a single cell. Edit in place, or in a side panel.\n          - level: should\n            statement: Show an empty state that says what's missing and how to add it, not a blank table.\n          - level: should\n            statement: Sit a table of records straight on the main panel, with no frame. Frame a reference table, like guidelines or an anatomy, that sits among other content.\n          - id: agent-under-its-rule\n            level: should\n            statement: Put an agent's rule under the rule it refines, muted, with a dashed divider above it.\n          - level: should\n            statement: Line up rows that wrap on their first line of text, so a level or a term sits beside the start of what it labels.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: should\n            refines:\n              - to: table#agent-under-its-rule\n            statement: For a reference table, pass `frame` and `verticalAlign=\"baseline\"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Give a row that hangs off the one above `muted` and `dashed`. Leave out selection and row actions, so rows stay static.\n          - level: must\n            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align=\"end\"` on both the column and its cells.\n          - level: must\n            statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.\n          - level: should\n            statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.\n    uses:\n      - to: empty-state\n      - to: type.label.12\n      - to: type.label.14\n      - to: color.divider.primary\n      - to: color.divider.secondary\n      - to: color.bg.secondary\n      - to: color.bg.muted\n      - to: color.border.secondary\n      - to: radius.md\n      - to: material.small\n    refs:\n      - href: https://react-spectrum.adobe.com/react-aria/Table.html\n        rel: relates-to\n        note: React Aria's Table, which this builds on.\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -3084,7 +3084,7 @@
             "kind": "component",
             "id": "table",
             "name": "Table",
-            "description": "Rows of records people scan, sort and open, like canvases or members. Works with the keyboard; screen readers hear sorting and selection.",
+            "description": "Rows of records people scan, sort and open, like canvases or members, and reference tables people read, like guidelines or an anatomy. Works with the keyboard; screen readers hear sorting and selection.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -3132,11 +3132,70 @@
                 ]
               },
               {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "header",
+                "name": "Header",
+                "description": "How the column names show. A table always has them, for screen readers.",
+                "values": [
+                  {
+                    "id": "default",
+                    "description": "The default. Tertiary names on the panel's fill, sticking to the top when the panel scrolls. For records."
+                  },
+                  {
+                    "id": "muted",
+                    "description": "A secondary fill and medium names, for a framed reference table, like guidelines."
+                  },
+                  {
+                    "id": "visuallyHidden",
+                    "description": "Heard but not shown, when the cells speak for themselves, like an anatomy's parts."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "verticalAlign",
+                "name": "Vertical alignment",
+                "description": "How cells in a row line up.",
+                "values": [
+                  {
+                    "id": "middle",
+                    "description": "The default. For one-line rows, and rows with avatars."
+                  },
+                  {
+                    "id": "baseline",
+                    "description": "On their first line of text, for rows that wrap, like a rule beside its level."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "frame",
+                "name": "Frame",
+                "description": "A frame around the table, the same surface as the canvas playground, for a reference table among other content. Its header doesn't stick, and its last row has no divider of its own."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "columnDividers",
+                "name": "Column dividers",
+                "description": "A line between columns, like between an anatomy's parts and what they are."
+              },
+              {
                 "kind": "boolean",
                 "traitType": "variant",
                 "id": "sortable",
                 "name": "Sortable columns",
                 "description": "Pressing a column header sorts by it; a caret shows the direction."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "static",
+                "name": "Static rows",
+                "description": "The default, with no selection and no row actions. Rows don't hover, press or get picked, and their text can be selected and copied, like guidelines."
               },
               {
                 "kind": "boolean",
@@ -3151,6 +3210,20 @@
                 "id": "actionable",
                 "name": "Rows that open",
                 "description": "Pressing a row opens what it shows, like a canvas."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "muted",
+                "name": "Muted rows",
+                "description": "A quieter row, secondary fill and text, like an agent's rule among people's."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "dashed",
+                "name": "Dashed divider",
+                "description": "The divider above the row is dashed, tying it to the row before, like an agent rule under the rule it refines."
               },
               {
                 "kind": "boolean",
@@ -3196,16 +3269,24 @@
                 "title": "Anatomy",
                 "items": [
                   {
+                    "term": "frame",
+                    "definition": "Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table."
+                  },
+                  {
                     "term": "header",
-                    "definition": "Column names in `text-label-12`, tertiary, over a primary divider. Sticks to the top when the panel scrolls."
+                    "definition": "Column names in `text-label-12` `text-tertiary` on `bg-primary`, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom."
                   },
                   {
                     "term": "row",
-                    "definition": "Cells on a secondary divider. Grows from the cells' padding and content; no fixed height."
+                    "definition": "Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps."
                   },
                   {
                     "term": "cell",
-                    "definition": "12px side padding, 16px at the table's edges, 10px top and bottom."
+                    "definition": "12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline."
+                  },
+                  {
+                    "term": "column divider",
+                    "definition": "Optional. A `divider-secondary` line on the start of every column but the first."
                   },
                   {
                     "term": "empty state",
@@ -3236,7 +3317,16 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Sit a table straight on the main panel. No card or frame around it."
+                    "statement": "Sit a table of records straight on the main panel, with no frame. Frame a reference table, like guidelines or an anatomy, that sits among other content."
+                  },
+                  {
+                    "id": "agent-under-its-rule",
+                    "level": "should",
+                    "statement": "Put an agent's rule under the rule it refines, muted, with a dashed divider above it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Line up rows that wrap on their first line of text, so a level or a term sits beside the start of what it labels."
                   }
                 ]
               },
@@ -3245,6 +3335,15 @@
                 "for": "agent",
                 "title": "React",
                 "items": [
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "table#agent-under-its-rule"
+                      }
+                    ],
+                    "statement": "For a reference table, pass `frame` and `verticalAlign=\"baseline\"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Give a row that hangs off the one above `muted` and `dashed`. Leave out selection and row actions, so rows stay static."
+                  },
                   {
                     "level": "must",
                     "statement": "Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align=\"end\"` on both the column and its cells."
@@ -3277,7 +3376,19 @@
                 "to": "color.divider.secondary"
               },
               {
+                "to": "color.bg.secondary"
+              },
+              {
                 "to": "color.bg.muted"
+              },
+              {
+                "to": "color.border.secondary"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "material.small"
               }
             ],
             "refs": [

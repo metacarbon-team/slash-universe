@@ -1,8 +1,18 @@
 "use client";
 
 // Table: rows of records people scan, sort and open, like canvases or
-// members. Built on React Aria, so rows and cells work with the keyboard and
-// screen readers announce sorting and selection.
+// members, and reference tables people read, like guidelines or an anatomy.
+// Built on React Aria, so rows and cells work with the keyboard and screen
+// readers announce sorting and selection.
+//
+//   Table                  frame, columnDividers, verticalAlign
+//   ├─ TableHeader         muted, or visuallyHidden
+//   │  └─ TableColumn      align, allowsSorting
+//   └─ TableBody
+//      └─ TableRow         muted, dashed (the divider above it)
+//         └─ TableCell     align
+//
+// Records, sitting straight on the panel:
 //
 //   <Table aria-label="Members" sortDescriptor={sort} onSortChange={setSort}>
 //     <TableHeader>
@@ -11,6 +21,16 @@
 //     </TableHeader>
 //     <TableBody items={rows} renderEmptyState={() => <EmptyState … />}>
 //       {(row) => <TableRow>…</TableRow>}
+//     </TableBody>
+//   </Table>
+//
+// A reference table, framed, with rows nobody picks:
+//
+//   <Table aria-label="Guidelines" frame verticalAlign="baseline">
+//     <TableHeader muted>…</TableHeader>
+//     <TableBody>
+//       <TableRow>…a rule…</TableRow>
+//       <TableRow muted dashed>…the agent rule that refines it…</TableRow>
 //     </TableBody>
 //   </Table>
 
@@ -26,10 +46,10 @@ import {
   type ColumnProps,
   type RowProps,
   type TableBodyProps,
-  type TableHeaderProps,
-  type TableProps,
+  type TableHeaderProps as AriaTableHeaderProps,
+  type TableProps as AriaTableProps,
 } from "react-aria-components";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { cn } from "../lib/tv";
 
 export type { Key, Selection, SortDescriptor } from "react-aria-components";
@@ -39,12 +59,56 @@ type Styled<P> = Omit<P, "className"> & { className?: string };
 
 const focusRing = "outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus";
 
-export function Table({ className, ...props }: Styled<TableProps>) {
-  return <AriaTable className={cn("w-full border-separate border-spacing-0 text-label-14 text-primary", className)} {...props} />;
+// What the table and its header say about every column and cell.
+const TableContext = createContext({ frame: false, columnDividers: false, verticalAlign: "middle" as "middle" | "baseline" });
+const HeaderContext = createContext({ muted: false });
+
+export type TableProps = Styled<AriaTableProps> & {
+  /**
+   * A frame around it, the same surface as the canvas playground, for a reference table that sits
+   * among other content, like guidelines. A table of records sits straight on the panel.
+   */
+  frame?: boolean;
+  /** Lines between columns, like between an anatomy's parts and what they are. */
+  columnDividers?: boolean;
+  /** Cells line up on their first line of text, for rows that wrap. Middle by default, for one-line rows. */
+  verticalAlign?: "middle" | "baseline";
+};
+
+export function Table({ frame = false, columnDividers = false, verticalAlign = "middle", className, ...props }: TableProps) {
+  const table = (
+    <TableContext.Provider value={{ frame, columnDividers, verticalAlign }}>
+      <AriaTable
+        className={cn(
+          // Relative, so a visually hidden header stays inside the table.
+          "relative w-full border-separate border-spacing-0 text-label-14 text-primary",
+          // A dashed row's divider is the bottom of the row before it, a step darker than the solid
+          // ones, since half of it is gaps.
+          "[&_tr:has(+tr[data-dashed])>td]:border-dashed [&_tr:has(+tr[data-dashed])>td]:border-b-secondary",
+          // In a frame, the frame is the last line.
+          frame && "[&_tbody>tr:last-child>td]:border-b-0",
+          !frame && className,
+        )}
+        {...props}
+      />
+    </TableContext.Provider>
+  );
+  return frame ? <div className={cn("overflow-clip rounded-md bg-primary material-small", className)}>{table}</div> : table;
 }
 
-export function TableHeader<T extends object>({ className, ...props }: Styled<TableHeaderProps<T>>) {
-  return <AriaTableHeader className={cn("text-left", className)} {...props} />;
+export type TableHeaderProps<T extends object> = Styled<AriaTableHeaderProps<T>> & {
+  /** A secondary fill and medium column names, for a framed reference table. */
+  muted?: boolean;
+  /** Screen readers still hear the column names, but they don't show, like an anatomy's. */
+  visuallyHidden?: boolean;
+};
+
+export function TableHeader<T extends object>({ muted = false, visuallyHidden = false, className, ...props }: TableHeaderProps<T>) {
+  return (
+    <HeaderContext.Provider value={{ muted }}>
+      <AriaTableHeader className={cn("text-left", visuallyHidden && "sr-only", className)} {...props} />
+    </HeaderContext.Provider>
+  );
 }
 
 export type TableColumnProps = Styled<Omit<ColumnProps, "children">> & {
@@ -54,10 +118,16 @@ export type TableColumnProps = Styled<Omit<ColumnProps, "children">> & {
 };
 
 export function TableColumn({ children, align = "start", className, ...props }: TableColumnProps) {
+  const { frame, columnDividers } = useContext(TableContext);
+  const { muted } = useContext(HeaderContext);
   return (
     <AriaColumn
       className={cn(
-        "sticky top-0 z-10 border-b border-divider-primary bg-primary px-3 py-2 text-label-12 text-tertiary first:pl-4 last:pr-4",
+        "border-b border-divider-primary px-3 py-2 text-tertiary first:pl-4 last:pr-4",
+        // Records stick their header to the top of the panel; a framed table is short and keeps it in the frame.
+        !frame && "sticky top-0 z-10",
+        muted ? "bg-secondary text-label-12-medium" : "bg-primary text-label-12",
+        columnDividers && "not-first:border-l not-first:border-l-divider-secondary",
         "data-allows-sorting:hover:text-primary data-sort-direction:text-primary",
         align === "end" && "text-right",
         focusRing,
@@ -85,10 +155,25 @@ export function TableBody<T extends object>({ className, ...props }: Styled<Tabl
   return <AriaTableBody className={cn("data-empty:[&_td]:border-b-0", className)} {...props} />;
 }
 
-export function TableRow<T extends object>({ className, ...props }: Styled<RowProps<T>>) {
+export type TableRowProps<T extends object> = Styled<RowProps<T>> & {
+  /** A quieter row: secondary fill and text, like an agent's rule among people's. */
+  muted?: boolean;
+  /** Dashes the divider above it, tying the row to the one before, like an agent rule under the rule it refines. */
+  dashed?: boolean;
+};
+
+// Rows only hover, press and select when the table has selection or row actions. Without them
+// they're static: nothing to pick, and their text can be selected and copied.
+export function TableRow<T extends object>({ muted = false, dashed = false, className, ...props }: TableRowProps<T>) {
   return (
     <AriaRow
-      className={cn("transition data-hovered:bg-secondary data-selected:bg-tertiary data-pressed:bg-muted", focusRing, className)}
+      data-dashed={dashed || undefined}
+      className={cn(
+        "transition data-hovered:bg-secondary data-selected:bg-tertiary data-pressed:bg-muted",
+        muted && "bg-secondary text-secondary data-hovered:bg-tertiary",
+        focusRing,
+        className,
+      )}
       {...props}
     />
   );
@@ -99,10 +184,13 @@ export type TableCellProps = Styled<CellProps> & {
 };
 
 export function TableCell({ align = "start", className, ...props }: TableCellProps) {
+  const { columnDividers, verticalAlign } = useContext(TableContext);
   return (
     <AriaCell
       className={cn(
-        "border-b border-divider-secondary px-3 py-2.5 align-middle first:pl-4 last:pr-4",
+        "border-b border-divider-secondary px-3 py-2.5 first:pl-4 last:pr-4",
+        verticalAlign === "baseline" ? "align-baseline" : "align-middle",
+        columnDividers && "not-first:border-l",
         align === "end" && "text-right tabular-nums",
         focusRing,
         className,
