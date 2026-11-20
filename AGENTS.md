@@ -26,7 +26,7 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 - Change tokens in `manifest/tokens/*.tokens.json`, then run `pnpm ds:build`. Never edit `src/theme.css` or `src/*.generated.json` by hand.
 - Every component a screen uses must exist as a DSDS entry in its system. `pnpm ds:check` must pass before a commit.
 - The app's own screens use the Internal app system only. Don't mix systems in one screen, and never copy code from the old prototyping repo.
-- Internal app spacing utilities count pixels: `p-12` is 12px. See `.agents/skills/internal-app`.
+- Internal app spacing uses Tailwind's standard 4px step; colors, type, radii and shadows are the system's own. See `.agents/skills/internal-app`.
 
 ## Security
 

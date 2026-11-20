@@ -206,7 +206,7 @@
   --spacing-panel: 320px;
   --spacing-popover: 300px;
   --spacing-dialog: 520px;
-  --spacing: 1px;
+  --spacing: 0.25rem;
   --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --text-heading-16: 16px;

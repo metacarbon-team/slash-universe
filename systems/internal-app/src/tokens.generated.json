@@ -4339,16 +4339,16 @@
   {
     "id": "space.unit",
     "type": "dimension",
-    "description": "The multiplier behind every spacing and sizing utility.",
+    "description": "The step behind every spacing and sizing utility. 4px at the default 16px root, and it grows with the browser's text size.",
     "aliasOf": null,
-    "css": "1px",
+    "css": "0.25rem",
     "oklch": null,
     "value": {
-      "value": 1,
-      "unit": "px"
+      "value": 0.25,
+      "unit": "rem"
     },
     "cssVar": "--spacing",
-    "utility": "p-12 = 12px",
+    "utility": "p-4 = 16px",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/unit",
     "themes": {}
@@ -4382,7 +4382,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-2 · gap-2",
+    "utility": "p-0.5 · gap-0.5",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/2",
     "themes": {}
@@ -4399,7 +4399,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-4 · gap-4",
+    "utility": "p-1 · gap-1",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/4",
     "themes": {}
@@ -4416,7 +4416,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-6 · gap-6",
+    "utility": "p-1.5 · gap-1.5",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/6",
     "themes": {}
@@ -4433,7 +4433,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-8 · gap-8",
+    "utility": "p-2 · gap-2",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/8",
     "themes": {}
@@ -4450,7 +4450,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-10 · gap-10",
+    "utility": "p-2.5 · gap-2.5",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/10",
     "themes": {}
@@ -4467,7 +4467,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-12 · gap-12",
+    "utility": "p-3 · gap-3",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/12",
     "themes": {}
@@ -4484,7 +4484,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-16 · gap-16",
+    "utility": "p-4 · gap-4",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/16",
     "themes": {}
@@ -4501,7 +4501,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-20 · gap-20",
+    "utility": "p-5 · gap-5",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/20",
     "themes": {}
@@ -4518,7 +4518,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-24 · gap-24",
+    "utility": "p-6 · gap-6",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/24",
     "themes": {}
@@ -4535,7 +4535,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-32 · gap-32",
+    "utility": "p-8 · gap-8",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/32",
     "themes": {}
@@ -4552,7 +4552,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-48 · gap-48",
+    "utility": "p-12 · gap-12",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/48",
     "themes": {}
@@ -4569,7 +4569,7 @@
       "unit": "px"
     },
     "cssVar": null,
-    "utility": "p-64 · gap-64",
+    "utility": "p-16 · gap-16",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/64",
     "themes": {}

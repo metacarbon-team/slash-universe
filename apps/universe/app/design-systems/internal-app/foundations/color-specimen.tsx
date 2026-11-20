@@ -52,35 +52,35 @@ function Sample({ token }: { token: Named }) {
   if (token.id.startsWith("color.content.")) {
     const inverse = token.id.includes(".inverse.");
     return (
-      <span className={`flex h-32 items-center justify-center rounded-xs border border-tertiary text-label-14-semibold ${inverse ? "bg-inverse-primary" : "bg-primary"}`} style={{ color: v }}>
+      <span className={`flex h-8 items-center justify-center rounded-xs border border-tertiary text-label-14-semibold ${inverse ? "bg-inverse-primary" : "bg-primary"}`} style={{ color: v }}>
         Aa
       </span>
     );
   }
   if (token.id.startsWith("color.border.")) {
-    return <span className={`h-32 rounded-xs border-2 ${token.id.endsWith("inverse") ? "bg-inverse-primary" : "bg-primary"}`} style={{ borderColor: v }} />;
+    return <span className={`h-8 rounded-xs border-2 ${token.id.endsWith("inverse") ? "bg-inverse-primary" : "bg-primary"}`} style={{ borderColor: v }} />;
   }
   if (token.id.startsWith("color.divider.")) {
     return (
-      <span className="flex h-32 items-center rounded-xs border border-tertiary bg-primary px-8">
+      <span className="flex h-8 items-center rounded-xs border border-tertiary bg-primary px-2">
         <span className="h-0 w-full border-t-2" style={{ borderColor: v }} />
       </span>
     );
   }
   if (token.id === "color.focus") {
     return (
-      <span className="flex h-32 items-center justify-center rounded-xs border border-tertiary bg-primary">
-        <span className="h-16 w-40 rounded-xs" style={{ outline: `2px solid ${v}`, outlineOffset: 2 }} />
+      <span className="flex h-8 items-center justify-center rounded-xs border border-tertiary bg-primary">
+        <span className="h-4 w-10 rounded-xs" style={{ outline: `2px solid ${v}`, outlineOffset: 2 }} />
       </span>
     );
   }
-  return <span className="h-32 rounded-xs border border-tertiary" style={{ background: v }} />;
+  return <span className="h-8 rounded-xs border border-tertiary" style={{ background: v }} />;
 }
 
 function SemanticRow({ token }: { token: Named }) {
   const dark = token.themes.dark;
   return (
-    <div className="grid grid-cols-[200px_96px_120px_1fr] items-center gap-16 border-b border-divider-secondary py-8 last:border-b-0">
+    <div className="grid grid-cols-[200px_96px_120px_1fr] items-center gap-4 border-b border-divider-secondary py-2 last:border-b-0">
       <div className="flex min-w-0 flex-col">
         <span className="text-label-14-medium">{token.name}</span>
         <code className="text-mono-label-12 text-secondary">{token.utility}</code>
@@ -96,7 +96,7 @@ function SemanticRow({ token }: { token: Named }) {
 
 function SemanticGroup({ title, tokens }: { title: string; tokens: Named[] }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-1">
       <Heading>{title}</Heading>
       <div className="flex flex-col">
         {tokens.map((t) => (
@@ -113,15 +113,15 @@ function PaletteRows({ tokens, suffix, className }: { tokens: Named[]; suffix: "
   const scale = (name: string) =>
     tokens.filter((t) => t.id.startsWith(name + ".")).sort((a, b) => Number(a.id.split(".")[1]) - Number(b.id.split(".")[1]));
   return (
-    <div className={`${className} flex-col gap-8`}>
+    <div className={`${className} flex-col gap-2`}>
       {HUES.map((hue) => (
-        <div key={hue} className="grid grid-cols-[96px_repeat(12,1fr)] items-center gap-4">
+        <div key={hue} className="grid grid-cols-[96px_repeat(12,1fr)] items-center gap-1">
           <span className="text-label-12-medium">{hue}</span>
           {scale(hue + suffix).map((t) => (
             <span
               key={t.id}
               title={`${t.id}\n${t.oklch}\n${t.css}`}
-              className="h-36 rounded-xs border border-tertiary"
+              className="h-9 rounded-xs border border-tertiary"
               style={{ background: `var(${t.cssVar})` }}
             />
           ))}
@@ -133,8 +133,8 @@ function PaletteRows({ tokens, suffix, className }: { tokens: Named[]; suffix: "
 
 function Palette({ tokens }: { tokens: Named[] }) {
   return (
-    <div className="flex flex-col gap-8">
-      <div className="grid grid-cols-[96px_repeat(12,1fr)] gap-4">
+    <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-[96px_repeat(12,1fr)] gap-1">
         <span />
         {ROLES.map((role, i) => (
           <div key={role} className="flex flex-col">
@@ -156,19 +156,19 @@ function Palette({ tokens }: { tokens: Named[] }) {
 
 function MiniUi() {
   return (
-    <div className="flex flex-col rounded-sm border border-tertiary bg-secondary p-6">
+    <div className="flex flex-col rounded-sm border border-tertiary bg-secondary p-1.5">
       <div className="flex flex-col rounded-sm border border-tertiary bg-primary">
-        <div className="flex h-header items-center gap-8 px-16">
+        <div className="flex h-header items-center gap-2 px-4">
           <span className="text-heading-18-semibold">Canvases</span>
           <span className="text-tertiary">4</span>
-          <span className="ml-auto flex h-control-md items-center rounded-sm border border-secondary bg-primary px-12 text-tertiary">Search canvases</span>
-          <span className="flex h-control-md items-center rounded-sm bg-inverse-primary px-12 text-label-14-medium text-inverse-primary">Invite</span>
+          <span className="ml-auto flex h-control-md items-center rounded-sm border border-secondary bg-primary px-3 text-tertiary">Search canvases</span>
+          <span className="flex h-control-md items-center rounded-sm bg-inverse-primary px-3 text-label-14-medium text-inverse-primary">Invite</span>
         </div>
-        <div className="flex h-table-head items-center gap-20 border-y border-divider-primary bg-tertiary px-16 text-label-12-medium text-tertiary">
-          <span className="w-32" />
+        <div className="flex h-table-head items-center gap-5 border-y border-divider-primary bg-tertiary px-4 text-label-12-medium text-tertiary">
+          <span className="w-8" />
           <span className="flex-1">Canvas</span>
-          <span className="w-120">Area</span>
-          <span className="w-120">Status</span>
+          <span className="w-30">Area</span>
+          <span className="w-30">Status</span>
         </div>
         {[
           { title: "Submission policy", key: "DES-865", desc: "Collect what the card policy needs and remind people until it's in.", area: "Expenses", hover: true, status: "warning" },
@@ -178,50 +178,50 @@ function MiniUi() {
         ].map((row) => (
           <div
             key={row.key}
-            className={`flex h-row-lg items-center gap-20 border-b border-divider-secondary px-16 last:border-b-0 ${row.hover ? "bg-muted" : ""} ${row.selected ? "bg-selected" : ""}`}
+            className={`flex h-row-lg items-center gap-5 border-b border-divider-secondary px-4 last:border-b-0 ${row.hover ? "bg-muted" : ""} ${row.selected ? "bg-selected" : ""}`}
           >
             <span className="flex size-tile shrink-0 items-center justify-center rounded-md bg-tertiary text-secondary">
               <House className="size-icon-md" />
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
-              <div className="flex items-baseline gap-8 whitespace-nowrap">
+              <div className="flex items-baseline gap-2 whitespace-nowrap">
                 <span className="text-label-14-medium">{row.title}</span>
                 <span className="text-label-12 text-tertiary">{row.key}</span>
               </div>
               <span className="truncate text-secondary">{row.desc}</span>
             </div>
-            <span className="w-120">
-              <span className="rounded-sm border border-tertiary px-6 text-label-12 text-secondary">{row.area}</span>
+            <span className="w-30">
+              <span className="rounded-sm border border-tertiary px-1.5 text-label-12 text-secondary">{row.area}</span>
             </span>
-            <span className="w-120">
+            <span className="w-30">
               {row.status === "warning" ? (
-                <span className="inline-flex h-20 items-center gap-4 rounded-sm border border-warning bg-warning px-6 text-label-12-medium text-warning">
+                <span className="inline-flex h-5 items-center gap-1 rounded-sm border border-warning bg-warning px-1.5 text-label-12-medium text-warning">
                   <Flag className="size-icon-sm" />3 off-system
                 </span>
               ) : row.status === "info" ? (
-                <span className="inline-flex h-20 items-center gap-4 rounded-sm border border-info bg-info px-6 text-label-12-medium text-info">
+                <span className="inline-flex h-5 items-center gap-1 rounded-sm border border-info bg-info px-1.5 text-label-12-medium text-info">
                   <Sparkle className="size-icon-sm" />
                   Building
                 </span>
               ) : row.status === "success" ? (
-                <span className="inline-flex h-20 items-center rounded-sm border border-success bg-success px-6 text-label-12-medium text-success">Approved</span>
+                <span className="inline-flex h-5 items-center rounded-sm border border-success bg-success px-1.5 text-label-12-medium text-success">Approved</span>
               ) : (
-                <span className="inline-flex h-20 items-center rounded-sm border border-danger bg-danger px-6 text-label-12-medium text-danger">Changes</span>
+                <span className="inline-flex h-5 items-center rounded-sm border border-danger bg-danger px-1.5 text-label-12-medium text-danger">Changes</span>
               )}
             </span>
           </div>
         ))}
-        <div className="flex items-center gap-16 border-t border-divider-primary px-16 py-12 text-label-12">
-          <span className="flex items-center gap-6 text-secondary">
-            <span className="size-6 rounded-full bg-success-solid" />
+        <div className="flex items-center gap-4 border-t border-divider-primary px-4 py-3 text-label-12">
+          <span className="flex items-center gap-1.5 text-secondary">
+            <span className="size-1.5 rounded-full bg-success-solid" />
             Claude connected
           </span>
-          <span className="flex items-center gap-6 text-secondary">
-            <span className="size-6 rounded-full bg-warning-solid" />
+          <span className="flex items-center gap-1.5 text-secondary">
+            <span className="size-1.5 rounded-full bg-warning-solid" />
             Pending requests 3
           </span>
-          <span className="flex items-center gap-6 text-secondary">
-            <span className="size-6 rounded-full bg-info-solid" />
+          <span className="flex items-center gap-1.5 text-secondary">
+            <span className="size-1.5 rounded-full bg-info-solid" />
             Building
           </span>
           <span className="text-disabled">Disabled</span>
@@ -246,10 +246,10 @@ function Contrast({ tokens }: { tokens: Named[] }) {
   const bgs = ["color.bg.primary", "color.bg.secondary", "color.bg.tertiary", "color.bg.muted", "color.bg.selected"];
   const content = ["color.content.primary", "color.content.secondary", "color.content.tertiary"];
   const statuses = ["info", "success", "warning", "danger"];
-  const head = "grid grid-cols-[200px_repeat(5,1fr)] gap-12 border-b border-divider-primary pb-6 text-label-12-medium text-tertiary";
-  const row = "grid grid-cols-[200px_repeat(5,1fr)] gap-12 border-b border-divider-secondary py-6 last:border-b-0";
+  const head = "grid grid-cols-[200px_repeat(5,1fr)] gap-3 border-b border-divider-primary pb-1.5 text-label-12-medium text-tertiary";
+  const row = "grid grid-cols-[200px_repeat(5,1fr)] gap-3 border-b border-divider-secondary py-1.5 last:border-b-0";
   return (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col">
         <div className={head}>
           <span>Content on background</span>
@@ -294,12 +294,12 @@ function Contrast({ tokens }: { tokens: Named[] }) {
 export function ColorSpecimen({ tokens }: { tokens: Named[] }) {
   const pick = (prefix: string) => tokens.filter((t) => !t.palette && t.id.startsWith(prefix));
   return (
-    <div className="flex flex-col gap-40">
-      <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-3">
         <Heading>Base palette</Heading>
         <Palette tokens={tokens.filter((t) => t.palette)} />
       </div>
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-3">
         <Heading>In use</Heading>
         <MiniUi />
       </div>
@@ -308,7 +308,7 @@ export function ColorSpecimen({ tokens }: { tokens: Named[] }) {
       <SemanticGroup title="Borders" tokens={pick("color.border.")} />
       <SemanticGroup title="Dividers" tokens={pick("color.divider.")} />
       <SemanticGroup title="Focus and selection" tokens={[...pick("color.focus"), ...pick("color.selection")]} />
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-3">
         <Heading>Contrast</Heading>
         <Contrast tokens={tokens} />
       </div>

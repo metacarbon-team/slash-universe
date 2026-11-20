@@ -63,7 +63,7 @@ function Text({ children }: { children: string }) {
     <>
       {children.split(/(`[^`]+`)/).map((part, i) =>
         part.startsWith("`") ? (
-          <code key={i} className="rounded-xs bg-selected px-4 text-mono-label-12">
+          <code key={i} className="rounded-xs bg-selected px-1 text-mono-label-12">
             {part.slice(1, -1)}
           </code>
         ) : (
@@ -91,18 +91,18 @@ function Guidelines({ entry }: { entry: Entry }) {
         (section.items ?? []).map((item, ii) => (
           <div
             key={`${si}-${ii}`}
-            className={`grid grid-cols-[88px_1fr] items-baseline gap-12 border-b border-divider-secondary px-12 py-10 last:border-b-0 ${
+            className={`grid grid-cols-[88px_1fr] items-baseline gap-3 border-b border-divider-secondary px-3 py-2.5 last:border-b-0 ${
               section.for === "agent" ? "bg-secondary" : ""
             }`}
           >
             <span className="flex">
               {section.for === "agent" ? (
-                <span className="flex items-center gap-4 text-label-12 text-secondary">
+                <span className="flex items-center gap-1 text-label-12 text-secondary">
                   <Sparkle className="size-icon-sm" />
                   Agent
                 </span>
               ) : (
-                <span className={`rounded-xs px-6 text-mono-label-12 ${LEVEL[item.level ?? "may"]}`}>{item.level}</span>
+                <span className={`rounded-xs px-1.5 text-mono-label-12 ${LEVEL[item.level ?? "may"]}`}>{item.level}</span>
               )}
             </span>
             <span className={section.for === "agent" ? "text-secondary" : ""}>
@@ -119,19 +119,19 @@ export default function FoundationsPage() {
   const foundations = ORDER.map((id) => byId.get(id)!).filter(Boolean);
   return (
     // The theme switcher sets data-theme on this root; everything inside flips.
-    <div id={ROOT_ID} suppressHydrationWarning className="flex min-h-screen bg-secondary p-6 text-primary">
+    <div id={ROOT_ID} suppressHydrationWarning className="flex min-h-screen bg-secondary p-1.5 text-primary">
       <InlineScript html={applySavedTheme} />
       <main className="flex min-w-0 flex-1 flex-col rounded-sm border border-tertiary bg-primary">
-        <header className="flex h-header shrink-0 items-center gap-8 border-b border-divider-primary px-16">
+        <header className="flex h-header shrink-0 items-center gap-2 border-b border-divider-primary px-4">
           <span className="text-secondary">{system.name}</span>
           <span className="text-tertiary">/</span>
           <span className="text-label-14-medium">Foundations</span>
-          <span className="flex h-20 items-center gap-6 rounded-sm border border-tertiary px-6 text-label-12 text-secondary">
-            <span className="size-6 rounded-full bg-warning-solid" />
+          <span className="flex h-5 items-center gap-1.5 rounded-sm border border-tertiary px-1.5 text-label-12 text-secondary">
+            <span className="size-1.5 rounded-full bg-warning-solid" />
             {system.metadata?.status?.status}
           </span>
           <Meta>v{system.metadata?.version}</Meta>
-          <nav className="ml-auto flex items-center gap-12 text-label-12 text-secondary">
+          <nav className="ml-auto flex items-center gap-3 text-label-12 text-secondary">
             {foundations.map((f) => (
               <a key={f.id} href={`#${f.id}`} className="hover:text-primary">
                 {f.name}
@@ -141,29 +141,29 @@ export default function FoundationsPage() {
           <ThemeSwitcher />
         </header>
 
-        <div className="mx-auto flex w-full max-w-1040 flex-col gap-64 px-32 pt-48 pb-96">
-          <section className="flex flex-col gap-12">
-            <div className="flex items-center gap-8">
-              <span className="rounded-xs bg-selected px-6 text-mono-label-12 text-secondary">system</span>
+        <div className="mx-auto flex w-full max-w-260 flex-col gap-16 px-8 pt-12 pb-24">
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <span className="rounded-xs bg-selected px-1.5 text-mono-label-12 text-secondary">system</span>
               <Meta>id: {system.id}</Meta>
             </div>
             <h1 className="text-heading-28-semibold">Foundations</h1>
-            <p className="max-w-680 text-body-16 text-secondary">{system.description}</p>
+            <p className="max-w-170 text-body-16 text-secondary">{system.description}</p>
             <Guidelines entry={system} />
           </section>
 
           {foundations.map((f) => (
-            <section key={f.id} id={f.id} className="flex scroll-mt-24 flex-col gap-16">
-              <div className="flex items-center gap-8">
-                <span className="rounded-xs bg-selected px-6 text-mono-label-12 text-secondary">{f.kind}</span>
+            <section key={f.id} id={f.id} className="flex scroll-mt-6 flex-col gap-4">
+              <div className="flex items-center gap-2">
+                <span className="rounded-xs bg-selected px-1.5 text-mono-label-12 text-secondary">{f.kind}</span>
                 <Meta>id: {f.id}</Meta>
               </div>
               <h2 className="text-heading-20-semibold">{f.name}</h2>
-              <p className="max-w-680 text-secondary">
+              <p className="max-w-170 text-secondary">
                 <Text>{f.description}</Text>
               </p>
               <Guidelines entry={f} />
-              <div className="pt-8">{SPECIMEN[f.id as (typeof ORDER)[number]]}</div>
+              <div className="pt-2">{SPECIMEN[f.id as (typeof ORDER)[number]]}</div>
               <Meta>{f.file}</Meta>
             </section>
           ))}

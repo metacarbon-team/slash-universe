@@ -28,7 +28,7 @@ type         text-{heading|label|body}-{size}[-medium|-semibold]     Geist, norm
              heading 16 18 20 24 28 32 · label 10 11 12 13 14 16 18 20 · body 12 13 14 16 18 20
              label for one line of UI, body for text that wraps, heading for titles
              e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-semibold, text-mono-label-12
-space        1 unit = 1px: p-12 is 12px, gap-6 is 6px, w-248 is 248px
+space        Tailwind's standard 4px step: p-4 is 16px, gap-1.5 is 6px
 size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-lg  size-tile
              h-control-sm  h-control-md  h-control-lg  h-row-md  h-row-lg  h-table-head  h-header
              w-sidebar  w-panel  w-popover  w-dialog
@@ -43,7 +43,7 @@ motion       transition (120ms, standard easing)  duration-(--duration-base)
 - Never write a hex value, an oklch() value or a palette variable (`--palette-*`). If no semantic token fits, ask before adding one.
 - For a whole dark or inverse area, put `data-theme="dark"` on it and keep the same utilities; they flip. Use `*-inverse-*` only for a single inverse element, like a primary button.
 - The `dark:` variant follows `data-theme="dark"` on an ancestor, not the OS setting. You rarely need it: semantic utilities already flip.
-- Spacing steps: 0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64.
+- Spacing steps: 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12, 16 (0 to 64px). Fixed sizes of controls, rows and panels use the named size utilities.
 - Hue means state only: info (blue), success (green), warning (orange), danger (red).
 - Icons come from `@phosphor-icons/react` (`/dist/ssr` in server components), regular weight, `size-icon-md` or `size-icon-sm`.
 - Sentence case everywhere.

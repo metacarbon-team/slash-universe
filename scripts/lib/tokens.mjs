@@ -195,8 +195,9 @@ export function tailwindFor(token) {
   if (a === "font" && b === "weight") return { vars: [], utility: null };
   // Text styles: written by typeStyles(), listed here so they need a DSDS entry.
   if (a === "type") return { vars: [[`--text-${name([b, ...rest])}`, null]], utility: `text-${name([b, ...rest])}` };
-  if (a === "space" && b === "unit") return { vars: [["--spacing"]], utility: "p-12 = 12px" };
-  if (a === "space" && b === "scale") return { vars: [], utility: `p-${rest[0]} · gap-${rest[0]}` };
+  if (a === "space" && b === "unit") return { vars: [["--spacing"]], utility: "p-4 = 16px" };
+  // The scale is named by pixels; the utility number is pixels / 4.
+  if (a === "space" && b === "scale") return { vars: [], utility: `p-${Number(rest[0]) / 4} · gap-${Number(rest[0]) / 4}` };
   if (a === "size") {
     const n = name([b, ...rest]);
     return { vars: [[`--spacing-${n}`]], utility: `${sizeUtility(b)}-${n}` };

@@ -1936,7 +1936,7 @@
     },
     {
       "path": "manifest/foundations/space.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: space\n    name: Spacing\n    description: A pixel scale for padding, gaps and margins. The number in a utility is its size in pixels.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Steps taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: pixel-utilities\n            level: must\n            statement: Read a spacing utility as pixels. `p-12` is 12px of padding, `gap-6` is a 6px gap.\n          - level: should\n            statement: Use a step from the scale. Tighter gaps group things; wider ones separate them.\n          - level: should-not\n            statement: Use odd values like 5 or 7. Paper has a few; they round to 4, 6 or 8 here.\n      - kind: definitions\n        for: all\n        title: Scale\n        items:\n          - term: \"2\"\n            definition: Inside segmented controls and quick filter groups.\n          - term: \"4\"\n            definition: Popover padding, gaps between chips.\n          - term: \"6\"\n            definition: The app gutter between panels; icon to label in small controls.\n          - term: \"8\"\n            definition: Icon to label, nav item padding, gaps in a row of controls.\n          - term: \"10\"\n            definition: Sidebar padding, input padding.\n          - term: \"12\"\n            definition: Gaps between sidebar groups, button padding.\n          - term: \"16\"\n            definition: Page and table side padding, dialog padding.\n          - term: \"20\"\n            definition: Gaps between table columns.\n          - term: \"24\"\n            definition: Space between sections inside a page.\n          - term: \"32\"\n            definition: Space above a page heading.\n          - term: \"48\"\n            definition: Space between major page sections.\n          - term: \"64\"\n            definition: Empty-state padding.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            refines:\n              - to: space#pixel-utilities\n            statement: \"`--spacing` is 1px here, not Tailwind's 4px. Write `px-16 py-8` for 16px by 8px, `w-248` for 248px. Never translate from Tailwind's default scale.\"\n    uses:\n      - to: space.unit\n\n  - kind: token\n    id: space.unit\n    name: Spacing unit\n    description: The multiplier behind every spacing and sizing utility. 1px.\n    tokenType: dimension\n    source: ../tokens/space.tokens.json#/space/unit\n    metadata: { group: space, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: p-12 = 12px } }\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: space\n    name: Spacing\n    description: Tailwind's standard 4px step, with a scale of pixel values to stick to for padding, gaps and margins.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Steps taken from the Review app screens in Paper.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: tailwind-step\n            level: must\n            statement: Read a spacing utility the Tailwind way. One unit is 4px, so `p-4` is 16px of padding and `gap-1.5` is a 6px gap.\n          - level: should\n            statement: Use a step from the scale. Tighter gaps group things; wider ones separate them.\n          - level: should-not\n            statement: Use odd values like 5px or 7px. Paper has a few; they round to 4, 6 or 8 here.\n      - kind: definitions\n        for: all\n        title: Scale\n        description: Pixels, then the utility number.\n        items:\n          - term: 2px · 0.5\n            definition: Inside segmented controls and quick filter groups.\n          - term: 4px · 1\n            definition: Popover padding, gaps between chips.\n          - term: 6px · 1.5\n            definition: The app gutter between panels; icon to label in small controls.\n          - term: 8px · 2\n            definition: Icon to label, nav item padding, gaps in a row of controls.\n          - term: 10px · 2.5\n            definition: Sidebar padding, input padding.\n          - term: 12px · 3\n            definition: Gaps between sidebar groups, button padding.\n          - term: 16px · 4\n            definition: Page and table side padding, dialog padding.\n          - term: 20px · 5\n            definition: Gaps between table columns.\n          - term: 24px · 6\n            definition: Space between sections inside a page.\n          - term: 32px · 8\n            definition: Space above a page heading.\n          - term: 48px · 12\n            definition: Space between major page sections.\n          - term: 64px · 16\n            definition: Empty-state padding.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            refines:\n              - to: space#tailwind-step\n            statement: \"`--spacing` is Tailwind's default 0.25rem. Allowed steps: 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12, 16. For fixed sizes of controls, rows and panels, use the named size utilities instead, like `h-control-md` or `w-sidebar`.\"\n    uses:\n      - to: space.unit\n\n  - kind: token\n    id: space.unit\n    name: Spacing unit\n    description: The step behind every spacing and sizing utility. 0.25rem, which is 4px at the default root size.\n    tokenType: dimension\n    source: ../tokens/space.tokens.json#/space/unit\n    metadata: { group: space, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: p-4 = 16px } }\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -1945,7 +1945,7 @@
             "kind": "entry",
             "id": "space",
             "name": "Spacing",
-            "description": "A pixel scale for padding, gaps and margins. The number in a utility is its size in pixels.",
+            "description": "Tailwind's standard 4px step, with a scale of pixel values to stick to for padding, gaps and margins.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -1967,9 +1967,9 @@
                 "title": "How to use",
                 "items": [
                   {
-                    "id": "pixel-utilities",
+                    "id": "tailwind-step",
                     "level": "must",
-                    "statement": "Read a spacing utility as pixels. `p-12` is 12px of padding, `gap-6` is a 6px gap."
+                    "statement": "Read a spacing utility the Tailwind way. One unit is 4px, so `p-4` is 16px of padding and `gap-1.5` is a 6px gap."
                   },
                   {
                     "level": "should",
@@ -1977,7 +1977,7 @@
                   },
                   {
                     "level": "should-not",
-                    "statement": "Use odd values like 5 or 7. Paper has a few; they round to 4, 6 or 8 here."
+                    "statement": "Use odd values like 5px or 7px. Paper has a few; they round to 4, 6 or 8 here."
                   }
                 ]
               },
@@ -1985,53 +1985,54 @@
                 "kind": "definitions",
                 "for": "all",
                 "title": "Scale",
+                "description": "Pixels, then the utility number.",
                 "items": [
                   {
-                    "term": "2",
+                    "term": "2px · 0.5",
                     "definition": "Inside segmented controls and quick filter groups."
                   },
                   {
-                    "term": "4",
+                    "term": "4px · 1",
                     "definition": "Popover padding, gaps between chips."
                   },
                   {
-                    "term": "6",
+                    "term": "6px · 1.5",
                     "definition": "The app gutter between panels; icon to label in small controls."
                   },
                   {
-                    "term": "8",
+                    "term": "8px · 2",
                     "definition": "Icon to label, nav item padding, gaps in a row of controls."
                   },
                   {
-                    "term": "10",
+                    "term": "10px · 2.5",
                     "definition": "Sidebar padding, input padding."
                   },
                   {
-                    "term": "12",
+                    "term": "12px · 3",
                     "definition": "Gaps between sidebar groups, button padding."
                   },
                   {
-                    "term": "16",
+                    "term": "16px · 4",
                     "definition": "Page and table side padding, dialog padding."
                   },
                   {
-                    "term": "20",
+                    "term": "20px · 5",
                     "definition": "Gaps between table columns."
                   },
                   {
-                    "term": "24",
+                    "term": "24px · 6",
                     "definition": "Space between sections inside a page."
                   },
                   {
-                    "term": "32",
+                    "term": "32px · 8",
                     "definition": "Space above a page heading."
                   },
                   {
-                    "term": "48",
+                    "term": "48px · 12",
                     "definition": "Space between major page sections."
                   },
                   {
-                    "term": "64",
+                    "term": "64px · 16",
                     "definition": "Empty-state padding."
                   }
                 ]
@@ -2045,10 +2046,10 @@
                     "level": "must",
                     "refines": [
                       {
-                        "to": "space#pixel-utilities"
+                        "to": "space#tailwind-step"
                       }
                     ],
-                    "statement": "`--spacing` is 1px here, not Tailwind's 4px. Write `px-16 py-8` for 16px by 8px, `w-248` for 248px. Never translate from Tailwind's default scale."
+                    "statement": "`--spacing` is Tailwind's default 0.25rem. Allowed steps: 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12, 16. For fixed sizes of controls, rows and panels, use the named size utilities instead, like `h-control-md` or `w-sidebar`."
                   }
                 ]
               }
@@ -2063,7 +2064,7 @@
             "kind": "token",
             "id": "space.unit",
             "name": "Spacing unit",
-            "description": "The multiplier behind every spacing and sizing utility. 1px.",
+            "description": "The step behind every spacing and sizing utility. 0.25rem, which is 4px at the default root size.",
             "tokenType": "dimension",
             "source": "../tokens/space.tokens.json#/space/unit",
             "metadata": {
@@ -2075,7 +2076,7 @@
             },
             "$extensions": {
               "slash-universe.tailwind": {
-                "utility": "p-12 = 12px"
+                "utility": "p-4 = 16px"
               }
             }
           }
@@ -2686,7 +2687,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing utilities count pixels. `p-12` is 12px and `gap-6` is 6px, not 48px and 24px.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -2742,7 +2743,7 @@
                   },
                   {
                     "level": "must",
-                    "statement": "Spacing utilities count pixels. `p-12` is 12px and `gap-6` is 6px, not 48px and 24px."
+                    "statement": "Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry."
                   }
                 ]
               }

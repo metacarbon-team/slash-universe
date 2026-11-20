@@ -63,7 +63,7 @@ export function ThemeSwitcher() {
   // A full page load is covered by the inline script; this covers arriving by client-side navigation.
   useEffect(() => apply(read()), []);
   return (
-    <div role="radiogroup" aria-label="Theme" className="flex h-control-md items-center gap-2 rounded-sm bg-muted p-2">
+    <div role="radiogroup" aria-label="Theme" className="flex h-control-md items-center gap-0.5 rounded-sm bg-muted p-0.5">
       {OPTIONS.map(({ value, label, Icon }) => {
         const on = current === value;
         return (
@@ -75,7 +75,7 @@ export function ThemeSwitcher() {
             aria-label={label}
             title={label}
             onClick={() => choose(value)}
-            className={`flex h-control-sm w-32 items-center justify-center rounded-xs transition ${
+            className={`flex h-control-sm w-8 items-center justify-center rounded-xs transition ${
               on ? "bg-primary text-primary shadow-raised" : "text-secondary hover:text-primary"
             }`}
           >

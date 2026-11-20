@@ -1,10 +1,10 @@
 {
-  "$description": "Spacing. One unit is 1px, so a utility's number is its size in pixels: p-12 is 12px, gap-6 is 6px.",
+  "$description": "Spacing. Tailwind's standard step: one unit is 0.25rem (4px), so p-4 is 16px and gap-1.5 is 6px. The scale below is named by pixels.",
   "space": {
     "$type": "dimension",
-    "unit": { "$value": { "value": 1, "unit": "px" }, "$description": "The multiplier behind every spacing and sizing utility." },
+    "unit": { "$value": { "value": 0.25, "unit": "rem" }, "$description": "The step behind every spacing and sizing utility. 4px at the default 16px root, and it grows with the browser's text size." },
     "scale": {
-      "$description": "The steps to use for padding, gaps and margins.",
+      "$description": "The steps to use for padding, gaps and margins, in pixels.",
       "0": { "$value": { "value": 0, "unit": "px" } },
       "2": { "$value": { "value": 2, "unit": "px" }, "$description": "Inside segmented controls and quick filter groups." },
       "4": { "$value": { "value": 4, "unit": "px" }, "$description": "Popover padding, gaps between chips." },

@@ -35,7 +35,7 @@ entries:
           - level: must
             statement: Import the styles once, after Tailwind, with `@import "@slash-universe/internal-app/styles.css"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.
           - level: must
-            statement: Spacing utilities count pixels. `p-12` is 12px and `gap-6` is 6px, not 48px and 24px.
+            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.
     refs:
       - href: https://designsystemdocspec.org
         rel: relates-to
