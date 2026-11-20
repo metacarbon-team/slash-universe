@@ -3,22 +3,6 @@
 
 import type { Token } from "@slash-universe/internal-app";
 import { TokenTable, type TokenRow } from "./token-table";
-import {
-  CaretUpDown,
-  ChatCircle,
-  Coins,
-  CreditCard,
-  Flag,
-  Globe,
-  House,
-  Link as LinkIcon,
-  MagnifyingGlass,
-  PaperPlaneTilt,
-  Plus,
-  Receipt,
-  Rocket,
-  Sparkle,
-} from "@phosphor-icons/react/dist/ssr";
 
 type Named = Token & { name: string; variants?: string[] };
 
@@ -31,12 +15,6 @@ const RADIUS_CLASS: Record<string, string> = {
   "radius.full": "rounded-full",
 };
 
-// Literal class names, so Tailwind sees them in source. Each base material with the radius it pairs with.
-const BASE_MATERIALS = [
-  { id: "material.small", className: "material-small rounded-sm" },
-  { id: "material.medium", className: "material-medium rounded-md" },
-  { id: "material.large", className: "material-large rounded-lg" },
-];
 
 function Meta({ children }: { children: React.ReactNode }) {
   return <span className="text-mono-label-12 text-tertiary">{children}</span>;
@@ -268,163 +246,41 @@ export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
   );
 }
 
+// Literal class names, so Tailwind sees them in source: each material on the background and the
+// radius it pairs with, and the radius said in words for the table.
+const MATERIAL_SAMPLE: Record<string, { className: string; pairs: string }> = {
+  "material.small": { className: "rounded-sm bg-primary material-small", pairs: "rounded-sm" },
+  "material.medium": { className: "rounded-md bg-primary material-medium", pairs: "rounded-md" },
+  "material.large": { className: "rounded-lg bg-primary material-large", pairs: "rounded-lg" },
+  "material.tooltip": { className: "rounded-sm bg-inverse-primary material-tooltip", pairs: "rounded-sm" },
+  "material.popover": { className: "rounded-md bg-primary material-popover", pairs: "rounded-md" },
+  "material.modal": { className: "rounded-lg bg-primary material-modal", pairs: "rounded-lg" },
+  "ring.width.default": { className: "rounded-sm bg-primary material-small", pairs: "" },
+  "ring.width.thin": { className: "rounded-sm bg-primary material-small material-thin", pairs: "" },
+};
+
+/** "0px 4px 8px -2px #0000000a" and the like: the widest blur of a material's shadows, under its ring. */
+const shadowOf = (css: string) => {
+  const blurs = css.split(/,(?![^(]*\))/).slice(1).map((s) => Number(s.trim().split(/\s+/)[2]?.replace("px", "")) || 0);
+  return blurs.length ? `${Math.max(...blurs)}px shadow` : css;
+};
+
 export function MaterialSpecimen({ tokens }: { tokens: Named[] }) {
-  const byId = new Map(tokens.map((t) => [t.id, t]));
-  const label = (id: string) => (
-    <>
-      <Utility>{byId.get(id)?.utility}</Utility>
-      <span className="text-body-12 text-secondary">{byId.get(id)?.description}</span>
-    </>
-  );
-  return (
-    <div className="flex flex-col gap-10">
-      <Group title="Base" description="Surfaces that sit on the page. Shown on the secondary background, with the radius each pairs with.">
-        <div className="grid grid-cols-3 gap-6 rounded-lg bg-secondary p-8">
-          {BASE_MATERIALS.map(({ id, className }) => (
-            <div key={id} className={`flex flex-col gap-1 bg-primary p-4 ${className}`}>
-              <span className="text-label-14-medium">{byId.get(id)?.name}</span>
-              {label(id)}
-            </div>
-          ))}
-        </div>
-      </Group>
-
-      <Group title="Floating" description="Surfaces above the page, shown as the things they're for.">
-        <div className="grid grid-cols-3 items-start gap-6 rounded-lg bg-secondary p-8">
-          {/* Tooltip */}
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col items-start gap-2">
-              <span className="flex h-control-md items-center rounded-sm border border-secondary bg-primary px-3">Approve</span>
-              <span className="rounded-sm bg-inverse-primary px-2 py-1 text-label-12 text-inverse-primary material-tooltip">
-                Approve version 3 <span className="text-inverse-tertiary">⌘ ↵</span>
-              </span>
-            </div>
-            {label("material.tooltip")}
-          </div>
-
-          {/* Popover / menu */}
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col rounded-md bg-primary p-1 material-popover">
-              {["App design", "Design systems", "Marketing website"].map((item, i) => (
-                <span key={item} className={`flex h-control-md items-center rounded-sm px-2 ${i === 1 ? "bg-muted" : ""} ${i === 2 ? "text-disabled" : ""}`}>
-                  {item}
-                </span>
-              ))}
-            </div>
-            {label("material.popover")}
-          </div>
-
-          {/* Modal */}
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-3 rounded-lg bg-primary p-4 material-modal">
-              <span className="text-heading-16-semibold">Invite people</span>
-              <span className="text-body-13 text-secondary">They get an email to sign in with Google, GitHub, Linear or email.</span>
-              <span className="flex h-control-md items-center self-end rounded-sm bg-inverse-primary px-3 text-label-14-medium text-inverse-primary">Send invite</span>
-            </div>
-            {label("material.modal")}
-          </div>
-        </div>
-      </Group>
-
-      <Group title="Status rings" description="Add material-info, -success, -warning or -danger next to a material. It recolors that element's ring only: the card inside the first callout keeps the default ring.">
-        <div className="grid grid-cols-2 gap-6 rounded-lg bg-secondary p-8">
-          {STATUS_RINGS.map(({ className, title, text, utility }, i) => (
-            <div key={utility} className={`flex flex-col gap-2 rounded-md p-4 ${className}`}>
-              <span className="text-label-14-medium">{title}</span>
-              <span className="text-body-13">{text}</span>
-              <Utility>{utility}</Utility>
-              {i === 0 ? (
-                <div className="mt-1 flex flex-col gap-0.5 rounded-sm bg-primary px-3 py-2 text-primary material-small">
-                  <span className="text-label-13-medium">Nested card</span>
-                  <Utility>material-small</Utility>
-                </div>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      </Group>
-
-      <Group title="Ring width" description="The ring is 1px. Add material-thin next to a material for a 0.5px hairline; it combines with a status ring.">
-        <div className="grid grid-cols-3 gap-6 rounded-lg bg-secondary p-8">
-          {RING_WIDTHS.map(({ className, utility }) => (
-            <div key={utility} className={`flex flex-col gap-1 rounded-md bg-primary p-4 ${className}`}>
-              <span className="text-label-14-medium">{utility.includes("thin") ? "Thin, 0.5px" : "Default, 1px"}</span>
-              <Utility>{utility}</Utility>
-            </div>
-          ))}
-        </div>
-      </Group>
-    </div>
-  );
+  // Materials first, then the two ring widths.
+  const ordered = [...tokens.filter((t) => t.id.startsWith("material.")), ...tokens.filter((t) => t.id.startsWith("ring."))];
+  const rows = ordered.map((t) => {
+    const sample = MATERIAL_SAMPLE[t.id];
+    const ring = t.id.startsWith("ring.");
+    return {
+      ...tokenRow(t, <span className={`h-8 w-12 shrink-0 ${sample?.className ?? ""}`} />),
+      // A material's value is a ring and soft shadows; the widest shadow says how high it sits.
+      value: ring ? t.css : shadowOf(t.css),
+      use: ring || !sample ? (t.description ?? undefined) : `${t.description} With ${sample.pairs}.`,
+    };
+  });
+  return <TokenTable label="Materials" rows={rows} />;
 }
-
-// Literal class names, so Tailwind sees them in source.
-const RING_WIDTHS = [
-  { className: "material-medium", utility: "material-medium" },
-  { className: "material-medium material-thin", utility: "material-medium material-thin" },
-  { className: "material-medium material-thin material-info", utility: "material-medium material-thin material-info" },
-];
-
-const STATUS_RINGS = [
-  { className: "bg-info text-info material-small material-info", utility: "material-small material-info", title: "Claude is building", text: "Version 3 will be ready to review in a minute." },
-  { className: "bg-success text-success material-small material-success", utility: "material-small material-success", title: "Approved", text: "Theo approved version 2. It's ready for handoff." },
-  { className: "bg-warning text-warning material-small material-warning", utility: "material-small material-warning", title: "3 off-system", text: "Three frames use components outside the Slash app system." },
-  { className: "bg-danger text-danger material-small material-danger", utility: "material-small material-danger", title: "Build failed", text: "The prototype didn't compile. Claude is looking at it." },
-];
 
 export function MotionSpecimen({ tokens }: { tokens: Named[] }) {
   return <TokenTable label="Motion" rows={tokens.map((t) => tokenRow(t))} />;
-}
-
-const ICONS = [
-  ["House", House],
-  ["Rocket", Rocket],
-  ["CreditCard", CreditCard],
-  ["Globe", Globe],
-  ["PaperPlaneTilt", PaperPlaneTilt],
-  ["Coins", Coins],
-  ["Receipt", Receipt],
-  ["Flag", Flag],
-  ["ChatCircle", ChatCircle],
-  ["Sparkle", Sparkle],
-  ["Link", LinkIcon],
-  ["MagnifyingGlass", MagnifyingGlass],
-  ["CaretUpDown", CaretUpDown],
-  ["Plus", Plus],
-] as const;
-
-export function IconSpecimen() {
-  return (
-    <div className="flex flex-col gap-6">
-      <Group title="16px, the default">
-        <div className="flex flex-wrap gap-2 pt-2">
-          {ICONS.map(([name, Icon]) => (
-            <div key={name} className="flex w-30 flex-col items-center gap-2 rounded-sm border border-divider-secondary py-3">
-              <Icon className="size-icon-md" />
-              <Meta>{name}</Meta>
-            </div>
-          ))}
-        </div>
-      </Group>
-      <Group title="12px, in badges and next to small text">
-        <div className="flex flex-wrap items-center gap-2 pt-2">
-          <span className="flex h-5 items-center gap-1 rounded-sm bg-warning px-1.5 text-label-12-medium text-warning">
-            <Flag className="size-icon-sm" weight="regular" />3 off-system
-          </span>
-          <span className="flex h-5 items-center gap-1 rounded-sm bg-info px-1.5 text-label-12-medium text-info">
-            <Sparkle className="size-icon-sm" />
-            Claude building
-          </span>
-          <span className="flex items-center gap-1.5 text-label-12-medium text-secondary">
-            <span className="size-1.5 rounded-full bg-success-solid" />
-            Claude
-          </span>
-          <span className="flex items-center gap-1.5 text-label-12-medium text-secondary">
-            <span className="size-1.5 rounded-full bg-warning-solid" />
-            Pending requests
-          </span>
-        </div>
-      </Group>
-    </div>
-  );
 }

@@ -4,14 +4,16 @@
 import { tokens, type Token } from "@slash-universe/internal-app";
 import { byId } from "../_review/entry";
 import { ColorSpecimen } from "./color-specimen";
-import { IconSpecimen, MaterialSpecimen, MotionSpecimen, RadiusSpecimen, SizeSpecimen, SpaceSpecimen, TypeSpecimen } from "./specimens";
+import { MaterialSpecimen, MotionSpecimen, RadiusSpecimen, SizeSpecimen, SpaceSpecimen, TypeSpecimen } from "./specimens";
 
 const named = tokens.map((t) => ({ ...t, name: byId.get(t.id)?.name ?? t.id }));
 
 // Foundations whose page shows examples on canvases (see examples.tsx). Grows one at a time. Here,
 // not in examples.tsx, because that's a client module and this is read on the server.
-const EXAMPLES = new Set(["radius", "space", "size", "motion"]);
+const EXAMPLES = new Set(["radius", "space", "size", "motion", "material", "icons"]);
 export const hasExamples = (id: string) => EXAMPLES.has(id);
+// Icons have no tokens of their own; their sizes are on the Sizes page.
+export const hasTokens = (id: string) => id !== "icons";
 const tokensFor = (prefixes: string[]) => named.filter((t: Token) => prefixes.some((p) => t.id === p || t.id.startsWith(p + ".")));
 
 export function FoundationSpecimen({ id }: { id: string }) {
@@ -27,11 +29,9 @@ export function FoundationSpecimen({ id }: { id: string }) {
     case "radius":
       return <RadiusSpecimen tokens={tokensFor(["radius"])} />;
     case "material":
-      return <MaterialSpecimen tokens={tokensFor(["material"])} />;
+      return <MaterialSpecimen tokens={tokensFor(["material", "ring"])} />;
     case "motion":
       return <MotionSpecimen tokens={tokensFor(["motion"])} />;
-    case "icons":
-      return <IconSpecimen />;
     default:
       return null;
   }

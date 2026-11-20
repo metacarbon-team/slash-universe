@@ -5,12 +5,31 @@
 // its code and an `example-` anchor. A client module, since canvases are interactive; which
 // foundations have examples is in specimen.tsx, for the server.
 
-import { Browser, CaretDown, Flag, MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import {
+  Browser,
+  CaretDown,
+  CaretUpDown,
+  ChatCircle,
+  Clock,
+  Coins,
+  CreditCard,
+  Flag,
+  Globe,
+  House,
+  LinkSimple,
+  MagnifyingGlass,
+  Plus,
+  PushPin,
+  Receipt,
+  Sparkle,
+} from "@phosphor-icons/react";
+import { useState } from "react";
 import {
   Avatar,
   Badge,
   Button,
   CanvasPlayground,
+  IconButton,
   Input,
   Menu,
   MenuItem,
@@ -356,6 +375,256 @@ function MotionExamples() {
   );
 }
 
+// ---- Materials --------------------------------------------------------------------------
+
+// Literal class names, so Tailwind sees them in source. Each base material with its radius.
+const BASE_MATERIALS = [
+  { name: "small", className: "rounded-sm material-small", radius: "rounded-sm" },
+  { name: "medium", className: "rounded-md material-medium", radius: "rounded-md" },
+  { name: "large", className: "rounded-lg material-large", radius: "rounded-lg" },
+];
+
+// A status ring goes with its status background, for a state only.
+const STATUS_RINGS = [
+  { ring: "material-info", className: "bg-info text-info material-small material-info", title: "Claude is building", text: "Version 3 is ready to review in a minute." },
+  { ring: "material-success", className: "bg-success text-success material-small material-success", title: "Approved", text: "Theo approved version 2. It's ready for handoff." },
+  { ring: "material-warning", className: "bg-warning text-warning material-small material-warning", title: "3 off-system", text: "Three frames use components outside the app system." },
+  { ring: "material-danger", className: "bg-danger text-danger material-small material-danger", title: "Build failed", text: "The prototype didn't compile. Claude is looking at it." },
+];
+
+// On a status background, the note keeps the status color rather than going gray.
+const RING_WIDTHS = [
+  { caption: "1px", className: "bg-primary material-medium", note: "text-tertiary" },
+  { caption: "material-thin", className: "bg-primary material-medium material-thin", note: "text-tertiary" },
+  { caption: "thin · info", className: "bg-info text-info material-medium material-thin material-info", note: "" },
+];
+
+/** A small card for a material: what's on it doesn't matter, its edge and lift do. */
+function MaterialCard({ className, noteClassName = "text-tertiary" }: { className: string; noteClassName?: string }) {
+  return (
+    <span className={`flex w-48 flex-col gap-0.5 p-4 ${className}`}>
+      <span className="text-label-14-medium">Submission policy</span>
+      <span className={`text-label-12 ${noteClassName}`}>Expenses · 3 versions</span>
+    </span>
+  );
+}
+
+function MaterialExamples() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-base"
+        title="Base"
+        description="Surfaces that sit on the page: a ring for the edge and soft shadows for the lift, each with its radius. No border; the ring is the edge."
+        code={BASE_MATERIALS.map((m) => `<div className="${m.className} bg-primary">…</div>`).join("\n")}
+      >
+        {BASE_MATERIALS.map((m) => (
+          <CanvasPlayground.Item key={m.name} caption={`${m.name} · ${m.radius}`}>
+            <MaterialCard className={`bg-primary ${m.className}`} />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-floating"
+        title="Floating"
+        description="Surfaces above the page, picked by their job, not their size: a tooltip, a popover or menu, a dialog. A long menu is still a popover."
+        code={[
+          `<div className="rounded-sm bg-inverse-primary material-tooltip">…</div>`,
+          `<div className="rounded-md bg-primary material-popover">…</div>`,
+          `<div className="rounded-lg bg-primary material-modal">…</div>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="tooltip">
+          <span className="rounded-sm bg-inverse-primary px-2 py-1 text-label-12 text-inverse-primary material-tooltip">
+            Approve version 3 <span className="text-inverse-tertiary">⌘ ↵</span>
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="popover">
+          <span className="flex w-48 flex-col rounded-md bg-primary p-1 material-popover">
+            <span className="rounded-sm px-2 py-1.5 text-label-14">App design</span>
+            <span className="rounded-sm bg-muted px-2 py-1.5 text-label-14">Design systems</span>
+            <span className="rounded-sm px-2 py-1.5 text-label-14 text-disabled">Marketing website</span>
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="modal">
+          <span className="flex w-60 flex-col gap-1 rounded-lg bg-primary p-4 material-modal">
+            <span className="text-heading-16-semibold">Invite people</span>
+            <span className="text-body-13 text-secondary">They get an email to sign in with Google or email.</span>
+            <Button size="sm" variant="cta" className="mt-2 self-end">
+              Send invite
+            </Button>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-status-rings"
+        title="Status rings"
+        description="For a state only, next to its status background. It recolors that element's ring, never what's inside it: the card in the first keeps its own ring. The text says what the state is."
+        code={[
+          `<div className="rounded-sm bg-info text-info material-small material-info">`,
+          `  …`,
+          `  <div className="rounded-sm bg-primary material-small">…</div>`,
+          `</div>`,
+        ].join("\n")}
+      >
+        {STATUS_RINGS.map((s, i) => (
+          <CanvasPlayground.Item key={s.ring} caption={s.ring}>
+            <span className={`flex w-80 flex-col gap-1 rounded-sm p-4 ${s.className}`}>
+              <span className="text-label-14-medium">{s.title}</span>
+              <span className="text-body-13">{s.text}</span>
+              {i === 0 ? (
+                <span className="mt-2 flex flex-col rounded-sm bg-primary px-3 py-2 text-primary material-small">
+                  <span className="text-label-13-medium">Version 3</span>
+                  <span className="text-label-12 text-tertiary">material-small, its own ring</span>
+                </span>
+              ) : null}
+            </span>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-ring-width"
+        title="Ring width"
+        description="The ring is 1px. Add material-thin for a 0.5px hairline, one device pixel on a sharp screen; it works with a status ring too."
+        code={RING_WIDTHS.map((r) => `<div className="rounded-md ${r.className}">…</div>`).join("\n")}
+      >
+        {RING_WIDTHS.map((r) => (
+          <CanvasPlayground.Item key={r.caption} caption={r.caption}>
+            <MaterialCard className={`rounded-md ${r.className}`} noteClassName={r.note} />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// ---- Icons ------------------------------------------------------------------------------
+
+const COMMON_ICONS = [
+  ["House", House],
+  ["MagnifyingGlass", MagnifyingGlass],
+  ["Plus", Plus],
+  ["CaretDown", CaretDown],
+  ["CaretUpDown", CaretUpDown],
+  ["LinkSimple", LinkSimple],
+  ["Flag", Flag],
+  ["ChatCircle", ChatCircle],
+  ["Sparkle", Sparkle],
+  ["Clock", Clock],
+  ["CreditCard", CreditCard],
+  ["Receipt", Receipt],
+  ["Coins", Coins],
+  ["Globe", Globe],
+] as const;
+
+function IconExamples() {
+  const [pinned, setPinned] = useState(true);
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-set"
+        title="Common icons"
+        description="Phosphor, in its regular weight, at 16px: the ones the app uses most. Each is named the way you import it."
+        code={[`import { House, MagnifyingGlass, Plus } from "@phosphor-icons/react";`, ``, `<House className="size-icon-md" />`].join("\n")}
+      >
+        {COMMON_ICONS.map(([name, Icon]) => (
+          <CanvasPlayground.Item key={name} caption={name}>
+            <Icon className="size-icon-md" />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="16px next to 14px text, the default. 12px inside badges and next to 12px text. Components size the icons you pass them."
+        code={[
+          `<span className="flex items-center gap-2 text-label-14">`,
+          `  <Clock className="size-icon-md" />`,
+          `  Recently viewed`,
+          `</span>`,
+          `<Badge variant="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `<span className="flex items-center gap-1 text-label-12 text-secondary">`,
+          `  <ChatCircle className="size-icon-sm" />`,
+          `  7 comments`,
+          `</span>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon-md · 14px text">
+          <span className="flex items-center gap-2 text-label-14">
+            <Clock className="size-icon-md" />
+            Recently viewed
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon-sm · badge">
+          <Badge variant="warning" icon={<Flag />}>
+            3 off-system
+          </Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon-sm · 12px text">
+          <span className="flex items-center gap-1 text-label-12 text-secondary">
+            <ChatCircle className="size-icon-sm" />7 comments
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-color"
+        title="Color"
+        description="An icon takes the color of the text beside it, or the status color inside a status badge. Never color one on its own."
+        code={[
+          `<span className="flex items-center gap-2 text-secondary">`,
+          `  <Clock className="size-icon-md" />`,
+          `  Recently viewed`,
+          `</span>`,
+          `<Badge variant="danger" icon={<Flag />}>Check failed</Badge>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="text-primary">
+          <span className="flex items-center gap-2 text-label-14 text-primary">
+            <Clock className="size-icon-md" />
+            Recently viewed
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="text-secondary">
+          <span className="flex items-center gap-2 text-label-14 text-secondary">
+            <Clock className="size-icon-md" />
+            Recently viewed
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="text-tertiary">
+          <span className="flex items-center gap-2 text-label-14 text-tertiary">
+            <Clock className="size-icon-md" />
+            Recently viewed
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="badge · danger">
+          <Badge variant="danger" icon={<Flag />}>
+            Check failed
+          </Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-weight"
+        title="Weight"
+        description="Regular everywhere. Fill only for a selected state, like a pinned canvas: click it to unpin."
+        code={[`<IconButton icon={<PushPin />} label="Pin canvas" />`, `<IconButton icon={<PushPin weight="fill" />} label="Unpin canvas" aria-pressed />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="regular">
+          <IconButton icon={<PushPin />} label="Pin canvas" variant="secondary" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption={pinned ? "fill · selected" : "regular"}>
+          <IconButton
+            icon={<PushPin weight={pinned ? "fill" : "regular"} />}
+            label={pinned ? "Unpin canvas" : "Pin canvas"}
+            aria-pressed={pinned}
+            variant="secondary"
+            onClick={() => setPinned((p) => !p)}
+          />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
 /** A foundation's examples, if it has any (see hasExamples in specimen.tsx). */
 export function FoundationExamples({ id }: { id: string }) {
   switch (id) {
@@ -367,6 +636,10 @@ export function FoundationExamples({ id }: { id: string }) {
       return <SizeExamples />;
     case "motion":
       return <MotionExamples />;
+    case "material":
+      return <MaterialExamples />;
+    case "icons":
+      return <IconExamples />;
     default:
       return null;
   }
