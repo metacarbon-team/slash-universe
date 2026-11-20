@@ -66,7 +66,8 @@ const HeaderContext = createContext({ muted: false });
 export type TableProps = Styled<AriaTableProps> & {
   /**
    * A frame around it, the same surface as the canvas playground, for a reference table that sits
-   * among other content, like guidelines. A table of records sits straight on the panel.
+   * among other content, like guidelines. A table of records sits straight on the panel. Wider
+   * than its space, the table scrolls sideways inside the frame, like a spec tree.
    */
   frame?: boolean;
   /** Lines between columns, for values people compare across them, like a token in each theme. */
@@ -93,7 +94,9 @@ export function Table({ frame = false, columnDividers = false, verticalAlign = "
       />
     </TableContext.Provider>
   );
-  return frame ? <div className={cn("overflow-clip rounded-md bg-primary material-small", className)}>{table}</div> : table;
+  // The frame scrolls sideways when the table is wider than it, so no column is cut off; its
+  // rounded corners still clip the header's fill.
+  return frame ? <div className={cn("overflow-x-auto rounded-md bg-primary material-small", className)}>{table}</div> : table;
 }
 
 export type TableHeaderProps<T extends object> = Styled<AriaTableHeaderProps<T>> & {

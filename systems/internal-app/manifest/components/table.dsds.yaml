@@ -120,6 +120,11 @@ entries:
         id: empty
         name: Empty
         description: The body shows an EmptyState across all columns.
+      - kind: boolean
+        traitType: state
+        id: overflow
+        name: Wider than its frame
+        description: A framed table scrolls sideways inside its frame, so no column is cut off and the header stays over its cells.
     sections:
       - kind: definitions
         context: anatomy
@@ -127,7 +132,7 @@ entries:
         title: Anatomy
         items:
           - term: frame
-            definition: Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table.
+            definition: Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table. Scrolls sideways when the table is wider than it.
           - term: header
             definition: Column names in `text-label-12` `text-tertiary` on `bg-primary`, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom.
           - term: row
