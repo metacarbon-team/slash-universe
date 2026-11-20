@@ -8,7 +8,7 @@
 //   6. every token that becomes a utility has an entry
 //   7. the generated files in src/ are up to date (run pnpm ds:build)
 //   8. every OKLCH color fits in sRGB and its hex fallback matches it
-//   9. each theme overrides every semantic color, and each theme entry's source exists
+//   9. each theme overrides every semantic color and material, and each theme entry's source exists
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve as resolvePath } from "node:path";
@@ -151,7 +151,8 @@ for (const system of systems) {
   // 9. Themes cover every semantic color; theme entries point at real files
   for (const [name, theme] of Object.entries(themes)) {
     for (const token of tokens.values()) {
-      if (token.type === "color" && !token.palette && !theme.has(token.id)) {
+      const themed = (token.type === "color" && !token.palette) || token.path[0] === "material";
+      if (themed && !theme.has(token.id)) {
         report(join(manifest, "tokens", "themes", `${name}.tokens.json`), `doesn't override ${token.id}`);
       }
     }

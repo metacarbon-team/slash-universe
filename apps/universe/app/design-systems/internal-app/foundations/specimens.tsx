@@ -30,11 +30,12 @@ const RADIUS_CLASS: Record<string, string> = {
   "radius.full": "rounded-full",
 };
 
-const SHADOW_CLASS: Record<string, string> = {
-  "shadow.raised": "shadow-raised",
-  "shadow.popover": "shadow-popover",
-  "shadow.dialog": "shadow-dialog",
-};
+// Literal class names, so Tailwind sees them in source. Each base material with the radius it pairs with.
+const BASE_MATERIALS = [
+  { id: "material.small", className: "material-small rounded-sm" },
+  { id: "material.medium", className: "material-medium rounded-md" },
+  { id: "material.large", className: "material-large rounded-lg" },
+];
 
 function Meta({ children }: { children: React.ReactNode }) {
   return <span className="text-mono-label-12 text-tertiary">{children}</span>;
@@ -269,16 +270,63 @@ export function RadiusSpecimen({ tokens }: { tokens: Named[] }) {
   );
 }
 
-export function ShadowSpecimen({ tokens }: { tokens: Named[] }) {
+export function MaterialSpecimen({ tokens }: { tokens: Named[] }) {
+  const byId = new Map(tokens.map((t) => [t.id, t]));
+  const label = (id: string) => (
+    <>
+      <Utility>{byId.get(id)?.utility}</Utility>
+      <span className="text-body-12 text-secondary">{byId.get(id)?.description}</span>
+    </>
+  );
   return (
-    <div className="flex flex-wrap gap-6 rounded-sm bg-secondary p-8">
-      {tokens.map((t) => (
-        <div key={t.id} className={`flex w-50 flex-col gap-1 rounded-sm border border-tertiary bg-primary p-4 ${SHADOW_CLASS[t.id]}`}>
-          <span className="text-label-14-medium">{t.name}</span>
-          <Utility>{t.utility}</Utility>
-          <span className="text-body-12 text-secondary">{t.description}</span>
+    <div className="flex flex-col gap-10">
+      <Group title="Base" description="Surfaces that sit on the page. Shown on the secondary background, with the radius each pairs with.">
+        <div className="grid grid-cols-3 gap-6 rounded-lg bg-secondary p-8">
+          {BASE_MATERIALS.map(({ id, className }) => (
+            <div key={id} className={`flex flex-col gap-1 bg-primary p-4 ${className}`}>
+              <span className="text-label-14-medium">{byId.get(id)?.name}</span>
+              {label(id)}
+            </div>
+          ))}
         </div>
-      ))}
+      </Group>
+
+      <Group title="Floating" description="Surfaces above the page, shown as the things they're for.">
+        <div className="grid grid-cols-3 items-start gap-6 rounded-lg bg-secondary p-8">
+          {/* Tooltip */}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col items-start gap-2">
+              <span className="flex h-control-md items-center rounded-sm border border-secondary bg-primary px-3">Approve</span>
+              <span className="rounded-sm bg-inverse-primary px-2 py-1 text-label-12 text-inverse-primary material-tooltip">
+                Approve version 3 <span className="text-inverse-tertiary">⌘ ↵</span>
+              </span>
+            </div>
+            {label("material.tooltip")}
+          </div>
+
+          {/* Popover / menu */}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col rounded-md bg-primary p-1 material-popover">
+              {["App design", "Design systems", "Marketing website"].map((item, i) => (
+                <span key={item} className={`flex h-control-md items-center rounded-sm px-2 ${i === 1 ? "bg-muted" : ""} ${i === 2 ? "text-disabled" : ""}`}>
+                  {item}
+                </span>
+              ))}
+            </div>
+            {label("material.popover")}
+          </div>
+
+          {/* Modal */}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 rounded-lg bg-primary p-4 material-modal">
+              <span className="text-heading-16-semibold">Invite people</span>
+              <span className="text-body-13 text-secondary">They get an email to sign in with Google, GitHub, Linear or email.</span>
+              <span className="flex h-control-md items-center self-end rounded-sm bg-inverse-primary px-3 text-label-14-medium text-inverse-primary">Send invite</span>
+            </div>
+            {label("material.modal")}
+          </div>
+        </div>
+      </Group>
     </div>
   );
 }

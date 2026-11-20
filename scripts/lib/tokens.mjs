@@ -204,7 +204,8 @@ export function tailwindFor(token) {
     return { vars: [[`--spacing-${n}`]], utility: `${sizeUtility(b)}-${n}` };
   }
   if (a === "radius") return { vars: [[`--radius-${name([b, ...rest])}`]], utility: `rounded-${name([b, ...rest])}` };
-  if (a === "shadow") return { vars: [[`--shadow-${name([b, ...rest])}`]], utility: `shadow-${name([b, ...rest])}` };
+  // Materials are a CSS variable plus a material-* utility (see materialUtilities), not Tailwind shadows.
+  if (a === "material") return { vars: [[`--material-${name([b, ...rest])}`]], utility: `material-${name([b, ...rest])}` };
   if (a === "motion" && b === "duration") {
     const n = name(rest);
     return { vars: [[`--duration-${n}`], ...(n === "fast" ? [["--default-transition-duration"]] : [])], utility: n === "fast" ? "transition (default)" : `duration-(--duration-${n})` };
@@ -363,6 +364,12 @@ ${themeLines.join("\n")}
 
 /* Mono text styles: they set the family too, so they can't be plain --text-* variables. */
 ${type.utilities.join("\n\n")}
+
+/* Materials: a transparent ring plus shadows, as one box-shadow. Themes swap the variable. */
+${themed
+  .filter((t) => t.path[0] === "material")
+  .map((t) => `@utility material-${t.path.slice(1).join("-")} {\n  box-shadow: var(--material-${t.path.slice(1).join("-")});\n}`)
+  .join("\n\n")}
 
 /* OKLCH wherever the browser supports it. */
 @supports (color: oklch(0 0 0)) {

@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: material
+    name: Materials
+    description: The edge and lift of a surface, as one box-shadow. A 1px transparent ring makes the edge crisp on any background; soft shadows under it set how high the surface sits. Three base materials for surfaces on the page, three floating ones for surfaces above it.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: generated
+        author: generated
+        note: The idea follows the Geist design system's materials; the values are our own.
+    sections:
+      - kind: definitions
+        for: all
+        title: Materials
+        items:
+          - term: small
+            definition: Base. Panels and cards that sit on the page. Pairs with `rounded-sm`.
+          - term: medium
+            definition: Base. A card that stands out a little, or a small card on hover. Pairs with `rounded-md`.
+          - term: large
+            definition: Base. The most prominent surface on a page. Pairs with `rounded-lg`.
+          - term: tooltip
+            definition: Floating. Tooltips. Pairs with `rounded-sm`.
+          - term: popover
+            definition: Floating. Popovers, menus, selects and the space switcher. Pairs with `rounded-md`.
+          - term: modal
+            definition: Floating. Dialogs, sheets, overlays and full-screen views. Pairs with `rounded-lg`, or `rounded-xl` for a sheet.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: ring-is-the-edge
+            level: must-not
+            statement: Add a border to a surface that has a material. The ring is its edge.
+          - level: should
+            statement: Give anything that holds content a base material, and anything above the page a floating one. Borders are for inputs, badges and dividers.
+          - level: should
+            statement: Use the floating material that matches the job, not the size of the thing. A large menu is still a popover.
+          - level: should
+            statement: Put a material on a solid background (`bg-primary`, or `bg-inverse-primary` for a tooltip). On a transparent surface the ring has nothing to edge.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            refines:
+              - to: material#ring-is-the-edge
+            statement: Materials are `material-small`, `material-medium`, `material-large`, `material-tooltip`, `material-popover` and `material-modal`. Pair one with a background and a radius, like `bg-primary rounded-md material-popover`, and no `border`. `shadow-*` utilities don't exist here.
+    uses:
+      - to: material.small
+
+  - kind: token
+    id: material.small
+    name: Small
+    description: Base. Panels and cards that sit on the page.
+    tokenType: shadow
+    source: ../tokens/material.tokens.json#/material/small
+    metadata: { group: material.base, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-small } }
+  - kind: token
+    id: material.medium
+    name: Medium
+    description: Base. A card that stands out a little, or a small card on hover.
+    tokenType: shadow
+    source: ../tokens/material.tokens.json#/material/medium
+    metadata: { group: material.base, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-medium } }
+  - kind: token
+    id: material.large
+    name: Large
+    description: Base. The most prominent surface on a page, like a featured card or a selected frame.
+    tokenType: shadow
+    source: ../tokens/material.tokens.json#/material/large
+    metadata: { group: material.base, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-large } }
+  - kind: token
+    id: material.tooltip
+    name: Tooltip
+    description: Floating. Tooltips, small and close to what they describe.
+    tokenType: shadow
+    source: ../tokens/material.tokens.json#/material/tooltip
+    metadata: { group: material.floating, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-tooltip } }
+  - kind: token
+    id: material.popover
+    name: Popover
+    description: Floating. Popovers, menus, selects and the space switcher.
+    tokenType: shadow
+    source: ../tokens/material.tokens.json#/material/popover
+    metadata: { group: material.floating, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-popover } }
+  - kind: token
+    id: material.modal
+    name: Modal
+    description: Floating. Dialogs, sheets, overlays and full-screen views like Present.
+    tokenType: shadow
+    source: ../tokens/material.tokens.json#/material/modal
+    metadata: { group: material.floating, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: material-modal } }

@@ -47,7 +47,7 @@
       "$description": "Borders around things, from strongest to faintest, an inverse border, and one per status.",
       "primary": { "$value": "{gray.8}", "$description": "Strong: a hovered input, dashed empty filters." },
       "secondary": { "$value": "{gray.7}", "$description": "Inputs, selects and secondary buttons." },
-      "tertiary": { "$value": "{gray.6}", "$description": "Panels, cards, menus and badges." },
+      "tertiary": { "$value": "{gray.6}", "$description": "Badges, table frames and flat cards. Raised surfaces use a material instead." },
       "inverse": { "$value": "{gray-dark.7}", "$description": "A border on an inverse surface." },
       "info": { "$value": "{blue.7}", "$description": "Border of an info badge or banner." },
       "success": { "$value": "{green.7}", "$description": "Border of a success badge or banner." },

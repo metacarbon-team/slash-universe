@@ -178,6 +178,12 @@
   --border-color-divider-secondary: var(--palette-gray-5);
   --color-focus: var(--palette-blue-9);
   --color-selection: var(--palette-gray-7);
+  --material-small: 0px 0px 0px 1px #00000014, 0px 1px 2px 0px #0000000a;
+  --material-medium: 0px 0px 0px 1px #00000014, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a;
+  --material-large: 0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f;
+  --material-tooltip: 0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000f, 0px 4px 8px -2px #0000000f;
+  --material-popover: 0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f, 0px 16px 24px -8px #00000014;
+  --material-modal: 0px 0px 0px 1px #00000014, 0px 4px 8px 0px #0000000a, 0px 16px 32px -8px #00000014, 0px 32px 64px -16px #0000001f;
   --duration-fast: 120ms;
   --default-transition-duration: 120ms;
   --duration-base: 200ms;
@@ -189,9 +195,6 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 9999px;
-  --shadow-raised: 0px 1px 2px 0px #0000000f;
-  --shadow-popover: 0px 8px 24px 0px #00000014, 0px 1px 2px 0px #0000000a;
-  --shadow-dialog: 0px 16px 48px 0px #00000029, 0px 2px 6px 0px #0000000f;
   --spacing-icon-sm: 12px;
   --spacing-icon-md: 16px;
   --spacing-avatar-sm: 20px;
@@ -711,6 +714,31 @@
   font-weight: 600;
 }
 
+/* Materials: a transparent ring plus shadows, as one box-shadow. Themes swap the variable. */
+@utility material-small {
+  box-shadow: var(--material-small);
+}
+
+@utility material-medium {
+  box-shadow: var(--material-medium);
+}
+
+@utility material-large {
+  box-shadow: var(--material-large);
+}
+
+@utility material-tooltip {
+  box-shadow: var(--material-tooltip);
+}
+
+@utility material-popover {
+  box-shadow: var(--material-popover);
+}
+
+@utility material-modal {
+  box-shadow: var(--material-modal);
+}
+
 /* OKLCH wherever the browser supports it. */
 @supports (color: oklch(0 0 0)) {
   :root {
@@ -882,6 +910,12 @@
   --border-color-divider-secondary: var(--palette-gray-dark-5);
   --color-focus: var(--palette-blue-dark-9);
   --color-selection: var(--palette-gray-dark-7);
+  --material-small: 0px 0px 0px 1px #ffffff1a, 0px 1px 2px 0px #0000003d;
+  --material-medium: 0px 0px 0px 1px #ffffff1a, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d;
+  --material-large: 0px 0px 0px 1px #ffffff1a, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052;
+  --material-tooltip: 0px 0px 0px 1px #ffffff1f, 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052;
+  --material-popover: 0px 0px 0px 1px #ffffff1f, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066;
+  --material-modal: 0px 0px 0px 1px #ffffff1f, 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a;
 }
 @supports (color: oklch(0 0 0)) {
   [data-theme="dark"] {

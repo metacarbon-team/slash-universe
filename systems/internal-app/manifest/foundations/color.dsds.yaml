@@ -34,7 +34,7 @@ entries:
           - level: should
             statement: Put a status text color on its own status background, or on a primary or secondary background.
           - level: should
-            statement: Separate panels with a tertiary border, not a shadow.
+            statement: Edge panels, cards and menus with a material, not a border. Borders are for inputs, badges and table frames.
       - kind: guidelines
         for: agent
         title: Tailwind
@@ -285,7 +285,7 @@ entries:
   - kind: token
     id: color.border.tertiary
     name: Border tertiary
-    description: Panels, cards, menus and badges.
+    description: Badges, table frames and flat cards. Raised surfaces use a material instead.
     tokenType: color
     source: ../tokens/color.tokens.json#/color/border/tertiary
     metadata: { group: color.border, since: 0.1.0, status: { status: experimental } }

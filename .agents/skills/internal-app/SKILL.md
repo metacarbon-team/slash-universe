@@ -34,7 +34,9 @@ size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-md  size-av
              w-sidebar  w-panel  w-popover  w-dialog
              rows and headers have no height token: size them with py-* and a text style
 radius       rounded-xs 3  rounded-sm 4 (default)  rounded-md 8  rounded-lg 12  rounded-xl 16  rounded-full
-shadow       shadow-raised  shadow-popover  shadow-dialog
+material     material-small  material-medium  material-large           (base: surfaces on the page)
+             material-tooltip  material-popover  material-modal       (floating: above the page)
+             a ring plus shadows; pair with a bg and a radius, never with a border
 motion       transition (120ms, standard easing)  duration-(--duration-base)
 ```
 

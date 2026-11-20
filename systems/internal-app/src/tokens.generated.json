@@ -843,7 +843,7 @@
   {
     "id": "color.border.tertiary",
     "type": "color",
-    "description": "Panels, cards, menus and badges.",
+    "description": "Badges, table frames and flat cards. Raised surfaces use a material instead.",
     "aliasOf": "gray.6",
     "css": "#dfdfdf",
     "oklch": "oklch(0.905 0 0)",
@@ -1117,6 +1117,664 @@
         "aliasOf": "gray-dark.7",
         "css": "#404040",
         "oklch": "oklch(0.37 0 0)"
+      }
+    }
+  },
+  {
+    "id": "material.small",
+    "type": "shadow",
+    "description": "Base. Panels and cards that sit on the page.",
+    "aliasOf": null,
+    "css": "0px 0px 0px 1px #00000014, 0px 1px 2px 0px #0000000a",
+    "oklch": null,
+    "value": [
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.04,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--material-small",
+    "utility": "material-small",
+    "palette": false,
+    "source": "manifest/tokens/material.tokens.json#/material/small",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "0px 0px 0px 1px #ffffff1a, 0px 1px 2px 0px #0000003d",
+        "oklch": null
+      }
+    }
+  },
+  {
+    "id": "material.medium",
+    "type": "shadow",
+    "description": "Base. A card that stands out a little, or a hovered small card.",
+    "aliasOf": null,
+    "css": "0px 0px 0px 1px #00000014, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a",
+    "oklch": null,
+    "value": [
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.04,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 2,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.04,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 4,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 8,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -2,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--material-medium",
+    "utility": "material-medium",
+    "palette": false,
+    "source": "manifest/tokens/material.tokens.json#/material/medium",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "0px 0px 0px 1px #ffffff1a, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
+        "oklch": null
+      }
+    }
+  },
+  {
+    "id": "material.large",
+    "type": "shadow",
+    "description": "Base. The most prominent surface on a page, like a featured card or a selected frame.",
+    "aliasOf": null,
+    "css": "0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f",
+    "oklch": null,
+    "value": [
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.04,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 2,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 4,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 8,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 16,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -4,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--material-large",
+    "utility": "material-large",
+    "palette": false,
+    "source": "manifest/tokens/material.tokens.json#/material/large",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "0px 0px 0px 1px #ffffff1a, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
+        "oklch": null
+      }
+    }
+  },
+  {
+    "id": "material.tooltip",
+    "type": "shadow",
+    "description": "Floating. Tooltips: small and close to what they describe.",
+    "aliasOf": null,
+    "css": "0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000f, 0px 4px 8px -2px #0000000f",
+    "oklch": null,
+    "value": [
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 2,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 4,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 4,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 8,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -2,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--material-tooltip",
+    "utility": "material-tooltip",
+    "palette": false,
+    "source": "manifest/tokens/material.tokens.json#/material/tooltip",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "0px 0px 0px 1px #ffffff1f, 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052",
+        "oklch": null
+      }
+    }
+  },
+  {
+    "id": "material.popover",
+    "type": "shadow",
+    "description": "Floating. Popovers, menus, selects and the space switcher.",
+    "aliasOf": null,
+    "css": "0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f, 0px 16px 24px -8px #00000014",
+    "oklch": null,
+    "value": [
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.04,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 2,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 4,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.06,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 8,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 16,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -4,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 16,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 24,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -8,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--material-popover",
+    "utility": "material-popover",
+    "palette": false,
+    "source": "manifest/tokens/material.tokens.json#/material/popover",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "0px 0px 0px 1px #ffffff1f, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066",
+        "oklch": null
+      }
+    }
+  },
+  {
+    "id": "material.modal",
+    "type": "shadow",
+    "description": "Floating. Dialogs, sheets, overlays and full-screen views like Present.",
+    "aliasOf": null,
+    "css": "0px 0px 0px 1px #00000014, 0px 4px 8px 0px #0000000a, 0px 16px 32px -8px #00000014, 0px 32px 64px -16px #0000001f",
+    "oklch": null,
+    "value": [
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 0,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.04,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 4,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 8,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 16,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 32,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -8,
+          "unit": "px"
+        }
+      },
+      {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.12,
+          "hex": "#000000"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 32,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 64,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -16,
+          "unit": "px"
+        }
+      }
+    ],
+    "cssVar": "--material-modal",
+    "utility": "material-modal",
+    "palette": false,
+    "source": "manifest/tokens/material.tokens.json#/material/modal",
+    "themes": {
+      "dark": {
+        "aliasOf": null,
+        "css": "0px 0px 0px 1px #ffffff1f, 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a",
+        "oklch": null
       }
     }
   },
@@ -3913,189 +4571,6 @@
     "utility": "rounded-full",
     "palette": false,
     "source": "manifest/tokens/radius.tokens.json#/radius/full",
-    "themes": {}
-  },
-  {
-    "id": "shadow.raised",
-    "type": "shadow",
-    "description": "The selected segment in a segmented control.",
-    "aliasOf": null,
-    "css": "0px 1px 2px 0px #0000000f",
-    "oklch": null,
-    "value": {
-      "color": {
-        "colorSpace": "srgb",
-        "components": [
-          0,
-          0,
-          0
-        ],
-        "alpha": 0.06,
-        "hex": "#000000"
-      },
-      "offsetX": {
-        "value": 0,
-        "unit": "px"
-      },
-      "offsetY": {
-        "value": 1,
-        "unit": "px"
-      },
-      "blur": {
-        "value": 2,
-        "unit": "px"
-      },
-      "spread": {
-        "value": 0,
-        "unit": "px"
-      }
-    },
-    "cssVar": "--shadow-raised",
-    "utility": "shadow-raised",
-    "palette": false,
-    "source": "manifest/tokens/shadow.tokens.json#/shadow/raised",
-    "themes": {}
-  },
-  {
-    "id": "shadow.popover",
-    "type": "shadow",
-    "description": "Menus, popovers and tooltips.",
-    "aliasOf": null,
-    "css": "0px 8px 24px 0px #00000014, 0px 1px 2px 0px #0000000a",
-    "oklch": null,
-    "value": [
-      {
-        "color": {
-          "colorSpace": "srgb",
-          "components": [
-            0,
-            0,
-            0
-          ],
-          "alpha": 0.08,
-          "hex": "#000000"
-        },
-        "offsetX": {
-          "value": 0,
-          "unit": "px"
-        },
-        "offsetY": {
-          "value": 8,
-          "unit": "px"
-        },
-        "blur": {
-          "value": 24,
-          "unit": "px"
-        },
-        "spread": {
-          "value": 0,
-          "unit": "px"
-        }
-      },
-      {
-        "color": {
-          "colorSpace": "srgb",
-          "components": [
-            0,
-            0,
-            0
-          ],
-          "alpha": 0.04,
-          "hex": "#000000"
-        },
-        "offsetX": {
-          "value": 0,
-          "unit": "px"
-        },
-        "offsetY": {
-          "value": 1,
-          "unit": "px"
-        },
-        "blur": {
-          "value": 2,
-          "unit": "px"
-        },
-        "spread": {
-          "value": 0,
-          "unit": "px"
-        }
-      }
-    ],
-    "cssVar": "--shadow-popover",
-    "utility": "shadow-popover",
-    "palette": false,
-    "source": "manifest/tokens/shadow.tokens.json#/shadow/popover",
-    "themes": {}
-  },
-  {
-    "id": "shadow.dialog",
-    "type": "shadow",
-    "description": "Dialogs.",
-    "aliasOf": null,
-    "css": "0px 16px 48px 0px #00000029, 0px 2px 6px 0px #0000000f",
-    "oklch": null,
-    "value": [
-      {
-        "color": {
-          "colorSpace": "srgb",
-          "components": [
-            0,
-            0,
-            0
-          ],
-          "alpha": 0.16,
-          "hex": "#000000"
-        },
-        "offsetX": {
-          "value": 0,
-          "unit": "px"
-        },
-        "offsetY": {
-          "value": 16,
-          "unit": "px"
-        },
-        "blur": {
-          "value": 48,
-          "unit": "px"
-        },
-        "spread": {
-          "value": 0,
-          "unit": "px"
-        }
-      },
-      {
-        "color": {
-          "colorSpace": "srgb",
-          "components": [
-            0,
-            0,
-            0
-          ],
-          "alpha": 0.06,
-          "hex": "#000000"
-        },
-        "offsetX": {
-          "value": 0,
-          "unit": "px"
-        },
-        "offsetY": {
-          "value": 2,
-          "unit": "px"
-        },
-        "blur": {
-          "value": 6,
-          "unit": "px"
-        },
-        "spread": {
-          "value": 0,
-          "unit": "px"
-        }
-      }
-    ],
-    "cssVar": "--shadow-dialog",
-    "utility": "shadow-dialog",
-    "palette": false,
-    "source": "manifest/tokens/shadow.tokens.json#/shadow/dialog",
     "themes": {}
   },
   {

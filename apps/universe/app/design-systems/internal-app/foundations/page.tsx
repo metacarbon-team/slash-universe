@@ -13,7 +13,7 @@ import {
   IconSpecimen,
   MotionSpecimen,
   RadiusSpecimen,
-  ShadowSpecimen,
+  MaterialSpecimen,
   SizeSpecimen,
   SpaceSpecimen,
   TypeSpecimen,
@@ -35,7 +35,7 @@ type Entry = {
   }>;
 };
 
-const ORDER = ["color", "typography", "space", "size", "radius", "shadow", "motion", "icons"] as const;
+const ORDER = ["color", "typography", "space", "size", "radius", "material", "motion", "icons"] as const;
 
 const files = manifest.files;
 const entries = files.flatMap((f) => (f.doc.entries as unknown as Entry[]).map((e) => ({ ...e, file: f.path })));
@@ -52,7 +52,7 @@ const SPECIMEN: Record<(typeof ORDER)[number], React.ReactNode> = {
   space: <SpaceSpecimen tokens={tokensFor(["space"])} />,
   size: <SizeSpecimen tokens={tokensFor(["size"])} />,
   radius: <RadiusSpecimen tokens={tokensFor(["radius"])} />,
-  shadow: <ShadowSpecimen tokens={tokensFor(["shadow"])} />,
+  material: <MaterialSpecimen tokens={tokensFor(["material"])} />,
   motion: <MotionSpecimen tokens={tokensFor(["motion"])} />,
   icons: <IconSpecimen />,
 };
@@ -121,7 +121,7 @@ export default function FoundationsPage() {
     // The theme switcher sets data-theme on this root; everything inside flips.
     <div id={ROOT_ID} suppressHydrationWarning className="flex min-h-screen bg-secondary p-1.5 text-primary">
       <InlineScript html={applySavedTheme} />
-      <main className="flex min-w-0 flex-1 flex-col rounded-sm border border-tertiary bg-primary">
+      <main className="flex min-w-0 flex-1 flex-col rounded-sm bg-primary material-small">
         <header className="flex shrink-0 items-center gap-2 border-b border-divider-primary px-4 py-2.5">
           <span className="text-secondary">{system.name}</span>
           <span className="text-tertiary">/</span>

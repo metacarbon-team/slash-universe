@@ -76,7 +76,7 @@ export function ThemeSwitcher() {
             title={label}
             onClick={() => choose(value)}
             className={`flex h-control-sm w-8 items-center justify-center rounded-xs transition ${
-              on ? "bg-primary text-primary shadow-raised" : "text-secondary hover:text-primary"
+              on ? "bg-primary text-primary material-small" : "text-secondary hover:text-primary"
             }`}
           >
             <Icon className="size-icon-md" weight={on ? "fill" : "regular"} />

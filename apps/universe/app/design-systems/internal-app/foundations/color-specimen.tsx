@@ -156,8 +156,8 @@ function Palette({ tokens }: { tokens: Named[] }) {
 
 function MiniUi() {
   return (
-    <div className="flex flex-col rounded-sm border border-tertiary bg-secondary p-1.5">
-      <div className="flex flex-col rounded-sm border border-tertiary bg-primary">
+    <div className="flex flex-col rounded-md bg-secondary p-1.5">
+      <div className="flex flex-col rounded-sm bg-primary material-small">
         <div className="flex items-center gap-2 px-4 py-2.5">
           <span className="text-heading-18-semibold">Canvases</span>
           <span className="text-tertiary">4</span>

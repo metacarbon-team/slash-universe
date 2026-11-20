@@ -56,7 +56,7 @@ refs:
   - href: ./foundations/radius.dsds.yaml
     rel: file
     role: foundation
-  - href: ./foundations/shadow.dsds.yaml
+  - href: ./foundations/material.dsds.yaml
     rel: file
     role: foundation
   - href: ./foundations/motion.dsds.yaml
