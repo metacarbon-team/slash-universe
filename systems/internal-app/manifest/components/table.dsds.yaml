@@ -64,7 +64,7 @@ entries:
         traitType: variant
         id: columnDividers
         name: Column dividers
-        description: A line between columns, like between an anatomy's parts and what they are.
+        description: A line between columns, for values people compare across them, like a token in each theme. Not for a two-column reference table like an anatomy.
       - kind: boolean
         traitType: variant
         id: sortable

@@ -256,12 +256,12 @@ export function specTreeFor(entry: Entry): { tree: SpecTreeNode; lanes?: string[
   return children.length ? { tree: { label: entry.name, children } } : null;
 }
 
-/** The anatomy as a framed table: each part beside what it is, a line between them, and no visible header. */
+/** The anatomy as a framed table: each part beside what it is, with no visible header. */
 export function Anatomy({ entry }: { entry: Entry }) {
   const section = (entry.sections ?? []).find((s) => s.kind === "definitions" && s.context === "anatomy");
   if (!section?.items?.length) return null;
   return (
-    <Table aria-label="Anatomy" frame columnDividers verticalAlign="baseline">
+    <Table aria-label="Anatomy" frame verticalAlign="baseline">
       <TableHeader visuallyHidden>
         <TableColumn isRowHeader>Part</TableColumn>
         <TableColumn>What it is</TableColumn>

@@ -182,7 +182,11 @@ type WithProperties<C extends Record<string, PlaygroundControl>> = Shell & {
   children: (values: PlaygroundValues<C>) => ReactNode;
   /** The component's name, for the code in the footer. Leave it out for no footer. */
   name?: string;
-  code?: never;
+  /**
+   * The footer's code from the current values, instead of `name`, for a component made of several
+   * parts, like a Table and its header and rows.
+   */
+  code?: (values: PlaygroundValues<C>) => string;
 };
 
 /** A plain canvas, as many as a page needs: sizes, traits, a change to the API. */
@@ -208,7 +212,14 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
   const changed = Object.entries(controls).some(([k, c]) => values[k] !== initialOf(c));
 
   const content = typeof children === "function" ? children(values as PlaygroundValues<C>) : children;
-  const code = hasControls ? (props.name ? jsx(props.name, controls, values) : undefined) : props.code;
+  const code =
+    typeof props.code === "function"
+      ? props.code(values as PlaygroundValues<C>)
+      : hasControls
+        ? props.name
+          ? jsx(props.name, controls, values)
+          : undefined
+        : props.code;
 
   return (
     // At most 512px tall: the header and footer keep their size, the content row gives way, and the

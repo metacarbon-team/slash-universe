@@ -10,7 +10,7 @@ const buttonYaml = manifest.files.find((f) => f.path.endsWith("components/button
 const excerpt = buttonYaml.split("\n").slice(4, 24).join("\n");
 
 // Components with a playground (see Playground in specimens.tsx). Grows one at a time.
-const PLAYGROUNDS = new Set(["button"]);
+const PLAYGROUNDS = new Set(["button", "table"]);
 
 export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
   const importLine = entry.imports?.[0]?.code;

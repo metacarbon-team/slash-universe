@@ -80,6 +80,7 @@ import {
   TabPanel,
   Tabs,
   Tooltip,
+  type PlaygroundValues,
   type SortDescriptor,
   type SpecTreeNode,
 } from "@slash-universe/internal-app";
@@ -770,15 +771,37 @@ function TableSpecimen() {
       <CanvasPlayground
         id="example-column-dividers"
         title="Column dividers"
-        description="A line between columns, and a header only screen readers hear, like an anatomy."
-        code={[
-          `<Table aria-label="Anatomy" frame columnDividers verticalAlign="baseline">`,
-          `  <TableHeader visuallyHidden>…</TableHeader>`,
-          `  <TableBody>…</TableBody>`,
-          `</Table>`,
-        ].join("\n")}
+        description="A line between columns, for values people compare across them, like a token in each theme."
+        code={[`<Table aria-label="Content colors" frame columnDividers>`, `  …`, `</Table>`].join("\n")}
       >
-        <Table aria-label="Anatomy" frame columnDividers verticalAlign="baseline" className="w-full">
+        <Table aria-label="Content colors" frame columnDividers className="w-full">
+          <TableHeader muted>
+            <TableColumn isRowHeader>Token</TableColumn>
+            <TableColumn>Light</TableColumn>
+            <TableColumn>Dark</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {[
+              ["text-primary", "gray 12", "gray-dark 12"],
+              ["text-secondary", "gray 11", "gray-dark 11"],
+              ["text-tertiary", "gray 10", "gray-dark 10"],
+            ].map(([token, light, dark]) => (
+              <TableRow key={token} id={token}>
+                <TableCell className="text-mono-label-13">{token}</TableCell>
+                <TableCell className="text-secondary">{light}</TableCell>
+                <TableCell className="text-secondary">{dark}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-hidden-header"
+        title="Hidden header"
+        description="Only screen readers hear the column names, when the cells speak for themselves, like an anatomy."
+        code={[`<Table aria-label="Anatomy" frame verticalAlign="baseline">`, `  <TableHeader visuallyHidden>…</TableHeader>`, `  …`, `</Table>`].join("\n")}
+      >
+        <Table aria-label="Anatomy" frame verticalAlign="baseline" className="w-full">
           <TableHeader visuallyHidden>
             <TableColumn isRowHeader>Part</TableColumn>
             <TableColumn>What it is</TableColumn>
@@ -1204,11 +1227,118 @@ function SpecTreeSpecimen() {
   );
 }
 
+// ---- Table playground -----------------------------------------------------------------
+
+const TABLE_ROWS = [
+  { id: "approvals", name: "Expense approvals", summary: "Approve or send back an expense.", updated: "2h ago", order: 1 },
+  { id: "limits", name: "Card limits", summary: "Raise a limit for a set time.", updated: "Yesterday", order: 2 },
+  { id: "notes", name: "Claude's notes", summary: "What Claude checked and flagged.", updated: "Now", order: 0 },
+];
+
+const TABLE_CONTROLS = {
+  header: control.enum(["default", "muted", "visuallyHidden"], { as: "select" }),
+  frame: control.boolean(),
+  columnDividers: control.boolean(),
+  verticalAlign: control.enum(["middle", "baseline"]),
+  rows: control.enum(["static", "selectable", "open"], { label: "Rows" }),
+  sortable: control.boolean(),
+  muted: control.boolean({ label: "Muted last row" }),
+  dashed: control.boolean({ label: "Dashed last row" }),
+  empty: control.boolean(),
+};
+
+type TableValues = PlaygroundValues<typeof TABLE_CONTROLS>;
+
+/** The table is made of parts, so its code is written out rather than made from one element. */
+function tableCode(p: TableValues) {
+  const props = [
+    `aria-label="Canvases"`,
+    p.frame && "frame",
+    p.columnDividers && "columnDividers",
+    p.verticalAlign !== "middle" && `verticalAlign="${p.verticalAlign}"`,
+    p.rows === "selectable" && `selectionMode="single"`,
+    p.rows === "open" && "onRowAction={open}",
+    p.sortable && "sortDescriptor={sort} onSortChange={setSort}",
+  ].filter(Boolean);
+  const last = [p.muted && "muted", p.dashed && "dashed"].filter(Boolean);
+  return [
+    `<Table ${props.join(" ")}>`,
+    `  <TableHeader${p.header === "default" ? "" : ` ${p.header}`}>…</TableHeader>`,
+    ...(p.empty
+      ? [`  <TableBody renderEmptyState={() => <EmptyState … />}>{[]}</TableBody>`]
+      : [`  <TableBody>`, `    <TableRow>…</TableRow>`, `    <TableRow${last.length ? ` ${last.join(" ")}` : ""}>…</TableRow>`, `  </TableBody>`]),
+    `</Table>`,
+  ].join("\n");
+}
+
+// Its own component, so sorting can keep state.
+function PlaygroundTable({ p }: { p: TableValues }) {
+  const [sort, setSort] = useState<SortDescriptor>({ column: "name", direction: "ascending" });
+  const rows = useMemo(() => {
+    if (!p.sortable) return TABLE_ROWS;
+    const key = sort.column === "updated" ? "order" : "name";
+    const sorted = [...TABLE_ROWS].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
+    return sort.direction === "descending" ? sorted.reverse() : sorted;
+  }, [p.sortable, sort]);
+  const lastId = rows[rows.length - 1]?.id;
+  return (
+    <Table
+      aria-label="Canvases"
+      frame={p.frame}
+      columnDividers={p.columnDividers}
+      verticalAlign={p.verticalAlign}
+      selectionMode={p.rows === "selectable" ? "single" : undefined}
+      onRowAction={p.rows === "open" ? () => {} : undefined}
+      sortDescriptor={p.sortable ? sort : undefined}
+      onSortChange={p.sortable ? setSort : undefined}
+      // Off the frame, a fill keeps it off the dot grid.
+      className={p.frame ? "w-full" : "w-full bg-primary"}
+    >
+      {/* Two columns, since the canvas sits beside the properties; the summary wraps under the name. */}
+      <TableHeader muted={p.header === "muted"} visuallyHidden={p.header === "visuallyHidden"}>
+        <TableColumn id="name" isRowHeader allowsSorting={p.sortable}>
+          Canvas
+        </TableColumn>
+        <TableColumn id="updated" allowsSorting={p.sortable} align="end">
+          Updated
+        </TableColumn>
+      </TableHeader>
+      <TableBody
+        items={p.empty ? [] : rows}
+        dependencies={[p.muted, p.dashed, lastId]}
+        renderEmptyState={() => <EmptyState icon={<Rows />} title="No canvases yet" description="They show up once a designer publishes one." />}
+      >
+        {(c) => (
+          <TableRow id={c.id} muted={p.muted && c.id === lastId} dashed={p.dashed && c.id === lastId}>
+            <TableCell>
+              <span className="text-label-14-medium">{c.name}</span>
+              <span className="block text-body-13 text-secondary">{c.summary}</span>
+            </TableCell>
+            <TableCell align="end" className="whitespace-nowrap text-secondary">
+              {c.updated}
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  );
+}
+
+function TablePlayground() {
+  return (
+    <CanvasPlayground title="Table" controls={TABLE_CONTROLS} code={tableCode}>
+      {(p) => <PlaygroundTable p={p} />}
+    </CanvasPlayground>
+  );
+}
+
 /** The playground for a component's page, if it has one. Add one here as each component gets its turn. */
 export function Playground({ id }: { id: string }) {
   switch (id) {
     case "button":
       return <ButtonPlayground />;
+    case "table":
+      return <TablePlayground />;
     default:
       return null;
   }

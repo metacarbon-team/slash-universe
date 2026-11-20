@@ -69,7 +69,7 @@ export type TableProps = Styled<AriaTableProps> & {
    * among other content, like guidelines. A table of records sits straight on the panel.
    */
   frame?: boolean;
-  /** Lines between columns, like between an anatomy's parts and what they are. */
+  /** Lines between columns, for values people compare across them, like a token in each theme. */
   columnDividers?: boolean;
   /** Cells line up on their first line of text, for rows that wrap. Middle by default, for one-line rows. */
   verticalAlign?: "middle" | "baseline";

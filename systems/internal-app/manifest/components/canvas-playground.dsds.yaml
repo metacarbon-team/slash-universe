@@ -61,7 +61,7 @@ entries:
         traitType: variant
         id: footer
         name: Code footer
-        description: Code with a copy button, shown when there's code. A plain canvas takes it as `code`; a playground makes it from its properties, defaults left out, when it has the component's `name`.
+        description: Code with a copy button, shown when there's code. A plain canvas takes it as `code`; a playground makes it from its properties, defaults left out, when it has the component's `name`, or takes `code` as a function of the values, for a component made of parts, like Table.
       - kind: boolean
         traitType: variant
         id: actions
@@ -121,7 +121,7 @@ entries:
           - level: must
             refines:
               - to: canvas-playground#one-playground
-            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code. Either takes a `title` and, with it, a `description`; the types reject a description without a title.
+            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code, or a `code` function of the values when the component is made of parts. Either takes a `title` and, with it, a `description`; the types reject a description without a title.
           - level: must
             statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text("…")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.
           - level: should
