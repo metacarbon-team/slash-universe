@@ -178,12 +178,12 @@
   --border-color-divider-secondary: var(--palette-gray-5);
   --color-focus: var(--palette-blue-9);
   --color-selection: var(--palette-gray-7);
-  --material-small: 0px 0px 0px 1px #00000014, 0px 1px 2px 0px #0000000a;
-  --material-medium: 0px 0px 0px 1px #00000014, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a;
-  --material-large: 0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f;
-  --material-tooltip: 0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000f, 0px 4px 8px -2px #0000000f;
-  --material-popover: 0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f, 0px 16px 24px -8px #00000014;
-  --material-modal: 0px 0px 0px 1px #00000014, 0px 4px 8px 0px #0000000a, 0px 16px 32px -8px #00000014, 0px 32px 64px -16px #0000001f;
+  --material-small: 0px 0px 0px 0.5px #00000014, 0px 1px 2px 0px #0000000a;
+  --material-medium: 0px 0px 0px 0.5px #00000014, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a;
+  --material-large: 0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f;
+  --material-tooltip: 0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #0000000f, 0px 4px 8px -2px #0000000f;
+  --material-popover: 0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f, 0px 16px 24px -8px #00000014;
+  --material-modal: 0px 0px 0px 0.5px #00000014, 0px 4px 8px 0px #0000000a, 0px 16px 32px -8px #00000014, 0px 32px 64px -16px #0000001f;
   --duration-fast: 120ms;
   --default-transition-duration: 120ms;
   --duration-base: 200ms;
@@ -910,12 +910,12 @@
   --border-color-divider-secondary: var(--palette-gray-dark-5);
   --color-focus: var(--palette-blue-dark-9);
   --color-selection: var(--palette-gray-dark-7);
-  --material-small: 0px 0px 0px 1px #ffffff1a, 0px 1px 2px 0px #0000003d;
-  --material-medium: 0px 0px 0px 1px #ffffff1a, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d;
-  --material-large: 0px 0px 0px 1px #ffffff1a, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052;
-  --material-tooltip: 0px 0px 0px 1px #ffffff1f, 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052;
-  --material-popover: 0px 0px 0px 1px #ffffff1f, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066;
-  --material-modal: 0px 0px 0px 1px #ffffff1f, 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a;
+  --material-small: 0px 0px 0px 0.5px #ffffff1a, 0px 1px 2px 0px #0000003d;
+  --material-medium: 0px 0px 0px 0.5px #ffffff1a, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d;
+  --material-large: 0px 0px 0px 0.5px #ffffff1a, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052;
+  --material-tooltip: 0px 0px 0px 0.5px #ffffff1f, 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052;
+  --material-popover: 0px 0px 0px 0.5px #ffffff1f, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066;
+  --material-modal: 0px 0px 0px 0.5px #ffffff1f, 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a;
 }
 @supports (color: oklch(0 0 0)) {
   [data-theme="dark"] {

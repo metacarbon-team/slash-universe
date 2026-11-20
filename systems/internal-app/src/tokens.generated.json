@@ -1125,7 +1125,7 @@
     "type": "shadow",
     "description": "Base. Panels and cards that sit on the page.",
     "aliasOf": null,
-    "css": "0px 0px 0px 1px #00000014, 0px 1px 2px 0px #0000000a",
+    "css": "0px 0px 0px 0.5px #00000014, 0px 1px 2px 0px #0000000a",
     "oklch": null,
     "value": [
       {
@@ -1152,7 +1152,7 @@
           "unit": "px"
         },
         "spread": {
-          "value": 1,
+          "value": 0.5,
           "unit": "px"
         }
       },
@@ -1192,7 +1192,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #ffffff1a, 0px 1px 2px 0px #0000003d",
+        "css": "0px 0px 0px 0.5px #ffffff1a, 0px 1px 2px 0px #0000003d",
         "oklch": null
       }
     }
@@ -1202,7 +1202,7 @@
     "type": "shadow",
     "description": "Base. A card that stands out a little, or a hovered small card.",
     "aliasOf": null,
-    "css": "0px 0px 0px 1px #00000014, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a",
+    "css": "0px 0px 0px 0.5px #00000014, 0px 1px 2px 0px #0000000a, 0px 4px 8px -2px #0000000a",
     "oklch": null,
     "value": [
       {
@@ -1229,7 +1229,7 @@
           "unit": "px"
         },
         "spread": {
-          "value": 1,
+          "value": 0.5,
           "unit": "px"
         }
       },
@@ -1297,7 +1297,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #ffffff1a, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
+        "css": "0px 0px 0px 0.5px #ffffff1a, 0px 1px 2px 0px #0000003d, 0px 4px 8px -2px #0000003d",
         "oklch": null
       }
     }
@@ -1307,7 +1307,7 @@
     "type": "shadow",
     "description": "Base. The most prominent surface on a page, like a featured card or a selected frame.",
     "aliasOf": null,
-    "css": "0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f",
+    "css": "0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f",
     "oklch": null,
     "value": [
       {
@@ -1334,7 +1334,7 @@
           "unit": "px"
         },
         "spread": {
-          "value": 1,
+          "value": 0.5,
           "unit": "px"
         }
       },
@@ -1402,7 +1402,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #ffffff1a, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
+        "css": "0px 0px 0px 0.5px #ffffff1a, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052",
         "oklch": null
       }
     }
@@ -1412,7 +1412,7 @@
     "type": "shadow",
     "description": "Floating. Tooltips: small and close to what they describe.",
     "aliasOf": null,
-    "css": "0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000f, 0px 4px 8px -2px #0000000f",
+    "css": "0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #0000000f, 0px 4px 8px -2px #0000000f",
     "oklch": null,
     "value": [
       {
@@ -1439,7 +1439,7 @@
           "unit": "px"
         },
         "spread": {
-          "value": 1,
+          "value": 0.5,
           "unit": "px"
         }
       },
@@ -1507,7 +1507,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #ffffff1f, 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052",
+        "css": "0px 0px 0px 0.5px #ffffff1f, 0px 2px 4px 0px #00000052, 0px 4px 8px -2px #00000052",
         "oklch": null
       }
     }
@@ -1517,7 +1517,7 @@
     "type": "shadow",
     "description": "Floating. Popovers, menus, selects and the space switcher.",
     "aliasOf": null,
-    "css": "0px 0px 0px 1px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f, 0px 16px 24px -8px #00000014",
+    "css": "0px 0px 0px 0.5px #00000014, 0px 2px 4px 0px #0000000a, 0px 8px 16px -4px #0000000f, 0px 16px 24px -8px #00000014",
     "oklch": null,
     "value": [
       {
@@ -1544,7 +1544,7 @@
           "unit": "px"
         },
         "spread": {
-          "value": 1,
+          "value": 0.5,
           "unit": "px"
         }
       },
@@ -1640,7 +1640,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #ffffff1f, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066",
+        "css": "0px 0px 0px 0.5px #ffffff1f, 0px 2px 4px 0px #0000003d, 0px 8px 16px -4px #00000052, 0px 16px 24px -8px #00000066",
         "oklch": null
       }
     }
@@ -1650,7 +1650,7 @@
     "type": "shadow",
     "description": "Floating. Dialogs, sheets, overlays and full-screen views like Present.",
     "aliasOf": null,
-    "css": "0px 0px 0px 1px #00000014, 0px 4px 8px 0px #0000000a, 0px 16px 32px -8px #00000014, 0px 32px 64px -16px #0000001f",
+    "css": "0px 0px 0px 0.5px #00000014, 0px 4px 8px 0px #0000000a, 0px 16px 32px -8px #00000014, 0px 32px 64px -16px #0000001f",
     "oklch": null,
     "value": [
       {
@@ -1677,7 +1677,7 @@
           "unit": "px"
         },
         "spread": {
-          "value": 1,
+          "value": 0.5,
           "unit": "px"
         }
       },
@@ -1773,7 +1773,7 @@
     "themes": {
       "dark": {
         "aliasOf": null,
-        "css": "0px 0px 0px 1px #ffffff1f, 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a",
+        "css": "0px 0px 0px 0.5px #ffffff1f, 0px 4px 8px 0px #0000003d, 0px 16px 32px -8px #00000066, 0px 32px 64px -16px #0000007a",
         "oklch": null
       }
     }

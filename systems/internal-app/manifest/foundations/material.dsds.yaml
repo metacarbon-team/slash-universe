@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: material
     name: Materials
-    description: The edge and lift of a surface, as one box-shadow. A 1px transparent ring makes the edge crisp on any background; soft shadows under it set how high the surface sits. Three base materials for surfaces on the page, three floating ones for surfaces above it.
+    description: The edge and lift of a surface, as one box-shadow. A 0.5px transparent ring makes the edge crisp on any background, a hairline on high-density screens; soft shadows under it set how high the surface sits. Three base materials for surfaces on the page, three floating ones for surfaces above it.
     metadata:
       status:
         status: experimental
