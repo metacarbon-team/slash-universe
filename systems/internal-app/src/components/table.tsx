@@ -40,8 +40,8 @@
 //     </TableBody>
 //   </Table>
 //
-// A bare table, no lines and no padding above or below cells, for a short list whose rows set
-// their own rhythm, like tokens beside their samples:
+// A bare table, no frame or header fill and no padding at its edges, flush with the text around
+// it, for a short reference list like tokens:
 //
 //   <Table aria-label="Backgrounds" bare>…</Table>
 
@@ -115,9 +115,9 @@ export type TableProps = Styled<AriaTableProps> & {
    */
   frame?: boolean;
   /**
-   * No frame, no lines under the header or between rows, no header fill, and no padding above or
-   * below cells, so rows sit as close as their content lets them, and the table lines up with the
-   * text around it. For a short reference list whose rows set their own rhythm, like tokens beside
+   * No frame, no header fill, and no padding at the table's left and right edges, so it lines up
+   * with the text around it. Rows keep their padding and dividers, columns their gap, and the last
+   * row has no line under it. For a short reference list among other content, like tokens beside
    * their samples. Instead of a frame.
    */
   bare?: boolean;
@@ -139,8 +139,8 @@ export function Table({ frame: framed = false, bare = false, columnDividers = fa
     // A dashed row's divider is the bottom of the row before it, a step darker than the solid
     // ones, since half of it is gaps.
     "[&_tr:has(+tr[data-dashed])>*]:border-dashed [&_tr:has(+tr[data-dashed])>*]:border-b-secondary",
-    // In a frame, the frame is the last line.
-    frame && "[&_tbody>tr:last-child>*]:border-b-0",
+    // In a frame, the frame is the last line. A bare table ends with its last row, in the text around it.
+    (frame || bare) && "[&_tbody>tr:last-child>*]:border-b-0",
     !frame && className,
   );
   // Empty until the header's columns render and fill it in. New on every render, so a column that
@@ -224,8 +224,9 @@ export function TableColumn({ children, align = "start", nowrap, truncate, class
   const classes = cn(
     // Column names stay on one line; a narrow table scrolls (framed) before they'd break.
     "border-divider-primary whitespace-nowrap text-tertiary",
-    // Bare: no line or fill, flush with the text around it, and only a gap under the names.
-    bare ? "px-3 pb-2 first:pl-0 last:pr-0" : "border-b px-3 py-2 first:pl-4 last:pr-4",
+    // Bare: no fill, and no padding at its edges, so it's flush with the text around it.
+    "border-b px-3 py-2",
+    bare ? "first:pl-0 last:pr-0" : "first:pl-4 last:pr-4",
     // Records stick their header to the top of the panel; a framed or bare table is short and doesn't.
     !frame && !bare && "sticky top-0 z-10",
     muted ? "text-label-12-medium" : "text-label-12",
@@ -346,9 +347,9 @@ export function TableCell({ align, nowrap, truncate, className, children, ...pro
     // A static row header is a th; styles.css has it read like the other cells, not bold and centred.
     const { end, whole } = resolve(columnIndex);
     return cn(
-      "border-divider-secondary",
-      // Bare: no line between rows and no padding above or below; the content sets the row's height.
-      bare ? "px-3 first:pl-0 last:pr-0" : "border-b px-3 py-2.5 first:pl-4 last:pr-4",
+      "border-b border-divider-secondary px-3 py-2.5",
+      // Bare: no padding at the table's edges; columns keep their gap.
+      bare ? "first:pl-0 last:pr-0" : "first:pl-4 last:pr-4",
       verticalAlign === "baseline" ? "align-baseline" : "align-middle",
       columnDividers && "not-first:border-l",
       end && "text-right tabular-nums",

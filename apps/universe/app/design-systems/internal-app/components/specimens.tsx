@@ -1689,7 +1689,7 @@ function TableSpecimen() {
         id="example-bare"
         resizable
         title="Bare"
-        description="No frame, no lines and no padding above or below cells, for a short list whose rows carry a sample, like tokens. Each row is as tall as its sample, and the table lines up with the heading above it."
+        description="No frame, no header fill and no padding at its edges, for a short reference list under its own heading, like tokens. Rows keep their dividers, and the table lines up with the heading above it."
         code={[
           `<Table aria-label="Backgrounds" bare>`,
           `  <TableHeader>`,

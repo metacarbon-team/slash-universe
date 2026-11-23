@@ -74,7 +74,7 @@ entries:
         traitType: variant
         id: bare
         name: Bare
-        description: No frame, no lines under the header or between rows, no header fill, and no padding above or below cells, so each row is as tall as its content and the table lines up with the text around it. For a short reference list whose rows carry a sample, like tokens; the samples set the rhythm. Instead of a frame.
+        description: No frame, no header fill, and no padding at the table's left and right edges, so it lines up with the text around it. Rows keep their padding and dividers, columns their gap, and the last row has no line under it. For a short reference list among other content, like tokens beside their samples. Instead of a frame.
       - kind: boolean
         traitType: variant
         id: columnDividers
@@ -175,7 +175,7 @@ entries:
           - level: should
             statement: Sit a table of records straight on the main panel, with no frame. Frame a reference table, like guidelines or an anatomy, that sits among other content.
           - level: should
-            statement: Make a short reference list whose rows carry a sample, like tokens, bare. The samples set the rhythm, so it needs no lines or padding, and it lines up with the heading above it.
+            statement: Make a short reference list that sits under its own heading, like tokens, bare rather than framed, so it lines up with the heading and the text around it.
           - id: rule-order
             level: must
             statement: Show rules by level, must first, then must-not, should, should-not and may, keeping the written order within a level. Every agent rule comes after people's rules, muted, with dashed dividers, even when it refines one of them. People read the strictest rules first, without agent rules in between.
