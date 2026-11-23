@@ -111,7 +111,8 @@ export function SpaceSpecimen({ tokens }: { tokens: Named[] }) {
   const unit = tokens.find((t) => t.id === "space.unit");
   const scale = tokens.filter((t) => t.id.startsWith("space.scale."));
   const rows: TokenRow[] = [
-    ...(unit ? [tokenRow(unit, <Slot className="w-16" />)] : []),
+    // The unit has no utility of its own; it's the variable every step multiplies.
+    ...(unit ? [{ ...tokenRow(unit, <Slot className="w-16" />), utility: unit.cssVar ?? undefined }] : []),
     ...scale.map((t) => {
       const px = Number(t.id.split(".").pop());
       // The step as Tailwind reads it: "p-1.5 · gap-1.5" is step 1.5.

@@ -1,5 +1,5 @@
-// A foundation's tokens as a framed reference table, like a component's anatomy: each token with a
-// small sample, its utility, its value and what it's for. Static, so its text can be copied.
+// A foundation's tokens as a framed reference table, like a component's anatomy: each token as a
+// small sample and its utility, then its value and what it's for. Static, so its text can be copied.
 // Written out on the server, samples and all; the cells still follow their columns.
 
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@slash-universe/internal-app";
@@ -15,20 +15,20 @@ export function TokenTable({ label, rows }: { label: string; rows: TokenRow[] })
         <TableColumn isRowHeader nowrap>
           Token
         </TableColumn>
-        <TableColumn nowrap>Utility</TableColumn>
-        <TableColumn align="end">Value</TableColumn>
+        {/* Values are mostly names, like gray.12 or 16 / 24, so they start-align like text; one line each. */}
+        <TableColumn nowrap>Value</TableColumn>
         <TableColumn>Use</TableColumn>
       </TableHeader>
       <TableBody>
         {rows.map((t) => (
           <TableRow key={t.id} id={t.id}>
+            {/* The token is what you type: its sample, then its utility. The name only stands in when there's none. */}
             <TableCell>
               <span className="flex items-center gap-3">
                 {t.sample}
-                <span className="text-label-14-medium">{t.name}</span>
+                <span className="text-mono-label-13">{t.utility ?? t.name}</span>
               </span>
             </TableCell>
-            <TableCell className="text-mono-label-13">{t.utility}</TableCell>
             <TableCell className="text-mono-label-13 text-secondary">{t.value}</TableCell>
             <TableCell className="text-body-13 text-secondary">{t.use}</TableCell>
           </TableRow>
