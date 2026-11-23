@@ -1451,6 +1451,15 @@ function SegmentedSpecimen() {
   );
 }
 
+// Literal class names, so Tailwind sees them in source: each is also the sample's fill.
+const BARE_TOKENS = [
+  { utility: "bg-primary", value: "gray.1", use: "The main surface: panels, dialogs and menus." },
+  { utility: "bg-secondary", value: "gray.2", use: "The app background behind panels." },
+  { utility: "bg-tertiary", value: "gray.3", use: "Wells inside a surface, like code blocks." },
+  { utility: "bg-muted", value: "gray.4", use: "Hover on rows and menu items." },
+  { utility: "bg-selected", value: "gray.5", use: "The current nav item, a selected row." },
+];
+
 function TableSpecimen() {
   const [sort, setSort] = useState<SortDescriptor>({ column: "name", direction: "ascending" });
   const rows = useMemo(() => {
@@ -1675,6 +1684,49 @@ function TableSpecimen() {
             ))}
           </TableBody>
         </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-bare"
+        resizable
+        title="Bare"
+        description="No frame, no lines and no padding above or below cells, for a short list whose rows carry a sample, like tokens. Each row is as tall as its sample, and the table lines up with the heading above it."
+        code={[
+          `<Table aria-label="Backgrounds" bare>`,
+          `  <TableHeader>`,
+          `    <TableColumn isRowHeader nowrap>Token</TableColumn>`,
+          `    <TableColumn nowrap>Value</TableColumn>`,
+          `    <TableColumn>Use</TableColumn>`,
+          `  </TableHeader>`,
+          `  …`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <span className="flex w-full flex-col gap-2 rounded-md bg-primary p-4 material-small">
+          <span className="text-label-14-medium">Backgrounds</span>
+          <Table aria-label="Backgrounds" bare>
+            <TableHeader>
+              <TableColumn isRowHeader nowrap>
+                Token
+              </TableColumn>
+              <TableColumn nowrap>Value</TableColumn>
+              <TableColumn>Use</TableColumn>
+            </TableHeader>
+            <TableBody>
+              {BARE_TOKENS.map((t) => (
+                <TableRow key={t.utility} id={t.utility}>
+                  <TableCell>
+                    <span className="flex items-center gap-3">
+                      <span className={`h-8 w-16 shrink-0 rounded-xs material-small ${t.utility}`} />
+                      <span className="text-mono-label-13">{t.utility}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-mono-label-13 text-secondary">{t.value}</TableCell>
+                  <TableCell className="text-body-13 text-secondary">{t.use}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </span>
       </CanvasPlayground>
       <CanvasPlayground
         id="example-empty"
@@ -2986,6 +3038,7 @@ const CANVAS_STATUS: Record<CanvasStatus, { label: string; dot?: "info" | "warni
 const TABLE_CONTROLS = {
   header: control.enum(["default", "muted", "visuallyHidden"], { as: "select" }),
   frame: control.boolean(),
+  bare: control.boolean(),
   columnDividers: control.boolean(),
   verticalAlign: control.enum(["middle", "baseline"]),
   summary: control.enum(["wrap", "nowrap", "truncate"], { default: "truncate", label: "Summary text" }),
@@ -3002,7 +3055,9 @@ type TableValues = PlaygroundValues<typeof TABLE_CONTROLS>;
 function tableCode(p: TableValues) {
   const props = [
     `aria-label="Canvases"`,
-    p.frame && "frame",
+    // Bare takes the frame's place.
+    p.frame && !p.bare && "frame",
+    p.bare && "bare",
     p.columnDividers && "columnDividers",
     p.verticalAlign !== "middle" && `verticalAlign="${p.verticalAlign}"`,
     p.rows === "selectable" && `selectionMode="single"`,
@@ -3042,6 +3097,7 @@ function PlaygroundTable({ p }: { p: TableValues }) {
     <Table
       aria-label="Canvases"
       frame={p.frame}
+      bare={p.bare}
       columnDividers={p.columnDividers}
       verticalAlign={p.verticalAlign}
       selectionMode={p.rows === "selectable" ? "single" : undefined}
@@ -3049,7 +3105,7 @@ function PlaygroundTable({ p }: { p: TableValues }) {
       sortDescriptor={p.sortable ? sort : undefined}
       onSortChange={p.sortable ? setSort : undefined}
       // Off the frame, a fill keeps it off the dot grid.
-      className={p.frame ? "w-full" : "w-full bg-primary"}
+      className={p.frame && !p.bare ? "w-full" : "w-full bg-primary"}
     >
       {/* Wider than the canvas beside the properties: narrow it, expand it, or switch the summary to see each fit. */}
       <TableHeader muted={p.header === "muted"} visuallyHidden={p.header === "visuallyHidden"}>

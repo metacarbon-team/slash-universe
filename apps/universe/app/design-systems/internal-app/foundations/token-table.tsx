@@ -10,8 +10,9 @@ export type TokenRow = { id: string; name: string; utility?: string; value: Reac
 
 export function TokenTable({ label, rows }: { label: string; rows: TokenRow[] }) {
   return (
-    <Table aria-label={label} frame>
-      <TableHeader muted>
+    // Bare: each row's sample sets its height, and the table lines up with the heading above it.
+    <Table aria-label={label} bare>
+      <TableHeader>
         <TableColumn isRowHeader nowrap>
           Token
         </TableColumn>

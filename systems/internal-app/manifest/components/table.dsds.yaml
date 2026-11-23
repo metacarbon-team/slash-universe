@@ -72,6 +72,11 @@ entries:
         description: A frame around the table, the same surface as the canvas playground, for a reference table among other content. Its header doesn't stick, and its last row has no divider of its own.
       - kind: boolean
         traitType: variant
+        id: bare
+        name: Bare
+        description: No frame, no lines under the header or between rows, no header fill, and no padding above or below cells, so each row is as tall as its content and the table lines up with the text around it. For a short reference list whose rows carry a sample, like tokens; the samples set the rhythm. Instead of a frame.
+      - kind: boolean
+        traitType: variant
         id: columnDividers
         name: Column dividers
         description: A line between columns, for values people compare across them, like a token in each theme. Not for a two-column reference table like an anatomy.
@@ -169,6 +174,8 @@ entries:
             statement: Show an empty state that says what's missing and how to add it, not a blank table.
           - level: should
             statement: Sit a table of records straight on the main panel, with no frame. Frame a reference table, like guidelines or an anatomy, that sits among other content.
+          - level: should
+            statement: Make a short reference list whose rows carry a sample, like tokens, bare. The samples set the rhythm, so it needs no lines or padding, and it lines up with the heading above it.
           - id: rule-order
             level: must
             statement: Show rules by level, must first, then must-not, should, should-not and may, keeping the written order within a level. Every agent rule comes after people's rules, muted, with dashed dividers, even when it refines one of them. People read the strictest rules first, without agent rules in between.
@@ -188,6 +195,8 @@ entries:
             statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.
           - level: should
             statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.
+          - level: should
+            statement: For a list of tokens or other samples, pass `bare` to `Table` instead of `frame`, and keep it static. Put the sample and the token's name in the row header's cell, side by side.
     uses:
       - to: empty-state
       - to: tooltip

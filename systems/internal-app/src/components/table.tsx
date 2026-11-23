@@ -3,7 +3,7 @@
 // Table: rows of records people scan, sort and open, like canvases or
 // members, and reference tables people read, like guidelines or an anatomy.
 //
-//   Table                  frame, columnDividers, verticalAlign
+//   Table                  frame or bare, columnDividers, verticalAlign
 //   ├─ TableHeader         muted, or visuallyHidden
 //   │  └─ TableColumn      align, nowrap, truncate, allowsSorting
 //   └─ TableBody
@@ -39,6 +39,11 @@
 //       <TableRow muted dashed>…then every agent rule, below them…</TableRow>
 //     </TableBody>
 //   </Table>
+//
+// A bare table, no lines and no padding above or below cells, for a short list whose rows set
+// their own rhythm, like tokens beside their samples:
+//
+//   <Table aria-label="Backgrounds" bare>…</Table>
 
 import { CaretDown, CaretUp } from "@phosphor-icons/react";
 import {
@@ -80,6 +85,7 @@ type ColumnOptions = { align?: Align; nowrap?: boolean; truncate?: boolean; isRo
 // cells align, nowrap and truncate.
 const TableContext = createContext({
   frame: false,
+  bare: false,
   columnDividers: false,
   verticalAlign: "middle" as "middle" | "baseline",
   columns: [] as ColumnOptions[],
@@ -108,13 +114,22 @@ export type TableProps = Styled<AriaTableProps> & {
    * than its space, the table scrolls sideways inside the frame, like a spec tree.
    */
   frame?: boolean;
+  /**
+   * No frame, no lines under the header or between rows, no header fill, and no padding above or
+   * below cells, so rows sit as close as their content lets them, and the table lines up with the
+   * text around it. For a short reference list whose rows set their own rhythm, like tokens beside
+   * their samples. Instead of a frame.
+   */
+  bare?: boolean;
   /** Lines between columns, for values people compare across them, like a token in each theme. */
   columnDividers?: boolean;
   /** Cells line up on their first line of text, for rows that wrap. Middle by default, for one-line rows. */
   verticalAlign?: "middle" | "baseline";
 };
 
-export function Table({ frame = false, columnDividers = false, verticalAlign = "middle", className, ...props }: TableProps) {
+export function Table({ frame: framed = false, bare = false, columnDividers = false, verticalAlign = "middle", className, ...props }: TableProps) {
+  // A bare table has no frame, even if one is asked for.
+  const frame = framed && !bare;
   // Nothing to pick, open, sort or drag: a plain table, not a grid.
   const isStatic =
     (!props.selectionMode || props.selectionMode === "none") && !props.onRowAction && !props.sortDescriptor && !props.onSortChange && !props.dragAndDropHooks;
@@ -135,7 +150,7 @@ export function Table({ frame = false, columnDividers = false, verticalAlign = "
     columns[index] = options;
   };
   const table = (
-    <TableContext.Provider value={{ frame, columnDividers, verticalAlign, columns, setColumn, isStatic }}>
+    <TableContext.Provider value={{ frame, bare, columnDividers, verticalAlign, columns, setColumn, isStatic }}>
       {isStatic ? (
         <table
           aria-label={props["aria-label"]}
@@ -201,17 +216,20 @@ export type TableColumnProps = Styled<Omit<ColumnProps, "children">> & {
 };
 
 export function TableColumn({ children, align = "start", nowrap, truncate, className, ...props }: TableColumnProps) {
-  const { frame, columnDividers, isStatic, setColumn } = useContext(TableContext);
+  const { frame, bare, columnDividers, isStatic, setColumn } = useContext(TableContext);
   const { muted } = useContext(HeaderContext);
   const index = useContext(ColumnIndexContext);
   // Tell the table this column's options, for its cells, which render after it.
   if (index != null) setColumn(index, { align, nowrap, truncate, isRowHeader: props.isRowHeader });
   const classes = cn(
     // Column names stay on one line; a narrow table scrolls (framed) before they'd break.
-    "border-b border-divider-primary px-3 py-2 whitespace-nowrap text-tertiary first:pl-4 last:pr-4",
-    // Records stick their header to the top of the panel; a framed table is short and keeps it in the frame.
-    !frame && "sticky top-0 z-10",
-    muted ? "bg-secondary text-label-12-medium" : "bg-primary text-label-12",
+    "border-divider-primary whitespace-nowrap text-tertiary",
+    // Bare: no line or fill, flush with the text around it, and only a gap under the names.
+    bare ? "px-3 pb-2 first:pl-0 last:pr-0" : "border-b px-3 py-2 first:pl-4 last:pr-4",
+    // Records stick their header to the top of the panel; a framed or bare table is short and doesn't.
+    !frame && !bare && "sticky top-0 z-10",
+    muted ? "text-label-12-medium" : "text-label-12",
+    !bare && (muted ? "bg-secondary" : "bg-primary"),
     columnDividers && "not-first:border-l not-first:border-l-divider-secondary",
     "data-allows-sorting:hover:text-primary data-sort-direction:text-primary",
     align === "end" && "text-right",
@@ -313,7 +331,7 @@ export type TableCellProps = Styled<CellProps> & {
 };
 
 export function TableCell({ align, nowrap, truncate, className, children, ...props }: TableCellProps) {
-  const { columnDividers, verticalAlign, columns, isStatic } = useContext(TableContext);
+  const { bare, columnDividers, verticalAlign, columns, isStatic } = useContext(TableContext);
   const staticIndex = useContext(CellIndexContext);
   // A cell follows its column's align, nowrap and truncate unless it sets its own. Numbers and
   // dates (end-aligned) stay whole, so "1h ago" never breaks after "1h".
@@ -328,7 +346,9 @@ export function TableCell({ align, nowrap, truncate, className, children, ...pro
     // A static row header is a th; styles.css has it read like the other cells, not bold and centred.
     const { end, whole } = resolve(columnIndex);
     return cn(
-      "border-b border-divider-secondary px-3 py-2.5 first:pl-4 last:pr-4",
+      "border-divider-secondary",
+      // Bare: no line between rows and no padding above or below; the content sets the row's height.
+      bare ? "px-3 first:pl-0 last:pr-0" : "border-b px-3 py-2.5 first:pl-4 last:pr-4",
       verticalAlign === "baseline" ? "align-baseline" : "align-middle",
       columnDividers && "not-first:border-l",
       end && "text-right tabular-nums",
