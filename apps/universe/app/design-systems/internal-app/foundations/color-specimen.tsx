@@ -188,7 +188,7 @@ const ROLES = ["App bg", "Subtle bg", "Element", "Hover", "Selected", "Subtle bo
 function PaletteRows({ palette, suffix, className }: { palette: Named[]; suffix: "" | "-dark"; className: string }) {
   const scale = (name: string) => palette.filter((t) => t.id.startsWith(name + ".")).sort((a, b) => Number(a.id.split(".")[1]) - Number(b.id.split(".")[1]));
   return (
-    <div className={`${className} flex-col gap-1`}>
+    <div className={`${className} flex-col gap-2`}>
       {HUES.map((hue) => (
         <div key={hue} className="grid grid-cols-[64px_repeat(12,1fr)] items-center gap-1">
           <span className="text-label-13">{hue}</span>
