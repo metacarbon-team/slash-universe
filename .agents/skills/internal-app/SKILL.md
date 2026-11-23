@@ -56,7 +56,8 @@ action       Button (default · cta · ghost · danger · danger-bold; sm md lg;
              scales to 97% when pressed)
              IconButton (ghost · secondary · primary; label required, shows as a tooltip)
              buttonStyles() for a link that looks like a button
-display      Avatar (round person or square tile; sm md lg; name, icon, inverse)
+display      Avatar (round person or square tile; default · outlined; tone neutral or a status, only for
+             a state; sm md lg; name, src, icon, inverse)
              Badge (neutral or a status; dot for a status dot on neutral; icon; sm md)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
              on the panel; a reference table like guidelines takes frame, columnDividers,

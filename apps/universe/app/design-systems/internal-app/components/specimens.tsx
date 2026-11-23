@@ -6,6 +6,7 @@
 import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
+  Bell,
   BookOpen,
   Browser,
   CaretDown,
@@ -16,6 +17,7 @@ import {
   DotsThree,
   Flag,
   GearSix,
+  Info,
   LinkSimple,
   ListBullets,
   MagnifyingGlass,
@@ -28,6 +30,8 @@ import {
   Trash,
   User,
   Users,
+  Warning,
+  XCircle,
 } from "@phosphor-icons/react";
 import {
   AccountBox,
@@ -310,9 +314,71 @@ function IconButtonSpecimen() {
   );
 }
 
+// A mock photo for Avatar: an abstract gradient in the app's public folder, never a real person.
+const MOCK_PHOTO = "/mock/avatar-photo.svg";
+
+// One icon per tone, saying the same thing as its color.
+const AVATAR_TONES = [
+  { tone: "neutral", icon: <Bell />, name: "Bell" },
+  { tone: "info", icon: <Info />, name: "Info" },
+  { tone: "success", icon: <CheckCircle />, name: "CheckCircle" },
+  { tone: "warning", icon: <Warning />, name: "Warning" },
+  { tone: "danger", icon: <XCircle />, name: "XCircle" },
+] as const;
+
+const toneProp = (tone: string) => (tone === "neutral" ? "" : ` tone="${tone}"`);
+
 function AvatarSpecimen() {
   return (
     <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-variants"
+        title="Variants"
+        description="Default for product UI, quiet in tables, menus and rows. Outlined adds a ring and a soft shadow, for emphasis, like an alert or a feature announcement."
+        code={[
+          `<Avatar name="Maya Chen" />`,
+          `<Avatar name="Maya Chen" variant="outlined" />`,
+          `<Avatar icon={<Browser />} shape="square" />`,
+          `<Avatar icon={<Browser />} shape="square" variant="outlined" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="default">
+          <Avatar name="Maya Chen" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="outlined">
+          <Avatar name="Maya Chen" variant="outlined" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon · default">
+          <Avatar icon={<Browser />} shape="square" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon · outlined">
+          <Avatar icon={<Browser />} shape="square" variant="outlined" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tones"
+        title="Tones"
+        description="A status color, only to mark a state, on an icon that says the same thing. Never to tell people or spaces apart; they stay neutral."
+        code={AVATAR_TONES.map((t) => `<Avatar icon={<${t.name} />} shape="square"${toneProp(t.tone)} />`).join("\n")}
+      >
+        {AVATAR_TONES.map((t) => (
+          <CanvasPlayground.Item key={t.tone} caption={t.tone}>
+            <Avatar icon={t.icon} shape="square" tone={t.tone} />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-outlined-tones"
+        title="Outlined tones"
+        description="Outlined in a tone, the ring takes the status color too. The most expressive avatar: one per view, to lead an alert or an announcement."
+        code={AVATAR_TONES.map((t) => `<Avatar icon={<${t.name} />} shape="square" variant="outlined"${toneProp(t.tone)} />`).join("\n")}
+      >
+        {AVATAR_TONES.map((t) => (
+          <CanvasPlayground.Item key={t.tone} caption={`outlined · ${t.tone}`}>
+            <Avatar icon={t.icon} shape="square" variant="outlined" tone={t.tone} />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
       <CanvasPlayground
         id="example-shapes"
         title="Shapes"
@@ -380,6 +446,63 @@ function AvatarSpecimen() {
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="inverse">
           <Avatar icon={<SquaresFour />} shape="square" inverse />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-photo"
+        title="Photo"
+        description="A person's photo when there is one, always with their name. Initials show while it loads, and stay if it fails. Outlined gives it an edge and a soft shadow."
+        code={[
+          `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" size="sm" />`,
+          `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" />`,
+          `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" size="lg" />`,
+          `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" size="lg" variant="outlined" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="src · sm">
+          <Avatar name="Maya Chen" src={MOCK_PHOTO} size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="src">
+          <Avatar name="Maya Chen" src={MOCK_PHOTO} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="src · lg">
+          <Avatar name="Maya Chen" src={MOCK_PHOTO} size="lg" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="src · lg · outlined">
+          <Avatar name="Maya Chen" src={MOCK_PHOTO} size="lg" variant="outlined" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-emphasis"
+        title="For emphasis"
+        description="A large outlined tile leads an alert or a feature announcement, its tone and icon saying the same thing, beside a title and a line of text."
+        code={[
+          `<span className="flex items-start gap-3">`,
+          `  <Avatar icon={<Sparkle />} shape="square" size="lg" variant="outlined" tone="info" />`,
+          `  <span className="flex flex-col gap-0.5">`,
+          `    <span className="text-label-14-medium">Spec trees on every page</span>`,
+          `    <span className="text-body-13 text-secondary">Every case, linked to its example.</span>`,
+          `  </span>`,
+          `</span>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="outlined · info" className="w-80 max-w-full">
+          <span className="flex items-start gap-3">
+            <Avatar icon={<Sparkle />} shape="square" size="lg" variant="outlined" tone="info" />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-label-14-medium">Spec trees on every page</span>
+              <span className="text-body-13 text-secondary">Every case, linked to its example.</span>
+            </span>
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="outlined · warning" className="w-80 max-w-full">
+          <span className="flex items-start gap-3">
+            <Avatar icon={<Warning />} shape="square" size="lg" variant="outlined" tone="warning" />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-label-14-medium">3 canvases use off-system colors</span>
+              <span className="text-body-13 text-secondary">Swap them for semantic tokens before the review.</span>
+            </span>
+          </span>
         </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
@@ -2301,16 +2424,30 @@ function BadgePlayground({ id, title = "Badge", description }: { id?: string; ti
 const AVATAR_CONTROLS = {
   // Always in the code: it's the initials and the accessible name.
   name: control.text("Maya Chen", { code: (v) => (v ? `name="${v}"` : null) }),
+  variant: control.enum(["default", "outlined"]),
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"]),
   shape: control.enum(["round", "square"]),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
   icon: control.boolean({ label: "Icon tile", code: (on) => (on ? "icon={<Browser />}" : null) }),
+  src: control.boolean({ label: "Photo", code: (on) => (on ? `src="${MOCK_PHOTO}"` : null) }),
   inverse: control.boolean(),
 };
 
 function AvatarPlayground() {
   return (
     <CanvasPlayground title="Avatar" name="Avatar" controls={AVATAR_CONTROLS}>
-      {(p) => <Avatar name={p.name || undefined} shape={p.shape} size={p.size} icon={p.icon ? <Browser /> : undefined} inverse={p.inverse} />}
+      {(p) => (
+        <Avatar
+          name={p.name || undefined}
+          variant={p.variant}
+          tone={p.tone}
+          shape={p.shape}
+          size={p.size}
+          icon={p.icon ? <Browser /> : undefined}
+          src={p.src ? MOCK_PHOTO : undefined}
+          inverse={p.inverse}
+        />
+      )}
     </CanvasPlayground>
   );
 }

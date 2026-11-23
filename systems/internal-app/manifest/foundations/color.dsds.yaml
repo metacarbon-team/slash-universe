@@ -33,7 +33,7 @@ entries:
             refines:
               - to: color#color-means-state
           - level: must-not
-            statement: Use color to tell areas, people or canvases apart. Avatars and icon tiles stay gray.
+            statement: Use color to tell areas, people or canvases apart. Avatars and icon tiles stay gray, unless a tone marks a state, like the icon tile in a warning alert.
           - level: should
             statement: Use tertiary content only for meta like counts, timestamps and column headers. It passes AA on the primary and secondary backgrounds, not on muted or selected ones.
           - level: should
