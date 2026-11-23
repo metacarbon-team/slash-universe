@@ -42,7 +42,6 @@ import {
   Tab,
   TabList,
   Tabs,
-  tokens,
 } from "@slash-universe/internal-app";
 
 // ---- Radii ------------------------------------------------------------------------------
@@ -741,27 +740,6 @@ function TypographyExamples() {
 
 // ---- Colors -----------------------------------------------------------------------------
 
-const HUES = ["gray", "blue", "green", "orange", "red"] as const;
-const ROLES = ["App bg", "Subtle bg", "Element", "Hover", "Selected", "Subtle border", "Border", "Strong border", "Solid", "Solid hover", "Text low", "Text high"];
-const PALETTE = tokens.filter((t) => t.palette);
-
-/** One version of the palette, light or dark: five hues of twelve steps. */
-function PaletteRows({ suffix, className }: { suffix: "" | "-dark"; className: string }) {
-  const scale = (name: string) => PALETTE.filter((t) => t.id.startsWith(name + ".")).sort((a, b) => Number(a.id.split(".")[1]) - Number(b.id.split(".")[1]));
-  return (
-    <span className={`${className} flex-col gap-1`}>
-      {HUES.map((hue) => (
-        <span key={hue} className="grid grid-cols-[64px_repeat(12,1fr)] items-center gap-1">
-          <span className="text-label-12-medium">{hue}</span>
-          {scale(hue + suffix).map((t) => (
-            <span key={t.id} title={`${t.id}\n${t.oklch}\n${t.css}`} className="h-8 rounded-xs material-small" style={{ background: `var(${t.cssVar})` }} />
-          ))}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 /** Literal class names, so Tailwind sees them in source. A status in each of its forms. */
 const STATES = [
   { state: "info", dot: "info", badge: "info", label: "Claude building", icon: <Sparkle /> },
@@ -820,29 +798,6 @@ function ColorScreen() {
 function ColorExamples() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
-        id="example-palette"
-        resizable
-        title="Base palette"
-        description="Five hues of twelve steps, in a light and a dark version; step N does the same job in both, so a theme flips by pointing at the other. This is the current theme's version. Screens never use a step: semantic tokens point at them. Hover a swatch for its OKLCH value."
-        code={`<div className="bg-primary text-primary border-tertiary" />`}
-      >
-        <span className="flex w-full flex-col gap-2">
-          <span className="grid grid-cols-[64px_repeat(12,1fr)] gap-1">
-            <span />
-            {ROLES.map((role, i) => (
-              <span key={role} className="flex min-w-0 flex-col">
-                <span className="text-mono-label-12 text-tertiary">{i + 1}</span>
-                <span className="truncate text-label-11 text-tertiary" title={role}>
-                  {role}
-                </span>
-              </span>
-            ))}
-          </span>
-          <PaletteRows suffix="" className="flex dark:hidden" />
-          <PaletteRows suffix="-dark" className="hidden dark:flex" />
-        </span>
-      </CanvasPlayground>
       <CanvasPlayground
         id="example-in-use"
         resizable

@@ -1,6 +1,6 @@
-// The color tokens: each group of semantic tokens as a framed table, then WCAG contrast, all for
-// the theme picked in the page header. The base palette and a small screen in these colors are
-// canvases, in examples.tsx.
+// The color tokens: the base palette as a grid, each group of semantic tokens as a table, then
+// WCAG contrast, all for the theme picked in the page header. A small screen in these colors and
+// the other examples are canvases, in examples.tsx.
 
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, type Token } from "@slash-universe/internal-app";
 import { Group } from "./specimens";
@@ -179,12 +179,61 @@ function Contrast({ tokens }: { tokens: Named[] }) {
   );
 }
 
+// ---- the base palette: the version the current theme uses --------------------
+
+const HUES = ["gray", "blue", "green", "orange", "red"] as const;
+const ROLES = ["App bg", "Subtle bg", "Element", "Hover", "Selected", "Subtle border", "Border", "Strong border", "Solid", "Solid hover", "Text low", "Text high"];
+
+/** One version of the palette, light or dark: five hues of twelve steps. */
+function PaletteRows({ palette, suffix, className }: { palette: Named[]; suffix: "" | "-dark"; className: string }) {
+  const scale = (name: string) => palette.filter((t) => t.id.startsWith(name + ".")).sort((a, b) => Number(a.id.split(".")[1]) - Number(b.id.split(".")[1]));
+  return (
+    <div className={`${className} flex-col gap-1`}>
+      {HUES.map((hue) => (
+        <div key={hue} className="grid grid-cols-[64px_repeat(12,1fr)] items-center gap-1">
+          <span className="text-label-13">{hue}</span>
+          {scale(hue + suffix).map((t) => (
+            <span key={t.id} title={`${t.id}\n${t.oklch}\n${t.css}`} className="h-8 rounded-xs material-small" style={{ background: `var(${t.cssVar})` }} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The base layer: each hue's twelve steps, with what each step is for, in the current theme's version. */
+function Palette({ palette }: { palette: Named[] }) {
+  return (
+    <Group
+      title="Base palette"
+      description="Five hues of twelve steps, in a light and a dark version; step N does the same job in both, so a theme flips by pointing at the other. This is the current theme's version. Screens never use a step: the semantic tokens below point at them. Hover a swatch for its OKLCH value."
+    >
+      <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-[64px_repeat(12,1fr)] gap-1">
+          <span />
+          {ROLES.map((role, i) => (
+            <span key={role} className="flex min-w-0 flex-col">
+              <span className="text-mono-label-12 text-tertiary">{i + 1}</span>
+              <span className="truncate text-label-12 text-tertiary" title={role}>
+                {role}
+              </span>
+            </span>
+          ))}
+        </div>
+        <PaletteRows palette={palette} suffix="" className="flex dark:hidden" />
+        <PaletteRows palette={palette} suffix="-dark" className="hidden dark:flex" />
+      </div>
+    </Group>
+  );
+}
+
 // ---- the whole specimen -----------------------------------------------------
 
 export function ColorSpecimen({ tokens }: { tokens: Named[] }) {
   const pick = (prefix: string) => tokens.filter((t) => !t.palette && t.id.startsWith(prefix));
   return (
     <div className="flex flex-col gap-6">
+      <Palette palette={tokens.filter((t) => t.palette)} />
       <Semantic title="Backgrounds" description="Surfaces, from the main panel to wells, hover and selection; inverse surfaces; and per status a subtle and a solid fill." tokens={pick("color.bg.")} />
       <Semantic title="Content" description="Text and icons, by how much they stand out, then inverse and status content." tokens={pick("color.content.")} />
       <Semantic title="Borders" description="For inputs, badges and table frames. Panels, cards and menus take a material instead." tokens={pick("color.border.")} />
