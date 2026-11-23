@@ -190,7 +190,7 @@ function PaletteRows({ palette, suffix, className }: { palette: Named[]; suffix:
   return (
     <div className={`${className} flex-col gap-2`}>
       {HUES.map((hue) => (
-        <div key={hue} className="grid grid-cols-[64px_repeat(12,1fr)] items-center gap-1">
+        <div key={hue} className="grid grid-cols-[64px_repeat(12,1fr)] items-center gap-2">
           <span className="text-label-13">{hue}</span>
           {scale(hue + suffix).map((t) => (
             <span key={t.id} title={`${t.id}\n${t.oklch}\n${t.css}`} className="h-12 rounded-xs material-small" style={{ background: `var(${t.cssVar})` }} />
@@ -210,7 +210,7 @@ function Palette({ palette }: { palette: Named[] }) {
     >
       <div className="flex flex-col gap-2">
         {/* Step numbers only; what each step is for shows on hover. */}
-        <div className="grid grid-cols-[64px_repeat(12,1fr)] gap-1">
+        <div className="grid grid-cols-[64px_repeat(12,1fr)] gap-2">
           <span />
           {ROLES.map((role, i) => (
             <span key={role} title={role} className="text-mono-label-12 text-tertiary">
