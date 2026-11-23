@@ -193,7 +193,7 @@ function PaletteRows({ palette, suffix, className }: { palette: Named[]; suffix:
         <div key={hue} className="grid grid-cols-[64px_repeat(12,1fr)] items-center gap-1">
           <span className="text-label-13">{hue}</span>
           {scale(hue + suffix).map((t) => (
-            <span key={t.id} title={`${t.id}\n${t.oklch}\n${t.css}`} className="h-8 rounded-xs material-small" style={{ background: `var(${t.cssVar})` }} />
+            <span key={t.id} title={`${t.id}\n${t.oklch}\n${t.css}`} className="h-12 rounded-xs material-small" style={{ background: `var(${t.cssVar})` }} />
           ))}
         </div>
       ))}
@@ -209,14 +209,12 @@ function Palette({ palette }: { palette: Named[] }) {
       description="Five hues of twelve steps, in a light and a dark version; step N does the same job in both, so a theme flips by pointing at the other. This is the current theme's version. Screens never use a step: the semantic tokens below point at them. Hover a swatch for its OKLCH value."
     >
       <div className="flex flex-col gap-2">
+        {/* Step numbers only; what each step is for shows on hover. */}
         <div className="grid grid-cols-[64px_repeat(12,1fr)] gap-1">
           <span />
           {ROLES.map((role, i) => (
-            <span key={role} className="flex min-w-0 flex-col">
-              <span className="text-mono-label-12 text-tertiary">{i + 1}</span>
-              <span className="truncate text-label-12 text-tertiary" title={role}>
-                {role}
-              </span>
+            <span key={role} title={role} className="text-mono-label-12 text-tertiary">
+              {i + 1}
             </span>
           ))}
         </div>
