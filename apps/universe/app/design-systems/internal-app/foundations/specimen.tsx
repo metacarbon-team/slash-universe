@@ -14,6 +14,8 @@ const EXAMPLES = new Set(["radius", "space", "size", "motion", "material", "icon
 export const hasExamples = (id: string) => EXAMPLES.has(id);
 // Icons have no tokens of their own; their sizes are on the Sizes page.
 export const hasTokens = (id: string) => id !== "icons";
+// Colors are almost all tokens, so each group is a section of the page, with no Tokens part around them.
+export const tokensAreSections = (id: string) => id === "color";
 const tokensFor = (prefixes: string[]) => named.filter((t: Token) => prefixes.some((p) => t.id === p || t.id.startsWith(p + ".")));
 
 export function FoundationSpecimen({ id }: { id: string }) {

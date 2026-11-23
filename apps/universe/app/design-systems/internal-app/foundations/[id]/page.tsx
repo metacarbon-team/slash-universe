@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Files, GROUPS, Guidelines, KindLine, Part, ReviewPage, StatusMeta, system, Text } from "../../_review/entry";
 import { FoundationExamples } from "../examples";
-import { FoundationSpecimen, hasExamples, hasTokens } from "../specimen";
+import { FoundationSpecimen, hasExamples, hasTokens, tokensAreSections } from "../specimen";
 
 export const dynamicParams = false;
 
@@ -30,11 +30,13 @@ export default async function FoundationPage({ params }: PageProps<"/design-syst
         </p>
       </div>
       {/* What's in it first, then what it looks like in use, then how to use it. */}
-      {hasTokens(entry.id) ? (
+      {!hasTokens(entry.id) ? null : tokensAreSections(entry.id) ? (
+        <FoundationSpecimen id={entry.id} />
+      ) : (
         <Part id="tokens" title="Tokens">
           <FoundationSpecimen id={entry.id} />
         </Part>
-      ) : null}
+      )}
       {hasExamples(entry.id) ? (
         <Part id="examples" title="Examples">
           <FoundationExamples id={entry.id} />

@@ -3,7 +3,7 @@
 // the other examples are canvases, in examples.tsx.
 
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, type Token } from "@slash-universe/internal-app";
-import { Group } from "./specimens";
+import { Part } from "../_review/entry";
 import { TokenTable } from "./token-table";
 
 type Named = Token & { name: string };
@@ -88,9 +88,9 @@ function Sample({ token }: { token: Named }) {
 }
 
 /** A group of semantic tokens: a sample, the utility, the palette step it points at in this theme, and its use. */
-function Semantic({ title, description, tokens }: { title: string; description?: string; tokens: Named[] }) {
+function Semantic({ id, title, description, tokens }: { id: string; title: string; description?: string; tokens: Named[] }) {
   return (
-    <Group title={title} description={description}>
+    <Part id={id} title={title} description={description}>
       <TokenTable
         label={title}
         highlightRows
@@ -107,7 +107,7 @@ function Semantic({ title, description, tokens }: { title: string; description?:
           ),
         }))}
       />
-    </Group>
+    </Part>
   );
 }
 
@@ -127,7 +127,8 @@ function Contrast({ tokens }: { tokens: Named[] }) {
     <Themed light={<Ratio value={ratio(hex(a, "light"), hex(b, "light"))} min={min} />} dark={<Ratio value={ratio(hex(a, "dark"), hex(b, "dark"))} min={min} />} />
   );
   return (
-    <Group
+    <Part
+      id="contrast"
       title="Contrast"
       description="WCAG 2 contrast in the current theme. Red is under 4.5:1 for text, or 3:1 for a solid. Tertiary passes on primary and secondary only, which is why it's for meta."
     >
@@ -175,7 +176,7 @@ function Contrast({ tokens }: { tokens: Named[] }) {
           </TableBody>
         </Table>
       </div>
-    </Group>
+    </Part>
   );
 }
 
@@ -204,7 +205,8 @@ function PaletteRows({ palette, suffix, className }: { palette: Named[]; suffix:
 /** The base layer: each hue's twelve steps, with what each step is for, in the current theme's version. */
 function Palette({ palette }: { palette: Named[] }) {
   return (
-    <Group
+    <Part
+      id="palette"
       title="Base palette"
       description="Five hues of twelve steps, in a light and a dark version; step N does the same job in both, so a theme flips by pointing at the other. This is the current theme's version. Screens never use a step: the semantic tokens below point at them. Hover a swatch for its OKLCH value."
     >
@@ -221,25 +223,31 @@ function Palette({ palette }: { palette: Named[] }) {
         <PaletteRows palette={palette} suffix="" className="flex dark:hidden" />
         <PaletteRows palette={palette} suffix="-dark" className="hidden dark:flex" />
       </div>
-    </Group>
+    </Part>
   );
 }
 
 // ---- the whole specimen -----------------------------------------------------
 
+/** Each group is a section of the page, at the same level as Examples and Guidelines; there's no Tokens part around them. */
 export function ColorSpecimen({ tokens }: { tokens: Named[] }) {
   const pick = (prefix: string) => tokens.filter((t) => !t.palette && t.id.startsWith(prefix));
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <Palette palette={tokens.filter((t) => t.palette)} />
-      <Semantic title="Backgrounds" description="Surfaces, from the main panel to wells, hover and selection; inverse surfaces; and per status a subtle and a solid fill." tokens={pick("color.bg.")} />
-      <Semantic title="Content" description="Text and icons, by how much they stand out, then inverse and status content." tokens={pick("color.content.")} />
-      <Semantic title="Borders" description="For inputs, badges and table frames. Panels, cards and menus take a material instead." tokens={pick("color.border.")} />
-      <Semantic title="Dividers" tokens={pick("color.divider.")} />
-      <Semantic title="Material rings" description="The edge of every material, and the status rings that recolor it." tokens={pick("color.ring.")} />
-      <Semantic title="Focus and selection" tokens={[...pick("color.focus"), ...pick("color.selection")]} />
-      <Semantic title="Code" description="Syntax colors, inside code blocks only: the one place hue marks something other than a state." tokens={pick("color.code.")} />
+      <Semantic
+        id="backgrounds"
+        title="Backgrounds"
+        description="Surfaces, from the main panel to wells, hover and selection; inverse surfaces; and per status a subtle and a solid fill."
+        tokens={pick("color.bg.")}
+      />
+      <Semantic id="content" title="Content" description="Text and icons, by how much they stand out, then inverse and status content." tokens={pick("color.content.")} />
+      <Semantic id="borders" title="Borders" description="For inputs, badges and table frames. Panels, cards and menus take a material instead." tokens={pick("color.border.")} />
+      <Semantic id="dividers" title="Dividers" tokens={pick("color.divider.")} />
+      <Semantic id="rings" title="Material rings" description="The edge of every material, and the status rings that recolor it." tokens={pick("color.ring.")} />
+      <Semantic id="focus" title="Focus and selection" tokens={[...pick("color.focus"), ...pick("color.selection")]} />
+      <Semantic id="code" title="Code" description="Syntax colors, inside code blocks only: the one place hue marks something other than a state." tokens={pick("color.code.")} />
       <Contrast tokens={tokens} />
-    </div>
+    </>
   );
 }
