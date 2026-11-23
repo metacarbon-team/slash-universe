@@ -1689,9 +1689,9 @@ function TableSpecimen() {
         id="example-bare"
         resizable
         title="Bare"
-        description="No frame, no header fill and no padding at its edges, for a short reference list under its own heading, like tokens. Rows keep their dividers, and the table lines up with the heading above it."
+        description="No frame, no header fill and no padding at its edges, for a short reference list under its own heading, like tokens. Rows keep their dividers, and the table lines up with the heading above it. Hover a row: highlightRows lights it up, though nothing opens."
         code={[
-          `<Table aria-label="Backgrounds" bare>`,
+          `<Table aria-label="Backgrounds" bare highlightRows>`,
           `  <TableHeader>`,
           `    <TableColumn isRowHeader nowrap>Token</TableColumn>`,
           `    <TableColumn nowrap>Value</TableColumn>`,
@@ -1703,7 +1703,7 @@ function TableSpecimen() {
       >
         <span className="flex w-full flex-col gap-2 rounded-md bg-primary p-4 material-small">
           <span className="text-label-14-medium">Backgrounds</span>
-          <Table aria-label="Backgrounds" bare>
+          <Table aria-label="Backgrounds" bare highlightRows>
             <TableHeader>
               <TableColumn isRowHeader nowrap>
                 Token
@@ -3039,6 +3039,7 @@ const TABLE_CONTROLS = {
   header: control.enum(["default", "muted", "visuallyHidden"], { as: "select" }),
   frame: control.boolean(),
   bare: control.boolean(),
+  highlightRows: control.boolean(),
   columnDividers: control.boolean(),
   verticalAlign: control.enum(["middle", "baseline"]),
   summary: control.enum(["wrap", "nowrap", "truncate"], { default: "truncate", label: "Summary text" }),
@@ -3058,6 +3059,8 @@ function tableCode(p: TableValues) {
     // Bare takes the frame's place.
     p.frame && !p.bare && "frame",
     p.bare && "bare",
+    // Only a static table needs it; rows that open or can be picked hover anyway.
+    p.highlightRows && p.rows === "static" && !p.sortable && "highlightRows",
     p.columnDividers && "columnDividers",
     p.verticalAlign !== "middle" && `verticalAlign="${p.verticalAlign}"`,
     p.rows === "selectable" && `selectionMode="single"`,
@@ -3098,6 +3101,7 @@ function PlaygroundTable({ p }: { p: TableValues }) {
       aria-label="Canvases"
       frame={p.frame}
       bare={p.bare}
+      highlightRows={p.highlightRows}
       columnDividers={p.columnDividers}
       verticalAlign={p.verticalAlign}
       selectionMode={p.rows === "selectable" ? "single" : undefined}

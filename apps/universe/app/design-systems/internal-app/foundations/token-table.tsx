@@ -8,10 +8,11 @@ import type { ReactNode } from "react";
 /** A value can be a node, like one that shows the light or dark theme's value. */
 export type TokenRow = { id: string; name: string; utility?: string; value: ReactNode; use?: string; sample?: ReactNode };
 
-export function TokenTable({ label, rows }: { label: string; rows: TokenRow[] }) {
+/** `highlightRows` lights up the row under the pointer, to follow a long row across its columns. */
+export function TokenTable({ label, rows, highlightRows = false }: { label: string; rows: TokenRow[]; highlightRows?: boolean }) {
   return (
     // Bare: no frame, and no padding at its edges, so it lines up with the heading above it.
-    <Table aria-label={label} bare>
+    <Table aria-label={label} bare highlightRows={highlightRows}>
       <TableHeader>
         <TableColumn isRowHeader nowrap>
           Token

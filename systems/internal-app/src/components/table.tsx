@@ -3,7 +3,7 @@
 // Table: rows of records people scan, sort and open, like canvases or
 // members, and reference tables people read, like guidelines or an anatomy.
 //
-//   Table                  frame or bare, columnDividers, verticalAlign
+//   Table                  frame or bare, highlightRows, columnDividers, verticalAlign
 //   ├─ TableHeader         muted, or visuallyHidden
 //   │  └─ TableColumn      align, nowrap, truncate, allowsSorting
 //   └─ TableBody
@@ -86,6 +86,7 @@ type ColumnOptions = { align?: Align; nowrap?: boolean; truncate?: boolean; isRo
 const TableContext = createContext({
   frame: false,
   bare: false,
+  highlightRows: false,
   columnDividers: false,
   verticalAlign: "middle" as "middle" | "baseline",
   columns: [] as ColumnOptions[],
@@ -121,13 +122,27 @@ export type TableProps = Styled<AriaTableProps> & {
    * their samples. Instead of a frame.
    */
   bare?: boolean;
+  /**
+   * A static table's rows take a secondary fill on hover, so the eye can follow a row across its
+   * columns, like a token's sample, value and use. Only a highlight: nothing opens, and the rows
+   * stay static. Rows that open or can be picked already hover.
+   */
+  highlightRows?: boolean;
   /** Lines between columns, for values people compare across them, like a token in each theme. */
   columnDividers?: boolean;
   /** Cells line up on their first line of text, for rows that wrap. Middle by default, for one-line rows. */
   verticalAlign?: "middle" | "baseline";
 };
 
-export function Table({ frame: framed = false, bare = false, columnDividers = false, verticalAlign = "middle", className, ...props }: TableProps) {
+export function Table({
+  frame: framed = false,
+  bare = false,
+  highlightRows = false,
+  columnDividers = false,
+  verticalAlign = "middle",
+  className,
+  ...props
+}: TableProps) {
   // A bare table has no frame, even if one is asked for.
   const frame = framed && !bare;
   // Nothing to pick, open, sort or drag: a plain table, not a grid.
@@ -150,7 +165,7 @@ export function Table({ frame: framed = false, bare = false, columnDividers = fa
     columns[index] = options;
   };
   const table = (
-    <TableContext.Provider value={{ frame, bare, columnDividers, verticalAlign, columns, setColumn, isStatic }}>
+    <TableContext.Provider value={{ frame, bare, highlightRows, columnDividers, verticalAlign, columns, setColumn, isStatic }}>
       {isStatic ? (
         <table
           aria-label={props["aria-label"]}
@@ -305,12 +320,15 @@ export type TableRowProps<T extends object> = Styled<RowProps<T>> & {
 };
 
 // Rows only hover, press and select when the table has selection or row actions. Without them
-// they're static: nothing to pick, and their text can be selected and copied.
+// they're static: nothing to pick, and their text can be selected and copied. A static table can
+// still highlight the row under the pointer (highlightRows), as a guide for the eye.
 export function TableRow<T extends object>({ muted = false, dashed = false, className, ...props }: TableRowProps<T>) {
-  const { isStatic } = useContext(TableContext);
+  const { isStatic, highlightRows } = useContext(TableContext);
   const classes = cn(
     "transition data-hovered:bg-secondary data-selected:bg-tertiary data-pressed:bg-muted",
+    isStatic && highlightRows && "hover:bg-secondary",
     muted && "bg-secondary text-secondary data-hovered:bg-tertiary",
+    muted && isStatic && highlightRows && "hover:bg-tertiary",
     focusRing,
     className,
   );

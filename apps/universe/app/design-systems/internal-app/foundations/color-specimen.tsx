@@ -93,6 +93,7 @@ function Semantic({ title, description, tokens }: { title: string; description?:
     <Group title={title} description={description}>
       <TokenTable
         label={title}
+        highlightRows
         rows={tokens.map((t) => ({
           id: t.id,
           name: t.name,

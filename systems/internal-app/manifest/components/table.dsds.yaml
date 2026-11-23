@@ -77,6 +77,11 @@ entries:
         description: No frame, no header fill, and no padding at the table's left and right edges, so it lines up with the text around it. Rows keep their padding and dividers, columns their gap, and the last row has no line under it. For a short reference list among other content, like tokens beside their samples. Instead of a frame.
       - kind: boolean
         traitType: variant
+        id: highlightRows
+        name: Highlighted rows
+        description: A static table's rows take a secondary fill on hover, so the eye can follow a long row across its columns, like a color token's sample, value and use. Only a highlight; nothing opens and the rows stay static.
+      - kind: boolean
+        traitType: variant
         id: columnDividers
         name: Column dividers
         description: A line between columns, for values people compare across them, like a token in each theme. Not for a two-column reference table like an anatomy.
@@ -114,7 +119,7 @@ entries:
         traitType: state
         id: hover
         name: Row hover
-        description: Rows that open or can be picked get a secondary fill.
+        description: Rows that open or can be picked get a secondary fill, and so do a static table's rows when it highlights them.
       - kind: boolean
         traitType: state
         id: selected
@@ -196,7 +201,7 @@ entries:
           - level: should
             statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.
           - level: should
-            statement: For a list of tokens or other samples, pass `bare` to `Table` instead of `frame`, and keep it static. Put the sample and the token's name in the row header's cell, side by side.
+            statement: For a list of tokens or other samples, pass `bare` to `Table` instead of `frame`, and keep it static. Put the sample and the token's name in the row header's cell, side by side. When rows are long and many, add `highlightRows` rather than `onRowAction`; a row action tells screen readers the row does something.
     uses:
       - to: empty-state
       - to: tooltip
