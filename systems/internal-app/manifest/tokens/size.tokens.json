@@ -12,7 +12,8 @@
       "lg": { "$value": { "value": 40, "unit": "px" }, "$description": "A person's detail panel header." }
     },
     "control": {
-      "sm": { "$value": { "value": 28, "unit": "px" }, "$description": "Nav items and segments inside a segmented control." },
+      "xs": { "$value": { "value": 24, "unit": "px" }, "$description": "Icon buttons in a line of text, like a breadcrumb's fold and caret." },
+      "sm":{ "$value": { "value": 28, "unit": "px" }, "$description": "Nav items and segments inside a segmented control." },
       "md": { "$value": { "value": 32, "unit": "px" }, "$description": "Buttons, inputs, filters and the space switcher." },
       "lg": { "$value": { "value": 36, "unit": "px" }, "$description": "Selects in a side panel and the account box." }
     },

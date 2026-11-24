@@ -231,15 +231,19 @@ function IconButtonSpecimen() {
       <CanvasPlayground
         id="example-variants"
         title="Variants"
-        description="Ghost, the default, for toolbars and headers. Secondary beside default buttons. Primary rarely, for a main action with no room for a label."
+        description="Ghost, the default, for toolbars and headers. Muted, quieter, among tertiary text, like a breadcrumb's fold. Secondary beside default buttons. Primary rarely, for a main action with no room for a label."
         code={[
           `<IconButton icon={<MagnifyingGlass />} label="Search" />`,
+          `<IconButton icon={<DotsThree />} label="More" variant="muted" />`,
           `<IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />`,
           `<IconButton icon={<Plus />} label="New canvas" variant="primary" />`,
         ].join("\n")}
       >
         <CanvasPlayground.Item caption="ghost">
           <IconButton icon={<MagnifyingGlass />} label="Search" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="muted">
+          <IconButton icon={<DotsThree />} label="More" variant="muted" />
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="secondary">
           <IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />
@@ -251,13 +255,17 @@ function IconButtonSpecimen() {
       <CanvasPlayground
         id="example-sizes"
         title="Sizes"
-        description="Medium, 32px, is the default. Small inside code blocks, dialog headers and dense rows, large beside a large input."
+        description="Every size is a square. Medium, 32px, is the default. Extra small, 24px, in a line of text, like a breadcrumb's fold. Small inside code blocks, dialog headers and dense rows, large beside a large input."
         code={[
+          `<IconButton icon={<Copy />} label="Copy" size="xs" variant="secondary" />`,
           `<IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />`,
           `<IconButton icon={<Copy />} label="Copy" variant="secondary" />`,
           `<IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />`,
         ].join("\n")}
       >
+        <CanvasPlayground.Item caption="xs">
+          <IconButton icon={<Copy />} label="Copy" size="xs" variant="secondary" />
+        </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="sm">
           <IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />
         </CanvasPlayground.Item>
@@ -2861,8 +2869,8 @@ function AvatarPlayground() {
 const ICON_BUTTON_CONTROLS = {
   // The icon isn't a property here, but the code needs it, so it rides along with the label.
   label: control.text("Search", { code: (v) => `icon={<MagnifyingGlass />} label="${v || "Search"}"` }),
-  variant: control.enum(["ghost", "secondary", "primary"]),
-  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  variant: control.enum(["ghost", "muted", "secondary", "primary"]),
+  size: control.enum(["xs", "sm", "md", "lg"], { default: "md" }),
   tooltip: control.boolean({ default: true }),
   disabled: control.boolean(),
 };

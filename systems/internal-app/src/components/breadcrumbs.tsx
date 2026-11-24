@@ -22,6 +22,7 @@ import { CaretUpDown, DotsThree } from "@phosphor-icons/react";
 import { Children, createContext, Fragment, isValidElement, useContext, useRef, type ReactElement, type ReactNode, type RefObject } from "react";
 import { floating, listItem, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
+import { IconButton } from "./icon-button";
 import { Menu, MenuGroupLabel, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "./menu";
 
 const styles = tv({
@@ -35,17 +36,13 @@ const styles = tv({
     crumb: "min-w-0 truncate rounded-sm px-1 py-0.5 transition [&[href]]:hover:bg-muted [&[href]]:hover:text-primary",
     // A crumb and its switcher, with no gap between them.
     group: "flex min-w-0 items-center",
-    button:
-      "flex h-6 shrink-0 items-center justify-center rounded-sm text-tertiary transition hover:bg-muted hover:text-primary data-popup-open:bg-muted data-popup-open:text-primary",
-    fold: "[&_svg]:size-icon-md",
-    caret: "w-5 [&_svg]:size-icon-sm",
   },
   variants: {
     // Every crumb is medium; only the color sets the current one apart.
     // The gaps are the 6px (8px) between text and slash, less the crumb's 4px padding.
     size: {
-      md: { list: "gap-0.5 text-label-14-medium", item: "gap-0.5", fold: "w-6" },
-      lg: { list: "gap-1 text-label-16-medium", item: "gap-1", fold: "w-7" },
+      md: { list: "gap-0.5 text-label-14-medium", item: "gap-0.5" },
+      lg: { list: "gap-1 text-label-16-medium", item: "gap-1" },
     },
     // Earlier crumbs stop at 192px even when there's room, and give up their room long before the
     // current one does, down to a letter or two and the "…". Then the current one truncates.
@@ -118,7 +115,7 @@ export function Breadcrumbs({ children, size = "md", maxItems = 4, label = "Brea
             {folds && i === 0 ? (
               <li className={s.item({ className: "shrink-0" })}>
                 {separator}
-                <Fold crumbs={folded} className={s.button({ className: s.fold() })} />
+                <Fold crumbs={folded} />
               </li>
             ) : null}
           </Fragment>
@@ -128,13 +125,14 @@ export function Breadcrumbs({ children, size = "md", maxItems = 4, label = "Brea
   );
 }
 
+// The fold and the caret: muted xs icon buttons, 24px squares at both sizes, as tall as a padded
+// crumb. No tooltip: it would cover the crumbs beside it, and the menu says what's in it.
+
 /** The folded crumbs: a "…" button, and a menu of their links. */
-function Fold({ crumbs, className }: { crumbs: ReactElement<BreadcrumbProps>[]; className: string }) {
+function Fold({ crumbs }: { crumbs: ReactElement<BreadcrumbProps>[] }) {
   return (
     <Menu>
-      <MenuTrigger aria-label={`Show ${crumbs.length} more`} className={className}>
-        <DotsThree />
-      </MenuTrigger>
+      <MenuTrigger render={<IconButton icon={<DotsThree />} label={`Show ${crumbs.length} more`} variant="muted" size="xs" tooltip={false} />} />
       <MenuPopup>
         {crumbs.map((crumb, i) => {
           const { href, render, children } = crumb.props;
@@ -175,12 +173,15 @@ export type BreadcrumbSwitcher = {
 };
 
 /** The caret after a switcher crumb, and its menu: aligned with the crumb's start, 4px below. */
-function Switcher({ switcher, anchor, className }: { switcher: BreadcrumbSwitcher; anchor: RefObject<HTMLSpanElement | null>; className: string }) {
+function Switcher({ switcher, anchor }: { switcher: BreadcrumbSwitcher; anchor: RefObject<HTMLSpanElement | null> }) {
   return (
     <BaseMenu.Root>
-      <BaseMenu.Trigger aria-label={switcher.label} className={className}>
-        <CaretUpDown />
-      </BaseMenu.Trigger>
+      {/* An icon button's icon is 16px. The caret alone is 12px, so it sits within the crumb's text. */}
+      <BaseMenu.Trigger
+        render={
+          <IconButton icon={<CaretUpDown />} label={switcher.label} variant="muted" size="xs" tooltip={false} className="[&_svg]:size-icon-sm" />
+        }
+      />
       <BaseMenu.Portal>
         <BaseMenu.Positioner anchor={anchor} side="bottom" align="start" sideOffset={4} className="z-50 outline-none">
           <BaseMenu.Popup className={cn(floating, popupMotion, "flex max-h-(--available-height) w-50 flex-col overflow-y-auto p-1")}>
@@ -230,7 +231,7 @@ export function Breadcrumb({ render, href, switcher, className, children, ...pro
   return (
     <span ref={anchor} className={s.group()}>
       {crumb}
-      <Switcher switcher={switcher} anchor={anchor} className={s.button({ className: s.caret() })} />
+      <Switcher switcher={switcher} anchor={anchor} />
     </span>
   );
 }

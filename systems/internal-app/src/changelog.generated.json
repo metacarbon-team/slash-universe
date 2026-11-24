@@ -13,6 +13,15 @@
         "text": "The package exports its changelog as `changelog`, built by ds:build from CHANGELOG.md and the pending changesets: each release with its date and bump, and each line with the entries it names."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Icon button",
+          "Sizes",
+          "Breadcrumbs"
+        ],
+        "text": "Icon button gets a muted variant and an extra small size, 24px, a new control size; its icon is 16px at every size. Breadcrumbs' fold and caret are muted extra small icon buttons, 24px squares at both sizes."
+      },
+      {
         "bump": "patch",
         "names": [
           "Tabs",

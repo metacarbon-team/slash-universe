@@ -139,6 +139,7 @@ const SIZE_SAMPLE: Record<string, string> = {
   "size.avatar.sm": "size-avatar-sm rounded-full bg-muted",
   "size.avatar.md": "size-avatar-md rounded-full bg-muted",
   "size.avatar.lg": "size-avatar-lg rounded-full bg-muted",
+  "size.control.xs": "h-control-xs w-12 rounded-sm bg-primary material-small",
   "size.control.sm": "h-control-sm w-12 rounded-sm bg-primary material-small",
   "size.control.md": "h-control-md w-12 rounded-sm bg-primary material-small",
   "size.control.lg": "h-control-lg w-12 rounded-sm bg-primary material-small",

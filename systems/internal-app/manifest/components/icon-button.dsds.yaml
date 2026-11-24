@@ -14,7 +14,7 @@ entries:
       origin:
         method: generated
         author: generated
-        note: From the search, close and copy buttons in the Paper drafts.
+        note: From the search, close and copy buttons in the Paper drafts. The muted variant and the xs size from the breadcrumbs' fold and caret.
     sourceFiles:
       - platform: react
         file: ../../src/components/icon-button.tsx
@@ -31,6 +31,8 @@ entries:
         values:
           - id: ghost
             description: The default. Gray icon, no fill until hovered.
+          - id: muted
+            description: Quieter than ghost. A tertiary icon, for a button among tertiary text, like a breadcrumb's fold and caret. The same fill on hover.
           - id: secondary
             description: Bordered, like a default button.
           - id: primary
@@ -39,10 +41,12 @@ entries:
         traitType: variant
         id: size
         name: Size
-        description: A square control.
+        description: A square control, as wide as it is tall. The icon is 16px at every size.
         values:
           - id: md
             description: 32px. The default.
+          - id: xs
+            description: 24px. In a line of text, like a breadcrumb's fold and caret.
           - id: sm
             description: 28px. Inside code blocks, dialog headers and dense rows.
           - id: lg
@@ -55,6 +59,7 @@ entries:
       - kind: boolean
         traitType: state
         id: hover
+        name: Hover
         description: The icon darkens and a fill appears.
       - kind: boolean
         traitType: state
@@ -64,17 +69,54 @@ entries:
       - kind: boolean
         traitType: state
         id: disabled
+        name: Disabled
         description: Gray icon, no hover.
     sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything an icon button has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Variants
+            items:
+              - { label: ghost, example: variants }
+              - { label: muted, example: variants }
+              - { label: secondary, example: variants }
+              - { label: primary, example: variants }
+          - label: Sizes
+            items:
+              - { label: xs, example: sizes }
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: Content
+            items:
+              - { label: Icon, example: variants }
+              - { label: Tooltip, example: tooltip }
+          - label: States
+            items:
+              - label: Hover
+              - label: Pressed
+              - label: Keyboard focus
+              - { label: Menu open, example: states }
+              - { label: Disabled, example: states }
+          - label: Keyboard
+            items:
+              - label: Enter
+              - label: Space
+              - { label: Enter or Space opens the menu it triggers, example: states }
+          - label: Errors
+            items:
+              - { label: None, none: true }
       - kind: definitions
         context: anatomy
         for: all
         title: Anatomy
         items:
           - term: container
-            definition: A square `size-control-*`, `rounded-sm`.
+            definition: A square `size-control-*`, 24 to 36px, `rounded-sm`. One fixed width and height per size, never padding.
           - term: icon
-            definition: 16px Phosphor, regular weight.
+            definition: 16px Phosphor, regular weight, at every size.
           - term: tooltip
             definition: The label, on hover and keyboard focus.
       - kind: guidelines
@@ -87,8 +129,10 @@ entries:
             tags: [accessibility]
           - level: should
             statement: Use an icon button only when the icon is well known. Otherwise use a button with a label.
+          - level: should
+            statement: Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else.
           - level: should-not
-            statement: Turn the tooltip off, unless the label is already visible next to it.
+            statement: Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret.
       - kind: guidelines
         for: agent
         title: React
@@ -96,11 +140,13 @@ entries:
           - level: must
             refines:
               - to: icon-button#needs-label
-            statement: "`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized."
+            statement: "`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set."
           - level: should
-            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />`.
+            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button.
     uses:
       - to: tooltip
+      - to: size.control.xs
       - to: size.control.md
+      - to: size.icon.md
       - to: radius.sm
       - to: icons
