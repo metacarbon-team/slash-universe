@@ -9,7 +9,7 @@
 //   7. the generated files in src/ are up to date (run pnpm ds:build)
 //   8. every OKLCH color fits in sRGB and its hex fallback matches it
 //   9. each theme overrides every semantic color and material, and each theme entry's source exists
-//  10. every component and pattern in src/ is exported from src/index.ts and has an entry pointing
+//  10. every component and pattern in src/ is exported from src/runtime.ts and has an entry pointing
 //      at it (a component's sourceFiles, a pattern's rel: source ref), every such file exists, and
 //      each component or pattern entry has traits (components), guidelines for all and for agent,
 //      and an anatomy
@@ -191,7 +191,8 @@ for (const system of systems) {
 
   // 10. Components and patterns: code and entries match
   const src = join(dir, "src");
-  const index = join(src, "index.ts");
+  // The runtime entry, what a published version's runtime.js bundles; index.ts re-exports it.
+  const index = existsSync(join(src, "runtime.ts")) ? join(src, "runtime.ts") : join(src, "index.ts");
   const codeDirs = ["components", "patterns"].filter((d) => existsSync(join(src, d)));
   const codeFiles = codeDirs.flatMap((d) => listFiles(join(src, d), ".tsx"));
   const exported = new Set();
@@ -233,7 +234,7 @@ for (const system of systems) {
     }
   }
   for (const f of codeFiles) {
-    if (!exported.has(f)) report(f, "isn't exported from src/index.ts");
+    if (!exported.has(f)) report(f, `isn't exported from src/${relative(src, index)}`);
     if (!pointedAt.has(f)) report(f, "has no DSDS entry pointing at it (sourceFiles for a component, a rel: source ref for a pattern)");
   }
   for (const f of exported) if (!existsSync(f)) report(index, `exports ./${relative(src, f).replace(/\.tsx$/, "")}, which doesn't exist`);

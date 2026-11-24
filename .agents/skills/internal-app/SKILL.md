@@ -93,7 +93,7 @@ patterns     AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox
 
 - Triggers take the control through `render`: `<MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`.
 - Pass variants as props. `className` is for layout (`ml-auto`, `w-60`), never colors, heights or text styles.
-- Writing a new component in the system: use `tv()` and `cn()` from `src/lib/tv.ts`, not `tailwind-variants` directly; they know the system's text styles, sizes and materials. Shared row, popup and field classes are in `src/lib/styles.ts`. Then add its entry, export it from `src/index.ts`, and run `pnpm ds:check`.
+- Writing a new component in the system: use `tv()` and `cn()` from `src/lib/tv.ts`, not `tailwind-variants` directly; they know the system's text styles, sizes and materials. Shared row, popup and field classes are in `src/lib/styles.ts`. Then add its entry, export it from `src/runtime.ts` (what prototypes load; `src/index.ts` re-exports it), and run `pnpm ds:check`.
 
 ## Rules
 

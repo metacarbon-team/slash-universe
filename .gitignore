@@ -27,6 +27,9 @@ npm-debug.log*
 # vercel
 .vercel
 
+# design system version folders, as pnpm ds:publish writes them locally
+.published/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

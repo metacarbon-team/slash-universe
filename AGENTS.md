@@ -15,7 +15,7 @@ slash-universe/
 │     └─ CHANGELOG.md        one version line, tags like internal-app@0.1.0
 ├─ .changeset/               pending changes to the systems, one file each
 ├─ schemas/                  DSDS 0.23.1 schema
-├─ scripts/                  ds:build, ds:check, ds:version and ds:tag
+├─ scripts/                  ds:build, ds:check, ds:version, ds:tag and ds:publish
 └─ .agents/skills/           skills for building with each system
 ```
 
@@ -34,6 +34,7 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 - Every change to a system adds a changeset, in the same commit: `pnpm changeset --minor @slash-universe/internal-app -m "Table: Rows take a fill on hover."` One line, starting with the entries it changes by name (`Spacing, Sizes: …` for several), or the system's name for no single entry (`Internal app: …`). `pnpm ds:check` fails on a name that isn't an entry. Then `pnpm ds:build`: the changelog page reads pending changesets from `src/changelog.generated.json`.
 - Pick the bump by what the change does. Patch: a fix that changes no API or rule. Minor: a new entry, variant or should rule. Major: a removed or renamed API, or a new must rule.
 - Never edit `CHANGELOG.md`, a package version or the system entry's `metadata.version` by hand. To release, run `pnpm ds:version` in the pull request that releases: it versions the changesets, dates each release in `CHANGELOG.md` and syncs the versions. After it merges, run `pnpm ds:tag` on main and push the tags.
+- A released version is frozen as a folder: `runtime.js` (`src/runtime.ts` and its dependencies, with React left to the page's import map), `styles.css` with its `fonts/`, `manifest.json` and `CHANGELOG.md`. `pnpm ds:publish` builds it, and the app's build runs it first. The Vercel production build uploads it to private Blob at `systems/<system>/<version>/`, once, never overwritten; previews don't publish. Anywhere else it goes to `.published/` in the repo, released or not, to look at.
 
 ## Security
 

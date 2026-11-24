@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node ../../scripts/ds-publish.mjs && next build",
     "start": "next start",
     "lint": "eslint"
   },

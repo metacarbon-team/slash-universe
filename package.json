@@ -13,12 +13,18 @@
     "ds:check": "node scripts/ds-check.mjs",
     "changeset": "changeset",
     "ds:version": "node scripts/ds-version.mjs",
-    "ds:tag": "node scripts/ds-tag.mjs"
+    "ds:tag": "node scripts/ds-tag.mjs",
+    "ds:publish": "node scripts/ds-publish.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@vercel/blob": "^2.9.0",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.33",
+    "tailwindcss": "^4.3.5",
     "yaml": "^2.8.1"
   }
 }
