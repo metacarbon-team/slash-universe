@@ -16,6 +16,11 @@
 //  11. a slash.spec-tree section is a tree of labelled branches and cases; a case links to an
 //      example on its page and a test file that exists, or is marked none; the tree has Keyboard
 //      and Errors branches, and every trait shows up in it as cases
+//  12. the system entry's metadata.version is the package's version, and CHANGELOG.md is what
+//      changeset version writes: a release for that version, newest first, each one dated or marked
+//      (unreleased), its lines under Major, Minor or Patch Changes
+//  13. every line, in CHANGELOG.md or a pending changeset, starts with the entries it changes by
+//      name, like "Table: …" or "Spacing, Sizes: …", or the system's own name for no single entry
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve as resolvePath } from "node:path";
@@ -24,6 +29,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import YAML from "yaml";
 import { buildOutputs } from "./build-system.mjs";
+import { BUMPS, compareVersions, parseChangelog, parseLine, pendingChangesets } from "./lib/changelog.mjs";
 import { listFiles } from "./lib/manifest.mjs";
 import { loadTheme, loadTokens, oklchHex, tailwindFor, themeNames } from "./lib/tokens.mjs";
 
@@ -62,6 +68,19 @@ function* pointers(node, path = []) {
 }
 
 const systems = readdirSync(join(root, "systems")).filter((s) => existsSync(join(root, "systems", s, "manifest")));
+
+// 13. A line names entries that have a page (not tokens or themes), or the system itself.
+const namesByPackage = new Map();
+const checkNames = (file, where, line, names, systemName) => {
+  const parsed = parseLine(line);
+  if (!parsed) {
+    report(file, `${where}: start with the entries it changes, like "Table: …", or "${systemName}: …" for the whole system`);
+    return;
+  }
+  for (const name of parsed.names) {
+    if (!names.has(name)) report(file, `${where}: "${name}" isn't an entry; use an entry's name, like Table or Canvas playground, or "${systemName}"`);
+  }
+};
 
 for (const system of systems) {
   const dir = join(root, "systems", system);
@@ -262,8 +281,55 @@ for (const system of systems) {
     }
   }
 
-  console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens, ${codeFiles.length} components and patterns`);
+  // 12. Versions and changelog
+  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const systemName = systemEntry?.entry.name ?? system;
+  const names = new Set(
+    [...entries.values()].filter(({ entry }) => entry.kind !== "token" && entry.kind !== "theme").map(({ entry }) => entry.name),
+  );
+  namesByPackage.set(pkg.name, { names, systemName });
+  if (systemEntry && systemEntry.entry.metadata?.version !== pkg.version) {
+    report(systemFile, `metadata.version is ${systemEntry.entry.metadata?.version}, but package.json says ${pkg.version}; pnpm ds:version keeps them together`);
+  }
+  const changelog = join(dir, "CHANGELOG.md");
+  let releaseCount = 0;
+  if (!existsSync(changelog)) {
+    report(join(dir, "package.json"), "needs a CHANGELOG.md next to it");
+  } else {
+    const { releases, problems: found } = parseChangelog(readFileSync(changelog, "utf8"));
+    releaseCount = releases.length;
+    for (const p of found) report(changelog, `line ${p.line}: ${p.msg}`);
+    if (!releases.some((r) => r.version === pkg.version)) report(changelog, `has no release for ${pkg.version}, the version in package.json`);
+    for (const [i, r] of releases.entries()) {
+      if (!r.date && !r.heading.includes("(unreleased)")) report(changelog, `line ${r.line}: ${r.version} has no date; pnpm ds:version adds it`);
+      const above = releases[i - 1];
+      if (above && compareVersions(above.version, r.version) <= 0) report(changelog, `line ${r.line}: ${r.version} goes above ${above.version}; newest first`);
+      if (!r.changes.length) report(changelog, `line ${r.line}: ${r.version} lists no changes`);
+      for (const c of r.changes) checkNames(changelog, `line ${c.line}`, c.raw, names, systemName);
+    }
+  }
+
+  console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens, ${codeFiles.length} components and patterns, ${pkg.version} with ${releaseCount} release${releaseCount === 1 ? "" : "s"} in its changelog`);
 }
+
+// 13. Pending changesets
+const changesets = pendingChangesets(root);
+for (const cs of changesets) {
+  if (cs.problem) {
+    report(cs.file, cs.problem);
+    continue;
+  }
+  const systemsNamed = [];
+  for (const [name, bump] of Object.entries(cs.releases)) {
+    if (!BUMPS.includes(bump) && bump !== "none") report(cs.file, `${name}: ${bump} isn't major, minor or patch`);
+    if (namesByPackage.has(name)) systemsNamed.push(namesByPackage.get(name));
+  }
+  if (!systemsNamed.length) continue; // empty, or not a design system; Changesets checks the rest
+  const names = new Set(systemsNamed.flatMap((s) => [...s.names]));
+  const firstLine = cs.summary.split("\n")[0] ?? "";
+  checkNames(cs.file, "summary", firstLine, names, systemsNamed[0].systemName);
+}
+if (changesets.length) console.log(`${changesets.length} pending changeset${changesets.length === 1 ? "" : "s"}`);
 
 if (problems.length) {
   console.error(`\n${problems.length} problem${problems.length === 1 ? "" : "s"}:\n  ${problems.join("\n  ")}`);

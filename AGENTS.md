@@ -13,12 +13,13 @@ slash-universe/
 │     ├─ manifest/           DSDS entries (*.dsds.yaml) + DTCG tokens (tokens/*.tokens.json)
 │     ├─ src/                React components, styles.css, generated files
 │     └─ CHANGELOG.md        one version line, tags like internal-app@0.1.0
+├─ .changeset/               pending changes to the systems, one file each
 ├─ schemas/                  DSDS 0.23.1 schema
-├─ scripts/                  ds:build and ds:check
+├─ scripts/                  ds:build, ds:check, ds:version and ds:tag
 └─ .agents/skills/           skills for building with each system
 ```
 
-pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm ds:build`, `pnpm ds:check`.
+pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm ds:build`, `pnpm ds:check`, `pnpm changeset`.
 
 ## Design systems
 
@@ -27,6 +28,12 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 - Every component a screen uses must exist as a DSDS entry in its system. `pnpm ds:check` must pass before a commit.
 - The app's own screens use the Internal app system only. Don't mix systems in one screen, and never copy code from the old prototyping repo.
 - Internal app spacing uses Tailwind's standard 4px step; colors, type, radii and shadows are the system's own. See `.agents/skills/internal-app`.
+
+### Versions
+
+- Every change to a system adds a changeset, in the same commit: `pnpm changeset --minor @slash-universe/internal-app -m "Table: Rows take a fill on hover."` One line, starting with the entries it changes by name (`Spacing, Sizes: …` for several), or the system's name for no single entry (`Internal app: …`). `pnpm ds:check` fails on a name that isn't an entry.
+- Pick the bump by what the change does. Patch: a fix that changes no API or rule. Minor: a new entry, variant or should rule. Major: a removed or renamed API, or a new must rule.
+- Never edit `CHANGELOG.md`, a package version or the system entry's `metadata.version` by hand. To release, run `pnpm ds:version` in the pull request that releases: it versions the changesets, dates each release in `CHANGELOG.md` and syncs the versions. After it merges, run `pnpm ds:tag` on main and push the tags.
 
 ## Security
 

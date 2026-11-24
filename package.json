@@ -10,9 +10,13 @@
     "build": "pnpm --filter @slash-universe/universe build",
     "lint": "pnpm --filter @slash-universe/universe lint",
     "ds:build": "node scripts/build-system.mjs",
-    "ds:check": "node scripts/ds-check.mjs"
+    "ds:check": "node scripts/ds-check.mjs",
+    "changeset": "changeset",
+    "ds:version": "node scripts/ds-version.mjs",
+    "ds:tag": "node scripts/ds-tag.mjs"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.0.3",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "yaml": "^2.8.1"

@@ -110,5 +110,5 @@ patterns     AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox
 
 1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section in its entry: branches are `label` + `items`, cases link an `example` (the id of a canvas on its page, `id="example-<id>"`) and a `check` (a test file), or are `none: true`. End with Keyboard and Errors; every trait must show up as cases.
 2. `pnpm ds:build` to regenerate `src/theme.css` and the generated JSON.
-3. `pnpm ds:check` must pass.
-4. Add a line to `CHANGELOG.md`.
+3. Add a changeset: `pnpm changeset --patch @slash-universe/internal-app -m "Table: Rows keep their height when a cell wraps."` One line, starting with the entries it changes by their DSDS `name`, comma-separated for several (`Spacing, Sizes: …`), or `Internal app: …` for no single entry. Patch for a fix that changes no API or rule, minor for a new entry, variant or should rule, major for a removed or renamed API or a new must rule. Never edit `CHANGELOG.md` or a version by hand; `pnpm ds:version` writes them when the system releases.
+4. `pnpm ds:check` must pass. It also checks every changeset names real entries.
