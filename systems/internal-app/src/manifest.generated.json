@@ -304,7 +304,7 @@
     },
     {
       "path": "manifest/components/badge.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: badge\n    name: Badge\n    description: A short label on a row or a title, like an area, a version or a state. Neutral unless it marks a state.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the area, status and off-system labels in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/badge.tsx\n    imports:\n      - platform: react\n        code: import { Badge } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Neutral, or a status.\n        values:\n          - id: neutral\n            description: The default. Bordered, gray text. Areas, roles, versions.\n          - id: info\n            description: Blue. Work in progress, like Claude building.\n          - id: success\n            description: Green. Approved or live.\n          - id: warning\n            description: Orange. Flags and pending work, like off-system checks.\n          - id: danger\n            description: Red. Errors and failed checks.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        values:\n          - id: md\n            description: 22px tall. The default.\n          - id: sm\n            description: 16px tall. Inline with 14px text, like next to a canvas title.\n        description: Grows from padding and its text style.\n      - kind: enum\n        traitType: variant\n        id: dot\n        name: Status dot\n        description: A dot before the label on a neutral badge, like \"● Live\". The quiet way to show a state.\n        values:\n          - id: success\n            description: Green dot.\n          - id: info\n            description: Blue dot.\n          - id: warning\n            description: Orange dot.\n          - id: danger\n            description: Red dot.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 12px icon before the label.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"`rounded-sm`, a border on neutral, a status background on the others.\"\n          - term: dot or icon\n            definition: Optional. A 6px status dot, or a 12px icon.\n          - term: label\n            definition: One or two words. `text-label-12`, or `text-label-11-medium` at small.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: color-is-state\n            level: must\n            statement: Use a status color only for a state. Areas, roles and versions are neutral.\n          - level: should\n            statement: Prefer a neutral badge with a status dot over a filled status badge when there are many on screen.\n          - level: should-not\n            statement: Put more than two badges after a title.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: badge#color-is-state\n            statement: Use `variant` for a filled status badge and `dot` for a status dot on a neutral one. Never color a badge with `className`.\n    uses:\n      - to: color\n      - to: radius.sm\n      - to: type.label.12\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: badge\n    name: Badge\n    description: A short label on a row or a title, like an area, a version or a state. A quiet fill by default, outlined to stand out a little. Neutral unless a tone marks a state.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the area, status and off-system labels in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/badge.tsx\n    imports:\n      - platform: react\n        code: import { Badge } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: A quiet fill, or a fill with a border.\n        values:\n          - id: default\n            description: The one to use. A fill and no edge, quiet in tables and rows.\n          - id: outlined\n            description: Adds a border in the tone's color, on white for neutral. To stand out a little, like a version after a title or a new feature.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: Neutral, or a status color that marks a state.\n        values:\n          - id: neutral\n            description: The default. Gray. Areas, roles, versions.\n          - id: info\n            description: Blue. Work in progress, like Claude building.\n          - id: success\n            description: Green. Approved or live.\n          - id: warning\n            description: Orange. Flags and pending work, like off-system checks.\n          - id: danger\n            description: Red. Errors and failed checks.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        values:\n          - id: md\n            description: 22px tall. The default.\n          - id: sm\n            description: 16px tall. Inline with 14px text, like next to a canvas title.\n        description: Grows from padding and its text style.\n      - kind: enum\n        traitType: variant\n        id: dot\n        name: Status dot\n        description: A dot before the label on a neutral badge, like \"● Live\". The quiet way to show a state.\n        values:\n          - id: success\n            description: Green dot.\n          - id: info\n            description: Blue dot.\n          - id: warning\n            description: Orange dot.\n          - id: danger\n            description: Red dot.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 12px icon before the label.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"`rounded-sm` and a 1px border, transparent by default. Default: `bg-muted` on neutral, the status background in a tone. Outlined: `border-tertiary` on `bg-primary` for neutral, the status border on the status background in a tone.\"\n          - term: dot or icon\n            definition: Optional. A 6px status dot, or a 12px icon.\n          - term: label\n            definition: One or two words. `text-label-12`, or `text-label-11-medium` at small.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: color-is-state\n            level: must\n            statement: Use a status color only for a state. Areas, roles and versions are neutral.\n          - level: should\n            statement: Use the default for most badges, in tables, rows and menus. Use outlined to stand out a little, like a version after a title or a new feature.\n          - level: should\n            statement: Prefer a neutral badge with a status dot over a status tone when there are many on screen.\n          - level: should-not\n            statement: Mix default and outlined badges in one row or column.\n          - level: should-not\n            statement: Put more than two badges after a title.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: badge#color-is-state\n            statement: Use `tone` for a status badge and `dot` for a status dot on a neutral one. `variant` is only `default` or `outlined`; leave it out for the default. Never color a badge with `className`.\n    uses:\n      - to: color\n      - to: radius.sm\n      - to: type.label.12\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -313,7 +313,7 @@
             "kind": "component",
             "id": "badge",
             "name": "Badge",
-            "description": "A short label on a row or a title, like an area, a version or a state. Neutral unless it marks a state.",
+            "description": "A short label on a row or a title, like an area, a version or a state. A quiet fill by default, outlined to stand out a little. Neutral unless a tone marks a state.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -348,11 +348,28 @@
                 "traitType": "variant",
                 "id": "variant",
                 "name": "Variant",
-                "description": "Neutral, or a status.",
+                "description": "A quiet fill, or a fill with a border.",
+                "values": [
+                  {
+                    "id": "default",
+                    "description": "The one to use. A fill and no edge, quiet in tables and rows."
+                  },
+                  {
+                    "id": "outlined",
+                    "description": "Adds a border in the tone's color, on white for neutral. To stand out a little, like a version after a title or a new feature."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tone",
+                "name": "Tone",
+                "description": "Neutral, or a status color that marks a state.",
                 "values": [
                   {
                     "id": "neutral",
-                    "description": "The default. Bordered, gray text. Areas, roles, versions."
+                    "description": "The default. Gray. Areas, roles, versions."
                   },
                   {
                     "id": "info",
@@ -431,7 +448,7 @@
                 "items": [
                   {
                     "term": "container",
-                    "definition": "`rounded-sm`, a border on neutral, a status background on the others."
+                    "definition": "`rounded-sm` and a 1px border, transparent by default. Default: `bg-muted` on neutral, the status background in a tone. Outlined: `border-tertiary` on `bg-primary` for neutral, the status border on the status background in a tone."
                   },
                   {
                     "term": "dot or icon",
@@ -455,7 +472,15 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Prefer a neutral badge with a status dot over a filled status badge when there are many on screen."
+                    "statement": "Use the default for most badges, in tables, rows and menus. Use outlined to stand out a little, like a version after a title or a new feature."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Prefer a neutral badge with a status dot over a status tone when there are many on screen."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Mix default and outlined badges in one row or column."
                   },
                   {
                     "level": "should-not",
@@ -475,7 +500,7 @@
                         "to": "badge#color-is-state"
                       }
                     ],
-                    "statement": "Use `variant` for a filled status badge and `dot` for a status dot on a neutral one. Never color a badge with `className`."
+                    "statement": "Use `tone` for a status badge and `dot` for a status dot on a neutral one. `variant` is only `default` or `outlined`; leave it out for the default. Never color a badge with `className`."
                   }
                 ]
               }
@@ -878,7 +903,7 @@
     },
     {
       "path": "manifest/components/canvas-playground.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-playground\n    name: Canvas playground\n    description: Components on a canvas, for every page of the design system. The canvas is always there; a header, a properties panel and a code footer show when you give them something. As a plain canvas it shows sizes, traits or a change to the API, as many as a page needs; with properties it's the page's one playground, where a control changes the component and its code.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Asked for in design review as a Storybook-like playground built from the system itself. Not in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-playground.tsx\n    imports:\n      - platform: react\n        code: import { CanvasPlayground, control } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Header\n        description: A header row with a title, shown when there's a title. Holds reset when there are properties.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: A line under the title, saying what the canvas shows or when to use it. Needs a title; it takes the place of a caption above the canvas.\n      - kind: boolean\n        traitType: variant\n        id: caption\n        name: Item captions\n        description: A small caption under each thing on the canvas, from CanvasPlayground.Item, usually the prop value it shows, like `cta` or `sm`. Captions line up along the bottom.\n      - kind: boolean\n        traitType: variant\n        id: controls\n        name: Properties\n        description: A properties panel beside the canvas, shown when there are controls. Makes it a playground; one per page.\n      - kind: enum\n        traitType: variant\n        id: control\n        name: Property controls\n        description: One per property, picked from how the property is declared.\n        values:\n          - id: segmented\n            description: A choice of up to three options, like a size.\n          - id: select\n            description: A choice of four or more, like a button's variant.\n          - id: switch\n            description: On or off, like disabled.\n          - id: text\n            description: Free text, like a label.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Code footer\n        description: Code with a copy button, shown when there's code. A plain canvas takes it as `code`; a playground makes it from its properties, defaults left out, when it has the component's `name`, or takes `code` as a function of the values, for a component made of parts, like Table.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Header actions\n        description: Extra controls in the header, before reset.\n      - kind: boolean\n        traitType: state\n        id: changed\n        name: Changed\n        description: Reset comes alive once any property is off its default.\n      - kind: boolean\n        traitType: variant\n        id: resizable\n        name: Resizable\n        description: A handle on the right edge of what's on the canvas narrows it, to see how a component wraps and truncates. For components that fill their space, like a table, not a button.\n      - kind: boolean\n        traitType: state\n        id: expanded\n        name: Expanded\n        description: A playground with properties can expand over the content pane it scrolls in, for big components like a table, so the sidebar and the page header stay where they are. It stays in place, so the values and the component's own state, like a sort or a picked row, carry over, and the page under it doesn't move. What it covers goes inert. Esc or the same button collapses it; an open select closes first.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: More controls than fit\n        description: The content row stops at 512px tall and the properties panel scrolls. The header and the footer add to it, so long code is never cut off.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and, when there are properties, reset and expand icon buttons, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.\n          - term: content row\n            definition: The canvas, and the properties panel beside it when there is one. At most 512px tall; the header and footer sit outside that. Expanded, it takes the height they leave.\n          - term: canvas\n            definition: \"Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; something wider than the canvas starts at its edge instead and scrolls, so none of it is out of reach. It's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift).\"\n          - term: item caption\n            definition: \"Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up.\"\n          - term: properties\n            definition: \"Optional. `w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit.\"\n          - term: footer\n            definition: Optional. Code, in a code block without its own frame. Same padding as the header.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-playground\n            level: must\n            statement: Give a page at most one canvas with properties, the playground, above its examples. The examples show every case at once; the playground lets people try combinations.\n          - level: should\n            statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title, a one-line description and its code. Use them for any page of the design system, including a change to an API.\n          - level: should\n            statement: Caption each thing on an example canvas with the prop value it shows, like `default` or `cta`, in CanvasPlayground.Item. Join two values with a middle dot, like `cta · loading`.\n          - level: should-not\n            statement: Leave the title off a canvas that sits among others. Without one, people can't tell what it shows.\n          - level: should-not\n            statement: Put a caption above a canvas. Say it in the description, so each canvas has one header.\n          - level: should\n            statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.\n          - level: must\n            statement: Start every property at the component's default, so the first thing on the canvas is the component as it ships.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: canvas-playground#one-playground\n            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code, or a `code` function of the values when the component is made of parts. Either takes a `title` and, with it, a `description`; the types reject a description without a title.\n          - level: must\n            statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text(\"…\")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.\n          - level: should\n            statement: 'For a property that isn''t a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? \"icon={<Plus />}\" : null)`.'\n          - level: must\n            statement: Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out.\n          - level: should\n            statement: For a component that fills its width, like an input, a select or a field, make the canvas `resizable` and give each CanvasPlayground.Item a width, like `className=\"w-64 max-w-full\"`; the component fills the item and narrows with the canvas. A Field also needs `className=\"w-full\"`.\n    uses:\n      - to: switch\n      - to: segmented-control\n      - to: select\n      - to: input\n      - to: field\n      - to: icon-button\n      - to: code-block\n      - to: size.panel\n      - to: material.small\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-playground\n    name: Canvas playground\n    description: Components on a canvas, for every page of the design system. The canvas is always there; a header, a properties panel and a code footer show when you give them something. As a plain canvas it shows sizes, traits or a change to the API, as many as a page needs; with properties it's the page's one playground, where a control changes the component and its code.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Asked for in design review as a Storybook-like playground built from the system itself. Not in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-playground.tsx\n    imports:\n      - platform: react\n        code: import { CanvasPlayground, control } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Header\n        description: A header row with a title, shown when there's a title. Holds reset when there are properties.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: A line under the title, saying what the canvas shows or when to use it. Needs a title; it takes the place of a caption above the canvas.\n      - kind: boolean\n        traitType: variant\n        id: caption\n        name: Item captions\n        description: A small caption under each thing on the canvas, from CanvasPlayground.Item, usually the prop value it shows, like `cta` or `sm`. Captions line up along the bottom.\n      - kind: boolean\n        traitType: variant\n        id: controls\n        name: Properties\n        description: A properties panel beside the canvas, shown when there are controls. Makes it a playground; one per page.\n      - kind: enum\n        traitType: variant\n        id: control\n        name: Property controls\n        description: One per property, picked from how the property is declared.\n        values:\n          - id: segmented\n            description: A choice of up to three options, like a size.\n          - id: select\n            description: A choice of four or more, like a button's variant.\n          - id: switch\n            description: On or off, like disabled.\n          - id: text\n            description: Free text, like a label.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Code footer\n        description: Code with a copy button, shown when there's code. A plain canvas takes it as `code`; a playground makes it from its properties, defaults left out, when it has the component's `name`, or takes `code` as a function of the values, for a component made of parts, like Table.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Header actions\n        description: Extra controls in the header, before reset.\n      - kind: boolean\n        traitType: state\n        id: changed\n        name: Changed\n        description: Reset comes alive once any property is off its default.\n      - kind: boolean\n        traitType: variant\n        id: resizable\n        name: Resizable\n        description: A handle on the right edge of what's on the canvas narrows it, to see how a component wraps and truncates. For components that fill their space, like a table, not a button.\n      - kind: boolean\n        traitType: state\n        id: expanded\n        name: Expanded\n        description: A playground with properties can expand over the content pane it scrolls in, for big components like a table, so the sidebar and the page header stay where they are. It stays in place, so the values and the component's own state, like a sort or a picked row, carry over, and the page under it doesn't move. What it covers goes inert. Esc or the same button collapses it; an open select closes first.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: More controls than fit\n        description: The content row stops at 512px tall and the properties panel scrolls. The header and the footer add to it, so long code is never cut off.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and, when there are properties, reset and expand icon buttons, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.\n          - term: content row\n            definition: The canvas, and the properties panel beside it when there is one. At most 512px tall; the header and footer sit outside that. Expanded, it takes the height they leave.\n          - term: canvas\n            definition: \"Always there. `bg-primary` with a 16px dot grid in `divider-secondary`, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; something wider than the canvas starts at its edge instead and scrolls, so none of it is out of reach. It's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift).\"\n          - term: item caption\n            definition: \"Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up.\"\n          - term: properties\n            definition: \"Optional. `w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit.\"\n          - term: footer\n            definition: Optional. Code, in a code block without its own frame. Same padding as the header.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-playground\n            level: must\n            statement: Give a page at most one canvas with properties, the playground, above its examples. The examples show every case at once; the playground lets people try combinations.\n          - level: should\n            statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title, a one-line description and its code. Use them for any page of the design system, including a change to an API.\n          - level: should\n            statement: Caption each thing on an example canvas with the prop value it shows, like `default` or `cta`, in CanvasPlayground.Item. Join two values with a middle dot, like `cta · loading`.\n          - level: should-not\n            statement: Leave the title off a canvas that sits among others. Without one, people can't tell what it shows.\n          - level: should-not\n            statement: Put a caption above a canvas. Say it in the description, so each canvas has one header.\n          - level: should\n            statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.\n          - level: must\n            statement: Start every property at the component's default, so the first thing on the canvas is the component as it ships.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: canvas-playground#one-playground\n            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code, or a `code` function of the values when the component is made of parts. Either takes a `title` and, with it, a `description`; the types reject a description without a title.\n          - level: must\n            statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text(\"…\")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.\n          - level: should\n            statement: 'For a property that isn''t a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? \"icon={<Plus />}\" : null)`.'\n          - level: must\n            statement: Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out.\n          - level: should\n            statement: For a component that fills its width, like an input, a select or a field, make the canvas `resizable` and give each CanvasPlayground.Item a width, like `className=\"w-64 max-w-full\"`; the component fills the item and narrows with the canvas. A Field also needs `className=\"w-full\"`.\n    uses:\n      - to: switch\n      - to: segmented-control\n      - to: select\n      - to: input\n      - to: field\n      - to: icon-button\n      - to: code-block\n      - to: size.panel\n      - to: material.small\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -1030,7 +1055,7 @@
                   },
                   {
                     "term": "canvas",
-                    "definition": "Always there. `bg-secondary` with a 16px dot grid, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; something wider than the canvas starts at its edge instead and scrolls, so none of it is out of reach. It's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift)."
+                    "definition": "Always there. `bg-primary` with a 16px dot grid in `divider-secondary`, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; something wider than the canvas starts at its edge instead and scrolls, so none of it is out of reach. It's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift)."
                   },
                   {
                     "term": "item caption",
@@ -1355,7 +1380,7 @@
     },
     {
       "path": "manifest/components/dialog.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: dialog\n    name: Dialog\n    description: A focused task above the page, like connecting Claude or confirming a delete. The page behind is dimmed until it closes.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From Connect Claude in Paper (artboard 13).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/dialog.tsx\n    imports:\n      - platform: react\n        code: import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogFooter, DialogClose } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon tile\n        description: An icon tile before the title.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: One or two sentences under the title.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Footer\n        description: A bar at the end with the actions, the primary one last, and room for a status at the start.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: overlay\n            definition: \"`bg-overlay` over the whole page.\"\n          - term: popup\n            definition: \"`w-dialog`, `bg-primary`, `rounded-lg`, `material-modal`.\"\n          - term: header\n            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description, and a close button.\n          - term: body\n            definition: The task. 16px padding at the sides.\n          - term: footer\n            definition: Optional. A secondary bar with the actions at the end.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a side panel.\n          - level: must\n            statement: Title it with what it does, like \"Connect Claude\" or \"Delete canvas?\".\n          - level: must-not\n            statement: Open a dialog from a dialog.\n          - level: should\n            statement: Put the main action last in the footer, and Cancel before it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Use `DialogPopup` with `title`, then `DialogBody` and `DialogFooter`. Use `DialogClose render={<Button>Cancel</Button>}` for a cancel button.\n          - level: should\n            statement: For a delete confirmation, the footer's last button is `variant=\"danger-bold\"` and says what it deletes; the button that opened the dialog is `variant=\"danger\"`.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: material.modal\n      - to: size.dialog\n      - to: color.bg.overlay\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: dialog\n    name: Dialog\n    description: A focused task above the page, like connecting Claude or confirming a delete. The header, body and actions sit on a white card; an optional tray under it holds one message. The page behind is dimmed until it closes.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From Connect Claude in Paper (artboard 13), then \"Dialog · actions in the card\" and the in-context screens on the Components page.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/dialog.tsx\n    imports:\n      - platform: react\n        code: import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon tile\n        description: An icon tile before the title.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: One or two sentences under the title.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: Buttons at the end of the card, under the body, the main one last. Back goes first, on the left, in steps.\n      - kind: boolean\n        traitType: variant\n        id: tray\n        name: Tray\n        description: One message under the card, like a status, a warning or what can't be undone. It stays in view while the body scrolls. With nothing to say there's no tray, and the dialog is just the card.\n      - kind: enum\n        traitType: variant\n        id: tray-tone\n        name: Tray tone\n        description: The tray's color, like Badge's tones. A status color only when the message is a state.\n        values:\n          - id: neutral\n            description: The default. `bg-tertiary`, a primary title and secondary text. A note, a status line, key hints or steps.\n          - id: info\n            description: Blue. News, like a guest from outside slash.com.\n          - id: success\n            description: Green. Checks that passed.\n          - id: warning\n            description: Orange. Something to know before going on, like Claude still building a draft.\n          - id: danger\n            description: Red. What can't be undone.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: overlay\n            definition: \"`bg-overlay` over the whole page.\"\n          - term: popup\n            definition: \"`w-dialog`, `rounded-lg`, `material-modal`, as tall as the window at most. It clips the card's ring at its edges, so only the line above the tray shows.\"\n          - term: card\n            definition: \"`bg-primary`, `rounded-lg`, `material-small`. Holds the header, the body and the actions.\"\n          - term: header\n            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right.\n          - term: body\n            definition: The task. 16px at the sides and below. It scrolls when the dialog is taller than the window.\n          - term: actions\n            definition: Optional. Buttons at the end, 8px apart, 16px at the sides and below. With no body they follow the header.\n          - term: tray\n            definition: \"Optional. Under the card, tucked 12px behind its bottom corners, 12px top and bottom and 16px at the sides, in `text-body-13`. A 16px icon in a 16 by 20 slot, an optional title in `text-body-13-medium`, and the text; or a row of your own. Neutral is `bg-tertiary`; a tone takes its status background and content color.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a side panel.\n          - level: must\n            statement: Title it with what it does, like \"Connect Claude\" or \"Delete canvas?\".\n          - level: must-not\n            statement: Open a dialog from a dialog.\n          - level: should\n            statement: Put the main action last, and Cancel before it. In steps, Back goes first, on the left.\n          - id: one-message\n            level: should\n            statement: Put at most one message in the tray, a sentence or two that matter before the main action, like a status or a warning. Leave the tray out when there's nothing to say.\n          - id: tray-tone-is-state\n            level: must\n            statement: Give the tray a status tone only when its message is a state, and an icon that says the same thing. Everything else is neutral.\n          - level: should-not\n            statement: Put actions or form fields in the tray. A link at the end of a status line is fine.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Use `DialogPopup` with `title`, then `DialogBody`, `DialogActions` and an optional `DialogTray`, as its direct children. Use `DialogClose render={<Button variant=\"ghost\">Cancel</Button>}` for a cancel button.\n          - level: must\n            refines:\n              - to: dialog#tray-tone-is-state\n            statement: Set `tone` on `DialogTray` only for a state, and pass a matching icon, like `tone=\"warning\" icon={<Warning />}`. Never color the tray with `className`.\n          - level: should\n            statement: For a delete confirmation, leave out the body; the actions' last button is `variant=\"danger-bold\"` and says what it deletes, the button that opened the dialog is `variant=\"danger\"`, and a `tone=\"danger\"` tray says what can't be undone.\n          - level: should\n            refines:\n              - to: dialog#one-message\n            statement: For a message, pass `icon`, an optional `title` and the text as children. For a row of your own, like a status dot, its text and a link, leave out `title` and pass the row as children.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: material.modal\n      - to: material.small\n      - to: radius.lg\n      - to: size.dialog\n      - to: color.bg.overlay\n      - to: color.bg.primary\n      - to: color.bg.tertiary\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -1364,7 +1389,7 @@
             "kind": "component",
             "id": "dialog",
             "name": "Dialog",
-            "description": "A focused task above the page, like connecting Claude or confirming a delete. The page behind is dimmed until it closes.",
+            "description": "A focused task above the page, like connecting Claude or confirming a delete. The header, body and actions sit on a white card; an optional tray under it holds one message. The page behind is dimmed until it closes.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -1377,7 +1402,7 @@
               "origin": {
                 "method": "generated",
                 "author": "generated",
-                "note": "From Connect Claude in Paper (artboard 13)."
+                "note": "From Connect Claude in Paper (artboard 13), then \"Dialog · actions in the card\" and the in-context screens on the Components page."
               }
             },
             "sourceFiles": [
@@ -1389,7 +1414,7 @@
             "imports": [
               {
                 "platform": "react",
-                "code": "import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogFooter, DialogClose } from \"@slash-universe/internal-app\";",
+                "code": "import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose } from \"@slash-universe/internal-app\";",
                 "package": "@slash-universe/internal-app"
               }
             ],
@@ -1411,9 +1436,45 @@
               {
                 "kind": "boolean",
                 "traitType": "variant",
-                "id": "footer",
-                "name": "Footer",
-                "description": "A bar at the end with the actions, the primary one last, and room for a status at the start."
+                "id": "actions",
+                "name": "Actions",
+                "description": "Buttons at the end of the card, under the body, the main one last. Back goes first, on the left, in steps."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "tray",
+                "name": "Tray",
+                "description": "One message under the card, like a status, a warning or what can't be undone. It stays in view while the body scrolls. With nothing to say there's no tray, and the dialog is just the card."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tray-tone",
+                "name": "Tray tone",
+                "description": "The tray's color, like Badge's tones. A status color only when the message is a state.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "The default. `bg-tertiary`, a primary title and secondary text. A note, a status line, key hints or steps."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Blue. News, like a guest from outside slash.com."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Green. Checks that passed."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "Orange. Something to know before going on, like Claude still building a draft."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "Red. What can't be undone."
+                  }
+                ]
               },
               {
                 "kind": "boolean",
@@ -1436,19 +1497,27 @@
                   },
                   {
                     "term": "popup",
-                    "definition": "`w-dialog`, `bg-primary`, `rounded-lg`, `material-modal`."
+                    "definition": "`w-dialog`, `rounded-lg`, `material-modal`, as tall as the window at most. It clips the card's ring at its edges, so only the line above the tray shows."
+                  },
+                  {
+                    "term": "card",
+                    "definition": "`bg-primary`, `rounded-lg`, `material-small`. Holds the header, the body and the actions."
                   },
                   {
                     "term": "header",
-                    "definition": "Optional icon tile, the title in `text-heading-16-semibold`, the description, and a close button."
+                    "definition": "Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right."
                   },
                   {
                     "term": "body",
-                    "definition": "The task. 16px padding at the sides."
+                    "definition": "The task. 16px at the sides and below. It scrolls when the dialog is taller than the window."
                   },
                   {
-                    "term": "footer",
-                    "definition": "Optional. A secondary bar with the actions at the end."
+                    "term": "actions",
+                    "definition": "Optional. Buttons at the end, 8px apart, 16px at the sides and below. With no body they follow the header."
+                  },
+                  {
+                    "term": "tray",
+                    "definition": "Optional. Under the card, tucked 12px behind its bottom corners, 12px top and bottom and 16px at the sides, in `text-body-13`. A 16px icon in a 16 by 20 slot, an optional title in `text-body-13-medium`, and the text; or a row of your own. Neutral is `bg-tertiary`; a tone takes its status background and content color."
                   }
                 ]
               },
@@ -1471,7 +1540,21 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Put the main action last in the footer, and Cancel before it."
+                    "statement": "Put the main action last, and Cancel before it. In steps, Back goes first, on the left."
+                  },
+                  {
+                    "id": "one-message",
+                    "level": "should",
+                    "statement": "Put at most one message in the tray, a sentence or two that matter before the main action, like a status or a warning. Leave the tray out when there's nothing to say."
+                  },
+                  {
+                    "id": "tray-tone-is-state",
+                    "level": "must",
+                    "statement": "Give the tray a status tone only when its message is a state, and an icon that says the same thing. Everything else is neutral."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put actions or form fields in the tray. A link at the end of a status line is fine."
                   }
                 ]
               },
@@ -1482,11 +1565,29 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Use `DialogPopup` with `title`, then `DialogBody` and `DialogFooter`. Use `DialogClose render={<Button>Cancel</Button>}` for a cancel button."
+                    "statement": "Use `DialogPopup` with `title`, then `DialogBody`, `DialogActions` and an optional `DialogTray`, as its direct children. Use `DialogClose render={<Button variant=\"ghost\">Cancel</Button>}` for a cancel button."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "dialog#tray-tone-is-state"
+                      }
+                    ],
+                    "statement": "Set `tone` on `DialogTray` only for a state, and pass a matching icon, like `tone=\"warning\" icon={<Warning />}`. Never color the tray with `className`."
                   },
                   {
                     "level": "should",
-                    "statement": "For a delete confirmation, the footer's last button is `variant=\"danger-bold\"` and says what it deletes; the button that opened the dialog is `variant=\"danger\"`."
+                    "statement": "For a delete confirmation, leave out the body; the actions' last button is `variant=\"danger-bold\"` and says what it deletes, the button that opened the dialog is `variant=\"danger\"`, and a `tone=\"danger\"` tray says what can't be undone."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "dialog#one-message"
+                      }
+                    ],
+                    "statement": "For a message, pass `icon`, an optional `title` and the text as children. For a row of your own, like a status dot, its text and a link, leave out `title` and pass the row as children."
                   }
                 ]
               }
@@ -1505,10 +1606,34 @@
                 "to": "material.modal"
               },
               {
+                "to": "material.small"
+              },
+              {
+                "to": "radius.lg"
+              },
+              {
                 "to": "size.dialog"
               },
               {
                 "to": "color.bg.overlay"
+              },
+              {
+                "to": "color.bg.primary"
+              },
+              {
+                "to": "color.bg.tertiary"
+              },
+              {
+                "to": "color.bg.info"
+              },
+              {
+                "to": "color.bg.success"
+              },
+              {
+                "to": "color.bg.warning"
+              },
+              {
+                "to": "color.bg.danger"
               }
             ]
           }

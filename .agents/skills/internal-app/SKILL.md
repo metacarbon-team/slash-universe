@@ -58,7 +58,8 @@ action       Button (default · cta · ghost · danger · danger-bold; sm md lg;
              buttonStyles() for a link that looks like a button
 display      Avatar (round person or square tile; default · outlined; tone neutral or a status, only for
              a state; sm md lg; name, src, icon, inverse)
-             Badge (neutral or a status; dot for a status dot on neutral; icon; sm md)
+             Badge (default · outlined, a border; tone neutral or a status, only for a state; dot for a
+             status dot on neutral; icon; sm md)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
              on the panel; a reference table like guidelines takes frame, columnDividers,
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
@@ -82,7 +83,9 @@ navigation   Tabs + TabList, Tab, TabPanel (views with their own panels)
              SegmentedControl (one of two to five values; iconOnly)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuGroupLabel, MenuSeparator
              Popover + PopoverTrigger, PopoverPopup (content, not actions)
-             Dialog + DialogTrigger, DialogPopup, DialogBody, DialogFooter, DialogClose
+             Dialog + DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose
+             (header, body and actions on a white card; an optional tray under it holds one message,
+             neutral or a status tone)
              Tooltip (wrap one focusable element); TooltipProvider once around the app
 patterns     AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox
              PageHeader (title, count, breadcrumbs, meta, actions; children are the toolbar)

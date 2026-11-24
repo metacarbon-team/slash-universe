@@ -273,7 +273,7 @@ function SizeExamples() {
         title="Icons and avatars"
         description="Icons are 16px, or 12px in badges and next to small text; components size the icons you pass them. Avatars are 32px to start a row, 20px for people in tables and menus, 40px for a person's panel."
         code={[
-          `<Badge variant="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `<Badge tone="warning" icon={<Flag />}>3 off-system</Badge>`,
           `<Button icon={<Plus />}>New canvas</Button>`,
           `<Avatar name="Maya Chen" size="sm" />`,
           `<Avatar name="Maya Chen" />`,
@@ -281,7 +281,7 @@ function SizeExamples() {
         ].join("\n")}
       >
         <CanvasPlayground.Item caption="icon-sm · 12px">
-          <Badge variant="warning" icon={<Flag />}>
+          <Badge tone="warning" icon={<Flag />}>
             3 off-system
           </Badge>
         </CanvasPlayground.Item>
@@ -544,7 +544,7 @@ function IconExamples() {
           `  <Clock className="size-icon-md" />`,
           `  Recently viewed`,
           `</span>`,
-          `<Badge variant="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `<Badge tone="warning" icon={<Flag />}>3 off-system</Badge>`,
           `<span className="flex items-center gap-1 text-label-12 text-secondary">`,
           `  <ChatCircle className="size-icon-sm" />`,
           `  7 comments`,
@@ -558,7 +558,7 @@ function IconExamples() {
           </span>
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="icon-sm · badge">
-          <Badge variant="warning" icon={<Flag />}>
+          <Badge tone="warning" icon={<Flag />}>
             3 off-system
           </Badge>
         </CanvasPlayground.Item>
@@ -577,7 +577,7 @@ function IconExamples() {
           `  <Clock className="size-icon-md" />`,
           `  Recently viewed`,
           `</span>`,
-          `<Badge variant="danger" icon={<Flag />}>Check failed</Badge>`,
+          `<Badge tone="danger" icon={<Flag />}>Check failed</Badge>`,
         ].join("\n")}
       >
         <CanvasPlayground.Item caption="text-primary">
@@ -599,7 +599,7 @@ function IconExamples() {
           </span>
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="badge · danger">
-          <Badge variant="danger" icon={<Flag />}>
+          <Badge tone="danger" icon={<Flag />}>
             Check failed
           </Badge>
         </CanvasPlayground.Item>
@@ -776,7 +776,7 @@ function ColorScreen() {
                 <span className="truncate text-label-13 text-secondary">{r.desc}</span>
               </span>
               <Badge>{r.area}</Badge>
-              <Badge variant={s.badge} icon={s.icon}>
+              <Badge tone={s.badge} icon={s.icon}>
                 {s.label}
               </Badge>
             </span>
@@ -812,8 +812,8 @@ function ColorExamples() {
         title="States"
         description="Hue only for a state: info for work in progress, success for approved or live, warning for flags and pending work, danger for errors. Status text sits on its own status background, or as a dot on a neutral one."
         code={[
-          `<Badge variant="info" icon={<Sparkle />}>Claude building</Badge>`,
-          `<Badge variant="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `<Badge tone="info" icon={<Sparkle />}>Claude building</Badge>`,
+          `<Badge tone="warning" icon={<Flag />}>3 off-system</Badge>`,
           `<Badge dot="success">Approved</Badge>`,
           `<Badge dot="danger">Check failed</Badge>`,
         ].join("\n")}
@@ -821,7 +821,7 @@ function ColorExamples() {
         {STATES.map((s) => (
           <CanvasPlayground.Item key={s.state} caption={s.state}>
             <span className="flex flex-col items-center gap-2">
-              <Badge variant={s.badge} icon={s.icon}>
+              <Badge tone={s.badge} icon={s.icon}>
                 {s.label}
               </Badge>
               <Badge dot={s.dot}>{s.label}</Badge>

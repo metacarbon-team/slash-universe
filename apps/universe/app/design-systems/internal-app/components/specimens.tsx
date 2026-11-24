@@ -10,6 +10,7 @@ import {
   BookOpen,
   Browser,
   CaretDown,
+  Check,
   ChatCircle,
   CheckCircle,
   Clock,
@@ -31,6 +32,7 @@ import {
   User,
   Users,
   Warning,
+  WarningCircle,
   XCircle,
 } from "@phosphor-icons/react";
 import {
@@ -43,10 +45,11 @@ import {
   CodeBlock,
   control,
   Dialog,
+  DialogActions,
   DialogBody,
   DialogClose,
-  DialogFooter,
   DialogPopup,
+  DialogTray,
   DialogTrigger,
   EmptyState,
   Field,
@@ -536,41 +539,74 @@ function AvatarSpecimen() {
   );
 }
 
+// One label per tone: neutral for an area, a status only for a state.
+const BADGE_TONES = [
+  { tone: "neutral", label: "Expenses" },
+  { tone: "info", label: "In progress" },
+  { tone: "success", label: "Approved" },
+  { tone: "warning", label: "Pending" },
+  { tone: "danger", label: "Failed" },
+] as const;
+
 function BadgeSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <CanvasPlayground
         id="example-variants"
         title="Variants"
-        description="Neutral for areas, roles and versions. A status color only for a state: info, success, warning or danger."
+        description="Default for most badges, a fill that stays quiet in tables and rows. Outlined adds a border, to stand out a little, like a version after a title or a new feature."
         code={[
           `<Badge>Expenses</Badge>`,
-          `<Badge variant="info">In progress</Badge>`,
-          `<Badge variant="success">Approved</Badge>`,
-          `<Badge variant="warning">Pending</Badge>`,
-          `<Badge variant="danger">Failed</Badge>`,
+          `<Badge variant="outlined">Expenses</Badge>`,
+          `<Badge tone="info">In progress</Badge>`,
+          `<Badge variant="outlined" tone="info">In progress</Badge>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="neutral">
+        <CanvasPlayground.Item caption="default">
           <Badge>Expenses</Badge>
         </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="info">
-          <Badge variant="info">In progress</Badge>
+        <CanvasPlayground.Item caption="outlined">
+          <Badge variant="outlined">Expenses</Badge>
         </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="success">
-          <Badge variant="success">Approved</Badge>
+        <CanvasPlayground.Item caption="info · default">
+          <Badge tone="info">In progress</Badge>
         </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="warning">
-          <Badge variant="warning">Pending</Badge>
+        <CanvasPlayground.Item caption="info · outlined">
+          <Badge variant="outlined" tone="info">
+            In progress
+          </Badge>
         </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="danger">
-          <Badge variant="danger">Failed</Badge>
-        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tones"
+        title="Tones"
+        description="Neutral for areas, roles and versions. A status color only for a state: info, success, warning or danger."
+        code={BADGE_TONES.map((t) => `<Badge${t.tone === "neutral" ? "" : ` tone="${t.tone}"`}>${t.label}</Badge>`).join("\n")}
+      >
+        {BADGE_TONES.map((t) => (
+          <CanvasPlayground.Item key={t.tone} caption={t.tone}>
+            <Badge tone={t.tone}>{t.label}</Badge>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-outlined-tones"
+        title="Outlined tones"
+        description="Outlined in a tone, the border takes the status color. Keep one variant per row or column, so a table reads evenly."
+        code={BADGE_TONES.map((t) => `<Badge variant="outlined"${t.tone === "neutral" ? "" : ` tone="${t.tone}"`}>${t.label}</Badge>`).join("\n")}
+      >
+        {BADGE_TONES.map((t) => (
+          <CanvasPlayground.Item key={t.tone} caption={`outlined · ${t.tone}`}>
+            <Badge variant="outlined" tone={t.tone}>
+              {t.label}
+            </Badge>
+          </CanvasPlayground.Item>
+        ))}
       </CanvasPlayground>
       <CanvasPlayground
         id="example-status-dots"
         title="Status dots"
-        description="A dot on a neutral badge: the quiet way to show a state. Prefer it to a filled badge when there are many on screen."
+        description="A dot on a neutral badge: the quiet way to show a state. Prefer it to a status tone when there are many on screen."
         code={[
           `<Badge dot="success">Live</Badge>`,
           `<Badge dot="info">Building</Badge>`,
@@ -596,18 +632,18 @@ function BadgeSpecimen() {
         title="Icons"
         description="A 12px icon before the label, when it says what the count is, like flags or comments."
         code={[
-          `<Badge variant="warning" icon={<Flag />}>3 off-system</Badge>`,
-          `<Badge variant="info" icon={<Sparkle />}>Claude building</Badge>`,
+          `<Badge tone="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `<Badge tone="info" icon={<Sparkle />}>Claude building</Badge>`,
           `<Badge icon={<ChatCircle />}>7 comments</Badge>`,
         ].join("\n")}
       >
         <CanvasPlayground.Item caption="warning · icon">
-          <Badge variant="warning" icon={<Flag />}>
+          <Badge tone="warning" icon={<Flag />}>
             3 off-system
           </Badge>
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="info · icon">
-          <Badge variant="info" icon={<Sparkle />}>
+          <Badge tone="info" icon={<Sparkle />}>
             Claude building
           </Badge>
         </CanvasPlayground.Item>
@@ -623,7 +659,7 @@ function BadgeSpecimen() {
           `<Badge>v4</Badge>`,
           `<span className="flex items-center gap-2">`,
           `  Submission policy`,
-          `  <Badge size="sm" variant="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `  <Badge size="sm" tone="warning" icon={<Flag />}>3 off-system</Badge>`,
           `  <Badge size="sm">v4</Badge>`,
           `</span>`,
         ].join("\n")}
@@ -634,7 +670,7 @@ function BadgeSpecimen() {
         <CanvasPlayground.Item caption="sm · after a title">
           <span className="flex items-center gap-2">
             <span className="text-label-14-medium">Submission policy</span>
-            <Badge size="sm" variant="warning" icon={<Flag />}>
+            <Badge size="sm" tone="warning" icon={<Flag />}>
               3 off-system
             </Badge>
             <Badge size="sm">v4</Badge>
@@ -1158,27 +1194,36 @@ function PopoverSpecimen() {
   );
 }
 
+// A dialog tray's own rows: a link at the end of a status, a key, and step progress. Mock content only.
+const TRAY_LINK = "shrink-0 text-label-13-medium text-primary underline decoration-(--border-color-primary) underline-offset-3";
+const TRAY_KEY = "inline-flex h-5 min-w-5 items-center justify-center rounded-xs bg-primary px-1 text-mono-label-12 text-secondary material-small";
+const TRAY_STEP = "h-1 w-5 rounded-full";
+
 function DialogSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <CanvasPlayground
         id="example-task"
         title="Task"
-        description="A task that has to finish or be cancelled before going on, like connecting Claude. An icon tile, a description, and a footer with a status at the start. Open it."
+        description="A task that has to finish or be cancelled before going on, like connecting Claude. The header, body and actions sit on one card, and a status sits in the tray under it. Open it."
         code={[
           `<Dialog>`,
           `  <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />`,
           `  <DialogPopup icon={<Sparkle />} title="Connect Claude" description="…">`,
           `    <DialogBody>…</DialogBody>`,
-          `    <DialogFooter>`,
-          `      <span className="mr-auto …">Connected as Maya Chen · Builder</span>`,
+          `    <DialogActions>`,
           `      <Button variant="cta" icon={<Copy />}>Copy prompt for chat</Button>`,
-          `    </DialogFooter>`,
+          `    </DialogActions>`,
+          `    <DialogTray>`,
+          `      <span className="size-1.5 rounded-full bg-success-solid" />`,
+          `      <span className="flex-1">Connected as Maya Chen · Builder · 2 sessions</span>`,
+          `      <a href="…">Manage sessions</a>`,
+          `    </DialogTray>`,
           `  </DialogPopup>`,
           `</Dialog>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon · description · footer">
+        <CanvasPlayground.Item caption="icon · actions · status tray">
           <Dialog>
             <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />
             <DialogPopup
@@ -1194,15 +1239,18 @@ function DialogSpecimen() {
                   <Input readOnly defaultValue="https://universe.example.com/mcp" />
                 </Field>
               </DialogBody>
-              <DialogFooter>
-                <span className="mr-auto flex items-center gap-2 text-label-13 text-secondary">
-                  <span className="size-1.5 rounded-full bg-success-solid" />
-                  Connected as Maya Chen · Builder
-                </span>
+              <DialogActions>
                 <Button variant="cta" icon={<Copy />}>
                   Copy prompt for chat
                 </Button>
-              </DialogFooter>
+              </DialogActions>
+              <DialogTray>
+                <span className="size-1.5 shrink-0 rounded-full bg-success-solid" />
+                <span className="min-w-0 flex-1">Connected as Maya Chen · Builder · 2 sessions</span>
+                <button type="button" className={TRAY_LINK}>
+                  Manage sessions
+                </button>
+              </DialogTray>
             </DialogPopup>
           </Dialog>
         </CanvasPlayground.Item>
@@ -1210,20 +1258,20 @@ function DialogSpecimen() {
       <CanvasPlayground
         id="example-form"
         title="A form"
-        description="A short form, titled with what it does. Cancel, then the main action last in the footer."
+        description="A short form, titled with what it does. Cancel, then the main action last. With nothing to say there's no tray, and the dialog is just the card."
         code={[
           `<DialogPopup title="Rename canvas">`,
           `  <DialogBody>`,
           `    <Field label="Name"><Input defaultValue="Submission policy" /></Field>`,
           `  </DialogBody>`,
-          `  <DialogFooter>`,
+          `  <DialogActions>`,
           `    <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
           `    <Button variant="cta">Rename</Button>`,
-          `  </DialogFooter>`,
+          `  </DialogActions>`,
           `</DialogPopup>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="body · footer">
+        <CanvasPlayground.Item caption="body · actions · no tray">
           <Dialog>
             <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
             <DialogPopup title="Rename canvas">
@@ -1232,10 +1280,10 @@ function DialogSpecimen() {
                   <Input defaultValue="Submission policy" />
                 </Field>
               </DialogBody>
-              <DialogFooter>
+              <DialogActions>
                 <DialogClose render={<Button variant="ghost">Cancel</Button>} />
                 <DialogClose render={<Button variant="cta">Rename</Button>} />
-              </DialogFooter>
+              </DialogActions>
             </DialogPopup>
           </Dialog>
         </CanvasPlayground.Item>
@@ -1243,32 +1291,194 @@ function DialogSpecimen() {
       <CanvasPlayground
         id="example-confirm"
         title="Confirm a delete"
-        description="A danger button opens it; the title asks, the description says what goes with it. The last button is danger bold and says what it deletes."
+        description="A danger button opens it; the title asks, the description says what goes with it. With no body the actions follow the header, and a danger tray says what can't be undone."
         code={[
           `<Dialog>`,
           `  <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />`,
-          `  <DialogPopup`,
-          `    title="Delete Submission policy?"`,
-          `    description="Its versions, comments and links go too. This can't be undone."`,
-          `  >`,
-          `    <DialogFooter>`,
+          `  <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too.">`,
+          `    <DialogActions>`,
           `      <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
           `      <Button variant="danger-bold" icon={<Trash />}>Delete canvas</Button>`,
-          `    </DialogFooter>`,
+          `    </DialogActions>`,
+          `    <DialogTray tone="danger" icon={<WarningCircle />}>This can't be undone.</DialogTray>`,
           `  </DialogPopup>`,
           `</Dialog>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="description · footer">
+        <CanvasPlayground.Item caption="no body · danger tray">
           <Dialog>
             <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />
-            <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too. This can't be undone.">
-              <DialogFooter>
+            <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too.">
+              <DialogActions>
                 <DialogClose render={<Button variant="ghost">Cancel</Button>} />
                 <Button variant="danger-bold" icon={<Trash />}>
                   Delete canvas
                 </Button>
-              </DialogFooter>
+              </DialogActions>
+              <DialogTray tone="danger" icon={<WarningCircle />}>
+                This can&apos;t be undone.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tray-tones"
+        title="Tray tones"
+        description="A message in a tone when it's a state: info for news, success for checks that passed, warning for something to know before going on. Neutral for anything else. Its icon says the same as its tone."
+        code={[
+          `<DialogTray icon={<Info />} title="Links keep working">`,
+          `  Old links to this canvas point to the new name.`,
+          `</DialogTray>`,
+          `<DialogTray tone="info" icon={<Info />} title="Joins as a guest">…</DialogTray>`,
+          `<DialogTray tone="success" icon={<CheckCircle />} title="All checks passed">…</DialogTray>`,
+          `<DialogTray tone="warning" icon={<Warning />} title="Claude is still building a draft">…</DialogTray>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="neutral">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
+            <DialogPopup title="Rename canvas">
+              <DialogBody>
+                <Field label="Name">
+                  <Input defaultValue="Submission policy" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Rename</Button>} />
+              </DialogActions>
+              <DialogTray icon={<Info />} title="Links keep working">
+                Old links to this canvas point to the new name.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='tone="info"'>
+          <Dialog>
+            <DialogTrigger render={<Button icon={<Plus />}>Invite people</Button>} />
+            <DialogPopup title="Invite people" description="They get an email and sign in with Google.">
+              <DialogBody>
+                <Field label="Email">
+                  <Input defaultValue="ines@studionorth.co" />
+                </Field>
+                <Field label="Role" description="Can comment, approve and request changes. Building needs Builder.">
+                  <Select items={ROLES} defaultValue="reviewer" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Send invite</Button>} />
+              </DialogActions>
+              <DialogTray tone="info" icon={<Info />} title="Joins as a guest">
+                studionorth.co is outside slash.com. Guests keep access until Dec 31, and you can change that later.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='tone="success"'>
+          <Dialog>
+            <DialogTrigger render={<Button>Publish Expenses</Button>} />
+            <DialogPopup title="Publish Expenses v4?" description="Everyone in Expenses sees it next time they open it.">
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Publish</Button>} />
+              </DialogActions>
+              <DialogTray tone="success" icon={<CheckCircle />} title="All checks passed">
+                18 canvases, no off-system colors.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='tone="warning"'>
+          <Dialog>
+            <DialogTrigger render={<Button icon={<Check />}>Approve v4</Button>} />
+            <DialogPopup title="Approve v4?" description="Submission policy moves to approved, and Maya gets a note.">
+              <DialogBody>
+                <Field label="Note for Maya">
+                  <Input placeholder="Optional" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta" icon={<Check />}>Approve v4</Button>} />
+              </DialogActions>
+              <DialogTray tone="warning" icon={<Warning />} title="Claude is still building a draft">
+                The draft isn&apos;t part of v4. It stays open for Maya after you approve.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tray-rows"
+        title="Rows of your own"
+        description="Without a title, the tray is one row for anything short: key hints, so the actions stay clean, or where you are in steps, with Back on the left."
+        code={[
+          `<DialogTray>`,
+          `  <kbd>⌘</kbd><kbd>Enter</kbd> to send  <kbd>Esc</kbd> to close`,
+          `</DialogTray>`,
+          ``,
+          `<DialogActions>`,
+          `  <Button variant="ghost" className="mr-auto">Back</Button>`,
+          `  <Button variant="cta">Continue</Button>`,
+          `</DialogActions>`,
+          `<DialogTray>`,
+          `  <span className="flex gap-1">…</span>`,
+          `  Step 2 of 3 · Who can see it`,
+          `</DialogTray>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="key hints">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<ChatCircle />}>Request changes</Button>} />
+            <DialogPopup title="Request changes" description="Maya gets your note and the canvas goes back to her.">
+              <DialogBody>
+                <Field label="What to change">
+                  <Input defaultValue="Use the policy name from the card, not the code." />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Send</Button>} />
+              </DialogActions>
+              <DialogTray className="gap-4">
+                <span className="flex items-center gap-1.5">
+                  <kbd className={TRAY_KEY}>⌘</kbd>
+                  <kbd className={TRAY_KEY}>Enter</kbd>
+                  to send
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <kbd className={TRAY_KEY}>Esc</kbd>
+                  to close
+                </span>
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="steps">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<Plus />}>New space</Button>} />
+            <DialogPopup title="Who can see it" description="Pick the areas whose people can open this space.">
+              <DialogBody>
+                <Field label="Areas">
+                  <Input defaultValue="Expenses, Cards" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <Button variant="ghost" className="mr-auto">
+                  Back
+                </Button>
+                <Button variant="cta">Continue</Button>
+              </DialogActions>
+              <DialogTray className="gap-3">
+                <span aria-hidden className="flex shrink-0 gap-1">
+                  <span className={`${TRAY_STEP} bg-inverse-primary`} />
+                  <span className={`${TRAY_STEP} bg-inverse-primary`} />
+                  <span className={`${TRAY_STEP} bg-(--border-color-secondary)`} />
+                </span>
+                Step 2 of 3 · Who can see it
+              </DialogTray>
             </DialogPopup>
           </Dialog>
         </CanvasPlayground.Item>
@@ -2245,7 +2455,7 @@ function ShellSpecimen() {
                         <span className="text-label-14-medium">{c.name}</span>
                         <span className="text-label-12 text-tertiary">DES-{c.id}</span>
                         {c.flags ? (
-                          <Badge size="sm" variant="warning" icon={<Flag />}>
+                          <Badge size="sm" tone="warning" icon={<Flag />}>
                             {c.flags} off-system
                           </Badge>
                         ) : null}
@@ -2400,7 +2610,8 @@ function ButtonPlayground() {
 
 const BADGE_CONTROLS = {
   children: control.text("Pending", { label: "Label" }),
-  variant: control.enum(["neutral", "info", "success", "warning", "danger"]),
+  variant: control.enum(["default", "outlined"]),
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"]),
   size: control.enum(["sm", "md"], { default: "md" }),
   dot: control.enum(["none", "success", "info", "warning", "danger"], {
     label: "Status dot",
@@ -2413,7 +2624,13 @@ function BadgePlayground({ id, title = "Badge", description }: { id?: string; ti
   return (
     <CanvasPlayground id={id} title={title} description={description} name="Badge" controls={BADGE_CONTROLS}>
       {(p) => (
-        <Badge variant={p.variant} size={p.size} dot={p.dot === "none" ? undefined : p.dot} icon={p.icon ? <Flag /> : undefined}>
+        <Badge
+          variant={p.variant}
+          tone={p.tone}
+          size={p.size}
+          dot={p.dot === "none" ? undefined : p.dot}
+          icon={p.icon ? <Flag /> : undefined}
+        >
           {p.children || "Badge"}
         </Badge>
       )}
@@ -2679,10 +2896,21 @@ const DIALOG_CONTROLS = {
   title: control.text("Rename canvas"),
   description: control.boolean(),
   icon: control.boolean({ label: "Icon tile" }),
-  footer: control.boolean({ default: true }),
+  actions: control.boolean({ default: true }),
+  tray: control.enum(["none", "neutral", "info", "success", "warning", "danger"], { label: "Tray" }),
+  trayTitle: control.boolean({ label: "Tray title", default: true }),
 };
 
 const DIALOG_DESCRIPTION = "People see the name in the canvases table and in links.";
+
+// A message for each tray tone, about renaming a canvas. Mock content only.
+const DIALOG_TRAYS = {
+  neutral: { icon: <Info />, iconName: "Info", title: "Links keep working", text: "Old links to this canvas point to the new name." },
+  info: { icon: <Info />, iconName: "Info", title: "Shared with 3 people", text: "They see the new name next time they open it." },
+  success: { icon: <CheckCircle />, iconName: "CheckCircle", title: "Name is free", text: "No other canvas in Expenses uses it." },
+  warning: { icon: <Warning />, iconName: "Warning", title: "Jonah is reviewing it", text: "He sees the new name when he reloads." },
+  danger: { icon: <WarningCircle />, iconName: "WarningCircle", title: "2 docs embed it", text: "Their embeds stop showing it until they're updated." },
+} as const;
 
 function dialogCode(p: PlaygroundValues<typeof DIALOG_CONTROLS>) {
   const props = [p.icon && "icon={<PencilSimple />}", `title="${p.title || "Rename canvas"}"`, p.description && `description="${DIALOG_DESCRIPTION}"`].filter(
@@ -2690,6 +2918,10 @@ function dialogCode(p: PlaygroundValues<typeof DIALOG_CONTROLS>) {
   ) as string[];
   // Props on lines of their own once they don't fit on one.
   const open = props.join(" ").length > 64 ? [`  <DialogPopup`, ...props.map((s) => `    ${s}`), `  >`] : [`  <DialogPopup ${props.join(" ")}>`];
+  const tray = p.tray === "none" ? null : DIALOG_TRAYS[p.tray];
+  const trayProps = tray
+    ? [p.tray !== "neutral" && `tone="${p.tray}"`, `icon={<${tray.iconName} />}`, p.trayTitle && `title="${tray.title}"`].filter(Boolean).join(" ")
+    : "";
   return [
     `<Dialog>`,
     `  <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />`,
@@ -2697,14 +2929,15 @@ function dialogCode(p: PlaygroundValues<typeof DIALOG_CONTROLS>) {
     `    <DialogBody>`,
     `      <Field label="Name"><Input defaultValue="Submission policy" /></Field>`,
     `    </DialogBody>`,
-    ...(p.footer
+    ...(p.actions
       ? [
-          `    <DialogFooter>`,
+          `    <DialogActions>`,
           `      <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
           `      <Button variant="cta">Rename</Button>`,
-          `    </DialogFooter>`,
+          `    </DialogActions>`,
         ]
       : []),
+    ...(tray ? [`    <DialogTray ${trayProps}>`, `      ${tray.text}`, `    </DialogTray>`] : []),
     `  </DialogPopup>`,
     `</Dialog>`,
   ].join("\n");
@@ -2713,28 +2946,36 @@ function dialogCode(p: PlaygroundValues<typeof DIALOG_CONTROLS>) {
 function DialogPlayground() {
   return (
     <CanvasPlayground title="Dialog" controls={DIALOG_CONTROLS} code={dialogCode}>
-      {(p) => (
-        <Dialog>
-          <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
-          <DialogPopup
-            title={p.title || "Rename canvas"}
-            description={p.description ? DIALOG_DESCRIPTION : undefined}
-            icon={p.icon ? <PencilSimple /> : undefined}
-          >
-            <DialogBody>
-              <Field label="Name">
-                <Input defaultValue="Submission policy" />
-              </Field>
-            </DialogBody>
-            {p.footer ? (
-              <DialogFooter>
-                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
-                <DialogClose render={<Button variant="cta">Rename</Button>} />
-              </DialogFooter>
-            ) : null}
-          </DialogPopup>
-        </Dialog>
-      )}
+      {(p) => {
+        const tray = p.tray === "none" ? null : DIALOG_TRAYS[p.tray];
+        return (
+          <Dialog>
+            <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
+            <DialogPopup
+              title={p.title || "Rename canvas"}
+              description={p.description ? DIALOG_DESCRIPTION : undefined}
+              icon={p.icon ? <PencilSimple /> : undefined}
+            >
+              <DialogBody>
+                <Field label="Name">
+                  <Input defaultValue="Submission policy" />
+                </Field>
+              </DialogBody>
+              {p.actions ? (
+                <DialogActions>
+                  <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                  <DialogClose render={<Button variant="cta">Rename</Button>} />
+                </DialogActions>
+              ) : null}
+              {tray && p.tray !== "none" ? (
+                <DialogTray tone={p.tray} icon={tray.icon} title={p.trayTitle ? tray.title : undefined}>
+                  {tray.text}
+                </DialogTray>
+              ) : null}
+            </DialogPopup>
+          </Dialog>
+        );
+      }}
     </CanvasPlayground>
   );
 }
@@ -2980,8 +3221,8 @@ function CanvasPlaygroundSpecimen() {
         <CanvasPlayground.Item caption='dot="success"'>
           <Badge dot="success">Live</Badge>
         </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption='variant="warning"'>
-          <Badge variant="warning" icon={<Flag />}>
+        <CanvasPlayground.Item caption='tone="warning"'>
+          <Badge tone="warning" icon={<Flag />}>
             3 off-system
           </Badge>
         </CanvasPlayground.Item>

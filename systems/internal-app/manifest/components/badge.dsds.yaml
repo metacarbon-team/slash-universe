@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: badge
     name: Badge
-    description: A short label on a row or a title, like an area, a version or a state. Neutral unless it marks a state.
+    description: A short label on a row or a title, like an area, a version or a state. A quiet fill by default, outlined to stand out a little. Neutral unless a tone marks a state.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -27,10 +27,20 @@ entries:
         traitType: variant
         id: variant
         name: Variant
-        description: Neutral, or a status.
+        description: A quiet fill, or a fill with a border.
+        values:
+          - id: default
+            description: The one to use. A fill and no edge, quiet in tables and rows.
+          - id: outlined
+            description: Adds a border in the tone's color, on white for neutral. To stand out a little, like a version after a title or a new feature.
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: Neutral, or a status color that marks a state.
         values:
           - id: neutral
-            description: The default. Bordered, gray text. Areas, roles, versions.
+            description: The default. Gray. Areas, roles, versions.
           - id: info
             description: Blue. Work in progress, like Claude building.
           - id: success
@@ -75,7 +85,7 @@ entries:
         title: Anatomy
         items:
           - term: container
-            definition: "`rounded-sm`, a border on neutral, a status background on the others."
+            definition: "`rounded-sm` and a 1px border, transparent by default. Default: `bg-muted` on neutral, the status background in a tone. Outlined: `border-tertiary` on `bg-primary` for neutral, the status border on the status background in a tone."
           - term: dot or icon
             definition: Optional. A 6px status dot, or a 12px icon.
           - term: label
@@ -88,7 +98,11 @@ entries:
             level: must
             statement: Use a status color only for a state. Areas, roles and versions are neutral.
           - level: should
-            statement: Prefer a neutral badge with a status dot over a filled status badge when there are many on screen.
+            statement: Use the default for most badges, in tables, rows and menus. Use outlined to stand out a little, like a version after a title or a new feature.
+          - level: should
+            statement: Prefer a neutral badge with a status dot over a status tone when there are many on screen.
+          - level: should-not
+            statement: Mix default and outlined badges in one row or column.
           - level: should-not
             statement: Put more than two badges after a title.
       - kind: guidelines
@@ -98,7 +112,7 @@ entries:
           - level: must
             refines:
               - to: badge#color-is-state
-            statement: Use `variant` for a filled status badge and `dot` for a status dot on a neutral one. Never color a badge with `className`.
+            statement: Use `tone` for a status badge and `dot` for a status dot on a neutral one. `variant` is only `default` or `outlined`; leave it out for the default. Never color a badge with `className`.
     uses:
       - to: color
       - to: radius.sm

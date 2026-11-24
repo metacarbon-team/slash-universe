@@ -434,7 +434,7 @@ export function CanvasPlayground<const C extends Record<string, PlaygroundContro
             inside the canvas and scrolls with it, rather than stretching the page. */}
         <div
           className={cn(
-            "relative flex min-w-0 flex-1 overflow-auto bg-secondary bg-[radial-gradient(var(--border-color-tertiary)_1px,transparent_1px)] bg-size-[16px_16px] p-8",
+            "relative flex min-w-0 flex-1 overflow-auto bg-primary bg-[radial-gradient(var(--border-color-divider-secondary)_1px,transparent_1px)] bg-size-[16px_16px] p-8",
             resizable ? "justify-center-safe" : CANVAS_LAYOUT,
           )}
         >

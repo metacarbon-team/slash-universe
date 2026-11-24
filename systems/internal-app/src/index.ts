@@ -17,7 +17,18 @@ export {
   type PlaygroundValues,
 } from "./components/canvas-playground";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
-export { Dialog, DialogBody, DialogClose, DialogFooter, DialogPopup, DialogTrigger, type DialogPopupProps } from "./components/dialog";
+export {
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogClose,
+  DialogPopup,
+  DialogTray,
+  DialogTrigger,
+  dialogTrayStyles,
+  type DialogPopupProps,
+  type DialogTrayProps,
+} from "./components/dialog";
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
 export { Field, type FieldProps } from "./components/field";
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
