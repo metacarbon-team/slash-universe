@@ -53,11 +53,18 @@ export const GROUPS: Record<Group, Entry[]> = {
 };
 
 export const hrefFor = (group: Group, id: string) => `${BASE}/${group}/${id}`;
+export const CHANGELOG_HREF = `${BASE}/changelog`;
 
 /** The sidebar's nav, as plain data so a client component can mark the current page. */
 export type NavGroup = { label: string; items: Array<{ name: string; href: string }> };
 export const NAV: NavGroup[] = [
-  { label: "Getting started", items: [{ name: "Overview", href: BASE }] },
+  {
+    label: "Getting started",
+    items: [
+      { name: "Overview", href: BASE },
+      { name: "Changelog", href: CHANGELOG_HREF },
+    ],
+  },
   ...(Object.keys(GROUPS) as Group[]).map((g) => ({
     label: GROUP_NAME[g],
     items: GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
@@ -73,14 +80,23 @@ const STATUS_DOT: Record<string, "success" | "warning" | "danger" | "info"> = {
   deprecated: "danger",
 };
 
-/** A status and the system version, for the page header. */
+/** A status and the system version, for the page header. The version opens the changelog. */
 export function StatusMeta({ entry }: { entry: Entry }) {
   const status = entry.metadata?.status?.status ?? system.metadata?.status?.status ?? "experimental";
   return (
     <>
       <Badge dot={STATUS_DOT[status] ?? "info"}>{status}</Badge>
-      <Meta>v{system.metadata?.version}</Meta>
+      <VersionMeta />
     </>
+  );
+}
+
+/** The system version, linking to its changelog. */
+export function VersionMeta() {
+  return (
+    <Link href={CHANGELOG_HREF} className="text-mono-label-12 text-tertiary transition hover:text-primary">
+      v{system.metadata?.version}
+    </Link>
   );
 }
 

@@ -2,6 +2,7 @@
 // DSDS entry in manifest/ whose sourceFiles (or rel: source ref) points at its
 // file; pnpm ds:check enforces it.
 
+import changelogJson from "./changelog.generated.json";
 import manifestJson from "./manifest.generated.json";
 import tokensJson from "./tokens.generated.json";
 
@@ -126,5 +127,23 @@ export type ManifestFile = {
   };
 };
 
+export type Bump = "major" | "minor" | "patch";
+
+/** One changelog line: the entries it names, by name, and what changed. */
+export type Change = { bump: Bump; names: string[]; text: string; commit?: string };
+
+/** A release from CHANGELOG.md. `date` is null until pnpm ds:version releases it. */
+export type Release = { version: string; date: string | null; bump: Bump | null; changes: Change[] };
+
+export type Changelog = {
+  system: string;
+  version: string;
+  /** Pending changesets, and the version they'd make. */
+  unreleased: { next: string; bump: Bump; changes: Change[] } | null;
+  /** Newest first. */
+  releases: Release[];
+};
+
 export const tokens = tokensJson as Token[];
 export const manifest = manifestJson as { files: ManifestFile[] };
+export const changelog = changelogJson as Changelog;

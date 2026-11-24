@@ -1,8 +1,9 @@
 // One component or pattern on its own page: what it is, how to import it, the
-// live examples, its spec tree and anatomy, its rules, and its files.
+// live examples, its spec tree and anatomy, its rules, its changelog, and its files.
 
 import { CodeBlock, manifest, SpecTree } from "@slash-universe/internal-app";
 import { Playground, Specimen } from "../components/specimens";
+import { History } from "./changelog";
 import { Anatomy, Files, Guidelines, KindLine, Part, ReviewPage, specTreeFor, StatusMeta, Text, type Entry, type Group } from "./entry";
 
 // The button entry as it's written, for the code block's examples.
@@ -43,6 +44,9 @@ export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
       </Part>
       <Part id="guidelines" title="Guidelines">
         <Guidelines entry={entry} />
+      </Part>
+      <Part id="changelog" title="Changelog">
+        <History entry={entry} />
       </Part>
       <Files entry={entry} />
     </ReviewPage>

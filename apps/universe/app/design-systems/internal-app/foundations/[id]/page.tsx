@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { History } from "../../_review/changelog";
 import { Files, GROUPS, Guidelines, KindLine, Part, ReviewPage, StatusMeta, system, Text } from "../../_review/entry";
 import { FoundationExamples } from "../examples";
 import { FoundationSpecimen, hasExamples, hasTokens, tokensAreSections } from "../specimen";
@@ -44,6 +45,9 @@ export default async function FoundationPage({ params }: PageProps<"/design-syst
       ) : null}
       <Part id="guidelines" title="Guidelines">
         <Guidelines entry={entry} />
+      </Part>
+      <Part id="changelog" title="Changelog">
+        <History entry={entry} />
       </Part>
       <Files entry={entry} />
     </ReviewPage>

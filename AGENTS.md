@@ -31,7 +31,7 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 
 ### Versions
 
-- Every change to a system adds a changeset, in the same commit: `pnpm changeset --minor @slash-universe/internal-app -m "Table: Rows take a fill on hover."` One line, starting with the entries it changes by name (`Spacing, Sizes: …` for several), or the system's name for no single entry (`Internal app: …`). `pnpm ds:check` fails on a name that isn't an entry.
+- Every change to a system adds a changeset, in the same commit: `pnpm changeset --minor @slash-universe/internal-app -m "Table: Rows take a fill on hover."` One line, starting with the entries it changes by name (`Spacing, Sizes: …` for several), or the system's name for no single entry (`Internal app: …`). `pnpm ds:check` fails on a name that isn't an entry. Then `pnpm ds:build`: the changelog page reads pending changesets from `src/changelog.generated.json`.
 - Pick the bump by what the change does. Patch: a fix that changes no API or rule. Minor: a new entry, variant or should rule. Major: a removed or renamed API, or a new must rule.
 - Never edit `CHANGELOG.md`, a package version or the system entry's `metadata.version` by hand. To release, run `pnpm ds:version` in the pull request that releases: it versions the changesets, dates each release in `CHANGELOG.md` and syncs the versions. After it merges, run `pnpm ds:tag` on main and push the tags.
 

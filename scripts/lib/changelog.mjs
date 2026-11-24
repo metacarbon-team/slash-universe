@@ -124,6 +124,45 @@ export function systemPackages(root) {
     });
 }
 
+/** The version a bump makes, as Changesets counts it (a major on 0.x still goes to 1.0.0). */
+export function bumpVersion(version, bump) {
+  const [major, minor, patch] = version.split("-")[0].split(".").map(Number);
+  if (bump === "major") return `${major + 1}.0.0`;
+  if (bump === "minor") return `${major}.${minor + 1}.0`;
+  return `${major}.${minor}.${patch + 1}`;
+}
+
+/**
+ * A system's changelog for the design system space, newest first: its pending changesets as
+ * `unreleased` (with the version they'd make), then its releases from CHANGELOG.md. Each change is
+ * { bump, names, text }, with the commit Changesets added when there is one.
+ */
+export function changelogJson(dir, root) {
+  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const md = readFileSync(join(dir, "CHANGELOG.md"), "utf8");
+  const change = (bump, line, commit = null) => {
+    const parsed = parseLine(line);
+    return { bump, names: parsed?.names ?? [], text: parsed?.text ?? line.trim(), ...(commit ? { commit } : {}) };
+  };
+  const pending = pendingChangesets(root)
+    .filter((cs) => BUMPS.includes(cs.releases?.[pkg.name]))
+    .map((cs) => change(cs.releases[pkg.name], cs.summary));
+  const bump = BUMPS.find((b) => pending.some((c) => c.bump === b));
+  const releases = parseChangelog(md).releases.map((r) => ({
+    version: r.version,
+    date: r.date,
+    bump: r.bump,
+    changes: r.changes.map((c) => ({ bump: c.bump, names: c.names, text: c.text, ...(c.commit ? { commit: c.commit } : {}) })),
+  }));
+  const out = {
+    system: pkg.name,
+    version: pkg.version,
+    unreleased: pending.length ? { next: bumpVersion(pkg.version, bump), bump, changes: pending } : null,
+    releases,
+  };
+  return JSON.stringify(out, null, 2) + "\n";
+}
+
 /** Compares two x.y.z versions; prerelease suffixes sort before their release. */
 export function compareVersions(a, b) {
   const [pa, sa = ""] = a.split("-");

@@ -1,13 +1,15 @@
 // pnpm ds:build [system]
-// For each design system in systems/, writes four generated files into src/:
-//   theme.css               palette variables, the Tailwind theme, OKLCH upgrades, themes
-//   tokens.generated.json   every token, resolved, with its utility and theme values
-//   manifest.generated.json every DSDS file, parsed and as raw YAML, for the app to show
-//   merge.generated.json    the system's own classes, for tailwind-variants to merge right
+// For each design system in systems/, writes five generated files into src/:
+//   theme.css                palette variables, the Tailwind theme, OKLCH upgrades, themes
+//   tokens.generated.json    every token, resolved, with its utility and theme values
+//   manifest.generated.json  every DSDS file, parsed and as raw YAML, for the app to show
+//   merge.generated.json     the system's own classes, for tailwind-variants to merge right
+//   changelog.generated.json CHANGELOG.md and the pending changesets, for the changelog page
 
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { changelogJson } from "./lib/changelog.mjs";
 import { manifestJson } from "./lib/manifest.mjs";
 import { flatten, loadTheme, loadTokens, mergeConfig, themeCss, themeNames } from "./lib/tokens.mjs";
 
@@ -19,6 +21,7 @@ const systems = readdirSync(join(root, "systems")).filter(
 
 export function buildOutputs(dir, system) {
   const out = { [join(dir, "src", "manifest.generated.json")]: manifestJson(dir) };
+  if (existsSync(join(dir, "CHANGELOG.md"))) out[join(dir, "src", "changelog.generated.json")] = changelogJson(dir, root);
   if (existsSync(join(dir, "manifest", "tokens"))) {
     const tokens = loadTokens(dir);
     const themes = Object.fromEntries(themeNames(dir).map((n) => [n, loadTheme(dir, n, tokens)]));
