@@ -28,8 +28,6 @@ import { cn } from "../lib/tv";
 import { Avatar } from "../components/avatar";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from "../components/menu";
 
-const triggerFocus = "outline-none focus-visible:outline-2 focus-visible:outline-focus";
-
 // ---- Frame ----------------------------------------------------------------------
 
 export type AppShellProps = {
@@ -102,7 +100,7 @@ export function NavItem({ render, icon, count, active, className, children, ...p
       {
         "aria-current": active ? "page" : undefined,
         className: cn(
-          "flex h-control-sm items-center gap-2 rounded-sm px-2 text-label-14 text-secondary transition outline-none select-none hover:bg-tertiary hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=page]:bg-muted aria-[current=page]:text-label-14-medium aria-[current=page]:text-primary",
+          "flex h-control-sm items-center gap-2 rounded-sm px-2 text-label-14 text-secondary transition select-none hover:bg-tertiary hover:text-primary focus-visible:-outline-offset-2 aria-[current=page]:bg-muted aria-[current=page]:text-label-14-medium aria-[current=page]:text-primary",
           className,
         ),
         children: (
@@ -149,7 +147,6 @@ export function SpaceSwitcher({ spaces, value, defaultValue, onValueChange, clas
       <MenuTrigger
         className={cn(
           "flex h-control-md min-w-0 flex-1 items-center gap-2 rounded-sm px-1.5 text-label-14-semibold text-primary transition hover:bg-tertiary data-popup-open:bg-muted",
-          triggerFocus,
           className,
         )}
       >
@@ -205,7 +202,6 @@ export function AccountBox({ name, detail, src, status, summary, children, class
       <MenuTrigger
         className={cn(
           "flex h-control-lg w-full items-center gap-2 rounded-sm border border-tertiary px-2.5 text-left transition hover:bg-tertiary data-popup-open:bg-muted",
-          triggerFocus,
           className,
         )}
       >

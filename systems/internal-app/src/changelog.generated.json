@@ -11,6 +11,19 @@
           "Internal app"
         ],
         "text": "The package exports its changelog as `changelog`, built by ds:build from CHANGELOG.md and the pending changesets: each release with its date and bump, and each line with the entries it names."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Tabs",
+          "Select",
+          "Switch",
+          "Table",
+          "Spec tree",
+          "Canvas playground",
+          "App shell"
+        ],
+        "text": "Keyboard focus shows the focus ring again."
       }
     ]
   },

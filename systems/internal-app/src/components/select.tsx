@@ -59,7 +59,7 @@ export function Select<V extends string = string>({
         className={cn(
           fieldFrame,
           fieldSize[size],
-          "text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-focus data-disabled:bg-secondary data-disabled:text-disabled data-popup-open:border-secondary aria-invalid:border-danger",
+          "text-left focus-visible:-outline-offset-1 data-disabled:bg-secondary data-disabled:text-disabled data-popup-open:border-secondary aria-invalid:border-danger",
           className,
         )}
       >

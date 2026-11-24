@@ -262,7 +262,7 @@ function Stage({ children }: { children: ReactNode }) {
           else return;
           e.preventDefault();
         }}
-        className="group absolute inset-y-0 -right-4 flex w-4 cursor-ew-resize touch-none items-center justify-center rounded-xs outline-none select-none focus-visible:outline-2 focus-visible:outline-focus"
+        className="group absolute inset-y-0 -right-4 flex w-4 cursor-ew-resize touch-none items-center justify-center rounded-xs select-none"
       >
         <span className="h-8 w-1 rounded-full bg-current text-tertiary transition group-hover:text-primary group-focus-visible:text-primary" />
       </div>

@@ -70,7 +70,10 @@ export type { Key, Selection, SortDescriptor } from "react-aria-components";
 type Align = "start" | "end";
 type Styled<P> = Omit<P, "className"> & { className?: string };
 
-const focusRing = "outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus";
+// React Aria knows when focus came from the keyboard, so its data-focus-visible draws the ring, not :focus-visible.
+// outline-none also turns off the style that outline-2 reads, so the ring sets outline-solid again.
+const focusRing =
+  "outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-solid data-focus-visible:outline-focus";
 
 type ColumnOptions = { align?: Align; nowrap?: boolean; truncate?: boolean; isRowHeader?: boolean };
 

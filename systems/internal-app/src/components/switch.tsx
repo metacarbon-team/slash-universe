@@ -19,7 +19,7 @@ export function Switch({ label, className, ...props }: SwitchProps) {
   const control = (
     <Base.Root
       className={cn(
-        "inline-flex h-5 w-8 shrink-0 items-center rounded-full bg-selected p-0.5 transition outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-checked:bg-inverse-primary data-disabled:bg-muted",
+        "inline-flex h-5 w-8 shrink-0 items-center rounded-full bg-selected p-0.5 transition data-checked:bg-inverse-primary data-disabled:bg-muted",
         !label && className,
       )}
       {...props}

@@ -42,7 +42,7 @@ export function Tab({ value, children, count, disabled, className }: TabProps) {
       value={value}
       disabled={disabled}
       className={cn(
-        "flex items-center gap-1.5 py-2 text-label-14 text-secondary transition outline-none select-none hover:text-primary focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-focus data-active:text-primary data-disabled:text-disabled",
+        "flex items-center gap-1.5 py-2 text-label-14 text-secondary transition select-none hover:text-primary focus-visible:rounded-xs data-active:text-primary data-disabled:text-disabled",
         className,
       )}
     >

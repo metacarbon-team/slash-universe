@@ -92,7 +92,7 @@ function Mark({ lane, leaf, index }: { lane: string; leaf: SpecTreeNode; index: 
   return href ? (
     <a
       href={href}
-      className={cn(cell, "rounded-sm transition outline-none hover:bg-tertiary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus")}
+      className={cn(cell, "rounded-sm transition hover:bg-tertiary focus-visible:-outline-offset-2")}
     >
       {mark}
     </a>
