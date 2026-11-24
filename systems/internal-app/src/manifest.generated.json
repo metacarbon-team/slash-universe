@@ -521,6 +521,354 @@
       }
     },
     {
+      "path": "manifest/components/breadcrumbs.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: breadcrumbs\n    name: Breadcrumbs\n    description: Where a page sits, as links back up, split by slashes. The last crumb is the page you're on. A crumb can carry a caret to switch to its siblings, and a long trail folds its middle into a menu.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Split out of the page header's trail. API after Geist's Breadcrumb, React Aria's Breadcrumbs and the WAI-ARIA breadcrumb pattern; shape, sizes and the switcher from the Breadcrumbs artboard on the Components page in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/breadcrumbs.tsx\n    imports:\n      - platform: react\n        code: import { Breadcrumbs, Breadcrumb } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The text style of the whole trail.\n        values:\n          - id: md\n            description: \"`text-label-14-medium`. The default, on its own above content or in a panel.\"\n          - id: lg\n            description: \"`text-label-16-medium`. Beside a page's title, in the page header.\"\n      - kind: boolean\n        traitType: variant\n        id: switcher\n        name: Switcher\n        description: A caret right after a crumb's name opens a menu of its siblings, like the other design systems, with a check on this one. The name still links to its page; only the caret switches.\n      - kind: boolean\n        traitType: variant\n        id: folded\n        name: Folded\n        description: Past `maxItems` crumbs (4 by default), the first crumb and the last few stay, and the ones between fold into a \"…\" button that opens a menu of their links.\n      - kind: boolean\n        traitType: variant\n        id: heading\n        name: Heading\n        description: The current crumb is the page's h1, as in the page header.\n      - kind: boolean\n        traitType: state\n        id: current\n        name: Current\n        description: The last crumb. Primary, `aria-current=\"page\"`, and never a link.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A link gets a `bg-muted` fill and turns primary; so do the fold and the caret. Plain text and the current crumb don't change.\n      - kind: boolean\n        traitType: state\n        id: truncated\n        name: Truncated\n        description: A crumb that doesn't fit ends in \"…\". Earlier crumbs stop at 192px and give up their room first, down to a letter; the current crumb truncates last.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a trail has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Sizes\n            items:\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Crumbs\n            items:\n              - { label: Link, example: trail }\n              - { label: Plain text, example: plain-text }\n              - { label: Current, example: trail }\n              - { label: Heading, example: page-header }\n              - { label: Switcher, example: switch-spaces }\n          - label: Long trails\n            items:\n              - { label: Truncated, example: long-names }\n              - { label: Folded, example: folded }\n          - label: States\n            items:\n              - label: Hover\n              - label: Keyboard focus\n              - { label: Switcher open, example: switch-spaces }\n              - { label: Fold open, example: folded }\n          - label: Keyboard\n            items:\n              - label: Tab moves through the links, the carets and the fold\n              - label: Enter opens a link\n              - label: Enter or Space opens a menu, arrow keys move in it\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: landmark\n            definition: A `nav` named \"Breadcrumb\", around an ordered list with one item per crumb. It sits 4px left, so the first crumb's text lines up with what's beside it.\n          - term: crumb\n            definition: Padded 4px across and 2px down, `rounded-sm`, so a hover fill and the focus ring sit around the text without moving it.\n          - term: link\n            definition: A crumb above this page. Tertiary; `bg-muted` and primary on hover.\n          - term: plain text\n            definition: A level with no page of its own, like Components. Tertiary, not a link, no hover.\n          - term: separator\n            definition: A \"/\" before every crumb but the first, tertiary, hidden from screen readers. 6px from the text on each side, 8px at lg.\n          - term: current\n            definition: The last crumb, the page you're on. Primary; every crumb is medium weight, so the color alone sets it apart.\n          - term: switcher\n            definition: Optional. A 20 × 24 button with a 12px up-down caret, right after a crumb's name. Its menu, 200px wide, lists the siblings under a label, with a check on this one.\n          - term: fold\n            definition: Optional. A \"…\" button after the first crumb, 24 × 24 (28 × 24 at lg), with a menu of the crumbs it hides.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: last-is-current\n            level: must\n            statement: End the trail with the page you're on. Every crumb before it links to its page, unless that level has no page.\n          - level: should\n            statement: Start at the top of the space, not at the space itself. The switcher already says which space you're in.\n          - level: should\n            statement: Use crumbs for a hierarchy, where each crumb is the parent of the next. For views of the same thing, use tabs.\n          - id: switcher-siblings\n            level: should\n            statement: Give a crumb a switcher when people move between its siblings often, like design systems. Keep it to one switcher per trail.\n          - level: should-not\n            statement: Show a trail of one. With no parent, the title alone says where you are.\n          - level: may\n            statement: Lower `maxItems` where room is short, like a narrow panel.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: breadcrumbs#last-is-current\n            statement: Put every crumb in one `Breadcrumbs`, top first. Give a `Breadcrumb` an `href`, or `render={<Link href=\"…\" />}` for Next links; leave both off for a level with no page. Don't give the last one a link; it becomes the current page on its own.\n          - level: must\n            statement: Never write the \"/\" yourself, and never wrap `Breadcrumbs` in another `nav`. It draws the separators and is its own landmark.\n          - level: must\n            refines:\n              - to: breadcrumbs#switcher-siblings\n            statement: \"For a switcher, pass `switcher={{ label, items: [{ value, name }], value, onValueChange }}` to the crumb. `items` holds every sibling, this one included; navigate in `onValueChange`.\"\n          - level: should\n            statement: In a page header, pass the crumbs to `PageHeader`'s `breadcrumbs`; it adds the title as the current crumb, as the page's h1.\n    uses:\n      - to: menu\n      - to: type.label.14\n      - to: type.label.16\n      - to: font.weight.medium\n      - to: color.content.tertiary\n      - to: color.content.primary\n      - to: color.bg.muted\n      - to: radius.sm\n      - to: color.focus\n    alternatives:\n      - to: tabs\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "breadcrumbs",
+            "name": "Breadcrumbs",
+            "description": "Where a page sits, as links back up, split by slashes. The last crumb is the page you're on. A crumb can carry a caret to switch to its siblings, and a long trail folds its middle into a menu.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "navigation",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Split out of the page header's trail. API after Geist's Breadcrumb, React Aria's Breadcrumbs and the WAI-ARIA breadcrumb pattern; shape, sizes and the switcher from the Breadcrumbs artboard on the Components page in Paper."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/breadcrumbs.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Breadcrumbs, Breadcrumb } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The text style of the whole trail.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "`text-label-14-medium`. The default, on its own above content or in a panel."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "`text-label-16-medium`. Beside a page's title, in the page header."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "switcher",
+                "name": "Switcher",
+                "description": "A caret right after a crumb's name opens a menu of its siblings, like the other design systems, with a check on this one. The name still links to its page; only the caret switches."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "folded",
+                "name": "Folded",
+                "description": "Past `maxItems` crumbs (4 by default), the first crumb and the last few stay, and the ones between fold into a \"…\" button that opens a menu of their links."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "heading",
+                "name": "Heading",
+                "description": "The current crumb is the page's h1, as in the page header."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "current",
+                "name": "Current",
+                "description": "The last crumb. Primary, `aria-current=\"page\"`, and never a link."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A link gets a `bg-muted` fill and turns primary; so do the fold and the caret. Plain text and the current crumb don't change."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "truncated",
+                "name": "Truncated",
+                "description": "A crumb that doesn't fit ends in \"…\". Earlier crumbs stop at 192px and give up their room first, down to a letter; the current crumb truncates last."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a trail has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Crumbs",
+                    "items": [
+                      {
+                        "label": "Link",
+                        "example": "trail"
+                      },
+                      {
+                        "label": "Plain text",
+                        "example": "plain-text"
+                      },
+                      {
+                        "label": "Current",
+                        "example": "trail"
+                      },
+                      {
+                        "label": "Heading",
+                        "example": "page-header"
+                      },
+                      {
+                        "label": "Switcher",
+                        "example": "switch-spaces"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Long trails",
+                    "items": [
+                      {
+                        "label": "Truncated",
+                        "example": "long-names"
+                      },
+                      {
+                        "label": "Folded",
+                        "example": "folded"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "Switcher open",
+                        "example": "switch-spaces"
+                      },
+                      {
+                        "label": "Fold open",
+                        "example": "folded"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves through the links, the carets and the fold"
+                      },
+                      {
+                        "label": "Enter opens a link"
+                      },
+                      {
+                        "label": "Enter or Space opens a menu, arrow keys move in it"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "landmark",
+                    "definition": "A `nav` named \"Breadcrumb\", around an ordered list with one item per crumb. It sits 4px left, so the first crumb's text lines up with what's beside it."
+                  },
+                  {
+                    "term": "crumb",
+                    "definition": "Padded 4px across and 2px down, `rounded-sm`, so a hover fill and the focus ring sit around the text without moving it."
+                  },
+                  {
+                    "term": "link",
+                    "definition": "A crumb above this page. Tertiary; `bg-muted` and primary on hover."
+                  },
+                  {
+                    "term": "plain text",
+                    "definition": "A level with no page of its own, like Components. Tertiary, not a link, no hover."
+                  },
+                  {
+                    "term": "separator",
+                    "definition": "A \"/\" before every crumb but the first, tertiary, hidden from screen readers. 6px from the text on each side, 8px at lg."
+                  },
+                  {
+                    "term": "current",
+                    "definition": "The last crumb, the page you're on. Primary; every crumb is medium weight, so the color alone sets it apart."
+                  },
+                  {
+                    "term": "switcher",
+                    "definition": "Optional. A 20 × 24 button with a 12px up-down caret, right after a crumb's name. Its menu, 200px wide, lists the siblings under a label, with a check on this one."
+                  },
+                  {
+                    "term": "fold",
+                    "definition": "Optional. A \"…\" button after the first crumb, 24 × 24 (28 × 24 at lg), with a menu of the crumbs it hides."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "last-is-current",
+                    "level": "must",
+                    "statement": "End the trail with the page you're on. Every crumb before it links to its page, unless that level has no page."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Start at the top of the space, not at the space itself. The switcher already says which space you're in."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use crumbs for a hierarchy, where each crumb is the parent of the next. For views of the same thing, use tabs."
+                  },
+                  {
+                    "id": "switcher-siblings",
+                    "level": "should",
+                    "statement": "Give a crumb a switcher when people move between its siblings often, like design systems. Keep it to one switcher per trail."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show a trail of one. With no parent, the title alone says where you are."
+                  },
+                  {
+                    "level": "may",
+                    "statement": "Lower `maxItems` where room is short, like a narrow panel."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "breadcrumbs#last-is-current"
+                      }
+                    ],
+                    "statement": "Put every crumb in one `Breadcrumbs`, top first. Give a `Breadcrumb` an `href`, or `render={<Link href=\"…\" />}` for Next links; leave both off for a level with no page. Don't give the last one a link; it becomes the current page on its own."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Never write the \"/\" yourself, and never wrap `Breadcrumbs` in another `nav`. It draws the separators and is its own landmark."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "breadcrumbs#switcher-siblings"
+                      }
+                    ],
+                    "statement": "For a switcher, pass `switcher={{ label, items: [{ value, name }], value, onValueChange }}` to the crumb. `items` holds every sibling, this one included; navigate in `onValueChange`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "In a page header, pass the crumbs to `PageHeader`'s `breadcrumbs`; it adds the title as the current crumb, as the page's h1."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "menu"
+              },
+              {
+                "to": "type.label.14"
+              },
+              {
+                "to": "type.label.16"
+              },
+              {
+                "to": "font.weight.medium"
+              },
+              {
+                "to": "color.content.tertiary"
+              },
+              {
+                "to": "color.content.primary"
+              },
+              {
+                "to": "color.bg.muted"
+              },
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "color.focus"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "tabs"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/button.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. One CTA per view, labelled with what it does.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the Button draft in Paper (Review app · Screens, artboard 8), mapped onto the system's tokens.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button, buttonStyles } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much the button stands out.\n        values:\n          - id: default\n            description: The default. A bordered button for most actions.\n          - id: cta\n            description: Solid, inverse. The call to action, the one main action of a view, like Invite or Publish.\n          - id: ghost\n            description: No border or fill until hovered. Cancel, and quiet actions in toolbars.\n          - id: danger\n            description: Red label on a neutral button, red tint on hover. Deletes or revokes something, where it sits among other actions.\n          - id: danger-bold\n            description: Solid red with white text. The final step of a delete or revoke, like the confirm button in a dialog.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control height.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Table rows, toolbars and dense panels.\n          - id: lg\n            description: 36px. Next to a large select in a side panel.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Leading icon\n        description: An icon before the label. Replaced by the spinner while loading.\n      - kind: boolean\n        traitType: variant\n        id: iconEnd\n        name: Trailing icon\n        description: An icon after the label, like a caret that opens a menu or an arrow that leaves the page.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The fill steps up one level.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The fill steps up another level and the button scales to 97% while held. No scaling when disabled, loading, or when reduced motion is on.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring, outside the button.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray label and fill, no hover. Prefer explaining why an action isn't available.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner in place of the leading icon. Keeps its colors and blocks clicks, so the action can't run twice.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button has to support. Each case links to the example that shows it and the test that checks it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: variants }\n              - { label: cta, example: variants }\n              - { label: ghost, example: variants }\n              - { label: danger, example: variants }\n              - { label: danger-bold, example: variants }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Disabled, example: states }\n              - { label: Loading, example: states }\n          - label: Content\n            items:\n              - { label: Label, example: variants }\n              - { label: Leading icon, example: icons }\n              - { label: Trailing icon, example: icons }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The control. `h-control-*`, `rounded-sm`, and the variant's fill or border.\n          - term: leading icon\n            definition: Optional. 16px, in the label's color.\n          - term: label\n            definition: A verb, in sentence case. `text-label-14-medium`, or `-13-` at small.\n          - term: trailing icon\n            definition: Optional. A caret or an arrow.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one CTA per view.\n          - level: should\n            statement: Label with the result, like \"Invite member\" or \"Revoke session\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of the row.\n          - level: must-not\n            statement: Use danger or danger bold for an action that can be undone. They're for deleting and revoking.\n          - level: should\n            statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.\n          - level: may\n            statement: Use small in table rows, toolbars and dense side panels.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: Import `Button` from `@slash-universe/internal-app`. Pass `variant` and `size`, never colors or heights in `className`; `className` is for layout only, like `ml-auto`.\n          - level: must\n            statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.\n          - level: should\n            statement: Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them.\n    uses:\n      - to: size.control.md\n      - to: radius.sm\n      - to: type.label.14\n      - to: color.bg.inverse.primary\n      - to: color.border.tertiary\n      - to: color.content.danger\n      - to: color.bg.danger-bold\n      - to: color.bg.danger-bold-hover\n      - to: color.content.on-solid\n      - to: color.focus\n      - to: icons\n",
       "doc": {
@@ -7099,7 +7447,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -7217,6 +7565,11 @@
           },
           {
             "href": "./components/badge.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/breadcrumbs.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
@@ -7503,7 +7856,7 @@
     },
     {
       "path": "manifest/patterns/page-header.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: page-header\n    name: Page header\n    description: The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14).\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: breadcrumbs\n            definition: Optional. Links back up, in `text-heading-18`, tertiary, split by slashes.\n          - term: title\n            definition: The page's h1, `text-heading-18-semibold`.\n          - term: count\n            definition: Optional. How many things the page lists, `text-label-14`, tertiary.\n          - term: meta\n            definition: Optional. A badge or two, like a status and a version.\n          - term: actions\n            definition: Optional. The page's buttons at the end, the CTA last.\n          - term: toolbar\n            definition: Optional. A row under the title for search, filters and a segmented control.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-header\n            level: must\n            statement: Give every page one page header, at the top of the main panel.\n          - level: should\n            statement: Put page actions in the header, not in the sidebar or a second bar.\n          - level: should\n            statement: Show the count when the page is a list, so people know how much is there before scrolling.\n          - level: should-not\n            statement: Repeat the space's name in the title. The switcher already says it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#one-header\n            statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`.\n    uses:\n      - to: button\n      - to: input\n      - to: badge\n      - to: segmented-control\n      - to: type.heading.18\n    refs:\n      - href: ../../src/patterns/page-header.tsx\n        rel: source\n        role: react\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: page-header\n    name: Page header\n    description: The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14).\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: breadcrumbs\n            definition: Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb.\n          - term: title\n            definition: The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`.\n          - term: count\n            definition: Optional. How many things the page lists, `text-label-14`, tertiary.\n          - term: meta\n            definition: Optional. A badge or two, like a status and a version.\n          - term: actions\n            definition: Optional. The page's buttons at the end, the CTA last.\n          - term: toolbar\n            definition: Optional. A row under the title for search, filters and a segmented control.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-header\n            level: must\n            statement: Give every page one page header, at the top of the main panel.\n          - level: should\n            statement: Put page actions in the header, not in the sidebar or a second bar.\n          - level: should\n            statement: Show the count when the page is a list, so people know how much is there before scrolling.\n          - level: should-not\n            statement: Repeat the space's name in the title. The switcher already says it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#one-header\n            statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`.\n          - level: must\n            statement: Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb.\n    uses:\n      - to: breadcrumbs\n      - to: button\n      - to: input\n      - to: badge\n      - to: segmented-control\n      - to: type.heading.18\n    refs:\n      - href: ../../src/patterns/page-header.tsx\n        rel: source\n        role: react\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -7536,11 +7889,11 @@
                 "items": [
                   {
                     "term": "breadcrumbs",
-                    "definition": "Optional. Links back up, in `text-heading-18`, tertiary, split by slashes."
+                    "definition": "Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb."
                   },
                   {
                     "term": "title",
-                    "definition": "The page's h1, `text-heading-18-semibold`."
+                    "definition": "The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`."
                   },
                   {
                     "term": "count",
@@ -7597,11 +7950,18 @@
                       }
                     ],
                     "statement": "Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb."
                   }
                 ]
               }
             ],
             "uses": [
+              {
+                "to": "breadcrumbs"
+              },
               {
                 "to": "button"
               },

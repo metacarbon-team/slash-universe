@@ -5,16 +5,21 @@
 //   <PageHeader title="Members" count={24} actions={<Button variant="cta">Invite</Button>}>
 //     <Input icon={<MagnifyingGlass />} placeholder="Search people" />
 //   </PageHeader>
+//
+// With breadcrumbs, the title is the trail's last crumb:
+//
+//   <PageHeader breadcrumbs={[<Breadcrumb key="settings" render={<Link href="/settings" />}>Settings</Breadcrumb>]} title="Members" />
 
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "../lib/tv";
+import { Breadcrumb, Breadcrumbs } from "../components/breadcrumbs";
 
 export type PageHeaderProps = {
   /** The page's name. Becomes the page's h1. */
   title: ReactNode;
   /** How many things the page lists. */
   count?: number;
-  /** Where the page sits, before the title: links back up. */
+  /** Where the page sits, as `Breadcrumb`s from the top down. The title follows them as the current crumb. */
   breadcrumbs?: ReactNode[];
   /** Badges after the title, like a status or a version. */
   meta?: ReactNode;
@@ -30,16 +35,13 @@ export function PageHeader({ title, count, breadcrumbs, meta, actions, children,
     <header className={cn("flex shrink-0 flex-col gap-3 px-4 py-3", className)}>
       <div className="flex min-h-control-md min-w-0 items-center gap-2">
         {breadcrumbs?.length ? (
-          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-heading-18 text-tertiary">
-            {breadcrumbs.map((crumb, i) => (
-              <Fragment key={i}>
-                <span className="truncate [&_a]:transition [&_a:hover]:text-primary">{crumb}</span>
-                <span aria-hidden>/</span>
-              </Fragment>
-            ))}
-          </nav>
-        ) : null}
-        <h1 className="truncate text-heading-18-semibold text-primary">{title}</h1>
+          <Breadcrumbs size="lg">
+            {breadcrumbs}
+            <Breadcrumb render={<h1 />}>{title}</Breadcrumb>
+          </Breadcrumbs>
+        ) : (
+          <h1 className="truncate text-heading-18-semibold text-primary">{title}</h1>
+        )}
         {count !== undefined ? <span className="text-label-14 text-tertiary tabular-nums">{count}</span> : null}
         {meta ? <div className="flex items-center gap-1.5">{meta}</div> : null}
         {actions ? <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div> : null}

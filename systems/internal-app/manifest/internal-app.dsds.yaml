@@ -71,6 +71,9 @@ refs:
   - href: ./components/badge.dsds.yaml
     rel: file
     role: component
+  - href: ./components/breadcrumbs.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/button.dsds.yaml
     rel: file
     role: component

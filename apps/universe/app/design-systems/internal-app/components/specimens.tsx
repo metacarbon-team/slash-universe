@@ -40,6 +40,8 @@ import {
   AppShell,
   Avatar,
   Badge,
+  Breadcrumb,
+  Breadcrumbs,
   Button,
   CanvasPlayground,
   CodeBlock,
@@ -675,6 +677,184 @@ function BadgeSpecimen() {
             </Badge>
             <Badge size="sm">v4</Badge>
           </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** A canvas's trail, from the top down; the last one is the page. Mock data. */
+const CANVAS_TRAIL = ["Payments", "Checkout redesign", "Card form", "Versions", "Version 12", "Comments"];
+const LONG_TRAIL = ["Payments and invoicing for small teams", "Checkout redesign with saved cards and wallets", "Card form error states and inline validation"];
+
+/** Linked crumbs from labels, to `#breadcrumbs` here. */
+const links = (labels: string[]) =>
+  labels.map((label) => (
+    <Breadcrumb key={label} href="#breadcrumbs">
+      {label}
+    </Breadcrumb>
+  ));
+
+/** A trail from labels: links, then the last one as the current page. */
+const crumbs = (labels: string[]) => [...links(labels.slice(0, -1)), <Breadcrumb key={labels.at(-1)}>{labels.at(-1)}</Breadcrumb>];
+
+/** The code for a trail of labels, one crumb per line. */
+function crumbsCode(labels: string[], props = "") {
+  return [
+    `<Breadcrumbs${props}>`,
+    ...labels.map((label, i) =>
+      i < labels.length - 1 ? `  <Breadcrumb render={<Link href="…" />}>${label}</Breadcrumb>` : `  <Breadcrumb>${label}</Breadcrumb>`,
+    ),
+    `</Breadcrumbs>`,
+  ].join("\n");
+}
+
+const TRAIL = ["Settings", "Members", "Maya Chen"];
+
+const DESIGN_SYSTEMS = [
+  { value: "internal-app", name: "Internal app" },
+  { value: "slash-ds", name: "Slash DS" },
+];
+
+const SWITCHER_CODE = [
+  `<Breadcrumbs>`,
+  `  <Breadcrumb`,
+  `    render={<Link href="/design-systems/internal-app" />}`,
+  `    switcher={{`,
+  `      label: "Design systems",`,
+  `      items: [{ value: "internal-app", name: "Internal app" }, { value: "slash-ds", name: "Slash DS" }],`,
+  `      value: "internal-app",`,
+  `      onValueChange: (value) => router.push(\`/design-systems/\${value}\`),`,
+  `    }}`,
+  `  >`,
+  `    Internal app`,
+  `  </Breadcrumb>`,
+  `  <Breadcrumb>Components</Breadcrumb>`,
+  `  <Breadcrumb>Button</Breadcrumb>`,
+  `</Breadcrumbs>`,
+].join("\n");
+
+/** A crumb with a switcher, starting on the first sibling. Picking one renames the crumb and moves the check; here it goes nowhere. */
+function SwitcherCrumb({ label, items }: { label: string; items: Array<{ value: string; name: string }> }) {
+  const [value, setValue] = useState(items[0].value);
+  return (
+    <Breadcrumb href="#breadcrumbs" switcher={{ label, items, value, onValueChange: setValue }}>
+      {items.find((i) => i.value === value)?.name}
+    </Breadcrumb>
+  );
+}
+
+/** "Internal app ⇅", a crumb that switches between the design systems. */
+const SystemCrumb = () => <SwitcherCrumb label="Design systems" items={DESIGN_SYSTEMS} />;
+
+function BreadcrumbsSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-trail"
+        title="A trail"
+        description="Links back up, then the page you're on. The last crumb is the current page: primary, and not a link."
+        code={crumbsCode(TRAIL)}
+      >
+        <Breadcrumbs>{crumbs(TRAIL)}</Breadcrumbs>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Both medium weight. md, label-14, is the default, on its own above content or in a panel. lg, label-16, sits beside a page's title; the page header uses it."
+        code={[`<Breadcrumbs>…</Breadcrumbs>`, `<Breadcrumbs size="lg">…</Breadcrumbs>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md">
+          <Breadcrumbs>{crumbs(TRAIL)}</Breadcrumbs>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <Breadcrumbs size="lg">{crumbs(TRAIL)}</Breadcrumbs>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-plain-text"
+        title="A level with no page"
+        description="A crumb without a link is plain text, for a level that groups pages but has none of its own, like Components here."
+        code={[
+          `<Breadcrumbs>`,
+          `  <Breadcrumb render={<Link href="/design-systems/internal-app" />}>Internal app</Breadcrumb>`,
+          `  <Breadcrumb>Components</Breadcrumb>`,
+          `  <Breadcrumb>Table</Breadcrumb>`,
+          `</Breadcrumbs>`,
+        ].join("\n")}
+      >
+        <Breadcrumbs>
+          <Breadcrumb href="#breadcrumbs">Internal app</Breadcrumb>
+          <Breadcrumb>Components</Breadcrumb>
+          <Breadcrumb>Table</Breadcrumb>
+        </Breadcrumbs>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-page-header"
+        resizable
+        title="In a page header"
+        description="Pass the crumbs above the page to the page header. It draws a large trail and adds the title as the last crumb, as the page's h1."
+        code={[
+          `<PageHeader`,
+          `  breadcrumbs={[`,
+          `    <Breadcrumb key="settings" render={<Link href="/settings" />}>Settings</Breadcrumb>,`,
+          `    <Breadcrumb key="members" render={<Link href="/settings/members" />}>Members</Breadcrumb>,`,
+          `  ]}`,
+          `  title="Maya Chen"`,
+          `/>`,
+        ].join("\n")}
+      >
+        <div className={HEADER_SURFACE}>
+          <PageHeader breadcrumbs={links(TRAIL.slice(0, -1))} title="Maya Chen" />
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-switch-spaces"
+        title="Switch spaces"
+        description="A crumb can carry a caret that lists its siblings, like the other design systems. Pick one to switch without going up a level first. The name still links to its own page."
+        code={SWITCHER_CODE}
+      >
+        <CanvasPlayground.Item caption="md">
+          <Breadcrumbs>
+            <SystemCrumb />
+            <Breadcrumb>Components</Breadcrumb>
+            <Breadcrumb>Button</Breadcrumb>
+          </Breadcrumbs>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg · in a page header" className="w-120 max-w-full">
+          <div className={HEADER_SURFACE}>
+            <PageHeader
+              breadcrumbs={[
+                <SystemCrumb key="system" />,
+                <Breadcrumb key="components">Components</Breadcrumb>,
+              ]}
+              title="Button"
+            />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-long-names"
+        resizable
+        title="Long names"
+        description="The trail stays on one line. Earlier crumbs stop at 192px and give up their room first; the page you're on truncates last. Narrow it."
+        code={crumbsCode(LONG_TRAIL)}
+      >
+        <div className="flex w-full">
+          <Breadcrumbs>{crumbs(LONG_TRAIL)}</Breadcrumbs>
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-folded"
+        title="Long trails"
+        description="Past four crumbs, the first and the last two stay, and the ones between fold into a menu of their links. maxItems moves the cut."
+        code={crumbsCode(CANVAS_TRAIL)}
+      >
+        <CanvasPlayground.Item caption="6 crumbs">
+          <Breadcrumbs>{crumbs(CANVAS_TRAIL)}</Breadcrumbs>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="maxItems={3}">
+          <Breadcrumbs maxItems={3}>{crumbs(CANVAS_TRAIL)}</Breadcrumbs>
         </CanvasPlayground.Item>
       </CanvasPlayground>
     </div>
@@ -2551,7 +2731,7 @@ function PageHeaderSpecimen() {
         description="Breadcrumbs back up before the title, a badge or two after it, like a status and a version, and the page's own actions at the end."
         code={[
           `<PageHeader`,
-          `  breadcrumbs={[<Link href="/components">Components</Link>]}`,
+          `  breadcrumbs={[<Breadcrumb key="components" render={<Link href="/components" />}>Components</Breadcrumb>]}`,
           `  title="Button"`,
           `  meta={<><Badge dot="warning">experimental</Badge><Badge>v0.1.0</Badge></>}`,
           `  actions={<IconButton icon={<ArrowUpRight />} label="Open source file" />}`,
@@ -2559,7 +2739,16 @@ function PageHeaderSpecimen() {
         ].join("\n")}
       >
         <div className={HEADER_SURFACE}>
-          <PageHeader breadcrumbs={[<a key="c" href="#page-header">Components</a>]} title="Button" meta={ENTRY_META} actions={ENTRY_ACTIONS} />
+          <PageHeader
+            breadcrumbs={[
+              <Breadcrumb key="components" href="#page-header">
+                Components
+              </Breadcrumb>,
+            ]}
+            title="Button"
+            meta={ENTRY_META}
+            actions={ENTRY_ACTIONS}
+          />
         </div>
       </CanvasPlayground>
       <CanvasPlayground
@@ -3036,6 +3225,47 @@ function TabsPlayground() {
   );
 }
 
+const BREADCRUMBS_CONTROLS = {
+  size: control.enum(["md", "lg"]),
+  crumbs: control.enum(["2", "3", "4", "6"], { label: "Crumbs", default: "3" }),
+  current: control.text("Comments", { label: "Current page" }),
+  switcher: control.boolean({ label: "Switcher on the first" }),
+};
+
+/** Payments' siblings, for the playground's switcher. Mock data. */
+const PROJECTS = [
+  { value: "payments", name: "Payments" },
+  { value: "onboarding", name: "Onboarding" },
+  { value: "growth", name: "Growth" },
+];
+
+/** The playground's trail: the first crumbs of a canvas's trail, then the current page. */
+const playgroundTrail = (p: PlaygroundValues<typeof BREADCRUMBS_CONTROLS>) => [...CANVAS_TRAIL.slice(0, Number(p.crumbs) - 1), p.current || "Comments"];
+
+function breadcrumbsCode(p: PlaygroundValues<typeof BREADCRUMBS_CONTROLS>) {
+  const lines = crumbsCode(playgroundTrail(p), p.size === "md" ? "" : ` size="${p.size}"`).split("\n");
+  if (p.switcher) {
+    lines[1] = `  <Breadcrumb render={<Link href="…" />} switcher={{ label: "Projects", items: projects, value: "payments", onValueChange: go }}>Payments</Breadcrumb>`;
+  }
+  return lines.join("\n");
+}
+
+function BreadcrumbsPlayground() {
+  return (
+    <CanvasPlayground title="Breadcrumbs" resizable controls={BREADCRUMBS_CONTROLS} code={breadcrumbsCode}>
+      {(p) => {
+        const trail = crumbs(playgroundTrail(p));
+        if (p.switcher) trail[0] = <SwitcherCrumb key="switcher" label="Projects" items={PROJECTS} />;
+        return (
+          <div className="flex w-full justify-center">
+            <Breadcrumbs size={p.size}>{trail}</Breadcrumbs>
+          </div>
+        );
+      }}
+    </CanvasPlayground>
+  );
+}
+
 const SWITCH_CONTROLS = {
   label: control.text("Email me when a canvas needs my review", { code: (v) => (v ? `label="${v}"` : `aria-label="Email me"`) }),
   defaultChecked: control.boolean({ label: "On" }),
@@ -3169,7 +3399,7 @@ const PAGE_HEADER_CONTROLS = {
 
 function pageHeaderCode(p: PlaygroundValues<typeof PAGE_HEADER_CONTROLS>) {
   const props = [
-    p.breadcrumbs && `breadcrumbs={[<Link href="/settings">Settings</Link>]}`,
+    p.breadcrumbs && `breadcrumbs={[<Breadcrumb key="settings" render={<Link href="/settings" />}>Settings</Breadcrumb>]}`,
     `title="${p.title || "Members"}"`,
     p.count && "count={24}",
     p.meta && `meta={<Badge>Admin only</Badge>}`,
@@ -3193,7 +3423,15 @@ function PageHeaderPlayground() {
       {(p) => (
         <div className={HEADER_SURFACE}>
           <PageHeader
-            breadcrumbs={p.breadcrumbs ? [<a key="s" href="#page-header">Settings</a>] : undefined}
+            breadcrumbs={
+              p.breadcrumbs
+                ? [
+                    <Breadcrumb key="settings" href="#page-header">
+                      Settings
+                    </Breadcrumb>,
+                  ]
+                : undefined
+            }
             title={p.title || "Members"}
             count={p.count ? 24 : undefined}
             meta={p.meta ? <Badge>Admin only</Badge> : undefined}
@@ -3555,6 +3793,8 @@ export function Playground({ id }: { id: string }) {
       return <AvatarPlayground />;
     case "badge":
       return <BadgePlayground />;
+    case "breadcrumbs":
+      return <BreadcrumbsPlayground />;
     case "input":
       return <InputPlayground />;
     case "field":
@@ -3611,6 +3851,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <AvatarSpecimen />;
     case "badge":
       return <BadgeSpecimen />;
+    case "breadcrumbs":
+      return <BreadcrumbsSpecimen />;
     case "input":
       return <InputSpecimen />;
     case "field":

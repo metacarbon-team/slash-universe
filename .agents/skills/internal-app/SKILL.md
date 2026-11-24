@@ -79,7 +79,11 @@ display      Avatar (round person or square tile; default · outlined; tone neut
 form         Field (label, description, error, invalid) around one Input or Select
              Input (sm md lg; icon, end)   Select (items, placeholder; sm md lg)
              Switch (on or off, takes effect at once; label)
-navigation   Tabs + TabList, Tab, TabPanel (views with their own panels)
+navigation   Breadcrumbs + Breadcrumb (a trail back up, top first; the last crumb is the current page;
+             href, or render={<Link href="…" />}; no link for a level with no page; all medium weight,
+             md label-14, or lg label-16 beside a title; switcher={{ label, items, value, onValueChange }} adds a
+             caret for a crumb's siblings; past maxItems, 4, the middle folds into a menu)
+             Tabs + TabList, Tab, TabPanel (views with their own panels)
              SegmentedControl (one of two to five values; iconOnly)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuGroupLabel, MenuSeparator
              Popover + PopoverTrigger, PopoverPopup (content, not actions)
@@ -88,7 +92,8 @@ overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioI
              neutral or a status tone)
              Tooltip (wrap one focusable element); TooltipProvider once around the app
 patterns     AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox
-             PageHeader (title, count, breadcrumbs, meta, actions; children are the toolbar)
+             PageHeader (title, count, breadcrumbs as Breadcrumbs above the page, meta, actions;
+             the title becomes the last crumb; children are the toolbar)
 ```
 
 - Triggers take the control through `render`: `<MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`.

@@ -21,9 +21,9 @@ entries:
         title: Anatomy
         items:
           - term: breadcrumbs
-            definition: Optional. Links back up, in `text-heading-18`, tertiary, split by slashes.
+            definition: Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb.
           - term: title
-            definition: The page's h1, `text-heading-18-semibold`.
+            definition: The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`.
           - term: count
             definition: Optional. How many things the page lists, `text-label-14`, tertiary.
           - term: meta
@@ -53,7 +53,10 @@ entries:
             refines:
               - to: page-header#one-header
             statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`.
+          - level: must
+            statement: Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb.
     uses:
+      - to: breadcrumbs
       - to: button
       - to: input
       - to: badge

@@ -6,6 +6,7 @@
 // ---- Components -------------------------------------------------------------------
 export { Avatar, avatarStyles, initials, type AvatarProps } from "./components/avatar";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
+export { Breadcrumb, Breadcrumbs, type BreadcrumbProps, type BreadcrumbsProps, type BreadcrumbSwitcher } from "./components/breadcrumbs";
 export { Button, buttonStyles, type ButtonProps } from "./components/button";
 export {
   CanvasPlayground,

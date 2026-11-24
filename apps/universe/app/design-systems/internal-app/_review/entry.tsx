@@ -5,7 +5,7 @@
 
 import Link from "next/link";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr";
-import { Badge, manifest, PageHeader, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, type SpecTreeNode } from "@slash-universe/internal-app";
+import { Badge, Breadcrumb, manifest, PageHeader, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, type SpecTreeNode } from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "./theme-switcher";
 
 type Item = { id?: string; level?: string; statement?: string; term?: string; definition?: string };
@@ -113,10 +113,10 @@ export function ReviewPage({
   children: React.ReactNode;
 }) {
   const crumbs = [
-    <Link key="system" href={BASE}>
+    <Breadcrumb key="system" render={<Link href={BASE} />}>
       {system.name}
-    </Link>,
-    ...(group ? [<span key="group">{GROUP_NAME[group]}</span>] : []),
+    </Breadcrumb>,
+    ...(group ? [<Breadcrumb key="group">{GROUP_NAME[group]}</Breadcrumb>] : []),
   ];
   return (
     <>
