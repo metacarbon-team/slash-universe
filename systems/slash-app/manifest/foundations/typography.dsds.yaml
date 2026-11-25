@@ -1,0 +1,359 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: typography
+    name: Typography
+    description: Inter for everything, IBM Plex Mono for numbers. Each text style is one class with its family, size, line height, tracking and weight, named like Slash's, `typography-body-regular` or `typography-number-small`.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: extracted
+        author: generated
+        note: >-
+          Copied as data from Slash's design system v2 (--text-*, --spacing-font-*, --spacing-line-height-*,
+          --font-weight-font-weight-* and its typography-* classes). Drift: none in the values. Inter is the variable
+          font from Fontsource, so Slash's 450 and 525 weights render; IBM Plex Mono ships at 400 and 500. Caption is
+          13 / 18, as Slash's typography-caption-* classes set it, though one of its leading tokens says 16.
+    sections:
+      - kind: definitions
+        for: all
+        title: Styles
+        description: "`typography-` + group + weight or size. Each sets the family too, so nothing else is needed."
+        items:
+          - term: h1, h2, h3
+            definition: "Headings at 32 / 40, 24 / 28 and 20 / 24, in medium or semibold. Tight tracking."
+          - term: title
+            definition: Card and panel titles, a row's main line. 16 / 24, regular to bold.
+          - term: body
+            definition: "The default for app text: table cells, inputs, nav items, paragraphs. 14 / 20, regular to bold."
+          - term: caption
+            definition: Field labels, column headers, helper and meta text. 13 / 18, regular to bold, slightly wide.
+          - term: tiny
+            definition: The smallest text. 11 / 16, regular to bold, wide.
+          - term: uppercase
+            definition: Section labels, like the sidebar's group names. Medium at 14 or small at 13, uppercase and widely tracked.
+          - term: button
+            definition: Button labels at large, medium and small. The Button component sets them.
+          - term: link
+            definition: Inline links. 13 / 20.
+          - term: number
+            definition: Amounts and figures in IBM Plex Mono, at medium 14, small 12 and extra small 11.
+          - term: counter
+            definition: The number in a counter tag. IBM Plex Mono at 13, 500.
+      - kind: definitions
+        for: all
+        title: Weights
+        items:
+          - term: regular
+            definition: "450, the body weight."
+          - term: medium
+            definition: "525, for labels, tabs and buttons."
+          - term: semibold
+            definition: "600, for headings and large buttons."
+          - term: bold
+            definition: "650, for strong emphasis."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: style-only
+            level: must
+            statement: Use a text style class. Never set a font size, line height, letter spacing, weight or family on its own.
+          - level: should
+            statement: Use body regular for app text, caption for labels and meta, title for a card or panel title, and h2 or h3 for a page title.
+          - level: should
+            statement: Put amounts and figures that line up in a column in a number style, so digits align.
+          - level: should
+            statement: Write labels and headings in sentence case. Only the uppercase styles are uppercase, and they do it themselves.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            refines:
+              - to: typography#style-only
+            statement: "Text styles are `typography-{group}-{variant}`: `typography-body-regular`, `typography-body-medium`, `typography-caption-regular`, `typography-title-semibold`, `typography-h2-semibold`, `typography-number-medium`. Tailwind's `text-sm`, `font-medium`, `leading-*` and `tracking-*` don't exist here; `font-sans` and `font-mono` do, for a block of code."
+          - level: should
+            statement: Pair the style with a text color on the same element, like `typography-caption-regular text-neutral-subtle-default`.
+    uses:
+      - to: color
+
+  # Tokens
+  - kind: token
+    id: font.family.sans
+    name: Family sans
+    description: "Every piece of UI text. Variable, for Slash's in-between weights."
+    tokenType: fontFamily
+    source: ../tokens/typography.tokens.json#/font/family/sans
+    metadata: { group: font.family, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-sans } }
+  - kind: token
+    id: font.family.mono
+    name: Family mono
+    description: "Numbers, amounts and counters: the number and counter styles."
+    tokenType: fontFamily
+    source: ../tokens/typography.tokens.json#/font/family/mono
+    metadata: { group: font.family, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-mono } }
+  - kind: token
+    id: typography.h1.medium
+    name: H1 medium
+    description: H1 at medium. 32 / 40.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/h1/medium
+    metadata: { group: typography.h1, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-h1-medium } }
+  - kind: token
+    id: typography.h1.semibold
+    name: H1 semibold
+    description: H1 at semibold. 32 / 40.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/h1/semibold
+    metadata: { group: typography.h1, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-h1-semibold } }
+  - kind: token
+    id: typography.h2.medium
+    name: H2 medium
+    description: H2 at medium. 24 / 28.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/h2/medium
+    metadata: { group: typography.h2, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-h2-medium } }
+  - kind: token
+    id: typography.h2.semibold
+    name: H2 semibold
+    description: H2 at semibold. 24 / 28.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/h2/semibold
+    metadata: { group: typography.h2, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-h2-semibold } }
+  - kind: token
+    id: typography.h3.medium
+    name: H3 medium
+    description: H3 at medium. 20 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/h3/medium
+    metadata: { group: typography.h3, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-h3-medium } }
+  - kind: token
+    id: typography.h3.semibold
+    name: H3 semibold
+    description: H3 at semibold. 20 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/h3/semibold
+    metadata: { group: typography.h3, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-h3-semibold } }
+  - kind: token
+    id: typography.title.regular
+    name: Title regular
+    description: Title at regular. 16 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/title/regular
+    metadata: { group: typography.title, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-title-regular } }
+  - kind: token
+    id: typography.title.medium
+    name: Title medium
+    description: Title at medium. 16 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/title/medium
+    metadata: { group: typography.title, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-title-medium } }
+  - kind: token
+    id: typography.title.semibold
+    name: Title semibold
+    description: Title at semibold. 16 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/title/semibold
+    metadata: { group: typography.title, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-title-semibold } }
+  - kind: token
+    id: typography.title.bold
+    name: Title bold
+    description: Title at bold. 16 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/title/bold
+    metadata: { group: typography.title, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-title-bold } }
+  - kind: token
+    id: typography.body.regular
+    name: Body regular
+    description: The default. 14 / 20.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/body/regular
+    metadata: { group: typography.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-body-regular } }
+  - kind: token
+    id: typography.body.medium
+    name: Body medium
+    description: "Tabs, names and values that stand out. 14 / 20."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/body/medium
+    metadata: { group: typography.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-body-medium } }
+  - kind: token
+    id: typography.body.semibold
+    name: Body semibold
+    description: Body at semibold. 14 / 20.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/body/semibold
+    metadata: { group: typography.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-body-semibold } }
+  - kind: token
+    id: typography.body.bold
+    name: Body bold
+    description: Body at bold. 14 / 20.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/body/bold
+    metadata: { group: typography.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-body-bold } }
+  - kind: token
+    id: typography.caption.regular
+    name: Caption regular
+    description: "Field labels, helper and error text. 13 / 18."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/caption/regular
+    metadata: { group: typography.caption, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-caption-regular } }
+  - kind: token
+    id: typography.caption.medium
+    name: Caption medium
+    description: Table column headers. 13 / 18.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/caption/medium
+    metadata: { group: typography.caption, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-caption-medium } }
+  - kind: token
+    id: typography.caption.semibold
+    name: Caption semibold
+    description: Caption at semibold. 13 / 18.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/caption/semibold
+    metadata: { group: typography.caption, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-caption-semibold } }
+  - kind: token
+    id: typography.caption.bold
+    name: Caption bold
+    description: Caption at bold. 13 / 18.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/caption/bold
+    metadata: { group: typography.caption, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-caption-bold } }
+  - kind: token
+    id: typography.tiny.regular
+    name: Tiny regular
+    description: Tiny at regular. 11 / 16.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/tiny/regular
+    metadata: { group: typography.tiny, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-tiny-regular } }
+  - kind: token
+    id: typography.tiny.medium
+    name: Tiny medium
+    description: Tiny at medium. 11 / 16.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/tiny/medium
+    metadata: { group: typography.tiny, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-tiny-medium } }
+  - kind: token
+    id: typography.tiny.semibold
+    name: Tiny semibold
+    description: Tiny at semibold. 11 / 16.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/tiny/semibold
+    metadata: { group: typography.tiny, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-tiny-semibold } }
+  - kind: token
+    id: typography.tiny.bold
+    name: Tiny bold
+    description: Tiny at bold. 11 / 16.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/tiny/bold
+    metadata: { group: typography.tiny, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-tiny-bold } }
+  - kind: token
+    id: typography.uppercase.medium
+    name: Uppercase medium
+    description: "A section label at 14. 14 / 20, uppercase."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/uppercase/medium
+    metadata: { group: typography.uppercase, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-uppercase-medium } }
+  - kind: token
+    id: typography.uppercase.small
+    name: Uppercase small
+    description: "A section label at 13, like the sidebar's group names. 13 / 16, uppercase."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/uppercase/small
+    metadata: { group: typography.uppercase, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-uppercase-small } }
+  - kind: token
+    id: typography.button.large
+    name: Button large
+    description: Large and extra large buttons. 14 / 16.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/button/large
+    metadata: { group: typography.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-button-large } }
+  - kind: token
+    id: typography.button.medium
+    name: Button medium
+    description: "Medium buttons, the default. 14 / 16."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/button/medium
+    metadata: { group: typography.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-button-medium } }
+  - kind: token
+    id: typography.button.small
+    name: Button small
+    description: Small buttons. 13 / 14.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/button/small
+    metadata: { group: typography.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-button-small } }
+  - kind: token
+    id: typography.link.default
+    name: Link default
+    description: A link. 13 / 20.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/link/default
+    metadata: { group: typography.link, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-link-default } }
+  - kind: token
+    id: typography.number.medium
+    name: Number medium
+    description: Amounts in a table or a detail panel. 14 / 20.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/number/medium
+    metadata: { group: typography.number, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-number-medium } }
+  - kind: token
+    id: typography.number.small
+    name: Number small
+    description: "Small figures, like a count beside a nav item. 12 / 16."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/number/small
+    metadata: { group: typography.number, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-number-small } }
+  - kind: token
+    id: typography.number.extra-small
+    name: Number extra-small
+    description: "The smallest figures. 11 / 14, at 500."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/number/extra-small
+    metadata: { group: typography.number, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-number-extra-small } }
+  - kind: token
+    id: typography.counter.default
+    name: Counter default
+    description: "A counter, like the count on a tab. 13 / 14, at 500."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/typography/counter/default
+    metadata: { group: typography.counter, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: typography-counter-default } }

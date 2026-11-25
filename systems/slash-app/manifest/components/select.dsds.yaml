@@ -1,0 +1,161 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: select
+    name: Select
+    description: Pick one from a list. The trigger looks like an Input field, and the list opens under it with a gold check on the pick. In an Input.Root it takes the field's label, size and state.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's SelectV2 (web-components/atoms/select-v2), written fresh on its compound structure and Base UI.
+          Drift: one value at a time (no multi-select, loading, empty, header or footer parts yet); the trigger is the
+          field frame, like Slash's DefaultTrigger, rather than its bordered surface variant; the highlighted row uses
+          the interactive hover wash, since Slash's interaction-* duplicate of it is left out.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/select.tsx
+    imports:
+      - platform: react
+        code: import { Select } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The trigger's height, from Select.Root or the Input.Root around it.
+        values:
+          - id: regular
+            description: 40px. The default.
+          - id: sm
+            description: 32px.
+          - id: xs
+            description: 24px, with smaller rows in the list.
+      - kind: enum
+        traitType: variant
+        id: validationState
+        name: Validation state
+        description: As Input's, from Select.Root or the Input.Root around it.
+        values:
+          - id: default
+            description: Neutral; gold border while open or focused.
+          - id: error
+            description: Red border.
+          - id: success
+            description: Green border.
+      - kind: boolean
+        traitType: variant
+        id: placeholder
+        name: Placeholder
+        description: Select.Value's placeholder until something is picked, in the subtle color. Says what to pick.
+      - kind: boolean
+        traitType: variant
+        id: groups
+        name: Groups
+        description: Select.Group with Select.GroupLabel, and Select.Separator between groups.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The list under the trigger, at least as wide as it, fading and scaling in.
+      - kind: boolean
+        traitType: state
+        id: highlighted
+        name: Highlighted item
+        description: The row under the pointer or the arrow keys takes the hover wash.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The gold ring on the trigger.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The whole select, or one item, at half opacity.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: regular }
+              - { label: sm }
+              - { label: xs }
+          - label: Validation states
+            items:
+              - { label: default }
+              - { label: error }
+              - { label: success }
+          - label: Options
+            items:
+              - { label: Placeholder }
+              - { label: Groups }
+          - label: States
+            items:
+              - { label: Open }
+              - { label: Highlighted item }
+              - { label: Keyboard focus }
+              - { label: Disabled }
+          - label: Keyboard
+            items:
+              - { label: "Enter, Space or arrows open" }
+              - { label: Arrows move }
+              - { label: Enter picks }
+              - { label: Escape closes }
+              - { label: Typing jumps to an item }
+          - label: Errors
+            items:
+              - { label: "Error state, from Input.Root" }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: trigger
+            definition: "Select.Trigger: the field frame, with Select.Value and Select.Icon when it has no children."
+          - term: value
+            definition: The picked item's label, or the placeholder.
+          - term: icon
+            definition: A 14px up-down caret.
+          - term: list
+            definition: "Select.Content: the floating surface, neutral border, 8px corners, the large shadow."
+          - term: item
+            definition: "Select.Item: body regular, 6px corners, a gold check when picked."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: short-lists
+            level: should
+            statement: Use a select for a short list of choices people know, like a card or a role. For a long list, search.
+          - level: must
+            statement: Label it, with an Input.Label in the Input.Root around it, or an aria-label.
+            tags: [accessibility]
+          - level: should
+            statement: Pick a sensible default when there is one, and use a placeholder only when there isn't.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: select#short-lists
+            statement: "Pass `items` (value and label) to Select.Root, so the trigger shows the label, and render each as `<Select.Item value=…>label</Select.Item>` in `<Select.Content>`. A bare `<Select.Trigger />` shows the value and the caret."
+          - level: should
+            statement: "Put it in `<Input.Root>` with an `<Input.Label>`, so the label, size and state come from the field."
+    uses:
+      - to: input
+      - to: color.bg.interactive.neutral.normal.hover
+      - to: color.icon.accent.normal.default
+      - to: shadow.lg
+      - to: radius.md

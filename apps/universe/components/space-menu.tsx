@@ -16,7 +16,7 @@ const HOME: Record<SpaceId, string> = {
 
 const SPACES: Space[] = [
   { value: "app-design", name: "App design", icon: <Browser /> },
-  { value: "design-systems", name: "Design systems", icon: <SquaresFour />, meta: "1 system" },
+  { value: "design-systems", name: "Design systems", icon: <SquaresFour />, meta: "2 systems" },
   { value: "marketing", name: "Marketing website", icon: <BookOpen />, meta: "Later", disabled: true },
 ];
 

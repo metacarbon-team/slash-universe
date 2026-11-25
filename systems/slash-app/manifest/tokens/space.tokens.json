@@ -1,0 +1,61 @@
+{
+  "$description": "Spacing. Tailwind's standard step, as in Slash's components (h-8, px-2, gap-1): one unit is 0.25rem, so p-4 is 16px. Beside it, Slash's named spacing: the general scale, list items, content, panel and page.",
+  "space": {
+    "$type": "dimension",
+    "unit": { "$value": { "value": 0.25, "unit": "rem" }, "$description": "The step behind every spacing and sizing utility. 4px at the default 16px root." },
+    "scale": {
+      "$description": "Slash's base scale, in pixels. Every named step below is one of these.",
+      "0": { "$value": { "value": 0, "unit": "px" } },
+      "1": { "$value": { "value": 1, "unit": "px" } },
+      "2": { "$value": { "value": 2, "unit": "px" } },
+      "4": { "$value": { "value": 4, "unit": "px" } },
+      "6": { "$value": { "value": 6, "unit": "px" } },
+      "8": { "$value": { "value": 8, "unit": "px" } },
+      "10": { "$value": { "value": 10, "unit": "px" } },
+      "12": { "$value": { "value": 12, "unit": "px" } },
+      "14": { "$value": { "value": 14, "unit": "px" } },
+      "16": { "$value": { "value": 16, "unit": "px" } },
+      "20": { "$value": { "value": 20, "unit": "px" } },
+      "24": { "$value": { "value": 24, "unit": "px" } },
+      "28": { "$value": { "value": 28, "unit": "px" } },
+      "32": { "$value": { "value": 32, "unit": "px" } },
+      "36": { "$value": { "value": 36, "unit": "px" } },
+      "40": { "$value": { "value": 40, "unit": "px" } },
+      "48": { "$value": { "value": 48, "unit": "px" } },
+      "56": { "$value": { "value": 56, "unit": "px" } },
+      "64": { "$value": { "value": 64, "unit": "px" } }
+    },
+    "general": {
+      "$description": "Slash's general spacing, by t-shirt size: p-general-md, gap-general-xs.",
+      "none": { "$value": "{space.scale.0}", "$description": "No space." },
+      "4xs": { "$value": "{space.scale.2}", "$description": "Hairline gaps, inside a tag or a counter." },
+      "3xs": { "$value": "{space.scale.4}", "$description": "Icon to label in small controls, gaps between nav items." },
+      "2xs": { "$value": "{space.scale.6}", "$description": "Icon to label, gaps inside a field's slots." },
+      "xs": { "$value": "{space.scale.8}", "$description": "Gaps in a row of controls, button padding." },
+      "sm": { "$value": "{space.scale.10}", "$description": "Tag padding at medium, small gaps between groups." },
+      "md": { "$value": "{space.scale.12}", "$description": "Padding inside a sidebar section or a card." },
+      "lg": { "$value": "{space.scale.16}", "$description": "Table cell padding, gaps between form fields." },
+      "xl": { "$value": "{space.scale.20}", "$description": "Gaps between sections inside a panel." },
+      "2xl": { "$value": "{space.scale.24}", "$description": "Page padding, gaps between page sections." },
+      "3xl": { "$value": "{space.scale.32}", "$description": "Space above a page heading." },
+      "4xl": { "$value": "{space.scale.36}", "$description": "Larger section gaps." },
+      "5xl": { "$value": "{space.scale.40}", "$description": "Larger section gaps." },
+      "6xl": { "$value": "{space.scale.48}", "$description": "Space between major page sections." },
+      "7xl": { "$value": "{space.scale.56}", "$description": "Space between major page sections." },
+      "max": { "$value": "{space.scale.64}", "$description": "Empty states and splash moments." }
+    },
+    "list-item": {
+      "$description": "Gaps between items in a list: gap-list-item-default.",
+      "tightest": { "$value": "{space.scale.4}", "$description": "Nav items in the sidebar." },
+      "tight": { "$value": "{space.scale.8}", "$description": "Dense lists." },
+      "default": { "$value": "{space.scale.12}", "$description": "Most lists." },
+      "loose": { "$value": "{space.scale.16}", "$description": "Lists of cards." },
+      "loosest": { "$value": "{space.scale.20}", "$description": "Lists of large cards." }
+    },
+    "content": {
+      "normal": { "$value": "{space.scale.24}", "$description": "Padding around a page's content: p-content-normal." }
+    },
+    "panel": { "$value": "{space.scale.12}", "$description": "Side padding of a panel's header, body and footer: px-panel. 12px since Slash's DES-734." },
+    "page": { "$value": "{space.scale.24}", "$description": "Side padding of a page: px-page." }
+  }
+}

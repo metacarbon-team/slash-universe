@@ -1,0 +1,258 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: space
+    name: Spacing
+    description: Tailwind's standard 4px step, as Slash's components use it, plus Slash's named spacing for layout, like `p-general-md`, `gap-list-item-default` and `px-panel`.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: extracted
+        author: generated
+        note: >-
+          Copied as data from Slash's design system v2 (--spacing-base-scale-*, --spacing-general-*,
+          --spacing-list-item-*, --spacing-content-normal) and its custom styles (--spacing-panel, --spacing-page).
+          Drift: none in the values; the base scale is listed for reference and has no utilities of its own, since
+          the 4px step covers it.
+    sections:
+      - kind: definitions
+        for: all
+        title: Two ways to space
+        items:
+          - term: the 4px step
+            definition: "Tailwind's own: `p-2` is 8px, `gap-1.5` is 6px, `h-8` is 32px. Inside components and controls."
+          - term: general
+            definition: "Slash's t-shirt scale, from `none` and `4xs` (2px) to `max` (64px): `p-general-md` is 12px. For layout between things."
+          - term: list item
+            definition: "Gaps in a list, from `tightest` (4px) to `loosest` (20px): `gap-list-item-default` is 12px."
+          - term: panel, page, content
+            definition: "`px-panel` (12px) inside a panel, `px-page` (24px) on a page, `p-content-normal` (24px) around content."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: named-for-layout
+            level: should
+            statement: Space layout with the named steps, and the inside of a control with the 4px step, as Slash does.
+          - level: should
+            statement: Give a panel's header, body and footer the panel padding, and a page the page padding, so edges line up across screens.
+          - level: must-not
+            statement: Space with an arbitrary pixel value, like `p-[13px]`.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            refines:
+              - to: space#named-for-layout
+            statement: "Named spacing works with every spacing utility: `p-general-lg`, `gap-general-xs`, `mt-general-2xl`, `gap-list-item-tight`, `px-panel`, `px-page`. The 4px step stays: `px-2`, `gap-1`, `h-8`."
+    uses:
+      - to: size
+
+  # Tokens
+  - kind: token
+    id: space.unit
+    name: Space unit
+    description: The step behind every spacing and sizing utility. 4px at the default 16px root.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/unit
+    metadata: { group: space, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: "p-4 = 16px" } }
+  - kind: token
+    id: space.general.none
+    name: General none
+    description: No space.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/none
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-none · gap-general-none } }
+  - kind: token
+    id: space.general.4xs
+    name: General 4xs
+    description: "Hairline gaps, inside a tag or a counter."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/4xs
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-4xs · gap-general-4xs } }
+  - kind: token
+    id: space.general.3xs
+    name: General 3xs
+    description: "Icon to label in small controls, gaps between nav items."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/3xs
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-3xs · gap-general-3xs } }
+  - kind: token
+    id: space.general.2xs
+    name: General 2xs
+    description: "Icon to label, gaps inside a field's slots."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/2xs
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-2xs · gap-general-2xs } }
+  - kind: token
+    id: space.general.xs
+    name: General xs
+    description: "Gaps in a row of controls, button padding."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/xs
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-xs · gap-general-xs } }
+  - kind: token
+    id: space.general.sm
+    name: General sm
+    description: "Tag padding at medium, small gaps between groups."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/sm
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-sm · gap-general-sm } }
+  - kind: token
+    id: space.general.md
+    name: General md
+    description: Padding inside a sidebar section or a card.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/md
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-md · gap-general-md } }
+  - kind: token
+    id: space.general.lg
+    name: General lg
+    description: "Table cell padding, gaps between form fields."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/lg
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-lg · gap-general-lg } }
+  - kind: token
+    id: space.general.xl
+    name: General xl
+    description: Gaps between sections inside a panel.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/xl
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-xl · gap-general-xl } }
+  - kind: token
+    id: space.general.2xl
+    name: General 2xl
+    description: "Page padding, gaps between page sections."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/2xl
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-2xl · gap-general-2xl } }
+  - kind: token
+    id: space.general.3xl
+    name: General 3xl
+    description: Space above a page heading.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/3xl
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-3xl · gap-general-3xl } }
+  - kind: token
+    id: space.general.4xl
+    name: General 4xl
+    description: Larger section gaps.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/4xl
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-4xl · gap-general-4xl } }
+  - kind: token
+    id: space.general.5xl
+    name: General 5xl
+    description: Larger section gaps.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/5xl
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-5xl · gap-general-5xl } }
+  - kind: token
+    id: space.general.6xl
+    name: General 6xl
+    description: Space between major page sections.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/6xl
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-6xl · gap-general-6xl } }
+  - kind: token
+    id: space.general.7xl
+    name: General 7xl
+    description: Space between major page sections.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/7xl
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-7xl · gap-general-7xl } }
+  - kind: token
+    id: space.general.max
+    name: General max
+    description: Empty states and splash moments.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/general/max
+    metadata: { group: space.general, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-general-max · gap-general-max } }
+  - kind: token
+    id: space.list-item.tightest
+    name: List-item tightest
+    description: Nav items in the sidebar.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/list-item/tightest
+    metadata: { group: space.list-item, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-list-item-tightest · gap-list-item-tightest } }
+  - kind: token
+    id: space.list-item.tight
+    name: List-item tight
+    description: Dense lists.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/list-item/tight
+    metadata: { group: space.list-item, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-list-item-tight · gap-list-item-tight } }
+  - kind: token
+    id: space.list-item.default
+    name: List-item default
+    description: Most lists.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/list-item/default
+    metadata: { group: space.list-item, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-list-item-default · gap-list-item-default } }
+  - kind: token
+    id: space.list-item.loose
+    name: List-item loose
+    description: Lists of cards.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/list-item/loose
+    metadata: { group: space.list-item, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-list-item-loose · gap-list-item-loose } }
+  - kind: token
+    id: space.list-item.loosest
+    name: List-item loosest
+    description: Lists of large cards.
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/list-item/loosest
+    metadata: { group: space.list-item, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-list-item-loosest · gap-list-item-loosest } }
+  - kind: token
+    id: space.content.normal
+    name: Content normal
+    description: "Padding around a page's content: p-content-normal."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/content/normal
+    metadata: { group: space.content, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-content-normal · gap-content-normal } }
+  - kind: token
+    id: space.panel
+    name: Space panel
+    description: "Side padding of a panel's header, body and footer: px-panel. 12px since Slash's DES-734."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/panel
+    metadata: { group: space, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-panel · gap-panel } }
+  - kind: token
+    id: space.page
+    name: Space page
+    description: "Side padding of a page: px-page."
+    tokenType: dimension
+    source: ../tokens/space.tokens.json#/space/page
+    metadata: { group: space, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: p-page · gap-page } }

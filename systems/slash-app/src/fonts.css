@@ -1,0 +1,7 @@
+/* Slash app's fonts alone: Inter (variable, for Slash's 450 and 525 weights) and IBM Plex Mono at
+   400 and 500. styles.css imports it; the design system space imports it on its own, to show type
+   samples without the system's styles. */
+
+@import "@fontsource-variable/inter";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";

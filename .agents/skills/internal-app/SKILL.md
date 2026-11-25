@@ -34,7 +34,7 @@ type         text-{heading|label|body}-{size}[-medium|-semibold]     Geist, norm
              e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-semibold, text-mono-label-12
 space        Tailwind's standard 4px step: p-4 is 16px, gap-1.5 is 6px
 size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-md  size-avatar-lg
-             h-control-sm  h-control-md  h-control-lg
+             h-control-xs  h-control-sm  h-control-md  h-control-lg     (24 28 32 36; xs for an icon button in text)
              w-sidebar  w-panel  w-popover  w-dialog
              rows and headers have no height token: size them with py-* and a text style
 radius       rounded-xs 3  rounded-sm 4 (default)  rounded-md 8  rounded-lg 12  rounded-xl 16  rounded-full
@@ -54,7 +54,8 @@ Import everything from `@slash-universe/internal-app`. Each has an entry in `man
 ```
 action       Button (default · cta · ghost · danger · danger-bold; sm md lg; icon, iconEnd, loading;
              scales to 97% when pressed)
-             IconButton (ghost · secondary · primary; label required, shows as a tooltip)
+             IconButton (ghost · muted · secondary · primary; square, xs 24 · sm · md · lg, the icon 16px
+             at every size; label required, shows as a tooltip; render it as a MenuTrigger to open a menu)
              buttonStyles() for a link that looks like a button
 display      Avatar (round person or square tile; default · outlined; tone neutral or a status, only for
              a state; sm md lg; name, src, icon, inverse)

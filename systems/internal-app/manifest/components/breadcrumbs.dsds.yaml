@@ -116,9 +116,9 @@ entries:
           - term: current
             definition: The last crumb, the page you're on. Primary; every crumb is medium weight, so the color alone sets it apart.
           - term: switcher
-            definition: Optional. A 20 × 24 button with a 12px up-down caret, right after a crumb's name. Its menu, 200px wide, lists the siblings under a label, with a check on this one.
+            definition: Optional. A muted icon button right after a crumb's name, 24px square at both sizes, as tall as a crumb, with no tooltip. Its up-down caret is 12px, smaller than an icon button's 16px, so it sits within the text. Its menu, 200px wide, lists the siblings under a label, with a check on this one.
           - term: fold
-            definition: Optional. A "…" button after the first crumb, 24 × 24 (28 × 24 at lg), with a menu of the crumbs it hides.
+            definition: Optional. A muted icon button with a 16px "…", after the first crumb. 24px square at both sizes, with no tooltip. Its menu lists the crumbs it hides.
       - kind: guidelines
         for: all
         title: How to use
@@ -155,6 +155,7 @@ entries:
             statement: In a page header, pass the crumbs to `PageHeader`'s `breadcrumbs`; it adds the title as the current crumb, as the page's h1.
     uses:
       - to: menu
+      - to: icon-button
       - to: type.label.14
       - to: type.label.16
       - to: font.weight.medium

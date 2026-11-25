@@ -1,0 +1,16 @@
+{
+  "$description": "Motion, as Slash's components use it: 100ms on hover and press, 200ms for panels and the sidebar, eased out.",
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": { "$value": { "value": 100, "unit": "ms" }, "$description": "Hover, press, tabs. The default for transition." },
+      "base": { "$value": { "value": 200, "unit": "ms" }, "$description": "Panels, the backdrop and the sidebar." }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.4, 0, 0.2, 1], "$description": "The default for transition." },
+      "out": { "$value": [0, 0, 0.2, 1], "$description": "Hover and press, things coming in: ease-out." },
+      "in-out": { "$value": [0.4, 0, 0.2, 1], "$description": "Panels sliding in and out: ease-in-out." }
+    }
+  }
+}

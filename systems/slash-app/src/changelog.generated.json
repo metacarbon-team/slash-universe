@@ -1,0 +1,93 @@
+{
+  "system": "@slash-universe/slash-app",
+  "version": "0.1.0",
+  "unreleased": null,
+  "releases": [
+    {
+      "version": "0.1.0",
+      "date": null,
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Colors"
+          ],
+          "text": "Slash's colors from its design system v2, as data. A base palette of six warm OKLCH hues (neutral, gold, red, blue, orange, green), steps 100 to 1200 with neutral from 000, in a light and a dark version, plus the alpha steps the semantic colors use. Semantic colors keep Slash's names, area + family + emphasis + state: `bg-neutral-subtle-default`, `text-accent-normal-hover`, `fill-icon-danger-normal-default`, with the surfaces, transparent hover washes, overlays, the blanket and the two solid button fills. A dark theme with Slash's own dark values. Focus has its own token, `outline-focus`, in Slash's gold."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Borders"
+          ],
+          "text": "Border colors on the same ladder, `border-neutral-normal-default`, that dividers share with `divide-`. Widths are Tailwind's `border` and `border-2`."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Typography"
+          ],
+          "text": "Inter (variable, for Slash's 450 and 525 weights) and IBM Plex Mono. Slash's text styles, one class each with family, size, line height, tracking and weight: h1 to h3, title, body, caption, tiny, uppercase, button, link, number and counter, like `typography-body-regular` and `typography-number-small`."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Spacing",
+            "Sizes"
+          ],
+          "text": "Tailwind's 4px step, as Slash's components use it, and Slash's named spacing: `p-general-md`, `gap-list-item-default`, `p-content-normal`, `px-panel` and `px-page`. Icon sizes `size-icons-xxs` to `size-icons-3xl`, and the sidebar's `w-sidebar-width` and `w-sidebar-collapsed-width`."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Slash app"
+          ],
+          "text": "`@slash-universe/slash-app/data` exports the tokens, entries and changelog without the runtime, and `@slash-universe/slash-app/fonts.css` the fonts alone, so the design system space can show the system as data, never with its styles."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Button",
+            "Icon button",
+            "Tag"
+          ],
+          "text": "Slash's ButtonV2, IconButton and TagV2, written fresh on their structure. Button has twelve of Slash's variants (solid CTA, neutral, filter, accent, destructive and destructive subtle; neutral, accent and destructive ghosts and links) at sm, md, lg and xl, with `Button.Icon` sized from the button, a selected filter, joined edges, and a spinner while an `onClick` promise runs. Icon button is a square Button, 24, 32 or 40px, whose required label shows as a tooltip. Tag is filled, outlined or a counter, in a color, at xs, small, md or counter size, with slots and a remove button."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Input",
+            "Select"
+          ],
+          "text": "Slash's InputV2 and SelectV2 as compound parts. `Input.Root` is the field (label, control, caption or message), `Input.Field` the frame with `Input.Left` and `Input.Right` inside it, in Slash's field styles at 40, 32 or 24px, default, error or success. `Select.Root`, `Trigger`, `Value`, `Icon`, `Content`, `Item` and groups, on Base UI; in an Input.Root the trigger takes the field's label, size and state."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tabs",
+            "Table",
+            "Panel"
+          ],
+          "text": "Slash's TabsV2 (`Tabs.Root`, `List`, `Tab`, `Panel`, an underline that slides, at sm, md or content height), a Table after Slash's table views (56 or 40px rows, a caption header, cells on one line that scroll sideways when the table is wider than its space, clickable and selected rows, numeric cells, an empty row) and PanelV2 (`Panel.Root`, `Container`, `Content`, `Header`, `Title`, `Body`, `Footer`, `Close`, `XClose`), a 400px card from the right, left or center over a blurred blanket, its header on Slash's dotted gradient."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Sidebar shell",
+            "Page header"
+          ],
+          "text": "Patterns for a Slash screen. Sidebar shell is the app frame, a 280px sidebar on the dotted gradient with sections of items, collapsible to 57px, beside the page. Page header is the title row with its icon tile and actions, and a toolbar row for filters."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Radii",
+            "Shadows",
+            "Motion"
+          ],
+          "text": "Slash's radii from `rounded-2xs` (2px) to `rounded-3xl` (24px) and `rounded-full`; its drop shadows `shadow-sm` to `shadow-2xl`, `shadow-inner-sm` and the bevels of its solid buttons; 100ms and 200ms with ease-out and ease-in-out."
+        }
+      ]
+    }
+  ]
+}

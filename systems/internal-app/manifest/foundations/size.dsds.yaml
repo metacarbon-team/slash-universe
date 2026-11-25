@@ -24,7 +24,7 @@ entries:
           - level: must
             statement: Use the size token for an icon, avatar, control or layout width instead of a number, so one change reaches every screen.
           - level: should
-            statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel.
+            statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel, and extra small (24px) for an icon button in a line of text.
           - id: rows-grow
             level: must
             statement: Let rows, table headers and page headers grow from their padding and line height. If one needs a minimum, set a min-height in its component, not a token.
@@ -75,6 +75,14 @@ entries:
     source: ../tokens/size.tokens.json#/size/avatar/lg
     metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: size-avatar-lg } }
+  - kind: token
+    id: size.control.xs
+    name: Control extra small
+    description: Icon buttons in a line of text, like a breadcrumb's fold and caret. 24px.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/control/xs
+    metadata: { group: size.control, since: 0.2.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: h-control-xs } }
   - kind: token
     id: size.control.sm
     name: Control small

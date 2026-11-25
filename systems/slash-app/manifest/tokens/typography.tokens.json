@@ -1,0 +1,98 @@
+{
+  "$description": "Inter and IBM Plex Mono, as Slash's design system v2 sets them. Every text style is a whole style, family and weight included, and one class: typography-body-medium, typography-number-small. lineHeight is a multiplier of fontSize, as DTCG requires; each lands on a whole pixel.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": { "$value": ["Inter Variable", "Inter", "system-ui", "sans-serif"], "$description": "Every piece of UI text. Variable, for Slash's in-between weights." },
+      "mono": { "$value": ["IBM Plex Mono", "ui-monospace", "monospace"], "$description": "Numbers, amounts and counters: the number and counter styles." }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$description": "Inter's weights. Slash sits between the usual steps: 450 reads as regular on screen, 525 as medium. The mono styles use IBM Plex Mono's 400 and 500.",
+      "regular": { "$value": 450, "$description": "Body text, captions and links." },
+      "medium": { "$value": 525, "$description": "Labels, buttons, headings at medium." },
+      "semibold": { "$value": 600, "$description": "Headings and large buttons." },
+      "bold": { "$value": 650, "$description": "Strong emphasis in a title, body or caption." }
+    },
+    "letter-spacing": {
+      "$type": "dimension",
+      "$description": "Tracking: tighter as text grows, wider as it shrinks.",
+      "tighter": { "$value": { "value": -0.25, "unit": "px" }, "$description": "H1." },
+      "tight": { "$value": { "value": -0.15, "unit": "px" }, "$description": "H2, h3 and titles." },
+      "normal": { "$value": { "value": 0, "unit": "px" }, "$description": "Body and large buttons." },
+      "wide": { "$value": { "value": 0.15, "unit": "px" }, "$description": "Captions, links, small buttons and numbers." },
+      "wider": { "$value": { "value": 0.25, "unit": "px" }, "$description": "Uppercase labels and tiny text." }
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "h1": {
+      "$description": "Page heroes and big numbers. 32 / 40.",
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 32, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.tighter}", "lineHeight": 1.25 }, "$description": "H1 at medium. 32 / 40." },
+      "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 32, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.tighter}", "lineHeight": 1.25 }, "$description": "H1 at semibold. 32 / 40." }
+    },
+    "h2": {
+      "$description": "Page titles. 24 / 28.",
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 24, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.1667 }, "$description": "H2 at medium. 24 / 28." },
+      "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 24, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.1667 }, "$description": "H2 at semibold. 24 / 28." }
+    },
+    "h3": {
+      "$description": "Section titles and panel headings. 20 / 24.",
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 20, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.2 }, "$description": "H3 at medium. 20 / 24." },
+      "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 20, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.2 }, "$description": "H3 at semibold. 20 / 24." }
+    },
+    "title": {
+      "$description": "Card and panel titles, and a row's main line. 16 / 24.",
+      "regular": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.regular}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.5 }, "$description": "Title at regular. 16 / 24." },
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.5 }, "$description": "Title at medium. 16 / 24." },
+      "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.5 }, "$description": "Title at semibold. 16 / 24." },
+      "bold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.bold}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.5 }, "$description": "Title at bold. 16 / 24." }
+    },
+    "body": {
+      "$description": "The default for app text: table cells, inputs, nav items, paragraphs. 14 / 20.",
+      "regular": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.regular}", "letterSpacing": "{font.letter-spacing.normal}", "lineHeight": 1.4286 }, "$description": "The default. 14 / 20." },
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.normal}", "lineHeight": 1.4286 }, "$description": "Tabs, names and values that stand out. 14 / 20." },
+      "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.normal}", "lineHeight": 1.4286 }, "$description": "Body at semibold. 14 / 20." },
+      "bold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.bold}", "letterSpacing": "{font.letter-spacing.normal}", "lineHeight": 1.4286 }, "$description": "Body at bold. 14 / 20." }
+    },
+    "caption": {
+      "$description": "Labels above fields, column headers, helper and meta text. 13 / 18.",
+      "regular": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.regular}", "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.3846 }, "$description": "Field labels, helper and error text. 13 / 18." },
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.3846 }, "$description": "Table column headers. 13 / 18." },
+      "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.3846 }, "$description": "Caption at semibold. 13 / 18." },
+      "bold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.bold}", "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.3846 }, "$description": "Caption at bold. 13 / 18." }
+    },
+    "tiny": {
+      "$description": "The smallest text: badges in dense places and fine print. 11 / 16.",
+      "regular": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 11, "unit": "px" }, "fontWeight": "{font.weight.regular}", "letterSpacing": "{font.letter-spacing.wider}", "lineHeight": 1.4545 }, "$description": "Tiny at regular. 11 / 16." },
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 11, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.wider}", "lineHeight": 1.4545 }, "$description": "Tiny at medium. 11 / 16." },
+      "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 11, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.wider}", "lineHeight": 1.4545 }, "$description": "Tiny at semibold. 11 / 16." },
+      "bold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 11, "unit": "px" }, "fontWeight": "{font.weight.bold}", "letterSpacing": "{font.letter-spacing.wider}", "lineHeight": 1.4545 }, "$description": "Tiny at bold. 11 / 16." }
+    },
+    "uppercase": {
+      "$description": "Section labels, like the sidebar's group names. Uppercase, widely tracked.",
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.wider}", "lineHeight": 1.4286 }, "$extensions": { "slash-universe.css": { "textTransform": "uppercase" } }, "$description": "A section label at 14. 14 / 20, uppercase." },
+      "small": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.wider}", "lineHeight": 1.2308 }, "$extensions": { "slash-universe.css": { "textTransform": "uppercase" } }, "$description": "A section label at 13, like the sidebar's group names. 13 / 16, uppercase." }
+    },
+    "button": {
+      "$description": "Button labels, set by the Button component's size.",
+      "large": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.normal}", "lineHeight": 1.1429 }, "$description": "Large and extra large buttons. 14 / 16." },
+      "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.normal}", "lineHeight": 1.1429 }, "$description": "Medium buttons, the default. 14 / 16." },
+      "small": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.0769 }, "$description": "Small buttons. 13 / 14." }
+    },
+    "link": {
+      "$description": "Inline links in running text.",
+      "default": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.regular}", "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.5385 }, "$description": "A link. 13 / 20." }
+    },
+    "number": {
+      "$description": "Amounts, ids and figures that line up in a column, in IBM Plex Mono.",
+      "medium": { "$value": { "fontFamily": "{font.family.mono}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": 400, "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.4286 }, "$description": "Amounts in a table or a detail panel. 14 / 20." },
+      "small": { "$value": { "fontFamily": "{font.family.mono}", "fontSize": { "value": 12, "unit": "px" }, "fontWeight": 400, "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.3333 }, "$description": "Small figures, like a count beside a nav item. 12 / 16." },
+      "extra-small": { "$value": { "fontFamily": "{font.family.mono}", "fontSize": { "value": 11, "unit": "px" }, "fontWeight": 500, "letterSpacing": "{font.letter-spacing.normal}", "lineHeight": 1.2727 }, "$description": "The smallest figures. 11 / 14, at 500." }
+    },
+    "counter": {
+      "$description": "The number inside a counter tag.",
+      "default": { "$value": { "fontFamily": "{font.family.mono}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": 500, "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.0769 }, "$description": "A counter, like the count on a tab. 13 / 14, at 500." }
+    }
+  }
+}

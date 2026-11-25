@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: panel
+    name: Panel
+    description: A side panel over the page, like a request's details beside a list. A 400px card slides in from the right over a blurred blanket, with a header, a body that scrolls, and a footer of actions; a close button floats beside it.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's PanelV2 (web-components/atoms/panel-v2), written fresh on its compound structure and Base UI's
+          Dialog. Drift: Title and Description are parts of their own, for screen readers; the close button is a
+          solid neutral IconButton with a "Close" tooltip, where Slash's was glass with "Esc"; the top, bottom and
+          full-page placements, hideChrome and the toast offset aren't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/panel.tsx
+    imports:
+      - platform: react
+        code: import { Panel } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: placement
+        name: Placement
+        description: Where it opens, set on Panel.Root.
+        values:
+          - id: right
+            description: From the right edge, 8px in. The default, for a record's details.
+          - id: left
+            description: From the left edge.
+          - id: center
+            description: In the middle, like a dialog.
+      - kind: boolean
+        traitType: variant
+        id: xclose
+        name: Close button
+        description: Panel.XClose, floating beside the card. Put it before Panel.Content.
+      - kind: boolean
+        traitType: variant
+        id: fixed
+        name: Fixed header and footer
+        description: On by default; the header and footer stay while the body scrolls.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Slides and fades in over 200ms, the blanket fading with it.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Placements
+            items:
+              - { label: right }
+              - { label: left }
+              - { label: center }
+          - label: Parts
+            items:
+              - { label: Close button }
+              - { label: Fixed header and footer }
+          - label: States
+            items:
+              - { label: Open }
+          - label: Keyboard
+            items:
+              - { label: Escape closes }
+              - { label: Focus moves in on open and stays inside }
+              - { label: Focus goes back to the row on close }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Panel.Root: open state, and the placement. Panel.Trigger opens it."
+          - term: container
+            definition: "Panel.Container: the portal, the blurred blanket and the placement."
+          - term: card
+            definition: "Panel.Content: 400px, neutral subtle, a border, 12px corners, the large shadow."
+          - term: header
+            definition: "Panel.Header with Panel.Title and Panel.Description, on Slash's dotted gradient, a rule under it."
+          - term: body
+            definition: "Panel.Body: the record, 12px side padding."
+          - term: footer
+            definition: "Panel.Footer: the actions at the end, the main one last. Panel.Close wraps one that closes."
+          - term: close button
+            definition: "Panel.XClose: beside the card."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-record
+            level: should
+            statement: Show one record in a panel, opened from its row, and keep the list beside it.
+          - level: must
+            statement: Give every panel a title.
+            tags: [accessibility]
+          - level: should
+            statement: Put the decision in the footer, like Reject then Approve, and close the panel once it's made.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: panel#one-record
+            statement: "Control it from the open record: `<Panel.Root open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>`, then `<Panel.Container><Panel.XClose /><Panel.Content>` with Header (and a Panel.Title), Body and Footer."
+          - level: should
+            statement: "Wrap a footer button that only closes in `<Panel.Close>`; run the main action from its own onClick and close when it's done."
+    uses:
+      - to: icon-button
+      - to: color.bg.blanket
+      - to: color.bg.neutral.subtle.default
+      - to: shadow.lg
+      - to: radius.xl
+      - to: space.panel

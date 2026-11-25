@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: shadow
+    name: Shadows
+    description: Soft warm drop shadows from sm to 2xl, an inner shadow, and the bevel on Slash's solid CTA and destructive buttons.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: extracted
+        author: generated
+        note: >-
+          Copied as data from Slash's design system v2 (--shadow-drop-shadow-*, --shadow-inner-shadow-sm,
+          --shadow-cta-*). Drift: the drop shadows lose Slash's doubled name, so shadow-drop-shadow-sm is shadow-sm
+          here; Tailwind's own shadow-lg, which Slash's panel used, is this lg. The table, alert, chart and select
+          shadows are left out until a component needs them.
+    sections:
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: shadow-by-height
+            level: should
+            statement: Lift controls with sm, menus, popovers and panels with lg, dialogs with xl. A shadow sits on top of a border, not instead of one.
+          - level: should
+            statement: Leave the CTA bevels to the Button component.
+          - level: must-not
+            statement: Shadow a thing that sits flat on its surface, like a table or a tag.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            refines:
+              - to: shadow#shadow-by-height
+            statement: "Shadows are `shadow-sm`, `shadow-md`, `shadow-lg`, `shadow-xl`, `shadow-2xl` and `shadow-inner-sm`. Slash's `shadow-drop-shadow-*` names are these without the prefix."
+    uses:
+      - to: border
+
+  # Tokens
+  - kind: token
+    id: shadow.sm
+    name: Shadow sm
+    description: "Lifts a control off the surface: inputs, selects and solid buttons."
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/sm
+    metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-sm } }
+  - kind: token
+    id: shadow.md
+    name: Shadow md
+    description: "A pressed solid button, tooltips."
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/md
+    metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-md } }
+  - kind: token
+    id: shadow.lg
+    name: Shadow lg
+    description: "Panels, menus and popovers."
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/lg
+    metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-lg } }
+  - kind: token
+    id: shadow.xl
+    name: Shadow xl
+    description: Dialogs.
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/xl
+    metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-xl } }
+  - kind: token
+    id: shadow.2xl
+    name: Shadow 2xl
+    description: The highest surfaces.
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/2xl
+    metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-2xl } }
+  - kind: token
+    id: shadow.inner.sm
+    name: Inner sm
+    description: A well pressed into the surface.
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/inner/sm
+    metadata: { group: shadow.inner, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-inner-sm } }
+  - kind: token
+    id: shadow.cta.neutral.default
+    name: Cta neutral default
+    description: The CTA button at rest.
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/cta/neutral/default
+    metadata: { group: shadow.cta.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-cta-neutral-default } }
+  - kind: token
+    id: shadow.cta.neutral.pressed
+    name: Cta neutral pressed
+    description: "The CTA button pressed, lightly."
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/cta/neutral/pressed
+    metadata: { group: shadow.cta.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-cta-neutral-pressed } }
+  - kind: token
+    id: shadow.cta.neutral.active
+    name: Cta neutral active
+    description: The CTA button while pressed.
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/cta/neutral/active
+    metadata: { group: shadow.cta.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-cta-neutral-active } }
+  - kind: token
+    id: shadow.cta.destructive.default
+    name: Cta destructive default
+    description: The destructive button at rest.
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/cta/destructive/default
+    metadata: { group: shadow.cta.destructive, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-cta-destructive-default } }
+  - kind: token
+    id: shadow.cta.destructive.pressed
+    name: Cta destructive pressed
+    description: "The destructive button pressed, lightly."
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/cta/destructive/pressed
+    metadata: { group: shadow.cta.destructive, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-cta-destructive-pressed } }
+  - kind: token
+    id: shadow.cta.destructive.active
+    name: Cta destructive active
+    description: The destructive button while pressed.
+    tokenType: shadow
+    source: ../tokens/shadow.tokens.json#/shadow/cta/destructive/active
+    metadata: { group: shadow.cta.destructive, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: shadow-cta-destructive-active } }

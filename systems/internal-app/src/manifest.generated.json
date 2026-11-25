@@ -522,7 +522,7 @@
     },
     {
       "path": "manifest/components/breadcrumbs.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: breadcrumbs\n    name: Breadcrumbs\n    description: Where a page sits, as links back up, split by slashes. The last crumb is the page you're on. A crumb can carry a caret to switch to its siblings, and a long trail folds its middle into a menu.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Split out of the page header's trail. API after Geist's Breadcrumb, React Aria's Breadcrumbs and the WAI-ARIA breadcrumb pattern; shape, sizes and the switcher from the Breadcrumbs artboard on the Components page in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/breadcrumbs.tsx\n    imports:\n      - platform: react\n        code: import { Breadcrumbs, Breadcrumb } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The text style of the whole trail.\n        values:\n          - id: md\n            description: \"`text-label-14-medium`. The default, on its own above content or in a panel.\"\n          - id: lg\n            description: \"`text-label-16-medium`. Beside a page's title, in the page header.\"\n      - kind: boolean\n        traitType: variant\n        id: switcher\n        name: Switcher\n        description: A caret right after a crumb's name opens a menu of its siblings, like the other design systems, with a check on this one. The name still links to its page; only the caret switches.\n      - kind: boolean\n        traitType: variant\n        id: folded\n        name: Folded\n        description: Past `maxItems` crumbs (4 by default), the first crumb and the last few stay, and the ones between fold into a \"…\" button that opens a menu of their links.\n      - kind: boolean\n        traitType: variant\n        id: heading\n        name: Heading\n        description: The current crumb is the page's h1, as in the page header.\n      - kind: boolean\n        traitType: state\n        id: current\n        name: Current\n        description: The last crumb. Primary, `aria-current=\"page\"`, and never a link.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A link gets a `bg-muted` fill and turns primary; so do the fold and the caret. Plain text and the current crumb don't change.\n      - kind: boolean\n        traitType: state\n        id: truncated\n        name: Truncated\n        description: A crumb that doesn't fit ends in \"…\". Earlier crumbs stop at 192px and give up their room first, down to a letter; the current crumb truncates last.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a trail has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Sizes\n            items:\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Crumbs\n            items:\n              - { label: Link, example: trail }\n              - { label: Plain text, example: plain-text }\n              - { label: Current, example: trail }\n              - { label: Heading, example: page-header }\n              - { label: Switcher, example: switch-spaces }\n          - label: Long trails\n            items:\n              - { label: Truncated, example: long-names }\n              - { label: Folded, example: folded }\n          - label: States\n            items:\n              - label: Hover\n              - label: Keyboard focus\n              - { label: Switcher open, example: switch-spaces }\n              - { label: Fold open, example: folded }\n          - label: Keyboard\n            items:\n              - label: Tab moves through the links, the carets and the fold\n              - label: Enter opens a link\n              - label: Enter or Space opens a menu, arrow keys move in it\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: landmark\n            definition: A `nav` named \"Breadcrumb\", around an ordered list with one item per crumb. It sits 4px left, so the first crumb's text lines up with what's beside it.\n          - term: crumb\n            definition: Padded 4px across and 2px down, `rounded-sm`, so a hover fill and the focus ring sit around the text without moving it.\n          - term: link\n            definition: A crumb above this page. Tertiary; `bg-muted` and primary on hover.\n          - term: plain text\n            definition: A level with no page of its own, like Components. Tertiary, not a link, no hover.\n          - term: separator\n            definition: A \"/\" before every crumb but the first, tertiary, hidden from screen readers. 6px from the text on each side, 8px at lg.\n          - term: current\n            definition: The last crumb, the page you're on. Primary; every crumb is medium weight, so the color alone sets it apart.\n          - term: switcher\n            definition: Optional. A 20 × 24 button with a 12px up-down caret, right after a crumb's name. Its menu, 200px wide, lists the siblings under a label, with a check on this one.\n          - term: fold\n            definition: Optional. A \"…\" button after the first crumb, 24 × 24 (28 × 24 at lg), with a menu of the crumbs it hides.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: last-is-current\n            level: must\n            statement: End the trail with the page you're on. Every crumb before it links to its page, unless that level has no page.\n          - level: should\n            statement: Start at the top of the space, not at the space itself. The switcher already says which space you're in.\n          - level: should\n            statement: Use crumbs for a hierarchy, where each crumb is the parent of the next. For views of the same thing, use tabs.\n          - id: switcher-siblings\n            level: should\n            statement: Give a crumb a switcher when people move between its siblings often, like design systems. Keep it to one switcher per trail.\n          - level: should-not\n            statement: Show a trail of one. With no parent, the title alone says where you are.\n          - level: may\n            statement: Lower `maxItems` where room is short, like a narrow panel.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: breadcrumbs#last-is-current\n            statement: Put every crumb in one `Breadcrumbs`, top first. Give a `Breadcrumb` an `href`, or `render={<Link href=\"…\" />}` for Next links; leave both off for a level with no page. Don't give the last one a link; it becomes the current page on its own.\n          - level: must\n            statement: Never write the \"/\" yourself, and never wrap `Breadcrumbs` in another `nav`. It draws the separators and is its own landmark.\n          - level: must\n            refines:\n              - to: breadcrumbs#switcher-siblings\n            statement: \"For a switcher, pass `switcher={{ label, items: [{ value, name }], value, onValueChange }}` to the crumb. `items` holds every sibling, this one included; navigate in `onValueChange`.\"\n          - level: should\n            statement: In a page header, pass the crumbs to `PageHeader`'s `breadcrumbs`; it adds the title as the current crumb, as the page's h1.\n    uses:\n      - to: menu\n      - to: type.label.14\n      - to: type.label.16\n      - to: font.weight.medium\n      - to: color.content.tertiary\n      - to: color.content.primary\n      - to: color.bg.muted\n      - to: radius.sm\n      - to: color.focus\n    alternatives:\n      - to: tabs\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: breadcrumbs\n    name: Breadcrumbs\n    description: Where a page sits, as links back up, split by slashes. The last crumb is the page you're on. A crumb can carry a caret to switch to its siblings, and a long trail folds its middle into a menu.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Split out of the page header's trail. API after Geist's Breadcrumb, React Aria's Breadcrumbs and the WAI-ARIA breadcrumb pattern; shape, sizes and the switcher from the Breadcrumbs artboard on the Components page in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/breadcrumbs.tsx\n    imports:\n      - platform: react\n        code: import { Breadcrumbs, Breadcrumb } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The text style of the whole trail.\n        values:\n          - id: md\n            description: \"`text-label-14-medium`. The default, on its own above content or in a panel.\"\n          - id: lg\n            description: \"`text-label-16-medium`. Beside a page's title, in the page header.\"\n      - kind: boolean\n        traitType: variant\n        id: switcher\n        name: Switcher\n        description: A caret right after a crumb's name opens a menu of its siblings, like the other design systems, with a check on this one. The name still links to its page; only the caret switches.\n      - kind: boolean\n        traitType: variant\n        id: folded\n        name: Folded\n        description: Past `maxItems` crumbs (4 by default), the first crumb and the last few stay, and the ones between fold into a \"…\" button that opens a menu of their links.\n      - kind: boolean\n        traitType: variant\n        id: heading\n        name: Heading\n        description: The current crumb is the page's h1, as in the page header.\n      - kind: boolean\n        traitType: state\n        id: current\n        name: Current\n        description: The last crumb. Primary, `aria-current=\"page\"`, and never a link.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A link gets a `bg-muted` fill and turns primary; so do the fold and the caret. Plain text and the current crumb don't change.\n      - kind: boolean\n        traitType: state\n        id: truncated\n        name: Truncated\n        description: A crumb that doesn't fit ends in \"…\". Earlier crumbs stop at 192px and give up their room first, down to a letter; the current crumb truncates last.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a trail has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Sizes\n            items:\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Crumbs\n            items:\n              - { label: Link, example: trail }\n              - { label: Plain text, example: plain-text }\n              - { label: Current, example: trail }\n              - { label: Heading, example: page-header }\n              - { label: Switcher, example: switch-spaces }\n          - label: Long trails\n            items:\n              - { label: Truncated, example: long-names }\n              - { label: Folded, example: folded }\n          - label: States\n            items:\n              - label: Hover\n              - label: Keyboard focus\n              - { label: Switcher open, example: switch-spaces }\n              - { label: Fold open, example: folded }\n          - label: Keyboard\n            items:\n              - label: Tab moves through the links, the carets and the fold\n              - label: Enter opens a link\n              - label: Enter or Space opens a menu, arrow keys move in it\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: landmark\n            definition: A `nav` named \"Breadcrumb\", around an ordered list with one item per crumb. It sits 4px left, so the first crumb's text lines up with what's beside it.\n          - term: crumb\n            definition: Padded 4px across and 2px down, `rounded-sm`, so a hover fill and the focus ring sit around the text without moving it.\n          - term: link\n            definition: A crumb above this page. Tertiary; `bg-muted` and primary on hover.\n          - term: plain text\n            definition: A level with no page of its own, like Components. Tertiary, not a link, no hover.\n          - term: separator\n            definition: A \"/\" before every crumb but the first, tertiary, hidden from screen readers. 6px from the text on each side, 8px at lg.\n          - term: current\n            definition: The last crumb, the page you're on. Primary; every crumb is medium weight, so the color alone sets it apart.\n          - term: switcher\n            definition: Optional. A muted icon button right after a crumb's name, 24px square at both sizes, as tall as a crumb, with no tooltip. Its up-down caret is 12px, smaller than an icon button's 16px, so it sits within the text. Its menu, 200px wide, lists the siblings under a label, with a check on this one.\n          - term: fold\n            definition: Optional. A muted icon button with a 16px \"…\", after the first crumb. 24px square at both sizes, with no tooltip. Its menu lists the crumbs it hides.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: last-is-current\n            level: must\n            statement: End the trail with the page you're on. Every crumb before it links to its page, unless that level has no page.\n          - level: should\n            statement: Start at the top of the space, not at the space itself. The switcher already says which space you're in.\n          - level: should\n            statement: Use crumbs for a hierarchy, where each crumb is the parent of the next. For views of the same thing, use tabs.\n          - id: switcher-siblings\n            level: should\n            statement: Give a crumb a switcher when people move between its siblings often, like design systems. Keep it to one switcher per trail.\n          - level: should-not\n            statement: Show a trail of one. With no parent, the title alone says where you are.\n          - level: may\n            statement: Lower `maxItems` where room is short, like a narrow panel.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: breadcrumbs#last-is-current\n            statement: Put every crumb in one `Breadcrumbs`, top first. Give a `Breadcrumb` an `href`, or `render={<Link href=\"…\" />}` for Next links; leave both off for a level with no page. Don't give the last one a link; it becomes the current page on its own.\n          - level: must\n            statement: Never write the \"/\" yourself, and never wrap `Breadcrumbs` in another `nav`. It draws the separators and is its own landmark.\n          - level: must\n            refines:\n              - to: breadcrumbs#switcher-siblings\n            statement: \"For a switcher, pass `switcher={{ label, items: [{ value, name }], value, onValueChange }}` to the crumb. `items` holds every sibling, this one included; navigate in `onValueChange`.\"\n          - level: should\n            statement: In a page header, pass the crumbs to `PageHeader`'s `breadcrumbs`; it adds the title as the current crumb, as the page's h1.\n    uses:\n      - to: menu\n      - to: icon-button\n      - to: type.label.14\n      - to: type.label.16\n      - to: font.weight.medium\n      - to: color.content.tertiary\n      - to: color.content.primary\n      - to: color.bg.muted\n      - to: radius.sm\n      - to: color.focus\n    alternatives:\n      - to: tabs\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -755,11 +755,11 @@
                   },
                   {
                     "term": "switcher",
-                    "definition": "Optional. A 20 × 24 button with a 12px up-down caret, right after a crumb's name. Its menu, 200px wide, lists the siblings under a label, with a check on this one."
+                    "definition": "Optional. A muted icon button right after a crumb's name, 24px square at both sizes, as tall as a crumb, with no tooltip. Its up-down caret is 12px, smaller than an icon button's 16px, so it sits within the text. Its menu, 200px wide, lists the siblings under a label, with a check on this one."
                   },
                   {
                     "term": "fold",
-                    "definition": "Optional. A \"…\" button after the first crumb, 24 × 24 (28 × 24 at lg), with a menu of the crumbs it hides."
+                    "definition": "Optional. A muted icon button with a 16px \"…\", after the first crumb. 24px square at both sizes, with no tooltip. Its menu lists the crumbs it hides."
                   }
                 ]
               },
@@ -833,6 +833,9 @@
             "uses": [
               {
                 "to": "menu"
+              },
+              {
+                "to": "icon-button"
               },
               {
                 "to": "type.label.14"
@@ -2254,7 +2257,7 @@
     },
     {
       "path": "manifest/components/icon-button.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action shown as an icon alone, like search, close or copy. Its label shows in a tooltip.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the search, close and copy buttons in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much it stands out.\n        values:\n          - id: ghost\n            description: The default. Gray icon, no fill until hovered.\n          - id: secondary\n            description: Bordered, like a default button.\n          - id: primary\n            description: Solid, inverse. Rare; for a main action that has no room for a label.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square control.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Inside code blocks, dialog headers and dense rows.\n          - id: lg\n            description: 36px.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: Shows the label on hover and focus. On by default.\n      - kind: boolean\n        traitType: state\n        id: hover\n        description: The icon darkens and a fill appears.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Menu open\n        description: Stays filled while the menu or popover it opens is open.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        description: Gray icon, no hover.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square `size-control-*`, `rounded-sm`.\n          - term: icon\n            definition: 16px Phosphor, regular weight.\n          - term: tooltip\n            definition: The label, on hover and keyboard focus.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: needs-label\n            level: must\n            statement: Give every icon button a label that says what it does, like \"Search\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon button only when the icon is well known. Otherwise use a button with a label.\n          - level: should-not\n            statement: Turn the tooltip off, unless the label is already visible next to it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#needs-label\n            statement: \"`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized.\"\n          - level: should\n            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`.\n    uses:\n      - to: tooltip\n      - to: size.control.md\n      - to: radius.sm\n      - to: icons\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action shown as an icon alone, like search, close or copy. Its label shows in a tooltip.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the search, close and copy buttons in the Paper drafts. The muted variant and the xs size from the breadcrumbs' fold and caret.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much it stands out.\n        values:\n          - id: ghost\n            description: The default. Gray icon, no fill until hovered.\n          - id: muted\n            description: Quieter than ghost. A tertiary icon, for a button among tertiary text, like a breadcrumb's fold and caret. The same fill on hover.\n          - id: secondary\n            description: Bordered, like a default button.\n          - id: primary\n            description: Solid, inverse. Rare; for a main action that has no room for a label.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square control, as wide as it is tall. The icon is 16px at every size.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: xs\n            description: 24px. In a line of text, like a breadcrumb's fold and caret.\n          - id: sm\n            description: 28px. Inside code blocks, dialog headers and dense rows.\n          - id: lg\n            description: 36px.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: Shows the label on hover and focus. On by default.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The icon darkens and a fill appears.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Menu open\n        description: Stays filled while the menu or popover it opens is open.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray icon, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything an icon button has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: ghost, example: variants }\n              - { label: muted, example: variants }\n              - { label: secondary, example: variants }\n              - { label: primary, example: variants }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Content\n            items:\n              - { label: Icon, example: variants }\n              - { label: Tooltip, example: tooltip }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Menu open, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n              - { label: Enter or Space opens the menu it triggers, example: states }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square `size-control-*`, 24 to 36px, `rounded-sm`. One fixed width and height per size, never padding.\n          - term: icon\n            definition: 16px Phosphor, regular weight, at every size.\n          - term: tooltip\n            definition: The label, on hover and keyboard focus.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: needs-label\n            level: must\n            statement: Give every icon button a label that says what it does, like \"Search\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon button only when the icon is well known. Otherwise use a button with a label.\n          - level: should\n            statement: Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else.\n          - level: should-not\n            statement: Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#needs-label\n            statement: \"`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set.\"\n          - level: should\n            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button.\n    uses:\n      - to: tooltip\n      - to: size.control.xs\n      - to: size.control.md\n      - to: size.icon.md\n      - to: radius.sm\n      - to: icons\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -2276,7 +2279,7 @@
               "origin": {
                 "method": "generated",
                 "author": "generated",
-                "note": "From the search, close and copy buttons in the Paper drafts."
+                "note": "From the search, close and copy buttons in the Paper drafts. The muted variant and the xs size from the breadcrumbs' fold and caret."
               }
             },
             "sourceFiles": [
@@ -2305,6 +2308,10 @@
                     "description": "The default. Gray icon, no fill until hovered."
                   },
                   {
+                    "id": "muted",
+                    "description": "Quieter than ghost. A tertiary icon, for a button among tertiary text, like a breadcrumb's fold and caret. The same fill on hover."
+                  },
+                  {
                     "id": "secondary",
                     "description": "Bordered, like a default button."
                   },
@@ -2319,11 +2326,15 @@
                 "traitType": "variant",
                 "id": "size",
                 "name": "Size",
-                "description": "A square control.",
+                "description": "A square control, as wide as it is tall. The icon is 16px at every size.",
                 "values": [
                   {
                     "id": "md",
                     "description": "32px. The default."
+                  },
+                  {
+                    "id": "xs",
+                    "description": "24px. In a line of text, like a breadcrumb's fold and caret."
                   },
                   {
                     "id": "sm",
@@ -2346,6 +2357,7 @@
                 "kind": "boolean",
                 "traitType": "state",
                 "id": "hover",
+                "name": "Hover",
                 "description": "The icon darkens and a fill appears."
               },
               {
@@ -2359,10 +2371,120 @@
                 "kind": "boolean",
                 "traitType": "state",
                 "id": "disabled",
+                "name": "Disabled",
                 "description": "Gray icon, no hover."
               }
             ],
             "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything an icon button has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "ghost",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "muted",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "secondary",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "primary",
+                        "example": "variants"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "xs",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Icon",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "Tooltip",
+                        "example": "tooltip"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover"
+                      },
+                      {
+                        "label": "Pressed"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "Menu open",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Enter"
+                      },
+                      {
+                        "label": "Space"
+                      },
+                      {
+                        "label": "Enter or Space opens the menu it triggers",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
               {
                 "kind": "definitions",
                 "context": "anatomy",
@@ -2371,11 +2493,11 @@
                 "items": [
                   {
                     "term": "container",
-                    "definition": "A square `size-control-*`, `rounded-sm`."
+                    "definition": "A square `size-control-*`, 24 to 36px, `rounded-sm`. One fixed width and height per size, never padding."
                   },
                   {
                     "term": "icon",
-                    "definition": "16px Phosphor, regular weight."
+                    "definition": "16px Phosphor, regular weight, at every size."
                   },
                   {
                     "term": "tooltip",
@@ -2401,8 +2523,12 @@
                     "statement": "Use an icon button only when the icon is well known. Otherwise use a button with a label."
                   },
                   {
+                    "level": "should",
+                    "statement": "Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else."
+                  },
+                  {
                     "level": "should-not",
-                    "statement": "Turn the tooltip off, unless the label is already visible next to it."
+                    "statement": "Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret."
                   }
                 ]
               },
@@ -2418,11 +2544,11 @@
                         "to": "icon-button#needs-label"
                       }
                     ],
-                    "statement": "`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized."
+                    "statement": "`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set."
                   },
                   {
                     "level": "should",
-                    "statement": "To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`."
+                    "statement": "To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button."
                   }
                 ]
               }
@@ -2432,7 +2558,13 @@
                 "to": "tooltip"
               },
               {
+                "to": "size.control.xs"
+              },
+              {
                 "to": "size.control.md"
+              },
+              {
+                "to": "size.icon.md"
               },
               {
                 "to": "radius.sm"
@@ -6393,7 +6525,7 @@
     },
     {
       "path": "manifest/foundations/size.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: size\n    name: Sizes\n    description: Fixed sizes for icons, avatars and controls, and four layout widths. Rows and headers have no fixed height; they grow from their padding.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Taken from the Review app screens in Paper. Paper's 30px search and filters are 32px here.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Use the size token for an icon, avatar, control or layout width instead of a number, so one change reaches every screen.\n          - level: should\n            statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel.\n          - id: rows-grow\n            level: must\n            statement: Let rows, table headers and page headers grow from their padding and line height. If one needs a minimum, set a min-height in its component, not a token.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md` and `w-sidebar`. There are no row or header heights; size those with padding (`py-*`) and a text style.\n\n  - kind: token\n    id: size.icon.sm\n    name: Icon small\n    description: Icons inside badges, carets and small buttons. 12px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/sm\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-sm } }\n  - kind: token\n    id: size.icon.md\n    name: Icon\n    description: The default icon size. 16px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/md\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-md } }\n  - kind: token\n    id: size.avatar.sm\n    name: Avatar small\n    description: People in tables, menus and the account box. 20px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/sm\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-sm } }\n  - kind: token\n    id: size.avatar.md\n    name: Avatar\n    description: The avatar tile that starts a canvas row. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/md\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-md } }\n  - kind: token\n    id: size.avatar.lg\n    name: Avatar large\n    description: A person's detail panel header. 40px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/lg\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-lg } }\n  - kind: token\n    id: size.control.sm\n    name: Control small\n    description: Nav items and segments inside a segmented control. 28px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/sm\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-sm } }\n  - kind: token\n    id: size.control.md\n    name: Control\n    description: Buttons, inputs, filters and the space switcher. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/md\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-md } }\n  - kind: token\n    id: size.control.lg\n    name: Control large\n    description: Selects in a side panel and the account box. 36px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/lg\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-lg } }\n  - kind: token\n    id: size.sidebar\n    name: Sidebar\n    description: The navigation panel. 248px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/sidebar\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-sidebar } }\n  - kind: token\n    id: size.panel\n    name: Detail panel\n    description: A detail panel on the right. 320px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/panel\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-panel } }\n  - kind: token\n    id: size.popover\n    name: Popover\n    description: Popovers and menus with descriptions. 300px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/popover\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-popover } }\n  - kind: token\n    id: size.dialog\n    name: Dialog\n    description: A dialog. 520px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/dialog\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-dialog } }\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: size\n    name: Sizes\n    description: Fixed sizes for icons, avatars and controls, and four layout widths. Rows and headers have no fixed height; they grow from their padding.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: generated\n        author: generated\n        note: Taken from the Review app screens in Paper. Paper's 30px search and filters are 32px here.\n    sections:\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must\n            statement: Use the size token for an icon, avatar, control or layout width instead of a number, so one change reaches every screen.\n          - level: should\n            statement: Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel, and extra small (24px) for an icon button in a line of text.\n          - id: rows-grow\n            level: must\n            statement: Let rows, table headers and page headers grow from their padding and line height. If one needs a minimum, set a min-height in its component, not a token.\n      - kind: guidelines\n        for: agent\n        title: Tailwind\n        items:\n          - level: must\n            statement: Sizes are named utilities, like `size-icon-md`, `size-avatar-sm`, `h-control-md` and `w-sidebar`. There are no row or header heights; size those with padding (`py-*`) and a text style.\n\n  - kind: token\n    id: size.icon.sm\n    name: Icon small\n    description: Icons inside badges, carets and small buttons. 12px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/sm\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-sm } }\n  - kind: token\n    id: size.icon.md\n    name: Icon\n    description: The default icon size. 16px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/icon/md\n    metadata: { group: size.icon, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-icon-md } }\n  - kind: token\n    id: size.avatar.sm\n    name: Avatar small\n    description: People in tables, menus and the account box. 20px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/sm\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-sm } }\n  - kind: token\n    id: size.avatar.md\n    name: Avatar\n    description: The avatar tile that starts a canvas row. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/md\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-md } }\n  - kind: token\n    id: size.avatar.lg\n    name: Avatar large\n    description: A person's detail panel header. 40px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/avatar/lg\n    metadata: { group: size.avatar, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: size-avatar-lg } }\n  - kind: token\n    id: size.control.xs\n    name: Control extra small\n    description: Icon buttons in a line of text, like a breadcrumb's fold and caret. 24px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/xs\n    metadata: { group: size.control, since: 0.2.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-xs } }\n  - kind: token\n    id: size.control.sm\n    name: Control small\n    description: Nav items and segments inside a segmented control. 28px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/sm\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-sm } }\n  - kind: token\n    id: size.control.md\n    name: Control\n    description: Buttons, inputs, filters and the space switcher. 32px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/md\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-md } }\n  - kind: token\n    id: size.control.lg\n    name: Control large\n    description: Selects in a side panel and the account box. 36px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/control/lg\n    metadata: { group: size.control, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: h-control-lg } }\n  - kind: token\n    id: size.sidebar\n    name: Sidebar\n    description: The navigation panel. 248px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/sidebar\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-sidebar } }\n  - kind: token\n    id: size.panel\n    name: Detail panel\n    description: A detail panel on the right. 320px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/panel\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-panel } }\n  - kind: token\n    id: size.popover\n    name: Popover\n    description: Popovers and menus with descriptions. 300px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/popover\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-popover } }\n  - kind: token\n    id: size.dialog\n    name: Dialog\n    description: A dialog. 520px.\n    tokenType: dimension\n    source: ../tokens/size.tokens.json#/size/dialog\n    metadata: { group: size, since: 0.1.0, status: { status: experimental } }\n    $extensions: { slash-universe.tailwind: { utility: w-dialog } }\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -6429,7 +6561,7 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel."
+                    "statement": "Use a medium control (32px) by default. Small (28px) is for nav items and segments, large (36px) for a select in a side panel, and extra small (24px) for an icon button in a line of text."
                   },
                   {
                     "id": "rows-grow",
@@ -6548,6 +6680,26 @@
             "$extensions": {
               "slash-universe.tailwind": {
                 "utility": "size-avatar-lg"
+              }
+            }
+          },
+          {
+            "kind": "token",
+            "id": "size.control.xs",
+            "name": "Control extra small",
+            "description": "Icon buttons in a line of text, like a breadcrumb's fold and caret. 24px.",
+            "tokenType": "dimension",
+            "source": "../tokens/size.tokens.json#/size/control/xs",
+            "metadata": {
+              "group": "size.control",
+              "since": "0.2.0",
+              "status": {
+                "status": "experimental"
+              }
+            },
+            "$extensions": {
+              "slash-universe.tailwind": {
+                "utility": "h-control-xs"
               }
             }
           },

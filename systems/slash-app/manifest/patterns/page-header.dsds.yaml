@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: page-header
+    name: Page header
+    description: The top of a Slash page. An icon in a tile and the page's title on the left, its actions on the right, a rule under it; a toolbar row for search and filters can follow, with tabs between them.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      tags: [pattern]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Slash's design system v2 has no page header; this follows its facelift pages' title row and toolbar (the
+          prototyping app's PageHeaderBar, PageToolbar and PageTitle, which is a one-item BreadcrumbV2). Drift: one
+          compound with the title, actions and toolbar as parts; the icon tile is filled with the icon in neutral normal
+          active, as the highlighted breadcrumb draws it.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "PageHeader.Root: the title row, page padding (24px), 16px top and bottom, a rule under it unless `bordered={false}`, like when tabs follow."
+          - term: title
+            definition: "PageHeader.Title: a 24px tile with the page's icon, and the page's h1. Title medium by default; small is body medium, large is h3 semibold."
+          - term: actions
+            definition: "PageHeader.Actions: the page's buttons, the main one last."
+          - term: toolbar
+            definition: "PageHeader.Toolbar: a row of its own for search and filters, with `right` for what goes at its end."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: title-names-page
+            level: must
+            statement: Name the page in its title, the same as its nav item.
+          - level: should
+            statement: Give the page the icon its nav item has.
+          - level: should
+            statement: Keep page actions to one or two, and put filters in the toolbar, not beside the title.
+          - level: may
+            statement: Put tabs between the header and the toolbar, and drop the header's rule so the tabs' rule is the only one.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: page-header#title-names-page
+            statement: "Write `<PageHeader.Root><PageHeader.Title icon={Lightning}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Root>`, then tabs, then `<PageHeader.Toolbar right={…}>filters</PageHeader.Toolbar>`."
+    uses:
+      - to: button
+      - to: tabs
+      - to: input
+      - to: space.page
+      - to: typography.title.medium
+    refs:
+      - href: ../../src/patterns/page-header.tsx
+        rel: source
+        role: react

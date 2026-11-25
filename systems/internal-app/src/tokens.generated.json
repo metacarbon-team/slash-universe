@@ -5030,6 +5030,23 @@
     "themes": {}
   },
   {
+    "id": "size.control.xs",
+    "type": "dimension",
+    "description": "Icon buttons in a line of text, like a breadcrumb's fold and caret.",
+    "aliasOf": null,
+    "css": "24px",
+    "oklch": null,
+    "value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "cssVar": "--spacing-control-xs",
+    "utility": "h-control-xs",
+    "palette": false,
+    "source": "manifest/tokens/size.tokens.json#/size/control/xs",
+    "themes": {}
+  },
+  {
     "id": "size.control.sm",
     "type": "dimension",
     "description": "Nav items and segments inside a segmented control.",

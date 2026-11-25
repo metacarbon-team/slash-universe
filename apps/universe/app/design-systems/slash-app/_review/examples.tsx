@@ -1,0 +1,572 @@
+"use client";
+
+// Slash app's examples and playgrounds, on the same canvases as Internal app's. What's on a canvas
+// renders in a frame that loads Slash app's published version (see ../../_review/frame), so its
+// styles never meet the page's. Each canvas's id is "example-" plus the id its spec tree links to.
+
+import { CanvasPlayground, control } from "@slash-universe/internal-app";
+import { SystemFrame } from "../../_review/frame/system-frame";
+import { h, icon, itemsJsx, noop, toJsx, wait, type FrameItem, type Tree } from "../../_review/frame/tree";
+
+const SYSTEM = "slash-app";
+
+type Canvas = {
+  id: string;
+  title: string;
+  description: string;
+  items: FrameItem[];
+  layout?: "row" | "fill";
+  /** For things that open over the canvas, like a select's list or a panel. */
+  minHeight?: number;
+};
+
+// ---- Examples ------------------------------------------------------------------------------
+
+const BUTTON: Canvas[] = [
+  {
+    id: "variants",
+    title: "Solid",
+    description: "CTA for the one main action, neutral for most, filter in a toolbar, accent for a brand moment, destructive to delete or reject.",
+    items: [
+      { caption: "solid-cta", tree: h("Button", { variant: "solid-cta" }, "Approve") },
+      { caption: "solid-neutral", tree: h("Button", { variant: "solid-neutral" }, "Export") },
+      { caption: "solid-filter", tree: h("Button", { variant: "solid-filter" }, "Created") },
+      { caption: "solid-accent", tree: h("Button", { variant: "solid-accent" }, "Upgrade") },
+      { caption: "solid-destructive", tree: h("Button", { variant: "solid-destructive" }, "Delete card") },
+      { caption: "solid-destructive-subtle", tree: h("Button", { variant: "solid-destructive-subtle" }, "Reject") },
+    ],
+  },
+  {
+    id: "ghost-and-link",
+    title: "Ghost and link",
+    description: "Quiet actions in rows and toolbars; links inside text, with no height of their own.",
+    items: [
+      { caption: "ghost-neutral", tree: h("Button", { variant: "ghost-neutral" }, "Clear filters") },
+      { caption: "ghost-accent", tree: h("Button", { variant: "ghost-accent" }, "See all") },
+      { caption: "ghost-destructive", tree: h("Button", { variant: "ghost-destructive" }, "Remove") },
+      { caption: "link-neutral", tree: h("Button", { variant: "link-neutral" }, "Details") },
+      { caption: "link-accent", tree: h("Button", { variant: "link-accent" }, "View the policy") },
+      { caption: "link-destructive", tree: h("Button", { variant: "link-destructive" }, "Cancel request") },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Medium, 32px, is the default. Small for rows, large beside a 40px input, extra large for a hero action.",
+    items: (["sm", "md", "lg", "xl"] as const).map((size) => ({ caption: size, tree: h("Button", { variant: "solid-cta", size }, h("Button.Icon", { icon: icon("Check") }), "Approve") })),
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "A filter that's on, loading, disabled, and an action that returns a promise: it spins until it settles.",
+    items: [
+      { caption: "isSelected", tree: h("Button", { variant: "solid-filter", isSelected: true }, h("Button.Icon", { icon: icon("ListBullets") }), "Type: Card request") },
+      { caption: "loading", tree: h("Button", { variant: "solid-neutral", loading: true }, "Saving") },
+      { caption: "disabled", tree: h("Button", { variant: "solid-cta", disabled: true }, "Approve") },
+      { caption: "onClick promise", tree: h("Button", { variant: "solid-cta", onClick: wait(1500) }, "Click me") },
+    ],
+  },
+];
+
+const ICON_BUTTON: Canvas[] = [
+  {
+    id: "variants",
+    title: "Variants",
+    description: "Ghost by default, for actions in rows and toolbars; solid where it needs an edge, like the close button beside a panel.",
+    items: [
+      { caption: "ghost-neutral", tree: h("IconButton", { icon: icon("DotsThree"), label: "More actions" }) },
+      { caption: "solid-neutral", tree: h("IconButton", { icon: icon("X"), label: "Close", variant: "solid-neutral" }) },
+      { caption: "solid-cta", tree: h("IconButton", { icon: icon("Plus"), label: "New request", variant: "solid-cta" }) },
+      { caption: "solid-filter", tree: h("IconButton", { icon: icon("Funnel"), label: "Filters", variant: "solid-filter" }) },
+      { caption: "ghost-destructive", tree: h("IconButton", { icon: icon("Trash"), label: "Delete", variant: "ghost-destructive" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Squares of 24, 32 and 40px, with a 14, 16 or 20px icon. Hover one for its tooltip.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({ caption: size, tree: h("IconButton", { icon: icon("Gear"), label: "Settings", variant: "solid-neutral", size }) })),
+  },
+];
+
+const TAG_COLORS = ["neutral", "accent", "info", "success", "warning", "danger", "muted"] as const;
+const TAG_LABEL: Record<string, string> = { neutral: "Draft", accent: "New", info: "Processing", success: "Approved", warning: "Needs approval", danger: "Declined", muted: "Archived" };
+
+const TAG: Canvas[] = [
+  {
+    id: "filled",
+    title: "Filled",
+    description: "The default: the color's prominent fill. A color is a state.",
+    items: TAG_COLORS.map((color) => ({ caption: color, tree: h("Tag", { color }, TAG_LABEL[color]) })),
+  },
+  {
+    id: "outlined",
+    title: "Outlined",
+    description: "A border over the subtle fill. Quieter, like a date beside a status.",
+    items: TAG_COLORS.filter((c) => c !== "muted").map((color) => ({ caption: color, tree: h("Tag", { color, type: "outlined" }, TAG_LABEL[color]) })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes and counters",
+    description: "Extra small in dense rows, medium as a chip to act on, and counters for a tab's count, accent when it needs attention.",
+    items: [
+      { caption: "xs", tree: h("Tag", { size: "xs", color: "info" }, "Processing") },
+      { caption: "small", tree: h("Tag", { color: "info" }, "Processing") },
+      { caption: "md", tree: h("Tag", { size: "md", type: "outlined" }, "Maya Chen") },
+      { caption: "counter", tree: h("Tag", { size: "counter", type: "counter", color: "counter" }, "12") },
+      { caption: "counter · accent", tree: h("Tag", { size: "counter", type: "counter", color: "accent" }, "3") },
+    ],
+  },
+  {
+    id: "slots",
+    title: "Slots and radius",
+    description: "Something before or after the label, a remove button, and a pill.",
+    items: [
+      { caption: "leftSlot", tree: h("Tag", { color: "success", leftSlot: h("Icon.CheckCircle", { weight: "fill" }) }, "Approved") },
+      { caption: "removable", tree: h("Tag", { size: "md", type: "outlined", removable: true }, "Ops team") },
+      { caption: "radius full", tree: h("Tag", { color: "warning", radius: "full" }, "Pending") },
+      { caption: "disabled", tree: h("Tag", { color: "neutral", disabled: true }, "Draft") },
+    ],
+  },
+];
+
+const field = (label: string, control: Tree, extra: Tree[] = [], rootProps: Record<string, string> = {}) =>
+  h("Input.Root", Object.keys(rootProps).length ? rootProps : null, h("Input.Label", null, label), control, ...extra);
+
+const INPUT: Canvas[] = [
+  {
+    id: "states",
+    title: "Validation states",
+    description: "Default, error and success, each with its message under the field.",
+    items: [
+      { caption: "default", width: 240, tree: field("Name on card", h("Input.Field", { placeholder: "Maya Chen" }), [h("Input.Caption", null, "As it appears on the card.")]) },
+      {
+        caption: "error",
+        width: 240,
+        tree: field("Limit", h("Input.Field", { defaultValue: "250000" }, h("Input.Left", null, "$")), [h("Input.ErrorMessage", null, "Over the account's limit of $100,000.")], { validationState: "error" }),
+      },
+      {
+        caption: "success",
+        width: 240,
+        tree: field("Routing number", h("Input.Field", { defaultValue: "021000021" }), [h("Input.SuccessMessage", null, "JPMorgan Chase Bank")], { validationState: "success" }),
+      },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Regular, 40px, in forms and panels; small in a toolbar; extra small inline in a row.",
+    items: (["regular", "sm", "xs"] as const).map((size) => ({
+      caption: size,
+      width: 220,
+      tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
+    })),
+  },
+  {
+    id: "parts",
+    title: "Left, right, required, disabled",
+    description: "A sign or an icon before the text, a unit after it, a required star, and a field that can't be changed.",
+    items: [
+      { caption: "Left · Right", width: 220, tree: field("Amount", h("Input.Field", { placeholder: "0.00" }, h("Input.Left", null, "$"), h("Input.Right", null, "USD"))) },
+      { caption: "required", width: 220, tree: h("Input.Root", null, h("Input.Label", { required: true }, "Merchant"), h("Input.Field", { placeholder: "Figma" })) },
+      { caption: "disabled", width: 220, tree: field("Account", h("Input.Field", { defaultValue: "Operating ••4821", disabled: true })) },
+    ],
+  },
+];
+
+const CARDS = [
+  { value: "ops", label: "Operations card" },
+  { value: "travel", label: "Travel card" },
+  { value: "ads", label: "Ads card" },
+];
+const select = (rootProps: Record<string, unknown> = {}, placeholder?: string) =>
+  h(
+    "Select.Root",
+    { items: CARDS, ...rootProps },
+    h("Select.Trigger", null, h("Select.Value", placeholder ? { placeholder } : null), h("Select.Icon")),
+    h("Select.Content", null, ...CARDS.map((c) => h("Select.Item", { value: c.value }, c.label))),
+  );
+
+const SELECT: Canvas[] = [
+  {
+    id: "default",
+    title: "In a field",
+    description: "Inside an Input.Root, the trigger takes the field's label, size and state. Open it: the pick has a gold check.",
+    minHeight: 230,
+    items: [
+      { caption: "picked", width: 240, tree: h("Input.Root", null, h("Input.Label", null, "Charge to"), select({ defaultValue: "ops" })) },
+      { caption: "placeholder", width: 240, tree: h("Input.Root", null, h("Input.Label", null, "Charge to"), select({}, "Pick a card")) },
+      { caption: "error", width: 240, tree: h("Input.Root", { validationState: "error" }, h("Input.Label", null, "Charge to"), select({}, "Pick a card"), h("Input.ErrorMessage", null, "Pick a card to charge.")) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Regular, small and extra small, like Input's.",
+    minHeight: 200,
+    items: (["regular", "sm", "xs"] as const).map((size) => ({ caption: size, width: 200, tree: select({ size, defaultValue: "travel", "aria-label": "Card" }) })),
+  },
+];
+
+const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled = false) =>
+  h(
+    "Tabs.Root",
+    { defaultValue: "action", ...rootProps },
+    h(
+      "Tabs.List",
+      null,
+      h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Tag", { size: "counter", type: "counter", color: "accent" }, "3") : null),
+      h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Tag", { size: "counter", type: "counter", color: "accent" }, "2") : null),
+      h("Tabs.Tab", { value: "completed" }, "Completed"),
+      disabled ? h("Tabs.Tab", { value: "archived", disabled: true }, "Archived") : null,
+    ),
+  );
+
+const TABS: Canvas[] = [
+  { id: "default", title: "Page tabs", description: "Medium, under a page header, with counts that need attention in accent. The underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ className: "border-b border-neutral-normal-default" }) }] },
+  { id: "sizes", title: "Small", description: "Inside a panel or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
+  { id: "tones", title: "Boldest underline, and a disabled tab", description: "The darkest neutral for the underline.", layout: "fill", items: [{ tree: tabs({ tone: "boldest" }, false, true) }] },
+];
+
+const ROWS = [
+  ["New card for Maya Chen", "Card request", "Maya Chen", "warning", "Needs approval", "$2,000.00"],
+  ["Pay Figma invoice INV-2291", "Payment approval", "Sam Ortiz", "warning", "Needs approval", "$14,250.00"],
+  ["ACH authorization for Gusto", "ACH authorization", "Finance", "info", "Processing", "$48,912.33"],
+] as const;
+
+const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: boolean; selected?: number; empty?: boolean } = {}) =>
+  h(
+    "Table.Root",
+    { "aria-label": "Requests", ...rootProps },
+    h("Table.Header", null, h("Table.HeaderCell", null, "Request"), h("Table.HeaderCell", null, "Requested by"), h("Table.HeaderCell", null, "Status"), h("Table.HeaderCell", { align: "end" }, "Amount")),
+    h(
+      "Table.Body",
+      null,
+      ...(opts.empty
+        ? [h("Table.Empty", { colSpan: 4, title: "Nothing needs you", description: "Requests that need your approval show up here." })]
+        : ROWS.map(([title, type, who, color, status, amount], i) =>
+            h(
+              "Table.Row",
+              opts.clickable ? { onClick: noop(), selected: opts.selected === i || undefined } : null,
+              h("Table.Cell", null, h("div", { className: "typography-body-medium text-neutral-prominent-default" }, title), rootProps.rowHeight === "compact" ? null : h("div", { className: "typography-caption-regular text-neutral-subtle-default" }, type)),
+              h("Table.Cell", null, who),
+              h("Table.Cell", null, h("Tag", { color }, status)),
+              h("Table.Cell", { align: "end", numeric: true }, amount),
+            ),
+          )),
+    ),
+  );
+
+const TABLE: Canvas[] = [
+  { id: "default", title: "Clickable rows", description: "56px rows; a click opens the record, and the open one stays selected.", layout: "fill", items: [{ tree: table({}, { clickable: true, selected: 1 }) }] },
+  { id: "compact", title: "Compact", description: "40px rows, one line each.", layout: "fill", items: [{ tree: table({ rowHeight: "compact" }) }] },
+  { id: "bordered", title: "Bordered", description: "Rules between rows and columns, like an accounting table.", layout: "fill", items: [{ tree: table({ bordered: true, rowHeight: "compact" }) }] },
+  { id: "empty", title: "Empty", description: "Why it's empty, and what shows up here.", layout: "fill", items: [{ tree: table({}, { empty: true }) }] },
+];
+
+const panel = (placement: string, title: string) =>
+  h(
+    "Panel.Root",
+    { placement },
+    h("Panel.Trigger", null, h("Button", { variant: "solid-neutral" }, "Open the panel")),
+    h(
+      "Panel.Container",
+      null,
+      h("Panel.XClose"),
+      h(
+        "Panel.Content",
+        null,
+        h("Panel.Header", null, h("Panel.Title", null, title), h("Panel.Description", null, "Card request · requested by Maya Chen")),
+        h(
+          "Panel.Body",
+          null,
+          h("div", { style: { display: "flex", flexDirection: "column", gap: 16 } },
+            h("div", { className: "typography-caption-regular text-neutral-subtle-default" }, "Amount"),
+            h("div", { className: "typography-h2-medium text-neutral-prominent-default" }, "$2,000.00"),
+            h("Input.Root", null, h("Input.Label", null, "Note to Maya"), h("Input.Field", { placeholder: "Optional" })),
+          ),
+        ),
+        h("Panel.Footer", null, h("Panel.Close", null, h("Button", { variant: "solid-destructive-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
+      ),
+    ),
+  );
+
+const PANEL: Canvas[] = [
+  { id: "right", title: "From the right", description: "The default, for a record's details beside its list. Open it; Esc or the button beside it closes it.", minHeight: 480, items: [{ caption: "right", tree: panel("right", "New card for Maya Chen") }] },
+  { id: "center", title: "In the center", description: "Like a dialog, for a task of its own.", minHeight: 480, items: [{ caption: "center", tree: panel("center", "New card for Maya Chen") }] },
+];
+
+const sidebar = (collapsed: boolean) =>
+  h(
+    "SidebarShell.Root",
+    collapsed ? { collapsed: true } : null,
+    h(
+      "SidebarShell.Sidebar",
+      null,
+      h(
+        "div",
+        null,
+        h("SidebarShell.Header", null, h("span", { className: "typography-body-semibold text-neutral-prominent-default" }, collapsed ? "A" : "Acme Robotics")),
+        h("SidebarShell.Section", null, h("SidebarShell.Item", { icon: icon("House"), href: "#" }, "Home"), h("SidebarShell.Item", { icon: icon("Lightning"), href: "#", active: true, count: 3 }, "Action center"), h("SidebarShell.Item", { icon: icon("Receipt"), href: "#" }, "Transactions")),
+        h("SidebarShell.Section", { divider: "labeled", label: "Payments" }, h("SidebarShell.Item", { icon: icon("CreditCard"), href: "#" }, "Cards"), h("SidebarShell.Item", { icon: icon("Users"), href: "#" }, "Vendors")),
+      ),
+      h("SidebarShell.Footer", null, h("SidebarShell.Item", { icon: icon("Gear"), href: "#" }, "Settings")),
+    ),
+    h("SidebarShell.Main", null, h("PageHeader.Root", null, h("PageHeader.Title", { icon: icon("Lightning") }, "Action center"))),
+  );
+
+const SIDEBAR_SHELL: Canvas[] = [
+  { id: "open", title: "Open", description: "280px, on Slash's dotted gradient, beside the page.", layout: "fill", minHeight: 420, items: [{ tree: sidebar(false) }] },
+  { id: "collapsed", title: "Collapsed", description: "57px, icons only; labels stay for screen readers.", layout: "fill", minHeight: 420, items: [{ tree: sidebar(true) }] },
+];
+
+const header = (size?: string, toolbar = false): Tree => [
+  h("PageHeader.Root", size ? { size } : null, h("PageHeader.Title", { icon: icon("Lightning") }, "Action center"), h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, h("Button.Icon", { icon: icon("Export") }), "Export"))),
+  toolbar
+    ? h(
+        "PageHeader.Toolbar",
+        { right: h("Button", { variant: "ghost-neutral" }, "Clear filters") },
+        h("Input.Root", { size: "sm", style: { width: 220 } }, h("Input.Field", { placeholder: "Search", "aria-label": "Search" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
+        h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("CalendarBlank") }), "Created"),
+      )
+    : null,
+];
+
+const PAGE_HEADER: Canvas[] = [
+  { id: "default", title: "With a toolbar", description: "The title row, then search and filters in a row of their own.", layout: "fill", items: [{ tree: header(undefined, true) }] },
+  { id: "sizes", title: "Small and large titles", description: "Body medium, or h3 semibold with a larger tile.", layout: "fill", items: [{ tree: header("small") }, { tree: header("large") }] },
+];
+
+const EXAMPLES: Record<string, Canvas[]> = {
+  button: BUTTON,
+  "icon-button": ICON_BUTTON,
+  tag: TAG,
+  input: INPUT,
+  select: SELECT,
+  tabs: TABS,
+  table: TABLE,
+  panel: PANEL,
+  "sidebar-shell": SIDEBAR_SHELL,
+  "page-header": PAGE_HEADER,
+};
+
+/** An entry's canvases, each rendered in a frame of the given version. */
+export function SlashExamples({ id, version }: { id: string; version: string }) {
+  const canvases = EXAMPLES[id] ?? [];
+  return (
+    <div className="flex flex-col gap-6">
+      {canvases.map((c) => (
+        <CanvasPlayground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} code={itemsJsx(c.items)}>
+          <SystemFrame system={SYSTEM} version={version} title={`${c.title}, in Slash app ${version}`} items={c.items} layout={c.layout} minHeight={c.minHeight} />
+        </CanvasPlayground>
+      ))}
+    </div>
+  );
+}
+
+// ---- Playgrounds ----------------------------------------------------------------------------
+
+const BUTTON_CONTROLS = {
+  children: control.text("Approve", { label: "Label" }),
+  variant: control.enum(
+    ["solid-cta", "solid-neutral", "solid-filter", "solid-accent", "solid-destructive", "solid-destructive-subtle", "ghost-neutral", "ghost-accent", "ghost-destructive", "link-neutral", "link-accent", "link-destructive"],
+    { default: "solid-neutral" },
+  ),
+  size: control.enum(["sm", "md", "lg", "xl"], { default: "md" }),
+  icon: control.boolean(),
+  isSelected: control.boolean(),
+  loading: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function ButtonPlayground({ version }: { version: string }) {
+  const tree = (p: { children: string; variant: string; size: string; icon: boolean; isSelected: boolean; loading: boolean; disabled: boolean }) =>
+    h(
+      "Button",
+      {
+        variant: p.variant === "solid-neutral" ? undefined : p.variant,
+        size: p.size === "md" ? undefined : p.size,
+        isSelected: p.isSelected || undefined,
+        loading: p.loading || undefined,
+        disabled: p.disabled || undefined,
+      },
+      p.icon ? h("Button.Icon", { icon: icon("Check") }) : null,
+      p.children,
+    );
+  return (
+    <CanvasPlayground title="Button" controls={BUTTON_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Button playground" items={[{ tree: tree(p) }]} />}
+    </CanvasPlayground>
+  );
+}
+
+const ICON_BUTTON_CONTROLS = {
+  icon: control.enum(["DotsThree", "Plus", "X", "Check", "Gear", "Trash"], { default: "DotsThree", as: "select" }),
+  label: control.text("More actions"),
+  variant: control.enum(["ghost-neutral", "solid-neutral", "solid-cta", "solid-filter", "ghost-destructive"], { default: "ghost-neutral" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  tooltip: control.boolean({ default: true }),
+  disabled: control.boolean(),
+};
+
+function IconButtonPlayground({ version }: { version: string }) {
+  const tree = (p: { icon: string; label: string; variant: string; size: string; tooltip: boolean; disabled: boolean }) =>
+    h("IconButton", {
+      icon: icon(p.icon),
+      label: p.label,
+      variant: p.variant === "ghost-neutral" ? undefined : p.variant,
+      size: p.size === "md" ? undefined : p.size,
+      tooltip: p.tooltip ? undefined : false,
+      disabled: p.disabled || undefined,
+    });
+  return (
+    <CanvasPlayground title="Icon button" controls={ICON_BUTTON_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Icon button playground" items={[{ tree: tree(p) }]} />}
+    </CanvasPlayground>
+  );
+}
+
+const TAG_CONTROLS = {
+  children: control.text("Needs approval", { label: "Label" }),
+  color: control.enum(["neutral", "accent", "info", "success", "warning", "danger", "muted", "counter"], { default: "neutral", as: "select" }),
+  type: control.enum(["filled", "outlined", "counter"], { default: "filled" }),
+  size: control.enum(["xs", "small", "md", "counter"], { default: "small" }),
+  radius: control.enum(["regular", "small", "full", "none"], { default: "regular", as: "select" }),
+  removable: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function TagPlayground({ version }: { version: string }) {
+  const tree = (p: { children: string; color: string; type: string; size: string; radius: string; removable: boolean; disabled: boolean }) =>
+    h(
+      "Tag",
+      {
+        color: p.color === "neutral" ? undefined : p.color,
+        type: p.type === "filled" ? undefined : p.type,
+        size: p.size === "small" ? undefined : p.size,
+        radius: p.radius === "regular" ? undefined : p.radius,
+        removable: p.removable || undefined,
+        disabled: p.disabled || undefined,
+      },
+      p.children,
+    );
+  return (
+    <CanvasPlayground title="Tag" controls={TAG_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Tag playground" items={[{ tree: tree(p) }]} />}
+    </CanvasPlayground>
+  );
+}
+
+const INPUT_CONTROLS = {
+  label: control.text("Amount"),
+  placeholder: control.text("0.00"),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  left: control.boolean({ default: true, label: "Input.Left" }),
+  required: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function InputPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; placeholder: string; validationState: string; size: string; left: boolean; required: boolean; disabled: boolean }) =>
+    h(
+      "Input.Root",
+      { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "regular" ? undefined : p.size },
+      h("Input.Label", { required: p.required || undefined }, p.label),
+      h("Input.Field", { placeholder: p.placeholder, disabled: p.disabled || undefined }, p.left ? h("Input.Left", null, "$") : null),
+      p.validationState === "error" ? h("Input.ErrorMessage", null, "Over the account's limit.") : null,
+      p.validationState === "success" ? h("Input.SuccessMessage", null, "Within the limit.") : null,
+    );
+  return (
+    <CanvasPlayground title="Input" controls={INPUT_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Input playground" items={[{ tree: tree(p), width: 280 }]} />}
+    </CanvasPlayground>
+  );
+}
+
+const SELECT_CONTROLS = {
+  label: control.text("Charge to"),
+  placeholder: control.text("Pick a card"),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  picked: control.boolean({ default: true, label: "Picked" }),
+};
+
+function SelectPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; placeholder: string; size: string; validationState: string; picked: boolean }) =>
+    h(
+      "Input.Root",
+      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+      h("Input.Label", null, p.label),
+      select(p.picked ? { defaultValue: "ops" } : {}, p.placeholder),
+    );
+  return (
+    <CanvasPlayground title="Select" controls={SELECT_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Select playground" items={[{ tree: tree(p), width: 260 }]} minHeight={220} />}
+    </CanvasPlayground>
+  );
+}
+
+const TABS_CONTROLS = {
+  size: control.enum(["sm", "md", "content"], { default: "md" }),
+  tone: control.enum(["default", "boldest"], { default: "default" }),
+  spacing: control.enum(["default", "compact"], { default: "default" }),
+  counts: control.boolean({ default: true }),
+};
+
+function TabsPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; tone: string; spacing: string; counts: boolean }) =>
+    tabs({ size: p.size === "md" ? undefined : p.size, tone: p.tone === "default" ? undefined : p.tone, spacing: p.spacing === "default" ? undefined : p.spacing }, p.counts);
+  return (
+    <CanvasPlayground title="Tabs" controls={TABS_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Tabs playground" items={[{ tree: tree(p) }]} layout="fill" />}
+    </CanvasPlayground>
+  );
+}
+
+const TABLE_CONTROLS = {
+  rowHeight: control.enum(["default", "compact"], { default: "default" }),
+  bordered: control.boolean(),
+  clickable: control.boolean({ default: true, label: "Clickable rows" }),
+  empty: control.boolean({ label: "Empty" }),
+};
+
+function TablePlayground({ version }: { version: string }) {
+  const tree = (p: { rowHeight: string; bordered: boolean; clickable: boolean; empty: boolean }) =>
+    table({ rowHeight: p.rowHeight === "default" ? undefined : p.rowHeight, bordered: p.bordered || undefined }, { clickable: p.clickable, empty: p.empty, selected: p.clickable ? 0 : undefined });
+  return (
+    <CanvasPlayground title="Table" controls={TABLE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Table playground" items={[{ tree: tree(p) }]} layout="fill" />}
+    </CanvasPlayground>
+  );
+}
+
+const PANEL_CONTROLS = {
+  placement: control.enum(["right", "left", "center"], { default: "right" }),
+  title: control.text("New card for Maya Chen", { label: "Title" }),
+};
+
+function PanelPlayground({ version }: { version: string }) {
+  const tree = (p: { placement: string; title: string }) => panel(p.placement, p.title);
+  return (
+    <CanvasPlayground title="Panel" controls={PANEL_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Panel playground" items={[{ tree: tree(p) }]} minHeight={480} />}
+    </CanvasPlayground>
+  );
+}
+
+const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
+  button: ButtonPlayground,
+  "icon-button": IconButtonPlayground,
+  tag: TagPlayground,
+  input: InputPlayground,
+  select: SelectPlayground,
+  tabs: TabsPlayground,
+  table: TablePlayground,
+  panel: PanelPlayground,
+};
+
+export function SlashPlayground({ id, version }: { id: string; version: string }) {
+  const Playground = PLAYGROUNDS[id];
+  return Playground ? <Playground version={version} /> : null;
+}

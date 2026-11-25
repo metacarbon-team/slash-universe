@@ -1,0 +1,31 @@
+// Slash app's component and pattern pages: the shared entry page (../../_review/entry-page.tsx),
+// with Slash app's playgrounds and examples, which render in a frame of its published version, and
+// where each entry came from in Slash's code.
+
+import { EntryPage } from "../../_review/entry-page";
+import type { Entry, Group } from "../../_review/review";
+import { History } from "./changelog";
+import { review, system } from "./entry";
+import { SlashExamples, SlashPlayground } from "./examples";
+
+// Entries with a playground and with examples (see examples.tsx). Here, not there: that's a client
+// module, and this is read on the server.
+const PLAYGROUNDS = new Set(["button", "icon-button", "tag", "input", "select", "tabs", "table", "panel"]);
+const EXAMPLES = new Set([...PLAYGROUNDS, "sidebar-shell", "page-header"]);
+
+/** The version the frames load: the one these entries are. */
+const VERSION = system.metadata?.version ?? "0.1.0";
+
+export function SlashEntryPage({ entry, group }: { entry: Entry; group: Group }) {
+  return (
+    <EntryPage
+      review={review}
+      History={History}
+      entry={entry}
+      group={group}
+      playground={PLAYGROUNDS.has(entry.id) ? <SlashPlayground id={entry.id} version={VERSION} /> : null}
+      examples={EXAMPLES.has(entry.id) ? <SlashExamples id={entry.id} version={VERSION} /> : null}
+      origin={{ title: "From Slash's code", description: "Where it came from, and how it differs." }}
+    />
+  );
+}
