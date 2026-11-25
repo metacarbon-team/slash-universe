@@ -14,7 +14,7 @@ import "@xyflow/react/dist/base.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
+import { Background, BackgroundVariant, getViewportForBounds, ReactFlow, ReactFlowProvider, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
 import { Browser, CaretDown, FlowArrow, MonitorPlay, Rows, Warning } from "@phosphor-icons/react";
 import {
   Breadcrumb,
@@ -202,14 +202,20 @@ function useFlow() {
   return ref;
 }
 
-/** Fits the board to these nodes, and counts as moving it: the board stops fitting itself. */
+/**
+ * Fits the board to these nodes, and counts as moving it: the board stops fitting itself. It sets
+ * the viewport itself: React Flow's fitView waits for the nodes to change, and on this read-only
+ * board they don't. The board fills the window.
+ */
 function useFocus(movedRef: RefObject<boolean>) {
   const flow = useFlow();
   return useCallback(
     (ids: string[]) => {
       if (!ids.length) return;
       movedRef.current = true;
-      void flow.current.fitView({ nodes: ids.map((id) => ({ id })), padding: VIEW_PADDING, duration: 400, maxZoom: ids.length === 1 ? 5 : 1.5 });
+      const bounds = flow.current.getNodesBounds(ids);
+      const viewport = getViewportForBounds(bounds, window.innerWidth, window.innerHeight, 0.1, ids.length === 1 ? 5 : 1.5, VIEW_PADDING);
+      void flow.current.setViewport(viewport, { duration: 400 });
     },
     [flow, movedRef],
   );
