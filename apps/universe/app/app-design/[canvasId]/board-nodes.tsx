@@ -185,7 +185,7 @@ export function TopicNodeView({ data }: NodeProps<TopicNode>) {
   );
 }
 
-export function PrototypeNodeView({ data }: NodeProps<PrototypeNode>) {
+export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) {
   const board = useBoard();
   const { prototype } = data;
   const id = prototype.nodeId;
@@ -225,7 +225,7 @@ export function PrototypeNodeView({ data }: NodeProps<PrototypeNode>) {
                   Play
                 </Button>
               }
-              className={cn("rounded-sm", playing ? "material-medium material-info" : "material-small")}
+              className={cn("rounded-sm", playing || selected ? "material-medium material-info" : "material-small")}
             />
           ) : null}
         </FrameSlot>
@@ -262,7 +262,7 @@ export function SectionNodeView({ data }: NodeProps<SectionNode>) {
   );
 }
 
-export function StepNodeView({ data }: NodeProps<StepNode>) {
+export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
   const board = useBoard();
   const { step, section, prototype } = data;
   const id = step.nodeId;
@@ -326,7 +326,7 @@ export function StepNodeView({ data }: NodeProps<StepNode>) {
                   </span>
                 ) : null
               }
-              className={cn("rounded-sm", awake ? "material-medium material-info" : "material-small")}
+              className={cn("rounded-sm", awake || selected ? "material-medium material-info" : "material-small")}
             />
           ) : null}
         </FrameSlot>

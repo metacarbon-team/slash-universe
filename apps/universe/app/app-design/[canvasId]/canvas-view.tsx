@@ -10,11 +10,24 @@
 // tells the server what the draft's frames found: render errors and flows, for Claude to read.
 
 import "@xyflow/react/dist/base.css";
+import "./board.css";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Background, BackgroundVariant, getViewportForBounds, ReactFlow, ReactFlowProvider, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
+import {
+  Background,
+  BackgroundVariant,
+  getViewportForBounds,
+  ReactFlow,
+  ReactFlowProvider,
+  SelectionMode,
+  useKeyPress,
+  useReactFlow,
+  type EdgeTypes,
+  type NodeChangeset,
+  type NodeTypes,
+} from "@xyflow/react";
 import { Browser, CaretDown, FlowArrow, MonitorPlay, Rows, Warning } from "@phosphor-icons/react";
 import {
   Breadcrumb,
@@ -37,7 +50,7 @@ import type { FrameKey } from "@/lib/frame-keys";
 import type { FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
-import { boardElements, boardModel, FRAME, layerNodes, type BoardModel, type Flows, type PrototypeModel } from "./board-layout";
+import { boardElements, boardModel, FRAME, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
 import {
   BoardContext,
   BootQueue,
@@ -210,15 +223,58 @@ function useFlow() {
 function useFocus(movedRef: RefObject<boolean>) {
   const flow = useFlow();
   return useCallback(
-    (ids: string[]) => {
+    (ids: string[], maxZoom = ids.length === 1 ? 5 : 1.5) => {
       if (!ids.length) return;
       movedRef.current = true;
       const bounds = flow.current.getNodesBounds(ids);
-      const viewport = getViewportForBounds(bounds, window.innerWidth, window.innerHeight, 0.1, ids.length === 1 ? 5 : 1.5, VIEW_PADDING);
+      const viewport = getViewportForBounds(bounds, window.innerWidth, window.innerHeight, 0.1, maxZoom, VIEW_PADDING);
       void flow.current.setViewport(viewport, { duration: 400 });
     },
     [flow, movedRef],
   );
+}
+
+/**
+ * Figma's and Paper's zoom keys: Shift+1 fits everything, Shift+2 the selection, Shift+0 and
+ * Cmd/Ctrl+0 go to 100%, Cmd/Ctrl with + or - zooms in or out, Esc clears the selection. Keys
+ * pressed inside an awake frame stay in the frame.
+ */
+function useBoardKeys({ fitAll, fitSelection, clearSelection, movedRef }: { fitAll: () => void; fitSelection: () => void; clearSelection: () => void; movedRef: RefObject<boolean> }) {
+  const flow = useFlow();
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      if (event.code === "Space") {
+        // A button clicked a moment ago keeps the focus, and Space would press it again instead of
+        // panning. A button reached by keyboard still takes Space.
+        const active = document.activeElement;
+        if (active instanceof HTMLButtonElement && !active.matches(":focus-visible")) {
+          active.blur();
+          event.preventDefault();
+        }
+        return;
+      }
+      const mod = event.metaKey || event.ctrlKey;
+      const zoom = (to: "in" | "out" | number) => {
+        movedRef.current = true;
+        if (to === "in") void flow.current.zoomIn({ duration: 200 });
+        else if (to === "out") void flow.current.zoomOut({ duration: 200 });
+        else void flow.current.zoomTo(to, { duration: 200 });
+      };
+      if (event.shiftKey && !mod && event.code === "Digit1") fitAll();
+      else if (event.shiftKey && !mod && event.code === "Digit2") fitSelection();
+      else if (event.shiftKey && !mod && event.code === "Digit0") zoom(1);
+      else if (mod && !event.altKey && (event.key === "=" || event.key === "+")) zoom("in");
+      else if (mod && !event.altKey && event.key === "-") zoom("out");
+      else if (mod && !event.altKey && event.key === "0") zoom(1);
+      else if (event.key === "Escape") clearSelection();
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [flow, fitAll, fitSelection, clearSelection, movedRef]);
 }
 
 type BoardProps = {
@@ -305,6 +361,29 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
     if (!movedRef.current) void flow.current.fitView({ padding: VIEW_PADDING, maxZoom: 1 });
   }, [flow, movedRef, nodes]);
 
+  // The select tool: a click picks a frame (and wakes it), a drag on the board draws a marquee,
+  // Shift adds to what's picked. React Flow reports picks as changes; only those are kept.
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
+  const shownNodes = useMemo(() => (selected.size ? nodes.map((n) => (selected.has(n.id) ? { ...n, selected: true } : n)) : nodes), [nodes, selected]);
+  const onNodesChange = useCallback((changes: NodeChangeset<BoardNode>) => {
+    const picks = changes.getByType("select");
+    if (!picks.length) return;
+    setSelected((before) => {
+      const next = new Set(before);
+      for (const pick of picks) {
+        if (pick.selected) next.add(pick.id);
+        else next.delete(pick.id);
+      }
+      return next;
+    });
+  }, []);
+
+  const fitAll = useCallback(() => zoomTo(nodes.map((n) => n.id), 1), [nodes, zoomTo]);
+  const fitSelection = useCallback(() => zoomTo(selected.size ? [...selected] : awake ? [awake] : []), [selected, awake, zoomTo]);
+  const clearSelection = useCallback(() => setSelected(new Set()), []);
+  useBoardKeys({ fitAll, fitSelection, clearSelection, movedRef });
+  const panning = useKeyPress("Space");
+
   const state = useMemo<BoardState>(
     () => ({ source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep, stepTitle, queue }),
     [source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep, stepTitle, queue],
@@ -312,18 +391,32 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
 
   return (
     <BoardContext.Provider value={state}>
-      <div ref={box} className="absolute inset-0" data-canvas={canvasId}>
+      <div ref={box} className="canvas-board absolute inset-0" data-canvas={canvasId} data-panning={panning || undefined}>
         <ReactFlow
-          nodes={nodes}
+          nodes={shownNodes}
           edges={edges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
+          onNodesChange={onNodesChange}
+          // Read-only: nothing moves, connects or deletes.
           nodesDraggable={false}
           nodesConnectable={false}
           nodesFocusable={false}
           edgesFocusable={false}
-          elementsSelectable={false}
+          deleteKeyCode={null}
+          // Controls as in Paper and Figma: the pointer selects (a click, or a marquee dragged on the
+          // board, Shift to add); Space + drag or the middle button pans; scrolling pans, either way;
+          // pinching or Cmd/Ctrl + scroll zooms.
+          elementsSelectable
+          selectionOnDrag
+          selectionMode={SelectionMode.Partial}
+          selectionKeyCode={null}
+          multiSelectionKeyCode="Shift"
+          selectNodesOnDrag={false}
+          panOnDrag={[1]}
+          panActivationKeyCode="Space"
           panOnScroll
+          panOnScrollSpeed={1}
           zoomOnDoubleClick={false}
           minZoom={0.1}
           maxZoom={6}

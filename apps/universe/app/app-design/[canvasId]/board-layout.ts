@@ -107,7 +107,8 @@ export function boardElements(model: BoardModel): { nodes: BoardNode[]; edges: C
     const left = topic.prototype ? FRAME.width + COLUMN_GAP : 0;
     const widest = Math.max(1, ...topic.sections.map((s) => s.steps.length));
     const width = left + widest * stepWidth - STEP_GAP;
-    nodes.push({ id: topic.nodeId, type: "topic", position: { x: 0, y }, width, height: HEADER, data: { title: topic.title, note: topic.note } });
+    // Frames are what the select tool picks; titles and labels aren't.
+    nodes.push({ id: topic.nodeId, type: "topic", position: { x: 0, y }, width, height: HEADER, selectable: false, data: { title: topic.title, note: topic.note } });
     y += HEADER + HEADER_GAP;
 
     let height = 0;
@@ -120,7 +121,7 @@ export function boardElements(model: BoardModel): { nodes: BoardNode[]; edges: C
     let sy = y;
     for (const section of topic.sections) {
       const rowWidth = Math.max(FRAME.width, section.steps.length * stepWidth - STEP_GAP);
-      nodes.push({ id: section.nodeId, type: "section", position: { x: left, y: sy }, width: rowWidth, height: CHIP, data: { section } });
+      nodes.push({ id: section.nodeId, type: "section", position: { x: left, y: sy }, width: rowWidth, height: CHIP, selectable: false, data: { section } });
       const fy = sy + CHIP + CHIP_GAP;
       let target: string;
       if (section.steps.length) {
@@ -141,7 +142,7 @@ export function boardElements(model: BoardModel): { nodes: BoardNode[]; edges: C
         const text = !model.flowsKnown
           ? `The steps show once the Prototype has loaded ${section.file}.`
           : `${section.file} didn't load as a flow; the problems say why.`;
-        nodes.push({ id, type: "waiting", position: { x: left, y: fy }, width: FRAME.width * 2, height: CAPTION + 8, data: { text } });
+        nodes.push({ id, type: "waiting", position: { x: left, y: fy }, width: FRAME.width * 2, height: CAPTION + 8, selectable: false, data: { text } });
         target = id;
         sy = fy + CAPTION + 8;
       }
@@ -149,6 +150,7 @@ export function boardElements(model: BoardModel): { nodes: BoardNode[]; edges: C
         edges.push({
           id: `connector:${topic.prototype.frameKey}->${section.key}`,
           type: "connector",
+          selectable: false,
           source: topic.prototype.nodeId,
           sourceHandle: "out",
           target,
