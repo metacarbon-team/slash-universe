@@ -4,6 +4,7 @@ import { History } from "../../_review/changelog";
 import { Files, GROUPS, Guidelines, KindLine, Part, ReviewPage, StatusMeta, system, Text } from "../../_review/entry";
 import { FoundationExamples } from "../examples";
 import { FoundationSpecimen, hasExamples, hasTokens, tokensAreSections } from "../specimen";
+import { requireUser } from "@/lib/auth";
 
 export const dynamicParams = false;
 
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/design-systems/in
 }
 
 export default async function FoundationPage({ params }: PageProps<"/design-systems/internal-app/foundations/[id]">) {
+  await requireUser();
   const entry = find((await params).id);
   if (!entry) notFound();
   return (

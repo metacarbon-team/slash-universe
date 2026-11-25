@@ -4,10 +4,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GROUP_NAME, GROUPS, Guidelines, hrefFor, KindLine, Part, ReviewPage, StatusMeta, system, type Group } from "./_review/entry";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Overview · Internal app" };
 
-export default function Overview() {
+export default async function Overview() {
+  await requireUser();
   return (
     <ReviewPage title={system.name} meta={<StatusMeta entry={system} />}>
       <div className="flex flex-col gap-4">

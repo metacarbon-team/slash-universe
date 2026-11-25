@@ -3,10 +3,12 @@
 import type { Metadata } from "next";
 import { ReleaseSection, RELEASES } from "../_review/changelog";
 import { ReviewPage, system, VersionMeta } from "../_review/entry";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Changelog · Internal app" };
 
-export default function ChangelogPage() {
+export default async function ChangelogPage() {
+  await requireUser();
   return (
     <ReviewPage title="Changelog" meta={<VersionMeta />}>
       <div className="flex flex-col gap-4">
