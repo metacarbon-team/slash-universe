@@ -6,6 +6,7 @@
 
 import { Browser } from "@phosphor-icons/react";
 import { Avatar, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@slash-universe/internal-app";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export type CanvasRow = {
@@ -29,11 +30,13 @@ export function CanvasesTable({ rows, empty }: { rows: CanvasRow[]; empty: React
       </TableHeader>
       <TableBody renderEmptyState={() => empty}>
         {rows.map((row) => (
-          <TableRow key={row.id} id={row.id} href={`/app-design/${row.id}`}>
+          <TableRow key={row.id} id={row.id}>
             <TableCell>
               <span className="flex items-center gap-2">
                 <Avatar icon={<Browser />} shape="square" size="sm" />
-                <span className="text-label-14-medium">{row.title}</span>
+                <Link href={`/app-design/${row.id}`} className="text-label-14-medium hover:underline">
+                  {row.title}
+                </Link>
               </span>
             </TableCell>
             <TableCell>{row.description}</TableCell>
