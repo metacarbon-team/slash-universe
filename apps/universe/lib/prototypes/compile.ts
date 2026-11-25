@@ -12,6 +12,7 @@
 // Problems go back to Claude as text, with the line and column.
 
 import "server-only";
+import { parse } from "acorn";
 import type { FileImports } from "@/db/schema";
 import { exportsOf, ICONS_PACKAGE, iconNames } from "./runtimes";
 
@@ -165,11 +166,41 @@ export async function compileDraftFile(path: string, source: string, system: str
     ],
   });
 
+  // A computed import() would load whatever URL it was given: browsers don't hold dynamic imports to
+  // the frame's policy as they do script tags. Every import names its module as a string, so the
+  // allowlist above has seen it.
+  const output = built.outputFiles[0].text;
+  if (computedImports(output)) {
+    throw new CompileError([`${path}: import() takes the module's name as a plain string, like import("./Panel"); this file computes one. Import it at the top of the file instead.`]);
+  }
+
   return {
-    module: `// ${path}\n${built.outputFiles[0].text}`,
+    module: `// ${path}\n${output}`,
     imports: { draft: [...drafts].sort(), icons: [...used].sort() },
     classes: candidates(source),
   };
+}
+
+/** How many import() calls in a module don't name their module as a plain string. */
+function computedImports(code: string): number {
+  const ast = parse(code, { ecmaVersion: "latest", sourceType: "module" });
+  let count = 0;
+  const visit = (node: unknown): void => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    const n = node as { type?: string; source?: { type?: string; value?: unknown; expressions?: unknown[] } };
+    if (n.type === "ImportExpression") {
+      const s = n.source;
+      const plain = (s?.type === "Literal" && typeof s.value === "string") || (s?.type === "TemplateLiteral" && s.expressions?.length === 0);
+      if (!plain) count++;
+    }
+    for (const value of Object.values(n)) if (value && typeof value === "object") visit(value);
+  };
+  visit(ast);
+  return count;
 }
 
 /** Words in a file that may be class names, for the Tailwind pass. Tailwind ignores the rest. */

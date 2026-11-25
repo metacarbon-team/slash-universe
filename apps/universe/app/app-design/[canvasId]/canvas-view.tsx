@@ -341,7 +341,12 @@ function useRenderReporter(canvasId: string, revision: string | null) {
 
   const onMessage = useCallback((_frame: string, m: FrameMessage) => {
     if (m.type === "error") {
-      setProblems((list) => (list.length >= 30 ? list : [...list, { phase: m.phase, file: m.file, message: m.message }]));
+      // Several frames, or a frame started over, report the same error: keep one.
+      setProblems((list) =>
+        list.length >= 30 || list.some((p) => p.phase === m.phase && p.file === m.file && p.message === m.message)
+          ? list
+          : [...list, { phase: m.phase, file: m.file, message: m.message }],
+      );
       setSettled((n) => n + 1);
     } else if (m.type === "flows") {
       setFlows(m.flows.map((f) => ({ file: f.file, title: f.title, steps: f.steps.map((s) => ({ key: s.key, title: s.title, route: s.route })) })));

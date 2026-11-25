@@ -20,6 +20,7 @@
     "@slash-universe/internal-app": "workspace:*",
     "@slash-universe/slash-app": "workspace:*",
     "@vercel/blob": "^2.9.0",
+    "acorn": "^8.19.0",
     "drizzle-orm": "^0.45.4",
     "esbuild": "^0.28.2",
     "mcp-handler": "^2.4.0",
