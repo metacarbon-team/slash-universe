@@ -11,7 +11,7 @@
 
 import "@xyflow/react/dist/base.css";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
@@ -147,8 +147,9 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
   const { source, problem: loadProblem } = useFrameSource(data.id, isDraft ? null : shown.number, shown.files.length ? shown.revision : null);
   const reporter = useRenderReporter(data.id, isDraft ? shown.revision : null);
 
-  // The flows the frames found, or the last report until they say. Kept stable across refreshes.
-  const flows: Flows | null = reporter.flows ?? shown.report?.flows ?? null;
+  // The flows the frames found, else the saved report, else what the frames found before the last
+  // change, until they say. Kept stable across refreshes.
+  const flows: Flows | null = (reporter.fresh ? reporter.flows : null) ?? shown.report?.flows ?? reporter.flows ?? null;
   const flowsKey = JSON.stringify(flows);
   const structureKey = JSON.stringify(shown.structure);
   const model = useMemo(
@@ -156,6 +157,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
     [structureKey, flowsKey],
   );
 
+  const movedRef = useRef(false);
   const problems = reporter.heard ? reporter.problems : isDraft ? (shown.report?.errors ?? []) : [];
   const notice = shown.problem ?? loadProblem;
   const versionLabel = isDraft ? `draft v${shown.number}` : `v${shown.number}`;
@@ -163,7 +165,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
   return (
     <>
       {shown.files.length ? (
-        <Board canvasId={data.id} model={model} source={notice ? null : source} versionLabel={versionLabel} onMessage={reporter.onMessage} />
+        <Board canvasId={data.id} model={model} source={notice ? null : source} versionLabel={versionLabel} onMessage={reporter.onMessage} movedRef={movedRef} />
       ) : (
         <Empty />
       )}
@@ -176,7 +178,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
           </Panel>
         ) : null}
         <Problems problems={problems} missing={shown.missingImports} />
-        {shown.files.length ? <Layers model={model} /> : null}
+        {shown.files.length ? <Layers model={model} movedRef={movedRef} /> : null}
       </aside>
     </>
   );
@@ -190,10 +192,42 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
   return copy;
 }
 
-function Board({ canvasId, model, source, versionLabel, onMessage }: { canvasId: string; model: BoardModel; source: BoardState["source"]; versionLabel: string; onMessage: (frame: FrameKey, m: FrameMessage) => void }) {
+/** React Flow's instance, kept steady: v13 hands back a new one on every render. */
+function useFlow() {
   const flow = useReactFlow();
+  const ref = useRef(flow);
+  useEffect(() => {
+    ref.current = flow;
+  });
+  return ref;
+}
+
+/** Fits the board to these nodes, and counts as moving it: the board stops fitting itself. */
+function useFocus(movedRef: RefObject<boolean>) {
+  const flow = useFlow();
+  return useCallback(
+    (ids: string[]) => {
+      if (!ids.length) return;
+      movedRef.current = true;
+      void flow.current.fitView({ nodes: ids.map((id) => ({ id })), padding: VIEW_PADDING, duration: 400, maxZoom: ids.length === 1 ? 5 : 1.5 });
+    },
+    [flow, movedRef],
+  );
+}
+
+type BoardProps = {
+  canvasId: string;
+  model: BoardModel;
+  source: BoardState["source"];
+  versionLabel: string;
+  onMessage: (frame: FrameKey, m: FrameMessage) => void;
+  /** Someone moved the board, or asked to look at something on it. */
+  movedRef: RefObject<boolean>;
+};
+
+function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: BoardProps) {
+  const flow = useFlow();
   const box = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
   const { nodes, edges } = useMemo(() => boardElements(model), [model]);
 
   const [awake, setAwake] = useState<string | null>(null);
@@ -202,13 +236,7 @@ function Board({ canvasId, model, source, versionLabel, onMessage }: { canvasId:
   const [current, setCurrent] = useState<BoardState["current"]>({});
   const prototypes = useMemo(() => new Map(model.topics.flatMap((t) => (t.prototype ? [[t.prototype.nodeId, t.prototype] as const] : []))), [model]);
 
-  const zoomTo = useCallback(
-    (ids: string[]) => {
-      if (!ids.length) return;
-      void flow.fitView({ nodes: ids.map((id) => ({ id })), padding: VIEW_PADDING, duration: 400, maxZoom: ids.length === 1 ? 5 : 1.5 });
-    },
-    [flow],
-  );
+  const zoomTo = useFocus(movedRef);
 
   const restart = useCallback((id: string) => setResets((r) => ({ ...r, [id]: (r[id] ?? 0) + 1 })), []);
 
@@ -229,7 +257,7 @@ function Board({ canvasId, model, source, versionLabel, onMessage }: { canvasId:
   const zoomIfSmall = useCallback(
     (id: string) => {
       const visible = (box.current?.clientWidth ?? 0) - PANEL_WIDTH;
-      if (FRAME.width * flow.getZoom() < visible * 0.45) zoomTo([id]);
+      if (FRAME.width * flow.current.getZoom() < visible * 0.45) zoomTo([id]);
     },
     [flow, zoomTo],
   );
@@ -268,8 +296,8 @@ function Board({ canvasId, model, source, versionLabel, onMessage }: { canvasId:
 
   // Until someone moves the board, it fits what's on it, as flows arrive and the layout grows.
   useEffect(() => {
-    if (!moved.current) void flow.fitView({ padding: VIEW_PADDING, maxZoom: 1 });
-  }, [flow, nodes]);
+    if (!movedRef.current) void flow.current.fitView({ padding: VIEW_PADDING, maxZoom: 1 });
+  }, [flow, movedRef, nodes]);
 
   const state = useMemo<BoardState>(
     () => ({ source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep, stepTitle, queue }),
@@ -296,7 +324,7 @@ function Board({ canvasId, model, source, versionLabel, onMessage }: { canvasId:
           fitView
           fitViewOptions={{ padding: VIEW_PADDING, maxZoom: 1 }}
           onMoveStart={(event) => {
-            if (event) moved.current = true;
+            if (event) movedRef.current = true;
           }}
           // The board sits on the page's own background, in either theme.
           className="[--xy-background-color:transparent]"
@@ -399,12 +427,9 @@ function Layer({ onClick, icon, count, depth = 0, children }: { onClick: () => v
   );
 }
 
-function Layers({ model }: { model: BoardModel }) {
-  const flow = useReactFlow();
-  const zoom = (layer: { topic: string; section?: string; step?: string }) => {
-    const ids = layerNodes(model, layer);
-    if (ids.length) void flow.fitView({ nodes: ids.map((id) => ({ id })), padding: VIEW_PADDING, duration: 400, maxZoom: ids.length === 1 ? 5 : 1.5 });
-  };
+function Layers({ model, movedRef }: { model: BoardModel; movedRef: RefObject<boolean> }) {
+  const focus = useFocus(movedRef);
+  const zoom = (layer: { topic: string; section?: string; step?: string }) => focus(layerNodes(model, layer));
   if (!model.topics.length) return null;
   return (
     <Panel className="min-h-0 shrink gap-0.5 overflow-y-auto">
@@ -466,15 +491,19 @@ function useRenderReporter(canvasId: string, revision: string | null) {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [flows, setFlows] = useState<Flows | null>(null);
   const [heard, setHeard] = useState(false);
+  /** The flows came from this revision's frames, not an earlier one's. */
+  const [fresh, setFresh] = useState(false);
   const [settled, setSettled] = useState(0);
   const sent = useRef<string | null>(null);
   const [tracked, setTracked] = useState(revision);
 
   if (tracked !== revision) {
+    // The flows stay until the frames say what they are now, so the board doesn't empty out and
+    // fill again on every write.
     setTracked(revision);
     setProblems([]);
-    setFlows(null);
     setHeard(false);
+    setFresh(false);
   }
 
   const onMessage = useCallback((_frame: FrameKey, m: FrameMessage) => {
@@ -487,6 +516,7 @@ function useRenderReporter(canvasId: string, revision: string | null) {
       setSettled((n) => n + 1);
     } else if (m.type === "flows") {
       setFlows(m.flows.map((f) => ({ file: f.file, title: f.title, steps: f.steps.map((s) => ({ key: s.key, title: s.title, route: s.route })) })));
+      setFresh(true);
     } else if (m.type === "ready") {
       setHeard(true);
       setSettled((n) => n + 1);
@@ -496,7 +526,7 @@ function useRenderReporter(canvasId: string, revision: string | null) {
   useEffect(() => {
     if (!revision || !settled) return;
     const timer = setTimeout(() => {
-      const payload = { errors: problems, flows: flows ?? [] };
+      const payload = { errors: problems, flows: fresh && flows ? flows : [] };
       const key = `${revision}:${JSON.stringify(payload)}`;
       if (sent.current === key) return;
       sent.current = key;
@@ -505,7 +535,7 @@ function useRenderReporter(canvasId: string, revision: string | null) {
       });
     }, 1500);
     return () => clearTimeout(timer);
-  }, [canvasId, revision, settled, problems, flows]);
+  }, [canvasId, revision, settled, problems, flows, fresh]);
 
-  return { problems, flows, heard, onMessage };
+  return { problems, flows, fresh, heard, onMessage };
 }
