@@ -67,11 +67,19 @@ type Message = { text: string; location?: { file: string; line: number; column: 
 
 function describe(messages: Message[]) {
   return messages.map((m) => {
-    const text = m.text.replace(/"stub:/g, '"').replace(/No matching export in "([^"]+)" for import "([^"]+)"/, "$1 has no export named $2");
+    const text = m.text.replace(/"(stub|draft):/g, '"').replace(/No matching export in "([^"]+)" for import "([^"]+)"/, "$1 has no export named $2");
     if (!m.location) return text;
     const { file, line, column, lineText } = m.location;
-    return `${file}:${line}:${column + 1}: ${text}\n    ${lineText.trim()}`;
+    return `${file.replace(/^(stub|draft):/, "")}:${line}:${column + 1}: ${text}\n    ${lineText.trim()}`;
   });
+}
+
+/** A stand-in for a package: every name it exports, as a string that says which it is. */
+function stubModule(specifier: string, system: string) {
+  const names = (exportsOf(specifier, system) ?? []).filter((n) => IDENTIFIER.test(n));
+  const lines = names.map((n) => `export const ${n} = ${JSON.stringify(`${MARK}${specifier}${MARK}${n}`)};`);
+  if (specifier.startsWith("react")) lines.push(`export default ${JSON.stringify(`${MARK}${specifier}${MARK}default`)};`);
+  return lines.join("\n");
 }
 
 /** Converts a draft file, or throws a CompileError with what to fix. */
@@ -114,12 +122,7 @@ export async function compileDraftFile(path: string, source: string, system: str
               }
               return { path: spec, namespace: "stub" };
             });
-            build.onLoad({ filter: /.*/, namespace: "stub" }, (args) => {
-              const names = (exportsOf(args.path, system) ?? []).filter((n) => IDENTIFIER.test(n));
-              const lines = names.map((n) => `export const ${n} = ${JSON.stringify(`${MARK}${args.path}${MARK}${n}`)};`);
-              if (args.path.startsWith("react")) lines.push(`export default ${JSON.stringify(`${MARK}${args.path}${MARK}default`)};`);
-              return { contents: lines.join("\n"), loader: "js" };
-            });
+            build.onLoad({ filter: /.*/, namespace: "stub" }, (args) => ({ contents: stubModule(args.path, system), loader: "js" }));
           },
         },
       ],
@@ -179,6 +182,71 @@ export async function compileDraftFile(path: string, source: string, system: str
     imports: { draft: [...drafts].sort(), icons: [...used].sort() },
     classes: candidates(source),
   };
+}
+
+/**
+ * The check before a publish: the whole draft, built as one bundle from an entry that imports every
+ * screen, flow and mock, against the runtimes' exports. Each file was checked alone as it was
+ * written; this catches what only shows between files, like a block that no longer exports what a
+ * screen imports, or a file that imports one taken out of the draft. Throws a CompileError.
+ */
+export async function checkDraft(files: { path: string; source: string }[], system: string): Promise<void> {
+  const esbuild = await import("esbuild");
+  const byPath = new Map(files.map((f) => [f.path, f]));
+  const byStem = new Map<string, string>();
+  for (const f of files) {
+    const s = stem(f.path);
+    byStem.set(s, f.path);
+    if (s.endsWith("/index")) byStem.set(s.slice(0, -"/index".length), f.path);
+  }
+  const entries = files.filter((f) => /^(screens|flows|mocks)\//.test(f.path));
+  const entry = [
+    ...entries.map((f, i) => `import * as m${i} from ${JSON.stringify(`@draft/${f.path}`)};`),
+    `export default [${entries.map((_, i) => `m${i}`).join(", ")}];`,
+  ].join("\n");
+
+  try {
+    await esbuild.build({
+      absWorkingDir: "/",
+      bundle: true,
+      write: false,
+      format: "esm",
+      platform: "browser",
+      target: "es2022",
+      jsx: "automatic",
+      logLevel: "silent",
+      charset: "utf8",
+      stdin: { contents: entry, loader: "js", sourcefile: "the prototype", resolveDir: "/" },
+      plugins: [
+        {
+          name: "whole-draft",
+          setup(build) {
+            build.onResolve({ filter: /^@draft\// }, (args) => ({ path: args.path.slice("@draft/".length), namespace: "draft" }));
+            build.onResolve({ filter: /^\.\.?\// }, (args) => {
+              const target = args.namespace === "draft" ? resolveRelative(args.importer, args.path) : null;
+              const path = target ? byStem.get(target) : undefined;
+              if (!path) return { errors: [{ text: `"${args.path}" isn't in the draft. Write it, or change the import.` }] };
+              return { path, namespace: "draft" };
+            });
+            build.onResolve({ filter: /.*/ }, (args) => {
+              if (!exportsOf(args.path, system)) return { errors: [{ text: `"${args.path}" isn't available to prototypes. Import only from ${ALLOWED.replace("<system>", system)}.` }] };
+              return { path: args.path, namespace: "stub" };
+            });
+            build.onLoad({ filter: /.*/, namespace: "draft" }, (args) => {
+              const file = byPath.get(args.path);
+              if (!file) return { errors: [{ text: `${args.path} isn't in the draft.` }] };
+              return { contents: file.source, loader: file.path.endsWith(".tsx") ? "tsx" : "ts", resolveDir: "/" };
+            });
+            build.onLoad({ filter: /.*/, namespace: "stub" }, (args) => ({ contents: stubModule(args.path, system), loader: "js" }));
+          },
+        },
+      ],
+    });
+  } catch (error) {
+    const failure = error as { errors?: Message[] };
+    if (!failure.errors) throw error;
+    throw new CompileError(describe(failure.errors));
+  }
 }
 
 /** How many import() calls in a module don't name their module as a plain string. */

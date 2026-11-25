@@ -1,48 +1,106 @@
 "use client";
 
-// A canvas, for now as a plain page: a row per topic, its Prototype, then a frame per step of each
-// flow. The Prototype shows its first step until Play; a step's frame wakes when clicked; only one
-// frame is awake at a time. The page refreshes its records every 3 seconds, so Claude's writes show
-// up, and tells the server what the frames found: render errors, for Claude to read.
+// A canvas: a read-only board of real pages, with a summary panel on its left. One row per topic:
+// the Prototype, which shows its first step until Play and then runs live, and a column of Flow
+// sections, each a frame per step that wakes when clicked. One frame is awake at a time; waking
+// another puts it back to sleep, from its step again. Connectors run from the Prototype to each
+// flow; the one it plays is darker.
+//
+// The page refreshes its records every 3 seconds, so Claude's writes and new versions show up, and
+// tells the server what the draft's frames found: render errors and flows, for Claude to read.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import "@xyflow/react/dist/base.css";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowCounterClockwise, Browser, Play, Stop, Warning } from "@phosphor-icons/react";
-import { Badge, Breadcrumb, Button, EmptyState, PageHeader } from "@slash-universe/internal-app";
+import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
+import { Browser, CaretDown, FlowArrow, MonitorPlay, Rows, Warning } from "@phosphor-icons/react";
+import {
+  Badge,
+  Breadcrumb,
+  Breadcrumbs,
+  Button,
+  cn,
+  EmptyState,
+  Menu,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+  NavItem,
+  TooltipProvider,
+} from "@slash-universe/internal-app";
 import type { RenderReport, Structure } from "@/db/schema";
-import { PrototypeFrame, type FrameMessage, type FrameSource } from "@/components/frames/prototype-frame";
+import type { FrameKey } from "@/lib/frame-keys";
+import type { FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
+import { boardElements, boardModel, FRAME, layerNodes, type BoardModel, type Flows, type PrototypeModel } from "./board-layout";
+import {
+  BoardContext,
+  ConnectorEdgeView,
+  PrototypeNodeView,
+  SectionNodeView,
+  StepNodeView,
+  TopicNodeView,
+  WaitingNodeView,
+  type BoardState,
+  type Start,
+} from "./board-nodes";
+
+export type VersionSummary = {
+  number: number;
+  status: "draft" | "published";
+  systemVersion: string | null;
+  /** When it was published, or for the draft when it last changed. */
+  at: string;
+};
+
+/** The version the canvas shows: the latest published one, unless the picker asked for another. */
+export type ShownVersion = {
+  status: "draft" | "published";
+  number: number;
+  system: string;
+  systemVersion: string | null;
+  revision: string | null;
+  files: string[];
+  missingImports: Record<string, string[]>;
+  structure: Structure;
+  problem: string | null;
+  report: Pick<RenderReport, "at" | "errors" | "flows"> | null;
+};
 
 export type CanvasData = {
   id: string;
   title: string;
   description: string;
-  draft: {
-    number: number;
-    system: string;
-    systemVersion: string | null;
-    revision: string | null;
-    files: string[];
-    missingImports: Record<string, string[]>;
-    structure: Structure;
-    problem: string | null;
-    report: Pick<RenderReport, "at" | "errors" | "flows"> | null;
-  } | null;
-  published: { number: number; systemVersion: string | null }[];
+  shown: ShownVersion | null;
+  versions: VersionSummary[];
 };
 
-type Flows = RenderReport["flows"];
 type Problem = RenderReport["errors"][number];
 
 const REFRESH = 3000;
+/** The summary panel covers the board's left edge; fitting the view keeps clear of it. */
+const VIEW_PADDING = { top: "40px", right: "40px", bottom: "40px", left: "360px" } as const;
+const PANEL_WIDTH = 332;
+
+const nodeTypes: NodeTypes = {
+  topic: TopicNodeView,
+  prototype: PrototypeNodeView,
+  section: SectionNodeView,
+  step: StepNodeView,
+  waiting: WaitingNodeView,
+};
+const edgeTypes: EdgeTypes = { connector: ConnectorEdgeView };
 
 export function CanvasView({ data }: { data: CanvasData }) {
   const router = useRouter();
-  const draft = data.draft;
 
-  // Claude writes while people watch: pick up its changes.
+  // Claude writes while people watch: pick up its changes and new versions.
   useEffect(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();
@@ -50,285 +108,358 @@ export function CanvasView({ data }: { data: CanvasData }) {
     return () => clearInterval(timer);
   }, [router]);
 
-  const { source, problem } = useFrameSource(data.id, null, draft?.revision ?? null);
-  const reporter = useRenderReporter(data.id, draft?.revision ?? null);
-  const flows = reporter.flows ?? draft?.report?.flows ?? [];
-
-  const meta = draft ? (
-    <>
-      <Badge>Draft · v{draft.number}</Badge>
-      {draft.systemVersion ? <Badge variant="outlined">{`${draft.system}@${draft.systemVersion}`}</Badge> : null}
-    </>
-  ) : null;
-
+  const shown = data.shown;
   return (
-    <>
-      <PageHeader breadcrumbs={[<Breadcrumb key="all" render={<Link href="/app-design" />}>All canvases</Breadcrumb>]} title={data.title} meta={meta} />
-      <div className="min-h-0 flex-1 overflow-auto bg-secondary">
-        {!draft || !draft.files.length ? (
-          <EmptyState
-            className="py-16"
-            icon={<Browser />}
-            title="Nothing on this canvas yet"
-            description="Claude builds a canvas over MCP: screens, flows and mocks on the Slash app system. They show up here as it writes them."
-          />
-        ) : draft.problem ? (
-          <Notice title="Prototypes can't render here yet" detail={draft.problem} />
-        ) : problem ? (
-          <Notice title="Couldn't load the prototype" detail={problem} />
-        ) : !source ? (
-          <div className="p-6 text-label-14 text-secondary">Loading the prototype…</div>
-        ) : (
-          <Board data={data} draft={draft} source={source} flows={flows} onMessage={reporter.onMessage} problems={reporter.problems} />
-        )}
-      </div>
-    </>
-  );
-}
-
-type Draft = NonNullable<CanvasData["draft"]>;
-
-function Board({ data, draft, source, flows, onMessage, problems }: { data: CanvasData; draft: Draft; source: FrameSource; flows: Flows; onMessage: (id: string, m: FrameMessage) => void; problems: Problem[] }) {
-  // One awake frame at a time: the playing Prototype, or one step's frame.
-  const [awake, setAwake] = useState<string | null>(null);
-  const [resets, setResets] = useState<Record<string, number>>({});
-  const restart = useCallback((id: string) => setResets((r) => ({ ...r, [id]: (r[id] ?? 0) + 1 })), []);
-  // Waking a frame puts the awake one back to sleep, from its step again.
-  const wake = useCallback(
-    (id: string | null) => {
-      if (awake && awake !== id) restart(awake);
-      setAwake(id);
-    },
-    [awake, restart],
-  );
-
-  // Without a layout yet, the first flow plays on its own.
-  const topics: NonNullable<Structure["topics"]> = draft.structure.topics?.length
-    ? draft.structure.topics
-    : [{ key: "prototype", title: "Prototype", sections: flows[0] ? [{ key: "prototype", kind: "prototype", title: "Prototype", flow: flows[0].file }] : [] }];
-
-  const reported = [...problems, ...(draft.report?.errors ?? [])];
-  const seen = new Set<string>();
-  const unique = reported.filter((p) => {
-    const k = `${p.phase}|${p.file}|${p.message}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
-  const missing = Object.entries(draft.missingImports);
-
-  return (
-    <div className="flex flex-col gap-10 p-6">
-      {unique.length || missing.length ? (
-        <section aria-label="Problems" className="flex max-w-240 flex-col gap-2 rounded-md bg-warning p-4 material-small material-warning">
-          <span className="flex items-center gap-2 text-label-14-medium text-warning">
-            <Warning className="size-icon-md" /> The prototype has problems Claude can see in canvases_get
-          </span>
-          <ul className="flex flex-col gap-1">
-            {missing.map(([file, imports]) => (
-              <li key={file} className="text-mono-label-12 text-primary">
-                {file}: imports {imports.join(", ")}, which {imports.length === 1 ? "isn't" : "aren't"} in the draft
-              </li>
-            ))}
-            {unique.slice(0, 12).map((p) => (
-              <li key={`${p.phase}|${p.file}|${p.message}`} className="text-mono-label-12 whitespace-pre-wrap text-primary">
-                {p.file ? `${p.file}: ` : ""}
-                {p.message}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {topics.map((topic) => (
-        <section key={topic.key} aria-labelledby={`topic-${topic.key}`} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 id={`topic-${topic.key}`} className="text-heading-20-semibold">
-              {topic.title}
-            </h2>
-            {topic.note ? <p className="max-w-170 text-body-14 text-secondary">{topic.note}</p> : null}
-          </div>
-          <div className="flex flex-wrap items-start gap-6">
-            {topic.sections.map((section) =>
-              section.kind === "prototype" ? (
-                <PrototypeSection
-                  key={section.key}
-                  id={`proto:${topic.key}/${section.key}`}
-                  title={section.title}
-                  flow={section.flow}
-                  flows={flows}
-                  source={source}
-                  awake={awake}
-                  wake={wake}
-                  restart={restart}
-                  resetKey={resets[`proto:${topic.key}/${section.key}`] ?? 0}
-                  onMessage={onMessage}
-                />
-              ) : (
-                <FlowSection
-                  key={section.key}
-                  id={`flow:${topic.key}/${section.key}`}
-                  title={section.title}
-                  flow={flows.find((f) => f.file === section.flow) ?? null}
-                  file={section.flow}
-                  source={source}
-                  awake={awake}
-                  wake={wake}
-                  resets={resets}
-                  onMessage={onMessage}
-                />
-              ),
-            )}
-            {topic.sections.length ? null : <p className="text-body-14 text-secondary">No sections yet. Claude adds them with sections_set.</p>}
-          </div>
-        </section>
-      ))}
-      <p className="text-label-12 text-tertiary">
-        {data.title} · draft v{draft.number} · {draft.files.length} files · {`${draft.system}@${draft.systemVersion}`}
-      </p>
-    </div>
-  );
-}
-
-type SectionProps = {
-  id: string;
-  title: string;
-  source: FrameSource;
-  awake: string | null;
-  wake: (id: string | null) => void;
-  onMessage: (id: string, m: FrameMessage) => void;
-};
-
-function PrototypeSection({ id, title, flow, flows, source, awake, wake, restart, resetKey, onMessage }: SectionProps & { flow: string; flows: Flows; resetKey: number; restart: (id: string) => void }) {
-  const playing = awake === id;
-  const [step, setStep] = useState<string | null>(null);
-  const steps = flows.find((f) => f.file === flow)?.steps ?? [];
-  const current = steps.find((s) => s.key === step);
-
-  const handle = useCallback(
-    (m: FrameMessage) => {
-      if (m.type === "ready") setStep(m.step);
-      if (m.type === "step") setStep(m.step);
-      onMessage(id, m);
-    },
-    [id, onMessage],
-  );
-
-  return (
-    <div className="flex w-180 flex-col gap-2">
-      <div className="flex min-h-control-md items-center gap-2">
-        <span className="text-label-14-medium">{title}</span>
-        <span className="text-label-13 text-secondary">{current ? `▶ ${current.title}` : flow}</span>
-        <span className="ml-auto flex items-center gap-1">
-          {playing ? (
-            <>
-              <Button size="sm" variant="ghost" icon={<ArrowCounterClockwise />} onClick={() => restart(id)}>
-                Restart
-              </Button>
-              <Button size="sm" icon={<Stop />} onClick={() => wake(null)}>
-                Stop
-              </Button>
-            </>
+    <TooltipProvider>
+      <ReactFlowProvider>
+        <div className="relative h-dvh overflow-hidden bg-secondary text-primary">
+          {shown ? (
+            // A version's frames, awake frame and players start fresh when the picker changes it.
+            <Canvas key={`${shown.status}:${shown.number}`} data={data} shown={shown} />
           ) : (
-            <Button size="sm" variant="cta" icon={<Play />} onClick={() => wake(id)}>
-              Play
-            </Button>
+            <>
+              <Empty />
+              <aside data-theme="dark" className="absolute top-1.5 left-1.5 z-10 flex w-panel flex-col gap-1.5">
+                <Summary data={data} shown={null} />
+              </aside>
+            </>
           )}
-        </span>
-      </div>
-      <PrototypeFrame
-        source={source}
-        boot={{ mode: "prototype", flow }}
-        interactive={playing}
-        resetKey={resetKey}
-        title={`${title}, the prototype`}
-        onMessage={handle}
-        className="rounded-md material-medium"
+        </div>
+      </ReactFlowProvider>
+    </TooltipProvider>
+  );
+}
+
+function Empty() {
+  return (
+    <div className="flex h-full items-center justify-center pl-panel">
+      <EmptyState
+        icon={<Browser />}
+        title="Nothing on this canvas yet"
+        description="Claude builds a canvas over MCP: screens, flows and mocks on the Slash app system. They show up here as it writes them."
       />
     </div>
   );
 }
 
-function FlowSection({ id, title, flow, file, source, awake, wake, resets, onMessage }: SectionProps & { flow: Flows[number] | null; file: string; resets: Record<string, number> }) {
-  const [blocked, setBlocked] = useState<string | null>(null);
+function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
+  const isDraft = shown.status === "draft";
+  const { source, problem: loadProblem } = useFrameSource(data.id, isDraft ? null : shown.number, shown.files.length ? shown.revision : null);
+  const reporter = useRenderReporter(data.id, isDraft ? shown.revision : null);
+
+  // The flows the frames found, or the last report until they say. Kept stable across refreshes.
+  const flows: Flows | null = reporter.flows ?? shown.report?.flows ?? null;
+  const flowsKey = JSON.stringify(flows);
+  const structureKey = JSON.stringify(shown.structure);
+  const model = useMemo(
+    () => boardModel(JSON.parse(structureKey) as Structure, JSON.parse(flowsKey) as Flows | null),
+    [structureKey, flowsKey],
+  );
+
+  const problems = reporter.heard ? reporter.problems : isDraft ? (shown.report?.errors ?? []) : [];
+  const notice = shown.problem ?? loadProblem;
+  const versionLabel = isDraft ? `draft v${shown.number}` : `v${shown.number}`;
+
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex min-h-control-md items-center gap-2">
-        <span className="text-label-14-medium">{title}</span>
-        <span className="text-label-13 text-secondary">{flow ? `${flow.steps.length} steps` : file}</span>
-        {blocked ? <span className="text-label-13 text-secondary">Leaving the screen is blocked here; Play continues in the Prototype.</span> : null}
-      </div>
-      {flow ? (
-        <div className="flex flex-wrap gap-4">
-          {flow.steps.map((s, i) => {
-            const frameId = `${id}/${s.key}`;
-            return (
-              <figure key={s.key} className="m-0 flex w-90 flex-col gap-1.5">
-                <LazyFrame>
-                  <PrototypeFrame
-                    source={source}
-                    boot={{ mode: "step", flow: file, step: s.key }}
-                    interactive={awake === frameId}
-                    resetKey={resets[frameId] ?? 0}
-                    title={`${title}, step ${i + 1}: ${s.title}`}
-                    onWake={() => wake(frameId)}
-                    onMessage={(m) => {
-                      if (m.type === "blocked") setBlocked(m.to);
-                      onMessage(frameId, m);
-                    }}
-                    className={awake === frameId ? "rounded-md material-medium material-info" : "rounded-md material-small"}
-                  />
-                </LazyFrame>
-                <figcaption className="text-label-13 text-secondary">
-                  {i + 1}. {s.title} <span className="text-mono-label-12 text-tertiary">{s.route}</span>
-                </figcaption>
-              </figure>
-            );
-          })}
-        </div>
+    <>
+      {shown.files.length ? (
+        <Board canvasId={data.id} model={model} source={notice ? null : source} versionLabel={versionLabel} onMessage={reporter.onMessage} />
       ) : (
-        <p className="text-body-14 text-secondary">The steps show once the Prototype has loaded {file}.</p>
+        <Empty />
       )}
-    </div>
+      <aside data-theme="dark" className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 z-10 flex w-panel flex-col gap-1.5">
+        <Summary data={data} shown={shown} />
+        {notice ? (
+          <Panel>
+            <p className="text-label-14-medium text-primary">{shown.problem ? "Prototypes can't render here yet" : "Couldn't load the prototype"}</p>
+            <p className="text-body-13 text-secondary">{notice}</p>
+          </Panel>
+        ) : null}
+        <Problems problems={problems} missing={shown.missingImports} />
+        {shown.files.length ? <Layers model={model} /> : null}
+      </aside>
+    </>
   );
 }
 
-/** Mounts its frame once it's near the screen, and keeps it. */
-function LazyFrame({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
+// ---- The board ---------------------------------------------------------------------------------
+
+function without<T>(record: Record<string, T>, key: string): Record<string, T> {
+  const copy = { ...record };
+  delete copy[key];
+  return copy;
+}
+
+function Board({ canvasId, model, source, versionLabel, onMessage }: { canvasId: string; model: BoardModel; source: BoardState["source"]; versionLabel: string; onMessage: (frame: FrameKey, m: FrameMessage) => void }) {
+  const flow = useReactFlow();
+  const box = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  const { nodes, edges } = useMemo(() => boardElements(model), [model]);
+
+  const [awake, setAwake] = useState<string | null>(null);
+  const [resets, setResets] = useState<Record<string, number>>({});
+  const [starts, setStarts] = useState<Record<FrameKey, Start>>({});
+  const [current, setCurrent] = useState<BoardState["current"]>({});
+  const prototypes = useMemo(() => new Map(model.topics.flatMap((t) => (t.prototype ? [[t.prototype.nodeId, t.prototype] as const] : []))), [model]);
+
+  const zoomTo = useCallback(
+    (ids: string[]) => {
+      if (!ids.length) return;
+      void flow.fitView({ nodes: ids.map((id) => ({ id })), padding: VIEW_PADDING, duration: 400, maxZoom: ids.length === 1 ? 5 : 1.5 });
+    },
+    [flow],
+  );
+
+  const restart = useCallback((id: string) => setResets((r) => ({ ...r, [id]: (r[id] ?? 0) + 1 })), []);
+
+  /** Back to sleep, from its step again; a Prototype goes back to its own first step. */
+  const putToSleep = useCallback(
+    (id: string) => {
+      restart(id);
+      const proto = prototypes.get(id);
+      if (proto) {
+        setStarts((s) => without(s, proto.frameKey));
+        setCurrent((c) => without(c, proto.frameKey));
+      }
+    },
+    [prototypes, restart],
+  );
+
+  /** A frame small on screen is hard to use: bring it up close as it wakes. */
+  const zoomIfSmall = useCallback(
+    (id: string) => {
+      const visible = (box.current?.clientWidth ?? 0) - PANEL_WIDTH;
+      if (FRAME.width * flow.getZoom() < visible * 0.45) zoomTo([id]);
+    },
+    [flow, zoomTo],
+  );
+
+  const wake = useCallback(
+    (id: string) => {
+      if (awake && awake !== id) putToSleep(awake);
+      setAwake(id);
+      zoomIfSmall(id);
+    },
+    [awake, putToSleep, zoomIfSmall],
+  );
+
+  const sleep = useCallback(() => {
+    if (awake) putToSleep(awake);
+    setAwake(null);
+  }, [awake, putToSleep]);
+
+  const play = useCallback(
+    (proto: PrototypeModel, from?: { flow: string; step: string }) => {
+      if (awake && awake !== proto.nodeId) putToSleep(awake);
+      if (from) setStarts((s) => ({ ...s, [proto.frameKey]: { flow: from.flow, step: from.step, at: Date.now() } }));
+      setAwake(proto.nodeId);
+      zoomIfSmall(proto.nodeId);
+    },
+    [awake, putToSleep, zoomIfSmall],
+  );
+
+  const onStep = useCallback((proto: FrameKey, flowFile: string, step: string | null) => {
+    setCurrent((c) => ({ ...c, [proto]: step ? { flow: flowFile, step } : undefined }));
+  }, []);
+
+  // Until someone moves the board, it fits what's on it, as flows arrive and the layout grows.
   useEffect(() => {
-    const el = ref.current;
-    if (!el || seen) return;
-    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setSeen(true), { rootMargin: "400px" });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [seen]);
+    if (!moved.current) void flow.fitView({ padding: VIEW_PADDING, maxZoom: 1 });
+  }, [flow, nodes]);
+
+  const state = useMemo<BoardState>(
+    () => ({ source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep }),
+    [source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep],
+  );
+
   return (
-    <div ref={ref} className="aspect-[1280/800] w-full rounded-md bg-primary">
-      {seen ? children : null}
-    </div>
+    <BoardContext.Provider value={state}>
+      <div ref={box} className="absolute inset-0" data-canvas={canvasId}>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          nodesDraggable={false}
+          nodesConnectable={false}
+          nodesFocusable={false}
+          edgesFocusable={false}
+          elementsSelectable={false}
+          panOnScroll
+          zoomOnDoubleClick={false}
+          minZoom={0.1}
+          maxZoom={6}
+          fitView
+          fitViewOptions={{ padding: VIEW_PADDING, maxZoom: 1 }}
+          onMoveStart={(event) => {
+            if (event) moved.current = true;
+          }}
+          // The board sits on the page's own background, in either theme.
+          className="[--xy-background-color:transparent]"
+          aria-label="Canvas"
+        >
+          <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="var(--border-color-secondary)" />
+        </ReactFlow>
+      </div>
+    </BoardContext.Provider>
   );
 }
 
-function Notice({ title, detail }: { title: string; detail: string }) {
+// ---- The panel ---------------------------------------------------------------------------------
+
+function Panel({ children, className }: { children: ReactNode; className?: string }) {
+  return <section className={cn("pointer-events-auto flex flex-col gap-1 rounded-md bg-primary p-3 text-primary material-medium", className)}>{children}</section>;
+}
+
+const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+
+function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null }) {
   return (
-    <div className="m-6 flex max-w-170 flex-col gap-1 rounded-md bg-primary p-4 material-small">
-      <span className="text-label-14-medium">{title}</span>
-      <span className="text-body-14 text-secondary">{detail}</span>
-    </div>
+    <Panel className="gap-3">
+      <Breadcrumbs>
+        <Breadcrumb render={<Link href="/app-design" />}>App design</Breadcrumb>
+        <Breadcrumb render={<h1 />}>{data.title}</Breadcrumb>
+      </Breadcrumbs>
+      {data.description ? <p className="line-clamp-3 text-body-13 text-secondary">{data.description}</p> : null}
+      {shown ? (
+        <div className="flex items-center gap-2 border-t border-divider-secondary pt-3">
+          <VersionPicker canvasId={data.id} versions={data.versions} shown={shown} />
+          <span className="min-w-0 flex-1 truncate text-mono-label-12 text-secondary" title="The design system version it renders on">
+            {shown.system}@{shown.systemVersion ?? "…"}
+          </span>
+          {shown.status === "draft" ? <Badge size="sm">Draft</Badge> : null}
+        </div>
+      ) : null}
+    </Panel>
   );
 }
 
-// ---- What the frames found ------------------------------------------------------------
+function VersionPicker({ canvasId, versions, shown }: { canvasId: string; versions: VersionSummary[]; shown: ShownVersion }) {
+  const router = useRouter();
+  const draft = versions.find((v) => v.status === "draft");
+  const published = versions.filter((v) => v.status === "published").reverse();
+  const value = shown.status === "draft" ? "draft" : String(shown.number);
+  return (
+    <Menu>
+      <MenuTrigger render={<Button size="sm" iconEnd={<CaretDown />}>{shown.status === "draft" ? `Draft v${shown.number}` : `v${shown.number}`}</Button>} />
+      <MenuPopup className="w-popover">
+        <MenuRadioGroup value={value} onValueChange={(next: string) => router.push(`/app-design/${canvasId}?v=${next}`)}>
+          {draft ? (
+            <MenuRadioItem value="draft" meta={`changed ${date.format(new Date(draft.at))}`}>
+              Draft v{draft.number}
+            </MenuRadioItem>
+          ) : null}
+          {draft && published.length ? <MenuSeparator /> : null}
+          {published.length ? <MenuGroupLabel>Published</MenuGroupLabel> : null}
+          {published.map((v) => (
+            <MenuRadioItem key={v.number} value={String(v.number)} meta={date.format(new Date(v.at))}>
+              v{v.number}
+              {v.systemVersion ? <span className="text-tertiary"> · slash-app@{v.systemVersion}</span> : null}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuPopup>
+    </Menu>
+  );
+}
+
+function Problems({ problems, missing }: { problems: Problem[]; missing: Record<string, string[]> }) {
+  const files = Object.entries(missing);
+  if (!problems.length && !files.length) return null;
+  return (
+    <section aria-label="Problems" className="pointer-events-auto flex max-h-64 flex-col gap-2 overflow-y-auto rounded-md bg-warning p-3 material-medium material-warning">
+      <span className="flex items-center gap-2 text-label-13-medium text-warning">
+        <Warning className="size-icon-md shrink-0" /> Problems Claude can see in canvases_get
+      </span>
+      <ul className="flex flex-col gap-1.5">
+        {files.map(([file, imports]) => (
+          <li key={file} className="text-mono-label-12 break-words text-primary">
+            {file}: imports {imports.join(", ")}, which {imports.length === 1 ? "isn't" : "aren't"} in the draft
+          </li>
+        ))}
+        {problems.slice(0, 12).map((p) => (
+          <li key={problemKey(p)} className="text-mono-label-12 break-words whitespace-pre-wrap text-primary">
+            {p.file ? `${p.file}: ` : ""}
+            {p.message}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Layers({ model }: { model: BoardModel }) {
+  const flow = useReactFlow();
+  const zoom = (layer: { topic: string; section?: string; step?: string }) => {
+    const ids = layerNodes(model, layer);
+    if (ids.length) void flow.fitView({ nodes: ids.map((id) => ({ id })), padding: VIEW_PADDING, duration: 400, maxZoom: ids.length === 1 ? 5 : 1.5 });
+  };
+  if (!model.topics.length) return null;
+  return (
+    <Panel className="min-h-0 shrink gap-0.5 overflow-y-auto">
+      <p className="flex items-center justify-between px-2 pb-1 text-label-12-medium text-tertiary">
+        <span>Layers</span>
+        <span className="tabular-nums">
+          {model.topics.length} {model.topics.length === 1 ? "topic" : "topics"}
+        </span>
+      </p>
+      <nav aria-label="Layers" className="flex flex-col gap-0.5">
+        {model.topics.map((topic) => (
+          <div key={topic.key} className="flex flex-col gap-0.5">
+            <NavItem render={<button type="button" onClick={() => zoom({ topic: topic.key })} />} icon={<Rows />}>
+              <span className="text-label-14-medium text-primary">{topic.title}</span>
+            </NavItem>
+            {topic.prototype ? (
+              <NavItem render={<button type="button" onClick={() => zoom({ topic: topic.key, section: topic.prototype!.key })} />} icon={<MonitorPlay />} className="pl-6">
+                {topic.prototype.title}
+              </NavItem>
+            ) : null}
+            {topic.sections.map((section) => (
+              <div key={section.key} className="flex flex-col gap-0.5">
+                <NavItem
+                  render={<button type="button" onClick={() => zoom({ topic: topic.key, section: section.key })} />}
+                  icon={<FlowArrow />}
+                  count={section.steps.length || undefined}
+                  className="pl-6"
+                >
+                  {section.title}
+                </NavItem>
+                {section.steps.map((step) => (
+                  <NavItem
+                    key={step.key}
+                    render={<button type="button" onClick={() => zoom({ topic: topic.key, section: section.key, step: step.key })} />}
+                    icon={<span className="text-label-12-medium tabular-nums">{step.index + 1}</span>}
+                    className="pl-10"
+                  >
+                    {step.title}
+                  </NavItem>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </nav>
+    </Panel>
+  );
+}
+
+// ---- What the frames found -----------------------------------------------------------------
+
+/** The same problem whether it came live from a frame or back from the server, which cuts text short. */
+function problemKey(p: Problem) {
+  return `${p.phase.slice(0, 12)}|${(p.file ?? "").slice(0, 140)}|${p.message.slice(0, 600)}`;
+}
 
 /**
- * Collects what the draft's frames report, errors and flows, and sends it to the server once things
- * settle, so Claude can read it in canvases_get. Each revision of the draft starts clean.
+ * Collects what a version's frames report, errors and flows. For the draft (a revision to report
+ * on), it sends them to the server once things settle, so Claude can read them in canvases_get.
+ * Each revision starts clean; once a frame has spoken, the page shows what the frames say, not
+ * the saved report.
  */
 function useRenderReporter(canvasId: string, revision: string | null) {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [flows, setFlows] = useState<Flows | null>(null);
+  const [heard, setHeard] = useState(false);
   const [settled, setSettled] = useState(0);
   const sent = useRef<string | null>(null);
   const [tracked, setTracked] = useState(revision);
@@ -337,20 +468,21 @@ function useRenderReporter(canvasId: string, revision: string | null) {
     setTracked(revision);
     setProblems([]);
     setFlows(null);
+    setHeard(false);
   }
 
-  const onMessage = useCallback((_frame: string, m: FrameMessage) => {
+  const onMessage = useCallback((_frame: FrameKey, m: FrameMessage) => {
     if (m.type === "error") {
       // Several frames, or a frame started over, report the same error: keep one.
-      setProblems((list) =>
-        list.length >= 30 || list.some((p) => p.phase === m.phase && p.file === m.file && p.message === m.message)
-          ? list
-          : [...list, { phase: m.phase, file: m.file, message: m.message }],
-      );
+      // Cut as the server cuts it, so a saved report and a live one read the same.
+      const problem = { phase: String(m.phase).slice(0, 12), file: m.file ? String(m.file).slice(0, 140) : null, message: String(m.message).slice(0, 600) };
+      setProblems((list) => (list.length >= 30 || list.some((p) => problemKey(p) === problemKey(problem)) ? list : [...list, problem]));
+      setHeard(true);
       setSettled((n) => n + 1);
     } else if (m.type === "flows") {
       setFlows(m.flows.map((f) => ({ file: f.file, title: f.title, steps: f.steps.map((s) => ({ key: s.key, title: s.title, route: s.route })) })));
     } else if (m.type === "ready") {
+      setHeard(true);
       setSettled((n) => n + 1);
     }
   }, []);
@@ -369,5 +501,5 @@ function useRenderReporter(canvasId: string, revision: string | null) {
     return () => clearTimeout(timer);
   }, [canvasId, revision, settled, problems, flows]);
 
-  return { problems, flows, onMessage };
+  return { problems, flows, heard, onMessage };
 }

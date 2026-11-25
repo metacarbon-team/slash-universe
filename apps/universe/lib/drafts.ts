@@ -68,7 +68,8 @@ export function missingImports(files: { path: string; imports: FileImports }[]) 
 
 // ---- Files ------------------------------------------------------------------------------
 
-async function draftFor(canvasId: string) {
+/** The canvas and its draft, for a write: refuses an archived canvas or one with no draft. */
+export async function draftFor(canvasId: string) {
   const db = getDb();
   const [canvas] = await db.select().from(canvases).where(eq(canvases.id, canvasId)).limit(1);
   if (!canvas) throw new DraftProblem(`No canvas has the id ${canvasId}.`);
@@ -78,7 +79,7 @@ async function draftFor(canvasId: string) {
   return { canvas, draft };
 }
 
-function activityRow(canvasId: string, actor: Actor, action: string, subjectType: string, subjectId: string, before: unknown, after: unknown) {
+export function activityRow(canvasId: string, actor: Actor, action: string, subjectType: string, subjectId: string, before: unknown, after: unknown) {
   return { canvasId, actorId: actor.userId, via: actor.via, clientId: actor.clientId ?? null, action, subjectType, subjectId, before, after };
 }
 
