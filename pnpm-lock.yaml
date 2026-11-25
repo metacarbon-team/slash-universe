@@ -44,6 +44,9 @@ importers:
       '@slash-universe/internal-app':
         specifier: workspace:*
         version: link:../../systems/internal-app
+      '@slash-universe/slash-app':
+        specifier: workspace:*
+        version: link:../../systems/slash-app
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

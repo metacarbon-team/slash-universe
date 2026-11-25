@@ -40,6 +40,13 @@
         {
           "bump": "minor",
           "names": [
+            "Slash app"
+          ],
+          "text": "`@slash-universe/slash-app/data` exports the tokens, entries and changelog without the runtime, and `@slash-universe/slash-app/fonts.css` the fonts alone, so the design system space can show the system as data, never with its styles."
+        },
+        {
+          "bump": "minor",
+          "names": [
             "Radii",
             "Shadows",
             "Motion"

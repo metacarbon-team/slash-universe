@@ -1,18 +1,20 @@
 "use client";
 
-// The design system space's sidebar: the space switcher, the system's entries
-// by group, and the account box. Mock person and spaces until sign-in lands.
+// The design system space's sidebar: the space switcher, the system switcher,
+// the system's entries by group, and the account box. Mock person and spaces
+// until sign-in lands. Every system's route tree uses it.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { BookOpen, Browser, GearSix, SignOut, Sparkle, SquaresFour } from "@phosphor-icons/react";
 import { AccountBox, MenuItem, MenuSeparator, NavItem, NavSection, Sidebar, SpaceSwitcher, type Space } from "@slash-universe/internal-app";
+import { SYSTEM_COUNT, SystemSwitcher } from "../../_review/system-switcher";
 import type { NavGroup } from "./entry";
 
 const SPACES: Space[] = [
   { value: "app", name: "App design", icon: <Browser />, meta: "Next", disabled: true },
-  { value: "systems", name: "Design systems", icon: <SquaresFour />, meta: "1 system" },
+  { value: "systems", name: "Design systems", icon: <SquaresFour />, meta: `${SYSTEM_COUNT} systems` },
   { value: "marketing", name: "Marketing website", icon: <BookOpen />, meta: "Later", disabled: true },
 ];
 
@@ -53,6 +55,9 @@ export function DesignSystemSidebar({ nav }: { nav: NavGroup[] }) {
         </AccountBox>
       }
     >
+      <NavSection label="System">
+        <SystemSwitcher />
+      </NavSection>
       {nav.map((group) => (
         <NavSection key={group.label} label={group.label}>
           {group.items.map((item) => (
