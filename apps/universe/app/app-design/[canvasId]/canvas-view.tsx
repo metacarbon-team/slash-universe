@@ -90,6 +90,8 @@ export type CanvasData = {
   id: string;
   title: string;
   description: string;
+  /** Archived canvases still open from a link; their draft takes no more writes. */
+  archivedAt: string | null;
   shown: ShownVersion | null;
   versions: VersionSummary[];
 };
@@ -100,6 +102,9 @@ const REFRESH = 3000;
 /** The summary panel covers the board's left edge; fitting the view keeps clear of it. */
 const VIEW_PADDING = { top: "40px", right: "40px", bottom: "40px", left: "360px" } as const;
 const PANEL_WIDTH = 332;
+const ZOOM = { min: 0.1, max: 6 } as const;
+/** The most one wheel event zooms with Ctrl, in powers of two: a mouse wheel notch, about 1.15x. */
+const NOTCH = 0.2;
 
 const nodeTypes: NodeTypes = {
   topic: TopicNodeView,
@@ -158,7 +163,8 @@ function Empty() {
 function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
   const isDraft = shown.status === "draft";
   const { source, problem: loadProblem } = useFrameSource(data.id, isDraft ? null : shown.number, shown.files.length ? shown.revision : null);
-  const reporter = useRenderReporter(data.id, isDraft ? shown.revision : null);
+  // An archived canvas's draft keeps the report it had; the server refuses new ones too.
+  const reporter = useRenderReporter(data.id, isDraft && !data.archivedAt ? shown.revision : null);
 
   // The flows the frames found, else the saved report, else what the frames found before the last
   // change, until they say. Kept stable across refreshes.
@@ -277,6 +283,42 @@ function useBoardKeys({ fitAll, fitSelection, clearSelection, movedRef }: { fitA
   }, [flow, fitAll, fitSelection, clearSelection, movedRef]);
 }
 
+/**
+ * Zooms on Ctrl + wheel in steps a mouse wheel can use. React Flow reads Ctrl + wheel as a
+ * trackpad pinch, and on a Mac multiplies its delta by 10 so pinches feel quick: one notch of a
+ * mouse wheel with Ctrl then zooms 4x (Firefox's line deltas, 2.8x). The board takes those events
+ * first, in the capture phase, and zooms about the pointer with the same maths, capped at a
+ * notch's step per event. A pinch's small steps come out as before. Cmd + scroll on a Mac (and
+ * Ctrl elsewhere, without the 10) stays React Flow's, which already steps ~1.15x a notch.
+ */
+function useWheelZoom(box: RefObject<HTMLDivElement | null>, movedRef: RefObject<boolean>) {
+  const flow = useFlow();
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const mac = navigator.userAgent.includes("Mac");
+    const onWheel = (event: WheelEvent) => {
+      // Frames that take the wheel keep it; React Flow stops the browser zooming the page there.
+      if (!event.ctrlKey || (event.target instanceof Element && event.target.closest(".nowheel"))) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const raw = -event.deltaY * (event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002) * (mac ? 10 : 1);
+      const step = Math.max(-NOTCH, Math.min(NOTCH, raw));
+      const { x, y, zoom } = flow.current.getViewport();
+      const next = Math.max(ZOOM.min, Math.min(ZOOM.max, zoom * 2 ** step));
+      if (next === zoom) return;
+      // The point under the pointer stays put.
+      const rect = element.getBoundingClientRect();
+      const px = event.clientX - rect.left;
+      const py = event.clientY - rect.top;
+      movedRef.current = true;
+      void flow.current.setViewport({ x: px - ((px - x) * next) / zoom, y: py - ((py - y) * next) / zoom, zoom: next });
+    };
+    element.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    return () => element.removeEventListener("wheel", onWheel, { capture: true });
+  }, [box, flow, movedRef]);
+}
+
 type BoardProps = {
   canvasId: string;
   model: BoardModel;
@@ -382,6 +424,7 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
   const fitSelection = useCallback(() => zoomTo(selected.size ? [...selected] : awake ? [awake] : []), [selected, awake, zoomTo]);
   const clearSelection = useCallback(() => setSelected(new Set()), []);
   useBoardKeys({ fitAll, fitSelection, clearSelection, movedRef });
+  useWheelZoom(box, movedRef);
   const panning = useKeyPress("Space");
 
   const state = useMemo<BoardState>(
@@ -406,7 +449,7 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
           deleteKeyCode={null}
           // Controls as in Paper and Figma: the pointer selects (a click, or a marquee dragged on the
           // board, Shift to add); Space + drag or the middle button pans; scrolling pans, either way;
-          // pinching or Cmd/Ctrl + scroll zooms.
+          // pinching or Cmd/Ctrl + scroll zooms (Ctrl + wheel through useWheelZoom).
           elementsSelectable
           selectionOnDrag
           selectionMode={SelectionMode.Partial}
@@ -418,8 +461,8 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
           panOnScroll
           panOnScrollSpeed={1}
           zoomOnDoubleClick={false}
-          minZoom={0.1}
-          maxZoom={6}
+          minZoom={ZOOM.min}
+          maxZoom={ZOOM.max}
           fitView
           fitViewOptions={{ padding: VIEW_PADDING, maxZoom: 1 }}
           onMoveStart={(event) => {
@@ -452,6 +495,11 @@ function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null
         <Breadcrumb render={<h1 />}>{data.title}</Breadcrumb>
       </Breadcrumbs>
       {data.description ? <p className="line-clamp-3 text-body-13 text-secondary">{data.description}</p> : null}
+      {data.archivedAt ? (
+        <p className="text-body-13 text-secondary">
+          Archived {date.format(new Date(data.archivedAt))}: it&apos;s out of the canvas list, and its draft takes no more changes.
+        </p>
+      ) : null}
       {shown ? (
         <div className="flex items-center gap-2 border-t border-divider-secondary pt-3">
           <VersionPicker canvasId={data.id} versions={data.versions} shown={shown} />

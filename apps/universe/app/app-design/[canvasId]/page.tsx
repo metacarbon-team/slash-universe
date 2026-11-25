@@ -39,6 +39,7 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
     id: canvas.id,
     title: canvas.title,
     description: canvas.description,
+    archivedAt: canvas.archivedAt?.toISOString() ?? null,
     shown,
     versions: canvas.versions.map((row) => ({
       number: row.number,

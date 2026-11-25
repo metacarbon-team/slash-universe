@@ -224,9 +224,11 @@ export async function setSections(canvasId: string, topicKey: string, sections: 
 /**
  * Keeps what a frame reported about the draft: its render errors and the flows it found. Only for
  * the draft's current files; a report about older ones is dropped. Text from the frame is the
- * prototype's, so it's cut short and kept as data.
+ * prototype's, so it's cut short and kept as data. An archived canvas's draft keeps what it had.
  */
 export async function recordRenderReport(canvasId: string, revision: string, report: Omit<RenderReport, "revision" | "at">) {
+  const [canvas] = await getDb().select({ archivedAt: canvases.archivedAt }).from(canvases).where(eq(canvases.id, canvasId)).limit(1);
+  if (!canvas || canvas.archivedAt) return false;
   const draft = await getDraft(canvasId);
   if (!draft) return false;
   const files = await listDraftFiles(draft.id);

@@ -5,7 +5,8 @@
 // what it replaced and can be undone.
 //
 // Tools are named as in the PRD (Building with Claude): canvases_list,
-// canvases_get and canvases_create; screens_write, mocks_set, topics_set and
+// canvases_get, canvases_create and canvases_archive (which sets archived_at,
+// never deletes); screens_write, mocks_set, topics_set and
 // sections_set build a canvas's draft; versions_publish freezes it as a
 // version; ds_search and ds_get_entry read its design system. The rest come
 // with later slices.
@@ -13,7 +14,7 @@
 import "server-only";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { createCanvas, getCanvas, listCanvases, newCanvasInput, type Actor, type CanvasWithVersions } from "../canvases";
+import { archiveCanvas, createCanvas, getCanvas, listCanvases, newCanvasInput, type Actor, type CanvasWithVersions } from "../canvases";
 import { DraftProblem, getDraft, listDraftFiles, missingImports, removeDraftFile, revisionOf, setSections, setTopics, writeDraftFile } from "../drafts";
 import { getPeople, type Person } from "../people";
 import { pathProblem } from "../prototypes/compile";
@@ -31,7 +32,7 @@ export function instructionsFor(role: Role | null) {
   const can =
     role === "reviewer"
       ? "As a Reviewer, you can list and read canvases and the design system, but not create or change them."
-      : "You can list, read and create canvases, build a canvas's draft (its screens, flows, mocks and layout) and publish it as a version for review.";
+      : "You can list, read, create and archive canvases, build a canvas's draft (its screens, flows, mocks and layout) and publish it as a version for review.";
   return [
     "Slash Universe is the team's review app: each piece of work is a canvas, built by Claude against a design system and reviewed by the team.",
     `You are acting for a ${ROLE_NAMES[role]}. ${can} Everything you write is recorded as you acting for them.`,
@@ -60,7 +61,7 @@ export function registerTools(server: McpServer, role: Role | null) {
       title: "List canvases",
       description: "Lists the App design space's canvases, most recently changed first. Archived canvases are left out unless you ask for them.",
       inputSchema: z.object({
-        archived: z.boolean().optional().describe("List archived canvases instead."),
+        archived: z.boolean().optional().describe("List only the archived canvases instead."),
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -160,6 +161,33 @@ export function registerTools(server: McpServer, role: Role | null) {
         const canvas = await getCanvas(created.id);
         if (!canvas) throw new Error("The new canvas wasn't found after it was created.");
         return json(await describeCanvas(canvas));
+      });
+    },
+  );
+
+  server.registerTool(
+    "canvases_archive",
+    {
+      title: "Archive a canvas",
+      description: [
+        "Archives a canvas the work no longer needs. It leaves canvases_list and the App design list, and its draft takes no more writes.",
+        "Nothing is deleted: its versions, files and comments stay, its page still opens from a link, and canvases_list with archived: true lists it.",
+        "Recorded as you acting for this person. Check the canvas with them first.",
+      ].join(" "),
+      inputSchema: z.object({ id: canvasId }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ id }, ctx) => {
+      const actor = await requireMcpRole(ctx, "builder");
+      return safely(async () => {
+        const canvas = await getCanvas(id);
+        if (!canvas) throw new McpRefusal(`No canvas has the id ${id}.`);
+        if (canvas.archivedAt) throw new McpRefusal(`${canvas.title} is already archived, since ${canvas.archivedAt.toISOString()}.`);
+        const { archivedAt, activityId } = await archiveCanvas(canvas, actorFor(actor));
+        return json({
+          archived: { id: canvas.id, title: canvas.title, archived_at: archivedAt.toISOString() },
+          undo: `Nothing was deleted. There's no unarchive tool yet: to bring it back, an Admin undoes activity record ${activityId} (canvas.archive), which sets archived_at back to null.`,
+        });
       });
     },
   );
