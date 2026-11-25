@@ -7,7 +7,7 @@ description: Build prototypes on App design canvases with the Slash app design s
 
 The system lives in `systems/slash-app`. Its entries are in `manifest/` (DSDS 0.23.1) and its tokens in `manifest/tokens/` (DTCG). Read the entry for anything you use; its `for: agent` guidelines are written for you, and its origin note says how it differs from Slash's own code.
 
-Prototypes load one published version: `runtime.js` (every component, React from the page's import map) and `styles.css` (tokens, utilities and fonts), from the same folder. Import components from the runtime; never from the workspace, and never Internal app's.
+Prototypes load one published version: `runtime.js` (every component, React from the page's import map) and `styles.css` (tokens, utilities and fonts), from the same folder. Import components from `@slash-universe/slash-app`, which a frame's import map points at that runtime; never from the workspace, and never Internal app's. A prototype's own classes (`flex`, `gap-4`, `hover:…`) get their CSS from a Tailwind pass over its files against this system's theme, so only this system's tokens work there too. How a prototype's files are laid out is in the prototype kit's guide (`packages/prototype-kit/GUIDE.md`; over MCP, `ds_get_entry` with id `slash-app`).
 
 ## Tokens become utilities
 

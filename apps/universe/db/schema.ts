@@ -33,8 +33,42 @@ export const versionStatus = pgEnum("version_status", ["draft", "published"]);
 export const via = pgEnum("via", ["app", "claude"]);
 
 export type CanvasLink = { url: string; label?: string };
-/** A version's files, path to content hash. The content sits in Blob under its hash. */
-export type FileMap = Record<string, string>;
+
+/** What a draft file imports: other draft files (as paths without extensions) and icons by name. */
+export type FileImports = { draft: string[]; icons: string[] };
+/** One file of a version: its source and compiled module, each in Blob under its content hash. */
+export type FileRef = { source: string; module: string; size: number; imports: FileImports; classes: string[] };
+/** A published version's files, by path. A draft's live files are in draft_files. */
+export type FileMap = Record<string, FileRef>;
+
+/** Pages, topics, sections: the canvas.json. Frames come from each flow's steps. */
+export type Structure = {
+  topics?: {
+    key: string;
+    title: string;
+    note?: string;
+    sections: { key: string; kind: "prototype" | "flow"; title: string; flow: string; note?: string }[];
+  }[];
+};
+
+/** A version folder a frame loads, as ds:publish published it. */
+export type RuntimeRef = { version: string; path: string };
+/** The runtimes a version renders on: pinned when it's published, the latest for a draft. */
+export type RuntimePins = {
+  system: RuntimeRef & { fontFaces: string };
+  kit: RuntimeRef;
+  react: RuntimeRef & { files: Record<string, string> };
+  phosphor: RuntimeRef;
+};
+
+/** What the frames last reported for a draft: errors, and the flows they found. */
+export type RenderReport = {
+  /** The draft's files as they were rendered; a report for older files is out of date. */
+  revision: string;
+  at: string;
+  errors: { phase: string; file: string | null; message: string }[];
+  flows: { file: string; title: string; steps: { key: string; title: string; route: string }[] }[];
+};
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -86,10 +120,16 @@ export const canvasVersions = pgTable(
     system: text("system").notNull(),
     /** Pinned when the version is published; a draft follows the system. */
     systemVersion: text("system_version"),
+    /** The system, kit, React and icons it renders on. Pinned on publish; a draft follows the latest. */
+    runtime: jsonb("runtime").$type<RuntimePins>(),
     /** Frozen on publish. The draft's live files are in draft_files. */
     files: jsonb("files").$type<FileMap>().notNull().default({}),
     /** Pages, topics, sections and frames: the canvas.json. */
-    structure: jsonb("structure").$type<Record<string, unknown>>().notNull().default({}),
+    structure: jsonb("structure").$type<Structure>().notNull().default({}),
+    /** The prototype's own classes (flex, gap-4…) as CSS, from a Tailwind pass over its files. */
+    prototypeCss: text("prototype_css").notNull().default(""),
+    /** What the frames last reported: render errors and flows. The draft's only. */
+    renderReport: jsonb("render_report").$type<RenderReport>(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     /** Clerk user id. */
     publishedBy: text("published_by"),
@@ -106,7 +146,10 @@ export const canvasVersions = pgTable(
   ],
 );
 
-/** The draft's live files: a path and the hash of its content in Blob. */
+/**
+ * The draft's live files: a path, the hash of its source in Blob, and the hash of the module esbuild
+ * made from it, also in Blob.
+ */
 export const draftFiles = pgTable(
   "draft_files",
   {
@@ -115,7 +158,11 @@ export const draftFiles = pgTable(
       .references(() => canvasVersions.id),
     path: text("path").notNull(),
     contentHash: text("content_hash").notNull(),
+    moduleHash: text("module_hash").notNull().default(""),
     size: integer("size").notNull(),
+    imports: jsonb("imports").$type<FileImports>().notNull().default({ draft: [], icons: [] }),
+    /** Class names the file may use, for the prototype's Tailwind pass. */
+    classes: jsonb("classes").$type<string[]>().notNull().default([]),
     /** Clerk user id. */
     updatedBy: text("updated_by").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

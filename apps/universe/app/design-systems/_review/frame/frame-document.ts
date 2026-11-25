@@ -1,50 +1,17 @@
-// The document inside a system's frame, as srcdoc. It loads one published version, runtime.js and
-// styles.css, the way a prototype will: React comes from the import map, the system's components
-// from its runtime, and each Phosphor icon a tree names from its own small module (Phosphor's index
-// is 1,500 modules). Then it renders what the page sends it (a tree per item, see tree.ts) and
-// reports its height, so the canvas fits it.
-//
-// The page talks to the frame only by postMessage. For now the frame shares the app's origin (see
-// system-frame.tsx); slice 3's prototype frame swaps the links for short-lived Blob ones, drops
-// allow-same-origin, and adds a strict CSP.
+// The script inside a system's frame. It runs in the document components/frames/frame-document.ts
+// builds (systemDocument): a sandboxed frame with no origin of its own, whose import map holds
+// signed links to one published version, React, and the Phosphor icons the page's trees name. It
+// renders what the page sends it (a tree per item, see tree.ts) and reports its height, so the
+// canvas fits it. The page talks to it only by postMessage.
 
-const REACT = "19.3.1";
-const PHOSPHOR = "2.1.10";
-
-/** The frame's whole document, for a version folder at `base` (an absolute URL). */
-export function frameDocument(base: string) {
-  const imports = {
-    react: `https://esm.sh/react@${REACT}`,
-    "react/jsx-runtime": `https://esm.sh/react@${REACT}/jsx-runtime`,
-    "react-dom": `https://esm.sh/react-dom@${REACT}?external=react`,
-    "react-dom/client": `https://esm.sh/react-dom@${REACT}/client?external=react`,
-    system: `${base}/runtime.js`,
-  };
-  const iconBase = `https://esm.sh/@phosphor-icons/react@${PHOSPHOR}/dist/csr/`;
-  return `<!doctype html>
-<html><head><meta charset="utf-8">
-<script type="importmap">${JSON.stringify({ imports })}</script>
-<link rel="stylesheet" href="${base}/styles.css">
-<style>
-  html, body { margin: 0; background: transparent !important; }
-  body { overflow: hidden; }
-  /* Things on a canvas: in a row, 24px apart, wrapping, in the middle, captions along the bottom. */
-  #root.row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 24px; padding: 4px; }
-  #root.fill { display: block; padding: 0; }
-  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
-  figure > .thing { display: flex; flex: 1; align-items: center; justify-content: center; align-self: stretch; }
-  figure > .thing > * { max-width: 100%; }
-  figure[data-width] > .thing > * { width: 100%; }
-  figcaption { font: 12px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: #737373; }
-  [data-theme="dark"] figcaption { color: #8c8c8c; }
-</style>
-</head><body><div id="root" class="row"></div>
-<script type="module" onerror="parent.postMessage({ type: 'error', message: 'load' }, '*')">
+/** The renderer, as the frame's inline module. */
+export function systemRenderer() {
+  return `
 import { createElement, Fragment } from "react";
 import { createRoot } from "react-dom/client";
 import * as system from "system";
 
-// Icons by name, each loaded once, from its own module.
+// Icons by name, each loaded once, from its own module in the import map.
 const icons = {};
 const loading = new Map();
 const loadIcon = (name) => {
@@ -52,8 +19,8 @@ const loadIcon = (name) => {
   if (!loading.has(name)) {
     loading.set(
       name,
-      import(${JSON.stringify(iconBase)} + name + "?external=react,react-dom")
-        .then((m) => { icons[name] = m[name] || m[name + "Icon"] || m.default; })
+      import("@phosphor-icons/react/icons/" + name)
+        .then((m) => { icons[name] = m[name] || m[name + "Icon"]; })
         .catch(() => {}),
     );
   }
@@ -131,8 +98,34 @@ addEventListener("message", (event) => {
   if (event.data.type === "render") render(event.data);
 });
 
-const report = () => parent.postMessage({ type: "size", height: Math.ceil(rootEl.getBoundingClientRect().height) }, "*");
+const report = () => parent.postMessage({ source: "system", type: "size", height: Math.ceil(rootEl.getBoundingClientRect().height) }, "*");
 new ResizeObserver(report).observe(rootEl);
-parent.postMessage({ type: "ready" }, "*");
-</script></body></html>`;
+parent.postMessage({ source: "system", type: "ready" }, "*");
+`;
+}
+
+/** The frame's own layout: things in a row, 24px apart, wrapping, in the middle, captions along the bottom. */
+export const SYSTEM_FRAME_CSS = `
+  html, body { margin: 0; background: transparent !important; }
+  body { overflow: hidden; }
+  #root.row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 24px; padding: 4px; }
+  #root.fill { display: block; padding: 0; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
+  figure > .thing { display: flex; flex: 1; align-items: center; justify-content: center; align-self: stretch; }
+  figure > .thing > * { max-width: 100%; }
+  figure[data-width] > .thing > * { width: 100%; }
+  figcaption { font: 12px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: #737373; }
+  [data-theme="dark"] figcaption { color: #8c8c8c; }
+`;
+
+/** Every icon name a list of trees uses, so the frame's import map can list them. */
+export function treeIcons(value: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) value.forEach((x) => treeIcons(x, out));
+  else if (value && typeof value === "object") {
+    const v = value as { $icon?: unknown; c?: unknown };
+    if (typeof v.$icon === "string") out.add(v.$icon);
+    if (typeof v.c === "string" && v.c.startsWith("Icon.")) out.add(v.c.slice(5));
+    Object.values(value).forEach((x) => treeIcons(x, out));
+  }
+  return out;
 }

@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - systems/*
+  - packages/*
 
 # Packages whose install scripts may run. esbuild's fetches its platform binary,
 # which ds:publish needs; Vercel's build skipped it without this.

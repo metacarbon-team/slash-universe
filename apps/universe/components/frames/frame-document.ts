@@ -1,0 +1,134 @@
+// The documents inside sandboxed frames, as srcdoc. A frame runs code the app didn't write: a
+// prototype's, or a system's examples. So it gets no origin of its own (sandbox without
+// allow-same-origin: no cookies, no storage, no reach into the app), and a content security policy
+// that lets it load exactly the signed links it was given and nothing else: no fetch, no forms, no
+// other scripts. Inline scripts run only with this document's nonce.
+//
+// Everything it learns goes to the page by postMessage, as { source: "prototype", type, … }.
+
+/** What a server action gives a frame: signed links, by what they are. */
+export type FrameLinks = {
+  imports: Record<string, string>;
+  stylesheet: string;
+  fontFaces: string;
+  fonts: string[];
+};
+
+/** Off Vercel, links are paths on the app; a frame with no origin needs them absolute. */
+function absolute(link: string) {
+  return typeof window === "undefined" ? link : new URL(link, window.location.origin).href;
+}
+
+/** A link as a policy source: its origin and path, without the signature. */
+function source(link: string) {
+  if (link.startsWith("/")) return link.split("?")[0];
+  const url = new URL(link);
+  return `${url.origin}${url.pathname}`;
+}
+
+function absoluteLinks(links: FrameLinks): FrameLinks {
+  return {
+    imports: Object.fromEntries(Object.entries(links.imports).map(([k, v]) => [k, absolute(v)])),
+    stylesheet: absolute(links.stylesheet),
+    fontFaces: links.fontFaces.replace(/url\("([^"]+)"\)/g, (_m, url: string) => `url(${JSON.stringify(absolute(url))})`),
+    fonts: links.fonts.map(absolute),
+  };
+}
+
+function policy(links: FrameLinks, nonce: string) {
+  const scripts = [...new Set(Object.values(links.imports).map(source))];
+  return [
+    "default-src 'none'",
+    `script-src 'nonce-${nonce}' ${scripts.join(" ")}`,
+    `style-src 'unsafe-inline' ${source(links.stylesheet)}`,
+    `font-src ${[...new Set(links.fonts.map(source))].join(" ") || "'none'"}`,
+    "img-src data: blob:",
+    "connect-src 'none'",
+    "form-action 'none'",
+    "base-uri 'none'",
+    "frame-src 'none'",
+    "worker-src 'none'",
+    "media-src 'none'",
+    "object-src 'none'",
+    "manifest-src 'none'",
+  ].join("; ");
+}
+
+/** Text safe inside an inline <script>. */
+const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+
+const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+
+/** The first script: config for the kit, and reports of anything that fails, from the very start. */
+function reporter(config: unknown) {
+  return `window.__PROTOTYPE__ = ${scriptJson(config)};
+(function () {
+  var sent = 0;
+  function report(phase, message) {
+    if (++sent > 25) return;
+    parent.postMessage({ source: "prototype", type: "error", phase: phase, file: null, message: String(message).slice(0, 600) }, "*");
+  }
+  addEventListener("error", function (event) {
+    var target = event.target;
+    if (target && target !== window && target.tagName) {
+      var link = (target.src || target.href || "").split("?")[0];
+      report("load", "Couldn't load " + (link || "a " + target.tagName.toLowerCase()));
+      return;
+    }
+    var error = event.error;
+    report("runtime", error && error.message ? error.message : event.message);
+  }, true);
+  addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason;
+    report("runtime", reason && reason.message ? reason.message : reason);
+  });
+})();`;
+}
+
+function head(links: FrameLinks, nonce: string, css: string, config: unknown) {
+  return `<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy(links, nonce))}">
+<script nonce="${nonce}">${reporter(config)}</script>
+<script type="importmap" nonce="${nonce}">${scriptJson({ imports: links.imports })}</script>
+<link rel="stylesheet" href="${escapeAttribute(links.stylesheet)}">
+<style>${links.fontFaces}</style>
+<style>${css.replace(/<\/style/gi, "<\\/style")}</style>`;
+}
+
+export type BootConfig = { files: string[]; mode: "prototype" | "step"; flow?: string; step?: string };
+
+/** A prototype's frame: the kit boots the draft's files. */
+export function prototypeDocument(raw: FrameLinks & { css: string; files: string[] }, start: Omit<BootConfig, "files">, nonce: string) {
+  const links = absoluteLinks(raw);
+  const boot: BootConfig = { ...start, files: raw.files };
+  return `<!doctype html>
+<html><head>
+${head(links, nonce, raw.css, { seed: 865 })}
+<style>html, body { margin: 0; height: 100%; } #root { min-height: 100%; }</style>
+</head><body><div id="root"></div>
+<script type="module" nonce="${nonce}">
+import { boot } from "@slash-universe/prototype-kit";
+boot(${scriptJson(boot)}).catch(function (error) {
+  parent.postMessage({ source: "prototype", type: "error", phase: "load", file: null, message: String(error && error.message || error) }, "*");
+});
+</script>
+</body></html>`;
+}
+
+/** The design system space's frame: a system's runtime, and a small renderer for trees of its components. */
+export function systemDocument(raw: FrameLinks, renderer: string, css: string, nonce: string) {
+  const links = absoluteLinks(raw);
+  return `<!doctype html>
+<html><head>
+${head(links, nonce, css, {})}
+</head><body><div id="root" class="row"></div>
+<script type="module" nonce="${nonce}">${renderer}</script>
+</body></html>`;
+}
+
+/** A fresh nonce per document. */
+export function newNonce() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes)).replace(/[^A-Za-z0-9]/g, "");
+}

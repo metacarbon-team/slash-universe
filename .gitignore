@@ -33,3 +33,6 @@ npm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# what pnpm ds:publish built, for the app to read; written by every build
+apps/universe/lib/prototypes/runtimes.generated.json

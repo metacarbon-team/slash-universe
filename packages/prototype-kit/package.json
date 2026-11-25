@@ -1,0 +1,20 @@
+{
+  "name": "@slash-universe/prototype-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What prototypes on a canvas run on: flows, steps and scenarios, a mock database and API, a router, a fixed clock and seeded ids.",
+  "type": "module",
+  "sideEffects": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./GUIDE.md": "./GUIDE.md"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0"
+  }
+}

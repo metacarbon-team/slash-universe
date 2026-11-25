@@ -1,0 +1,217 @@
+// The Prototype entry. The app generates a call to boot() inside each frame with the draft's file
+// list; boot loads every screen, flow and mock, wires them together and renders the first step.
+// Everything it learns goes to the page that holds the frame, by postMessage: load and render
+// errors, the flows and their steps, where a playing Prototype has got to.
+//
+// Two modes:
+//   prototype   plays the whole flow from a step; the ▶ follows the person's clicks
+//   step        one step's screen at its scenario; it can't leave that screen
+
+import { createElement, type ComponentType } from "react";
+import { createRoot } from "react-dom/client";
+import { isFlow, type Flow, type Step } from "./flow";
+import { installFetch, isHandler, type Handler } from "./http";
+import { Problem, ScreenBoundary, useRoute } from "./react";
+import { isScenario } from "./scenario";
+import { session } from "./session";
+
+export type BootConfig = {
+  /** Every draft file, like screens/action-center/List.tsx; blocks load through the screens that use them. */
+  files: string[];
+  mode: "prototype" | "step";
+  /** The flow file and step key to start at (prototype) or to show (step). */
+  flow?: string;
+  step?: string;
+};
+
+type Message =
+  | { type: "ready"; route: string; flow: string | null; step: string | null }
+  | { type: "error"; phase: "load" | "render" | "runtime"; file: string | null; message: string }
+  | { type: "flows"; flows: { file: string; title: string; steps: { key: string; title: string; route: string; viewAs: string | null }[] }[] }
+  | { type: "step"; flow: string; step: string }
+  | { type: "route"; path: string }
+  | { type: "blocked"; to: string }
+  | { type: "miss"; method: string; path: string };
+
+let sent = 0;
+function report(message: Message) {
+  // A runaway screen can throw on every render; the page doesn't need more than this.
+  if (message.type === "error" && ++sent > 25) return;
+  parent.postMessage({ source: "prototype", ...message }, "*");
+}
+
+function errorText(error: unknown) {
+  if (error instanceof Error) return error.message || error.name;
+  return String(error);
+}
+
+type Loaded = { file: string; module: Record<string, unknown> };
+
+async function load(files: string[]) {
+  const wanted = files.filter((f) => /^(screens|flows|mocks)\//.test(f));
+  const results = await Promise.allSettled(wanted.map((file) => import(/* @vite-ignore */ `@draft/${file}`) as Promise<Record<string, unknown>>));
+  const loaded: Loaded[] = [];
+  results.forEach((result, i) => {
+    if (result.status === "fulfilled") loaded.push({ file: wanted[i], module: result.value });
+    else report({ type: "error", phase: "load", file: wanted[i], message: errorText(result.reason) });
+  });
+  return loaded;
+}
+
+const baseName = (file: string) => file.replace(/^[a-z]+\//, "").replace(/\.(tsx?|jsx?)$/, "");
+
+function collect(loaded: Loaded[]) {
+  const handlers: Handler[] = [];
+  const screens: { pattern: string; file: string; component: unknown }[] = [];
+  const flows: { file: string; flow: Flow }[] = [];
+
+  for (const { file, module } of loaded) {
+    // Name the scenarios a file exports by their export, like requests.pending.
+    for (const [name, value] of Object.entries(module)) {
+      if (isScenario(value) && !value.name) value.name = `${baseName(file)}.${name}`;
+    }
+    if (file.startsWith("mocks/")) {
+      const list = module.handlers;
+      if (list !== undefined) {
+        if (!Array.isArray(list) || !list.every(isHandler)) report({ type: "error", phase: "load", file, message: "export const handlers must be a list of http.get(…), http.post(…)…" });
+        else handlers.push(...list);
+      }
+    } else if (file.startsWith("flows/")) {
+      if (isFlow(module.default)) flows.push({ file, flow: module.default });
+      else report({ type: "error", phase: "load", file, message: 'A flows/ file exports its flow as the default: export default flow("…", [step(…), …]).' });
+    } else if (file.startsWith("screens/")) {
+      const routes = module.routes ?? (module.route === undefined ? undefined : [module.route]);
+      const component = module.default;
+      if (typeof component !== "function" && !(component && typeof component === "object")) {
+        report({ type: "error", phase: "load", file, message: "A screens/ file exports its screen as the default: export default function List() { … }." });
+      } else if (!Array.isArray(routes) || !routes.length || !routes.every((r) => typeof r === "string" && r.startsWith("/"))) {
+        report({ type: "error", phase: "load", file, message: 'A screens/ file says where it lives: export const route = "/action-center" (or routes = ["/a", "/a/:id"]).' });
+      } else {
+        for (const pattern of routes as string[]) screens.push({ pattern, file, component });
+      }
+    }
+  }
+  // Fixed routes before ones with params, so /requests/new wins over /requests/:id.
+  screens.sort((a, b) => Number(a.pattern.includes(":")) - Number(b.pattern.includes(":")) || b.pattern.length - a.pattern.length);
+  return { handlers, screens, flows };
+}
+
+function App({ onError }: { onError: (error: Error, file: string | null) => void }) {
+  const location = useRoute();
+  const found = session.route(location.pathname);
+  if (!found) {
+    return createElement(Problem, {
+      title: `No screen has the route ${location.pathname}`,
+      detail: `Routes: ${session.routes.map((r) => r.pattern).join(", ") || "none yet"}. A screen says where it lives with export const route = "…".`,
+    });
+  }
+  return createElement(ScreenBoundary, { file: found.route.file, onError }, createElement(found.route.component as ComponentType<{ params: Record<string, string> }>, { params: found.params }));
+}
+
+/**
+ * Starts a frame: loads the draft, then shows the step it was asked for. The frame itself reports
+ * uncaught errors, from before the kit loads on; boot reports what it finds as it loads.
+ */
+export async function boot(config: BootConfig) {
+  // Links and forms stay inside the prototype: a plain <a href="/x"> moves the router, anything
+  // else does nothing, and a form never submits anywhere.
+  document.addEventListener("click", (event) => {
+    const anchor = (event.target as Element | null)?.closest?.("a[href]");
+    if (!anchor || event.defaultPrevented) return;
+    event.preventDefault();
+    const href = anchor.getAttribute("href") ?? "";
+    if (href.startsWith("/") || href.startsWith("?")) session.navigate(href);
+  });
+  document.addEventListener("submit", (event) => event.preventDefault());
+
+  const { handlers, screens, flows } = collect(await load(config.files));
+  session.setRoutes(screens);
+  installFetch({
+    handlers,
+    db: () => session.db,
+    viewAs: () => session.viewAs,
+    onMiss: (method, path) => report({ type: "miss", method, path }),
+  });
+
+  report({
+    type: "flows",
+    flows: flows.map(({ file, flow }) => ({ file, title: flow.title, steps: flow.steps.map((s) => ({ key: s.key, title: s.title, route: s.route, viewAs: s.viewAs })) })),
+  });
+
+  const playing = flows.find((f) => f.file === config.flow) ?? flows[0] ?? null;
+  let current = playing ? Math.max(0, playing.flow.steps.findIndex((s) => s.key === config.step)) : -1;
+
+  const start = (step: Step | null) => {
+    let db = session.db;
+    try {
+      if (step) db = step.scenario.build();
+    } catch (error) {
+      report({ type: "error", phase: "load", file: playing?.file ?? null, message: errorText(error) });
+    }
+    session.setDb(db);
+    session.setViewAs(step?.viewAs ?? null);
+    session.guard = null;
+    session.navigate(step?.route ?? screens[0]?.pattern.replace(/\/:.*$/, "") ?? "/");
+  };
+
+  if (config.mode === "step" && playing && config.step && current < 0) {
+    report({ type: "error", phase: "load", file: playing.file, message: `The flow has no step with the key ${config.step}.` });
+  }
+  start(playing && current >= 0 ? playing.flow.steps[current] : null);
+
+  if (config.mode === "step") {
+    // A step's frame stays on its screen; Play from here continues in the Prototype.
+    session.guard = (to) => {
+      report({ type: "blocked", to });
+      return false;
+    };
+  } else if (playing) {
+    // The ▶ follows real clicks: a step is reached when its reachedWhen matches after a change, or,
+    // for the next step without one, when the person gets to its route.
+    const steps = playing.flow.steps;
+    let lastPath = session.path;
+    session.subscribe(() => {
+      let reached = current;
+      steps.forEach((s, i) => {
+        try {
+          if (i > reached && s.reachedWhen?.(session.db)) reached = i;
+        } catch {
+          // A reachedWhen that throws just doesn't match yet.
+        }
+      });
+      const next = steps[current + 1];
+      const moved = session.path !== lastPath;
+      if (reached === current && moved && next && !next.reachedWhen) {
+        const here = session.route(session.location().pathname)?.route;
+        if (here && here === session.route(next.route.split("?")[0])?.route) reached = current + 1;
+      }
+      if (moved) {
+        lastPath = session.path;
+        report({ type: "route", path: session.path });
+      }
+      if (reached !== current) {
+        current = reached;
+        report({ type: "step", flow: playing.file, step: steps[current].key });
+      }
+    });
+  }
+
+  // The page can move a playing Prototype to a step (Play from here) or start it over.
+  addEventListener("message", (event) => {
+    if (event.source !== parent || !event.data || typeof event.data !== "object") return;
+    const { type, flow: file, step: key } = event.data as { type?: string; flow?: string; step?: string };
+    if (type !== "goto" && type !== "reset") return;
+    if (config.mode === "step" && type === "goto") return;
+    const target = flows.find((f) => f.file === (file ?? playing?.file)) ?? playing;
+    const index = target ? Math.max(0, target.flow.steps.findIndex((s) => s.key === (key ?? config.step))) : -1;
+    if (target && target === playing) current = index;
+    const guard = session.guard;
+    start(target && index >= 0 ? target.flow.steps[index] : null);
+    session.guard = guard;
+  });
+
+  const root = document.getElementById("root");
+  if (!root) throw new Error("The frame has no #root.");
+  createRoot(root).render(createElement(App, { onError: (error, file) => report({ type: "error", phase: "render", file, message: errorText(error) }) }));
+  report({ type: "ready", route: session.path, flow: playing?.file ?? null, step: playing && current >= 0 ? playing.flow.steps[current].key : null });
+}
