@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: table
+    name: Table
+    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Slash's design system v2 has no table component; this follows its table views (the table-view-v2 styles, as
+          the prototyping app's data table uses them) and the Action Center. Drift: a real HTML table rather than rows of
+          divs; rows that open something take Enter and Space and a focus ring; sticky columns and date splitters aren't
+          here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/table.tsx
+    imports:
+      - platform: react
+        code: import { Table } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: rowHeight
+        name: Row height
+        description: Set on Table.Root.
+        values:
+          - id: default
+            description: 56px, room for a title and a line under it.
+          - id: compact
+            description: 40px, one line per row.
+      - kind: boolean
+        traitType: variant
+        id: bordered
+        name: Bordered
+        description: Rules between rows and columns, like an accounting table.
+      - kind: boolean
+        traitType: variant
+        id: clickable
+        name: Clickable rows
+        description: A row with onClick opens its record. Pointer, Enter and Space, and a focus ring.
+      - kind: boolean
+        traitType: variant
+        id: selected
+        name: Selected row
+        description: The row whose record is open keeps the hover fill.
+      - kind: boolean
+        traitType: variant
+        id: numeric
+        name: Numeric cells
+        description: Amounts in Slash's number style, IBM Plex Mono, end-aligned.
+      - kind: boolean
+        traitType: variant
+        id: empty
+        name: Empty
+        description: Table.Empty, a row across every column that says there's nothing to show.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The subtle surface on the row.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: On a clickable row, the fill and a gold ring inside it.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Row heights
+            items:
+              - { label: default }
+              - { label: compact }
+          - label: Options
+            items:
+              - { label: Bordered }
+              - { label: Clickable rows }
+              - { label: Selected row }
+              - { label: Numeric cells }
+              - { label: Empty }
+          - label: States
+            items:
+              - { label: Hover }
+              - { label: Keyboard focus }
+          - label: Keyboard
+            items:
+              - { label: Tab moves between clickable rows }
+              - { label: Enter or Space opens a row }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Table.Root: a table that scrolls sideways when it's wider than its space."
+          - term: header
+            definition: "Table.Header of Table.HeaderCell: caption medium in neutral normal, a rule under it."
+          - term: row
+            definition: "Table.Row: body regular, the surface, the subtle surface on hover."
+          - term: cell
+            definition: "Table.Cell: 16px side padding. `align` and `numeric` for amounts."
+          - term: empty
+            definition: "Table.Empty: a title and a line, across every column."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-action-per-row
+            level: should
+            statement: Let a click on a row open its record, in a Panel beside the list, and keep the row selected while it's open.
+          - level: should
+            statement: Put the record's name in the first column, with a second line in the subtle color when it helps.
+          - level: should
+            statement: End-align amounts and dates, and set amounts in the number style.
+          - level: should
+            statement: Say why a table is empty and what to do, in its empty row.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: table#one-action-per-row
+            statement: "Give Table.Root an aria-label. Write a row as `<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\"end\" numeric>` for an amount."
+          - level: should
+            statement: "Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body."
+    uses:
+      - to: color.bg.surface.neutral
+      - to: color.bg.surface.subtle
+      - to: color.border.neutral.normal.default
+      - to: typography.caption.medium
+      - to: typography.body.regular
+      - to: typography.number.medium

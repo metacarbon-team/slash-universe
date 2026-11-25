@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: icon-button
+    name: Icon button
+    description: An action as an icon alone, in any Button variant. Always square, 24, 32 or 40px with a 14, 16 or 20px icon; its label is required, and a tooltip shows it.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: action
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's IconButton (web-components/atoms/button-v2), written fresh. Drift: the label is required and
+          shows as a tooltip on hover and focus, as Internal app's does; Slash's IconButton had neither. Sizes are
+          sm, md and lg, Slash's smIcon, mdIcon and lgIcon.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/icon-button.tsx
+    imports:
+      - platform: react
+        code: import { IconButton } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: Any Button variant; these are the ones that suit an icon.
+        values:
+          - id: ghost-neutral
+            description: The default. No fill until hovered, for row and toolbar actions.
+          - id: solid-neutral
+            description: Light and bordered, like the close button beside a panel.
+          - id: solid-cta
+            description: The main action, as an icon.
+          - id: solid-filter
+            description: A filter toggle in a toolbar.
+          - id: ghost-destructive
+            description: Removes or rejects, quietly.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: A fixed square, never padding.
+        values:
+          - id: md
+            description: 32px with a 16px icon. The default.
+          - id: sm
+            description: 24px with a 14px icon. In rows, tags and fields.
+          - id: lg
+            description: 40px with a 20px icon.
+      - kind: boolean
+        traitType: variant
+        id: tooltip
+        name: Tooltip
+        description: The label in a tooltip on hover and focus. On by default; off where it would cover what's beside it.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The variant's hover tokens.
+      - kind: boolean
+        traitType: state
+        id: pressed
+        name: Pressed
+        description: The variant's active tokens.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The gold ring, and the tooltip.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The variant's disabled tokens.
+      - kind: boolean
+        traitType: state
+        id: loading
+        name: Loading
+        description: The spinner in place of the icon.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Variants
+            items:
+              - { label: ghost-neutral }
+              - { label: solid-neutral }
+              - { label: solid-cta }
+              - { label: solid-filter }
+              - { label: ghost-destructive }
+          - label: Sizes
+            items:
+              - { label: sm }
+              - { label: md }
+              - { label: lg }
+          - label: Options
+            items:
+              - { label: Tooltip }
+          - label: States
+            items:
+              - { label: Hover }
+              - { label: Pressed }
+              - { label: Keyboard focus }
+              - { label: Disabled }
+              - { label: Loading }
+          - label: Keyboard
+            items:
+              - { label: Enter }
+              - { label: Space }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: container
+            definition: A square Button at its size.
+          - term: icon
+            definition: "`icon={DotsThree}`, sized by the button."
+          - term: tooltip
+            definition: The label, on hover and focus, in a small floating surface.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: label-required
+            level: must
+            statement: Give every icon button a label that says what it does, like "More actions" or "Close".
+            tags: [accessibility]
+          - level: should
+            statement: Use an icon people know for the action, like an X to close or three dots for more.
+          - level: should-not
+            statement: Put the main action of a view behind an icon alone. Use a Button with a label.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: icon-button#label-required
+            statement: "Pass `icon` as the Phosphor component and `label` in words: `<IconButton icon={DotsThree} label=\"More actions\" />`."
+          - level: should
+            statement: "To open something, render it as the trigger: `<Panel.Close render={<IconButton … />} />` passes the ref and props through."
+    uses:
+      - to: button
+      - to: size.icons.md

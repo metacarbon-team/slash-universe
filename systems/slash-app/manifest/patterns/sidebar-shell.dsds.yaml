@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: sidebar-shell
+    name: Sidebar shell
+    description: Slash's app frame. A 280px sidebar on Slash's dotted gradient, with the org header, sections of nav items and bottom items, beside the page; it collapses to its icons at 57px.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      tags: [pattern]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's SidebarShellV2 (web-components/molecules/sidebar-shell-v2), which takes its nav as data. Drift:
+          written as compound parts, with the page beside it as SidebarShell.Main; nav items are links by default and
+          take a render prop for a router's link; the item hover uses the interactive wash, since Slash's interaction-*
+          duplicate of it is left out; the mobile menu, tooltips when collapsed and phantom items aren't here yet.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "SidebarShell.Root: the whole screen, the sidebar and the page side by side. `collapsed` narrows the sidebar to its icons."
+          - term: sidebar
+            definition: "SidebarShell.Sidebar: 280px (57px collapsed), the surface with Slash's dots fading in from the left."
+          - term: header
+            definition: "SidebarShell.Header: the org or account switcher, and a collapse button."
+          - term: section
+            definition: "SidebarShell.Section: a group of items, with no gap, a small one, or an uppercase label above it."
+          - term: item
+            definition: "SidebarShell.Item: 36px, an icon and a body-regular label, a count at the end. The current page has the subtle fill and a border, and its icon filled."
+          - term: footer
+            definition: "SidebarShell.Footer: items at the bottom, like settings."
+          - term: main
+            definition: "SidebarShell.Main: the page. It scrolls on its own."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-current
+            level: must
+            statement: Mark the page people are on as the one current item.
+            tags: [accessibility]
+          - level: should
+            statement: Group items into sections by what people do, and label a section only when the group needs a name.
+          - level: should
+            statement: Show a count on an item only for things waiting on people, like requests to approve.
+          - level: should
+            statement: Keep settings and the account at the bottom, in the footer.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: sidebar-shell#one-current
+            statement: "Build the screen as `<SidebarShell.Root><SidebarShell.Sidebar>…</SidebarShell.Sidebar><SidebarShell.Main>…</SidebarShell.Main></SidebarShell.Root>`, and set `active` on exactly one SidebarShell.Item."
+          - level: should
+            statement: "Give items `icon` as the Phosphor component and `href`, or `render={<Link href=… />}` for a router; `count` for a number at the end."
+    uses:
+      - to: page-header
+      - to: size.sidebar.width
+      - to: size.sidebar.collapsed-width
+      - to: color.bg.surface.neutral
+      - to: color.bg.interactive.neutral.normal.hover
+      - to: typography.uppercase.small
+    refs:
+      - href: ../../src/patterns/sidebar-shell.tsx
+        rel: source
+        role: react

@@ -12,6 +12,31 @@
 /* dark: follows data-theme="dark" on any ancestor, not the OS setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Slash's dotted gradient, behind a panel's header and the sidebar: a 4px dot grid that fades into
+   the subtle surface. The wash over the dots is white at 60% in light, 80% in dark. */
+:root {
+  --dots-wash: var(--background-color-overlay-normal-dim);
+}
+[data-theme="dark"] {
+  --dots-wash: var(--background-color-overlay-normal-strong);
+}
+
+@utility bg-gradient-dots-subtle-top {
+  background-color: var(--background-color-neutral-muted-active);
+  background-image:
+    linear-gradient(180deg, var(--dots-wash) 0%, var(--background-color-surface-subtle) 60%),
+    url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23AFAFAF'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat;
+}
+
+@utility bg-gradient-dots-subtle-left {
+  background-color: var(--background-color-neutral-muted-active);
+  background-image:
+    linear-gradient(90deg, var(--dots-wash) 0%, var(--background-color-surface-subtle) 60%),
+    url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23AFAFAF'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, repeat;
+}
+
 @layer base {
   html {
     color-scheme: light;

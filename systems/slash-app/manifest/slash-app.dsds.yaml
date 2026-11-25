@@ -77,3 +77,33 @@ refs:
   - href: ./foundations/icons.dsds.yaml
     rel: file
     role: foundation
+  - href: ./components/button.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/icon-button.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/input.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/panel.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/select.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/table.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/tabs.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/tag.dsds.yaml
+    rel: file
+    role: component
+  - href: ./patterns/page-header.dsds.yaml
+    rel: file
+    role: pattern
+  - href: ./patterns/sidebar-shell.dsds.yaml
+    rel: file
+    role: pattern

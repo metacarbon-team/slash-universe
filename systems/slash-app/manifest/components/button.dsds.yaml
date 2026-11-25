@@ -1,0 +1,232 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: button
+    name: Button
+    description: Starts an action. A variant (solid, ghost or link, in a family) and a size; icons go inside as Button.Icon, which takes its size from the button.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: action
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's ButtonV2 and ButtonIcon (web-components/atoms/button-v2), written fresh on their structure.
+          Drift: twelve of Slash's variants (no warning, success or info ghosts, glass, dropdown-trigger, menu-item,
+          button-group or unstyled yet) and four sizes (the filter, menuItem, dropdownTrigger and auto sizes are left
+          out; icon sizes are IconButton's). The hover and pressed overlays are gone, since they used a class that
+          doesn't exist; each state has its token instead. The CTA and destructive buttons keep their bevels.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/button.tsx
+    imports:
+      - platform: react
+        code: import { Button } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: Solid, ghost or link, in a family.
+        values:
+          - id: solid-cta
+            description: The call to action, the one main action of a view, like Approve. Near-black with a bevel in light, gold in dark.
+          - id: solid-neutral
+            description: The default. A light, bordered button with a small shadow.
+          - id: solid-filter
+            description: A filter in a toolbar, with a stronger border. With isSelected, it shows it's on.
+          - id: solid-accent
+            description: A gold-tinted button for a brand moment.
+          - id: solid-destructive
+            description: Solid red with a bevel, for the last step of a delete or reject.
+          - id: solid-destructive-subtle
+            description: A red tint, for reject or remove among other actions.
+          - id: ghost-neutral
+            description: No fill until hovered. Quiet actions in rows and toolbars.
+          - id: ghost-accent
+            description: A ghost in gold.
+          - id: ghost-destructive
+            description: A ghost in red, tinted on hover.
+          - id: link-neutral
+            description: Text that underlines on hover, with no height or padding.
+          - id: link-accent
+            description: A gold link, like "View the policy".
+          - id: link-destructive
+            description: A red link.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The height, padding, text style and radius.
+        values:
+          - id: md
+            description: 32px, button medium, 6px corners. The default.
+          - id: sm
+            description: 24px, button small. Rows and dense toolbars.
+          - id: lg
+            description: 40px, button large, 8px corners. Next to a 40px input.
+          - id: xl
+            description: 48px. A hero action.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: Button.Icon, before or after the label. 14px in small, 16px in medium, 20px in large and extra large.
+      - kind: boolean
+        traitType: variant
+        id: isSelected
+        name: Selected
+        description: A filter that's on, or a neutral button that's picked, in gold.
+      - kind: boolean
+        traitType: variant
+        id: fullWidth
+        name: Full width
+        description: Fills its container, like in a narrow panel.
+      - kind: boolean
+        traitType: variant
+        id: cutoffLeft
+        name: Joined on the left
+        description: Square left corners and no left border, to join the button before it.
+      - kind: boolean
+        traitType: variant
+        id: cutoffRight
+        name: Joined on the right
+        description: Square right corners and no right border, to join the button after it.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The variant's hover tokens, at once; leaving eases out over 100ms.
+      - kind: boolean
+        traitType: state
+        id: pressed
+        name: Pressed
+        description: The variant's active tokens, and a deeper bevel or shadow.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: Slash's 2px gold ring, 1px out.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The variant's disabled tokens, no shadow, a not-allowed cursor.
+      - kind: boolean
+        traitType: state
+        id: loading
+        name: Loading
+        description: A spinner before the label, and clicks blocked. On by itself while a promise from onClick runs.
+    combos:
+      - subject: loading
+        level: must-not
+        items: [disabled]
+        note: A button is either working or unavailable, not both.
+      - subject: isSelected
+        level: should
+        items: [variant]
+        note: Selected is for solid-filter, solid-neutral and ghost-neutral.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a button supports. No examples or tests are linked yet.
+        items:
+          - label: Variants
+            items:
+              - { label: solid-cta }
+              - { label: solid-neutral }
+              - { label: solid-filter }
+              - { label: solid-accent }
+              - { label: solid-destructive }
+              - { label: solid-destructive-subtle }
+              - { label: ghost-neutral }
+              - { label: ghost-accent }
+              - { label: ghost-destructive }
+              - { label: link-neutral }
+              - { label: link-accent }
+              - { label: link-destructive }
+          - label: Sizes
+            items:
+              - { label: sm }
+              - { label: md }
+              - { label: lg }
+              - { label: xl }
+          - label: Options
+            items:
+              - { label: Icon }
+              - { label: Selected }
+              - { label: Full width }
+              - { label: Joined on the left }
+              - { label: Joined on the right }
+          - label: States
+            items:
+              - { label: Hover }
+              - { label: Pressed }
+              - { label: Keyboard focus }
+              - { label: Disabled }
+              - { label: Loading }
+          - label: Keyboard
+            items:
+              - { label: Enter }
+              - { label: Space }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: container
+            definition: "The button: its height, radius, fill, border and shadow come from the size and variant."
+          - term: icon
+            definition: "Optional. `Button.Icon icon={Check}`, sized by the button."
+          - term: label
+            definition: A verb, in sentence case. The size's button text style.
+          - term: spinner
+            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-cta
+            level: must
+            statement: Use one solid CTA per view, for its main action.
+          - level: should
+            statement: Label with the result, like "Approve" or "Reject request", not "OK" or "Submit".
+          - level: should
+            statement: Put the main action last in a group, at the end of a row or a panel's footer.
+          - level: must-not
+            statement: Use a destructive variant for something that can be undone.
+          - level: should
+            statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.
+          - level: may
+            statement: Use small in table rows and dense toolbars, large next to a 40px input.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: button#one-cta
+            statement: "Import `Button` from `@slash-universe/slash-app`. Pass `variant` and `size`; `className` is for layout only, like `ml-auto`, never colors, heights or text styles."
+          - level: must
+            statement: "Put icons in as `<Button.Icon icon={Check} />`, with the Phosphor component, not an element and not sized."
+          - level: should
+            statement: "Return a promise from `onClick` for an action that takes time; the button shows its spinner until it settles, so it can't run twice."
+    uses:
+      - to: color.bg.button.cta.default
+      - to: color.bg.neutral.subtle.default
+      - to: color.border.neutral.normal.default
+      - to: shadow.cta.neutral.default
+      - to: shadow.sm
+      - to: typography.button.medium
+      - to: radius.sm
+      - to: color.focus
+      - to: icons
