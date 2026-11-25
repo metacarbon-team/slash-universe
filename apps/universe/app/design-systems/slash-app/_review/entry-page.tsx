@@ -1,50 +1,31 @@
-// One Slash app component or pattern on its own page: what it is, how to import it, where it came
-// from in Slash's code and how it differs, its spec tree and anatomy, its rules, its changelog and
-// its files. As data: live examples need the prototype frame, so they aren't here yet.
+// Slash app's component and pattern pages: the shared entry page (../../_review/entry-page.tsx),
+// with Slash app's playgrounds and examples, which render in a frame of its published version, and
+// where each entry came from in Slash's code.
 
-import { CodeBlock, SpecTree } from "@slash-universe/internal-app";
-import { Anatomy, Files, Guidelines, KindLine, Part, specTreeFor, Text, type Entry, type Group } from "../../_review/review";
+import { EntryPage } from "../../_review/entry-page";
+import type { Entry, Group } from "../../_review/review";
 import { History } from "./changelog";
-import { ReviewPage, StatusMeta } from "./entry";
+import { review, system } from "./entry";
+import { SlashExamples, SlashPlayground } from "./examples";
 
-type WithOrigin = Entry & { metadata?: { origin?: { note?: string } } };
+// Entries with a playground and with examples (see examples.tsx). Here, not there: that's a client
+// module, and this is read on the server.
+const PLAYGROUNDS = new Set(["button", "icon-button", "tag", "input", "select", "tabs", "table", "panel"]);
+const EXAMPLES = new Set([...PLAYGROUNDS, "sidebar-shell", "page-header"]);
+
+/** The version the frames load: the one these entries are. */
+const VERSION = system.metadata?.version ?? "0.1.0";
 
 export function SlashEntryPage({ entry, group }: { entry: Entry; group: Group }) {
-  const importLine = entry.imports?.[0]?.code;
-  const spec = specTreeFor(entry);
-  const origin = (entry as WithOrigin).metadata?.origin?.note;
   return (
-    <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
-      <div className="flex flex-col gap-4">
-        <KindLine entry={entry} />
-        <h2 className="text-heading-28-semibold">{entry.name}</h2>
-        <p className="max-w-170 text-body-16 text-secondary">
-          <Text>{entry.description}</Text>
-        </p>
-        {importLine ? <CodeBlock language="tsx" code={importLine} className="max-w-170" /> : null}
-      </div>
-      {origin ? (
-        <Part id="origin" title="From Slash's code" description="Where it came from, and how it differs. Live examples come with the prototype frame.">
-          <p className="max-w-170 text-body-14 text-secondary">
-            <Text>{origin}</Text>
-          </p>
-        </Part>
-      ) : null}
-      {spec ? (
-        <Part id="spec-tree" title="Spec tree" description={spec.description}>
-          <SpecTree tree={spec.tree} lanes={spec.lanes} />
-        </Part>
-      ) : null}
-      <Part id="anatomy" title="Anatomy">
-        <Anatomy entry={entry} />
-      </Part>
-      <Part id="guidelines" title="Guidelines">
-        <Guidelines entry={entry} />
-      </Part>
-      <Part id="changelog" title="Changelog">
-        <History entry={entry} />
-      </Part>
-      <Files entry={entry} />
-    </ReviewPage>
+    <EntryPage
+      review={review}
+      History={History}
+      entry={entry}
+      group={group}
+      playground={PLAYGROUNDS.has(entry.id) ? <SlashPlayground id={entry.id} version={VERSION} /> : null}
+      examples={EXAMPLES.has(entry.id) ? <SlashExamples id={entry.id} version={VERSION} /> : null}
+      origin={{ title: "From Slash's code", description: "Where it came from, and how it differs." }}
+    />
   );
 }

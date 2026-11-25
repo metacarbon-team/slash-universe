@@ -27,7 +27,8 @@ export const tableStyles = tv({
     headerRow: "border-b border-neutral-normal-default bg-surface-neutral typography-caption-medium text-neutral-normal-default",
     headerCell: "px-4 py-2 text-left whitespace-nowrap",
     row: "bg-surface-neutral typography-body-regular text-neutral-normal-default transition-colors duration-100 ease-out hover:bg-surface-subtle hover:transition-none",
-    cell: "px-4 text-left",
+    // One line per cell, as in Slash's table views; a table wider than its space scrolls sideways.
+    cell: "px-4 text-left whitespace-nowrap",
     empty: "px-4 py-16 text-center",
   },
   variants: {

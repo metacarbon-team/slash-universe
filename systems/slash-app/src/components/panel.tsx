@@ -22,7 +22,7 @@
 
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { X } from "@phosphor-icons/react";
-import { createContext, useContext, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { createContext, useContext, useRef, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { tv, type VariantProps } from "../lib/tv";
 import { IconButton } from "./icon-button";
 
@@ -90,14 +90,19 @@ function Trigger({ children }: { children: ReactElement }) {
   return <Base.Trigger render={children} />;
 }
 
-/** The portal, the blanket and the placement. Holds Panel.Content and Panel.XClose. */
+/**
+ * The portal, the blanket and the placement. Holds Panel.Content and Panel.XClose. Opening focuses
+ * the panel itself, as Slash's does, so the close button's tooltip doesn't open with it; pass
+ * initialFocus to focus a field instead.
+ */
 function Container({ className, children, initialFocus }: { className?: string; children: ReactNode; initialFocus?: ComponentProps<typeof Base.Popup>["initialFocus"] }) {
   const { placement } = useContext(PanelContext);
   const s = panelStyles({ placement });
+  const popup = useRef<HTMLDivElement>(null);
   return (
     <Base.Portal>
       <Base.Backdrop className={s.backdrop()} />
-      <Base.Popup initialFocus={initialFocus} className={s.container({ className })}>
+      <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} className={s.container({ className })}>
         {children}
       </Base.Popup>
     </Base.Portal>

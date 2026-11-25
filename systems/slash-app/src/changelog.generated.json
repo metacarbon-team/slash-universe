@@ -68,7 +68,7 @@
             "Table",
             "Panel"
           ],
-          "text": "Slash's TabsV2 (`Tabs.Root`, `List`, `Tab`, `Panel`, an underline that slides, at sm, md or content height), a Table after Slash's table views (56 or 40px rows, a caption header, clickable and selected rows, numeric cells, an empty row) and PanelV2 (`Panel.Root`, `Container`, `Content`, `Header`, `Title`, `Body`, `Footer`, `Close`, `XClose`), a 400px card from the right, left or center over a blurred blanket, its header on Slash's dotted gradient."
+          "text": "Slash's TabsV2 (`Tabs.Root`, `List`, `Tab`, `Panel`, an underline that slides, at sm, md or content height), a Table after Slash's table views (56 or 40px rows, a caption header, cells on one line that scroll sideways when the table is wider than its space, clickable and selected rows, numeric cells, an empty row) and PanelV2 (`Panel.Root`, `Container`, `Content`, `Header`, `Title`, `Body`, `Footer`, `Close`, `XClose`), a 400px card from the right, left or center over a blurred blanket, its header on Slash's dotted gradient."
         },
         {
           "bump": "minor",
