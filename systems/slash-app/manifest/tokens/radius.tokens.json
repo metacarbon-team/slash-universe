@@ -1,0 +1,15 @@
+{
+  "$description": "Corner radii, from Slash's border-radius scale. Controls are 6px at small and medium, 8px at large; panels 12px.",
+  "radius": {
+    "$type": "dimension",
+    "2xs": { "$value": { "value": 2, "unit": "px" }, "$description": "Tiny marks." },
+    "xs": { "$value": { "value": 4, "unit": "px" }, "$description": "Tabs, extra small and counter tags." },
+    "sm": { "$value": { "value": 6, "unit": "px" }, "$description": "Small and medium buttons, tags." },
+    "md": { "$value": { "value": 8, "unit": "px" }, "$description": "Inputs, selects, large buttons, nav items, menus." },
+    "lg": { "$value": { "value": 10, "unit": "px" }, "$description": "Cards." },
+    "xl": { "$value": { "value": 12, "unit": "px" }, "$description": "Panels and dialogs." },
+    "2xl": { "$value": { "value": 16, "unit": "px" }, "$description": "Large surfaces." },
+    "3xl": { "$value": { "value": 24, "unit": "px" }, "$description": "The largest surfaces." },
+    "full": { "$value": { "value": 1000, "unit": "px" }, "$description": "Pills and circles." }
+  }
+}

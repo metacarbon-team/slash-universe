@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: system
+    id: slash-app
+    name: Slash app
+    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.
+    metadata:
+      version: 0.1.0
+      organization: Slash
+      platforms:
+        - react
+      status:
+        status: experimental
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          A starter, rebuilt by Claude from Slash's coded design system v2 (tokens copied as data, components written
+          fresh on their structure) and checked against Slash's Styleguide (Beta) and UI Kit in Figma. Each entry
+          keeps its origin and a drift note, so Slash can see what changed and why. Waiting for design review.
+    sections:
+      - kind: guidelines
+        for: all
+        title: Principles
+        items:
+          - level: must
+            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.
+          - level: should
+            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.
+          - level: should
+            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.
+      - kind: guidelines
+        for: agent
+        title: Building with it
+        items:
+          - level: must
+            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.
+          - level: must
+            statement: Use Tailwind's 4px step inside components and Slash's named spacing (`p-general-md`, `px-panel`) for layout.
+    refs:
+      - href: https://designsystemdocspec.org
+        rel: relates-to
+        note: DSDS 0.23.1, the format these files follow.
+      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z
+        rel: relates-to
+        note: Styleguide (Beta), Slash's foundations in Figma.
+      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj
+        rel: relates-to
+        note: UI Kit, Slash's components in Figma.
+refs:
+  - href: ./foundations/color.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/border.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/typography.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/space.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/size.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/radius.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/shadow.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/motion.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/icons.dsds.yaml
+    rel: file
+    role: foundation

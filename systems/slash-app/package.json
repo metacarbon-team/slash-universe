@@ -1,0 +1,32 @@
+{
+  "name": "@slash-universe/slash-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Slash app design system: Slash's product look, for prototypes on App design canvases.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css",
+    "./styles.css": "./src/styles.css",
+    "./manifest/*": "./manifest/*"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "tailwind-variants": "4.0.2"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0"
+  }
+}

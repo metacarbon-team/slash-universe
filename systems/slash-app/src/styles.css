@@ -1,0 +1,59 @@
+/* Slash app system styles. Import once, after tailwindcss:
+     @import "tailwindcss";
+     @import "@slash-universe/slash-app/styles.css";
+   A published version folder has this compiled, with its fonts, as styles.css. */
+
+@import "@fontsource-variable/inter";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "./theme.css";
+
+/* Let Tailwind see the classes the system's components use. */
+@source "./";
+
+/* dark: follows data-theme="dark" on any ancestor, not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--background-color-surface-neutral);
+    /* typography-body-regular: the default for app text. */
+    font-family: var(--font-sans);
+    font-size: var(--text-body-regular);
+    line-height: var(--text-body-regular--line-height);
+    letter-spacing: var(--text-body-regular--letter-spacing);
+    font-weight: var(--text-body-regular--font-weight);
+  }
+
+  /* Text follows the theme, on the page and inside a themed area. */
+  body,
+  [data-theme] {
+    color: var(--text-color-neutral-normal-default);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+  }
+
+  /* Header cells read like other cells until a text style says otherwise. */
+  th {
+    font-weight: inherit;
+    text-align: inherit;
+  }
+}

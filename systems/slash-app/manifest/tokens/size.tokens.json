@@ -1,0 +1,23 @@
+{
+  "$description": "Fixed sizes: icons and the sidebar. Controls and rows use Tailwind's standard step, as Slash's components do: h-6, h-8 and h-10 for small, medium and large.",
+  "size": {
+    "$type": "dimension",
+    "icons": {
+      "$description": "Icon sizes, square: size-icons-md.",
+      "xxs": { "$value": { "value": 8, "unit": "px" }, "$description": "Dots and tiny marks." },
+      "xs": { "$value": { "value": 12, "unit": "px" }, "$description": "Inside a tag, like its remove button." },
+      "sm": { "$value": { "value": 14, "unit": "px" }, "$description": "Small buttons and menu items." },
+      "md": { "$value": { "value": 16, "unit": "px" }, "$description": "The default: buttons, inputs, nav items." },
+      "m": { "$value": { "value": 18, "unit": "px" }, "$description": "Between medium and large." },
+      "lg": { "$value": { "value": 20, "unit": "px" }, "$description": "Large and extra large buttons." },
+      "xl": { "$value": { "value": 24, "unit": "px" }, "$description": "Feature icons in a row." },
+      "2xl": { "$value": { "value": 32, "unit": "px" }, "$description": "Empty states." },
+      "3xl": { "$value": { "value": 40, "unit": "px" }, "$description": "Large illustrations." }
+    },
+    "sidebar": {
+      "$description": "The app sidebar's widths.",
+      "width": { "$value": { "value": 280, "unit": "px" }, "$description": "Open: w-sidebar-width." },
+      "collapsed-width": { "$value": { "value": 57, "unit": "px" }, "$description": "Collapsed to icons: w-sidebar-collapsed-width." }
+    }
+  }
+}

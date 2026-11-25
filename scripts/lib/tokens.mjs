@@ -54,6 +54,7 @@ function readInto(map, systemDir, file, { palette }) {
       type,
       raw: node.$value,
       description: node.$description ?? null,
+      extensions: node.$extensions ?? null,
       palette,
       file: relative(systemDir, file),
       pointer: "#/" + path.map(escapePointer).join("/"),
@@ -176,7 +177,7 @@ export const paletteVar = (id) => `--palette-${id.replace(/\./g, "-")}`;
 // utility people and Claude use. Palette tokens become plain variables only.
 
 // Icons and avatars are square (size-*), layout widths are w-*, controls are heights (h-*).
-const sizeUtility = (group) => (["icon", "avatar"].includes(group) ? "size" : ["sidebar", "panel", "popover", "dialog"].includes(group) ? "w" : "h");
+const sizeUtility = (group) => (["icon", "icons", "avatar"].includes(group) ? "size" : ["sidebar", "panel", "popover", "dialog"].includes(group) ? "w" : "h");
 
 export function tailwindFor(token) {
   if (token.palette) return { vars: [], utility: null };
@@ -195,15 +196,27 @@ export function tailwindFor(token) {
     if (b === "selection") return { vars: [["--color-selection"]], utility: "::selection (automatic)" };
     // Syntax colors: text utilities like text-code-keyword, for code blocks only.
     if (b === "code") return { vars: [[`--text-color-code-${name(rest)}`]], utility: `text-code-${name(rest)}` };
+    // Icon colors as fills, for systems whose icons are fills: fill-icon-neutral-subtle-default.
+    if (b === "icon") return { vars: [[`--fill-icon-${name(rest)}`]], utility: `fill-icon-${name(rest)}` };
   }
   if (a === "font" && b === "family") return { vars: [[`--font-${name(rest)}`]], utility: `font-${name(rest)}` };
   // Weights are composed into text styles (text-label-14-medium), not utilities of their own.
   if (a === "font" && b === "weight") return { vars: [], utility: null };
   // Text styles: written by typeStyles(), listed here so they need a DSDS entry.
   if (a === "type") return { vars: [[`--text-${name([b, ...rest])}`, null]], utility: `text-${name([b, ...rest])}` };
+  // Whole text styles, one class each, family and weight included: typography-body-medium.
+  // Written by typographyCss(), like the type styles above.
+  if (a === "typography") return { vars: [[`--text-${name([b, ...rest])}`, null]], utility: `typography-${name([b, ...rest])}` };
   if (a === "space" && b === "unit") return { vars: [["--spacing"]], utility: "p-4 = 16px" };
   // The scale is named by pixels; the utility number is pixels / 4.
   if (a === "space" && b === "scale") return { vars: [], utility: `p-${Number(rest[0]) / 4} · gap-${Number(rest[0]) / 4}` };
+  // Named spacing, beside the 4px step: space.general.md becomes p-general-md, space.panel px-panel.
+  if (a === "space") {
+    const n = name([b, ...rest]);
+    return { vars: [[`--spacing-${n}`]], utility: `p-${n} · gap-${n}` };
+  }
+  // Plain shadows, for systems without materials: shadow.md becomes shadow-md.
+  if (a === "shadow") return { vars: [[`--shadow-${name([b, ...rest])}`]], utility: `shadow-${name([b, ...rest])}` };
   if (a === "size") {
     const n = name([b, ...rest]);
     return { vars: [[`--spacing-${n}`]], utility: `${sizeUtility(b)}-${n}` };
@@ -274,6 +287,49 @@ function typeCss(tokens) {
         );
       }
     }
+  }
+  return { theme, utilities };
+}
+
+// ---- Whole text styles --------------------------------------------------------------
+// Each typography.<group>.<variant> token is one complete style: family, size, line height,
+// tracking and weight, and a text transform from $extensions["slash-universe.css"]. It becomes
+// Tailwind --text-* variables and one class that sets all of them, the family included:
+//   typography-body-medium  typography-number-small (mono)  typography-uppercase-small
+
+/** What a typography token sets, and the class and variables it becomes. */
+export function typographyStyle(token, tokens) {
+  const v = token.value;
+  const n = token.path.slice(1).join("-");
+  const family = isRef(token.raw.fontFamily) ? varOf(tokens.get(token.raw.fontFamily.slice(1, -1))) : null;
+  return {
+    className: `typography-${n}`,
+    textVar: `--text-${n}`,
+    fontFamily: family ? `var(${family})` : cssFontFamily(v.fontFamily),
+    fontSize: dim(v.fontSize),
+    lineHeight: `${Math.round(v.fontSize.value * v.lineHeight)}px`,
+    // Always set, so a style never inherits the tracking of the one around it.
+    letterSpacing: v.letterSpacing ? dim(v.letterSpacing) : "0px",
+    fontWeight: String(v.fontWeight),
+    textTransform: token.extensions?.["slash-universe.css"]?.textTransform ?? null,
+  };
+}
+
+function typographyCss(tokens) {
+  const theme = [];
+  const utilities = [];
+  for (const token of tokens.values()) {
+    if (token.path[0] !== "typography") continue;
+    const s = typographyStyle(token, tokens);
+    theme.push(
+      `  ${s.textVar}: ${s.fontSize};`,
+      `  ${s.textVar}--line-height: ${s.lineHeight};`,
+      `  ${s.textVar}--letter-spacing: ${s.letterSpacing};`,
+      `  ${s.textVar}--font-weight: ${s.fontWeight};`,
+    );
+    utilities.push(
+      `@utility ${s.className} {\n  font-family: ${s.fontFamily};\n  font-size: var(${s.textVar});\n  line-height: var(${s.textVar}--line-height);\n  letter-spacing: var(${s.textVar}--letter-spacing);\n  font-weight: var(${s.textVar}--font-weight);\n${s.textTransform ? `  text-transform: ${s.textTransform};\n` : ""}}`,
+    );
   }
   return { theme, utilities };
 }
@@ -368,9 +424,13 @@ export function flatten(tokens, themes = {}) {
 export function mergeConfig(tokens) {
   const all = [...tokens.values()].filter((t) => !t.palette);
   const tail = (t) => t.path.slice(1).join("-");
+  const namedSpace = (t) => t.path[0] === "space" && !["unit", "scale"].includes(t.path[1]);
   return {
-    textStyles: all.filter((t) => t.path[0] === "type").flatMap((t) => typeStyles(t, tokens).map((s) => s.className)),
-    sizes: all.filter((t) => t.path[0] === "size").map(tail),
+    textStyles: [
+      ...all.filter((t) => t.path[0] === "type").flatMap((t) => typeStyles(t, tokens).map((s) => s.className)),
+      ...all.filter((t) => t.path[0] === "typography").map((t) => typographyStyle(t, tokens).className),
+    ],
+    sizes: all.filter((t) => t.path[0] === "size" || namedSpace(t)).map(tail),
     materials: all.filter((t) => t.path[0] === "material").map((t) => `material-${tail(t)}`),
     rings: all.filter((t) => t.path[0] === "color" && t.path[1] === "ring" && t.path[2] !== "default").map((t) => `material-${t.path.slice(2).join("-")}`),
     ringWidths: all.filter((t) => t.path[0] === "ring" && t.path[1] === "width" && t.path[2] !== "default").map((t) => `material-${t.path.slice(2).join("-")}`),
@@ -384,10 +444,15 @@ export function themeCss(tokens, systemName, themes = {}) {
   const themed = [...tokens.values()].filter((t) => !t.palette);
 
   const type = typeCss(tokens);
+  const typography = typographyCss(tokens);
   const themeLines = [
-    ...themed.filter((t) => t.path[0] !== "type").flatMap((t) => tailwindFor(t).vars.map(([cssVar, value]) => `  ${cssVar}: ${value ?? themeValue(t, tokens)};`)),
+    ...themed.filter((t) => t.path[0] !== "type" && t.path[0] !== "typography").flatMap((t) => tailwindFor(t).vars.map(([cssVar, value]) => `  ${cssVar}: ${value ?? themeValue(t, tokens)};`)),
     ...type.theme,
+    ...typography.theme,
   ];
+  const typographyBlock = typography.utilities.length
+    ? `\n\n/* Whole text styles: family, size, line height, tracking and weight in one class. */\n${typography.utilities.join("\n\n")}`
+    : "";
   const modernRoot = [
     ...palette.map((t) => `    ${paletteVar(t.id)}: ${colorModern(t.value)};`),
     ...themed.filter((t) => needsModern(t, tokens)).flatMap((t) => tailwindFor(t).vars.map(([v]) => `    ${v}: ${colorModern(t.value)};`)),
@@ -432,7 +497,7 @@ ${themeLines.join("\n")}
 }
 
 /* Mono text styles: they set the family too, so they can't be plain --text-* variables. */
-${type.utilities.join("\n\n")}
+${type.utilities.join("\n\n")}${typographyBlock}
 
 /* Materials: a transparent ring plus shadows, as one box-shadow. Themes swap the variable. */
 ${themed
