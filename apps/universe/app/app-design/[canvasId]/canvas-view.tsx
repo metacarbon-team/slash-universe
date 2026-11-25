@@ -17,7 +17,6 @@ import { useRouter } from "next/navigation";
 import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
 import { Browser, CaretDown, FlowArrow, MonitorPlay, Rows, Warning } from "@phosphor-icons/react";
 import {
-  Badge,
   Breadcrumb,
   Breadcrumbs,
   Button,
@@ -41,6 +40,7 @@ import { reportRender } from "./actions";
 import { boardElements, boardModel, FRAME, layerNodes, type BoardModel, type Flows, type PrototypeModel } from "./board-layout";
 import {
   BoardContext,
+  BootQueue,
   ConnectorEdgeView,
   PrototypeNodeView,
   SectionNodeView,
@@ -262,14 +262,18 @@ function Board({ canvasId, model, source, versionLabel, onMessage }: { canvasId:
     setCurrent((c) => ({ ...c, [proto]: step ? { flow: flowFile, step } : undefined }));
   }, []);
 
+  const titles = useMemo(() => new Map(model.topics.flatMap((t) => t.sections.flatMap((s) => s.steps.map((st) => [`${s.file}#${st.key}`, st.title] as const)))), [model]);
+  const stepTitle = useCallback((flowFile: string, step: string) => titles.get(`${flowFile}#${step}`) ?? step, [titles]);
+  const [queue] = useState(() => new BootQueue(3));
+
   // Until someone moves the board, it fits what's on it, as flows arrive and the layout grows.
   useEffect(() => {
     if (!moved.current) void flow.fitView({ padding: VIEW_PADDING, maxZoom: 1 });
   }, [flow, nodes]);
 
   const state = useMemo<BoardState>(
-    () => ({ source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep }),
-    [source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep],
+    () => ({ source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep, stepTitle, queue }),
+    [source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep, stepTitle, queue],
   );
 
   return (
@@ -327,7 +331,6 @@ function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null
           <span className="min-w-0 flex-1 truncate text-mono-label-12 text-secondary" title="The design system version it renders on">
             {shown.system}@{shown.systemVersion ?? "…"}
           </span>
-          {shown.status === "draft" ? <Badge size="sm">Draft</Badge> : null}
         </div>
       ) : null}
     </Panel>
@@ -354,7 +357,6 @@ function VersionPicker({ canvasId, versions, shown }: { canvasId: string; versio
           {published.map((v) => (
             <MenuRadioItem key={v.number} value={String(v.number)} meta={date.format(new Date(v.at))}>
               v{v.number}
-              {v.systemVersion ? <span className="text-tertiary"> · slash-app@{v.systemVersion}</span> : null}
             </MenuRadioItem>
           ))}
         </MenuRadioGroup>
@@ -388,6 +390,15 @@ function Problems({ problems, missing }: { problems: Problem[]; missing: Record<
   );
 }
 
+/** One row of the layers: a NavItem as a button that zooms the board to what it stands for. */
+function Layer({ onClick, icon, count, depth = 0, children }: { onClick: () => void; icon: ReactNode; count?: number; depth?: 0 | 1 | 2; children: ReactNode }) {
+  return (
+    <NavItem render={<button type="button" onClick={onClick} />} icon={icon} count={count} className={cn("w-full text-left", depth === 1 && "pl-6", depth === 2 && "pl-10")}>
+      {children}
+    </NavItem>
+  );
+}
+
 function Layers({ model }: { model: BoardModel }) {
   const flow = useReactFlow();
   const zoom = (layer: { topic: string; section?: string; step?: string }) => {
@@ -406,33 +417,28 @@ function Layers({ model }: { model: BoardModel }) {
       <nav aria-label="Layers" className="flex flex-col gap-0.5">
         {model.topics.map((topic) => (
           <div key={topic.key} className="flex flex-col gap-0.5">
-            <NavItem render={<button type="button" onClick={() => zoom({ topic: topic.key })} />} icon={<Rows />}>
+            <Layer onClick={() => zoom({ topic: topic.key })} icon={<Rows />}>
               <span className="text-label-14-medium text-primary">{topic.title}</span>
-            </NavItem>
+            </Layer>
             {topic.prototype ? (
-              <NavItem render={<button type="button" onClick={() => zoom({ topic: topic.key, section: topic.prototype!.key })} />} icon={<MonitorPlay />} className="pl-6">
+              <Layer onClick={() => zoom({ topic: topic.key, section: topic.prototype!.key })} icon={<MonitorPlay />} depth={1}>
                 {topic.prototype.title}
-              </NavItem>
+              </Layer>
             ) : null}
             {topic.sections.map((section) => (
               <div key={section.key} className="flex flex-col gap-0.5">
-                <NavItem
-                  render={<button type="button" onClick={() => zoom({ topic: topic.key, section: section.key })} />}
-                  icon={<FlowArrow />}
-                  count={section.steps.length || undefined}
-                  className="pl-6"
-                >
+                <Layer onClick={() => zoom({ topic: topic.key, section: section.key })} icon={<FlowArrow />} count={section.steps.length || undefined} depth={1}>
                   {section.title}
-                </NavItem>
+                </Layer>
                 {section.steps.map((step) => (
-                  <NavItem
+                  <Layer
                     key={step.key}
-                    render={<button type="button" onClick={() => zoom({ topic: topic.key, section: section.key, step: step.key })} />}
+                    onClick={() => zoom({ topic: topic.key, section: section.key, step: step.key })}
                     icon={<span className="text-label-12-medium tabular-nums">{step.index + 1}</span>}
-                    className="pl-10"
+                    depth={2}
                   >
                     {step.title}
-                  </NavItem>
+                  </Layer>
                 ))}
               </div>
             ))}

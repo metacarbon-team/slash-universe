@@ -35,6 +35,8 @@ export type BoardState = {
   zoomTo: (nodeIds: string[]) => void;
   onMessage: (frame: FrameKey, message: FrameMessage) => void;
   onStep: (prototype: FrameKey, flow: string, step: string | null) => void;
+  stepTitle: (flow: string, step: string) => string;
+  queue: BootQueue;
 };
 
 export const BoardContext = createContext<BoardState | null>(null);
@@ -58,20 +60,114 @@ function Chip({ icon, title, meta }: { icon: ReactNode; title: string; meta?: Re
   );
 }
 
-/** Mounts its frame once it comes near the screen, and keeps it. */
-function LazyFrame({ children }: { children: ReactNode }) {
+/**
+ * Frames boot a few at a time. Each is its own document that parses and starts React, the system's
+ * runtime and the kit; fifty at once freeze the page for seconds. A frame asks for a turn when it
+ * comes near the screen and gives it back once it's ready. Prototypes go first, since their flows
+ * lay out the steps; a frame someone woke goes straight in.
+ */
+export class BootQueue {
+  private loading = new Set<string>();
+  private waiting: string[] = [];
+  private grants = new Map<string, () => void>();
+  constructor(private readonly max: number) {}
+
+  want(id: string, grant: () => void, { first = false, now = false } = {}) {
+    this.grants.set(id, grant);
+    if (this.loading.has(id)) return;
+    this.waiting = this.waiting.filter((w) => w !== id);
+    if (now || this.loading.size < this.max) this.start(id);
+    else if (first) this.waiting.unshift(id);
+    else this.waiting.push(id);
+  }
+
+  /** Ready, failed, or gone: its turn goes to the next. */
+  done(id: string) {
+    if (this.loading.delete(id)) this.next();
+  }
+
+  cancel(id: string) {
+    this.grants.delete(id);
+    this.waiting = this.waiting.filter((w) => w !== id);
+    this.done(id);
+  }
+
+  private turns = new Map<string, number>();
+
+  private start(id: string) {
+    this.loading.add(id);
+    const turn = (this.turns.get(id) ?? 0) + 1;
+    this.turns.set(id, turn);
+    this.grants.get(id)?.();
+    // A frame that never says it's ready doesn't hold its turn for long.
+    setTimeout(() => {
+      if (this.turns.get(id) === turn) this.done(id);
+    }, 8000);
+  }
+
+  private next() {
+    while (this.loading.size < this.max && this.waiting.length) this.start(this.waiting.shift()!);
+  }
+}
+
+const FAR_AWAY_FOR = 20_000;
+
+/**
+ * Where a frame goes: it mounts when it comes near the screen and its turn comes, and unmounts
+ * after a while far away, so a big canvas doesn't keep every app it has shown running. An awake
+ * frame stays.
+ */
+function FrameSlot({ id, awake, first, onWake, children }: { id: string; awake: boolean; first?: boolean; onWake: () => void; children: ReactNode }) {
+  const { queue, source } = useBoard();
   const ref = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
+  const [near, setNear] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
     const el = ref.current;
-    if (!el || seen) return;
-    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setSeen(true), { rootMargin: "200px" });
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "300px" });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [seen]);
+  }, []);
+
+  useEffect(() => {
+    // No turn until there are files to load.
+    if (mounted || !source || !(near || awake)) return;
+    let granted = false;
+    queue.want(
+      id,
+      () => {
+        granted = true;
+        setMounted(true);
+      },
+      { first, now: awake },
+    );
+    // Gone from view before its turn: out of the line. Once it has its turn, it keeps it until ready.
+    return () => {
+      if (!granted) queue.cancel(id);
+    };
+  }, [id, near, awake, first, mounted, queue, source]);
+
+  useEffect(() => {
+    if (!mounted || near || awake) return;
+    const timer = setTimeout(() => {
+      setMounted(false);
+      queue.cancel(id);
+    }, FAR_AWAY_FOR);
+    return () => clearTimeout(timer);
+  }, [id, mounted, near, awake, queue]);
+
+  useEffect(() => () => queue.cancel(id), [id, queue]);
+
   return (
     <div ref={ref} className="rounded-sm bg-primary material-small" style={{ width: FRAME.width, height: FRAME.height }}>
-      {seen ? children : null}
+      {mounted ? (
+        children
+      ) : (
+        // Waiting its turn: a click wakes it, and a woken frame goes straight in.
+        <div className="size-full animate-pulse rounded-sm bg-secondary" onClick={onWake} aria-hidden />
+      )}
     </div>
   );
 }
@@ -97,21 +193,23 @@ export function PrototypeNodeView({ data }: NodeProps<PrototypeNode>) {
   const start = board.starts[prototype.frameKey] ?? { flow: prototype.flow, at: 0 };
   const here = board.current[prototype.frameKey];
 
-  const { onMessage, onStep } = board;
+  const { onMessage, onStep, queue } = board;
   const handle = useCallback(
     (m: FrameMessage) => {
+      if (m.type === "ready" || m.type === "error") queue.done(id);
       if (m.type === "ready") onStep(prototype.frameKey, m.flow ?? start.flow, m.step);
       if (m.type === "step") onStep(prototype.frameKey, m.flow, m.step);
       onMessage(prototype.frameKey, m);
     },
-    [onMessage, onStep, prototype.frameKey, start.flow],
+    [onMessage, onStep, queue, id, prototype.frameKey, start.flow],
   );
 
   return (
-    <div className="flex flex-col gap-2" style={{ width: FRAME.width }}>
+    // React Flow lets pointers through nodes that can't be selected or dragged; frames take them back.
+    <div className="pointer-events-auto flex flex-col gap-2" style={{ width: FRAME.width }}>
       <Chip icon={<MonitorPlay />} title={prototype.title} />
       <div className={cn(playing && "nodrag nopan nowheel")}>
-        <LazyFrame>
+        <FrameSlot id={id} awake={playing} first onWake={() => board.play(prototype)}>
           {board.source ? (
             <PrototypeFrame
               source={board.source}
@@ -130,14 +228,14 @@ export function PrototypeNodeView({ data }: NodeProps<PrototypeNode>) {
               className={cn("rounded-sm", playing ? "material-medium material-info" : "material-small")}
             />
           ) : null}
-        </LazyFrame>
+        </FrameSlot>
       </div>
       <div className="flex h-6 items-center gap-1.5">
         {playing ? (
           <>
             <span className="size-1.5 shrink-0 rounded-full bg-success-solid" aria-hidden />
             <span className="shrink-0 text-label-12-medium text-primary">Playing</span>
-            <span className="min-w-0 flex-1 truncate text-label-12 text-tertiary">{here ? stepTitle(here.step) : null}</span>
+            <span className="min-w-0 flex-1 truncate text-label-12 text-tertiary">{here ? board.stepTitle(here.flow, here.step) : null}</span>
             <span className="nodrag nopan flex shrink-0 items-center">
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => board.restart(id)} />
               <IconButton size="xs" icon={<ArrowsOut />} label="Zoom to the prototype" onClick={() => board.zoomTo([id])} />
@@ -151,12 +249,6 @@ export function PrototypeNodeView({ data }: NodeProps<PrototypeNode>) {
       <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.prototype }} />
     </div>
   );
-}
-
-/** Step keys are the title in lowercase with dashes unless the flow names them: good enough between two titles. */
-function stepTitle(key: string) {
-  const words = key.replace(/-/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function SectionNodeView({ data }: NodeProps<SectionNode>) {
@@ -185,17 +277,18 @@ export function StepNodeView({ data }: NodeProps<StepNode>) {
     return () => clearTimeout(timer);
   }, [blocked]);
 
-  const { onMessage } = board;
+  const { onMessage, queue } = board;
   const handle = useCallback(
     (m: FrameMessage) => {
+      if (m.type === "ready" || m.type === "error") queue.done(id);
       if (m.type === "blocked") setBlocked(true);
       onMessage(step.frameKey, m);
     },
-    [onMessage, step.frameKey],
+    [onMessage, queue, id, step.frameKey],
   );
 
   return (
-    <div className="group relative flex flex-col" style={{ width: FRAME.width, gap: SIZES.captionGap }}>
+    <div className="group pointer-events-auto relative flex flex-col" style={{ width: FRAME.width, gap: SIZES.captionGap }}>
       {step.index > 0 ? (
         <span aria-hidden className="absolute top-0 flex items-center justify-center text-disabled" style={{ left: -SIZES.stepGap, width: SIZES.stepGap, height: FRAME.height }}>
           <svg width="12" height="8" viewBox="0 0 12 8" fill="none" className="stroke-current">
@@ -205,7 +298,7 @@ export function StepNodeView({ data }: NodeProps<StepNode>) {
       ) : null}
       <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.step }} />
       <div className={cn(awake && "nodrag nopan nowheel")}>
-        <LazyFrame>
+        <FrameSlot id={id} awake={awake} onWake={() => board.wake(id)}>
           {board.source ? (
             <PrototypeFrame
               source={board.source}
@@ -236,7 +329,7 @@ export function StepNodeView({ data }: NodeProps<StepNode>) {
               className={cn("rounded-sm", awake ? "material-medium material-info" : "material-small")}
             />
           ) : null}
-        </LazyFrame>
+        </FrameSlot>
       </div>
       <div className="flex items-center gap-1.5" style={{ height: SIZES.caption }} title={step.route}>
         <span className="flex w-2.5 shrink-0 items-center justify-center text-label-12-medium text-tertiary tabular-nums">
