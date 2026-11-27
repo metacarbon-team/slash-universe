@@ -43,7 +43,7 @@ export function ConnectClaude({ mcpUrl, canCreate, variant = "default" }: { mcpU
       <DialogTrigger render={<Button variant={variant} icon={<Sparkle />}>Connect Claude</Button>} />
       <DialogPopup
         title="Connect Claude"
-        description={`Your Claude signs in as you. ${canCreate ? "It can list, read and create canvases." : "As a Reviewer, it can list and read canvases."}`}
+        description={`Your Claude signs in as you. ${canCreate ? "It can list, read, create and archive canvases, build their drafts and publish them as versions for review." : "As a Reviewer, it can list and read canvases."}`}
       >
         <DialogBody>
           <Tabs defaultValue="app">
