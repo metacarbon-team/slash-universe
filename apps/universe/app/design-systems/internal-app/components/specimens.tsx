@@ -15,13 +15,16 @@ import {
   CheckCircle,
   Clock,
   Copy,
+  Cursor,
   DotsThree,
   Flag,
   GearSix,
+  Hand,
   Info,
   LinkSimple,
   ListBullets,
   MagnifyingGlass,
+  PaperPlaneRight,
   PencilSimple,
   Plus,
   Rows,
@@ -33,6 +36,7 @@ import {
   Users,
   Warning,
   WarningCircle,
+  X,
   XCircle,
 } from "@phosphor-icons/react";
 import {
@@ -45,6 +49,10 @@ import {
   Button,
   CanvasPlayground,
   CodeBlock,
+  Comment,
+  CommentPin,
+  CommentPopup,
+  CommentRow,
   control,
   Dialog,
   DialogActions,
@@ -88,6 +96,11 @@ import {
   TabList,
   TabPanel,
   Tabs,
+  Textarea,
+  Toolbar,
+  ToolbarSeparator,
+  ToolbarTool,
+  ToolbarTools,
   Tooltip,
   type PlaygroundValues,
   type SortDescriptor,
@@ -1871,6 +1884,201 @@ const LAYOUTS = [
 ];
 
 const SHOW_LABELS = SHOW.map(({ value, label }) => ({ value, label }));
+
+// ---- Textarea, Toolbar, Comments ------------------------------------------------------
+
+function TextareaSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-framed"
+        resizable
+        title="Framed"
+        description="Text over more than one line, like a description. It grows with what's typed, then scrolls. In a Field for its label."
+        code={[`<Field label="Description">`, `  <Textarea rows={3} placeholder="What changes, and why" />`, `</Field>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="rows={3}" className={FILL_WIDE}>
+          <Field label="Description" className="w-full">
+            <Textarea rows={3} placeholder="What changes, and why" />
+          </Field>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm" className={FILL}>
+          <Textarea aria-label="Note" size="sm" defaultValue="Ask Maya about the empty state." />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-end"
+        resizable
+        title="End and bare"
+        description="A send button at the end, for a reply. Bare drops the frame, for text typed straight onto a surface, like a new comment."
+        code={[
+          `<Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />`,
+          `<Textarea variant="bare" aria-label="Comment" placeholder="Add a comment" rows={2} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="end" className={FILL_WIDE}>
+          <Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="bare" className={FILL_WIDE}>
+          <Textarea variant="bare" aria-label="Comment" placeholder="Add a comment" rows={2} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        resizable
+        title="States"
+        description="Invalid draws a red border; disabled fills it and grays the text. Focus is live."
+        code={[`<Textarea aria-label="Reason" defaultValue="Because" invalid />`, `<Textarea aria-label="Reason" defaultValue="Locked" disabled />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid" className={FILL}>
+          <Textarea aria-label="Reason" defaultValue="Because" invalid />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <Textarea aria-label="Reason" defaultValue="Locked" disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function ToolbarSpecimen() {
+  const [tool, setTool] = useState("select");
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-tools"
+        title="Tools"
+        description="One tool on at a time, each with its name and key in a tooltip. The page listens for the keys. Floats at the bottom of a canvas."
+        code={[
+          `<Toolbar label="Canvas tools">`,
+          `  <ToolbarTools label="Tool" value={tool} onValueChange={setTool}>`,
+          `    <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />`,
+          `    <ToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />`,
+          `    <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />`,
+          `  </ToolbarTools>`,
+          `</Toolbar>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="three tools">
+          <Toolbar label="Canvas tools">
+            <ToolbarTools label="Tool" value={tool} onValueChange={setTool}>
+              <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
+              <ToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />
+              <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />
+            </ToolbarTools>
+          </Toolbar>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="separator · disabled">
+          <Toolbar label="Canvas tools">
+            <ToolbarTools label="Tool" value="select" onValueChange={() => {}}>
+              <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
+            </ToolbarTools>
+            <ToolbarSeparator />
+            <ToolbarTools label="Comment" value="select" onValueChange={() => {}}>
+              <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" disabled />
+            </ToolbarTools>
+          </Toolbar>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function CommentsSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-pins"
+        title="Pins"
+        description="The author's initials in a bubble whose bottom-left corner sits on the spot. White while it waits, dark when open, quiet when resolved."
+        code={[
+          `<CommentPin name="Jonah Park" label="Jonah Park's comment" />`,
+          `<CommentPin name="Maya Chen" label="Maya Chen's comment, open" state="open" />`,
+          `<CommentPin name="Leo Brandt" label="Leo Brandt's comment, resolved" state="resolved" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="default">
+          <CommentPin name="Jonah Park" label="Jonah Park's comment" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="open">
+          <CommentPin name="Maya Chen" label="Maya Chen's comment, open" state="open" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="resolved">
+          <CommentPin name="Leo Brandt" label="Leo Brandt's comment, resolved" state="resolved" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-thread"
+        title="Thread"
+        description="The popup by an open pin: where it is, resolve and close, the comments, and a reply field where Enter sends."
+        code={[
+          `<CommentPopup`,
+          `  aria-label="Jonah Park's thread on Ready to submit"`,
+          `  title="Ready to submit"`,
+          `  actions={<><IconButton size="xs" icon={<CheckCircle />} label="Resolve" /><IconButton size="xs" icon={<X />} label="Close" /></>}`,
+          `  footer={<Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />}`,
+          `>`,
+          `  <Comment name="Jonah Park" time="2h" lead>Should Submit stay disabled, or show what's missing on click?</Comment>`,
+          `  <Comment name="Maya Chen" time="1h" meta="via Claude">Disabled for now. The checklist already says what's missing.</Comment>`,
+          `</CommentPopup>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="thread">
+          <CommentPopup
+            aria-label="Jonah Park's thread on Ready to submit"
+            title="Ready to submit"
+            actions={
+              <>
+                <IconButton size="xs" icon={<CheckCircle />} label="Resolve" />
+                <IconButton size="xs" icon={<X />} label="Close" />
+              </>
+            }
+            footer={<Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />}
+          >
+            <Comment name="Jonah Park" time="2h" lead>
+              Should Submit stay disabled, or show what&apos;s missing on click?
+            </Comment>
+            <Comment name="Maya Chen" time="1h" meta="via Claude">
+              Disabled for now. The checklist already says what&apos;s missing.
+            </Comment>
+          </CommentPopup>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="new comment">
+          <CommentPopup
+            aria-label="New comment on Submitted"
+            title="Submitted"
+            footer={
+              <div className="flex flex-col gap-3">
+                <Textarea variant="bare" aria-label="Comment" placeholder="Add a comment" rows={2} defaultValue={`The copy should read "Submitted for review" here`} />
+                <div className="flex justify-end">
+                  <Button size="sm" variant="cta">
+                    Post
+                  </Button>
+                </div>
+              </div>
+            }
+          />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-rows"
+        title="Rows"
+        description="Threads in a list, newest first: who, when, the first comment cut to three lines, and where it is with its replies. The open thread's row is selected."
+        code={[
+          `<CommentRow name="Jonah Park" time="2h" body="Should Submit stay disabled…" meta="Ready to submit · 1 reply" selected />`,
+          `<CommentRow name="Ana Ruiz" time="Yesterday" body="What if the receipt amount…" meta="Reply with receipt · 3 replies" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="selected · default" className="w-72 max-w-full">
+          <div className="flex w-full flex-col">
+            <CommentRow name="Jonah Park" time="2h" body="Should Submit stay disabled, or show what's missing on click?" meta="Ready to submit · 1 reply" selected />
+            <CommentRow name="Ana Ruiz" time="Yesterday" body="What if the receipt amount doesn't match the expense?" meta="Reply with receipt · 3 replies" />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
 
 function SegmentedSpecimen() {
   return (
@@ -3879,6 +4087,12 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <TabsSpecimen />;
     case "segmented-control":
       return <SegmentedSpecimen />;
+    case "textarea":
+      return <TextareaSpecimen />;
+    case "toolbar":
+      return <ToolbarSpecimen />;
+    case "comments":
+      return <CommentsSpecimen />;
     case "table":
       return <TableSpecimen />;
     case "code-block":

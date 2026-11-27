@@ -3,12 +3,10 @@
 // Flow sections in one column, each a row of step frames. Nodes are placed here, never dragged.
 
 import type { Edge, Node } from "@xyflow/react";
-import type { RenderReport, Structure } from "@/db/schema";
-import { prototypeFrameKey, stepFrameKey, type FrameKey } from "@/lib/frame-keys";
+import { nodeIds, type BoardModel, type PrototypeModel, type SectionModel, type StepModel } from "@/lib/board-model";
+import type { FrameKey } from "@/lib/frame-keys";
 
-export type Flows = RenderReport["flows"];
-type Flow = Flows[number];
-type Topics = NonNullable<Structure["topics"]>;
+export { boardModel, type BoardModel, type Flows, type PrototypeModel, type SectionModel, type StepModel, type TopicModel } from "@/lib/board-model";
 
 /** A frame is a 1280 by 800 page drawn at a fifth of its size; zoom in to see it whole. */
 export const FRAME = { width: 256, height: 160 };
@@ -23,63 +21,6 @@ const SECTION_GAP = 36;
 const HEADER = 24;
 const HEADER_GAP = 20;
 const TOPIC_GAP = 88;
-
-// ---- The model: what's on the board, by key -------------------------------------------
-
-export type StepModel = { nodeId: string; frameKey: FrameKey; key: string; title: string; route: string; index: number };
-export type SectionModel = { nodeId: string; key: string; title: string; note?: string; file: string; flow: Flow | null; steps: StepModel[] };
-export type PrototypeModel = { nodeId: string; frameKey: FrameKey; key: string; title: string; flow: string; note?: string };
-export type TopicModel = { nodeId: string; key: string; title: string; note?: string; prototype: PrototypeModel | null; sections: SectionModel[] };
-export type BoardModel = { topics: TopicModel[]; flowsKnown: boolean };
-
-export const nodeIds = {
-  topic: (topic: string) => `topic:${topic}`,
-  prototype: (key: FrameKey) => `frame:${key}`,
-  step: (key: FrameKey) => `frame:${key}`,
-  section: (topic: string, section: string) => `section:${topic}/${section}`,
-  waiting: (topic: string, section: string) => `waiting:${topic}/${section}`,
-};
-
-/** The board's topics, sections and frames. Without a layout yet, the first flow plays on its own. */
-export function boardModel(structure: Structure, flows: Flows | null): BoardModel {
-  const topics: Topics = structure.topics?.length
-    ? structure.topics
-    : flows?.[0]
-      ? [{ key: "prototype", title: "Prototype", sections: [{ key: "prototype", kind: "prototype", title: "Prototype", flow: flows[0].file }] }]
-      : [];
-  return {
-    flowsKnown: flows !== null,
-    topics: topics.map((topic) => {
-      const proto = topic.sections.find((s) => s.kind === "prototype");
-      return {
-        nodeId: nodeIds.topic(topic.key),
-        key: topic.key,
-        title: topic.title,
-        note: topic.note,
-        prototype: proto
-          ? { nodeId: nodeIds.prototype(prototypeFrameKey(topic.key, proto.key)), frameKey: prototypeFrameKey(topic.key, proto.key), key: proto.key, title: proto.title, flow: proto.flow, note: proto.note }
-          : null,
-        sections: topic.sections
-          .filter((s) => s.kind === "flow")
-          .map((section) => {
-            const flow = flows?.find((f) => f.file === section.flow) ?? null;
-            return {
-              nodeId: nodeIds.section(topic.key, section.key),
-              key: section.key,
-              title: section.title,
-              note: section.note,
-              file: section.flow,
-              flow,
-              steps: (flow?.steps ?? []).map((step, index) => {
-                const frameKey = stepFrameKey(topic.key, section.key, step.key);
-                return { nodeId: nodeIds.step(frameKey), frameKey, key: step.key, title: step.title, route: step.route, index };
-              }),
-            };
-          }),
-      };
-    }),
-  };
-}
 
 // ---- Nodes and edges ---------------------------------------------------------------------
 

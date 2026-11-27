@@ -12,7 +12,7 @@
 import "@xyflow/react/dist/base.css";
 import "./board.css";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -24,6 +24,7 @@ import {
   SelectionMode,
   useKeyPress,
   useReactFlow,
+  useViewport,
   type EdgeTypes,
   type NodeChangeset,
   type NodeTypes,
@@ -46,11 +47,13 @@ import {
   TooltipProvider,
 } from "@slash-universe/internal-app";
 import type { RenderReport, Structure } from "@/db/schema";
+import { boardFrames } from "@/lib/board-model";
 import type { FrameKey } from "@/lib/frame-keys";
 import type { FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
 import { boardElements, boardModel, FRAME, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
+import { CanvasToolbar, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
   BoardContext,
   BootQueue,
@@ -86,6 +89,24 @@ export type ShownVersion = {
   report: Pick<RenderReport, "at" | "errors" | "flows"> | null;
 };
 
+export type PersonView = { id: string; name: string; imageUrl: string | null };
+export type CommentView = { id: string; author: PersonView; via: "app" | "claude"; body: string; at: string };
+/** A thread the shown version shows: its first comment, with the pin, and its replies. */
+export type ThreadView = CommentView & {
+  /** 1, 2, 3… in the order the canvas's threads started, the same in every version. */
+  number: number;
+  frameKey: FrameKey;
+  /** The pin, as fractions of the 1280x800 frame. */
+  x: number;
+  y: number;
+  /** The version it's on: on the draft, open threads from the published versions show too. */
+  version: { number: number; status: "draft" | "published" } | null;
+  resolved: { by: PersonView; at: string } | null;
+  replies: CommentView[];
+  /** The thread's author, or a Builder and up, resolves and reopens. */
+  canResolve: boolean;
+};
+
 export type CanvasData = {
   id: string;
   title: string;
@@ -97,6 +118,18 @@ export type CanvasData = {
    * that isn't archived: Claude reads the report, and its flows decide the draft's step frames.
    */
   reportsRenders: boolean;
+  comments: {
+    threads: ThreadView[];
+    /** The viewer: a new pin shows their initials. */
+    me: PersonView;
+    /** A thread to open when the page loads (?thread=). */
+    focus: string | null;
+    /** The latest published version's number, where comments go besides the draft. */
+    latest: number | null;
+    /** New threads go on the draft and the latest published version, and not on an archived canvas. */
+    canStart: boolean;
+    canReply: boolean;
+  };
   shown: ShownVersion | null;
   versions: VersionSummary[];
 };
@@ -104,8 +137,8 @@ export type CanvasData = {
 type Problem = RenderReport["errors"][number];
 
 const REFRESH = 3000;
-/** The summary panel covers the board's left edge; fitting the view keeps clear of it. */
-const VIEW_PADDING = { top: "40px", right: "40px", bottom: "40px", left: "360px" } as const;
+/** The summary panel covers the board's left edge and the comments its right; fitting the view keeps clear of both, and of the toolbar. */
+const VIEW_PADDING = { top: "40px", right: "360px", bottom: "72px", left: "360px" } as const;
 const PANEL_WIDTH = 332;
 const ZOOM = { min: 0.1, max: 6 } as const;
 /** The most one wheel event zooms with Ctrl, in powers of two: a mouse wheel notch, about 1.15x. */
@@ -186,11 +219,23 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
   const problems = reporter.heard ? reporter.problems : isDraft ? (shown.report?.errors ?? []) : [];
   const notice = shown.problem ?? loadProblem;
   const versionLabel = isDraft ? `draft v${shown.number}` : `v${shown.number}`;
+  const comments = useCanvasComments(data, shown, model, movedRef);
 
   return (
-    <>
+    <CommentsContext.Provider value={comments.state}>
       {shown.files.length ? (
-        <Board canvasId={data.id} model={model} source={notice ? null : source} versionLabel={versionLabel} onMessage={reporter.onMessage} movedRef={movedRef} />
+        <Board
+          canvasId={data.id}
+          model={model}
+          source={notice ? null : source}
+          versionLabel={versionLabel}
+          onMessage={reporter.onMessage}
+          movedRef={movedRef}
+          tool={comments.state.tool}
+          onTool={comments.setTool}
+          open={comments.state.open}
+          onOpen={comments.state.setOpen}
+        />
       ) : (
         <Empty />
       )}
@@ -205,8 +250,81 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
         <Problems problems={problems} missing={shown.missingImports} />
         {shown.files.length ? <Layers model={model} movedRef={movedRef} /> : null}
       </aside>
-    </>
+      <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
+      {shown.files.length ? <CanvasToolbar tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
+    </CommentsContext.Provider>
   );
+}
+
+// ---- Comments ----------------------------------------------------------------------------
+
+/** The comment tool, what's open, the panel's filter, and the threads by frame. */
+function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardModel, movedRef: RefObject<boolean>) {
+  const [tool, setTool] = useState<Tool>("select");
+  const [open, setOpen] = useState<OpenComment>(null);
+  const [filter, setFilter] = useState<CommentFilter>("open");
+  const focus = useFocus(movedRef);
+  const { threads, me, canStart, canReply } = data.comments;
+  const frames = useMemo(() => boardFrames(model), [model]);
+  const byFrame = useMemo(() => {
+    const map = new Map<FrameKey, ThreadView[]>();
+    for (const t of threads) map.set(t.frameKey, [...(map.get(t.frameKey) ?? []), t]);
+    return map;
+  }, [threads]);
+
+  /** Opens a thread by its pin, zoomed to its frame; one whose frame isn't on the board opens in the panel. */
+  const pick = useCallback(
+    (thread: ThreadView) => {
+      const frame = frames.get(thread.frameKey);
+      if (thread.resolved) setFilter("resolved");
+      if (!frame) return setOpen({ kind: "thread", id: thread.id, where: "panel" });
+      setOpen({ kind: "thread", id: thread.id, where: "board" });
+      focus([frame.nodeId], 2.5);
+    },
+    [frames, focus],
+  );
+
+  // ?thread= opens a thread once its frame is on the board, or once it's clear it won't be.
+  const focused = useRef(false);
+  useEffect(() => {
+    if (focused.current || !data.comments.focus) return;
+    const thread = threads.find((t) => t.id === data.comments.focus);
+    if (!thread) return;
+    const isStep = thread.frameKey.split("/").length === 3;
+    if (!frames.has(thread.frameKey) && isStep && !model.flowsKnown) return;
+    // On the next frame, once the board has laid out its nodes.
+    const id = requestAnimationFrame(() => {
+      focused.current = true;
+      pick(thread);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [data.comments.focus, threads, frames, model.flowsKnown, pick]);
+
+  // A comment goes where a click lands: switching tools drops a comment not yet written.
+  const changeTool = useCallback((next: Tool) => {
+    setTool(next);
+    setOpen((o) => (o?.kind === "new" ? null : o));
+  }, []);
+
+  const state = useMemo<CommentsState>(
+    () => ({
+      canvasId: data.id,
+      version: shown.status === "draft" ? "draft" : shown.number,
+      threads,
+      byFrame,
+      frames,
+      flowsKnown: model.flowsKnown,
+      tool,
+      open,
+      setOpen,
+      filter,
+      me,
+      canStart,
+      canReply,
+    }),
+    [data.id, shown.status, shown.number, threads, byFrame, frames, model.flowsKnown, tool, open, filter, me, canStart, canReply],
+  );
+  return { state, pick, setTool: changeTool, setFilter };
 }
 
 // ---- The board ---------------------------------------------------------------------------------
@@ -251,12 +369,30 @@ function useFocus(movedRef: RefObject<boolean>) {
  * Cmd/Ctrl+0 go to 100%, Cmd/Ctrl with + or - zooms in or out, Esc clears the selection. Keys
  * pressed inside an awake frame stay in the frame.
  */
-function useBoardKeys({ fitAll, fitSelection, clearSelection, movedRef }: { fitAll: () => void; fitSelection: () => void; clearSelection: () => void; movedRef: RefObject<boolean> }) {
+type BoardKeys = {
+  fitAll: () => void;
+  fitSelection: () => void;
+  /** Esc: closes an open comment, then drops back to the select tool, then clears the selection. */
+  escape: () => void;
+  onTool: (tool: Tool) => void;
+  movedRef: RefObject<boolean>;
+};
+
+const TOOL_KEYS: Record<string, Tool> = { v: "select", h: "hand", c: "comment" };
+
+function useBoardKeys({ fitAll, fitSelection, escape, onTool, movedRef }: BoardKeys) {
   const flow = useFlow();
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      // The tools: V, H and C, as in Paper and Figma.
+      const tool = TOOL_KEYS[event.key.toLowerCase()];
+      if (tool && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+        event.preventDefault();
+        onTool(tool);
+        return;
+      }
       if (event.code === "Space") {
         // A button clicked a moment ago keeps the focus, and Space would press it again instead of
         // panning. A button reached by keyboard still takes Space.
@@ -280,13 +416,27 @@ function useBoardKeys({ fitAll, fitSelection, clearSelection, movedRef }: { fitA
       else if (mod && !event.altKey && (event.key === "=" || event.key === "+")) zoom("in");
       else if (mod && !event.altKey && event.key === "-") zoom("out");
       else if (mod && !event.altKey && event.key === "0") zoom(1);
-      else if (event.key === "Escape") clearSelection();
+      else if (event.key === "Escape") escape();
       else return;
       event.preventDefault();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [flow, fitAll, fitSelection, clearSelection, movedRef]);
+  }, [flow, fitAll, fitSelection, escape, onTool, movedRef]);
+}
+
+/**
+ * Pins keep their size on screen as the board zooms: --pin-scale undoes the zoom, down to 0.6, below
+ * which they shrink with the frames. Popups always keep theirs (--popup-scale), to stay readable.
+ * Its own component, so a zoom doesn't render the board.
+ */
+function PinScale({ box }: { box: RefObject<HTMLDivElement | null> }) {
+  const { zoom } = useViewport();
+  useEffect(() => {
+    box.current?.style.setProperty("--pin-scale", String(1 / Math.max(zoom, 0.6)));
+    box.current?.style.setProperty("--popup-scale", String(1 / zoom));
+  }, [box, zoom]);
+  return null;
 }
 
 /**
@@ -333,9 +483,13 @@ type BoardProps = {
   onMessage: (frame: FrameKey, m: FrameMessage) => void;
   /** Someone moved the board, or asked to look at something on it. */
   movedRef: RefObject<boolean>;
+  tool: Tool;
+  onTool: (tool: Tool) => void;
+  open: OpenComment;
+  onOpen: (open: OpenComment) => void;
 };
 
-function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: BoardProps) {
+function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
   const flow = useFlow();
   const box = useRef<HTMLDivElement>(null);
   const { nodes, edges } = useMemo(() => boardElements(model), [model]);
@@ -366,7 +520,7 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
   /** A frame small on screen is hard to use: bring it up close as it wakes. */
   const zoomIfSmall = useCallback(
     (id: string) => {
-      const visible = (box.current?.clientWidth ?? 0) - PANEL_WIDTH;
+      const visible = (box.current?.clientWidth ?? 0) - 2 * PANEL_WIDTH;
       if (FRAME.width * flow.current.getZoom() < visible * 0.45) zoomTo([id]);
     },
     [flow, zoomTo],
@@ -409,10 +563,34 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
     if (!movedRef.current) void flow.current.fitView({ padding: VIEW_PADDING, maxZoom: 1 });
   }, [flow, movedRef, nodes]);
 
+  // The frame with an open comment: its node goes on top, so its popup isn't under the next frame.
+  const comments = useContext(CommentsContext);
+  const openFrame = !open
+    ? null
+    : open.kind === "new"
+      ? open.frameKey
+      : open.where === "board"
+        ? (comments?.threads.find((t) => t.id === open.id)?.frameKey ?? null)
+        : null;
+  const raised = openFrame ? `frame:${openFrame}` : null;
+
+  // A thread on a playing Prototype opens on its first step, where its pins are: it goes back to
+  // sleep. Adjusted as it renders, like useRenderReporter's revision.
+  if (raised && awake === raised && prototypes.has(raised)) {
+    putToSleep(raised);
+    setAwake(null);
+  }
+
   // The select tool: a click picks a frame (and wakes it), a drag on the board draws a marquee,
   // Shift adds to what's picked. React Flow reports picks as changes; only those are kept.
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
-  const shownNodes = useMemo(() => (selected.size ? nodes.map((n) => (selected.has(n.id) ? { ...n, selected: true } : n)) : nodes), [nodes, selected]);
+  const shownNodes = useMemo(
+    () =>
+      selected.size || raised
+        ? nodes.map((n) => (selected.has(n.id) || n.id === raised ? { ...n, selected: selected.has(n.id), ...(n.id === raised ? { zIndex: 1000 } : {}) } : n))
+        : nodes,
+    [nodes, selected, raised],
+  );
   const onNodesChange = useCallback((changes: NodeChangeset<BoardNode>) => {
     const picks = changes.getByType("select");
     if (!picks.length) return;
@@ -428,8 +606,12 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
 
   const fitAll = useCallback(() => zoomTo(nodes.map((n) => n.id), 1), [nodes, zoomTo]);
   const fitSelection = useCallback(() => zoomTo(selected.size ? [...selected] : awake ? [awake] : []), [selected, awake, zoomTo]);
-  const clearSelection = useCallback(() => setSelected(new Set()), []);
-  useBoardKeys({ fitAll, fitSelection, clearSelection, movedRef });
+  const escape = useCallback(() => {
+    if (open) onOpen(null);
+    else if (tool !== "select") onTool("select");
+    else setSelected(new Set());
+  }, [open, onOpen, tool, onTool]);
+  useBoardKeys({ fitAll, fitSelection, escape, onTool, movedRef });
   useWheelZoom(box, movedRef);
   const panning = useKeyPress("Space");
 
@@ -440,7 +622,8 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
 
   return (
     <BoardContext.Provider value={state}>
-      <div ref={box} className="canvas-board absolute inset-0" data-canvas={canvasId} data-panning={panning || undefined}>
+      <div ref={box} className="canvas-board absolute inset-0" data-canvas={canvasId} data-tool={tool} data-panning={panning || undefined}>
+        <PinScale box={box} />
         <ReactFlow
           nodes={shownNodes}
           edges={edges}
@@ -453,16 +636,21 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef }: B
           nodesFocusable={false}
           edgesFocusable={false}
           deleteKeyCode={null}
-          // Controls as in Paper and Figma: the pointer selects (a click, or a marquee dragged on the
-          // board, Shift to add); Space + drag or the middle button pans; scrolling pans, either way;
-          // pinching or Cmd/Ctrl + scroll zooms (Ctrl + wheel through useWheelZoom).
+          // Controls as in Paper and Figma: the select tool picks (a click, or a marquee dragged on the
+          // board, Shift to add); the hand tool, Space + drag or the middle button pans; scrolling
+          // pans, either way; pinching or Cmd/Ctrl + scroll zooms (Ctrl + wheel through
+          // useWheelZoom). The comment tool pins comments on frames (comments.tsx).
           elementsSelectable
-          selectionOnDrag
+          selectionOnDrag={tool === "select"}
           selectionMode={SelectionMode.Partial}
           selectionKeyCode={null}
           multiSelectionKeyCode="Shift"
           selectNodesOnDrag={false}
-          panOnDrag={[1]}
+          panOnDrag={tool === "hand" ? [0, 1] : [1]}
+          // A click on the empty board closes a thread or drops a comment not yet written.
+          onPaneClick={() => {
+            if (open) onOpen(null);
+          }}
           panActivationKeyCode="Space"
           panOnScroll
           panOnScrollSpeed={1}

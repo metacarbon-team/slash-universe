@@ -6,6 +6,8 @@
 //   1. freezes the draft as version N: its files (sources and modules by hash), its layout, its
 //      prototype CSS and the system, kit, React and icon versions it renders on
 //   2. starts draft N + 1 with the same files and layout, on whatever runtimes are latest
+//   3. moves the open threads of earlier versions to version N, where reviewers check the fixes;
+//      resolved threads stay where they were closed (lib/comments.ts)
 // The canvas then shows version N, and Claude's next writes go to draft N + 1.
 
 import "server-only";
@@ -13,6 +15,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import type { FileMap, Structure } from "@/db/schema";
 import type { Actor } from "./canvases";
+import { moveThreadsQuery, openThreadsToMove } from "./comments";
 import { activityRow, DraftProblem, draftFor, listDraftFiles, missingImports, revisionOf } from "./drafts";
 import { canvasPaths, readText } from "./prototypes/blob";
 import { checkDraft, CompileError } from "./prototypes/compile";
@@ -27,6 +30,8 @@ export type Published = {
   kitVersion: string;
   files: number;
   draft: number;
+  /** Open threads from earlier versions, now on this one. */
+  threadsMoved: number;
   warnings: string[];
 };
 
@@ -107,6 +112,9 @@ export async function publishDraft(canvasId: string, actor: Actor): Promise<Publ
     createdAt: now,
     updatedAt: now,
   };
+  // Open threads move up to the version this publishes; their replies go with them.
+  const open = await openThreadsToMove(canvasId, draft.id);
+  const moved = [...open.roots.map((r) => r.id), ...open.replyIds];
   const db = getDb();
   await db.batch([
     // The partial unique index allows one draft per canvas: the old one stops being a draft first.
@@ -128,6 +136,8 @@ export async function publishDraft(canvasId: string, actor: Actor): Promise<Publ
         updatedAt: f.updatedAt,
       })),
     ),
+    // Nothing to move is an update of no rows.
+    moveThreadsQuery(moved, draft.id, now),
     db.update(canvases).set({ updatedAt: now }).where(eq(canvases.id, canvas.id)),
     db.insert(activity).values(
       activityRow(
@@ -136,8 +146,17 @@ export async function publishDraft(canvasId: string, actor: Actor): Promise<Publ
         "version.publish",
         "canvas_versions",
         draft.id,
-        { status: "draft", number: draft.number },
-        { status: "published", number: draft.number, systemVersion: pins.system.version, runtime: pins, files: files.length, next: { id: next.id, number: next.number } },
+        // Each moved thread's version before, so the move can be undone too.
+        { status: "draft", number: draft.number, threads: open.roots.map((r) => ({ id: r.id, versionId: r.versionId })) },
+        {
+          status: "published",
+          number: draft.number,
+          systemVersion: pins.system.version,
+          runtime: pins,
+          files: files.length,
+          next: { id: next.id, number: next.number },
+          threads: { versionId: draft.id, moved: open.roots.map((r) => r.id), replies: open.replyIds },
+        },
       ),
     ),
   ]);
@@ -149,6 +168,7 @@ export async function publishDraft(canvasId: string, actor: Actor): Promise<Publ
     kitVersion: pins.kit.version,
     files: files.length,
     draft: next.number,
+    threadsMoved: open.roots.length,
     warnings,
   };
 }

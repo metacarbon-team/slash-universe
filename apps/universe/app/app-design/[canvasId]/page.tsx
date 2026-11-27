@@ -7,12 +7,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import type { CanvasVersion } from "@/db/schema";
-import { requireUser } from "@/lib/auth";
-import { getCanvas } from "@/lib/canvases";
+import type { Comment } from "@/db/schema";
+import { requireUser, type Viewer } from "@/lib/auth";
+import { getCanvas, type CanvasWithVersions } from "@/lib/canvases";
+import { listThreads, shownThreads } from "@/lib/comments";
 import { getDraft, getVersion, listDraftFiles, missingImports, revisionOf } from "@/lib/drafts";
+import { getPeople, type Person } from "@/lib/people";
 import { latestPins, missingRuntime } from "@/lib/prototypes/runtimes";
 import { hasRole } from "@/lib/roles";
-import { CanvasView, type CanvasData, type ShownVersion } from "./canvas-view";
+import { CanvasView, type CanvasData, type CommentView, type PersonView, type ShownVersion, type ThreadView } from "./canvas-view";
 
 export async function generateMetadata({ params }: PageProps<"/app-design/[canvasId]">): Promise<Metadata> {
   const { canvasId } = await params;
@@ -23,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/app-design/[canva
 export default async function CanvasPage({ params, searchParams }: PageProps<"/app-design/[canvasId]">) {
   const viewer = await requireUser();
   const { canvasId } = await params;
-  const { v } = await searchParams;
+  const { v, thread } = await searchParams;
   if (!z.uuid().safeParse(canvasId).success) notFound();
   const canvas = await getCanvas(canvasId);
   if (!canvas) notFound();
@@ -34,7 +37,11 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
   const pick = asked === "draft" ? null : (published.find((p) => p.number === number) ?? published.at(-1) ?? null);
 
   const version = pick ? await getVersion(canvasId, pick.number) : await getDraft(canvasId);
-  const shown = version ? (version.status === "draft" ? await draftShown(version) : publishedShown(version)) : null;
+  const [shown, { threads, me }] = await Promise.all([
+    version ? (version.status === "draft" ? draftShown(version) : publishedShown(version)) : null,
+    threadViews(canvas, version, viewer),
+  ]);
+  const focus = typeof thread === "string" && z.uuid().safeParse(thread).success ? thread : null;
 
   const data: CanvasData = {
     id: canvas.id,
@@ -42,6 +49,15 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
     description: canvas.description,
     archivedAt: canvas.archivedAt?.toISOString() ?? null,
     reportsRenders: hasRole(viewer.role, "builder") && !canvas.archivedAt,
+    // New threads go on the draft and the latest version, the ones people review.
+    comments: {
+      threads,
+      me,
+      focus,
+      latest: published.at(-1)?.number ?? null,
+      canStart: !canvas.archivedAt && Boolean(version && (version.status === "draft" || version.id === published.at(-1)?.id)),
+      canReply: !canvas.archivedAt,
+    },
     shown,
     versions: canvas.versions.map((row) => ({
       number: row.number,
@@ -52,6 +68,38 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
   };
 
   return <CanvasView data={data} />;
+}
+
+/** The threads this version shows, with names to show and what the viewer may do, and the viewer. */
+async function threadViews(canvas: CanvasWithVersions, version: CanvasVersion | null, viewer: Viewer): Promise<{ threads: ThreadView[]; me: PersonView }> {
+  const threads = version ? shownThreads(await listThreads(canvas.id), version) : [];
+  const people = await getPeople([viewer.userId, ...threads.flatMap((t) => [t.root.authorId, ...(t.root.resolvedBy ? [t.root.resolvedBy] : []), ...t.replies.map((r) => r.authorId)])]);
+  const versions = new Map(canvas.versions.map((v) => [v.id, v]));
+  const builder = hasRole(viewer.role, "builder");
+  const views = threads.map(({ root, replies, number }) => {
+    const on = versions.get(root.versionId);
+    return {
+      ...commentView(root, people),
+      number,
+      frameKey: root.frameKey,
+      x: root.x ?? 0.5,
+      y: root.y ?? 0.5,
+      version: on ? { number: on.number, status: on.status } : null,
+      resolved: root.resolvedAt ? { by: personView(root.resolvedBy!, people), at: root.resolvedAt.toISOString() } : null,
+      replies: replies.map((r) => commentView(r, people)),
+      canResolve: !canvas.archivedAt && (builder || root.authorId === viewer.userId),
+    };
+  });
+  return { threads: views, me: personView(viewer.userId, people) };
+}
+
+function personView(id: string, people: Map<string, Person>): PersonView {
+  const person = people.get(id);
+  return { id, name: person?.name ?? "Someone who left", imageUrl: person?.imageUrl ?? null };
+}
+
+function commentView(c: Comment, people: Map<string, Person>): CommentView {
+  return { id: c.id, author: personView(c.authorId, people), via: c.via, body: c.body, at: c.createdAt.toISOString() };
 }
 
 /** The draft follows the latest runtimes this deployment published. */

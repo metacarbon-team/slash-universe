@@ -13,7 +13,11 @@
 .canvas-board[data-panning] .react-flow__pane,
 .canvas-board[data-panning] .react-flow__pane::before,
 .canvas-board[data-panning] .react-flow__node,
-.canvas-board[data-panning] .react-flow__node * {
+.canvas-board[data-panning] .react-flow__node *,
+.canvas-board[data-tool="hand"] .react-flow__pane,
+.canvas-board[data-tool="hand"] .react-flow__pane::before,
+.canvas-board[data-tool="hand"] .react-flow__node,
+.canvas-board[data-tool="hand"] .react-flow__node * {
   cursor: grab !important;
 }
 
@@ -22,7 +26,11 @@
 .canvas-board[data-panning]:active .react-flow__pane,
 .canvas-board[data-panning]:active .react-flow__pane::before,
 .canvas-board[data-panning]:active .react-flow__node,
-.canvas-board[data-panning]:active .react-flow__node * {
+.canvas-board[data-panning]:active .react-flow__node *,
+.canvas-board[data-tool="hand"]:active .react-flow__pane,
+.canvas-board[data-tool="hand"]:active .react-flow__pane::before,
+.canvas-board[data-tool="hand"]:active .react-flow__node,
+.canvas-board[data-tool="hand"]:active .react-flow__node * {
   cursor: grabbing !important;
 }
 

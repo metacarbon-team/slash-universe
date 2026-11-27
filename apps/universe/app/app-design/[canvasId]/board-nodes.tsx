@@ -12,6 +12,7 @@ import { Button, cn, IconButton } from "@slash-universe/internal-app";
 import type { FrameKey } from "@/lib/frame-keys";
 import { PrototypeFrame, type FrameMessage, type FrameSource } from "@/components/frames/prototype-frame";
 import { FRAME, HANDLE_TOP, SIZES, type ConnectorEdge, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
+import { FrameComments } from "./comments";
 
 // ---- The board's state -------------------------------------------------------------------
 
@@ -208,6 +209,7 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
     // React Flow lets pointers through nodes that can't be selected or dragged; frames take them back.
     <div className="pointer-events-auto flex flex-col gap-2" style={{ width: FRAME.width }}>
       <Chip icon={<MonitorPlay />} title={prototype.title} />
+      <div className="relative">
       <div className={cn(playing && "nodrag nopan nowheel")}>
         <FrameSlot id={id} awake={playing} first onWake={() => board.play(prototype)}>
           {board.source ? (
@@ -229,6 +231,9 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
             />
           ) : null}
         </FrameSlot>
+      </div>
+      {/* Pins go on the Prototype only while it's asleep, showing its first step. */}
+      <FrameComments frameKey={prototype.frameKey} takesPins={!playing} hidden={playing} />
       </div>
       <div className="flex h-6 items-center gap-1.5">
         {playing ? (
@@ -297,6 +302,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         </span>
       ) : null}
       <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.step }} />
+      <div className="relative">
       <div className={cn(awake && "nodrag nopan nowheel")}>
         <FrameSlot id={id} awake={awake} onWake={() => board.wake(id)}>
           {board.source ? (
@@ -330,6 +336,8 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
             />
           ) : null}
         </FrameSlot>
+      </div>
+      <FrameComments frameKey={step.frameKey} takesPins />
       </div>
       <div className="flex items-center gap-1.5" style={{ height: SIZES.caption }} title={step.route}>
         <span className="flex w-2.5 shrink-0 items-center justify-center text-label-12-medium text-tertiary tabular-nums">

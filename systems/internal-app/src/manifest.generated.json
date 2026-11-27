@@ -4345,6 +4345,384 @@
       }
     },
     {
+      "path": "manifest/components/textarea.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: textarea\n    name: Textarea\n    description: Text that runs over more than one line, like a comment or a description. It grows with what's typed, up to a few lines, then scrolls.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the reply field and the new comment composer in Paper (Ticket · Comments, and Flow 3 on Review app · v1).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/textarea.tsx\n    imports:\n      - platform: react\n        code: import { Textarea } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        values:\n          - id: default\n            description: A field's frame, like Input's. The default.\n          - id: bare\n            description: No frame. For text typed straight onto a surface that already reads as the field, like a comment composer.\n        description: Whether it draws a frame.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        values:\n          - id: md\n            description: At least 32px, body 14. The default.\n          - id: sm\n            description: At least 28px, body 13. Dense panels.\n        description: The smallest height, a line, and the text size. It grows from there.\n      - kind: boolean\n        traitType: variant\n        id: end\n        name: End slot\n        description: Something at the bottom end, like a send button.\n      - kind: boolean\n        traitType: state\n        id: placeholder\n        name: Placeholder\n        description: Tertiary text until something is typed.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: A 2px focus ring over the frame. Bare has none; its surface shows where you type.\n      - kind: boolean\n        traitType: state\n        id: invalid\n        name: Invalid\n        description: A red border.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        description: A secondary fill and gray text.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"Default only: `rounded-sm`, `border-tertiary`, `bg-primary`, at least `h-control-*`.\"\n          - term: text\n            definition: \"`text-body-14`, or `-13` at small. Grows a line at a time to `max-h-40`, then scrolls.\"\n          - term: end\n            definition: Optional. Sits at the bottom end, level with the last line, like a send button.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: visible-label\n            level: must\n            statement: Give it a visible label, through a Field, unless the surface around it says what it's for, like a reply field under a thread. Then give it an accessible name.\n            tags: [accessibility]\n          - level: should\n            statement: Use it for text that may run over a line. For a name, a URL or a search, use Input.\n          - level: should\n            statement: Where Enter sends, like a reply, Shift and Enter start a new line. Say so if people won't expect it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: textarea#visible-label\n            statement: Wrap it in `<Field label=\"…\">`, or pass `aria-label` when the surface names it.\n          - level: should\n            statement: Pass `end` for a send button, an `IconButton` at `xs`; don't position anything over the text yourself.\n          - level: should\n            statement: Leave its height alone; it grows with its text. Set `rows` for the height it starts at.\n    uses:\n      - to: field\n      - to: input\n      - to: icon-button\n      - to: size.control.md\n      - to: color.border.tertiary\n      - to: color.focus\n    alternatives:\n      - to: input\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "textarea",
+            "name": "Textarea",
+            "description": "Text that runs over more than one line, like a comment or a description. It grows with what's typed, up to a few lines, then scrolls.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "From the reply field and the new comment composer in Paper (Ticket · Comments, and Flow 3 on Review app · v1)."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/textarea.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Textarea } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "variant",
+                "name": "Variant",
+                "values": [
+                  {
+                    "id": "default",
+                    "description": "A field's frame, like Input's. The default."
+                  },
+                  {
+                    "id": "bare",
+                    "description": "No frame. For text typed straight onto a surface that already reads as the field, like a comment composer."
+                  }
+                ],
+                "description": "Whether it draws a frame."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "At least 32px, body 14. The default."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "At least 28px, body 13. Dense panels."
+                  }
+                ],
+                "description": "The smallest height, a line, and the text size. It grows from there."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "end",
+                "name": "End slot",
+                "description": "Something at the bottom end, like a send button."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "placeholder",
+                "name": "Placeholder",
+                "description": "Tertiary text until something is typed."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "A 2px focus ring over the frame. Bare has none; its surface shows where you type."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "invalid",
+                "name": "Invalid",
+                "description": "A red border."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "description": "A secondary fill and gray text."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "frame",
+                    "definition": "Default only: `rounded-sm`, `border-tertiary`, `bg-primary`, at least `h-control-*`."
+                  },
+                  {
+                    "term": "text",
+                    "definition": "`text-body-14`, or `-13` at small. Grows a line at a time to `max-h-40`, then scrolls."
+                  },
+                  {
+                    "term": "end",
+                    "definition": "Optional. Sits at the bottom end, level with the last line, like a send button."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "visible-label",
+                    "level": "must",
+                    "statement": "Give it a visible label, through a Field, unless the surface around it says what it's for, like a reply field under a thread. Then give it an accessible name.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use it for text that may run over a line. For a name, a URL or a search, use Input."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Where Enter sends, like a reply, Shift and Enter start a new line. Say so if people won't expect it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "textarea#visible-label"
+                      }
+                    ],
+                    "statement": "Wrap it in `<Field label=\"…\">`, or pass `aria-label` when the surface names it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Pass `end` for a send button, an `IconButton` at `xs`; don't position anything over the text yourself."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Leave its height alone; it grows with its text. Set `rows` for the height it starts at."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "field"
+              },
+              {
+                "to": "input"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "size.control.md"
+              },
+              {
+                "to": "color.border.tertiary"
+              },
+              {
+                "to": "color.focus"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "input"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/toolbar.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: toolbar\n    name: Toolbar\n    description: A floating bar of tools and controls at the bottom of a canvas. Tools are icon toggles, one on at a time, with their name and shortcut in a tooltip.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the canvas toolbar in Paper (Ticket · Comments). Select, hand and comment for now; Before / After, Notes, View as, zoom and Present come later.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/toolbar.tsx\n    imports:\n      - platform: react\n        code: import { Toolbar, ToolbarTools, ToolbarTool, ToolbarSeparator } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: tools\n        name: Tools\n        description: A group of icon toggles, one always on, like select, hand and comment.\n      - kind: boolean\n        traitType: variant\n        id: separator\n        name: Separator\n        description: A thin line between groups.\n      - kind: boolean\n        traitType: variant\n        id: shortcut\n        name: Shortcut\n        description: A tool's key, shown in its tooltip after its name.\n      - kind: boolean\n        traitType: state\n        id: on\n        name: On\n        description: The tool that's on sits on a muted fill, its icon primary.\n      - kind: boolean\n        traitType: state\n        id: hover\n        description: A muted fill, and the icon darkens.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        description: A gray icon; can't be picked.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: bar\n            definition: \"40px high: `bg-primary`, `rounded-md`, `material-medium`, 4px padding. Floats centered over the bottom of the canvas.\"\n          - term: tool\n            definition: \"A square `size-control-md` toggle with a 16px icon; `bg-muted` when on.\"\n          - term: separator\n            definition: A 20px line in `divider-secondary`, 4px either side.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: names\n            level: must\n            statement: Name the toolbar and every tool. A tool's name and its key show in its tooltip.\n            tags: [accessibility]\n          - level: should\n            statement: Give each tool a one-letter key as Paper and Figma do (V select, H hand, C comment), and keep Esc for going back to select.\n          - level: should\n            statement: Keep one toolbar per canvas, centered at the bottom, over the board but clear of the side panels.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: toolbar#names\n            statement: Pass `label` to `Toolbar` and `ToolbarTools`, and `label` and `shortcut` to each `ToolbarTool`. The page listens for the keys itself.\n          - level: should\n            statement: Put tools in one `ToolbarTools` with `value` and `onValueChange`; split groups with `ToolbarSeparator`.\n    uses:\n      - to: tooltip\n      - to: size.control.md\n      - to: material.medium\n      - to: color.bg.muted\n    alternatives:\n      - to: segmented-control\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "toolbar",
+            "name": "Toolbar",
+            "description": "A floating bar of tools and controls at the bottom of a canvas. Tools are icon toggles, one on at a time, with their name and shortcut in a tooltip.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "group": "action",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "From the canvas toolbar in Paper (Ticket · Comments). Select, hand and comment for now; Before / After, Notes, View as, zoom and Present come later."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/toolbar.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Toolbar, ToolbarTools, ToolbarTool, ToolbarSeparator } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "tools",
+                "name": "Tools",
+                "description": "A group of icon toggles, one always on, like select, hand and comment."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "separator",
+                "name": "Separator",
+                "description": "A thin line between groups."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "shortcut",
+                "name": "Shortcut",
+                "description": "A tool's key, shown in its tooltip after its name."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "on",
+                "name": "On",
+                "description": "The tool that's on sits on a muted fill, its icon primary."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "description": "A muted fill, and the icon darkens."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "description": "A gray icon; can't be picked."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "bar",
+                    "definition": "40px high: `bg-primary`, `rounded-md`, `material-medium`, 4px padding. Floats centered over the bottom of the canvas."
+                  },
+                  {
+                    "term": "tool",
+                    "definition": "A square `size-control-md` toggle with a 16px icon; `bg-muted` when on."
+                  },
+                  {
+                    "term": "separator",
+                    "definition": "A 20px line in `divider-secondary`, 4px either side."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "names",
+                    "level": "must",
+                    "statement": "Name the toolbar and every tool. A tool's name and its key show in its tooltip.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give each tool a one-letter key as Paper and Figma do (V select, H hand, C comment), and keep Esc for going back to select."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep one toolbar per canvas, centered at the bottom, over the board but clear of the side panels."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "toolbar#names"
+                      }
+                    ],
+                    "statement": "Pass `label` to `Toolbar` and `ToolbarTools`, and `label` and `shortcut` to each `ToolbarTool`. The page listens for the keys itself."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put tools in one `ToolbarTools` with `value` and `onValueChange`; split groups with `ToolbarSeparator`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "tooltip"
+              },
+              {
+                "to": "size.control.md"
+              },
+              {
+                "to": "material.medium"
+              },
+              {
+                "to": "color.bg.muted"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "segmented-control"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/tooltip.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: tooltip\n    name: Tooltip\n    description: The name or shortcut of a control, on hover and keyboard focus. Inverse, small, close to what it describes.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Paper has no tooltip; this follows the floating materials.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tooltip.tsx\n    imports:\n      - platform: react\n        code: import { Tooltip, TooltipProvider } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: Where it opens. Flips if there's no room.\n        values:\n          - id: top\n            description: The default.\n          - id: bottom\n            description: Below the control.\n          - id: left\n            description: To the left.\n          - id: right\n            description: To the right, like next to a collapsed sidebar.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Opens after a short delay on hover, at once on keyboard focus. Fades in.\n      - kind: boolean\n        traitType: state\n        id: instant\n        name: Instant\n        description: Moving from one tooltip to the next shows the next at once, without the fade.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: popup\n            definition: \"`bg-inverse-primary`, `rounded-sm`, `material-tooltip`.\"\n          - term: text\n            definition: \"`text-label-12`, inverse. A few words.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: must-not\n            statement: Put anything people need to read or click in a tooltip. Tooltips are for names and shortcuts.\n          - level: should\n            statement: Keep it to a few words, in sentence case, without a full stop.\n          - level: must\n            statement: Attach it to something that takes keyboard focus, so it opens without a mouse.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Wrap one focusable element, like `<Tooltip content=\"Copy\"><button …/></Tooltip>`. Icon buttons already have one; don't add another.\n          - level: should\n            statement: Put one `TooltipProvider` around the app so tooltips next to each other open without a second delay.\n    uses:\n      - to: material.tooltip\n      - to: color.bg.inverse.primary\n      - to: type.label.12\n      - to: motion.duration.base\n",
       "doc": {
@@ -7599,7 +7977,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/comments.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -7806,12 +8184,27 @@
             "role": "component"
           },
           {
+            "href": "./components/textarea.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/toolbar.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/tooltip.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
           {
             "href": "./patterns/app-shell.dsds.yaml",
+            "rel": "file",
+            "role": "pattern"
+          },
+          {
+            "href": "./patterns/comments.dsds.yaml",
             "rel": "file",
             "role": "pattern"
           },
@@ -7998,6 +8391,142 @@
             "refs": [
               {
                 "href": "../../src/patterns/app-shell.tsx",
+                "rel": "source",
+                "role": "react"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/patterns/comments.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: comments\n    name: Comments\n    description: Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply).\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: CommentPin\n            definition: \"The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved.\"\n          - term: CommentPopup\n            definition: \"A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post.\"\n          - term: Comment\n            definition: \"A 20px avatar, the name (`text-label-14-medium`), when (`text-label-12`, tertiary) and what they wrote (`text-body-14`). The thread's first comment has a dark avatar, like its open pin.\"\n          - term: CommentRow\n            definition: \"A thread in a list: avatar, name and when, the first comment cut to three lines in secondary, and where it is with its replies in tertiary. A selected fill for the open thread.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: open-first\n            level: should\n            statement: List open threads by default, newest first; keep resolved ones behind a filter, and their pins hidden until it's on.\n          - id: names\n            level: must\n            statement: Name every pin by who wrote it and where, and every popup by its thread.\n            tags: [accessibility]\n          - level: should\n            statement: Say when a comment came from someone's Claude (\"via Claude\"), and where a thread is from another version.\n          - level: should\n            statement: Let Enter post and Shift and Enter start a new line; Esc closes the popup.\n          - level: should-not\n            statement: Color pins by person. Pins stay gray; dark marks the open one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: comments#names\n            statement: Pass `name` and `label` to `CommentPin`, and `aria-label` to `CommentPopup`.\n          - level: must\n            statement: Place a pin with its bottom-left corner on the point, and the popup at `left-8 -top-6` from it. Inside something that zooms, like a canvas board, keep both in a zero-size box at the point that undoes the zoom.\n          - level: should\n            statement: Use `Textarea` for the reply (with a send `IconButton` as its `end`) and, `variant=\"bare\"`, for a new comment, with a `cta` Post button.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: textarea\n      - to: material.popover\n    refs:\n      - href: ../../src/patterns/comments.tsx\n        rel: source\n        role: react\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "entry",
+            "id": "comments",
+            "name": "Comments",
+            "description": "Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "tags": [
+                "pattern"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply)."
+              }
+            },
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "CommentPin",
+                    "definition": "The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved."
+                  },
+                  {
+                    "term": "CommentPopup",
+                    "definition": "A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post."
+                  },
+                  {
+                    "term": "Comment",
+                    "definition": "A 20px avatar, the name (`text-label-14-medium`), when (`text-label-12`, tertiary) and what they wrote (`text-body-14`). The thread's first comment has a dark avatar, like its open pin."
+                  },
+                  {
+                    "term": "CommentRow",
+                    "definition": "A thread in a list: avatar, name and when, the first comment cut to three lines in secondary, and where it is with its replies in tertiary. A selected fill for the open thread."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "open-first",
+                    "level": "should",
+                    "statement": "List open threads by default, newest first; keep resolved ones behind a filter, and their pins hidden until it's on."
+                  },
+                  {
+                    "id": "names",
+                    "level": "must",
+                    "statement": "Name every pin by who wrote it and where, and every popup by its thread.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Say when a comment came from someone's Claude (\"via Claude\"), and where a thread is from another version."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Let Enter post and Shift and Enter start a new line; Esc closes the popup."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Color pins by person. Pins stay gray; dark marks the open one."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "comments#names"
+                      }
+                    ],
+                    "statement": "Pass `name` and `label` to `CommentPin`, and `aria-label` to `CommentPopup`."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Place a pin with its bottom-left corner on the point, and the popup at `left-8 -top-6` from it. Inside something that zooms, like a canvas board, keep both in a zero-size box at the point that undoes the zoom."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use `Textarea` for the reply (with a send `IconButton` as its `end`) and, `variant=\"bare\"`, for a new comment, with a `cta` Post button."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "avatar"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "button"
+              },
+              {
+                "to": "textarea"
+              },
+              {
+                "to": "material.popover"
+              }
+            ],
+            "refs": [
+              {
+                "href": "../../src/patterns/comments.tsx",
                 "rel": "source",
                 "role": "react"
               }

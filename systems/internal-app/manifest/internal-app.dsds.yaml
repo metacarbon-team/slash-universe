@@ -122,10 +122,19 @@ refs:
   - href: ./components/tabs.dsds.yaml
     rel: file
     role: component
+  - href: ./components/textarea.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/toolbar.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/tooltip.dsds.yaml
     rel: file
     role: component
   - href: ./patterns/app-shell.dsds.yaml
+    rel: file
+    role: pattern
+  - href: ./patterns/comments.dsds.yaml
     rel: file
     role: pattern
   - href: ./patterns/page-header.dsds.yaml

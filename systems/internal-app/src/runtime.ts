@@ -52,6 +52,17 @@ export { Select, type SelectItem, type SelectProps } from "./components/select";
 export { SpecTree, type SpecTreeNode, type SpecTreeProps } from "./components/spec-tree";
 export { Switch, type SwitchProps } from "./components/switch";
 export { Tab, TabList, TabPanel, Tabs, type TabProps } from "./components/tabs";
+export { Textarea, textareaStyles, type TextareaProps } from "./components/textarea";
+export {
+  Toolbar,
+  ToolbarSeparator,
+  ToolbarTool,
+  ToolbarTools,
+  toolbarStyles,
+  type ToolbarProps,
+  type ToolbarToolProps,
+  type ToolbarToolsProps,
+} from "./components/toolbar";
 export {
   Table,
   TableBody,
@@ -85,6 +96,17 @@ export {
   type Space,
   type SpaceSwitcherProps,
 } from "./patterns/app-shell";
+export {
+  Comment,
+  CommentPin,
+  commentPinStyles,
+  CommentPopup,
+  CommentRow,
+  type CommentPinProps,
+  type CommentPopupProps,
+  type CommentProps,
+  type CommentRowProps,
+} from "./patterns/comments";
 export { PageHeader, type PageHeaderProps } from "./patterns/page-header";
 
 // ---- Helpers ----------------------------------------------------------------------

@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: textarea
+    name: Textarea
+    description: Text that runs over more than one line, like a comment or a description. It grows with what's typed, up to a few lines, then scrolls.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the reply field and the new comment composer in Paper (Ticket · Comments, and Flow 3 on Review app · v1).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/textarea.tsx
+    imports:
+      - platform: react
+        code: import { Textarea } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        values:
+          - id: default
+            description: A field's frame, like Input's. The default.
+          - id: bare
+            description: No frame. For text typed straight onto a surface that already reads as the field, like a comment composer.
+        description: Whether it draws a frame.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        values:
+          - id: md
+            description: At least 32px, body 14. The default.
+          - id: sm
+            description: At least 28px, body 13. Dense panels.
+        description: The smallest height, a line, and the text size. It grows from there.
+      - kind: boolean
+        traitType: variant
+        id: end
+        name: End slot
+        description: Something at the bottom end, like a send button.
+      - kind: boolean
+        traitType: state
+        id: placeholder
+        name: Placeholder
+        description: Tertiary text until something is typed.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: A 2px focus ring over the frame. Bare has none; its surface shows where you type.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        name: Invalid
+        description: A red border.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        description: A secondary fill and gray text.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: frame
+            definition: "Default only: `rounded-sm`, `border-tertiary`, `bg-primary`, at least `h-control-*`."
+          - term: text
+            definition: "`text-body-14`, or `-13` at small. Grows a line at a time to `max-h-40`, then scrolls."
+          - term: end
+            definition: Optional. Sits at the bottom end, level with the last line, like a send button.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: visible-label
+            level: must
+            statement: Give it a visible label, through a Field, unless the surface around it says what it's for, like a reply field under a thread. Then give it an accessible name.
+            tags: [accessibility]
+          - level: should
+            statement: Use it for text that may run over a line. For a name, a URL or a search, use Input.
+          - level: should
+            statement: Where Enter sends, like a reply, Shift and Enter start a new line. Say so if people won't expect it.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: textarea#visible-label
+            statement: Wrap it in `<Field label="…">`, or pass `aria-label` when the surface names it.
+          - level: should
+            statement: Pass `end` for a send button, an `IconButton` at `xs`; don't position anything over the text yourself.
+          - level: should
+            statement: Leave its height alone; it grows with its text. Set `rows` for the height it starts at.
+    uses:
+      - to: field
+      - to: input
+      - to: icon-button
+      - to: size.control.md
+      - to: color.border.tertiary
+      - to: color.focus
+    alternatives:
+      - to: input

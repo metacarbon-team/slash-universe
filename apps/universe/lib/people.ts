@@ -24,16 +24,38 @@ export async function getPerson(userId: string): Promise<Person | null> {
   }
 }
 
+/**
+ * Names and photos to show, looked up again after a few minutes. Pages that refresh every few
+ * seconds (a canvas and its comments) would otherwise ask Clerk each time. Roles aren't read from
+ * here: requireMcpRole asks getPerson on every request.
+ */
+const shown = new Map<string, { person: Person | null; at: number }>();
+const SHOWN_FOR = 5 * 60_000;
+
 /** The people behind these ids, by id. Ids that aren't users are left out. */
 export async function getPeople(userIds: Iterable<string>): Promise<Map<string, Person>> {
   const ids = [...new Set(userIds)];
   const people = new Map<string, Person>();
-  if (!ids.length) return people;
+  const now = Date.now();
+  const missing: string[] = [];
+  for (const id of ids) {
+    const hit = shown.get(id);
+    if (hit && now - hit.at < SHOWN_FOR) {
+      if (hit.person) people.set(id, hit.person);
+    } else missing.push(id);
+  }
+  if (!missing.length) return people;
   const clerk = await clerkClient();
   // Clerk lists up to 500 users a page.
-  for (let i = 0; i < ids.length; i += 500) {
-    const { data } = await clerk.users.getUserList({ userId: ids.slice(i, i + 500), limit: 500 });
-    for (const user of data) people.set(user.id, toPerson(user));
+  for (let i = 0; i < missing.length; i += 500) {
+    const batch = missing.slice(i, i + 500);
+    const { data } = await clerk.users.getUserList({ userId: batch, limit: 500 });
+    const found = new Map(data.map((user) => [user.id, toPerson(user)]));
+    for (const id of batch) {
+      const person = found.get(id) ?? null;
+      shown.set(id, { person, at: now });
+      if (person) people.set(id, person);
+    }
   }
   return people;
 }
