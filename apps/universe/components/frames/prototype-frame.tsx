@@ -36,6 +36,36 @@ function asMessage(data: unknown): FrameMessage | null {
   return data as FrameMessage;
 }
 
+// ---- Focus ---------------------------------------------------------------------------
+//
+// An asleep frame doesn't keep the focus. A screen that focuses a field or a panel as it boots
+// (Request details opens one) would pull the keyboard into its frame, away from a comment someone
+// is typing on the canvas. `inert` doesn't stop a sandboxed frame's own focus() calls, so the page
+// takes the focus back: to the text field it came from, or nowhere.
+
+/** The text field that last had the focus on the page, outside any frame. */
+let lastTextField: HTMLElement | null = null;
+let watching = false;
+
+function watchFocus() {
+  if (watching) return;
+  watching = true;
+  document.addEventListener(
+    "focusin",
+    (event) => {
+      const el = event.target;
+      if (el instanceof HTMLElement && el.matches("input, textarea, [contenteditable]")) lastTextField = el;
+      else if (!(el instanceof HTMLIFrameElement)) lastTextField = null;
+    },
+    true,
+  );
+}
+
+function giveFocusBack(frame: HTMLIFrameElement) {
+  if (lastTextField?.isConnected) lastTextField.focus({ preventScroll: true });
+  else frame.blur();
+}
+
 export type PrototypeFrameProps = {
   source: FrameSource;
   boot: Omit<BootConfig, "files">;
@@ -60,6 +90,29 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   useEffect(() => {
     listener.current = onMessage;
   }, [onMessage]);
+
+  // Asleep, it gives back any focus its screen takes. The page's window blurs as the focus moves
+  // into a frame; by the next task the frame is the active element.
+  const awake = useRef(interactive);
+  useEffect(() => {
+    awake.current = interactive;
+  }, [interactive]);
+  useEffect(() => {
+    watchFocus();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const el = frame.current;
+        if (el && !awake.current && document.activeElement === el) giveFocusBack(el);
+      }, 0);
+    };
+    window.addEventListener("blur", check);
+    return () => {
+      window.removeEventListener("blur", check);
+      clearTimeout(timer);
+    };
+  }, []);
 
   // The document, built once per draft revision, step and reset; not when links refresh.
   const key = `${source.revision}|${JSON.stringify(boot)}|${resetKey}`;
@@ -102,9 +155,12 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
           sandbox="allow-scripts allow-forms"
           srcDoc={doc}
           tabIndex={interactive ? 0 : -1}
-          // Asleep, nothing in it can take the focus: a screen that focuses a field or a panel as
-          // it boots would pull the keyboard away from whatever someone is typing on the canvas.
+          // Asleep, it's out of the tab order and the accessibility tree; see "Focus" above for
+          // focus its screen takes anyway.
           inert={!interactive}
+          onFocus={(event) => {
+            if (!awake.current) giveFocusBack(event.currentTarget);
+          }}
           className="absolute top-0 left-0 block origin-top-left border-0"
           style={{ width: VIEWPORT.width, height: VIEWPORT.height, transform: `scale(${scale})` }}
         />
