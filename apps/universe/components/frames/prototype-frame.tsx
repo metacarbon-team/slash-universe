@@ -102,6 +102,9 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
           sandbox="allow-scripts allow-forms"
           srcDoc={doc}
           tabIndex={interactive ? 0 : -1}
+          // Asleep, nothing in it can take the focus: a screen that focuses a field or a panel as
+          // it boots would pull the keyboard away from whatever someone is typing on the canvas.
+          inert={!interactive}
           className="absolute top-0 left-0 block origin-top-left border-0"
           style={{ width: VIEWPORT.width, height: VIEWPORT.height, transform: `scale(${scale})` }}
         />
