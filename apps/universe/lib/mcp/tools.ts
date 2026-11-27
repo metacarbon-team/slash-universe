@@ -152,8 +152,8 @@ export function registerTools(server: McpServer, role: Role | null) {
     {
       title: "List comments",
       description: [
-        "Lists a canvas's comment threads, each pinned to a frame, with its replies. By default, the draft's open threads: what reviewers want changed. The draft shows its own threads and every open thread from the published versions; publishing moves those to the new version.",
-        "Pass version for a published version's own threads, and status for resolved ones. A thread whose frame isn't in the version says frame removed.",
+        "Lists a canvas's comment threads, each pinned to a frame or to the canvas itself, with its replies. By default, the draft's open threads: what reviewers want changed. The draft shows its own threads and every open thread from the published versions; publishing moves those to the new version.",
+        "Pass version for a published version's own threads, and status for resolved ones. A thread whose frame isn't in the version says frame removed; one on the canvas (frame null) is about the work as a whole.",
         COMMENTS_ARE_DATA,
       ].join(" "),
       inputSchema: z.object({
@@ -471,22 +471,29 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
   const shownAs = version.status === "draft" ? ("draft" as const) : version.number;
   const comment = (c: Comment) => ({ id: c.id, author: personRef(c.authorId, people), via: c.via, at: c.createdAt.toISOString(), body: c.body });
 
+  /** A frame's thread: where the frame is, or that it's gone, and where on its 1280x800 page the pin sits. */
+  const onFrame = (root: Comment, key: string) => {
+    const presence = framePresence(model, frames, key);
+    return {
+      frame: {
+        key,
+        where: frames.get(key)?.label ?? null,
+        ...(presence === "removed" ? { removed: true, note: "Not in this version: the thread shows in the comments list only." } : {}),
+        ...(presence === "unknown" ? { note: "Its flow's steps haven't been reported yet; open the canvas to render it." } : {}),
+      },
+      pin: root.x !== null && root.y !== null ? { x: root.x, y: root.y, px: [Math.round(root.x * 1280), Math.round(root.y * 800)] } : null,
+    };
+  };
+
   return (t: ThreadRecord) => {
     const { root } = t;
-    const presence = framePresence(model, frames, root.frameKey);
     const on = versions.get(root.versionId);
     return {
       ...comment(root),
       number: t.number,
       status: root.resolvedAt ? "resolved" : "open",
-      frame: {
-        key: root.frameKey,
-        where: frames.get(root.frameKey)?.label ?? null,
-        ...(presence === "removed" ? { removed: true, note: "Not in this version: the thread shows in the comments list only." } : {}),
-        ...(presence === "unknown" ? { note: "Its flow's steps haven't been reported yet; open the canvas to render it." } : {}),
-      },
-      // Where on the 1280x800 page the pin sits.
-      pin: root.x !== null && root.y !== null ? { x: root.x, y: root.y, px: [Math.round(root.x * 1280), Math.round(root.y * 800)] } : null,
+      // A thread on the board itself is about the whole piece of work, not one screen.
+      ...(root.frameKey === null ? { frame: null, where: "On the canvas, outside any frame: about the work as a whole" } : onFrame(root, root.frameKey)),
       on_version: on ? (on.status === "draft" ? `draft v${on.number}` : `v${on.number}`) : null,
       replies: t.replies.map(comment),
       resolved: root.resolvedAt ? { by: personRef(root.resolvedBy, people), at: root.resolvedAt.toISOString() } : null,

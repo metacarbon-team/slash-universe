@@ -173,8 +173,9 @@ export const draftFiles = pgTable(
 // ---- Review ----------------------------------------------------------------------------
 
 /**
- * A thread pinned to a frame, and its replies. The pin (x, y) is on the thread's
- * first comment only, as a fraction of the frame's width and height.
+ * A thread pinned to a frame, or to the board itself, and its replies. The pin
+ * (x, y) is on the thread's first comment only: on a frame, as a fraction of the
+ * frame's width and height; on the board, in board units (a frame is 256 by 160).
  */
 export const comments = pgTable(
   "comments",
@@ -186,8 +187,8 @@ export const comments = pgTable(
     versionId: uuid("version_id")
       .notNull()
       .references(() => canvasVersions.id),
-    /** The frame's key, the same in every version. */
-    frameKey: text("frame_key").notNull(),
+    /** The frame's key, the same in every version; null for a thread on the board, outside any frame. */
+    frameKey: text("frame_key"),
     parentId: uuid("parent_id").references((): AnyPgColumn => comments.id),
     /** Clerk user id. */
     authorId: text("author_id").notNull(),
@@ -204,7 +205,11 @@ export const comments = pgTable(
     index("comments_version_frame_idx").on(t.versionId, t.frameKey),
     index("comments_parent_idx").on(t.parentId),
     check("comments_body_present", sql`length(trim(${t.body})) > 0`),
-    check("comments_pin_in_frame", sql`(${t.x} is null and ${t.y} is null) or (${t.x} between 0 and 1 and ${t.y} between 0 and 1)`),
+    // A pin on a frame stays inside it; one on the board can be anywhere on it.
+    check(
+      "comments_pin_in_frame",
+      sql`(${t.x} is null and ${t.y} is null) or (${t.frameKey} is null and ${t.x} is not null and ${t.y} is not null) or (${t.x} between 0 and 1 and ${t.y} between 0 and 1)`,
+    ),
   ],
 );
 

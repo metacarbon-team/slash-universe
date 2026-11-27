@@ -15,6 +15,13 @@
       "when": 1795618421270,
       "tag": "0001_natural_kree",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795785461632,
+      "tag": "0002_orange_the_santerians",
+      "breakpoints": true
     }
   ]
 }

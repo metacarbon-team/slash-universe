@@ -2,9 +2,11 @@
 // roles; the server action or MCP tool that calls them already has. Every write goes in one batch
 // with its activity row, which keeps the record before and after it.
 //
-// A thread is its first comment, which holds the pin (x and y as fractions of the 1280x800 frame),
-// and the replies under it (parent_id). Every comment of a thread has the thread's version_id, and
-// only the first holds resolved_at. Threads keep their version:
+// A thread is its first comment, which holds the pin, and the replies under it (parent_id). A pin
+// sits on a frame (frame_key, x and y as fractions of the 1280x800 page) or on the board itself, for
+// a comment about the whole piece of work (no frame_key, x and y in board units). Every comment of a
+// thread has the thread's version_id, and only the first holds resolved_at. Threads keep their
+// version:
 //
 //   a version shows its own threads; the draft also shows the open threads of the published
 //   versions, so Claude and the builder see what to fix
@@ -126,13 +128,22 @@ async function openCanvas(canvasId: string) {
 
 // ---- Writes ---------------------------------------------------------------------------
 
-export type NewThread = { canvasId: string; version: "draft" | number; frameKey: FrameKey; x: number; y: number; body: string };
+/** A frame key for a pin on a frame (x and y from 0 to 1); null for one on the board (x and y in board units). */
+export type NewThread = { canvasId: string; version: "draft" | number; frameKey: FrameKey | null; x: number; y: number; body: string };
 
-/** Starts a thread on a frame of the draft or of the latest published version. */
+/** How far from the board's origin a pin can sit, in board units: far past any layout. */
+const BOARD_EDGE = 1_000_000;
+
+/** Starts a thread on a frame, or on the board, of the draft or of the latest published version. */
 export async function startThread(input: NewThread, actor: Actor): Promise<Comment> {
   const problem = bodyProblem(input.body);
   if (problem) throw new CommentProblem(problem);
-  if (!(input.x >= 0 && input.x <= 1 && input.y >= 0 && input.y <= 1)) throw new CommentProblem("A pin sits inside its frame: x and y go from 0 to 1.");
+  if (input.frameKey !== null && !(input.x >= 0 && input.x <= 1 && input.y >= 0 && input.y <= 1)) {
+    throw new CommentProblem("A pin sits inside its frame: x and y go from 0 to 1.");
+  }
+  if (input.frameKey === null && !(Math.abs(input.x) <= BOARD_EDGE && Math.abs(input.y) <= BOARD_EDGE)) {
+    throw new CommentProblem("That spot is off the board.");
+  }
   const canvas = await openCanvas(input.canvasId);
   const db = getDb();
   const versions = await db.select().from(canvasVersions).where(eq(canvasVersions.canvasId, canvas.id)).orderBy(asc(canvasVersions.number));
@@ -142,7 +153,7 @@ export async function startThread(input: NewThread, actor: Actor): Promise<Comme
   if (version.status === "published" && version.id !== latest?.id) {
     throw new CommentProblem(`v${version.number} isn't the latest version, v${latest?.number}. Comment there or on the draft, where the work goes on.`);
   }
-  const frameProblem = frameKeyProblem(version.structure, input.frameKey);
+  const frameProblem = input.frameKey === null ? null : frameKeyProblem(version.structure, input.frameKey);
   if (frameProblem) throw new CommentProblem(frameProblem);
 
   const now = new Date();

@@ -12,7 +12,7 @@
 import "@xyflow/react/dist/base.css";
 import "./board.css";
 
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -53,7 +53,7 @@ import type { FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
 import { boardElements, boardModel, FRAME, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
-import { CanvasToolbar, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
+import { BoardComments, CanvasToolbar, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
   BoardContext,
   BootQueue,
@@ -95,8 +95,9 @@ export type CommentView = { id: string; author: PersonView; via: "app" | "claude
 export type ThreadView = CommentView & {
   /** 1, 2, 3… in the order the canvas's threads started, the same in every version. */
   number: number;
-  frameKey: FrameKey;
-  /** The pin, as fractions of the 1280x800 frame. */
+  /** The frame it's pinned to; null for a thread on the board, about the whole piece of work. */
+  frameKey: FrameKey | null;
+  /** The pin: on a frame, fractions of the 1280x800 page; on the board, board units. */
   x: number;
   y: number;
   /** The version it's on: on the draft, open threads from the published versions show too. */
@@ -264,24 +265,36 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
   const [open, setOpen] = useState<OpenComment>(null);
   const [filter, setFilter] = useState<CommentFilter>("open");
   const focus = useFocus(movedRef);
+  const flow = useFlow();
   const { threads, me, canStart, canReply } = data.comments;
   const frames = useMemo(() => boardFrames(model), [model]);
   const byFrame = useMemo(() => {
-    const map = new Map<FrameKey, ThreadView[]>();
+    const map = new Map<FrameKey | null, ThreadView[]>();
     for (const t of threads) map.set(t.frameKey, [...(map.get(t.frameKey) ?? []), t]);
     return map;
   }, [threads]);
 
-  /** Opens a thread by its pin, zoomed to its frame; one whose frame isn't on the board opens in the panel. */
+  /**
+   * Opens a thread by its pin: zoomed to its frame, or to its spot on the board. One whose frame
+   * isn't on the board opens in the panel.
+   */
   const pick = useCallback(
     (thread: ThreadView) => {
-      const frame = frames.get(thread.frameKey);
       if (thread.resolved) setFilter("resolved");
+      if (thread.frameKey === null) {
+        setOpen({ kind: "thread", id: thread.id, where: "board" });
+        movedRef.current = true;
+        // The pin a little left of the middle, so its popup fits beside it; closer in, never further out.
+        const zoom = Math.max(flow.current.getZoom(), 1);
+        void flow.current.setCenter(thread.x + 150 / zoom, thread.y + 60 / zoom, { zoom, duration: 400 });
+        return;
+      }
+      const frame = frames.get(thread.frameKey);
       if (!frame) return setOpen({ kind: "thread", id: thread.id, where: "panel" });
       setOpen({ kind: "thread", id: thread.id, where: "board" });
       focus([frame.nodeId], 2.5);
     },
-    [frames, focus],
+    [frames, focus, flow, movedRef],
   );
 
   // ?thread= opens a thread once its frame is on the board, or once it's clear it won't be.
@@ -290,8 +303,8 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
     if (focused.current || !data.comments.focus) return;
     const thread = threads.find((t) => t.id === data.comments.focus);
     if (!thread) return;
-    const isStep = thread.frameKey.split("/").length === 3;
-    if (!frames.has(thread.frameKey) && isStep && !model.flowsKnown) return;
+    const isStep = thread.frameKey?.split("/").length === 3;
+    if (thread.frameKey !== null && !frames.has(thread.frameKey) && isStep && !model.flowsKnown) return;
     // On the next frame, once the board has laid out its nodes.
     const id = requestAnimationFrame(() => {
       focused.current = true;
@@ -606,6 +619,23 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
 
   const fitAll = useCallback(() => zoomTo(nodes.map((n) => n.id), 1), [nodes, zoomTo]);
   const fitSelection = useCallback(() => zoomTo(selected.size ? [...selected] : awake ? [awake] : []), [selected, awake, zoomTo]);
+  /**
+   * A click on the board outside any frame. It closes an open thread or comment first; then, with
+   * the comment tool, it starts a comment pinned to the board itself, where the click landed.
+   * Buttons on the board (a Prototype's Stop, say) keep their clicks.
+   */
+  const canStart = comments?.canStart ?? false;
+  const commentOnBoard = useCallback(
+    (event: ReactMouseEvent) => {
+      if (event.target instanceof Element && event.target.closest("button, a, input, textarea, iframe")) return;
+      if (open) return onOpen(null);
+      if (tool !== "comment" || !canStart) return;
+      const at = flow.current.screenToFlowPosition({ x: event.clientX, y: event.clientY });
+      onOpen({ kind: "new", frameKey: null, x: Math.round(at.x), y: Math.round(at.y) });
+    },
+    [open, onOpen, tool, canStart, flow],
+  );
+
   const escape = useCallback(() => {
     if (open) onOpen(null);
     else if (tool !== "select") onTool("select");
@@ -639,18 +669,18 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
           // Controls as in Paper and Figma: the select tool picks (a click, or a marquee dragged on the
           // board, Shift to add); the hand tool, Space + drag or the middle button pans; scrolling
           // pans, either way; pinching or Cmd/Ctrl + scroll zooms (Ctrl + wheel through
-          // useWheelZoom). The comment tool pins comments on frames (comments.tsx).
-          elementsSelectable
+          // useWheelZoom). The comment tool pins comments on frames, or on the board itself
+          // (comments.tsx).
+          elementsSelectable={tool === "select"}
           selectionOnDrag={tool === "select"}
           selectionMode={SelectionMode.Partial}
           selectionKeyCode={null}
           multiSelectionKeyCode="Shift"
           selectNodesOnDrag={false}
           panOnDrag={tool === "hand" ? [0, 1] : [1]}
-          // A click on the empty board closes a thread or drops a comment not yet written.
-          onPaneClick={() => {
-            if (open) onOpen(null);
-          }}
+          onPaneClick={commentOnBoard}
+          // Titles, section labels and captions are the board too, for the comment tool.
+          onNodeClick={commentOnBoard}
           panActivationKeyCode="Space"
           panOnScroll
           panOnScrollSpeed={1}
@@ -667,6 +697,7 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
           aria-label="Canvas"
         >
           <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="var(--border-color-secondary)" />
+          <BoardComments />
         </ReactFlow>
       </div>
     </BoardContext.Provider>

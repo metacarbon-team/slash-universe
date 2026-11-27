@@ -4,7 +4,7 @@
 // thread's author, or a Builder and up, resolves and reopens. Each checks the role first, like
 // every action, and refreshes the page so the change shows at once.
 //
-//   addThread        a pin and its first comment, on a frame of the draft or the latest version
+//   addThread        a pin and its first comment, on a frame or the board, of the draft or the latest version
 //   addReply         a reply in a thread
 //   resolveThread    resolves a thread, or reopens it
 
@@ -16,12 +16,13 @@ import { hasRole } from "@/lib/roles";
 
 export type CommentResult = { ok: true; id: string } | { ok: false; problem: string };
 
+// A frame's pin is a fraction of the frame; the board's (frameKey null) is in board units.
 const newThread = z.object({
   canvasId: z.uuid(),
   version: z.union([z.literal("draft"), z.number().int().positive()]),
-  frameKey: z.string().min(3).max(260),
-  x: z.number().min(0).max(1),
-  y: z.number().min(0).max(1),
+  frameKey: z.string().min(3).max(260).nullable(),
+  x: z.number().finite(),
+  y: z.number().finite(),
   body: z.string().max(COMMENT_LIMITS.body),
 });
 

@@ -40,6 +40,12 @@
   display: none;
 }
 
+/* Comments on the board sit in React Flow's viewport portal, which covers the whole board: clicks
+   go through it to the board, except on a pin or a popup. */
+.canvas-board .react-flow__viewport-portal {
+  pointer-events: none;
+}
+
 /* The marquee, in the select tool's color. */
 .canvas-board .react-flow__selection {
   background: color-mix(in oklab, var(--border-color-info) 12%, transparent);

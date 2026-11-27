@@ -9,8 +9,12 @@
 // Step frames always take pins; a Prototype only while it's asleep, showing its first step. While
 // it plays, its pins hide and the comment tool passes it by: a comment on a later screen goes on
 // that step's frame.
+//
+// A click on the board outside any frame pins a thread to the board itself, for a comment about
+// the work as a whole. Those pins sit in React Flow's viewport portal, in board units.
 
 import { createContext, useContext, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { ViewportPortal } from "@xyflow/react";
 import { ArrowCounterClockwise, CaretDown, ChatCircle, CheckCircle, Cursor, Hand, PaperPlaneRight, X } from "@phosphor-icons/react";
 import {
   Button,
@@ -36,8 +40,11 @@ import type { CommentView, PersonView, ThreadView } from "./canvas-view";
 
 export type Tool = "select" | "hand" | "comment";
 
-/** What's open: a thread, by its pin on the board or in the panel when its frame isn't there; or a new comment. */
-export type OpenComment = { kind: "thread"; id: string; where: "board" | "panel" } | { kind: "new"; frameKey: FrameKey; x: number; y: number } | null;
+/**
+ * What's open: a thread, by its pin on the board or in the panel when its frame isn't there; or a
+ * new comment, on a frame (x and y fractions of it) or on the board (frameKey null, board units).
+ */
+export type OpenComment = { kind: "thread"; id: string; where: "board" | "panel" } | { kind: "new"; frameKey: FrameKey | null; x: number; y: number } | null;
 
 export type CommentFilter = "open" | "resolved";
 
@@ -46,7 +53,8 @@ export type CommentsState = {
   /** Where new threads go: the shown version. */
   version: "draft" | number;
   threads: ThreadView[];
-  byFrame: Map<FrameKey, ThreadView[]>;
+  /** Threads by the frame they're pinned to; the board's own under null. */
+  byFrame: Map<FrameKey | null, ThreadView[]>;
   frames: Map<FrameKey, FrameInfo>;
   /** The frames' steps are known; until then a step's thread can't be placed, nor called removed. */
   flowsKnown: boolean;
@@ -98,8 +106,9 @@ const via = (c: CommentView) => (c.via === "claude" ? "via Claude" : undefined);
 const replies = (n: number) => (n ? `${n} ${n === 1 ? "reply" : "replies"}` : null);
 const versionLabel = (v: ThreadView["version"]) => (v ? (v.status === "draft" ? `draft v${v.number}` : `v${v.number}`) : null);
 
-/** Where a thread is: its frame's short name, "Frame removed", or its key while the steps load. */
+/** Where a thread is: its frame's short name, "Canvas" for one on the board, "Frame removed", or a wait while the steps load. */
 function frameName(thread: ThreadView, c: CommentsState) {
+  if (thread.frameKey === null) return "Canvas";
   const frame = c.frames.get(thread.frameKey);
   if (frame) return frame.short;
   const isStep = thread.frameKey.split("/").length === 3;
@@ -122,16 +131,21 @@ const keep = (event: MouseEvent) => event.stopPropagation();
  * Over one frame: its pins, the comment tool's layer, and the popup of an open thread or a new
  * comment. Sits on the frame's box, the same size as the frame.
  */
+/** The pins to draw: open threads, resolved ones under the resolved filter, and the one that's open. */
+function pinned(threads: ThreadView[] | undefined, c: CommentsState) {
+  return (threads ?? []).filter((t) => !t.resolved || c.filter === "resolved" || (c.open?.kind === "thread" && c.open.id === t.id));
+}
+
 export function FrameComments({ frameKey, takesPins, hidden = false }: { frameKey: FrameKey; takesPins: boolean; hidden?: boolean }) {
   const c = useComments();
-  const threads = hidden
-    ? []
-    : (c.byFrame.get(frameKey) ?? []).filter((t) => !t.resolved || c.filter === "resolved" || (c.open?.kind === "thread" && c.open.id === t.id));
+  const threads = hidden ? [] : pinned(c.byFrame.get(frameKey), c);
   const composing = !hidden && c.open?.kind === "new" && c.open.frameKey === frameKey ? c.open : null;
   const placing = c.tool === "comment" && takesPins && c.canStart && !hidden;
 
   const place = (event: MouseEvent<HTMLDivElement>) => {
     event.stopPropagation();
+    // With a thread or a comment open, a click elsewhere closes it first, as on the board.
+    if (c.open) return c.setOpen(null);
     const box = event.currentTarget.getBoundingClientRect();
     const clamp = (n: number) => Math.min(1, Math.max(0, n));
     c.setOpen({ kind: "new", frameKey, x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height) });
@@ -150,10 +164,32 @@ export function FrameComments({ frameKey, takesPins, hidden = false }: { frameKe
   );
 }
 
-/** A spot on the frame: a zero-size box at the point, which keeps its size on screen as the board zooms. */
-function Spot({ x, y, raised, children }: { x: number; y: number; raised?: boolean; children: ReactNode }) {
+/**
+ * The comments on the board itself, outside any frame: their pins, and a new one's composer. In the
+ * viewport portal, so board units are pixels and they pan and zoom with the frames.
+ */
+export function BoardComments() {
+  const c = useComments();
+  const threads = pinned(c.byFrame.get(null), c);
+  const composing = c.open?.kind === "new" && c.open.frameKey === null ? c.open : null;
   return (
-    <div className="absolute size-0" style={{ left: `${x * 100}%`, top: `${y * 100}%`, scale: "var(--pin-scale, 1)", transformOrigin: "0 0", zIndex: raised ? 20 : 1 }}>
+    <ViewportPortal>
+      {threads.map((t) => (
+        <ThreadPin key={t.id} thread={t} />
+      ))}
+      {composing ? <NewComment frameKey={null} x={composing.x} y={composing.y} /> : null}
+    </ViewportPortal>
+  );
+}
+
+/**
+ * A spot: a zero-size box at the point, which keeps its size on screen as the board zooms. On a
+ * frame, x and y are fractions of it; on the board (onBoard), board units.
+ */
+function Spot({ x, y, onBoard, raised, children }: { x: number; y: number; onBoard: boolean; raised?: boolean; children: ReactNode }) {
+  const at = onBoard ? { left: x, top: y } : { left: `${x * 100}%`, top: `${y * 100}%` };
+  return (
+    <div className="absolute size-0" style={{ ...at, scale: "var(--pin-scale, 1)", transformOrigin: "0 0", zIndex: raised ? 20 : 1 }}>
       {children}
     </div>
   );
@@ -168,7 +204,7 @@ function ThreadPin({ thread }: { thread: ThreadView }) {
   const c = useComments();
   const open = c.open?.kind === "thread" && c.open.id === thread.id;
   return (
-    <Spot x={thread.x} y={thread.y} raised={open}>
+    <Spot x={thread.x} y={thread.y} onBoard={thread.frameKey === null} raised={open}>
       <CommentPin
         name={thread.author.name}
         label={`${thread.author.name}'s comment${open ? ", open" : ""}`}
@@ -281,12 +317,12 @@ export function ThreadCard({ thread, className }: { thread: ThreadView; classNam
 }
 
 /** A new comment where the comment tool was clicked: the viewer's pin and a composer. */
-function NewComment({ frameKey, x, y }: { frameKey: FrameKey; x: number; y: number }) {
+function NewComment({ frameKey, x, y }: { frameKey: FrameKey | null; x: number; y: number }) {
   const c = useComments();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const frame = c.frames.get(frameKey);
+  const where = frameKey === null ? "Canvas" : (c.frames.get(frameKey)?.short ?? "this frame");
 
   const post = async () => {
     if (!text.trim() || busy) return;
@@ -299,12 +335,12 @@ function NewComment({ frameKey, x, y }: { frameKey: FrameKey; x: number; y: numb
   };
 
   return (
-    <Spot x={x} y={y} raised>
+    <Spot x={x} y={y} onBoard={frameKey === null} raised>
       <CommentPin name={c.me.name} label="Your new comment" state="open" tabIndex={-1} className="pointer-events-none absolute bottom-0 left-0" />
       <div className={BESIDE_PIN} style={POPUP_SCALE} onClick={keep}>
         <CommentPopup
-          aria-label={`New comment on ${frame?.short ?? "this frame"}`}
-          title={frame?.short ?? "New comment"}
+          aria-label={`New comment on ${where}`}
+          title={where}
           footer={
             <div className="flex flex-col gap-3">
               <Textarea
@@ -405,7 +441,7 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
           ))}
           {!list.length ? (
             <p className="px-1.5 py-3 text-body-13 text-tertiary">
-              {c.filter === "resolved" ? "No resolved comments on this version." : c.canStart ? "No open comments. Press C, then click a frame to leave one." : "No open comments."}
+              {c.filter === "resolved" ? "No resolved comments on this version." : c.canStart ? "No open comments. Press C, then click a frame, or anywhere on the canvas for the whole piece of work." : "No open comments."}
             </p>
           ) : null}
         </div>
