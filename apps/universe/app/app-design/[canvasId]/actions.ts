@@ -3,12 +3,14 @@
 // What a canvas's frames ask the server for. Each checks the role first, like every action.
 //
 //   loadFrame      the signed links a frame loads, made when it mounts or plays
-//   reportRender   what the frames found in the draft: render errors and flows, for Claude to read
+//   reportRender   what the frames found in the draft: render errors and flows, for Claude to read.
+//                  Builders and up only: Claude reads the report, and it decides the draft's frames.
 
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { getDraft, getVersion, recordRenderReport } from "@/lib/drafts";
 import { frameSource, type FrameSource } from "@/lib/prototypes/frame";
+import { hasRole } from "@/lib/roles";
 
 const canvasId = z.uuid();
 
@@ -34,6 +36,8 @@ const report = z.object({
 });
 
 export async function reportRender(canvas: string, revision: string, found: z.infer<typeof report>): Promise<boolean> {
-  await requireUser();
+  const viewer = await requireUser();
+  // A Reviewer's page doesn't send reports (CanvasData.reportsRenders); refuse one that does.
+  if (!hasRole(viewer.role, "builder")) return false;
   return recordRenderReport(canvasId.parse(canvas), z.string().regex(/^[0-9a-f]{16}$/).parse(revision), report.parse(found));
 }

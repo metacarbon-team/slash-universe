@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { getCanvas } from "@/lib/canvases";
 import { getDraft, getVersion, listDraftFiles, missingImports, revisionOf } from "@/lib/drafts";
 import { latestPins, missingRuntime } from "@/lib/prototypes/runtimes";
+import { hasRole } from "@/lib/roles";
 import { CanvasView, type CanvasData, type ShownVersion } from "./canvas-view";
 
 export async function generateMetadata({ params }: PageProps<"/app-design/[canvasId]">): Promise<Metadata> {
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/app-design/[canva
 }
 
 export default async function CanvasPage({ params, searchParams }: PageProps<"/app-design/[canvasId]">) {
-  await requireUser();
+  const viewer = await requireUser();
   const { canvasId } = await params;
   const { v } = await searchParams;
   if (!z.uuid().safeParse(canvasId).success) notFound();
@@ -40,6 +41,7 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
     title: canvas.title,
     description: canvas.description,
     archivedAt: canvas.archivedAt?.toISOString() ?? null,
+    reportsRenders: hasRole(viewer.role, "builder") && !canvas.archivedAt,
     shown,
     versions: canvas.versions.map((row) => ({
       number: row.number,

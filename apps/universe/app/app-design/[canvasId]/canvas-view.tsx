@@ -92,6 +92,11 @@ export type CanvasData = {
   description: string;
   /** Archived canvases still open from a link; their draft takes no more writes. */
   archivedAt: string | null;
+  /**
+   * The page tells the server what the draft's frames found. Only for a Builder or up, on a canvas
+   * that isn't archived: Claude reads the report, and its flows decide the draft's step frames.
+   */
+  reportsRenders: boolean;
   shown: ShownVersion | null;
   versions: VersionSummary[];
 };
@@ -163,8 +168,9 @@ function Empty() {
 function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
   const isDraft = shown.status === "draft";
   const { source, problem: loadProblem } = useFrameSource(data.id, isDraft ? null : shown.number, shown.files.length ? shown.revision : null);
-  // An archived canvas's draft keeps the report it had; the server refuses new ones too.
-  const reporter = useRenderReporter(data.id, isDraft && !data.archivedAt ? shown.revision : null);
+  // Reviewers and archived canvases send no reports; the server refuses them too. The page still
+  // shows what its own frames say.
+  const reporter = useRenderReporter(data.id, isDraft ? shown.revision : null, data.reportsRenders);
 
   // The flows the frames found, else the saved report, else what the frames found before the last
   // change, until they say. Kept stable across refreshes.
@@ -630,11 +636,11 @@ function problemKey(p: Problem) {
 
 /**
  * Collects what a version's frames report, errors and flows. For the draft (a revision to report
- * on), it sends them to the server once things settle, so Claude can read them in canvases_get.
- * Each revision starts clean; once a frame has spoken, the page shows what the frames say, not
- * the saved report.
+ * on), it sends them to the server once things settle, so Claude can read them in canvases_get,
+ * when `send` (a Builder's page). Each revision starts clean; once a frame has spoken, the page
+ * shows what the frames say, not the saved report.
  */
-function useRenderReporter(canvasId: string, revision: string | null) {
+function useRenderReporter(canvasId: string, revision: string | null, send: boolean) {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [flows, setFlows] = useState<Flows | null>(null);
   const [heard, setHeard] = useState(false);
@@ -671,7 +677,7 @@ function useRenderReporter(canvasId: string, revision: string | null) {
   }, []);
 
   useEffect(() => {
-    if (!revision || !settled) return;
+    if (!send || !revision || !settled) return;
     const timer = setTimeout(() => {
       const payload = { errors: problems, flows: fresh && flows ? flows : [] };
       const key = `${revision}:${JSON.stringify(payload)}`;
@@ -682,7 +688,7 @@ function useRenderReporter(canvasId: string, revision: string | null) {
       });
     }, 1500);
     return () => clearTimeout(timer);
-  }, [canvasId, revision, settled, problems, flows, fresh]);
+  }, [canvasId, revision, send, settled, problems, flows, fresh]);
 
   return { problems, flows, fresh, heard, onMessage };
 }
