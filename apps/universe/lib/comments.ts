@@ -10,7 +10,8 @@
 //   versions, so Claude and the builder see what to fix
 //   publishing the draft moves those open threads to the version it publishes (lib/versions.ts),
 //   where the reviewer checks the fix in place
-//   a resolved thread stays on the version where it was closed
+//   a resolved thread stays where it was closed: on its own version, even when someone resolves
+//   it while looking at the draft, which then no longer shows it
 //
 // New threads start on the draft or the latest published version, the ones people review.
 
