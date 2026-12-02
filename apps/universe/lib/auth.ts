@@ -7,9 +7,9 @@
 // Claude signs in with an OAuth token, not a session.
 
 import "server-only";
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient, type User } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
-import { hasRole, parseRole, type Role } from "./roles";
+import { hasRole, isTeamEmail, parseRole, TEAM_ROLE, type Role } from "./roles";
 
 export type Viewer = { userId: string; role: Role };
 
@@ -25,8 +25,31 @@ export async function requireUser(): Promise<Viewer> {
 export async function requireRole(min: Role): Promise<Viewer> {
   const { userId, sessionClaims, redirectToSignIn } = await auth();
   if (!userId) return redirectToSignIn();
-  const role = parseRole(sessionClaims?.role);
+  // A token without a role may be older than the person's role, or they may have a team email.
+  const role = parseRole(sessionClaims?.role) ?? (await lookUpRole(userId));
   if (!role) redirect("/no-access");
   if (!hasRole(role, min)) notFound();
   return { userId, role };
+}
+
+/**
+ * A person's role, read from Clerk rather than a session token, which can be a minute behind.
+ * Someone who has never had a role and has a verified email at a team domain gets TEAM_ROLE, saved
+ * on their user so their next token carries it. A role key an Admin set stays as it is, even one
+ * that isn't a role, like "none": that keeps a team email out. Null for no role, or no such user.
+ */
+export async function lookUpRole(userId: string): Promise<Role | null> {
+  const clerk = await clerkClient();
+  let user: User;
+  try {
+    user = await clerk.users.getUser(userId);
+  } catch (error) {
+    if ((error as { status?: number }).status === 404) return null;
+    throw error;
+  }
+  if (Object.hasOwn(user.publicMetadata ?? {}, "role")) return parseRole(user.publicMetadata.role);
+  const onTeam = user.emailAddresses.some((email) => email.verification?.status === "verified" && isTeamEmail(email.emailAddress));
+  if (!onTeam) return null;
+  await clerk.users.updateUserMetadata(userId, { publicMetadata: { role: TEAM_ROLE } });
+  return TEAM_ROLE;
 }

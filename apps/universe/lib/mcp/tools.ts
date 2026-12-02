@@ -23,7 +23,7 @@ import { DraftProblem, getDraft, getVersion, listDraftFiles, missingImports, rem
 import { getPeople, type Person } from "../people";
 import { pathProblem } from "../prototypes/compile";
 import { latestPins, missingRuntime } from "../prototypes/runtimes";
-import { hasRole, ROLE_NAMES, type Role } from "../roles";
+import { hasRole, ROLE_NAMES, TEAM_DOMAINS, type Role } from "../roles";
 import { publishDraft } from "../versions";
 import { McpRefusal, requireMcpRole, type McpActor } from "./actor";
 import { getEntry, PROTOTYPE_SYSTEMS, searchEntries, type PrototypeSystem } from "./ds";
@@ -31,7 +31,7 @@ import { getEntry, PROTOTYPE_SYSTEMS, searchEntries, type PrototypeSystem } from
 /** What the server tells Claude when it connects. */
 export function instructionsFor(role: Role | null) {
   if (!role) {
-    return "Slash Universe: this account has no role yet, so there are no tools. Ask an Admin in Slash Universe to give it one, then reconnect.";
+    return `Slash Universe: this account has no role yet, so there are no tools. Sign in with a ${TEAM_DOMAINS.join(" or ")} email, or ask an Admin in Slash Universe to give it a role, then reconnect.`;
   }
   const can =
     role === "reviewer"

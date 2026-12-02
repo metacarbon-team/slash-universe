@@ -1,16 +1,15 @@
-// People are Clerk users; records store their ids. These look up the names and
-// roles to show, on the server only.
+// People are Clerk users; records store their ids. These look up the names to
+// show, on the server only. Roles come from lookUpRole in lib/auth.ts.
 
 import "server-only";
 import { clerkClient, type User } from "@clerk/nextjs/server";
-import { parseRole, type Role } from "./roles";
 
-export type Person = { id: string; name: string; email: string | null; imageUrl: string | null; role: Role | null };
+export type Person = { id: string; name: string; email: string | null; imageUrl: string | null };
 
 function toPerson(user: User): Person {
   const email = user.primaryEmailAddress?.emailAddress ?? null;
   const name = user.fullName || user.username || email || "Unknown person";
-  return { id: user.id, name, email, imageUrl: user.hasImage ? user.imageUrl : null, role: parseRole(user.publicMetadata?.role) };
+  return { id: user.id, name, email, imageUrl: user.hasImage ? user.imageUrl : null };
 }
 
 /** One person, or null when the id isn't a user (any more). Other Clerk errors throw. */
@@ -27,7 +26,7 @@ export async function getPerson(userId: string): Promise<Person | null> {
 /**
  * Names and photos to show, looked up again after a few minutes. Pages that refresh every few
  * seconds (a canvas and its comments) would otherwise ask Clerk each time. Roles aren't read from
- * here: requireMcpRole asks getPerson on every request.
+ * here: lookUpRole in lib/auth.ts asks Clerk on every request that needs one.
  */
 const shown = new Map<string, { person: Person | null; at: number }>();
 const SHOWN_FOR = 5 * 60_000;
