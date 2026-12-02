@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: toolbar
+    name: Toolbar
+    description: A floating bar of tools and controls at the bottom of a canvas. Tools are icon toggles, one on at a time, with their name and shortcut in a tooltip.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: action
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the canvas toolbar in Paper (Ticket · Comments). Select, hand and comment for now; Before / After, Notes, View as, zoom and Present come later.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/toolbar.tsx
+    imports:
+      - platform: react
+        code: import { Toolbar, ToolbarTools, ToolbarTool, ToolbarSeparator } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: tools
+        name: Tools
+        description: A group of icon toggles, one always on, like select, hand and comment.
+      - kind: boolean
+        traitType: variant
+        id: separator
+        name: Separator
+        description: A thin line between groups.
+      - kind: boolean
+        traitType: variant
+        id: shortcut
+        name: Shortcut
+        description: A tool's key, shown in its tooltip after its name.
+      - kind: boolean
+        traitType: state
+        id: on
+        name: On
+        description: The tool that's on sits on a muted fill, its icon primary.
+      - kind: boolean
+        traitType: state
+        id: hover
+        description: A muted fill, and the icon darkens.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        description: A gray icon; can't be picked.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: bar
+            definition: "40px high: `bg-primary`, `rounded-md`, `material-medium`, 4px padding. Floats centered over the bottom of the canvas."
+          - term: tool
+            definition: "A square `size-control-md` toggle with a 16px icon; `bg-muted` when on."
+          - term: separator
+            definition: A 20px line in `divider-secondary`, 4px either side.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: names
+            level: must
+            statement: Name the toolbar and every tool. A tool's name and its key show in its tooltip.
+            tags: [accessibility]
+          - level: should
+            statement: Give each tool a one-letter key as Paper and Figma do (V select, H hand, C comment), and keep Esc for going back to select.
+          - level: should
+            statement: Keep one toolbar per canvas, centered at the bottom, over the board but clear of the side panels.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: toolbar#names
+            statement: Pass `label` to `Toolbar` and `ToolbarTools`, and `label` and `shortcut` to each `ToolbarTool`. The page listens for the keys itself.
+          - level: should
+            statement: Put tools in one `ToolbarTools` with `value` and `onValueChange`; split groups with `ToolbarSeparator`.
+    uses:
+      - to: tooltip
+      - to: size.control.md
+      - to: material.medium
+      - to: color.bg.muted
+    alternatives:
+      - to: segmented-control

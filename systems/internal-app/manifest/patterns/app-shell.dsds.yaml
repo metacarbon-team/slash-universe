@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: app-shell
+    name: App shell
+    description: The frame every Slash Universe screen sits in. A sidebar with the space switcher, the space's nav and the account box, and the main panel beside it.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      tags: [pattern]
+      origin:
+        method: generated
+        author: generated
+        note: From App tickets and its switcher and account menus in Paper (artboards 1, 1b, 1c), and Settings › Members (artboard 14).
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - id: frame
+            term: frame
+            definition: "`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`."
+            uses:
+              - to: material.small
+          - id: sidebar
+            term: sidebar
+            definition: "`w-sidebar`. The space switcher at the top, the nav in the middle, the account box at the bottom."
+            uses:
+              - to: size.sidebar
+          - id: space-switcher
+            term: space switcher
+            definition: A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked.
+            uses:
+              - to: menu
+              - to: avatar
+          - id: nav-item
+            term: nav item
+            definition: "`h-control-sm`, an icon, a label and an optional count. The current page has a muted fill and a medium label."
+            uses:
+              - to: size.control.sm
+          - id: nav-section
+            term: nav section
+            definition: Nav items under an optional label in `text-label-12-medium`, tertiary, like Foundations and Components in the design system space. 12px between sections.
+          - id: account-box
+            term: account box
+            definition: "`h-control-lg`, bordered. The person, whether Claude is connected, and a menu with their role, Connect Claude, Members and Sign out."
+            uses:
+              - to: avatar
+              - to: menu
+          - id: main
+            term: main panel
+            definition: The page. A PageHeader, then its content, scrolling inside the panel.
+            uses:
+              - to: page-header
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: start-from-shell
+            level: must
+            statement: Start every screen from the app shell. Pages fill the main panel; they don't build their own frame.
+          - level: should
+            statement: Keep a space's nav to seven items or fewer.
+          - level: must-not
+            statement: Add a second top bar inside the page. Page actions go in the page header.
+          - level: should
+            statement: Show Settings with a back arrow and its own nav in the same sidebar, not a separate layout.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: app-shell#start-from-shell
+            statement: Compose `AppShell` with `sidebar={<Sidebar header={<SpaceSwitcher …/>} footer={<AccountBox …/>}>…</Sidebar>}`. Nav items are `NavItem`s inside `NavSection`s.
+          - level: must
+            statement: Pass Next links as `<NavItem render={<Link href="…" />} active={…}>`, so the nav keeps client-side navigation.
+          - level: should
+            statement: Take nav items and counts from the space's routes and data, not hand-written lists.
+    uses:
+      - to: avatar
+      - to: menu
+      - to: badge
+      - to: icon-button
+      - to: page-header
+    refs:
+      - href: ../../src/patterns/app-shell.tsx
+        rel: source
+        role: react

@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: empty-state
+    name: Empty state
+    description: What a list, table or panel shows when there's nothing in it, and what to do next.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Not in the Paper drafts; added for empty tables and first runs.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/empty-state.tsx
+    imports:
+      - platform: react
+        code: import { EmptyState } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon tile
+        description: A large square tile with an icon for what's missing.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: Why it's empty, or what will fill it.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: One or two buttons, like "New canvas".
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: icon tile
+            definition: Optional. A large square Avatar with an icon.
+          - term: title
+            definition: "`text-label-14-medium`. What's empty."
+          - term: description
+            definition: Optional. `text-body-13`, secondary.
+          - term: actions
+            definition: Optional. One CTA, or a default button and a CTA.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Say what's empty plainly, like "No canvases yet", then how it fills up.
+          - level: should
+            statement: Offer the action that fills it when the person can take it. Leave it out when they can't, like a reviewer with no canvases to review.
+          - level: should-not
+            statement: Use an illustration. A gray icon tile is enough.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: should
+            statement: In a table, return it from `TableBody`'s `renderEmptyState`. Filters that match nothing get their own message, like "No canvases match these filters".
+    uses:
+      - to: avatar
+      - to: button

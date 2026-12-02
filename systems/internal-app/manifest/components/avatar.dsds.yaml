@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: avatar
+    name: Avatar
+    description: A person, shown by initials or a photo, or a thing, shown as an icon tile, like a space or a canvas. Quiet by default, outlined for emphasis. Gray, unless a tone marks a state.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the people and canvas tiles in the Paper drafts.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/avatar.tsx
+    imports:
+      - platform: react
+        code: import { Avatar } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: Quiet for product UI, or outlined to stand out.
+        values:
+          - id: default
+            description: The default. A muted fill, no edge; an icon tile adds a ring. People in tables, menus and rows, and the tiles that start a canvas row.
+          - id: outlined
+            description: A fill plus a material, a ring and a soft shadow. For emphasis, like the icon in an alert or a feature announcement.
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: Gray, or a status color that marks a state. Never a person or a space.
+        values:
+          - id: neutral
+            description: The default. Gray.
+          - id: info
+            description: Blue. News and work in progress, like a feature announcement.
+          - id: success
+            description: Green. Done, approved or live.
+          - id: warning
+            description: Orange. Flags and pending work, like off-system checks.
+          - id: danger
+            description: Red. Errors and failed checks.
+      - kind: enum
+        traitType: variant
+        id: shape
+        name: Shape
+        description: Round for people, square for things.
+        values:
+          - id: round
+            description: The default. A person.
+          - id: square
+            description: A space, a canvas, an app. Radius grows with size.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        values:
+          - id: md
+            description: 32px. The default; the tile that starts a canvas row.
+          - id: sm
+            description: 20px. People in tables, menus and the account box.
+          - id: lg
+            description: 40px. A person's detail panel, empty states, alerts and announcements.
+        description: The avatar sizes from the size foundation.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon tile
+        description: An icon instead of initials, on a lighter tile with a ring.
+      - kind: boolean
+        traitType: variant
+        id: inverse
+        name: Inverse
+        description: A dark tile with a light icon. The current space in the switcher. Always gray; it takes no tone.
+      - kind: boolean
+        traitType: state
+        id: image
+        name: Photo
+        description: Shows a photo when `src` loads; initials while it loads and if it fails.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: tile
+            definition: "`size-avatar-*`, round or square. Default: `bg-muted`, or `bg-tertiary` with `material-small` for an icon tile. Outlined: `bg-primary` with `material-small`. A tone swaps the fill for its status background, and outlined swaps the ring for its status ring."
+          - term: content
+            definition: Two initials in `text-label-*-medium`, a photo, or a 12 or 16px icon. `text-secondary` by default, `text-primary` outlined, the status content color in a tone.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: no-color-for-identity
+            level: must-not
+            statement: Color an avatar to tell people or spaces apart. Names do that.
+          - id: tone-is-state
+            level: must
+            statement: Use a tone only for a state, like the icon tile in a warning alert. Every person and every space stays neutral.
+          - level: should
+            statement: Use the default in product UI, like tables, menus, rows and the account box. Use outlined for emphasis, like the icon in an alert or a feature announcement, one per view.
+          - level: should
+            statement: Show the name next to a person's avatar, except where space is tight and a tooltip carries it.
+          - level: should
+            statement: Use square tiles for things and round avatars for people, so the two never look alike.
+          - level: should-not
+            statement: Put a tone on a person's avatar. A state belongs to a thing, like a check or a message, so put it on an icon tile or a badge.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Pass `name` for a person; the initials and the accessible name come from it. Leave `name` out only for a decorative tile.
+          - level: must
+            refines:
+              - to: avatar#tone-is-state
+            statement: Set `tone` only to mark a state, never from a person's or a space's id. Never color an avatar with `className`.
+          - level: should
+            statement: For an icon tile, pass `icon={<House />}` and `shape="square"`.
+          - level: should
+            statement: "For an alert or an announcement, pair `variant=\"outlined\"` and a `tone` with an icon that says the same thing: `<Avatar icon={<Warning />} shape=\"square\" size=\"lg\" variant=\"outlined\" tone=\"warning\" />`."
+          - level: should
+            statement: Pass `src` with `name` for a photo, so the initials show while it loads and if it fails. Use mock images only.
+    uses:
+      - to: size.avatar.sm
+      - to: size.avatar.md
+      - to: size.avatar.lg
+      - to: color.bg.primary
+      - to: color.bg.tertiary
+      - to: color.bg.muted
+      - to: color.bg.inverse.primary
+      - to: color.bg.info
+      - to: color.bg.success
+      - to: color.bg.warning
+      - to: color.bg.danger
+      - to: color.content.primary
+      - to: color.content.secondary
+      - to: color.content.info
+      - to: color.content.success
+      - to: color.content.warning
+      - to: color.content.danger
+      - to: color.ring.info
+      - to: color.ring.success
+      - to: color.ring.warning
+      - to: color.ring.danger
+      - to: material.small

@@ -1,0 +1,28 @@
+// Internal app's component and pattern pages: the shared entry page (../../_review/entry-page.tsx)
+// with Internal app's own playgrounds and examples, drawn live in the page.
+
+import { manifest } from "@slash-universe/internal-app";
+import { EntryPage as SharedEntryPage } from "../../_review/entry-page";
+import { Playground, Specimen } from "../components/specimens";
+import { History } from "./changelog";
+import { review, type Entry, type Group } from "./entry";
+
+// The button entry as it's written, for the code block's examples.
+const buttonYaml = manifest.files.find((f) => f.path.endsWith("components/button.dsds.yaml"))?.yaml ?? "";
+const excerpt = buttonYaml.split("\n").slice(4, 24).join("\n");
+
+// Components with a playground (see Playground in specimens.tsx). Grows one at a time.
+const PLAYGROUNDS = new Set(["button", "icon-button", "avatar", "badge", "breadcrumbs","input", "field", "select", "menu", "popover", "dialog", "tooltip", "tabs", "switch", "segmented-control", "table", "code-block", "empty-state", "page-header"]);
+
+export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
+  return (
+    <SharedEntryPage
+      review={review}
+      History={History}
+      entry={entry}
+      group={group}
+      playground={PLAYGROUNDS.has(entry.id) ? <Playground id={entry.id} /> : null}
+      examples={<Specimen id={entry.id} yaml={excerpt} />}
+    />
+  );
+}

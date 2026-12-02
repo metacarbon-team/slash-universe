@@ -1,0 +1,873 @@
+{
+  "$description": "Semantic colors, light theme, from Slash's design system v2 (Supernova tokens, tailwind.build.css). Each points at a palette step; themes/dark.tokens.json points them at the dark palette, not always at the same step, as Slash does.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$description": "Backgrounds. Families neutral, accent (gold), info, success, warning and danger, each on Slash's emphasis ladder: subtle, normal, prominent, muted (neutral only), bold, bolder, boldest; each step with default, hover, active (pressed) and disabled. Plus the surfaces, transparent hover washes (interactive), overlays, the blanket and the two solid button fills.",
+      "surface": {
+        "subtle": { "$value": "{neutral.200}", "$description": "The app background and the sidebar, and a table row on hover." },
+        "neutral": { "$value": "{neutral.000}", "$description": "The main surface: the page, panels, tables and cards. White in light." }
+      },
+      "neutral": {
+        "subtle": {
+          "default": { "$value": "{neutral.100}", "$description": "Neutral subtle background." },
+          "hover": { "$value": "{neutral.200}", "$description": "Neutral subtle background, on hover." },
+          "active": { "$value": "{neutral.200}", "$description": "Neutral subtle background, while pressed." },
+          "disabled": { "$value": "{neutral.100}", "$description": "Neutral subtle background, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{neutral.200}", "$description": "Neutral normal background." },
+          "hover": { "$value": "{neutral.300}", "$description": "Neutral normal background, on hover." },
+          "active": { "$value": "{neutral.300}", "$description": "Neutral normal background, while pressed." },
+          "disabled": { "$value": "{neutral.100}", "$description": "Neutral normal background, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{neutral.300}", "$description": "Neutral prominent background." },
+          "hover": { "$value": "{neutral.400}", "$description": "Neutral prominent background, on hover." },
+          "active": { "$value": "{neutral.400}", "$description": "Neutral prominent background, while pressed." },
+          "disabled": { "$value": "{neutral.100}", "$description": "Neutral prominent background, when disabled." }
+        },
+        "muted": {
+          "default": { "$value": "{neutral.500}", "$description": "Neutral muted background." },
+          "hover": { "$value": "{neutral.700}", "$description": "Neutral muted background, on hover." },
+          "active": { "$value": "{neutral.800}", "$description": "Neutral muted background, while pressed." },
+          "disabled": { "$value": "{neutral.400}", "$description": "Neutral muted background, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{neutral.1000}", "$description": "Neutral bold background." },
+          "hover": { "$value": "{neutral.1100}", "$description": "Neutral bold background, on hover." },
+          "active": { "$value": "{neutral.1100}", "$description": "Neutral bold background, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral bold background, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{neutral.1100}", "$description": "Neutral bolder background." },
+          "hover": { "$value": "{neutral.1200}", "$description": "Neutral bolder background, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "Neutral bolder background, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral bolder background, when disabled." }
+        },
+        "boldest": {
+          "default": { "$value": "{neutral.1200}", "$description": "Neutral boldest background." },
+          "hover": { "$value": "{neutral.1200}", "$description": "Neutral boldest background, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "Neutral boldest background, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral boldest background, when disabled." }
+        }
+      },
+      "interactive": {
+        "neutral": {
+          "subtle": {
+            "default": { "$value": "{alpha-black.0}", "$description": "Transparent neutral subtle hover wash. Clear until hovered." },
+            "hover": { "$value": "{alpha-black.2-5}", "$description": "Transparent neutral subtle hover wash, on hover. Clear until hovered." },
+            "active": { "$value": "{alpha-black.2-5}", "$description": "Transparent neutral subtle hover wash, while pressed. Clear until hovered." },
+            "disabled": { "$value": "{alpha-black.0}", "$description": "Transparent neutral subtle hover wash, when disabled. Clear until hovered." }
+          },
+          "normal": {
+            "default": { "$value": "{alpha-black.0}", "$description": "Transparent neutral normal hover wash. Clear until hovered." },
+            "hover": { "$value": "{alpha-black.7-5}", "$description": "Transparent neutral normal hover wash, on hover. Clear until hovered." },
+            "active": { "$value": "{alpha-black.5}", "$description": "Transparent neutral normal hover wash, while pressed. Clear until hovered." },
+            "disabled": { "$value": "{alpha-black.0}", "$description": "Transparent neutral normal hover wash, when disabled. Clear until hovered." }
+          },
+          "prominent": {
+            "default": { "$value": "{alpha-black.0}", "$description": "Transparent neutral prominent hover wash. Clear until hovered." },
+            "hover": { "$value": "{alpha-black.10}", "$description": "Transparent neutral prominent hover wash, on hover. Clear until hovered." },
+            "active": { "$value": "{alpha-black.7-5}", "$description": "Transparent neutral prominent hover wash, while pressed. Clear until hovered." },
+            "disabled": { "$value": "{alpha-black.0}", "$description": "Transparent neutral prominent hover wash, when disabled. Clear until hovered." }
+          }
+        },
+        "accent": {
+          "normal": {
+            "default": { "$value": "{alpha-gold.0}", "$description": "Transparent accent normal hover wash. Clear until hovered." },
+            "hover": { "$value": "{alpha-gold.7-5}", "$description": "Transparent accent normal hover wash, on hover. Clear until hovered." },
+            "active": { "$value": "{alpha-gold.10}", "$description": "Transparent accent normal hover wash, while pressed. Clear until hovered." },
+            "disabled": { "$value": "{alpha-gold.0}", "$description": "Transparent accent normal hover wash, when disabled. Clear until hovered." }
+          },
+          "prominent": {
+            "default": { "$value": "{alpha-gold.0}", "$description": "Transparent accent prominent hover wash. Clear until hovered." },
+            "hover": { "$value": "{alpha-gold.12-5}", "$description": "Transparent accent prominent hover wash, on hover. Clear until hovered." },
+            "active": { "$value": "{alpha-gold.15}", "$description": "Transparent accent prominent hover wash, while pressed. Clear until hovered." },
+            "disabled": { "$value": "{alpha-gold.0}", "$description": "Transparent accent prominent hover wash, when disabled. Clear until hovered." }
+          }
+        }
+      },
+      "accent": {
+        "subtle": {
+          "default": { "$value": "{gold.200}", "$description": "Accent subtle background." },
+          "hover": { "$value": "{gold.300}", "$description": "Accent subtle background, on hover." },
+          "active": { "$value": "{gold.300}", "$description": "Accent subtle background, while pressed." },
+          "disabled": { "$value": "{gold.100}", "$description": "Accent subtle background, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{gold.300}", "$description": "Accent normal background." },
+          "hover": { "$value": "{gold.400}", "$description": "Accent normal background, on hover." },
+          "active": { "$value": "{gold.400}", "$description": "Accent normal background, while pressed." },
+          "disabled": { "$value": "{gold.100}", "$description": "Accent normal background, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{gold.400}", "$description": "Accent prominent background." },
+          "hover": { "$value": "{gold.500}", "$description": "Accent prominent background, on hover." },
+          "active": { "$value": "{gold.500}", "$description": "Accent prominent background, while pressed." },
+          "disabled": { "$value": "{gold.100}", "$description": "Accent prominent background, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{gold.1000}", "$description": "Accent bold background." },
+          "hover": { "$value": "{gold.1100}", "$description": "Accent bold background, on hover." },
+          "active": { "$value": "{gold.1100}", "$description": "Accent bold background, while pressed." },
+          "disabled": { "$value": "{alpha-gold.50}", "$description": "Accent bold background, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{gold.1100}", "$description": "Accent bolder background." },
+          "hover": { "$value": "{gold.1200}", "$description": "Accent bolder background, on hover." },
+          "active": { "$value": "{gold.1200}", "$description": "Accent bolder background, while pressed." },
+          "disabled": { "$value": "{alpha-gold.50}", "$description": "Accent bolder background, when disabled." }
+        }
+      },
+      "success": {
+        "subtle": {
+          "default": { "$value": "{green.200}", "$description": "Success subtle background." },
+          "hover": { "$value": "{green.300}", "$description": "Success subtle background, on hover." },
+          "active": { "$value": "{green.300}", "$description": "Success subtle background, while pressed." },
+          "disabled": { "$value": "{green.100}", "$description": "Success subtle background, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{green.300}", "$description": "Success normal background." },
+          "hover": { "$value": "{green.400}", "$description": "Success normal background, on hover." },
+          "active": { "$value": "{green.400}", "$description": "Success normal background, while pressed." },
+          "disabled": { "$value": "{green.100}", "$description": "Success normal background, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{green.400}", "$description": "Success prominent background." },
+          "hover": { "$value": "{green.500}", "$description": "Success prominent background, on hover." },
+          "active": { "$value": "{green.500}", "$description": "Success prominent background, while pressed." },
+          "disabled": { "$value": "{green.100}", "$description": "Success prominent background, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{green.1000}", "$description": "Success bold background." },
+          "hover": { "$value": "{green.1100}", "$description": "Success bold background, on hover." },
+          "active": { "$value": "{green.1000}", "$description": "Success bold background, while pressed." },
+          "disabled": { "$value": "{green.400}", "$description": "Success bold background, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{green.1100}", "$description": "Success bolder background." },
+          "hover": { "$value": "{green.1200}", "$description": "Success bolder background, on hover." },
+          "active": { "$value": "{green.1100}", "$description": "Success bolder background, while pressed." },
+          "disabled": { "$value": "{green.400}", "$description": "Success bolder background, when disabled." }
+        },
+        "boldest": {
+          "default": { "$value": "{green.1200}", "$description": "Success boldest background." },
+          "hover": { "$value": "{green.1200}", "$description": "Success boldest background, on hover." },
+          "active": { "$value": "{green.1200}", "$description": "Success boldest background, while pressed." },
+          "disabled": { "$value": "{green.400}", "$description": "Success boldest background, when disabled." }
+        }
+      },
+      "warning": {
+        "subtle": {
+          "default": { "$value": "{orange.200}", "$description": "Warning subtle background." },
+          "hover": { "$value": "{orange.300}", "$description": "Warning subtle background, on hover." },
+          "active": { "$value": "{orange.300}", "$description": "Warning subtle background, while pressed." },
+          "disabled": { "$value": "{orange.100}", "$description": "Warning subtle background, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{orange.300}", "$description": "Warning normal background." },
+          "hover": { "$value": "{orange.400}", "$description": "Warning normal background, on hover." },
+          "active": { "$value": "{orange.400}", "$description": "Warning normal background, while pressed." },
+          "disabled": { "$value": "{orange.100}", "$description": "Warning normal background, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{orange.400}", "$description": "Warning prominent background." },
+          "hover": { "$value": "{orange.500}", "$description": "Warning prominent background, on hover." },
+          "active": { "$value": "{orange.500}", "$description": "Warning prominent background, while pressed." },
+          "disabled": { "$value": "{orange.100}", "$description": "Warning prominent background, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{orange.1000}", "$description": "Warning bold background." },
+          "hover": { "$value": "{orange.1100}", "$description": "Warning bold background, on hover." },
+          "active": { "$value": "{orange.1000}", "$description": "Warning bold background, while pressed." },
+          "disabled": { "$value": "{orange.400}", "$description": "Warning bold background, when disabled." }
+        }
+      },
+      "danger": {
+        "subtle": {
+          "default": { "$value": "{red.200}", "$description": "Danger subtle background." },
+          "hover": { "$value": "{red.300}", "$description": "Danger subtle background, on hover." },
+          "active": { "$value": "{red.300}", "$description": "Danger subtle background, while pressed." },
+          "disabled": { "$value": "{red.100}", "$description": "Danger subtle background, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{red.300}", "$description": "Danger normal background." },
+          "hover": { "$value": "{red.400}", "$description": "Danger normal background, on hover." },
+          "active": { "$value": "{red.400}", "$description": "Danger normal background, while pressed." },
+          "disabled": { "$value": "{red.100}", "$description": "Danger normal background, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{red.400}", "$description": "Danger prominent background." },
+          "hover": { "$value": "{red.500}", "$description": "Danger prominent background, on hover." },
+          "active": { "$value": "{red.500}", "$description": "Danger prominent background, while pressed." },
+          "disabled": { "$value": "{red.100}", "$description": "Danger prominent background, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{red.1000}", "$description": "Danger bold background." },
+          "hover": { "$value": "{red.1100}", "$description": "Danger bold background, on hover." },
+          "active": { "$value": "{red.1100}", "$description": "Danger bold background, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger bold background, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{red.1100}", "$description": "Danger bolder background." },
+          "hover": { "$value": "{red.1200}", "$description": "Danger bolder background, on hover." },
+          "active": { "$value": "{red.1200}", "$description": "Danger bolder background, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger bolder background, when disabled." }
+        },
+        "boldest": {
+          "default": { "$value": "{red.1200}", "$description": "Danger boldest background." },
+          "hover": { "$value": "{red.1200}", "$description": "Danger boldest background, on hover." },
+          "active": { "$value": "{red.1200}", "$description": "Danger boldest background, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger boldest background, when disabled." }
+        }
+      },
+      "info": {
+        "subtle": {
+          "default": { "$value": "{blue.200}", "$description": "Info subtle background." },
+          "hover": { "$value": "{blue.300}", "$description": "Info subtle background, on hover." },
+          "active": { "$value": "{blue.300}", "$description": "Info subtle background, while pressed." },
+          "disabled": { "$value": "{blue.100}", "$description": "Info subtle background, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{blue.300}", "$description": "Info normal background." },
+          "hover": { "$value": "{blue.400}", "$description": "Info normal background, on hover." },
+          "active": { "$value": "{blue.400}", "$description": "Info normal background, while pressed." },
+          "disabled": { "$value": "{blue.100}", "$description": "Info normal background, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{blue.400}", "$description": "Info prominent background." },
+          "hover": { "$value": "{blue.500}", "$description": "Info prominent background, on hover." },
+          "active": { "$value": "{blue.500}", "$description": "Info prominent background, while pressed." },
+          "disabled": { "$value": "{blue.100}", "$description": "Info prominent background, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{blue.1000}", "$description": "Info bold background." },
+          "hover": { "$value": "{blue.1100}", "$description": "Info bold background, on hover." },
+          "active": { "$value": "{blue.1000}", "$description": "Info bold background, while pressed." },
+          "disabled": { "$value": "{blue.400}", "$description": "Info bold background, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{blue.1100}", "$description": "Info bolder background." },
+          "hover": { "$value": "{blue.1200}", "$description": "Info bolder background, on hover." },
+          "active": { "$value": "{blue.1100}", "$description": "Info bolder background, while pressed." },
+          "disabled": { "$value": "{blue.400}", "$description": "Info bolder background, when disabled." }
+        }
+      },
+      "blanket": { "$value": "{alpha-black.30}", "$description": "The scrim behind a panel or dialog." },
+      "overlay": {
+        "normal": {
+          "ghost": { "$value": "{alpha-white.10}", "$description": "A white wash at 10% over content (ghost)." },
+          "subtle": { "$value": "{alpha-white.30}", "$description": "A white wash at 30% over content (subtle)." },
+          "dim": { "$value": "{alpha-white.60}", "$description": "A white wash at 60% over content (dim)." },
+          "strong": { "$value": "{alpha-white.80}", "$description": "A white wash at 80% over content (strong)." }
+        },
+        "reversed": {
+          "ghost": { "$value": "{alpha-black.10}", "$description": "A black wash at 10% over content (ghost)." },
+          "subtle": { "$value": "{alpha-black.30}", "$description": "A black wash at 30% over content (subtle)." },
+          "dim": { "$value": "{alpha-black.60}", "$description": "A black wash at 60% over content (dim)." },
+          "strong": { "$value": "{alpha-black.80}", "$description": "A black wash at 80% over content (strong)." }
+        }
+      },
+      "button": {
+        "cta": {
+          "default": { "$value": "{neutral.1200}", "$description": "CTA button background." },
+          "hover": { "$value": "{neutral.1100}", "$description": "CTA button background, on hover." },
+          "active": { "$value": "{neutral.1100}", "$description": "CTA button background, while pressed." },
+          "disabled": { "$value": "{neutral.400}", "$description": "CTA button background, when disabled." }
+        },
+        "destructive": {
+          "default": { "$value": "{red.1100}", "$description": "Destructive button background." },
+          "hover": { "$value": "{red.1000}", "$description": "Destructive button background, on hover." },
+          "active": { "$value": "{red.1100}", "$description": "Destructive button background, while pressed." },
+          "disabled": { "$value": "{red.500}", "$description": "Destructive button background, when disabled." }
+        }
+      }
+    },
+    "content": {
+      "$description": "Text. The same families and ladder as backgrounds: subtle for meta and placeholders, normal for body text, prominent for titles and values, bold to boldest on solid fills. Plus links and the two solid buttons.",
+      "neutral": {
+        "subtle": {
+          "default": { "$value": "{neutral.1000}", "$description": "Neutral subtle text." },
+          "hover": { "$value": "{neutral.1100}", "$description": "Neutral subtle text, on hover." },
+          "active": { "$value": "{neutral.1100}", "$description": "Neutral subtle text, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral subtle text, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{neutral.1100}", "$description": "Neutral normal text." },
+          "hover": { "$value": "{neutral.1200}", "$description": "Neutral normal text, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "Neutral normal text, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral normal text, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{neutral.1200}", "$description": "Neutral prominent text." },
+          "hover": { "$value": "{neutral.1200}", "$description": "Neutral prominent text, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "Neutral prominent text, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral prominent text, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{neutral.200}", "$description": "Neutral bold text." },
+          "hover": { "$value": "{neutral.100}", "$description": "Neutral bold text, on hover." },
+          "active": { "$value": "{neutral.100}", "$description": "Neutral bold text, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral bold text, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{neutral.100}", "$description": "Neutral bolder text." },
+          "hover": { "$value": "{neutral.000}", "$description": "Neutral bolder text, on hover." },
+          "active": { "$value": "{neutral.000}", "$description": "Neutral bolder text, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral bolder text, when disabled." }
+        }
+      },
+      "accent": {
+        "subtle": {
+          "default": { "$value": "{gold.1000}", "$description": "Accent subtle text." },
+          "hover": { "$value": "{gold.1100}", "$description": "Accent subtle text, on hover." },
+          "active": { "$value": "{gold.1100}", "$description": "Accent subtle text, while pressed." },
+          "disabled": { "$value": "{gold.600}", "$description": "Accent subtle text, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{gold.1100}", "$description": "Accent normal text." },
+          "hover": { "$value": "{gold.1200}", "$description": "Accent normal text, on hover." },
+          "active": { "$value": "{gold.1200}", "$description": "Accent normal text, while pressed." },
+          "disabled": { "$value": "{gold.700}", "$description": "Accent normal text, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{gold.1200}", "$description": "Accent prominent text." },
+          "hover": { "$value": "{gold.1200}", "$description": "Accent prominent text, on hover." },
+          "active": { "$value": "{gold.1200}", "$description": "Accent prominent text, while pressed." },
+          "disabled": { "$value": "{gold.800}", "$description": "Accent prominent text, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{gold.300}", "$description": "Accent bold text." },
+          "hover": { "$value": "{gold.100}", "$description": "Accent bold text, on hover." },
+          "active": { "$value": "{gold.100}", "$description": "Accent bold text, while pressed." },
+          "disabled": { "$value": "{alpha-gold.50}", "$description": "Accent bold text, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{gold.200}", "$description": "Accent bolder text." },
+          "hover": { "$value": "{gold.100}", "$description": "Accent bolder text, on hover." },
+          "active": { "$value": "{gold.100}", "$description": "Accent bolder text, while pressed." },
+          "disabled": { "$value": "{alpha-gold.50}", "$description": "Accent bolder text, when disabled." }
+        }
+      },
+      "success": {
+        "subtle": {
+          "default": { "$value": "{green.1000}", "$description": "Success subtle text." },
+          "hover": { "$value": "{green.1100}", "$description": "Success subtle text, on hover." },
+          "active": { "$value": "{green.1100}", "$description": "Success subtle text, while pressed." },
+          "disabled": { "$value": "{green.800}", "$description": "Success subtle text, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{green.1100}", "$description": "Success normal text." },
+          "hover": { "$value": "{green.1200}", "$description": "Success normal text, on hover." },
+          "active": { "$value": "{green.1200}", "$description": "Success normal text, while pressed." },
+          "disabled": { "$value": "{green.800}", "$description": "Success normal text, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{green.1200}", "$description": "Success prominent text." },
+          "hover": { "$value": "{green.1200}", "$description": "Success prominent text, on hover." },
+          "active": { "$value": "{green.1200}", "$description": "Success prominent text, while pressed." },
+          "disabled": { "$value": "{green.800}", "$description": "Success prominent text, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{green.200}", "$description": "Success bold text." },
+          "hover": { "$value": "{green.100}", "$description": "Success bold text, on hover." },
+          "active": { "$value": "{green.100}", "$description": "Success bold text, while pressed." },
+          "disabled": { "$value": "{green.900}", "$description": "Success bold text, when disabled." }
+        }
+      },
+      "warning": {
+        "subtle": {
+          "default": { "$value": "{orange.1000}", "$description": "Warning subtle text." },
+          "hover": { "$value": "{orange.1100}", "$description": "Warning subtle text, on hover." },
+          "active": { "$value": "{orange.1100}", "$description": "Warning subtle text, while pressed." },
+          "disabled": { "$value": "{orange.900}", "$description": "Warning subtle text, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{orange.1100}", "$description": "Warning normal text." },
+          "hover": { "$value": "{orange.1200}", "$description": "Warning normal text, on hover." },
+          "active": { "$value": "{orange.1200}", "$description": "Warning normal text, while pressed." },
+          "disabled": { "$value": "{orange.700}", "$description": "Warning normal text, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{orange.1200}", "$description": "Warning prominent text." },
+          "hover": { "$value": "{orange.1200}", "$description": "Warning prominent text, on hover." },
+          "active": { "$value": "{orange.1200}", "$description": "Warning prominent text, while pressed." },
+          "disabled": { "$value": "{orange.900}", "$description": "Warning prominent text, when disabled." }
+        }
+      },
+      "danger": {
+        "subtle": {
+          "default": { "$value": "{red.1000}", "$description": "Danger subtle text." },
+          "hover": { "$value": "{red.1100}", "$description": "Danger subtle text, on hover." },
+          "active": { "$value": "{red.1100}", "$description": "Danger subtle text, while pressed." },
+          "disabled": { "$value": "{red.800}", "$description": "Danger subtle text, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{red.1100}", "$description": "Danger normal text." },
+          "hover": { "$value": "{red.1200}", "$description": "Danger normal text, on hover." },
+          "active": { "$value": "{red.1200}", "$description": "Danger normal text, while pressed." },
+          "disabled": { "$value": "{red.800}", "$description": "Danger normal text, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{red.1200}", "$description": "Danger prominent text." },
+          "hover": { "$value": "{red.1200}", "$description": "Danger prominent text, on hover." },
+          "active": { "$value": "{red.1200}", "$description": "Danger prominent text, while pressed." },
+          "disabled": { "$value": "{red.800}", "$description": "Danger prominent text, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{red.200}", "$description": "Danger bold text." },
+          "hover": { "$value": "{red.100}", "$description": "Danger bold text, on hover." },
+          "active": { "$value": "{red.100}", "$description": "Danger bold text, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger bold text, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{red.100}", "$description": "Danger bolder text." },
+          "hover": { "$value": "{red.100}", "$description": "Danger bolder text, on hover." },
+          "active": { "$value": "{red.100}", "$description": "Danger bolder text, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger bolder text, when disabled." }
+        },
+        "boldest": {
+          "default": { "$value": "{red.100}", "$description": "Danger boldest text." },
+          "hover": { "$value": "{red.100}", "$description": "Danger boldest text, on hover." },
+          "active": { "$value": "{red.100}", "$description": "Danger boldest text, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger boldest text, when disabled." }
+        }
+      },
+      "info": {
+        "subtle": {
+          "default": { "$value": "{blue.1000}", "$description": "Info subtle text." },
+          "hover": { "$value": "{blue.1100}", "$description": "Info subtle text, on hover." },
+          "active": { "$value": "{blue.1100}", "$description": "Info subtle text, while pressed." },
+          "disabled": { "$value": "{blue.800}", "$description": "Info subtle text, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{blue.1100}", "$description": "Info normal text." },
+          "hover": { "$value": "{blue.1200}", "$description": "Info normal text, on hover." },
+          "active": { "$value": "{blue.1200}", "$description": "Info normal text, while pressed." },
+          "disabled": { "$value": "{blue.800}", "$description": "Info normal text, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{blue.1200}", "$description": "Info prominent text." },
+          "hover": { "$value": "{blue.1200}", "$description": "Info prominent text, on hover." },
+          "active": { "$value": "{blue.1200}", "$description": "Info prominent text, while pressed." },
+          "disabled": { "$value": "{blue.800}", "$description": "Info prominent text, when disabled." }
+        }
+      },
+      "link": {
+        "default": { "$value": "{blue.1100}", "$description": "Link text." },
+        "hover": { "$value": "{blue.1100}", "$description": "Link text, on hover." },
+        "visited": { "$value": "{gold.1100}", "$description": "Link text, once visited." }
+      },
+      "button": {
+        "cta": {
+          "default": { "$value": "{neutral.100}", "$description": "CTA button text." },
+          "hover": { "$value": "{neutral.100}", "$description": "CTA button text, on hover." },
+          "active": { "$value": "{neutral.100}", "$description": "CTA button text, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "CTA button text, when disabled." }
+        },
+        "destructive": {
+          "default": { "$value": "{neutral.100}", "$description": "Destructive button text." },
+          "hover": { "$value": "{neutral.000}", "$description": "Destructive button text, on hover." },
+          "active": { "$value": "{neutral.100}", "$description": "Destructive button text, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Destructive button text, when disabled." }
+        }
+      }
+    },
+    "border": {
+      "$description": "Borders, and dividers through divide-*. The same families and ladder; normal is the default edge of inputs and tables. Plus translucent edges and the two solid buttons.",
+      "neutral": {
+        "subtle": {
+          "default": { "$value": "{neutral.500}", "$description": "Neutral subtle border." },
+          "hover": { "$value": "{neutral.800}", "$description": "Neutral subtle border, on hover." },
+          "active": { "$value": "{neutral.700}", "$description": "Neutral subtle border, while pressed." },
+          "disabled": { "$value": "{neutral.300}", "$description": "Neutral subtle border, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{neutral.600}", "$description": "Neutral normal border." },
+          "hover": { "$value": "{neutral.900}", "$description": "Neutral normal border, on hover." },
+          "active": { "$value": "{neutral.800}", "$description": "Neutral normal border, while pressed." },
+          "disabled": { "$value": "{neutral.300}", "$description": "Neutral normal border, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{neutral.700}", "$description": "Neutral prominent border." },
+          "hover": { "$value": "{neutral.1000}", "$description": "Neutral prominent border, on hover." },
+          "active": { "$value": "{neutral.900}", "$description": "Neutral prominent border, while pressed." },
+          "disabled": { "$value": "{neutral.300}", "$description": "Neutral prominent border, when disabled." }
+        },
+        "muted": {
+          "default": { "$value": "{neutral.800}", "$description": "Neutral muted border." },
+          "hover": { "$value": "{neutral.1100}", "$description": "Neutral muted border, on hover." },
+          "active": { "$value": "{neutral.1000}", "$description": "Neutral muted border, while pressed." },
+          "disabled": { "$value": "{neutral.300}", "$description": "Neutral muted border, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{neutral.1000}", "$description": "Neutral bold border." },
+          "hover": { "$value": "{neutral.1200}", "$description": "Neutral bold border, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "Neutral bold border, while pressed." },
+          "disabled": { "$value": "{neutral.800}", "$description": "Neutral bold border, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{neutral.1100}", "$description": "Neutral bolder border." },
+          "hover": { "$value": "{neutral.1200}", "$description": "Neutral bolder border, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "Neutral bolder border, while pressed." },
+          "disabled": { "$value": "{neutral.800}", "$description": "Neutral bolder border, when disabled." }
+        },
+        "boldest": {
+          "default": { "$value": "{neutral.1200}", "$description": "Neutral boldest border." },
+          "hover": { "$value": "{neutral.1100}", "$description": "Neutral boldest border, on hover." },
+          "active": { "$value": "{neutral.1100}", "$description": "Neutral boldest border, while pressed." },
+          "disabled": { "$value": "{neutral.800}", "$description": "Neutral boldest border, when disabled." }
+        }
+      },
+      "accent": {
+        "subtle": {
+          "default": { "$value": "{gold.500}", "$description": "Accent subtle border." },
+          "hover": { "$value": "{gold.800}", "$description": "Accent subtle border, on hover." },
+          "active": { "$value": "{gold.700}", "$description": "Accent subtle border, while pressed." },
+          "disabled": { "$value": "{gold.400}", "$description": "Accent subtle border, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{gold.600}", "$description": "Accent normal border." },
+          "hover": { "$value": "{gold.1000}", "$description": "Accent normal border, on hover." },
+          "active": { "$value": "{gold.900}", "$description": "Accent normal border, while pressed." },
+          "disabled": { "$value": "{gold.400}", "$description": "Accent normal border, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{gold.700}", "$description": "Accent prominent border." },
+          "hover": { "$value": "{gold.1000}", "$description": "Accent prominent border, on hover." },
+          "active": { "$value": "{gold.1000}", "$description": "Accent prominent border, while pressed." },
+          "disabled": { "$value": "{gold.400}", "$description": "Accent prominent border, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{gold.1000}", "$description": "Accent bold border." },
+          "hover": { "$value": "{gold.1200}", "$description": "Accent bold border, on hover." },
+          "active": { "$value": "{gold.1100}", "$description": "Accent bold border, while pressed." },
+          "disabled": { "$value": "{alpha-gold.20}", "$description": "Accent bold border, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{gold.1100}", "$description": "Accent bolder border." },
+          "hover": { "$value": "{gold.1200}", "$description": "Accent bolder border, on hover." },
+          "active": { "$value": "{gold.1200}", "$description": "Accent bolder border, while pressed." },
+          "disabled": { "$value": "{alpha-gold.20}", "$description": "Accent bolder border, when disabled." }
+        }
+      },
+      "success": {
+        "subtle": {
+          "default": { "$value": "{green.500}", "$description": "Success subtle border." },
+          "hover": { "$value": "{green.800}", "$description": "Success subtle border, on hover." },
+          "active": { "$value": "{green.700}", "$description": "Success subtle border, while pressed." },
+          "disabled": { "$value": "{green.300}", "$description": "Success subtle border, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{green.600}", "$description": "Success normal border." },
+          "hover": { "$value": "{green.900}", "$description": "Success normal border, on hover." },
+          "active": { "$value": "{green.800}", "$description": "Success normal border, while pressed." },
+          "disabled": { "$value": "{green.300}", "$description": "Success normal border, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{green.700}", "$description": "Success prominent border." },
+          "hover": { "$value": "{green.1000}", "$description": "Success prominent border, on hover." },
+          "active": { "$value": "{green.900}", "$description": "Success prominent border, while pressed." },
+          "disabled": { "$value": "{green.300}", "$description": "Success prominent border, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{green.1000}", "$description": "Success bold border." },
+          "hover": { "$value": "{green.1100}", "$description": "Success bold border, on hover." },
+          "active": { "$value": "{green.1200}", "$description": "Success bold border, while pressed." },
+          "disabled": { "$value": "{green.900}", "$description": "Success bold border, when disabled." }
+        }
+      },
+      "warning": {
+        "subtle": {
+          "default": { "$value": "{orange.500}", "$description": "Warning subtle border." },
+          "hover": { "$value": "{orange.800}", "$description": "Warning subtle border, on hover." },
+          "active": { "$value": "{orange.700}", "$description": "Warning subtle border, while pressed." },
+          "disabled": { "$value": "{orange.300}", "$description": "Warning subtle border, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{orange.600}", "$description": "Warning normal border." },
+          "hover": { "$value": "{orange.900}", "$description": "Warning normal border, on hover." },
+          "active": { "$value": "{orange.800}", "$description": "Warning normal border, while pressed." },
+          "disabled": { "$value": "{orange.300}", "$description": "Warning normal border, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{orange.700}", "$description": "Warning prominent border." },
+          "hover": { "$value": "{orange.1000}", "$description": "Warning prominent border, on hover." },
+          "active": { "$value": "{orange.900}", "$description": "Warning prominent border, while pressed." },
+          "disabled": { "$value": "{orange.300}", "$description": "Warning prominent border, when disabled." }
+        }
+      },
+      "danger": {
+        "subtle": {
+          "default": { "$value": "{red.500}", "$description": "Danger subtle border." },
+          "hover": { "$value": "{red.800}", "$description": "Danger subtle border, on hover." },
+          "active": { "$value": "{red.700}", "$description": "Danger subtle border, while pressed." },
+          "disabled": { "$value": "{red.300}", "$description": "Danger subtle border, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{red.600}", "$description": "Danger normal border." },
+          "hover": { "$value": "{red.900}", "$description": "Danger normal border, on hover." },
+          "active": { "$value": "{red.800}", "$description": "Danger normal border, while pressed." },
+          "disabled": { "$value": "{red.300}", "$description": "Danger normal border, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{red.700}", "$description": "Danger prominent border." },
+          "hover": { "$value": "{red.1000}", "$description": "Danger prominent border, on hover." },
+          "active": { "$value": "{red.900}", "$description": "Danger prominent border, while pressed." },
+          "disabled": { "$value": "{red.300}", "$description": "Danger prominent border, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{red.1000}", "$description": "Danger bold border." },
+          "hover": { "$value": "{red.1100}", "$description": "Danger bold border, on hover." },
+          "active": { "$value": "{red.1000}", "$description": "Danger bold border, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger bold border, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{red.1100}", "$description": "Danger bolder border." },
+          "hover": { "$value": "{red.1200}", "$description": "Danger bolder border, on hover." },
+          "active": { "$value": "{red.1200}", "$description": "Danger bolder border, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger bolder border, when disabled." }
+        },
+        "boldest": {
+          "default": { "$value": "{red.1200}", "$description": "Danger boldest border." },
+          "hover": { "$value": "{red.1100}", "$description": "Danger boldest border, on hover." },
+          "active": { "$value": "{red.1200}", "$description": "Danger boldest border, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger boldest border, when disabled." }
+        }
+      },
+      "info": {
+        "subtle": {
+          "default": { "$value": "{blue.500}", "$description": "Info subtle border." },
+          "hover": { "$value": "{blue.800}", "$description": "Info subtle border, on hover." },
+          "active": { "$value": "{blue.700}", "$description": "Info subtle border, while pressed." },
+          "disabled": { "$value": "{blue.300}", "$description": "Info subtle border, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{blue.600}", "$description": "Info normal border." },
+          "hover": { "$value": "{blue.900}", "$description": "Info normal border, on hover." },
+          "active": { "$value": "{blue.800}", "$description": "Info normal border, while pressed." },
+          "disabled": { "$value": "{blue.300}", "$description": "Info normal border, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{blue.700}", "$description": "Info prominent border." },
+          "hover": { "$value": "{blue.1000}", "$description": "Info prominent border, on hover." },
+          "active": { "$value": "{blue.900}", "$description": "Info prominent border, while pressed." },
+          "disabled": { "$value": "{blue.300}", "$description": "Info prominent border, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{blue.1000}", "$description": "Info bold border." },
+          "hover": { "$value": "{blue.1100}", "$description": "Info bold border, on hover." },
+          "active": { "$value": "{blue.1000}", "$description": "Info bold border, while pressed." },
+          "disabled": { "$value": "{blue.900}", "$description": "Info bold border, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{blue.1100}", "$description": "Info bolder border." },
+          "hover": { "$value": "{blue.1200}", "$description": "Info bolder border, on hover." },
+          "active": { "$value": "{blue.1100}", "$description": "Info bolder border, while pressed." },
+          "disabled": { "$value": "{blue.900}", "$description": "Info bolder border, when disabled." }
+        }
+      },
+      "transparent": {
+        "subtle": {
+          "default": { "$value": "{alpha-black-dark.5}", "$description": "Translucent subtle border, for edges over images or color." },
+          "hover": { "$value": "{alpha-black.7-5}", "$description": "Translucent subtle border, on hover, for edges over images or color." },
+          "active": { "$value": "{alpha-black.10}", "$description": "Translucent subtle border, while pressed, for edges over images or color." },
+          "disabled": { "$value": "{alpha-black.5}", "$description": "Translucent subtle border, when disabled, for edges over images or color." }
+        },
+        "normal": {
+          "default": { "$value": "{alpha-black.7-5}", "$description": "Translucent normal border, for edges over images or color." },
+          "hover": { "$value": "{alpha-black-dark.10}", "$description": "Translucent normal border, on hover, for edges over images or color." },
+          "active": { "$value": "{alpha-black-dark.15}", "$description": "Translucent normal border, while pressed, for edges over images or color." },
+          "disabled": { "$value": "{alpha-black-dark.7-5}", "$description": "Translucent normal border, when disabled, for edges over images or color." }
+        },
+        "prominent": {
+          "default": { "$value": "{alpha-black-dark.10}", "$description": "Translucent prominent border, for edges over images or color." },
+          "hover": { "$value": "{alpha-black-dark.15}", "$description": "Translucent prominent border, on hover, for edges over images or color." },
+          "active": { "$value": "{alpha-black-dark.20}", "$description": "Translucent prominent border, while pressed, for edges over images or color." },
+          "disabled": { "$value": "{alpha-black-dark.10}", "$description": "Translucent prominent border, when disabled, for edges over images or color." }
+        }
+      },
+      "button": {
+        "cta": {
+          "default": { "$value": "{neutral.1200}", "$description": "CTA button border." },
+          "hover": { "$value": "{neutral.1200}", "$description": "CTA button border, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "CTA button border, while pressed." },
+          "disabled": { "$value": "{neutral.800}", "$description": "CTA button border, when disabled." }
+        },
+        "destructive": {
+          "default": { "$value": "{red.1100}", "$description": "Destructive button border." },
+          "hover": { "$value": "{red.1100}", "$description": "Destructive button border, on hover." },
+          "active": { "$value": "{red.1100}", "$description": "Destructive button border, while pressed." },
+          "disabled": { "$value": "{red.800}", "$description": "Destructive button border, when disabled." }
+        }
+      }
+    },
+    "icon": {
+      "$description": "Icon fills (fill-icon-*), for icons that should differ from the text beside them. Icons follow the text color by default.",
+      "neutral": {
+        "subtle": {
+          "default": { "$value": "{neutral.1000}", "$description": "Neutral subtle icon fill." },
+          "hover": { "$value": "{neutral.1100}", "$description": "Neutral subtle icon fill, on hover." },
+          "active": { "$value": "{neutral.1100}", "$description": "Neutral subtle icon fill, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral subtle icon fill, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{neutral.1100}", "$description": "Neutral normal icon fill." },
+          "hover": { "$value": "{neutral.1200}", "$description": "Neutral normal icon fill, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "Neutral normal icon fill, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral normal icon fill, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{neutral.1200}", "$description": "Neutral prominent icon fill." },
+          "hover": { "$value": "{neutral.1200}", "$description": "Neutral prominent icon fill, on hover." },
+          "active": { "$value": "{neutral.1200}", "$description": "Neutral prominent icon fill, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral prominent icon fill, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{neutral.200}", "$description": "Neutral bold icon fill." },
+          "hover": { "$value": "{neutral.100}", "$description": "Neutral bold icon fill, on hover." },
+          "active": { "$value": "{neutral.100}", "$description": "Neutral bold icon fill, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral bold icon fill, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{neutral.100}", "$description": "Neutral bolder icon fill." },
+          "hover": { "$value": "{neutral.000}", "$description": "Neutral bolder icon fill, on hover." },
+          "active": { "$value": "{neutral.000}", "$description": "Neutral bolder icon fill, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral bolder icon fill, when disabled." }
+        },
+        "boldest": {
+          "default": { "$value": "{neutral.000}", "$description": "Neutral boldest icon fill." },
+          "hover": { "$value": "{neutral.100}", "$description": "Neutral boldest icon fill, on hover." },
+          "active": { "$value": "{neutral.100}", "$description": "Neutral boldest icon fill, while pressed." },
+          "disabled": { "$value": "{neutral.900}", "$description": "Neutral boldest icon fill, when disabled." }
+        }
+      },
+      "accent": {
+        "subtle": {
+          "default": { "$value": "{gold.1000}", "$description": "Accent subtle icon fill." },
+          "hover": { "$value": "{gold.1100}", "$description": "Accent subtle icon fill, on hover." },
+          "active": { "$value": "{gold.1100}", "$description": "Accent subtle icon fill, while pressed." },
+          "disabled": { "$value": "{gold.600}", "$description": "Accent subtle icon fill, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{gold.1100}", "$description": "Accent normal icon fill." },
+          "hover": { "$value": "{gold.1200}", "$description": "Accent normal icon fill, on hover." },
+          "active": { "$value": "{gold.1200}", "$description": "Accent normal icon fill, while pressed." },
+          "disabled": { "$value": "{gold.700}", "$description": "Accent normal icon fill, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{gold.1200}", "$description": "Accent prominent icon fill." },
+          "hover": { "$value": "{gold.1200}", "$description": "Accent prominent icon fill, on hover." },
+          "active": { "$value": "{gold.1200}", "$description": "Accent prominent icon fill, while pressed." },
+          "disabled": { "$value": "{gold.800}", "$description": "Accent prominent icon fill, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{gold.300}", "$description": "Accent bold icon fill." },
+          "hover": { "$value": "{gold.100}", "$description": "Accent bold icon fill, on hover." },
+          "active": { "$value": "{gold.100}", "$description": "Accent bold icon fill, while pressed." },
+          "disabled": { "$value": "{gold.1100}", "$description": "Accent bold icon fill, when disabled." }
+        }
+      },
+      "success": {
+        "subtle": {
+          "default": { "$value": "{green.900}", "$description": "Success subtle icon fill." },
+          "hover": { "$value": "{green.1100}", "$description": "Success subtle icon fill, on hover." },
+          "active": { "$value": "{green.1100}", "$description": "Success subtle icon fill, while pressed." },
+          "disabled": { "$value": "{green.800}", "$description": "Success subtle icon fill, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{green.1100}", "$description": "Success normal icon fill." },
+          "hover": { "$value": "{green.1200}", "$description": "Success normal icon fill, on hover." },
+          "active": { "$value": "{green.1200}", "$description": "Success normal icon fill, while pressed." },
+          "disabled": { "$value": "{green.800}", "$description": "Success normal icon fill, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{green.1200}", "$description": "Success prominent icon fill." },
+          "hover": { "$value": "{green.1200}", "$description": "Success prominent icon fill, on hover." },
+          "active": { "$value": "{green.1200}", "$description": "Success prominent icon fill, while pressed." },
+          "disabled": { "$value": "{green.800}", "$description": "Success prominent icon fill, when disabled." }
+        }
+      },
+      "warning": {
+        "subtle": {
+          "default": { "$value": "{orange.1000}", "$description": "Warning subtle icon fill." },
+          "hover": { "$value": "{orange.1100}", "$description": "Warning subtle icon fill, on hover." },
+          "active": { "$value": "{orange.1100}", "$description": "Warning subtle icon fill, while pressed." },
+          "disabled": { "$value": "{orange.700}", "$description": "Warning subtle icon fill, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{orange.1100}", "$description": "Warning normal icon fill." },
+          "hover": { "$value": "{orange.1200}", "$description": "Warning normal icon fill, on hover." },
+          "active": { "$value": "{orange.1200}", "$description": "Warning normal icon fill, while pressed." },
+          "disabled": { "$value": "{orange.700}", "$description": "Warning normal icon fill, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{orange.1200}", "$description": "Warning prominent icon fill." },
+          "hover": { "$value": "{orange.1200}", "$description": "Warning prominent icon fill, on hover." },
+          "active": { "$value": "{orange.1200}", "$description": "Warning prominent icon fill, while pressed." },
+          "disabled": { "$value": "{orange.700}", "$description": "Warning prominent icon fill, when disabled." }
+        }
+      },
+      "danger": {
+        "subtle": {
+          "default": { "$value": "{red.1000}", "$description": "Danger subtle icon fill." },
+          "hover": { "$value": "{red.1100}", "$description": "Danger subtle icon fill, on hover." },
+          "active": { "$value": "{red.1100}", "$description": "Danger subtle icon fill, while pressed." },
+          "disabled": { "$value": "{red.800}", "$description": "Danger subtle icon fill, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{red.1100}", "$description": "Danger normal icon fill." },
+          "hover": { "$value": "{red.1200}", "$description": "Danger normal icon fill, on hover." },
+          "active": { "$value": "{red.1200}", "$description": "Danger normal icon fill, while pressed." },
+          "disabled": { "$value": "{red.800}", "$description": "Danger normal icon fill, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{red.1200}", "$description": "Danger prominent icon fill." },
+          "hover": { "$value": "{red.1200}", "$description": "Danger prominent icon fill, on hover." },
+          "active": { "$value": "{red.1200}", "$description": "Danger prominent icon fill, while pressed." },
+          "disabled": { "$value": "{red.800}", "$description": "Danger prominent icon fill, when disabled." }
+        },
+        "bold": {
+          "default": { "$value": "{red.200}", "$description": "Danger bold icon fill." },
+          "hover": { "$value": "{red.100}", "$description": "Danger bold icon fill, on hover." },
+          "active": { "$value": "{red.100}", "$description": "Danger bold icon fill, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger bold icon fill, when disabled." }
+        },
+        "bolder": {
+          "default": { "$value": "{red.100}", "$description": "Danger bolder icon fill." },
+          "hover": { "$value": "{red.100}", "$description": "Danger bolder icon fill, on hover." },
+          "active": { "$value": "{red.100}", "$description": "Danger bolder icon fill, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger bolder icon fill, when disabled." }
+        },
+        "boldest": {
+          "default": { "$value": "{red.100}", "$description": "Danger boldest icon fill." },
+          "hover": { "$value": "{red.100}", "$description": "Danger boldest icon fill, on hover." },
+          "active": { "$value": "{red.100}", "$description": "Danger boldest icon fill, while pressed." },
+          "disabled": { "$value": "{red.900}", "$description": "Danger boldest icon fill, when disabled." }
+        }
+      },
+      "info": {
+        "subtle": {
+          "default": { "$value": "{blue.1000}", "$description": "Info subtle icon fill." },
+          "hover": { "$value": "{blue.1100}", "$description": "Info subtle icon fill, on hover." },
+          "active": { "$value": "{blue.1100}", "$description": "Info subtle icon fill, while pressed." },
+          "disabled": { "$value": "{blue.800}", "$description": "Info subtle icon fill, when disabled." }
+        },
+        "normal": {
+          "default": { "$value": "{blue.1100}", "$description": "Info normal icon fill." },
+          "hover": { "$value": "{blue.1200}", "$description": "Info normal icon fill, on hover." },
+          "active": { "$value": "{blue.1200}", "$description": "Info normal icon fill, while pressed." },
+          "disabled": { "$value": "{blue.800}", "$description": "Info normal icon fill, when disabled." }
+        },
+        "prominent": {
+          "default": { "$value": "{blue.1200}", "$description": "Info prominent icon fill." },
+          "hover": { "$value": "{blue.1200}", "$description": "Info prominent icon fill, on hover." },
+          "active": { "$value": "{blue.1200}", "$description": "Info prominent icon fill, while pressed." },
+          "disabled": { "$value": "{blue.800}", "$description": "Info prominent icon fill, when disabled." }
+        }
+      }
+    },
+    "focus": { "$value": "{gold.1000}", "$description": "Keyboard focus ring, 2px with a 1px gap. Slash's gold, the same in both themes." }
+  }
+}

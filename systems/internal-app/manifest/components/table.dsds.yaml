@@ -1,0 +1,220 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: table
+    name: Table
+    description: Rows of records people scan, sort and open, like canvases or members, and reference tables people read, like guidelines or an anatomy. Works with the keyboard; screen readers hear sorting and selection. Without them it's a plain table, so controls in it keep their own tab stops.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From App tickets and Settings › Members in Paper (artboards 1 and 14), on React Aria's Table.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/table.tsx
+    imports:
+      - platform: react
+        code: import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: align
+        name: Alignment
+        description: Set on a column; its cells follow, unless one sets its own.
+        values:
+          - id: start
+            description: The default. Text.
+          - id: end
+            description: Numbers and dates, with tabular figures, each on one line.
+      - kind: boolean
+        traitType: variant
+        id: nowrap
+        name: One line per cell
+        description: Set on a column, its cells never wrap, for values that read badly broken, like ids, emails or token names. On for end-aligned columns; `nowrap={false}` turns it off. A cell can set its own.
+      - kind: boolean
+        traitType: variant
+        id: truncate
+        name: Truncated cells
+        description: Set on a column, its cells cut their text to one line with an ellipsis, and hovering a cut one shows the whole text in a tooltip. The column still takes its text's full width when there's room, and gives way, down to its name's width, when there isn't. For plain text people scan, like a summary. A cell can set its own.
+      - kind: enum
+        traitType: variant
+        id: header
+        name: Header
+        description: How the column names show. A table always has them, for screen readers.
+        values:
+          - id: default
+            description: The default. Tertiary names on the panel's fill, sticking to the top when the panel scrolls. For records.
+          - id: muted
+            description: A secondary fill and medium names, for a framed reference table, like guidelines.
+          - id: visuallyHidden
+            description: Heard but not shown, when the cells speak for themselves, like an anatomy's parts.
+      - kind: enum
+        traitType: variant
+        id: verticalAlign
+        name: Vertical alignment
+        description: How cells in a row line up.
+        values:
+          - id: middle
+            description: The default. For one-line rows, and rows with avatars.
+          - id: baseline
+            description: On their first line of text, for rows that wrap, like a rule beside its level.
+      - kind: boolean
+        traitType: variant
+        id: frame
+        name: Frame
+        description: A frame around the table, the same surface as the canvas playground, for a reference table among other content. Its header doesn't stick, and its last row has no divider of its own.
+      - kind: boolean
+        traitType: variant
+        id: bare
+        name: Bare
+        description: No frame, no header fill, and no padding at the table's left and right edges, so it lines up with the text around it. Rows keep their padding and dividers, columns their gap, and the last row has no line under it. For a short reference list among other content, like tokens beside their samples. Instead of a frame.
+      - kind: boolean
+        traitType: variant
+        id: highlightRows
+        name: Highlighted rows
+        description: A static table's rows take a secondary fill on hover, so the eye can follow a long row across its columns, like a color token's sample, value and use. Only a highlight; nothing opens and the rows stay static.
+      - kind: boolean
+        traitType: variant
+        id: columnDividers
+        name: Column dividers
+        description: A line between columns, for values people compare across them, like a token in each theme. Not for a two-column reference table like an anatomy.
+      - kind: boolean
+        traitType: variant
+        id: sortable
+        name: Sortable columns
+        description: Pressing a column header sorts by it; a caret shows the direction.
+      - kind: boolean
+        traitType: variant
+        id: static
+        name: Static rows
+        description: The default, with no selection, no row actions and no sorting. It's a plain table rather than a grid, though it looks the same. Rows don't hover, press or get picked, and their text can be selected and copied, like guidelines. Arrow keys don't move between cells, so controls in it, like the live examples on a component's page, each keep their own tab stop. Screen readers hear a table, with its row headers.
+      - kind: boolean
+        traitType: variant
+        id: selectable
+        name: Selectable rows
+        description: Rows can be picked, like the member whose details show in the side panel.
+      - kind: boolean
+        traitType: variant
+        id: actionable
+        name: Rows that open
+        description: Pressing a row opens what it shows, like a canvas.
+      - kind: boolean
+        traitType: variant
+        id: muted
+        name: Muted rows
+        description: A quieter row, secondary fill and text, like an agent's rule below people's.
+      - kind: boolean
+        traitType: variant
+        id: dashed
+        name: Dashed divider
+        description: The divider above the row is dashed, marking a group that reads apart from the rows above, like the agent rules below people's.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Row hover
+        description: Rows that open or can be picked get a secondary fill, and so do a static table's rows when it highlights them.
+      - kind: boolean
+        traitType: state
+        id: selected
+        name: Selected row
+        description: A tertiary fill, one step under avatars so they stay visible.
+      - kind: boolean
+        traitType: state
+        id: sorted
+        name: Sorted column
+        description: Primary header text and a caret.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: A 2px ring inside the focused row or cell.
+      - kind: boolean
+        traitType: state
+        id: empty
+        name: Empty
+        description: The body shows an EmptyState across all columns.
+      - kind: boolean
+        traitType: state
+        id: overflow
+        name: Wider than its frame
+        description: A framed table scrolls sideways inside its frame, so no column is cut off and the header stays over its cells.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: frame
+            definition: Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table. Scrolls sideways when the table is wider than it.
+          - term: header
+            definition: Column names in `text-label-12` `text-tertiary` on `bg-primary`, each on one line, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom.
+          - term: row
+            definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.
+          - term: cell
+            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but a cell in an end-aligned or `nowrap` column stays on one line, and one in a `truncate` column is cut to one line with an ellipsis, its whole text in a tooltip.
+          - term: column divider
+            definition: Optional. A `divider-secondary` line on the start of every column but the first.
+          - term: empty state
+            definition: Optional. What the table shows with no rows.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Right-align numbers and dates, and their column headers.
+          - level: should
+            statement: Truncate text people scan, like a summary, and let text people read wrap, like a guideline. Never truncate the row header, the thing a row is about.
+          - level: should
+            statement: Put the thing a row is about first, as the row header, like a canvas's name.
+          - level: must-not
+            statement: Open a dialog to edit a single cell. Edit in place, or in a side panel.
+          - level: should
+            statement: Show an empty state that says what's missing and how to add it, not a blank table.
+          - level: should
+            statement: Sit a table of records straight on the main panel, with no frame. Frame a reference table, like guidelines or an anatomy, that sits among other content.
+          - level: should
+            statement: Make a short reference list that sits under its own heading, like tokens, bare rather than framed, so it lines up with the heading and the text around it.
+          - id: rule-order
+            level: must
+            statement: Show rules by level, must first, then must-not, should, should-not and may, keeping the written order within a level. Every agent rule comes after people's rules, muted, with dashed dividers, even when it refines one of them. People read the strictest rules first, without agent rules in between.
+          - level: should
+            statement: Line up rows that wrap on their first line of text, so a level or a term sits beside the start of what it labels.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: should
+            refines:
+              - to: table#rule-order
+            statement: For a reference table, pass `frame` and `verticalAlign="baseline"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Sort people's rules by level (`must`, `must-not`, `should`, `should-not`, `may`), then render the agent rules after them, each `muted` and `dashed`. Leave out selection, row actions and sorting, so it stays static, a plain table where controls in its cells keep their own tab stops.
+          - level: must
+            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on the column, not its cells; they follow it and stay on one line. For other values that mustn't break, like ids or emails, pass `nowrap` to the column; for text that can be cut, pass `truncate`, which brings its own tooltip. Never add `whitespace-nowrap` or `truncate` classes to cells.
+          - level: must
+            statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.
+          - level: should
+            statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.
+          - level: should
+            statement: For a list of tokens or other samples, pass `bare` to `Table` instead of `frame`, and keep it static. Put the sample and the token's name in the row header's cell, side by side. When rows are long and many, add `highlightRows` rather than `onRowAction`; a row action tells screen readers the row does something.
+    uses:
+      - to: empty-state
+      - to: tooltip
+      - to: type.label.12
+      - to: type.label.14
+      - to: color.divider.primary
+      - to: color.divider.secondary
+      - to: color.bg.secondary
+      - to: color.bg.muted
+      - to: color.border.secondary
+      - to: radius.md
+      - to: material.small
+    refs:
+      - href: https://react-spectrum.adobe.com/react-aria/Table.html
+        rel: relates-to
+        note: React Aria's Table, which this builds on.

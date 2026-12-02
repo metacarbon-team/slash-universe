@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: icon-button
+    name: Icon button
+    description: An action shown as an icon alone, like search, close or copy. Its label shows in a tooltip.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: action
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the search, close and copy buttons in the Paper drafts. The muted variant and the xs size from the breadcrumbs' fold and caret.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/icon-button.tsx
+    imports:
+      - platform: react
+        code: import { IconButton } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: How much it stands out.
+        values:
+          - id: ghost
+            description: The default. Gray icon, no fill until hovered.
+          - id: muted
+            description: Quieter than ghost. A tertiary icon, for a button among tertiary text, like a breadcrumb's fold and caret. The same fill on hover.
+          - id: secondary
+            description: Bordered, like a default button.
+          - id: primary
+            description: Solid, inverse. Rare; for a main action that has no room for a label.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: A square control, as wide as it is tall. The icon is 16px at every size.
+        values:
+          - id: md
+            description: 32px. The default.
+          - id: xs
+            description: 24px. In a line of text, like a breadcrumb's fold and caret.
+          - id: sm
+            description: 28px. Inside code blocks, dialog headers and dense rows.
+          - id: lg
+            description: 36px.
+      - kind: boolean
+        traitType: variant
+        id: tooltip
+        name: Tooltip
+        description: Shows the label on hover and focus. On by default.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The icon darkens and a fill appears.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Menu open
+        description: Stays filled while the menu or popover it opens is open.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Gray icon, no hover.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything an icon button has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Variants
+            items:
+              - { label: ghost, example: variants }
+              - { label: muted, example: variants }
+              - { label: secondary, example: variants }
+              - { label: primary, example: variants }
+          - label: Sizes
+            items:
+              - { label: xs, example: sizes }
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: Content
+            items:
+              - { label: Icon, example: variants }
+              - { label: Tooltip, example: tooltip }
+          - label: States
+            items:
+              - label: Hover
+              - label: Pressed
+              - label: Keyboard focus
+              - { label: Menu open, example: states }
+              - { label: Disabled, example: states }
+          - label: Keyboard
+            items:
+              - label: Enter
+              - label: Space
+              - { label: Enter or Space opens the menu it triggers, example: states }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: container
+            definition: A square `size-control-*`, 24 to 36px, `rounded-sm`. One fixed width and height per size, never padding.
+          - term: icon
+            definition: 16px Phosphor, regular weight, at every size.
+          - term: tooltip
+            definition: The label, on hover and keyboard focus.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: needs-label
+            level: must
+            statement: Give every icon button a label that says what it does, like "Search" or "Close".
+            tags: [accessibility]
+          - level: should
+            statement: Use an icon button only when the icon is well known. Otherwise use a button with a label.
+          - level: should
+            statement: Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else.
+          - level: should-not
+            statement: Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: icon-button#needs-label
+            statement: "`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set."
+          - level: should
+            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button.
+    uses:
+      - to: tooltip
+      - to: size.control.xs
+      - to: size.control.md
+      - to: size.icon.md
+      - to: radius.sm
+      - to: icons

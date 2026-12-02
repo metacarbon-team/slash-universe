@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: comments
+    name: Comments
+    description: Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      tags: [pattern]
+      origin:
+        method: generated
+        author: generated
+        note: From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply).
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: CommentPin
+            definition: "The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved."
+          - term: CommentPopup
+            definition: "A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post."
+          - term: Comment
+            definition: "A 20px avatar, the name (`text-label-14-medium`), when (`text-label-12`, tertiary) and what they wrote (`text-body-14`). The thread's first comment has a dark avatar, like its open pin."
+          - term: CommentRow
+            definition: "A thread in a list: avatar, name and when, the first comment cut to three lines in secondary, and where it is with its replies in tertiary. A selected fill for the open thread."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: open-first
+            level: should
+            statement: List open threads by default, newest first; keep resolved ones behind a filter, and their pins hidden until it's on.
+          - id: names
+            level: must
+            statement: Name every pin by who wrote it and where, and every popup by its thread.
+            tags: [accessibility]
+          - level: should
+            statement: Say when a comment came from someone's Claude ("via Claude"), and where a thread is from another version.
+          - level: should
+            statement: Let Enter post and Shift and Enter start a new line; Esc closes the popup.
+          - level: should-not
+            statement: Color pins by person. Pins stay gray; dark marks the open one.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: comments#names
+            statement: Pass `name` and `label` to `CommentPin`, and `aria-label` to `CommentPopup`.
+          - level: must
+            statement: Place a pin with its bottom-left corner on the point, and the popup at `left-8 -top-6` from it. Inside something that zooms, like a canvas board, keep both in a zero-size box at the point that undoes the zoom.
+          - level: should
+            statement: Use `Textarea` for the reply (with a send `IconButton` as its `end`) and, `variant="bare"`, for a new comment, with a `cta` Post button.
+    uses:
+      - to: avatar
+      - to: icon-button
+      - to: button
+      - to: textarea
+      - to: material.popover
+    refs:
+      - href: ../../src/patterns/comments.tsx
+        rel: source
+        role: react

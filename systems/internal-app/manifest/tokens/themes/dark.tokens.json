@@ -1,0 +1,121 @@
+{
+  "$description": "Dark theme. Overrides every semantic color with the same step on the dark scales, and the inverse tokens with the light ones. Also used for an inverse surface: put data-theme=\"dark\" on it.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "primary": { "$value": "{gray-dark.1}" },
+      "secondary": { "$value": "{gray-dark.2}" },
+      "tertiary": { "$value": "{gray-dark.3}" },
+      "muted": { "$value": "{gray-dark.4}" },
+      "selected": { "$value": "{gray-dark.5}" },
+      "inverse": {
+        "primary": { "$value": "{gray.1}" },
+        "secondary": { "$value": "{gray.2}" },
+        "tertiary": { "$value": "{gray.3}" }
+      },
+      "overlay": { "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.6, "hex": "#000000" } },
+      "info": { "$value": "{blue-dark.3}" },
+      "info-solid": { "$value": "{blue-dark.9}" },
+      "success": { "$value": "{green-dark.3}" },
+      "success-solid": { "$value": "{green-dark.9}" },
+      "warning": { "$value": "{orange-dark.3}" },
+      "warning-solid": { "$value": "{orange-dark.9}" },
+      "danger": { "$value": "{red-dark.3}" },
+      "danger-solid": { "$value": "{red-dark.9}" },
+      "danger-bold": { "$value": "{red.10}" },
+      "danger-bold-hover": { "$value": "{red.11}" }
+    },
+    "content": {
+      "primary": { "$value": "{gray-dark.12}" },
+      "secondary": { "$value": "{gray-dark.11}" },
+      "tertiary": { "$value": "{gray-dark.10}" },
+      "disabled": { "$value": "{gray-dark.8}" },
+      "on-solid": { "$value": "{gray.1}" },
+      "inverse": {
+        "primary": { "$value": "{gray.12}" },
+        "secondary": { "$value": "{gray.11}" },
+        "tertiary": { "$value": "{gray.10}" }
+      },
+      "info": { "$value": "{blue-dark.11}" },
+      "success": { "$value": "{green-dark.11}" },
+      "warning": { "$value": "{orange-dark.11}" },
+      "danger": { "$value": "{red-dark.11}" }
+    },
+    "border": {
+      "primary": { "$value": "{gray-dark.8}" },
+      "secondary": { "$value": "{gray-dark.7}" },
+      "tertiary": { "$value": "{gray-dark.6}" },
+      "inverse": { "$value": "{gray.7}" },
+      "info": { "$value": "{blue-dark.7}" },
+      "success": { "$value": "{green-dark.7}" },
+      "warning": { "$value": "{orange-dark.7}" },
+      "danger": { "$value": "{red-dark.7}" }
+    },
+    "divider": {
+      "primary": { "$value": "{gray-dark.6}" },
+      "secondary": { "$value": "{gray-dark.5}" }
+    },
+    "ring": {
+      "default": { "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.15, "hex": "#ffffff" } },
+      "info": { "$value": "{blue-dark.7}" },
+      "success": { "$value": "{green-dark.7}" },
+      "warning": { "$value": "{orange-dark.7}" },
+      "danger": { "$value": "{red-dark.7}" }
+    },
+    "focus": { "$value": "{blue-dark.9}" },
+    "selection": { "$value": "{gray-dark.7}" },
+    "code": {
+      "keyword": { "$value": { "colorSpace": "oklch", "components": [0.69, 0.213, 3.6], "hex": "#ff518d" } },
+      "string": { "$value": { "colorSpace": "oklch", "components": [0.732, 0.211, 148.1], "hex": "#02ca53" } },
+      "component": { "$value": { "colorSpace": "oklch", "components": [0.732, 0.211, 148.1], "hex": "#02ca53" } },
+      "property": { "$value": { "colorSpace": "oklch", "components": [0.694, 0.196, 22], "hex": "#ff5e63" } }
+    }
+  },
+  "material": {
+    "$type": "shadow",
+    "$description": "Dark materials: a white ring, and stronger black shadows, since soft shadows barely show on a dark page.",
+    "small": {
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.24, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }
+      ]
+    },
+    "medium": {
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.24, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.24, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 8, "unit": "px" }, "spread": { "value": -2, "unit": "px" } }
+      ]
+    },
+    "large": {
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.24, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.32, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": -4, "unit": "px" } }
+      ]
+    },
+    "tooltip": {
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.32, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.32, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 8, "unit": "px" }, "spread": { "value": -2, "unit": "px" } }
+      ]
+    },
+    "popover": {
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.24, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.32, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": -4, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.4, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 16, "unit": "px" }, "blur": { "value": 24, "unit": "px" }, "spread": { "value": -8, "unit": "px" } }
+      ]
+    },
+    "modal": {
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.24, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 8, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.4, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 16, "unit": "px" }, "blur": { "value": 32, "unit": "px" }, "spread": { "value": -8, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.48, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 32, "unit": "px" }, "blur": { "value": 64, "unit": "px" }, "spread": { "value": -16, "unit": "px" } }
+      ]
+    }
+  }
+}

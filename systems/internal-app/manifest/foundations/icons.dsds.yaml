@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: icons
+    name: Icons
+    description: Phosphor icons, regular weight, in the color of the text next to them.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: generated
+        author: generated
+        note: Matches the icons in the Review app screens in Paper.
+    sections:
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: must
+            statement: Use Phosphor's regular weight. Fill is for a selected state only.
+          - level: should
+            statement: Use 16px by default, 12px inside badges and next to small text.
+          - level: must
+            statement: Give an icon-only control an accessible name.
+            tags:
+              - accessibility
+          - level: should-not
+            statement: Color an icon on its own. It takes the content color of the text beside it, or the status content color inside a status badge.
+          - level: may
+            statement: Show a service's own logo, in its own colors, for a link to Linear, Notion, Loom or Paper.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Import icons from `@phosphor-icons/react` and size them with `size-icon-md` or `size-icon-sm`. Don't use another icon set.
+    uses:
+      - to: size.icon.md
+      - to: size.icon.sm
+    refs:
+      - href: https://phosphoricons.com
+        rel: source
+        note: The icon set.
+      - href: npm:@phosphor-icons/react
+        rel: source
+        role: package

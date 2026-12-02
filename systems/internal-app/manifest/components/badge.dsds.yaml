@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: badge
+    name: Badge
+    description: A short label on a row or a title, like an area, a version or a state. A quiet fill by default, outlined to stand out a little. Neutral unless a tone marks a state.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the area, status and off-system labels in the Paper drafts.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/badge.tsx
+    imports:
+      - platform: react
+        code: import { Badge } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: A quiet fill, or a fill with a border.
+        values:
+          - id: default
+            description: The one to use. A fill and no edge, quiet in tables and rows.
+          - id: outlined
+            description: Adds a border in the tone's color, on white for neutral. To stand out a little, like a version after a title or a new feature.
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: Neutral, or a status color that marks a state.
+        values:
+          - id: neutral
+            description: The default. Gray. Areas, roles, versions.
+          - id: info
+            description: Blue. Work in progress, like Claude building.
+          - id: success
+            description: Green. Approved or live.
+          - id: warning
+            description: Orange. Flags and pending work, like off-system checks.
+          - id: danger
+            description: Red. Errors and failed checks.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        values:
+          - id: md
+            description: 22px tall. The default.
+          - id: sm
+            description: 16px tall. Inline with 14px text, like next to a canvas title.
+        description: Grows from padding and its text style.
+      - kind: enum
+        traitType: variant
+        id: dot
+        name: Status dot
+        description: A dot before the label on a neutral badge, like "● Live". The quiet way to show a state.
+        values:
+          - id: success
+            description: Green dot.
+          - id: info
+            description: Blue dot.
+          - id: warning
+            description: Orange dot.
+          - id: danger
+            description: Red dot.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A 12px icon before the label.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: container
+            definition: "`rounded-sm` and a 1px border, transparent by default. Default: `bg-muted` on neutral, the status background in a tone. Outlined: `border-tertiary` on `bg-primary` for neutral, the status border on the status background in a tone."
+          - term: dot or icon
+            definition: Optional. A 6px status dot, or a 12px icon.
+          - term: label
+            definition: One or two words. `text-label-12`, or `text-label-11-medium` at small.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: color-is-state
+            level: must
+            statement: Use a status color only for a state. Areas, roles and versions are neutral.
+          - level: should
+            statement: Use the default for most badges, in tables, rows and menus. Use outlined to stand out a little, like a version after a title or a new feature.
+          - level: should
+            statement: Prefer a neutral badge with a status dot over a status tone when there are many on screen.
+          - level: should-not
+            statement: Mix default and outlined badges in one row or column.
+          - level: should-not
+            statement: Put more than two badges after a title.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: badge#color-is-state
+            statement: Use `tone` for a status badge and `dot` for a status dot on a neutral one. `variant` is only `default` or `outlined`; leave it out for the default. Never color a badge with `className`.
+    uses:
+      - to: color
+      - to: radius.sm
+      - to: type.label.12

@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: popover
+    name: Popover
+    description: A small panel that opens from a button and holds content, like a canvas's links, a filter or a short form. For actions, use a Menu.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the links popover in App tickets in Paper (artboard 1).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/popover.tsx
+    imports:
+      - platform: react
+        code: import { Popover, PopoverTrigger, PopoverPopup } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: title
+        name: Heading row
+        description: A small heading, with an optional count. Also names the popover for screen readers.
+      - kind: enum
+        traitType: variant
+        id: side
+        name: Side
+        description: Where it opens. Flips if there's no room.
+        values:
+          - id: bottom
+            description: The default.
+          - id: top
+            description: Above, like from the account box.
+          - id: left
+            description: To the left.
+          - id: right
+            description: To the right.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Fades in. Focus moves inside; Escape or a click outside closes it.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: trigger
+            definition: Any Button or IconButton.
+          - term: popup
+            definition: "`w-popover`, `bg-primary`, `rounded-md`, `material-popover`, 4px padding."
+          - term: heading
+            definition: Optional. `text-label-12-medium`, tertiary, with a count at the end.
+          - term: content
+            definition: Rows, a short form, or details.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Keep it small enough to read without scrolling. A longer task belongs in a Dialog or a side panel.
+          - level: should
+            statement: Open it next to what it's about, like a canvas's links from its row.
+          - level: must-not
+            statement: Open a popover from a hover. It opens on click, so touch and keyboard work too.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Render the trigger through `PopoverTrigger`'s `render` prop. Put content in `PopoverPopup`, with `title` when it has a heading.
+          - level: should
+            statement: Inside, size rows from padding like menu items (`px-2 py-1.5 rounded-sm`); don't add another border or material.
+    uses:
+      - to: material.popover
+      - to: size.popover
+      - to: radius.md

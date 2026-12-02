@@ -1,0 +1,63 @@
+{
+  "$description": "Materials: the edge and lift of a surface, as one box-shadow. Each is a transparent ring (first layer, 1px or 0.5px with material-thin) plus one or more soft shadows. Three base materials for surfaces on the page, three floating ones for surfaces above it. Light theme; themes/dark.tokens.json has the dark ones.",
+  "ring": {
+    "width": {
+      "$type": "dimension",
+      "$description": "How thick a material's ring is. Every material uses the default; material-thin swaps it on one element.",
+      "default": { "$value": { "value": 1, "unit": "px" }, "$description": "The ring of every material." },
+      "thin": { "$value": { "value": 0.5, "unit": "px" }, "$description": "A hairline ring: one device pixel on a high-density screen. material-thin." }
+    }
+  },
+  "material": {
+    "$type": "shadow",
+    "small": {
+      "$description": "Base. Panels and cards that sit on the page.",
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.04, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }
+      ]
+    },
+    "medium": {
+      "$description": "Base. A card that stands out a little, or a hovered small card.",
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.04, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.04, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 8, "unit": "px" }, "spread": { "value": -2, "unit": "px" } }
+      ]
+    },
+    "large": {
+      "$description": "Base. The most prominent surface on a page, like a featured card or a selected frame.",
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.04, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.06, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": -4, "unit": "px" } }
+      ]
+    },
+    "tooltip": {
+      "$description": "Floating. Tooltips: small and close to what they describe.",
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.06, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.06, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 8, "unit": "px" }, "spread": { "value": -2, "unit": "px" } }
+      ]
+    },
+    "popover": {
+      "$description": "Floating. Popovers, menus, selects and the space switcher.",
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.04, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.06, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": -4, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.08, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 16, "unit": "px" }, "blur": { "value": 24, "unit": "px" }, "spread": { "value": -8, "unit": "px" } }
+      ]
+    },
+    "modal": {
+      "$description": "Floating. Dialogs, sheets, overlays and full-screen views like Present.",
+      "$value": [
+        { "color": "{color.ring.default}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": "{ring.width.default}" },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.04, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 8, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.08, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 16, "unit": "px" }, "blur": { "value": 32, "unit": "px" }, "spread": { "value": -8, "unit": "px" } },
+        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.12, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 32, "unit": "px" }, "blur": { "value": 64, "unit": "px" }, "spread": { "value": -16, "unit": "px" } }
+      ]
+    }
+  }
+}

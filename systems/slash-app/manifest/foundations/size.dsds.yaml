@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: size
+    name: Sizes
+    description: Icon sizes and the sidebar's widths. Controls take Tailwind's step, 24, 32 and 40px for small, medium and large, as in Slash's components.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: extracted
+        author: generated
+        note: >-
+          Copied as data from Slash's design system v2 (--spacing-icons-*) and its custom styles
+          (--spacing-sidebar-width, --spacing-sidebar-collapsed-width, --spacing-icons-xxs). Drift: none.
+    sections:
+      - kind: definitions
+        for: all
+        title: Controls
+        items:
+          - term: small
+            definition: "24px, `h-6`. Small buttons, extra small inputs."
+          - term: medium
+            definition: "32px, `h-8`. The default button and a small input."
+          - term: large
+            definition: "40px, `h-10`. Large buttons and the default input and select."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: icon-sizes
+            level: should
+            statement: Size icons at 16px (md) next to body text and in medium controls, 14px (sm) in small ones, 20px (lg) in large ones.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            refines:
+              - to: size#icon-sizes
+            statement: "Icons are `size-icons-{size}`, like `size-icons-md`. The sidebar is `w-sidebar-width`, or `w-sidebar-collapsed-width` collapsed. Controls and rows use the 4px step, `h-8` and `h-10`."
+    uses:
+      - to: space
+
+  # Tokens
+  - kind: token
+    id: size.icons.xxs
+    name: Icons xxs
+    description: Dots and tiny marks.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/xxs
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-xxs } }
+  - kind: token
+    id: size.icons.xs
+    name: Icons xs
+    description: "Inside a tag, like its remove button."
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/xs
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-xs } }
+  - kind: token
+    id: size.icons.sm
+    name: Icons sm
+    description: Small buttons and menu items.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/sm
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-sm } }
+  - kind: token
+    id: size.icons.md
+    name: Icons md
+    description: "The default: buttons, inputs, nav items."
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/md
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-md } }
+  - kind: token
+    id: size.icons.m
+    name: Icons m
+    description: Between medium and large.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/m
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-m } }
+  - kind: token
+    id: size.icons.lg
+    name: Icons lg
+    description: Large and extra large buttons.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/lg
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-lg } }
+  - kind: token
+    id: size.icons.xl
+    name: Icons xl
+    description: Feature icons in a row.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/xl
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-xl } }
+  - kind: token
+    id: size.icons.2xl
+    name: Icons 2xl
+    description: Empty states.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/2xl
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-2xl } }
+  - kind: token
+    id: size.icons.3xl
+    name: Icons 3xl
+    description: Large illustrations.
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/icons/3xl
+    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: size-icons-3xl } }
+  - kind: token
+    id: size.sidebar.width
+    name: Sidebar width
+    description: "Open: w-sidebar-width."
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/sidebar/width
+    metadata: { group: size.sidebar, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: w-sidebar-width } }
+  - kind: token
+    id: size.sidebar.collapsed-width
+    name: Sidebar collapsed-width
+    description: "Collapsed to icons: w-sidebar-collapsed-width."
+    tokenType: dimension
+    source: ../tokens/size.tokens.json#/size/sidebar/collapsed-width
+    metadata: { group: size.sidebar, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: w-sidebar-collapsed-width } }

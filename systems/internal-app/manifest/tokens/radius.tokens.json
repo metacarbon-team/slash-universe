@@ -1,0 +1,12 @@
+{
+  "$description": "Corner radii. Most UI is 4px; larger surfaces can go to 12 or 16.",
+  "radius": {
+    "$type": "dimension",
+    "xs": { "$value": { "value": 3, "unit": "px" }, "$description": "Things nested inside a 4px control: a segment, a keyboard hint." },
+    "sm": { "$value": { "value": 4, "unit": "px" }, "$description": "The default: panels, buttons, inputs, badges, menus, dialogs." },
+    "md": { "$value": { "value": 8, "unit": "px" }, "$description": "Square avatars, avatar tiles and small cards." },
+    "lg": { "$value": { "value": 12, "unit": "px" }, "$description": "Cards and larger floating surfaces." },
+    "xl": { "$value": { "value": 16, "unit": "px" }, "$description": "The largest surfaces, like a sheet or a full-bleed preview frame." },
+    "full": { "$value": { "value": 9999, "unit": "px" }, "$description": "Circles, like status dots and round avatars." }
+  }
+}

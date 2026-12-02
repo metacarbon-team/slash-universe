@@ -1,0 +1,112 @@
+"use client";
+
+// A system's components on a canvas, in a sandboxed frame that loads the system's latest published
+// version, so a system other than Internal app never shares the page's styles. The frame has no
+// origin of its own and gets its files through short-lived signed links (loadSystemFrame), the same
+// way a prototype does. The page sends the frame what to render; the frame says how tall it is. It
+// follows the page's theme (data-theme on <html>).
+//
+//   <SystemFrame system="slash-app" version="0.1.0" items={[{ caption: "solid-cta", tree: h("Button", …) }]} />
+
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { newNonce, systemDocument } from "@/components/frames/frame-document";
+import { loadSystemFrame } from "./actions";
+import { SYSTEM_FRAME_CSS, systemRenderer, treeIcons } from "./frame-document";
+import type { FrameItem } from "./tree";
+
+type Theme = "light" | "dark";
+
+function subscribeTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+const readTheme = (): Theme => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+export type SystemFrameProps = {
+  system: string;
+  /** The version the page describes; the frame loads the latest published one. */
+  version: string;
+  items: FrameItem[];
+  /** "row": things in a row with captions, like a canvas. "fill": one thing, full width, like a page. */
+  layout?: "row" | "fill";
+  /** At least this tall, for things that open over the frame, like a select's list or a panel. */
+  minHeight?: number;
+  /** What the frame shows, for screen readers. */
+  title: string;
+};
+
+export function SystemFrame({ system, items, layout = "row", minHeight = 0, title }: SystemFrameProps) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [height, setHeight] = useState(0);
+  const [doc, setDoc] = useState<string | null>(null);
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as Theme);
+
+  // The icons the frame's import map lists. It only grows: a playground that picks a new icon
+  // reloads the frame once, with the new one listed.
+  const needed = useMemo(() => [...treeIcons(items)].sort(), [items]);
+  const [icons, setIcons] = useState<string[]>(needed);
+  const missing = needed.filter((n) => !icons.includes(n));
+  if (missing.length) setIcons([...icons, ...missing].sort());
+  const iconKey = icons.join(",");
+
+  useEffect(() => {
+    let live = true;
+    loadSystemFrame(system, iconKey ? iconKey.split(",") : []).then(
+      (result) => {
+        if (!live) return;
+        if ("problem" in result) setFailed(result.problem ?? "Not published");
+        else {
+          setReady(false);
+          setDoc(systemDocument(result, systemRenderer(), SYSTEM_FRAME_CSS, newNonce()));
+        }
+      },
+      () => live && setFailed("Couldn't get the frame's files."),
+    );
+    return () => {
+      live = false;
+    };
+  }, [system, iconKey]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== ref.current?.contentWindow || !event.data) return;
+      const { source, type } = event.data as { source?: string; type?: string; height?: number; message?: string };
+      if (source === "system" && type === "ready") setReady(true);
+      if (source === "system" && type === "size") setHeight(event.data.height);
+      if (source === "prototype" && type === "error") setFailed(String(event.data.message ?? "It didn't load."));
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  // Send only when what's drawn changes; a playground re-renders on every value.
+  const payload = JSON.stringify({ items, layout, theme });
+  useEffect(() => {
+    if (ready) ref.current?.contentWindow?.postMessage({ type: "render", ...JSON.parse(payload) }, "*");
+  }, [ready, payload]);
+
+  if (failed) {
+    return (
+      <p className="text-body-13 text-secondary">
+        Couldn&apos;t show {system}&apos;s components: {failed}
+      </p>
+    );
+  }
+  return (
+    <iframe
+      ref={ref}
+      title={title}
+      // No allow-same-origin: what runs here gets no origin of its own, so it can't reach the app's
+      // cookies, storage or pages. Its files come from signed links its policy lists.
+      sandbox="allow-scripts"
+      srcDoc={doc ?? undefined}
+      // Transparent, so the canvas's dot grid shows through. Its color scheme follows the page's, and
+      // the frame's own follows the same theme, so the browser never paints it an opaque backdrop.
+      className="block w-full border-0 bg-transparent"
+      style={{ height: Math.max(height, minHeight, ready ? 0 : 40) }}
+    />
+  );
+}

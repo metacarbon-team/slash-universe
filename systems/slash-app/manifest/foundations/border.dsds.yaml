@@ -1,0 +1,1178 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: border
+    name: Borders
+    description: Edges and dividers. Slash draws a 1px border in a semantic border color around controls, tags, tables and panels, and lifts controls with a small shadow on top of it.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: extracted
+        author: generated
+        note: >-
+          Border colors copied as data from Slash's design system v2 (border-color-*); divide, outline and ring colors
+          there are copies of the border colors, so here dividers use divide-* on the same tokens and focus has its own
+          token. Slash's border widths (border-1, border-2 in its spacing tokens) are Tailwind's border and border-2,
+          so they have no tokens.
+    sections:
+      - kind: definitions
+        for: all
+        title: Widths
+        items:
+          - term: "1px"
+            definition: "`border`. Every control, tag, table and panel edge."
+          - term: "2px"
+            definition: "`border-2`, or `outline-2` for focus. The selected tab's underline is 2px too."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: border-normal
+            level: should
+            statement: Edge inputs, selects, tables and panels with neutral normal (`border-neutral-normal-default`), and step to hover with the control.
+          - level: should
+            statement: Use subtle for the edge of a filled control, like a solid neutral button, so it reads as one shape.
+          - level: should
+            statement: Put a focused input's border in accent bold (`border-accent-bold-default`), and an invalid one's in danger bold.
+          - level: should
+            statement: Divide rows and sections with `divide-neutral-normal-default` or a `border-b` in the same color.
+          - level: must-not
+            statement: Write a hex or palette color on a border. Use a border token, or `border-transparent` to hold the space.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            refines:
+              - to: border#border-normal
+            statement: "Border colors are `border-{family}-{emphasis}-{state}`, like `border-neutral-normal-default` and `hover:border-neutral-normal-hover`; dividers take the same names with `divide-`. Widths are Tailwind's `border` and `border-2`."
+    uses:
+      - to: color
+
+  # Borders
+  - kind: token
+    id: color.border.neutral.subtle.default
+    name: Border neutral subtle default
+    description: Neutral subtle border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/subtle/default
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-subtle-default } }
+  - kind: token
+    id: color.border.neutral.subtle.hover
+    name: Border neutral subtle hover
+    description: "Neutral subtle border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/subtle/hover
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-subtle-hover } }
+  - kind: token
+    id: color.border.neutral.subtle.active
+    name: Border neutral subtle active
+    description: "Neutral subtle border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/subtle/active
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-subtle-active } }
+  - kind: token
+    id: color.border.neutral.subtle.disabled
+    name: Border neutral subtle disabled
+    description: "Neutral subtle border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/subtle/disabled
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-subtle-disabled } }
+  - kind: token
+    id: color.border.neutral.normal.default
+    name: Border neutral normal default
+    description: Neutral normal border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/normal/default
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-normal-default } }
+  - kind: token
+    id: color.border.neutral.normal.hover
+    name: Border neutral normal hover
+    description: "Neutral normal border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/normal/hover
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-normal-hover } }
+  - kind: token
+    id: color.border.neutral.normal.active
+    name: Border neutral normal active
+    description: "Neutral normal border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/normal/active
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-normal-active } }
+  - kind: token
+    id: color.border.neutral.normal.disabled
+    name: Border neutral normal disabled
+    description: "Neutral normal border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/normal/disabled
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-normal-disabled } }
+  - kind: token
+    id: color.border.neutral.prominent.default
+    name: Border neutral prominent default
+    description: Neutral prominent border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/prominent/default
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-prominent-default } }
+  - kind: token
+    id: color.border.neutral.prominent.hover
+    name: Border neutral prominent hover
+    description: "Neutral prominent border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/prominent/hover
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-prominent-hover } }
+  - kind: token
+    id: color.border.neutral.prominent.active
+    name: Border neutral prominent active
+    description: "Neutral prominent border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/prominent/active
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-prominent-active } }
+  - kind: token
+    id: color.border.neutral.prominent.disabled
+    name: Border neutral prominent disabled
+    description: "Neutral prominent border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/prominent/disabled
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-prominent-disabled } }
+  - kind: token
+    id: color.border.neutral.muted.default
+    name: Border neutral muted default
+    description: Neutral muted border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/muted/default
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-muted-default } }
+  - kind: token
+    id: color.border.neutral.muted.hover
+    name: Border neutral muted hover
+    description: "Neutral muted border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/muted/hover
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-muted-hover } }
+  - kind: token
+    id: color.border.neutral.muted.active
+    name: Border neutral muted active
+    description: "Neutral muted border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/muted/active
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-muted-active } }
+  - kind: token
+    id: color.border.neutral.muted.disabled
+    name: Border neutral muted disabled
+    description: "Neutral muted border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/muted/disabled
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-muted-disabled } }
+  - kind: token
+    id: color.border.neutral.bold.default
+    name: Border neutral bold default
+    description: Neutral bold border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/bold/default
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-bold-default } }
+  - kind: token
+    id: color.border.neutral.bold.hover
+    name: Border neutral bold hover
+    description: "Neutral bold border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/bold/hover
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-bold-hover } }
+  - kind: token
+    id: color.border.neutral.bold.active
+    name: Border neutral bold active
+    description: "Neutral bold border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/bold/active
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-bold-active } }
+  - kind: token
+    id: color.border.neutral.bold.disabled
+    name: Border neutral bold disabled
+    description: "Neutral bold border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/bold/disabled
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-bold-disabled } }
+  - kind: token
+    id: color.border.neutral.bolder.default
+    name: Border neutral bolder default
+    description: Neutral bolder border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/bolder/default
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-bolder-default } }
+  - kind: token
+    id: color.border.neutral.bolder.hover
+    name: Border neutral bolder hover
+    description: "Neutral bolder border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/bolder/hover
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-bolder-hover } }
+  - kind: token
+    id: color.border.neutral.bolder.active
+    name: Border neutral bolder active
+    description: "Neutral bolder border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/bolder/active
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-bolder-active } }
+  - kind: token
+    id: color.border.neutral.bolder.disabled
+    name: Border neutral bolder disabled
+    description: "Neutral bolder border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/bolder/disabled
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-bolder-disabled } }
+  - kind: token
+    id: color.border.accent.subtle.default
+    name: Border accent subtle default
+    description: Accent subtle border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/subtle/default
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-subtle-default } }
+  - kind: token
+    id: color.border.accent.subtle.hover
+    name: Border accent subtle hover
+    description: "Accent subtle border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/subtle/hover
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-subtle-hover } }
+  - kind: token
+    id: color.border.accent.subtle.active
+    name: Border accent subtle active
+    description: "Accent subtle border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/subtle/active
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-subtle-active } }
+  - kind: token
+    id: color.border.accent.subtle.disabled
+    name: Border accent subtle disabled
+    description: "Accent subtle border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/subtle/disabled
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-subtle-disabled } }
+  - kind: token
+    id: color.border.accent.normal.default
+    name: Border accent normal default
+    description: Accent normal border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/normal/default
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-normal-default } }
+  - kind: token
+    id: color.border.accent.normal.hover
+    name: Border accent normal hover
+    description: "Accent normal border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/normal/hover
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-normal-hover } }
+  - kind: token
+    id: color.border.accent.normal.active
+    name: Border accent normal active
+    description: "Accent normal border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/normal/active
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-normal-active } }
+  - kind: token
+    id: color.border.accent.normal.disabled
+    name: Border accent normal disabled
+    description: "Accent normal border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/normal/disabled
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-normal-disabled } }
+  - kind: token
+    id: color.border.accent.prominent.default
+    name: Border accent prominent default
+    description: Accent prominent border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/prominent/default
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-prominent-default } }
+  - kind: token
+    id: color.border.accent.prominent.hover
+    name: Border accent prominent hover
+    description: "Accent prominent border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/prominent/hover
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-prominent-hover } }
+  - kind: token
+    id: color.border.accent.prominent.active
+    name: Border accent prominent active
+    description: "Accent prominent border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/prominent/active
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-prominent-active } }
+  - kind: token
+    id: color.border.accent.prominent.disabled
+    name: Border accent prominent disabled
+    description: "Accent prominent border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/prominent/disabled
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-prominent-disabled } }
+  - kind: token
+    id: color.border.accent.bold.default
+    name: Border accent bold default
+    description: Accent bold border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/bold/default
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-bold-default } }
+  - kind: token
+    id: color.border.accent.bold.hover
+    name: Border accent bold hover
+    description: "Accent bold border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/bold/hover
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-bold-hover } }
+  - kind: token
+    id: color.border.accent.bold.active
+    name: Border accent bold active
+    description: "Accent bold border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/bold/active
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-bold-active } }
+  - kind: token
+    id: color.border.accent.bold.disabled
+    name: Border accent bold disabled
+    description: "Accent bold border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/bold/disabled
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-bold-disabled } }
+  - kind: token
+    id: color.border.accent.bolder.default
+    name: Border accent bolder default
+    description: Accent bolder border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/bolder/default
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-bolder-default } }
+  - kind: token
+    id: color.border.accent.bolder.hover
+    name: Border accent bolder hover
+    description: "Accent bolder border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/bolder/hover
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-bolder-hover } }
+  - kind: token
+    id: color.border.accent.bolder.active
+    name: Border accent bolder active
+    description: "Accent bolder border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/bolder/active
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-bolder-active } }
+  - kind: token
+    id: color.border.accent.bolder.disabled
+    name: Border accent bolder disabled
+    description: "Accent bolder border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/accent/bolder/disabled
+    metadata: { group: color.border.accent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-accent-bolder-disabled } }
+  - kind: token
+    id: color.border.success.subtle.default
+    name: Border success subtle default
+    description: Success subtle border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/subtle/default
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-subtle-default } }
+  - kind: token
+    id: color.border.success.subtle.hover
+    name: Border success subtle hover
+    description: "Success subtle border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/subtle/hover
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-subtle-hover } }
+  - kind: token
+    id: color.border.success.subtle.active
+    name: Border success subtle active
+    description: "Success subtle border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/subtle/active
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-subtle-active } }
+  - kind: token
+    id: color.border.success.subtle.disabled
+    name: Border success subtle disabled
+    description: "Success subtle border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/subtle/disabled
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-subtle-disabled } }
+  - kind: token
+    id: color.border.success.normal.default
+    name: Border success normal default
+    description: Success normal border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/normal/default
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-normal-default } }
+  - kind: token
+    id: color.border.success.normal.hover
+    name: Border success normal hover
+    description: "Success normal border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/normal/hover
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-normal-hover } }
+  - kind: token
+    id: color.border.success.normal.active
+    name: Border success normal active
+    description: "Success normal border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/normal/active
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-normal-active } }
+  - kind: token
+    id: color.border.success.normal.disabled
+    name: Border success normal disabled
+    description: "Success normal border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/normal/disabled
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-normal-disabled } }
+  - kind: token
+    id: color.border.success.prominent.default
+    name: Border success prominent default
+    description: Success prominent border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/prominent/default
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-prominent-default } }
+  - kind: token
+    id: color.border.success.bold.default
+    name: Border success bold default
+    description: Success bold border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/bold/default
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-bold-default } }
+  - kind: token
+    id: color.border.success.bold.hover
+    name: Border success bold hover
+    description: "Success bold border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/bold/hover
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-bold-hover } }
+  - kind: token
+    id: color.border.success.bold.active
+    name: Border success bold active
+    description: "Success bold border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/bold/active
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-bold-active } }
+  - kind: token
+    id: color.border.success.bold.disabled
+    name: Border success bold disabled
+    description: "Success bold border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/bold/disabled
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-bold-disabled } }
+  - kind: token
+    id: color.border.success.prominent.hover
+    name: Border success prominent hover
+    description: "Success prominent border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/prominent/hover
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-prominent-hover } }
+  - kind: token
+    id: color.border.success.prominent.active
+    name: Border success prominent active
+    description: "Success prominent border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/prominent/active
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-prominent-active } }
+  - kind: token
+    id: color.border.success.prominent.disabled
+    name: Border success prominent disabled
+    description: "Success prominent border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/success/prominent/disabled
+    metadata: { group: color.border.success, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-success-prominent-disabled } }
+  - kind: token
+    id: color.border.warning.subtle.default
+    name: Border warning subtle default
+    description: Warning subtle border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/subtle/default
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-subtle-default } }
+  - kind: token
+    id: color.border.warning.subtle.hover
+    name: Border warning subtle hover
+    description: "Warning subtle border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/subtle/hover
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-subtle-hover } }
+  - kind: token
+    id: color.border.warning.subtle.active
+    name: Border warning subtle active
+    description: "Warning subtle border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/subtle/active
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-subtle-active } }
+  - kind: token
+    id: color.border.warning.subtle.disabled
+    name: Border warning subtle disabled
+    description: "Warning subtle border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/subtle/disabled
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-subtle-disabled } }
+  - kind: token
+    id: color.border.warning.normal.default
+    name: Border warning normal default
+    description: Warning normal border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/normal/default
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-normal-default } }
+  - kind: token
+    id: color.border.warning.normal.hover
+    name: Border warning normal hover
+    description: "Warning normal border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/normal/hover
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-normal-hover } }
+  - kind: token
+    id: color.border.warning.normal.active
+    name: Border warning normal active
+    description: "Warning normal border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/normal/active
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-normal-active } }
+  - kind: token
+    id: color.border.warning.normal.disabled
+    name: Border warning normal disabled
+    description: "Warning normal border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/normal/disabled
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-normal-disabled } }
+  - kind: token
+    id: color.border.warning.prominent.default
+    name: Border warning prominent default
+    description: Warning prominent border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/prominent/default
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-prominent-default } }
+  - kind: token
+    id: color.border.warning.prominent.hover
+    name: Border warning prominent hover
+    description: "Warning prominent border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/prominent/hover
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-prominent-hover } }
+  - kind: token
+    id: color.border.warning.prominent.active
+    name: Border warning prominent active
+    description: "Warning prominent border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/prominent/active
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-prominent-active } }
+  - kind: token
+    id: color.border.warning.prominent.disabled
+    name: Border warning prominent disabled
+    description: "Warning prominent border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/warning/prominent/disabled
+    metadata: { group: color.border.warning, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-warning-prominent-disabled } }
+  - kind: token
+    id: color.border.danger.subtle.default
+    name: Border danger subtle default
+    description: Danger subtle border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/subtle/default
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-subtle-default } }
+  - kind: token
+    id: color.border.danger.subtle.hover
+    name: Border danger subtle hover
+    description: "Danger subtle border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/subtle/hover
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-subtle-hover } }
+  - kind: token
+    id: color.border.danger.subtle.active
+    name: Border danger subtle active
+    description: "Danger subtle border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/subtle/active
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-subtle-active } }
+  - kind: token
+    id: color.border.danger.subtle.disabled
+    name: Border danger subtle disabled
+    description: "Danger subtle border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/subtle/disabled
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-subtle-disabled } }
+  - kind: token
+    id: color.border.danger.normal.default
+    name: Border danger normal default
+    description: Danger normal border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/normal/default
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-normal-default } }
+  - kind: token
+    id: color.border.danger.normal.hover
+    name: Border danger normal hover
+    description: "Danger normal border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/normal/hover
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-normal-hover } }
+  - kind: token
+    id: color.border.danger.normal.active
+    name: Border danger normal active
+    description: "Danger normal border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/normal/active
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-normal-active } }
+  - kind: token
+    id: color.border.danger.normal.disabled
+    name: Border danger normal disabled
+    description: "Danger normal border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/normal/disabled
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-normal-disabled } }
+  - kind: token
+    id: color.border.danger.prominent.default
+    name: Border danger prominent default
+    description: Danger prominent border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/prominent/default
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-prominent-default } }
+  - kind: token
+    id: color.border.danger.prominent.hover
+    name: Border danger prominent hover
+    description: "Danger prominent border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/prominent/hover
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-prominent-hover } }
+  - kind: token
+    id: color.border.danger.prominent.active
+    name: Border danger prominent active
+    description: "Danger prominent border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/prominent/active
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-prominent-active } }
+  - kind: token
+    id: color.border.danger.prominent.disabled
+    name: Border danger prominent disabled
+    description: "Danger prominent border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/prominent/disabled
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-prominent-disabled } }
+  - kind: token
+    id: color.border.danger.bold.default
+    name: Border danger bold default
+    description: Danger bold border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/bold/default
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-bold-default } }
+  - kind: token
+    id: color.border.danger.bold.hover
+    name: Border danger bold hover
+    description: "Danger bold border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/bold/hover
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-bold-hover } }
+  - kind: token
+    id: color.border.danger.bold.active
+    name: Border danger bold active
+    description: "Danger bold border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/bold/active
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-bold-active } }
+  - kind: token
+    id: color.border.danger.bold.disabled
+    name: Border danger bold disabled
+    description: "Danger bold border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/bold/disabled
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-bold-disabled } }
+  - kind: token
+    id: color.border.danger.bolder.default
+    name: Border danger bolder default
+    description: Danger bolder border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/bolder/default
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-bolder-default } }
+  - kind: token
+    id: color.border.danger.bolder.hover
+    name: Border danger bolder hover
+    description: "Danger bolder border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/bolder/hover
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-bolder-hover } }
+  - kind: token
+    id: color.border.danger.bolder.active
+    name: Border danger bolder active
+    description: "Danger bolder border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/bolder/active
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-bolder-active } }
+  - kind: token
+    id: color.border.danger.bolder.disabled
+    name: Border danger bolder disabled
+    description: "Danger bolder border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/bolder/disabled
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-bolder-disabled } }
+  - kind: token
+    id: color.border.info.subtle.default
+    name: Border info subtle default
+    description: Info subtle border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/subtle/default
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-subtle-default } }
+  - kind: token
+    id: color.border.info.subtle.hover
+    name: Border info subtle hover
+    description: "Info subtle border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/subtle/hover
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-subtle-hover } }
+  - kind: token
+    id: color.border.info.subtle.active
+    name: Border info subtle active
+    description: "Info subtle border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/subtle/active
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-subtle-active } }
+  - kind: token
+    id: color.border.info.subtle.disabled
+    name: Border info subtle disabled
+    description: "Info subtle border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/subtle/disabled
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-subtle-disabled } }
+  - kind: token
+    id: color.border.info.normal.default
+    name: Border info normal default
+    description: Info normal border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/normal/default
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-normal-default } }
+  - kind: token
+    id: color.border.info.normal.hover
+    name: Border info normal hover
+    description: "Info normal border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/normal/hover
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-normal-hover } }
+  - kind: token
+    id: color.border.info.normal.active
+    name: Border info normal active
+    description: "Info normal border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/normal/active
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-normal-active } }
+  - kind: token
+    id: color.border.info.normal.disabled
+    name: Border info normal disabled
+    description: "Info normal border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/normal/disabled
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-normal-disabled } }
+  - kind: token
+    id: color.border.info.prominent.default
+    name: Border info prominent default
+    description: Info prominent border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/prominent/default
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-prominent-default } }
+  - kind: token
+    id: color.border.info.prominent.hover
+    name: Border info prominent hover
+    description: "Info prominent border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/prominent/hover
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-prominent-hover } }
+  - kind: token
+    id: color.border.info.prominent.active
+    name: Border info prominent active
+    description: "Info prominent border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/prominent/active
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-prominent-active } }
+  - kind: token
+    id: color.border.info.prominent.disabled
+    name: Border info prominent disabled
+    description: "Info prominent border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/prominent/disabled
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-prominent-disabled } }
+  - kind: token
+    id: color.border.danger.boldest.default
+    name: Border danger boldest default
+    description: Danger boldest border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/boldest/default
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-boldest-default } }
+  - kind: token
+    id: color.border.danger.boldest.hover
+    name: Border danger boldest hover
+    description: "Danger boldest border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/boldest/hover
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-boldest-hover } }
+  - kind: token
+    id: color.border.danger.boldest.active
+    name: Border danger boldest active
+    description: "Danger boldest border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/boldest/active
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-boldest-active } }
+  - kind: token
+    id: color.border.danger.boldest.disabled
+    name: Border danger boldest disabled
+    description: "Danger boldest border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/danger/boldest/disabled
+    metadata: { group: color.border.danger, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-danger-boldest-disabled } }
+  - kind: token
+    id: color.border.info.bold.default
+    name: Border info bold default
+    description: Info bold border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/bold/default
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-bold-default } }
+  - kind: token
+    id: color.border.info.bold.hover
+    name: Border info bold hover
+    description: "Info bold border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/bold/hover
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-bold-hover } }
+  - kind: token
+    id: color.border.info.bold.active
+    name: Border info bold active
+    description: "Info bold border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/bold/active
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-bold-active } }
+  - kind: token
+    id: color.border.info.bold.disabled
+    name: Border info bold disabled
+    description: "Info bold border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/bold/disabled
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-bold-disabled } }
+  - kind: token
+    id: color.border.info.bolder.default
+    name: Border info bolder default
+    description: Info bolder border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/bolder/default
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-bolder-default } }
+  - kind: token
+    id: color.border.info.bolder.hover
+    name: Border info bolder hover
+    description: "Info bolder border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/bolder/hover
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-bolder-hover } }
+  - kind: token
+    id: color.border.info.bolder.active
+    name: Border info bolder active
+    description: "Info bolder border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/bolder/active
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-bolder-active } }
+  - kind: token
+    id: color.border.info.bolder.disabled
+    name: Border info bolder disabled
+    description: "Info bolder border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/info/bolder/disabled
+    metadata: { group: color.border.info, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-info-bolder-disabled } }
+  - kind: token
+    id: color.border.neutral.boldest.default
+    name: Border neutral boldest default
+    description: Neutral boldest border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/boldest/default
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-boldest-default } }
+  - kind: token
+    id: color.border.neutral.boldest.hover
+    name: Border neutral boldest hover
+    description: "Neutral boldest border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/boldest/hover
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-boldest-hover } }
+  - kind: token
+    id: color.border.neutral.boldest.active
+    name: Border neutral boldest active
+    description: "Neutral boldest border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/boldest/active
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-boldest-active } }
+  - kind: token
+    id: color.border.neutral.boldest.disabled
+    name: Border neutral boldest disabled
+    description: "Neutral boldest border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/neutral/boldest/disabled
+    metadata: { group: color.border.neutral, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-neutral-boldest-disabled } }
+  - kind: token
+    id: color.border.transparent.subtle.default
+    name: Border transparent subtle default
+    description: "Translucent subtle border, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/subtle/default
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-subtle-default } }
+  - kind: token
+    id: color.border.transparent.subtle.hover
+    name: Border transparent subtle hover
+    description: "Translucent subtle border, on hover, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/subtle/hover
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-subtle-hover } }
+  - kind: token
+    id: color.border.transparent.subtle.active
+    name: Border transparent subtle active
+    description: "Translucent subtle border, while pressed, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/subtle/active
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-subtle-active } }
+  - kind: token
+    id: color.border.transparent.subtle.disabled
+    name: Border transparent subtle disabled
+    description: "Translucent subtle border, when disabled, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/subtle/disabled
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-subtle-disabled } }
+  - kind: token
+    id: color.border.transparent.normal.default
+    name: Border transparent normal default
+    description: "Translucent normal border, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/normal/default
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-normal-default } }
+  - kind: token
+    id: color.border.transparent.normal.hover
+    name: Border transparent normal hover
+    description: "Translucent normal border, on hover, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/normal/hover
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-normal-hover } }
+  - kind: token
+    id: color.border.transparent.normal.active
+    name: Border transparent normal active
+    description: "Translucent normal border, while pressed, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/normal/active
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-normal-active } }
+  - kind: token
+    id: color.border.transparent.normal.disabled
+    name: Border transparent normal disabled
+    description: "Translucent normal border, when disabled, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/normal/disabled
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-normal-disabled } }
+  - kind: token
+    id: color.border.transparent.prominent.default
+    name: Border transparent prominent default
+    description: "Translucent prominent border, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/prominent/default
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-prominent-default } }
+  - kind: token
+    id: color.border.transparent.prominent.hover
+    name: Border transparent prominent hover
+    description: "Translucent prominent border, on hover, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/prominent/hover
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-prominent-hover } }
+  - kind: token
+    id: color.border.transparent.prominent.active
+    name: Border transparent prominent active
+    description: "Translucent prominent border, while pressed, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/prominent/active
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-prominent-active } }
+  - kind: token
+    id: color.border.transparent.prominent.disabled
+    name: Border transparent prominent disabled
+    description: "Translucent prominent border, when disabled, for edges over images or color."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/transparent/prominent/disabled
+    metadata: { group: color.border.transparent, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-transparent-prominent-disabled } }
+  - kind: token
+    id: color.border.button.cta.default
+    name: Border button cta default
+    description: CTA button border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/button/cta/default
+    metadata: { group: color.border.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-button-cta-default } }
+  - kind: token
+    id: color.border.button.cta.hover
+    name: Border button cta hover
+    description: "CTA button border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/button/cta/hover
+    metadata: { group: color.border.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-button-cta-hover } }
+  - kind: token
+    id: color.border.button.cta.active
+    name: Border button cta active
+    description: "CTA button border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/button/cta/active
+    metadata: { group: color.border.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-button-cta-active } }
+  - kind: token
+    id: color.border.button.cta.disabled
+    name: Border button cta disabled
+    description: "CTA button border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/button/cta/disabled
+    metadata: { group: color.border.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-button-cta-disabled } }
+  - kind: token
+    id: color.border.button.destructive.default
+    name: Border button destructive default
+    description: Destructive button border.
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/button/destructive/default
+    metadata: { group: color.border.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-button-destructive-default } }
+  - kind: token
+    id: color.border.button.destructive.hover
+    name: Border button destructive hover
+    description: "Destructive button border, on hover."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/button/destructive/hover
+    metadata: { group: color.border.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-button-destructive-hover } }
+  - kind: token
+    id: color.border.button.destructive.active
+    name: Border button destructive active
+    description: "Destructive button border, while pressed."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/button/destructive/active
+    metadata: { group: color.border.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-button-destructive-active } }
+  - kind: token
+    id: color.border.button.destructive.disabled
+    name: Border button destructive disabled
+    description: "Destructive button border, when disabled."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/border/button/destructive/disabled
+    metadata: { group: color.border.button, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: border-button-destructive-disabled } }

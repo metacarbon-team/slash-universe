@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: input
+    name: Input
+    description: One line of text, like a name, a URL or a search. Sits in a Field, which gives it a label, a hint and an error.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the search and form fields in the Paper drafts; 30px there, 32px here.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/input.tsx
+    imports:
+      - platform: react
+        code: import { Input } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        values:
+          - id: md
+            description: 32px. The default.
+          - id: sm
+            description: 28px. Filters in a dense toolbar.
+          - id: lg
+            description: 36px. Forms in a side panel.
+        description: The control height, shared with Select and Button.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Leading icon
+        description: An icon at the start, like a magnifying glass on search.
+      - kind: boolean
+        traitType: variant
+        id: end
+        name: End slot
+        description: Something at the end, like a shortcut hint, a unit or a clear button.
+      - kind: boolean
+        traitType: state
+        id: placeholder
+        name: Placeholder
+        description: Tertiary text until something is typed. An example, never the label.
+      - kind: boolean
+        traitType: state
+        id: hover
+        description: The border darkens a step.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: A 2px focus ring over the border.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        name: Invalid
+        description: A red border. The Field shows what's wrong under it.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        description: A secondary fill and gray text.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: frame
+            definition: "`h-control-*`, `rounded-sm`, `border-tertiary`, `bg-primary`."
+          - term: leading icon
+            definition: Optional. 16px, tertiary.
+          - term: text
+            definition: "`text-label-14`, or `-13` at small. Placeholder in tertiary."
+          - term: end
+            definition: Optional. A hint, a unit or a button.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: visible-label
+            level: must
+            statement: Give every input a visible label, through a Field. A search box in a toolbar may use its placeholder and an accessible name instead.
+            tags: [accessibility]
+          - level: should
+            statement: Use the placeholder for an example, like "name@slash.com", never for instructions.
+          - level: should
+            statement: Show what's wrong under the field when it's left, not while someone types.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: input#visible-label
+            statement: Wrap an input in `<Field label="…">`. For a search box without a Field, pass `aria-label`.
+          - level: should
+            statement: Use `icon` for a leading icon and `end` for a hint like `<kbd>/</kbd>`; don't position things over the input yourself.
+    uses:
+      - to: field
+      - to: size.control.md
+      - to: color.border.tertiary
+      - to: color.border.danger
+      - to: color.focus

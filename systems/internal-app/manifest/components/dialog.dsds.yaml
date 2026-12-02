@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: dialog
+    name: Dialog
+    description: A focused task above the page, like connecting Claude or confirming a delete. The header, body and actions sit on a white card; an optional tray under it holds one message. The page behind is dimmed until it closes.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From Connect Claude in Paper (artboard 13), then "Dialog · actions in the card" and the in-context screens on the Components page.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/dialog.tsx
+    imports:
+      - platform: react
+        code: import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon tile
+        description: An icon tile before the title.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: One or two sentences under the title.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: Buttons at the end of the card, under the body, the main one last. Back goes first, on the left, in steps.
+      - kind: boolean
+        traitType: variant
+        id: tray
+        name: Tray
+        description: One message under the card, like a status, a warning or what can't be undone. It stays in view while the body scrolls. With nothing to say there's no tray, and the dialog is just the card.
+      - kind: enum
+        traitType: variant
+        id: tray-tone
+        name: Tray tone
+        description: The tray's color, like Badge's tones. A status color only when the message is a state.
+        values:
+          - id: neutral
+            description: The default. `bg-tertiary`, a primary title and secondary text. A note, a status line, key hints or steps.
+          - id: info
+            description: Blue. News, like a guest from outside slash.com.
+          - id: success
+            description: Green. Checks that passed.
+          - id: warning
+            description: Orange. Something to know before going on, like Claude still building a draft.
+          - id: danger
+            description: Red. What can't be undone.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: overlay
+            definition: "`bg-overlay` over the whole page."
+          - term: popup
+            definition: "`w-dialog`, `rounded-lg`, `material-modal`, as tall as the window at most. It clips the card's ring at its edges, so only the line above the tray shows."
+          - term: card
+            definition: "`bg-primary`, `rounded-lg`, `material-small`. Holds the header, the body and the actions."
+          - term: header
+            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right.
+          - term: body
+            definition: The task. 16px at the sides and below. It scrolls when the dialog is taller than the window.
+          - term: actions
+            definition: Optional. Buttons at the end, 8px apart, 16px at the sides and below. With no body they follow the header.
+          - term: tray
+            definition: "Optional. Under the card, tucked 12px behind its bottom corners, 12px top and bottom and 16px at the sides, in `text-body-13`. A 16px icon in a 16 by 20 slot, an optional title in `text-body-13-medium`, and the text; or a row of your own. Neutral is `bg-tertiary`; a tone takes its status background and content color."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a side panel.
+          - level: must
+            statement: Title it with what it does, like "Connect Claude" or "Delete canvas?".
+          - level: must-not
+            statement: Open a dialog from a dialog.
+          - level: should
+            statement: Put the main action last, and Cancel before it. In steps, Back goes first, on the left.
+          - id: one-message
+            level: should
+            statement: Put at most one message in the tray, a sentence or two that matter before the main action, like a status or a warning. Leave the tray out when there's nothing to say.
+          - id: tray-tone-is-state
+            level: must
+            statement: Give the tray a status tone only when its message is a state, and an icon that says the same thing. Everything else is neutral.
+          - level: should-not
+            statement: Put actions or form fields in the tray. A link at the end of a status line is fine.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Use `DialogPopup` with `title`, then `DialogBody`, `DialogActions` and an optional `DialogTray`, as its direct children. Use `DialogClose render={<Button variant="ghost">Cancel</Button>}` for a cancel button.
+          - level: must
+            refines:
+              - to: dialog#tray-tone-is-state
+            statement: Set `tone` on `DialogTray` only for a state, and pass a matching icon, like `tone="warning" icon={<Warning />}`. Never color the tray with `className`.
+          - level: should
+            statement: For a delete confirmation, leave out the body; the actions' last button is `variant="danger-bold"` and says what it deletes, the button that opened the dialog is `variant="danger"`, and a `tone="danger"` tray says what can't be undone.
+          - level: should
+            refines:
+              - to: dialog#one-message
+            statement: For a message, pass `icon`, an optional `title` and the text as children. For a row of your own, like a status dot, its text and a link, leave out `title` and pass the row as children.
+    uses:
+      - to: avatar
+      - to: icon-button
+      - to: button
+      - to: material.modal
+      - to: material.small
+      - to: radius.lg
+      - to: size.dialog
+      - to: color.bg.overlay
+      - to: color.bg.primary
+      - to: color.bg.tertiary
+      - to: color.bg.info
+      - to: color.bg.success
+      - to: color.bg.warning
+      - to: color.bg.danger

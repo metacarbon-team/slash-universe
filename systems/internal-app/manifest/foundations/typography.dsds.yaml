@@ -1,0 +1,267 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: typography
+    name: Typography
+    description: Geist and Geist Mono. Three groups (heading, label and body), each a set of sizes. A class composes group, size and weight, and label and body come in mono too.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: generated
+        author: generated
+        note: Structure follows the Geist design system; sizes from the Review app screens in Paper.
+    sections:
+      - kind: definitions
+        for: all
+        title: How a class is built
+        description: "`text-` + optional `mono-` + group + size + optional weight. Like `text-label-14`, `text-heading-18-semibold`, `text-mono-label-12-medium`."
+        items:
+          - term: heading
+            definition: Titles of pages, panels and sections. Tight line height, tighter tracking as it grows. 16, 18, 20, 24, 28, 32.
+          - term: label
+            definition: A single line of UI, like a button, nav item, table cell, badge or count. The default for app text. 10, 11, 12, 13, 14, 16, 18, 20.
+          - term: body
+            definition: Text that runs over more than one line, like a description, comment or guideline. Looser line height. 12, 13, 14, 16, 18, 20.
+          - term: size
+            definition: The font size in pixels. Line height and tracking come with it.
+          - term: weight
+            definition: Normal (400) by default. Add `-medium` (500) or `-semibold` (600).
+          - term: mono
+            definition: "`text-mono-label-*` and `text-mono-body-*` set Geist Mono with the same size and line height, and no tracking. Headings have no mono."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: text-style-only
+            level: must
+            statement: Use a text style class. Never set a font size, line height, letter spacing or weight on its own.
+          - level: should
+            statement: Use label for anything on one line, body for anything that wraps, and heading for titles.
+          - level: should
+            statement: Keep text at normal weight. Use medium for names and labels that need to stand out, semibold for headings and the space name.
+          - level: should
+            statement: Use label 14 for app text, label 12 for meta, heading 18 semibold for a page title, and body 14 for paragraphs.
+          - level: must-not
+            statement: Write labels or headings in uppercase or title case. Use sentence case.
+          - level: should
+            statement: Use mono only for code, YAML, ids, commands and numbers that should line up in a column.
+      - kind: guidelines
+        for: agent
+        title: Tailwind
+        items:
+          - level: must
+            refines:
+              - to: typography#text-style-only
+            statement: "Classes are `text-{heading|label|body}-{size}` with an optional `-medium` or `-semibold`, and `text-mono-{label|body}-{size}` with the same suffixes. Sizes: heading 16 18 20 24 28 32; label 10 11 12 13 14 16 18 20; body 12 13 14 16 18 20. `font-medium`, `font-bold`, `leading-*`, `tracking-*` and `text-sm`-style sizes don't exist here."
+    uses:
+      - to: type.label.14
+
+  - kind: token
+    id: font.family.sans
+    name: Geist
+    description: Every piece of UI text. Loaded from `@fontsource-variable/geist`.
+    tokenType: fontFamily
+    source: ../tokens/typography.tokens.json#/font/family/sans
+    metadata: { group: font.family, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-sans } }
+  - kind: token
+    id: font.family.mono
+    name: Geist Mono
+    description: Code, YAML, ids, commands and numbers that should line up. Loaded from `@fontsource-variable/geist-mono`.
+    tokenType: fontFamily
+    source: ../tokens/typography.tokens.json#/font/family/mono
+    metadata: { group: font.family, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: font-mono } }
+  - kind: token
+    id: font.weight.normal
+    name: Normal
+    description: The default for every text style. 400.
+    tokenType: fontWeight
+    source: ../tokens/typography.tokens.json#/font/weight/normal
+    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }
+  - kind: token
+    id: font.weight.medium
+    name: Medium
+    description: Names, labels and the current nav item. 500. Add `-medium` to a text style.
+    tokenType: fontWeight
+    source: ../tokens/typography.tokens.json#/font/weight/medium
+    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }
+  - kind: token
+    id: font.weight.semibold
+    name: Semibold
+    description: Headings and the space name. 600. Add `-semibold` to a text style.
+    tokenType: fontWeight
+    source: ../tokens/typography.tokens.json#/font/weight/semibold
+    metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }
+
+  # Heading
+  - kind: token
+    id: type.heading.16
+    name: Heading 16
+    description: Panel and dialog titles. 16 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/heading/16
+    metadata: { group: type.heading, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-heading-16 } }
+  - kind: token
+    id: type.heading.18
+    name: Heading 18
+    description: Page titles. 18 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/heading/18
+    metadata: { group: type.heading, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-heading-18 } }
+  - kind: token
+    id: type.heading.20
+    name: Heading 20
+    description: Section headings on a long page. 20 / 28.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/heading/20
+    metadata: { group: type.heading, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-heading-20 } }
+  - kind: token
+    id: type.heading.24
+    name: Heading 24
+    description: Large section headings. 24 / 32.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/heading/24
+    metadata: { group: type.heading, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-heading-24 } }
+  - kind: token
+    id: type.heading.28
+    name: Heading 28
+    description: The name at the top of an entry page. 28 / 36.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/heading/28
+    metadata: { group: type.heading, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-heading-28 } }
+  - kind: token
+    id: type.heading.32
+    name: Heading 32
+    description: Empty states and splash moments. 32 / 40.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/heading/32
+    metadata: { group: type.heading, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-heading-32 } }
+
+  # Label
+  - kind: token
+    id: type.label.10
+    name: Label 10
+    description: Initials in a 20px avatar, and nowhere else. 10 / 12.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label/10
+    metadata: { group: type.label, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label-10 } }
+  - kind: token
+    id: type.label.11
+    name: Label 11
+    description: Keyboard hints. 11 / 14.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label/11
+    metadata: { group: type.label, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label-11 } }
+  - kind: token
+    id: type.label.12
+    name: Label 12
+    description: Counts, column headers, ids, badges and hints. 12 / 16.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label/12
+    metadata: { group: type.label, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label-12 } }
+  - kind: token
+    id: type.label.13
+    name: Label 13
+    description: Segmented controls and quick filters. 13 / 16.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label/13
+    metadata: { group: type.label, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label-13 } }
+  - kind: token
+    id: type.label.14
+    name: Label 14
+    description: "The default: nav items, buttons, inputs, table cells. 14 / 20."
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label/14
+    metadata: { group: type.label, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label-14 } }
+  - kind: token
+    id: type.label.16
+    name: Label 16
+    description: Large controls and stat labels. 16 / 20.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label/16
+    metadata: { group: type.label, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label-16 } }
+  - kind: token
+    id: type.label.18
+    name: Label 18
+    description: Large single-line values. 18 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label/18
+    metadata: { group: type.label, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label-18 } }
+  - kind: token
+    id: type.label.20
+    name: Label 20
+    description: Big numbers and stats. 20 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/label/20
+    metadata: { group: type.label, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-label-20 } }
+
+  # Body
+  - kind: token
+    id: type.body.12
+    name: Body 12
+    description: Fine print and helper text. 12 / 18.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/body/12
+    metadata: { group: type.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-body-12 } }
+  - kind: token
+    id: type.body.13
+    name: Body 13
+    description: Comments and compact descriptions. 13 / 20.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/body/13
+    metadata: { group: type.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-body-13 } }
+  - kind: token
+    id: type.body.14
+    name: Body 14
+    description: The default for paragraphs. 14 / 22.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/body/14
+    metadata: { group: type.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-body-14 } }
+  - kind: token
+    id: type.body.16
+    name: Body 16
+    description: The lead line under an entry's name. 16 / 24.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/body/16
+    metadata: { group: type.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-body-16 } }
+  - kind: token
+    id: type.body.18
+    name: Body 18
+    description: Large reading text. 18 / 28.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/body/18
+    metadata: { group: type.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-body-18 } }
+  - kind: token
+    id: type.body.20
+    name: Body 20
+    description: Intro text on a splash page. 20 / 30.
+    tokenType: typography
+    source: ../tokens/typography.tokens.json#/type/body/20
+    metadata: { group: type.body, since: 0.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: text-body-20 } }

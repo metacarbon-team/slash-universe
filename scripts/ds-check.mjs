@@ -1,0 +1,339 @@
+// pnpm ds:check
+// Checks every design system in systems/ against DSDS 0.23.1 and its own tokens:
+//   1. each *.dsds.yaml validates against schemas/dsds-0.23.1.bundled.yaml
+//   2. the system file lists every DSDS file in manifest/ (rel: file)
+//   3. every `to:` pointer lands on an entry, and every `#item` on an item
+//   4. each token entry's `source` and `tokenType` match its DTCG token
+//   5. each token entry's Tailwind utility matches what the theme generates
+//   6. every token that becomes a utility has an entry
+//   7. the generated files in src/ are up to date (run pnpm ds:build)
+//   8. every OKLCH color fits in sRGB and its hex fallback matches it
+//   9. each theme overrides every semantic color and material, and each theme entry's source exists
+//  10. every component and pattern in src/ is exported from src/runtime.ts and has an entry pointing
+//      at it (a component's sourceFiles, a pattern's rel: source ref), every such file exists, and
+//      each component or pattern entry has traits (components), guidelines for all and for agent,
+//      and an anatomy
+//  11. a slash.spec-tree section is a tree of labelled branches and cases; a case links to an
+//      example on its page and a test file that exists, or is marked none; the tree has Keyboard
+//      and Errors branches, and every trait shows up in it as cases
+//  12. the system entry's metadata.version is the package's version, and CHANGELOG.md is what
+//      changeset version writes: a release for that version, newest first, each one dated or marked
+//      (unreleased), its lines under Major, Minor or Patch Changes
+//  13. every line, in CHANGELOG.md or a pending changeset, starts with the entries it changes by
+//      name, like "Table: …" or "Spacing, Sizes: …", or the system's own name for no single entry
+
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve as resolvePath } from "node:path";
+import { fileURLToPath } from "node:url";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import YAML from "yaml";
+import { buildOutputs } from "./build-system.mjs";
+import { BUMPS, compareVersions, parseChangelog, parseLine, pendingChangesets } from "./lib/changelog.mjs";
+import { listFiles } from "./lib/manifest.mjs";
+import { loadTheme, loadTokens, oklchHex, tailwindFor, themeNames } from "./lib/tokens.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const schema = YAML.parse(readFileSync(join(root, "schemas", "dsds-0.23.1.bundled.yaml"), "utf8"));
+const ajv = new Ajv2020({ strict: false, allErrors: true });
+addFormats(ajv);
+const validate = ajv.compile(schema);
+
+const problems = [];
+const report = (file, msg) => problems.push(`${relative(root, file)}: ${msg}`);
+
+// The id DSDS derives for an item without one (common/id.schema.yaml).
+const deriveId = (text = "") => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const itemIds = (entry) => {
+  const ids = new Set();
+  for (const section of entry.sections ?? []) {
+    for (const item of section.items ?? []) {
+      ids.add(item.id ?? deriveId(item.term ?? item.statement ?? item.title));
+    }
+  }
+  for (const trait of entry.traits ?? []) ids.add(trait.id);
+  return ids;
+};
+
+// Collect every `to:` in an object, with where it was found.
+function* pointers(node, path = []) {
+  if (Array.isArray(node)) {
+    for (const [i, v] of node.entries()) yield* pointers(v, [...path, i]);
+  } else if (node && typeof node === "object") {
+    for (const [k, v] of Object.entries(node)) {
+      if (k === "to" && typeof v === "string") yield { to: v, path: path.join(".") };
+      else yield* pointers(v, [...path, k]);
+    }
+  }
+}
+
+const systems = readdirSync(join(root, "systems")).filter((s) => existsSync(join(root, "systems", s, "manifest")));
+
+// 13. A line names entries that have a page (not tokens or themes), or the system itself.
+const namesByPackage = new Map();
+const checkNames = (file, where, line, names, systemName) => {
+  const parsed = parseLine(line);
+  if (!parsed) {
+    report(file, `${where}: start with the entries it changes, like "Table: …", or "${systemName}: …" for the whole system`);
+    return;
+  }
+  for (const name of parsed.names) {
+    if (!names.has(name)) report(file, `${where}: "${name}" isn't an entry; use an entry's name, like Table or Canvas playground, or "${systemName}"`);
+  }
+};
+
+for (const system of systems) {
+  const dir = join(root, "systems", system);
+  const manifest = join(dir, "manifest");
+  const systemFile = join(manifest, `${system}.dsds.yaml`);
+  const files = listFiles(manifest, ".dsds.yaml");
+  const docs = new Map(files.map((f) => [f, YAML.parse(readFileSync(f, "utf8"))]));
+
+  // 1. Schema
+  for (const [file, doc] of docs) {
+    if (!validate(doc)) {
+      for (const e of validate.errors) report(file, `schema: ${e.instancePath || "/"} ${e.message}`);
+    }
+  }
+
+  // 2. The system file lists every file
+  if (!docs.has(systemFile)) {
+    report(systemFile, "missing: every system needs manifest/<system>.dsds.yaml");
+    continue;
+  }
+  const listed = new Set(
+    (docs.get(systemFile).refs ?? [])
+      .filter((r) => r.rel === "file" && r.href)
+      .map((r) => resolvePath(dirname(systemFile), r.href)),
+  );
+  for (const file of files) {
+    if (file !== systemFile && !listed.has(file)) report(systemFile, `doesn't list ${relative(manifest, file)} (add it under refs with rel: file)`);
+  }
+  for (const file of listed) if (!existsSync(file)) report(systemFile, `lists ${relative(manifest, file)}, which doesn't exist`);
+
+  // Every entry in the system, by id
+  const entries = new Map();
+  for (const [file, doc] of docs) {
+    for (const entry of doc.entries ?? []) {
+      if (entries.has(entry.id)) report(file, `entry ${entry.id} is also defined in ${relative(root, entries.get(entry.id).file)}`);
+      entries.set(entry.id, { entry, file });
+    }
+  }
+
+  // 3. Pointers
+  for (const { entry, file } of entries.values()) {
+    for (const { to, path } of pointers(entry)) {
+      const [id, item] = to.split("#");
+      const target = entries.get(id);
+      if (!target) report(file, `${entry.id} ${path}: points at ${id}, which isn't an entry`);
+      else if (item && !itemIds(target.entry).has(item.split(".")[0])) report(file, `${entry.id} ${path}: ${id} has no item ${item}`);
+    }
+  }
+
+  // 4–6. Tokens
+  const hasTokens = existsSync(join(manifest, "tokens"));
+  const tokens = hasTokens ? loadTokens(dir) : new Map();
+  const documented = new Set();
+  for (const { entry, file } of entries.values()) {
+    if (entry.kind !== "token") continue;
+    documented.add(entry.id);
+    const token = tokens.get(entry.id);
+    if (!token) {
+      report(file, `${entry.id}: no DTCG token with this path`);
+      continue;
+    }
+    const source = typeof entry.source === "string" ? entry.source : entry.source?.href;
+    const expected = relative(dirname(file), join(dir, token.file)) + token.pointer;
+    if (source !== expected) report(file, `${entry.id}: source is ${source}, expected ${expected}`);
+    if (entry.tokenType && entry.tokenType !== token.type) report(file, `${entry.id}: tokenType ${entry.tokenType}, but DTCG says ${token.type}`);
+    const utility = entry.$extensions?.["slash-universe.tailwind"]?.utility;
+    const generated = tailwindFor(token).utility;
+    if (generated && utility !== generated) report(file, `${entry.id}: utility is ${utility ?? "missing"}, the theme makes ${generated}`);
+  }
+  for (const token of tokens.values()) {
+    const tw = tailwindFor(token);
+    if (tw.vars.length && !documented.has(token.id)) report(join(dir, token.file), `${token.id} becomes ${tw.utility} but has no DSDS entry`);
+  }
+
+  // 7. Generated files are current
+  for (const [file, expected] of Object.entries(buildOutputs(dir, system))) {
+    const current = existsSync(file) ? readFileSync(file, "utf8") : "";
+    if (current !== expected) report(file, "out of date: run pnpm ds:build");
+  }
+
+  // 8. OKLCH colors: in sRGB, hex fallback matches
+  const themes = hasTokens ? Object.fromEntries(themeNames(dir).map((n) => [n, loadTheme(dir, n, tokens)])) : {};
+  const checkColor = (token, where) => {
+    if (token.type !== "color" || token.aliasOf) return;
+    const v = token.raw;
+    if (v.colorSpace !== "oklch") return;
+    const { hex, inGamut } = oklchHex(v.components);
+    if (!inGamut) report(join(dir, where), `${token.id}: oklch(${v.components.join(" ")}) is outside sRGB; lower its chroma`);
+    if (v.hex && v.hex.toLowerCase() !== hex) report(join(dir, where), `${token.id}: hex is ${v.hex}, oklch(${v.components.join(" ")}) is ${hex}`);
+  };
+  for (const token of tokens.values()) checkColor(token, token.file);
+  for (const theme of Object.values(themes)) for (const token of theme.values()) checkColor(token, token.file);
+
+  // 9. Themes cover every semantic color; theme entries point at real files
+  for (const [name, theme] of Object.entries(themes)) {
+    for (const token of tokens.values()) {
+      const themed = (token.type === "color" && !token.palette) || token.path[0] === "material";
+      if (themed && !theme.has(token.id)) {
+        report(join(manifest, "tokens", "themes", `${name}.tokens.json`), `doesn't override ${token.id}`);
+      }
+    }
+  }
+  for (const { entry, file } of entries.values()) {
+    if (entry.kind !== "theme") continue;
+    const source = typeof entry.source === "string" ? entry.source : entry.source?.href;
+    if (!source || !existsSync(resolvePath(dirname(file), source))) report(file, `theme ${entry.id}: source ${source} doesn't exist`);
+  }
+
+  // 10. Components and patterns: code and entries match
+  const src = join(dir, "src");
+  // The runtime entry, what a published version's runtime.js bundles; index.ts re-exports it.
+  const index = existsSync(join(src, "runtime.ts")) ? join(src, "runtime.ts") : join(src, "index.ts");
+  const codeDirs = ["components", "patterns"].filter((d) => existsSync(join(src, d)));
+  const codeFiles = codeDirs.flatMap((d) => listFiles(join(src, d), ".tsx"));
+  const exported = new Set();
+  if (existsSync(index)) {
+    for (const m of readFileSync(index, "utf8").matchAll(/from\s+["']\.\/((?:components|patterns)\/[\w-]+)["']/g)) {
+      exported.add(join(src, `${m[1]}.tsx`));
+    }
+  }
+  // sourceFiles start from the system's metadata.sourceRoot when it has one (DSDS-11).
+  const systemEntry = [...entries.values()].find(({ entry }) => entry.kind === "system");
+  const sourceRoot = systemEntry?.entry.metadata?.sourceRoot;
+  const isLocal = (href) => typeof href === "string" && !/^[a-z][a-z0-9+.-]*:/i.test(href);
+  const hrefOf = (target) => (typeof target === "string" ? target : target?.href);
+  const pointedAt = new Set();
+  for (const { entry, file } of entries.values()) {
+    const targets = [];
+    if (entry.kind === "component") {
+      if (!entry.sourceFiles?.length) report(file, `${entry.id}: a component needs sourceFiles`);
+      const base = sourceRoot && isLocal(sourceRoot) ? resolvePath(dirname(systemEntry.file), sourceRoot) : dirname(file);
+      for (const s of entry.sourceFiles ?? []) targets.push([base, hrefOf(s.file)]);
+    }
+    for (const r of entry.refs ?? []) if (r.rel === "source") targets.push([dirname(file), r.href]);
+    for (const [base, href] of targets) {
+      if (!isLocal(href)) continue;
+      const path = resolvePath(base, href);
+      if (!existsSync(path)) report(file, `${entry.id}: ${href} doesn't exist`);
+      else pointedAt.add(path);
+    }
+    const isPattern = entry.kind === "entry" && relative(manifest, file).startsWith("patterns");
+    if (entry.kind === "component" || isPattern) {
+      const sections = entry.sections ?? [];
+      if (entry.kind === "component" && !entry.traits?.length) report(file, `${entry.id}: a component needs traits for its variants, sizes and states`);
+      for (const who of ["all", "agent"]) {
+        if (!sections.some((s) => s.kind === "guidelines" && s.for === who)) report(file, `${entry.id}: needs a guidelines section for: ${who}`);
+      }
+      if (!sections.some((s) => s.kind === "definitions" && s.context === "anatomy")) {
+        report(file, `${entry.id}: needs an anatomy (a definitions section with context: anatomy)`);
+      }
+    }
+  }
+  for (const f of codeFiles) {
+    if (!exported.has(f)) report(f, `isn't exported from src/${relative(src, index)}`);
+    if (!pointedAt.has(f)) report(f, "has no DSDS entry pointing at it (sourceFiles for a component, a rel: source ref for a pattern)");
+  }
+  for (const f of exported) if (!existsSync(f)) report(index, `exports ./${relative(src, f).replace(/\.tsx$/, "")}, which doesn't exist`);
+
+  // 11. Spec trees. Branches group (`label`, `items`); each leaf is a case, linking to the example that
+  // shows it (`example`, an id on the entry's page) and the test that checks it (`check`, a file), or
+  // marked `none: true` when it doesn't apply. A missing link is a gap, not an error.
+  const SPEC_FIELDS = new Set(["label", "items", "example", "check", "none"]);
+  const exampleId = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  for (const { entry, file } of entries.values()) {
+    for (const section of (entry.sections ?? []).filter((s) => s.kind === "slash.spec-tree")) {
+      const cases = new Set();
+      const walk = (items, path) => {
+        for (const item of items) {
+          const where = `${entry.id} spec tree ${[...path, item.label ?? "?"].join(" > ")}`;
+          for (const key of Object.keys(item)) if (!SPEC_FIELDS.has(key)) report(file, `${where}: unknown field ${key}`);
+          if (typeof item.label !== "string" || !item.label.trim()) report(file, `${where}: needs a label`);
+          if ("items" in item) {
+            if (!Array.isArray(item.items) || !item.items.length) report(file, `${where}: a branch needs cases; write None instead of leaving it empty`);
+            if ("example" in item || "check" in item || "none" in item) report(file, `${where}: only a case takes example, check or none`);
+            walk(Array.isArray(item.items) ? item.items : [], [...path, item.label]);
+            continue;
+          }
+          cases.add(String(item.label));
+          if (item.none && ("example" in item || "check" in item)) report(file, `${where}: a case that doesn't apply has no example or check`);
+          if ("example" in item && !(typeof item.example === "string" && exampleId.test(item.example))) {
+            report(file, `${where}: example is the id of an example on the page, like variants`);
+          }
+          if ("check" in item) {
+            const href = hrefOf(item.check);
+            if (!isLocal(href) || !existsSync(resolvePath(dirname(file), href))) report(file, `${where}: check ${href} doesn't exist`);
+          }
+        }
+      };
+      walk(section.items ?? [], []);
+      const branches = (section.items ?? []).map((i) => String(i.label).toLowerCase());
+      for (const need of ["Keyboard", "Errors"]) {
+        if (!branches.includes(need.toLowerCase())) report(file, `${entry.id} spec tree: needs a ${need} branch; write None if nothing applies`);
+      }
+      // Enum values by id, on-or-off traits by name.
+      for (const trait of entry.traits ?? []) {
+        const expected = trait.kind === "enum" ? (trait.values ?? []).map((v) => String(v.id)) : [trait.name ?? trait.id];
+        for (const c of expected) if (!cases.has(c)) report(file, `${entry.id} spec tree: no case for ${trait.id} ${c}`);
+      }
+    }
+  }
+
+  // 12. Versions and changelog
+  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const systemName = systemEntry?.entry.name ?? system;
+  const names = new Set(
+    [...entries.values()].filter(({ entry }) => entry.kind !== "token" && entry.kind !== "theme").map(({ entry }) => entry.name),
+  );
+  namesByPackage.set(pkg.name, { names, systemName });
+  if (systemEntry && systemEntry.entry.metadata?.version !== pkg.version) {
+    report(systemFile, `metadata.version is ${systemEntry.entry.metadata?.version}, but package.json says ${pkg.version}; pnpm ds:version keeps them together`);
+  }
+  const changelog = join(dir, "CHANGELOG.md");
+  let releaseCount = 0;
+  if (!existsSync(changelog)) {
+    report(join(dir, "package.json"), "needs a CHANGELOG.md next to it");
+  } else {
+    const { releases, problems: found } = parseChangelog(readFileSync(changelog, "utf8"));
+    releaseCount = releases.length;
+    for (const p of found) report(changelog, `line ${p.line}: ${p.msg}`);
+    if (!releases.some((r) => r.version === pkg.version)) report(changelog, `has no release for ${pkg.version}, the version in package.json`);
+    for (const [i, r] of releases.entries()) {
+      if (!r.date && !r.heading.includes("(unreleased)")) report(changelog, `line ${r.line}: ${r.version} has no date; pnpm ds:version adds it`);
+      const above = releases[i - 1];
+      if (above && compareVersions(above.version, r.version) <= 0) report(changelog, `line ${r.line}: ${r.version} goes above ${above.version}; newest first`);
+      if (!r.changes.length) report(changelog, `line ${r.line}: ${r.version} lists no changes`);
+      for (const c of r.changes) checkNames(changelog, `line ${c.line}`, c.raw, names, systemName);
+    }
+  }
+
+  console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens, ${codeFiles.length} components and patterns, ${pkg.version} with ${releaseCount} release${releaseCount === 1 ? "" : "s"} in its changelog`);
+}
+
+// 13. Pending changesets
+const changesets = pendingChangesets(root);
+for (const cs of changesets) {
+  if (cs.problem) {
+    report(cs.file, cs.problem);
+    continue;
+  }
+  const systemsNamed = [];
+  for (const [name, bump] of Object.entries(cs.releases)) {
+    if (!BUMPS.includes(bump) && bump !== "none") report(cs.file, `${name}: ${bump} isn't major, minor or patch`);
+    if (namesByPackage.has(name)) systemsNamed.push(namesByPackage.get(name));
+  }
+  if (!systemsNamed.length) continue; // empty, or not a design system; Changesets checks the rest
+  const names = new Set(systemsNamed.flatMap((s) => [...s.names]));
+  const firstLine = cs.summary.split("\n")[0] ?? "";
+  checkNames(cs.file, "summary", firstLine, names, systemsNamed[0].systemName);
+}
+if (changesets.length) console.log(`${changesets.length} pending changeset${changesets.length === 1 ? "" : "s"}`);
+
+if (problems.length) {
+  console.error(`\n${problems.length} problem${problems.length === 1 ? "" : "s"}:\n  ${problems.join("\n  ")}`);
+  process.exit(1);
+}
+console.log("ds:check passed");

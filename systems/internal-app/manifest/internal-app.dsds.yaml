@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: system
+    id: internal-app
+    name: Internal app
+    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.
+    metadata:
+      version: 0.1.0
+      organization: Slash
+      platforms:
+        - react
+      status:
+        status: experimental
+      origin:
+        method: generated
+        author: generated
+        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.
+    sections:
+      - kind: guidelines
+        for: all
+        title: Principles
+        items:
+          - level: must
+            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.
+          - level: should
+            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.
+          - level: should
+            statement: Prefer information sitting directly on a surface over boxing it in cards.
+      - kind: guidelines
+        for: agent
+        title: Building with it
+        items:
+          - level: must
+            statement: Import the styles once, after Tailwind, with `@import "@slash-universe/internal-app/styles.css"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.
+          - level: must
+            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.
+    refs:
+      - href: https://designsystemdocspec.org
+        rel: relates-to
+        note: DSDS 0.23.1, the format these files follow.
+refs:
+  - href: ./foundations/color.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/typography.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/space.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/size.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/radius.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/material.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/motion.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./foundations/icons.dsds.yaml
+    rel: file
+    role: foundation
+  - href: ./components/avatar.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/badge.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/breadcrumbs.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/button.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/canvas-playground.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/code-block.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/dialog.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/empty-state.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/field.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/icon-button.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/input.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/menu.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/popover.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/segmented-control.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/select.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/spec-tree.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/switch.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/table.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/tabs.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/textarea.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/toolbar.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/tooltip.dsds.yaml
+    rel: file
+    role: component
+  - href: ./patterns/app-shell.dsds.yaml
+    rel: file
+    role: pattern
+  - href: ./patterns/comments.dsds.yaml
+    rel: file
+    role: pattern
+  - href: ./patterns/page-header.dsds.yaml
+    rel: file
+    role: pattern

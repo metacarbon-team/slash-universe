@@ -1,0 +1,57 @@
+/* Internal app system styles. Import once, after tailwindcss:
+     @import "tailwindcss";
+     @import "@slash-universe/internal-app/styles.css";
+*/
+
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "./theme.css";
+
+/* Let Tailwind see the classes the system's components use. */
+@source "./";
+
+/* dark: follows data-theme="dark" on any ancestor, not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--background-color-secondary);
+    color: var(--text-color-primary);
+    /* label-14: the default for app text. */
+    font-family: var(--font-sans);
+    font-size: var(--text-label-14);
+    line-height: var(--text-label-14--line-height);
+    font-weight: var(--text-label-14--font-weight);
+  }
+
+  ::selection {
+    background-color: var(--color-selection);
+    color: var(--text-color-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+  }
+
+  /* Header cells, like a static table's row headers, read like other cells until a text style says otherwise. */
+  th {
+    font-weight: inherit;
+    text-align: inherit;
+  }
+}

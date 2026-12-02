@@ -1,0 +1,120 @@
+---
+name: internal-app
+description: Build Slash Universe's own screens with the Internal app design system. Use when adding or changing any page, layout or component in apps/universe, or any token or entry in systems/internal-app.
+---
+
+# Building with the Internal app system
+
+The system lives in `systems/internal-app`. Its entries are in `manifest/` (DSDS 0.23.1) and its tokens in `manifest/tokens/` (DTCG). Read the entry for anything you use; its `for: agent` guidelines are written for you.
+
+## Tokens become utilities
+
+Only this system's tokens exist as Tailwind utilities. Tailwind's default palette, type scale, radii and shadows are switched off.
+
+```
+background   bg-primary  bg-secondary  bg-tertiary  bg-muted  bg-selected  bg-overlay
+             bg-inverse-primary  bg-inverse-secondary  bg-inverse-tertiary
+             bg-info  bg-success  bg-warning  bg-danger                    (status badges, banners)
+             bg-info-solid  bg-success-solid  bg-warning-solid  bg-danger-solid  (dots, marks)
+             bg-danger-bold  bg-danger-bold-hover                            (the danger-bold button)
+content      text-primary  text-secondary  text-tertiary  text-disabled          (text and icons)
+             text-inverse-primary  text-inverse-secondary  text-inverse-tertiary
+             text-info  text-success  text-warning  text-danger
+             text-on-solid                                     (on a bold fill; white in both themes)
+border       border-primary  border-secondary  border-tertiary  border-inverse
+             border-info  border-success  border-warning  border-danger
+divider      border-divider-primary  border-divider-secondary  (or divide-divider-*)
+focus        outline-focus
+code         text-code-keyword  text-code-string  text-code-component  text-code-property
+             syntax colors (Geist's code palette); only CodeBlock uses them, never a screen
+type         text-{heading|label|body}-{size}[-medium|-semibold]     Geist, normal weight by default
+             text-mono-{label|body}-{size}[-medium|-semibold]       Geist Mono
+             heading 16 18 20 24 28 32 · label 10 11 12 13 14 16 18 20 · body 12 13 14 16 18 20
+             label for one line of UI, body for text that wraps, heading for titles
+             e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-semibold, text-mono-label-12
+space        Tailwind's standard 4px step: p-4 is 16px, gap-1.5 is 6px
+size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-md  size-avatar-lg
+             h-control-xs  h-control-sm  h-control-md  h-control-lg     (24 28 32 36; xs for an icon button in text)
+             w-sidebar  w-panel  w-popover  w-dialog
+             rows and headers have no height token: size them with py-* and a text style
+radius       rounded-xs 3  rounded-sm 4 (default)  rounded-md 8  rounded-lg 12  rounded-xl 16  rounded-full
+material     material-small  material-medium  material-large           (base: surfaces on the page)
+             material-tooltip  material-popover  material-modal       (floating: above the page)
+             a ring plus shadows; pair with a bg and a radius, never with a border
+             recolor the ring: material-info  material-success  material-warning  material-danger
+             e.g. bg-info rounded-md material-small material-info  (that element only, not children)
+             ring is 1px; material-thin makes it 0.5px (same rule, combines with a status ring)
+motion       transition (120ms, standard easing)  duration-(--duration-base)
+```
+
+## Components and patterns
+
+Import everything from `@slash-universe/internal-app`. Each has an entry in `manifest/components/` or `manifest/patterns/`; read its `for: agent` guidelines before using it.
+
+```
+action       Button (default · cta · ghost · danger · danger-bold; sm md lg; icon, iconEnd, loading;
+             scales to 97% when pressed)
+             IconButton (ghost · muted · secondary · primary; square, xs 24 · sm · md · lg, the icon 16px
+             at every size; label required, shows as a tooltip; render it as a MenuTrigger to open a menu)
+             buttonStyles() for a link that looks like a button
+display      Avatar (round person or square tile; default · outlined; tone neutral or a status, only for
+             a state; sm md lg; name, src, icon, inverse)
+             Badge (default · outlined, a border; tone neutral or a status, only for a state; dot for a
+             status dot on neutral; icon; sm md)
+             Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
+             on the panel; a reference table like guidelines takes frame, columnDividers,
+             verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
+             align, nowrap and truncate go on TableColumn, and its cells follow; without selection,
+             row actions or sorting it's a plain table, so controls in cells keep their tab stops)
+             CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
+             EmptyState (icon, title, description, actions)
+             CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, description
+             a line under the title (no caption above the canvas), code a footer; as many plain canvases
+             per page as needed, one per trait; at most one with controls
+             (control.enum / control.boolean / control.text) and name, the page's playground,
+             which has reset and expand in its header; resizable for components that fill
+             their space, like a table, to test wrapping and truncation)
+             SpecTree (everything a component supports, as a tree of { label, children }; each leaf is
+             a case; lanes like Example and Check with coverage per leaf, a string links the mark;
+             none: true for a case that doesn't apply; no lanes until coverage is known)
+form         Field (label, description, error, invalid) around one Input or Select
+             Input (sm md lg; icon, end)   Select (items, placeholder; sm md lg)
+             Switch (on or off, takes effect at once; label)
+navigation   Breadcrumbs + Breadcrumb (a trail back up, top first; the last crumb is the current page;
+             href, or render={<Link href="…" />}; no link for a level with no page; all medium weight,
+             md label-14, or lg label-16 beside a title; switcher={{ label, items, value, onValueChange }} adds a
+             caret for a crumb's siblings; past maxItems, 4, the middle folds into a menu)
+             Tabs + TabList, Tab, TabPanel (views with their own panels)
+             SegmentedControl (one of two to five values; iconOnly)
+overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuGroupLabel, MenuSeparator
+             Popover + PopoverTrigger, PopoverPopup (content, not actions)
+             Dialog + DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose
+             (header, body and actions on a white card; an optional tray under it holds one message,
+             neutral or a status tone)
+             Tooltip (wrap one focusable element); TooltipProvider once around the app
+patterns     AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox
+             PageHeader (title, count, breadcrumbs as Breadcrumbs above the page, meta, actions;
+             the title becomes the last crumb; children are the toolbar)
+```
+
+- Triggers take the control through `render`: `<MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`.
+- Pass variants as props. `className` is for layout (`ml-auto`, `w-60`), never colors, heights or text styles.
+- Writing a new component in the system: use `tv()` and `cn()` from `src/lib/tv.ts`, not `tailwind-variants` directly; they know the system's text styles, sizes and materials. Shared row, popup and field classes are in `src/lib/styles.ts`. Then add its entry, export it from `src/runtime.ts` (what prototypes load; `src/index.ts` re-exports it), and run `pnpm ds:check`.
+
+## Rules
+
+- Never set font size, line height, tracking or weight on their own: `font-medium`, `leading-*`, `tracking-*` and `text-sm` don't exist here. Pick a text style.
+- Never write a hex value, an oklch() value or a palette variable (`--palette-*`). If no semantic token fits, ask before adding one.
+- For a whole dark or inverse area, put `data-theme="dark"` on it and keep the same utilities; they flip. Use `*-inverse-*` only for a single inverse element, like a primary button.
+- The `dark:` variant follows `data-theme="dark"` on an ancestor, not the OS setting. You rarely need it: semantic utilities already flip.
+- Spacing steps: 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12, 16 (0 to 64px). Fixed sizes of controls, rows and panels use the named size utilities.
+- Hue means state only: info (blue), success (green), warning (orange), danger (red).
+- Icons come from `@phosphor-icons/react` (`/dist/ssr` in server components), regular weight, `size-icon-md` or `size-icon-sm`.
+- Sentence case everywhere.
+
+## Changing the system
+
+1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section in its entry: branches are `label` + `items`, cases link an `example` (the id of a canvas on its page, `id="example-<id>"`) and a `check` (a test file), or are `none: true`. End with Keyboard and Errors; every trait must show up as cases.
+2. Add a changeset: `pnpm changeset --patch @slash-universe/internal-app -m "Table: Rows keep their height when a cell wraps."` One line, starting with the entries it changes by their DSDS `name`, comma-separated for several (`Spacing, Sizes: …`), or `Internal app: …` for no single entry. Patch for a fix that changes no API or rule, minor for a new entry, variant or should rule, major for a removed or renamed API or a new must rule. Never edit `CHANGELOG.md` or a version by hand; `pnpm ds:version` writes them when the system releases. The changelog page and each entry's Changelog part show it under Unreleased.
+3. `pnpm ds:build` to regenerate `src/theme.css` and the generated JSON, the changelog's included.
+4. `pnpm ds:check` must pass. It also checks every changeset names real entries.

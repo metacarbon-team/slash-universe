@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: select
+    name: Select
+    description: Pick one option from a short list, like a role or an area. Looks like an Input at rest; the list opens below it.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the role selects in Settings › Members in Paper (artboard 14).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/select.tsx
+    imports:
+      - platform: react
+        code: import { Select } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        values:
+          - id: md
+            description: 32px. The default.
+          - id: sm
+            description: 28px. Inside a table row.
+          - id: lg
+            description: 36px. In a side panel.
+        description: Same heights as Input.
+      - kind: boolean
+        traitType: state
+        id: placeholder
+        name: Placeholder
+        description: Tertiary text that says what to pick, until something is picked.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The list floats below, at least as wide as the trigger. The current option has a check.
+      - kind: boolean
+        traitType: state
+        id: highlighted
+        name: Highlighted option
+        description: The option under the pointer or the arrow keys gets a muted fill.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        description: A red border.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        description: A secondary fill and gray text; doesn't open.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: trigger
+            definition: The Input frame, with the value and a caret.
+          - term: popup
+            definition: "`bg-primary`, `rounded-md`, `material-popover`, 4px padding."
+          - term: option
+            definition: A row, `text-label-14`, with a check on the current one.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a select when the options don't fit side by side, or in a table row or a side panel. Two or three short options in a toolbar fit a segmented control; more than fifteen need search.
+          - level: should
+            statement: Order options the way people think about them, like roles from least to most access, not alphabetically.
+          - level: must
+            statement: Give it a visible label through a Field, or an accessible name in a table row.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Pass options as `items={[{ value, label }]}`. Values are ids, labels are what people read.
+          - level: should
+            statement: In a table row use `size="sm"` and `aria-label`, like "Role for Maya Chen".
+    uses:
+      - to: input
+      - to: field
+      - to: material.popover
+      - to: radius.md

@@ -1,0 +1,53 @@
+/*
+ * The board's cursors, as in Paper and Figma: an arrow for the select tool, everywhere, and a hand
+ * while Space is held, closed while it pans. React Flow's own (a pointer for selection, a hand
+ * whenever the left button pans) sit in @layer xyflow; these are outside any layer, so they win.
+ */
+
+.canvas-board .react-flow__pane,
+.canvas-board .react-flow__pane::before,
+.canvas-board .react-flow__node.selectable {
+  cursor: default;
+}
+
+.canvas-board[data-panning] .react-flow__pane,
+.canvas-board[data-panning] .react-flow__pane::before,
+.canvas-board[data-panning] .react-flow__node,
+.canvas-board[data-panning] .react-flow__node *,
+.canvas-board[data-tool="hand"] .react-flow__pane,
+.canvas-board[data-tool="hand"] .react-flow__pane::before,
+.canvas-board[data-tool="hand"] .react-flow__node,
+.canvas-board[data-tool="hand"] .react-flow__node * {
+  cursor: grab !important;
+}
+
+.canvas-board .react-flow__pane.dragging,
+.canvas-board .react-flow__pane.dragging::before,
+.canvas-board[data-panning]:active .react-flow__pane,
+.canvas-board[data-panning]:active .react-flow__pane::before,
+.canvas-board[data-panning]:active .react-flow__node,
+.canvas-board[data-panning]:active .react-flow__node *,
+.canvas-board[data-tool="hand"]:active .react-flow__pane,
+.canvas-board[data-tool="hand"]:active .react-flow__pane::before,
+.canvas-board[data-tool="hand"]:active .react-flow__node,
+.canvas-board[data-tool="hand"]:active .react-flow__node * {
+  cursor: grabbing !important;
+}
+
+/* After a marquee React Flow draws a box over the picked nodes to drag them by; nothing moves on
+   this board, and the box would take the clicks that wake a frame. */
+.canvas-board .react-flow__nodesselection {
+  display: none;
+}
+
+/* Comments on the board sit in React Flow's viewport portal, which covers the whole board: clicks
+   go through it to the board, except on a pin or a popup. */
+.canvas-board .react-flow__viewport-portal {
+  pointer-events: none;
+}
+
+/* The marquee, in the select tool's color. */
+.canvas-board .react-flow__selection {
+  background: color-mix(in oklab, var(--border-color-info) 12%, transparent);
+  border: 1px solid var(--border-color-info);
+}

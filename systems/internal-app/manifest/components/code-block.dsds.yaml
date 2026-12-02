@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: code-block
+    name: Code block
+    description: Code people read or copy, like a component in TSX, a DSDS entry in YAML, or the command that connects Claude. Gray highlighting and a copy button.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the code in Connect Claude and the entry pages in Paper.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/code-block.tsx
+    imports:
+      - platform: react
+        code: import { CodeBlock } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: language
+        name: Language
+        description: How lines are shown.
+        values:
+          - id: text
+            description: The default. Plain.
+          - id: tsx
+            description: Keywords pink, strings and components green, props red; names, punctuation and JSX text in the code's own color; comments secondary.
+          - id: yaml
+            description: Keys red, values green, keywords like true pink; punctuation in the code's own color; comments secondary.
+          - id: shell
+            description: A $ before each command, left out when copying. Not highlighted.
+      - kind: boolean
+        traitType: variant
+        id: title
+        name: Title
+        description: A header row, like a file name, with the copy button in it.
+      - kind: boolean
+        traitType: variant
+        id: oneLine
+        name: One line
+        description: A single command or URL sits in one row with the copy button.
+      - kind: boolean
+        traitType: variant
+        id: copy
+        name: Copy button
+        description: On by default.
+      - kind: boolean
+        traitType: variant
+        id: frame
+        name: Frame
+        description: Its own surface, on by default. Off inside something that already is one, like a playground's footer.
+      - kind: boolean
+        traitType: state
+        id: copied
+        name: Copied
+        description: The copy icon becomes a check for a moment.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: frame
+            definition: "`bg-secondary`, `rounded-md`, `material-small`."
+          - term: title row
+            definition: Optional. `text-label-12`, secondary, on a divider.
+          - term: code
+            definition: "`text-mono-body-14`, or `text-mono-label-14` on one line, in `text-primary`: the same size as the text around it. Scrolls sideways; never wraps. Sugar High splits it into tokens; keywords, strings, components and props take the code colors (`text-code-*`), comments `text-secondary`."
+          - term: copy
+            definition: A small ghost icon button.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: must
+            statement: Show code exactly as it should be copied. No placeholders people have to spot and replace without a note.
+          - level: should
+            statement: Let the code block color the code. Its colors are Geist's code palette, made into the system's code colors, and they flip with the theme.
+            refs:
+              - to: color#code-is-the-exception
+                rel: relates-to
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Pass the code as a string in `code`, with `language="tsx"` for components and imports, `language="yaml"` for entries and `language="shell"` for commands. Don't add `$` yourself.
+          - level: must-not
+            statement: Add another highlighter or a color theme. Code takes the system's code colors through the code block.
+    uses:
+      - to: icon-button
+      - to: material.small
+      - to: font.family.mono
+      - to: color.content.primary
+      - to: color.content.secondary
+      - to: color.code.keyword
+      - to: color.code.string
+      - to: color.code.component
+      - to: color.code.property
+    refs:
+      - href: npm:sugar-high
+        rel: source
+        role: package
+        note: Splits code into typed tokens. Pinned to 2.6.4; only its YAML and TypeScript settings are imported.

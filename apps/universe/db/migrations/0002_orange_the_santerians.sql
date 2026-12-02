@@ -1,0 +1,3 @@
+ALTER TABLE "comments" DROP CONSTRAINT "comments_pin_in_frame";--> statement-breakpoint
+ALTER TABLE "comments" ALTER COLUMN "frame_key" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "comments" ADD CONSTRAINT "comments_pin_in_frame" CHECK (("comments"."x" is null and "comments"."y" is null) or ("comments"."frame_key" is null and "comments"."x" is not null and "comments"."y" is not null) or ("comments"."x" between 0 and 1 and "comments"."y" between 0 and 1));

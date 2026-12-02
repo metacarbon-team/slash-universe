@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: field
+    name: Field
+    description: A label, one control, and a hint or an error under it. Ties them together for screen readers.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Added with Input and Select, from the Forms pattern draft in Paper (artboard 11).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/field.tsx
+    imports:
+      - platform: react
+        code: import { Field } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Hint
+        description: A short hint under the control.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        name: Invalid
+        description: The control turns red and the error replaces the hint.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        description: The label and the control turn gray.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: label
+            definition: "`text-label-13-medium`. Says what goes in."
+          - term: control
+            definition: One Input or Select.
+          - term: hint
+            definition: Optional. `text-body-12`, tertiary.
+          - term: error
+            definition: Shown when invalid, in place of the hint. `text-body-12`, danger.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: must
+            statement: Write the error as what to do, like "Use a work email", not "Invalid input".
+          - level: should
+            statement: Keep hints to one line. If it needs more, it belongs in the page.
+          - level: should
+            statement: Stack fields in one column, 6px between label and control, 16px between fields.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: One control per Field. Pass `invalid` and `error` together; the error only shows when invalid.
+    uses:
+      - to: type.label.13
+      - to: type.body.12
+      - to: color.content.danger

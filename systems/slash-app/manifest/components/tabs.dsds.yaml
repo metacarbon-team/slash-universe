@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: tabs
+    name: Tabs
+    description: Views of the same thing, each in its own panel, under a row of tabs with an underline that slides to the current one, like Action required, Pending and Completed.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's TabsV2 (web-components/molecules/tabs-v2), written fresh on its compound structure and Base UI.
+          Drift: the underline is Base UI's indicator instead of measured by hand, which also fixes Slash's underline not
+          showing on uncontrolled tabs; hover is a fill on the tab itself rather than one that slides between tabs;
+          horizontal only, and no transparent tone, yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/tabs.tsx
+    imports:
+      - platform: react
+        code: import { Tabs } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The tab's height.
+        values:
+          - id: md
+            description: 36px tabs in a 48px row. The default, under a page header.
+          - id: sm
+            description: 28px. Inside a panel or a card.
+          - id: content
+            description: As tall as what's in it.
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: The underline.
+        values:
+          - id: default
+            description: Neutral bold.
+          - id: boldest
+            description: The darkest neutral.
+      - kind: enum
+        traitType: variant
+        id: spacing
+        name: Spacing
+        description: Padding inside each tab.
+        values:
+          - id: default
+            description: 8px each side.
+          - id: compact
+            description: None, so the label lines up with what's above it.
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: A counter Tag after the label, accent when the items need attention.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A neutral fill behind the tab and a darker label.
+      - kind: boolean
+        traitType: state
+        id: active
+        name: Current
+        description: The prominent label color and the underline.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The gold ring.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The disabled label color, no hover.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: sm }
+              - { label: md }
+              - { label: content }
+          - label: Tones
+            items:
+              - { label: default }
+              - { label: boldest }
+          - label: Spacing
+            items:
+              - { label: default }
+              - { label: compact }
+          - label: Options
+            items:
+              - { label: Count }
+          - label: States
+            items:
+              - { label: Hover }
+              - { label: Current }
+              - { label: Keyboard focus }
+              - { label: Disabled }
+          - label: Keyboard
+            items:
+              - { label: Left and right arrows move }
+              - { label: Home and End }
+              - { label: Tab leaves the row }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Tabs.Root: the value, and the size, tone and spacing its parts share."
+          - term: list
+            definition: "Tabs.List: the row, and the 2px underline under the current tab."
+          - term: tab
+            definition: "Tabs.Tab: body medium, subtle until current, then prominent."
+          - term: count
+            definition: Optional. A counter Tag after the label.
+          - term: panel
+            definition: "Tabs.Panel: the view for one tab."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: views-not-filters
+            level: should
+            statement: Use tabs for views of the same thing, like requests by state. Use filters to narrow a view.
+          - level: should
+            statement: Name tabs in a word or two, and show a count when it helps people decide where to go.
+          - level: should
+            statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: tabs#views-not-filters
+            statement: "Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value."
+          - level: should
+            statement: "For page tabs, give Tabs.Root `className=\"px-page border-b border-neutral-normal-default\"`."
+    uses:
+      - to: tag
+      - to: typography.body.medium
+      - to: color.content.neutral.subtle.default
+      - to: color.bg.neutral.bold.active

@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: input
+    name: Input
+    description: A text field. Input.Root is the field, with its label, the control, and a caption or a message under it; Input.Field is the text box, with Input.Left and Input.Right inside it. A Select goes in an Input.Root too.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's InputV2 and its field styles (web-components/atoms/input-v2, base-styles-v2/field-v2), written
+          fresh on their structure. Drift: Input.Field is a flex frame with Left and Right beside the input, instead of
+          measuring the slots to pad an absolutely placed input; the validation state can sit on Input.Root, where the
+          messages and a Select read it; Caption is a part of its own. The money, numeric, stepper, percent, password and
+          date inputs aren't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/input.tsx
+    imports:
+      - platform: react
+        code: import { Input } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: validationState
+        name: Validation state
+        description: Colors the frame and says which message shows.
+        values:
+          - id: default
+            description: Neutral border; gold when focused.
+          - id: error
+            description: Red border and placeholder, and Input.ErrorMessage under it.
+          - id: success
+            description: Green border, and Input.SuccessMessage under it.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The control's height.
+        values:
+          - id: regular
+            description: 40px. The default, in forms and panels.
+          - id: sm
+            description: 32px. Search and filters in a toolbar.
+          - id: xs
+            description: 24px, small text. Inline in a row.
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: Input.Label above the control, tied to it. Optional `required` adds a red star.
+      - kind: boolean
+        traitType: variant
+        id: slots
+        name: Left and right
+        description: Input.Left and Input.Right inside the frame, like a currency sign, an icon or a unit.
+      - kind: boolean
+        traitType: variant
+        id: caption
+        name: Caption
+        description: Input.Caption, helper text under the control.
+      - kind: boolean
+        traitType: variant
+        id: readOnly
+        name: Read only
+        description: Looks like a field, takes no input.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A step darker fill and border.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The border turns gold (accent bold), red in error.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The disabled fill, border and placeholder, no shadow.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Validation states
+            items:
+              - { label: default }
+              - { label: error }
+              - { label: success }
+          - label: Sizes
+            items:
+              - { label: regular }
+              - { label: sm }
+              - { label: xs }
+          - label: Parts
+            items:
+              - { label: Label }
+              - { label: Left and right }
+              - { label: Caption }
+              - { label: Read only }
+          - label: States
+            items:
+              - { label: Hover }
+              - { label: Focus }
+              - { label: Disabled }
+          - label: Keyboard
+            items:
+              - { label: Tab to the field }
+              - { label: Clicking the label focuses the field }
+          - label: Errors
+            items:
+              - { label: Error message }
+              - { label: Success message }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Input.Root: the field, a column with a 4px gap. Gives its parts one id, a size and a state."
+          - term: label
+            definition: "Input.Label: caption regular, neutral normal. `required` adds a red star."
+          - term: frame
+            definition: "Input.Field: the box. Neutral subtle fill, a 1px border, small shadow, 8px corners."
+          - term: left and right
+            definition: Input.Left and Input.Right, inside the frame, in the subtle text color.
+          - term: caption or message
+            definition: "Input.Caption, Input.ErrorMessage or Input.SuccessMessage: caption regular under the control."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: always-labelled
+            level: must
+            statement: Label every field, with Input.Label, or with an aria-label when a placeholder like Search says enough.
+            tags: [accessibility]
+          - level: should
+            statement: Say what's wrong and how to fix it in the error message, like "Over the account's limit of $100,000."
+          - level: should
+            statement: Use the regular size in forms and panels, small in a toolbar.
+          - level: should-not
+            statement: Use a placeholder as the label. It goes away as people type.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: input#always-labelled
+            statement: "Write a field as `<Input.Root><Input.Label>…</Input.Label><Input.Field … /></Input.Root>`; the label and field link up by themselves. Put a Select.Root in place of Input.Field for a select."
+          - level: should
+            statement: "Set `validationState` on Input.Root, and render both messages; only the one for the state shows."
+    uses:
+      - to: color.bg.neutral.subtle.default
+      - to: color.border.neutral.normal.default
+      - to: color.border.accent.bold.default
+      - to: color.border.danger.bold.default
+      - to: typography.body.regular
+      - to: typography.caption.regular
+      - to: radius.md
+      - to: shadow.sm

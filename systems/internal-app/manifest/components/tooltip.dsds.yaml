@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: tooltip
+    name: Tooltip
+    description: The name or shortcut of a control, on hover and keyboard focus. Inverse, small, close to what it describes.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Paper has no tooltip; this follows the floating materials.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/tooltip.tsx
+    imports:
+      - platform: react
+        code: import { Tooltip, TooltipProvider } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: side
+        name: Side
+        description: Where it opens. Flips if there's no room.
+        values:
+          - id: top
+            description: The default.
+          - id: bottom
+            description: Below the control.
+          - id: left
+            description: To the left.
+          - id: right
+            description: To the right, like next to a collapsed sidebar.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Opens after a short delay on hover, at once on keyboard focus. Fades in.
+      - kind: boolean
+        traitType: state
+        id: instant
+        name: Instant
+        description: Moving from one tooltip to the next shows the next at once, without the fade.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: popup
+            definition: "`bg-inverse-primary`, `rounded-sm`, `material-tooltip`."
+          - term: text
+            definition: "`text-label-12`, inverse. A few words."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: must-not
+            statement: Put anything people need to read or click in a tooltip. Tooltips are for names and shortcuts.
+          - level: should
+            statement: Keep it to a few words, in sentence case, without a full stop.
+          - level: must
+            statement: Attach it to something that takes keyboard focus, so it opens without a mouse.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Wrap one focusable element, like `<Tooltip content="Copy"><button …/></Tooltip>`. Icon buttons already have one; don't add another.
+          - level: should
+            statement: Put one `TooltipProvider` around the app so tooltips next to each other open without a second delay.
+    uses:
+      - to: material.tooltip
+      - to: color.bg.inverse.primary
+      - to: type.label.12
+      - to: motion.duration.base

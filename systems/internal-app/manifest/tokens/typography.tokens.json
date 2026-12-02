@@ -1,0 +1,49 @@
+{
+  "$description": "Geist and Geist Mono. Three groups (heading, label, body), each a set of sizes. Every size comes in three weights and, for label and body, in mono: the utilities compose them, like text-label-14-medium or text-mono-label-12.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": { "$value": ["Geist Variable", "Geist", "system-ui", "sans-serif"], "$description": "Every piece of UI text." },
+      "mono": { "$value": ["Geist Mono Variable", "Geist Mono", "ui-monospace", "monospace"], "$description": "Code, YAML, ids, commands and numbers that should line up." }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "normal": { "$value": 400, "$description": "The default for every text style." },
+      "medium": { "$value": 500, "$description": "Names, labels and the current nav item. Add -medium to a text style." },
+      "semibold": { "$value": 600, "$description": "Headings and the space name. Add -semibold to a text style." }
+    }
+  },
+  "type": {
+    "$type": "typography",
+    "$description": "Text styles at normal weight. lineHeight is a multiplier of fontSize, as DTCG requires; each lands on a whole pixel.",
+    "heading": {
+      "$description": "Titles of pages, panels and sections. Tight line height, tighter tracking as they grow.",
+      "16": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -0.32, "unit": "px" }, "lineHeight": 1.5 }, "$description": "Panel and dialog titles. 16 / 24." },
+      "18": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 18, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -0.36, "unit": "px" }, "lineHeight": 1.3333 }, "$description": "Page titles. 18 / 24." },
+      "20": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 20, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -0.4, "unit": "px" }, "lineHeight": 1.4 }, "$description": "Section headings on a long page. 20 / 28." },
+      "24": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 24, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -0.72, "unit": "px" }, "lineHeight": 1.3333 }, "$description": "Large section headings. 24 / 32." },
+      "28": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 28, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -0.84, "unit": "px" }, "lineHeight": 1.2857 }, "$description": "The name at the top of an entry page. 28 / 36." },
+      "32": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 32, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -1.28, "unit": "px" }, "lineHeight": 1.25 }, "$description": "Empty states and splash moments. 32 / 40." }
+    },
+    "label": {
+      "$description": "Single lines of UI: buttons, nav items, table cells, badges, counts. The default for app text.",
+      "10": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 10, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.2 }, "$description": "Initials in a 20px avatar, and nowhere else. 10 / 12." },
+      "11": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 11, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.2727 }, "$description": "Keyboard hints. 11 / 14." },
+      "12": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 12, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.3333 }, "$description": "Counts, column headers, ids, badges and hints. 12 / 16." },
+      "13": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.2308 }, "$description": "Segmented controls and quick filters. 13 / 16." },
+      "14": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.4286 }, "$description": "The default: nav items, buttons, inputs, table cells. 14 / 20." },
+      "16": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -0.16, "unit": "px" }, "lineHeight": 1.25 }, "$description": "Large controls and stat labels. 16 / 20." },
+      "18": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 18, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -0.18, "unit": "px" }, "lineHeight": 1.3333 }, "$description": "Large single-line values. 18 / 24." },
+      "20": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 20, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": -0.2, "unit": "px" }, "lineHeight": 1.2 }, "$description": "Big numbers and stats. 20 / 24." }
+    },
+    "body": {
+      "$description": "Text that runs over more than one line: descriptions, comments, guidelines. Looser line height.",
+      "12": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 12, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.5 }, "$description": "Fine print and helper text. 12 / 18." },
+      "13": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 13, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.5385 }, "$description": "Comments and compact descriptions. 13 / 20." },
+      "14": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.5714 }, "$description": "The default for paragraphs. 14 / 22." },
+      "16": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.5 }, "$description": "The lead line under an entry's name. 16 / 24." },
+      "18": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 18, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.5556 }, "$description": "Large reading text. 18 / 28." },
+      "20": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 20, "unit": "px" }, "fontWeight": "{font.weight.normal}", "letterSpacing": { "value": 0, "unit": "px" }, "lineHeight": 1.5 }, "$description": "Intro text on a splash page. 20 / 30." }
+    }
+  }
+}

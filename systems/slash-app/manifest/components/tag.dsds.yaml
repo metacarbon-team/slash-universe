@@ -1,0 +1,205 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: tag
+    name: Tag
+    description: A short label for a state or a count, like Needs approval or a tab's 3. Filled or outlined, in a color, at a size, with something before or after the label.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's TagV2 (web-components/atoms/tag-v2), written fresh. Drift: the radius names map onto this
+          system's radii (regular is 6px, small 4px), and the counter size keeps its 4px corners; the accent counter,
+          which Slash's Action Center drew by hand, is a compound of type counter and color accent.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/tag.tsx
+    imports:
+      - platform: react
+        code: import { Tag } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: type
+        name: Type
+        description: Filled, outlined, or a counter.
+        values:
+          - id: filled
+            description: The default. The color's prominent fill, no border.
+          - id: outlined
+            description: A normal border over the color's subtle fill. Quieter.
+          - id: counter
+            description: A number, with a border. With color accent, for counts that need attention.
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: What the tag means. A hue is a state.
+        values:
+          - id: neutral
+            description: The default. No state.
+          - id: accent
+            description: Slash's gold. Brand moments and counts that need attention.
+          - id: info
+            description: Information, or work in progress, like Processing.
+          - id: success
+            description: Done or approved.
+          - id: warning
+            description: Needs attention, like Needs approval.
+          - id: danger
+            description: Failed, declined or rejected.
+          - id: muted
+            description: Neutral without a border.
+          - id: counter
+            description: The neutral counter.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Height and text style.
+        values:
+          - id: small
+            description: 24px, body regular. The default.
+          - id: xs
+            description: 20px, caption regular, in dense rows.
+          - id: md
+            description: 32px, body medium, a chip to act on.
+          - id: counter
+            description: 20px, the counter text style, at least as wide as tall.
+      - kind: enum
+        traitType: variant
+        id: radius
+        name: Radius
+        description: Corners.
+        values:
+          - id: regular
+            description: 6px. The default.
+          - id: small
+            description: 4px.
+          - id: full
+            description: A pill.
+          - id: none
+            description: Square.
+      - kind: boolean
+        traitType: variant
+        id: leftSlot
+        name: Left slot
+        description: An icon, avatar or dot before the label, sized by the tag.
+      - kind: boolean
+        traitType: variant
+        id: rightSlot
+        name: Right slot
+        description: Something after the label. Wins over the remove button.
+      - kind: boolean
+        traitType: variant
+        id: removable
+        name: Removable
+        description: A remove button after the label. Removing never clicks the row the tag is in.
+      - kind: boolean
+        traitType: variant
+        id: multiLine
+        name: Multi-line
+        description: Long text wraps instead of truncating.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Half opacity, and the remove button off.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Types
+            items:
+              - { label: filled }
+              - { label: outlined }
+              - { label: counter }
+          - label: Colors
+            items:
+              - { label: neutral }
+              - { label: accent }
+              - { label: info }
+              - { label: success }
+              - { label: warning }
+              - { label: danger }
+              - { label: muted }
+              - { label: counter }
+          - label: Sizes
+            items:
+              - { label: xs }
+              - { label: small }
+              - { label: md }
+              - { label: counter }
+          - label: Radii
+            items:
+              - { label: regular }
+              - { label: small }
+              - { label: full }
+              - { label: none }
+          - label: Options
+            items:
+              - { label: Left slot }
+              - { label: Right slot }
+              - { label: Removable }
+              - { label: Multi-line }
+          - label: States
+            items:
+              - { label: Disabled }
+          - label: Keyboard
+            items:
+              - { label: Tab to the remove button }
+              - { label: Enter or Space removes }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: container
+            definition: The tag's fill, border and corners, from its type, color and radius.
+          - term: left slot
+            definition: Optional. An icon, avatar or dot.
+          - term: label
+            definition: One or two words, in sentence case. Truncates unless multi-line.
+          - term: right slot or remove
+            definition: Optional. Something after the label, or the remove button.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: color-is-state
+            level: must
+            statement: Use a color only for what it means. Warning for something that needs attention, success for done, danger for failed, info for in progress, neutral otherwise.
+          - level: should
+            statement: Keep the label to a word or two, like Needs approval or Approved.
+          - level: should
+            statement: Use filled for a status in a table, outlined for something quieter, like a date beside it.
+          - level: may
+            statement: Show a count after a tab's label with a counter tag, accent when the items need attention.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: tag#color-is-state
+            statement: "Set `color` from the record's state, like `color=\"warning\"` for pending approval. Never color a tag with `className`."
+          - level: should
+            statement: "A count is `<Tag size=\"counter\" type=\"counter\" color=\"accent\">3</Tag>`, or `color=\"counter\"` when nothing needs attention."
+    uses:
+      - to: color.bg.warning.prominent.default
+      - to: color.content.warning.normal.default
+      - to: typography.body.regular
+      - to: typography.counter.default
+      - to: radius.sm

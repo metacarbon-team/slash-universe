@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: page-header
+    name: Page header
+    description: The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      tags: [pattern]
+      origin:
+        method: generated
+        author: generated
+        note: From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14).
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: breadcrumbs
+            definition: Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb.
+          - term: title
+            definition: The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`.
+          - term: count
+            definition: Optional. How many things the page lists, `text-label-14`, tertiary.
+          - term: meta
+            definition: Optional. A badge or two, like a status and a version.
+          - term: actions
+            definition: Optional. The page's buttons at the end, the CTA last.
+          - term: toolbar
+            definition: Optional. A row under the title for search, filters and a segmented control.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-header
+            level: must
+            statement: Give every page one page header, at the top of the main panel.
+          - level: should
+            statement: Put page actions in the header, not in the sidebar or a second bar.
+          - level: should
+            statement: Show the count when the page is a list, so people know how much is there before scrolling.
+          - level: should-not
+            statement: Repeat the space's name in the title. The switcher already says it.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: page-header#one-header
+            statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`.
+          - level: must
+            statement: Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb.
+    uses:
+      - to: breadcrumbs
+      - to: button
+      - to: input
+      - to: badge
+      - to: segmented-control
+      - to: type.heading.18
+    refs:
+      - href: ../../src/patterns/page-header.tsx
+        rel: source
+        role: react

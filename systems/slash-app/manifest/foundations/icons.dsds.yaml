@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: icons
+    name: Icons
+    description: Phosphor icons, regular weight, at 16px by default, in the color of the text beside them.
+    metadata:
+      status:
+        status: experimental
+      since: 0.1.0
+      tags:
+        - foundation
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Slash's product icons are Phosphor's, redrawn as fills in its own icon package (design-system-v2/icons/product).
+          Drift: this system uses @phosphor-icons/react directly, by the same names, and leaves out Slash's own
+          navigation, entity and logo icons.
+    sections:
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: phosphor-regular
+            level: must
+            statement: Use Phosphor's regular weight. Fill is for a selected or active state only.
+          - level: should
+            statement: Size icons at 16px next to body text, 14px in small controls and 20px in large ones.
+          - level: must
+            statement: Give an icon-only control an accessible name.
+            tags:
+              - accessibility
+          - level: should
+            statement: Let an icon take the color of the text beside it. Color it on its own only when it carries a state, like a warning.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: icons#phosphor-regular
+            statement: "Import icons from `@phosphor-icons/react` by Slash's names, like `MagnifyingGlass`, `CaretDown` or `X`, and size them with `size-icons-md`. Color one on its own with `fill-icon-*`, like `fill-icon-warning-normal-default`."
+    uses:
+      - to: size.icons.md
+      - to: size.icons.sm
+    refs:
+      - href: https://phosphoricons.com
+        rel: source
+        note: The icon set.
+      - href: npm:@phosphor-icons/react
+        rel: source
+        role: package

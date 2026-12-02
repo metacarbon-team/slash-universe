@@ -1,0 +1,869 @@
+{
+  "$description": "Dark theme: Slash's .dark values for every semantic color. Put data-theme=\"dark\" on the page, or on one area.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "surface": {
+        "subtle": { "$value": "{neutral-dark.000}" },
+        "neutral": { "$value": "{neutral-dark.100}" }
+      },
+      "neutral": {
+        "subtle": {
+          "default": { "$value": "{neutral-dark.200}" },
+          "hover": { "$value": "{neutral-dark.300}" },
+          "active": { "$value": "{neutral-dark.400}" },
+          "disabled": { "$value": "{neutral-dark.200}" }
+        },
+        "normal": {
+          "default": { "$value": "{neutral-dark.300}" },
+          "hover": { "$value": "{neutral-dark.400}" },
+          "active": { "$value": "{neutral-dark.500}" },
+          "disabled": { "$value": "{neutral-dark.300}" }
+        },
+        "prominent": {
+          "default": { "$value": "{neutral-dark.400}" },
+          "hover": { "$value": "{neutral-dark.500}" },
+          "active": { "$value": "{neutral-dark.600}" },
+          "disabled": { "$value": "{neutral-dark.400}" }
+        },
+        "muted": {
+          "default": { "$value": "{neutral-dark.500}" },
+          "hover": { "$value": "{neutral-dark.600}" },
+          "active": { "$value": "{neutral-dark.700}" },
+          "disabled": { "$value": "{neutral-dark.500}" }
+        },
+        "bold": {
+          "default": { "$value": "{neutral-dark.800}" },
+          "hover": { "$value": "{neutral-dark.900}" },
+          "active": { "$value": "{neutral-dark.1000}" },
+          "disabled": { "$value": "{neutral-dark.800}" }
+        },
+        "bolder": {
+          "default": { "$value": "{neutral-dark.900}" },
+          "hover": { "$value": "{neutral-dark.1000}" },
+          "active": { "$value": "{neutral-dark.1100}" },
+          "disabled": { "$value": "{neutral-dark.900}" }
+        },
+        "boldest": {
+          "default": { "$value": "{neutral-dark.1000}" },
+          "hover": { "$value": "{neutral-dark.1100}" },
+          "active": { "$value": "{neutral-dark.1200}" },
+          "disabled": { "$value": "{neutral-dark.1000}" }
+        }
+      },
+      "interactive": {
+        "neutral": {
+          "subtle": {
+            "default": { "$value": "{alpha-white-dark.0}" },
+            "hover": { "$value": "{alpha-white-dark.5}" },
+            "active": { "$value": "{alpha-white-dark.2-5}" },
+            "disabled": { "$value": "{alpha-white-dark.0}" }
+          },
+          "normal": {
+            "default": { "$value": "{alpha-white-dark.0}" },
+            "hover": { "$value": "{alpha-white-dark.7-5}" },
+            "active": { "$value": "{alpha-white-dark.5}" },
+            "disabled": { "$value": "{alpha-white-dark.0}" }
+          },
+          "prominent": {
+            "default": { "$value": "{alpha-white-dark.0}" },
+            "hover": { "$value": "{alpha-white-dark.10}" },
+            "active": { "$value": "{alpha-white-dark.7-5}" },
+            "disabled": { "$value": "{alpha-white-dark.0}" }
+          }
+        },
+        "accent": {
+          "normal": {
+            "default": { "$value": "{alpha-gold.0}" },
+            "hover": { "$value": "{alpha-gold.7-5}" },
+            "active": { "$value": "{alpha-gold.10}" },
+            "disabled": { "$value": "{alpha-gold.0}" }
+          },
+          "prominent": {
+            "default": { "$value": "{alpha-gold.0}" },
+            "hover": { "$value": "{alpha-gold.12-5}" },
+            "active": { "$value": "{alpha-gold.15}" },
+            "disabled": { "$value": "{alpha-gold.0}" }
+          }
+        }
+      },
+      "accent": {
+        "subtle": {
+          "default": { "$value": "{gold-dark.200}" },
+          "hover": { "$value": "{gold-dark.300}" },
+          "active": { "$value": "{gold-dark.400}" },
+          "disabled": { "$value": "{gold-dark.200}" }
+        },
+        "normal": {
+          "default": { "$value": "{gold-dark.300}" },
+          "hover": { "$value": "{gold-dark.400}" },
+          "active": { "$value": "{gold-dark.500}" },
+          "disabled": { "$value": "{gold-dark.300}" }
+        },
+        "prominent": {
+          "default": { "$value": "{gold-dark.400}" },
+          "hover": { "$value": "{gold-dark.500}" },
+          "active": { "$value": "{gold-dark.600}" },
+          "disabled": { "$value": "{gold-dark.400}" }
+        },
+        "bold": {
+          "default": { "$value": "{gold-dark.800}" },
+          "hover": { "$value": "{gold-dark.900}" },
+          "active": { "$value": "{gold-dark.1000}" },
+          "disabled": { "$value": "{gold-dark.800}" }
+        },
+        "bolder": {
+          "default": { "$value": "{gold-dark.900}" },
+          "hover": { "$value": "{gold-dark.1000}" },
+          "active": { "$value": "{gold-dark.1100}" },
+          "disabled": { "$value": "{gold-dark.900}" }
+        }
+      },
+      "success": {
+        "subtle": {
+          "default": { "$value": "{green-dark.200}" },
+          "hover": { "$value": "{green-dark.300}" },
+          "active": { "$value": "{green-dark.400}" },
+          "disabled": { "$value": "{green-dark.200}" }
+        },
+        "normal": {
+          "default": { "$value": "{green-dark.300}" },
+          "hover": { "$value": "{green-dark.400}" },
+          "active": { "$value": "{green-dark.500}" },
+          "disabled": { "$value": "{green-dark.300}" }
+        },
+        "prominent": {
+          "default": { "$value": "{green-dark.400}" },
+          "hover": { "$value": "{green-dark.500}" },
+          "active": { "$value": "{green-dark.600}" },
+          "disabled": { "$value": "{green-dark.400}" }
+        },
+        "bold": {
+          "default": { "$value": "{green-dark.800}" },
+          "hover": { "$value": "{green-dark.900}" },
+          "active": { "$value": "{green-dark.1000}" },
+          "disabled": { "$value": "{green-dark.800}" }
+        },
+        "bolder": {
+          "default": { "$value": "{green-dark.900}" },
+          "hover": { "$value": "{green-dark.1000}" },
+          "active": { "$value": "{green-dark.1100}" },
+          "disabled": { "$value": "{green-dark.900}" }
+        },
+        "boldest": {
+          "default": { "$value": "{green-dark.1000}" },
+          "hover": { "$value": "{green-dark.1100}" },
+          "active": { "$value": "{green-dark.1200}" },
+          "disabled": { "$value": "{green-dark.1000}" }
+        }
+      },
+      "warning": {
+        "subtle": {
+          "default": { "$value": "{orange-dark.200}" },
+          "hover": { "$value": "{orange-dark.300}" },
+          "active": { "$value": "{orange-dark.400}" },
+          "disabled": { "$value": "{orange-dark.200}" }
+        },
+        "normal": {
+          "default": { "$value": "{orange-dark.300}" },
+          "hover": { "$value": "{orange-dark.400}" },
+          "active": { "$value": "{orange-dark.500}" },
+          "disabled": { "$value": "{orange-dark.300}" }
+        },
+        "prominent": {
+          "default": { "$value": "{orange-dark.400}" },
+          "hover": { "$value": "{orange-dark.500}" },
+          "active": { "$value": "{orange-dark.600}" },
+          "disabled": { "$value": "{orange-dark.400}" }
+        },
+        "bold": {
+          "default": { "$value": "{orange-dark.800}" },
+          "hover": { "$value": "{orange-dark.900}" },
+          "active": { "$value": "{orange-dark.1000}" },
+          "disabled": { "$value": "{orange-dark.800}" }
+        }
+      },
+      "danger": {
+        "subtle": {
+          "default": { "$value": "{red-dark.200}" },
+          "hover": { "$value": "{red-dark.300}" },
+          "active": { "$value": "{red-dark.400}" },
+          "disabled": { "$value": "{red-dark.200}" }
+        },
+        "normal": {
+          "default": { "$value": "{red-dark.300}" },
+          "hover": { "$value": "{red-dark.400}" },
+          "active": { "$value": "{red-dark.500}" },
+          "disabled": { "$value": "{red-dark.300}" }
+        },
+        "prominent": {
+          "default": { "$value": "{red-dark.400}" },
+          "hover": { "$value": "{red-dark.500}" },
+          "active": { "$value": "{red-dark.600}" },
+          "disabled": { "$value": "{red-dark.400}" }
+        },
+        "bold": {
+          "default": { "$value": "{red-dark.800}" },
+          "hover": { "$value": "{red-dark.900}" },
+          "active": { "$value": "{red-dark.1000}" },
+          "disabled": { "$value": "{red-dark.800}" }
+        },
+        "bolder": {
+          "default": { "$value": "{red-dark.900}" },
+          "hover": { "$value": "{red-dark.1000}" },
+          "active": { "$value": "{red-dark.1100}" },
+          "disabled": { "$value": "{red-dark.900}" }
+        },
+        "boldest": {
+          "default": { "$value": "{red-dark.1000}" },
+          "hover": { "$value": "{red-dark.1100}" },
+          "active": { "$value": "{red-dark.1200}" },
+          "disabled": { "$value": "{red-dark.1000}" }
+        }
+      },
+      "info": {
+        "subtle": {
+          "default": { "$value": "{blue-dark.200}" },
+          "hover": { "$value": "{blue-dark.300}" },
+          "active": { "$value": "{blue-dark.400}" },
+          "disabled": { "$value": "{blue-dark.200}" }
+        },
+        "normal": {
+          "default": { "$value": "{blue-dark.300}" },
+          "hover": { "$value": "{blue-dark.400}" },
+          "active": { "$value": "{blue-dark.500}" },
+          "disabled": { "$value": "{blue-dark.300}" }
+        },
+        "prominent": {
+          "default": { "$value": "{blue-dark.400}" },
+          "hover": { "$value": "{blue-dark.500}" },
+          "active": { "$value": "{blue-dark.600}" },
+          "disabled": { "$value": "{blue-dark.400}" }
+        },
+        "bold": {
+          "default": { "$value": "{blue-dark.800}" },
+          "hover": { "$value": "{blue-dark.900}" },
+          "active": { "$value": "{blue-dark.1000}" },
+          "disabled": { "$value": "{blue-dark.800}" }
+        },
+        "bolder": {
+          "default": { "$value": "{blue-dark.900}" },
+          "hover": { "$value": "{blue-dark.1000}" },
+          "active": { "$value": "{blue-dark.1100}" },
+          "disabled": { "$value": "{blue-dark.900}" }
+        }
+      },
+      "blanket": { "$value": "{alpha-white-dark.10}" },
+      "overlay": {
+        "normal": {
+          "ghost": { "$value": "{alpha-black-dark.10}" },
+          "subtle": { "$value": "{alpha-black-dark.30}" },
+          "dim": { "$value": "{alpha-black-dark.60}" },
+          "strong": { "$value": "{alpha-black-dark.80}" }
+        },
+        "reversed": {
+          "ghost": { "$value": "{alpha-white-dark.10}" },
+          "subtle": { "$value": "{alpha-white-dark.30}" },
+          "dim": { "$value": "{alpha-white-dark.60}" },
+          "strong": { "$value": "{alpha-white-dark.80}" }
+        }
+      },
+      "button": {
+        "cta": {
+          "default": { "$value": "{gold-dark.1100}" },
+          "hover": { "$value": "{gold-dark.1000}" },
+          "active": { "$value": "{gold-dark.1100}" },
+          "disabled": { "$value": "{gold-dark.600}" }
+        },
+        "destructive": {
+          "default": { "$value": { "colorSpace": "oklch", "components": [0.5441, 0.186, 25.94], "hex": "#c53030" } },
+          "hover": { "$value": { "colorSpace": "oklch", "components": [0.6137, 0.164, 23.25], "hex": "#d55353" } },
+          "active": { "$value": { "colorSpace": "oklch", "components": [0.5441, 0.186, 25.94], "hex": "#c53030" } },
+          "disabled": { "$value": "{red-dark.1100}" }
+        }
+      }
+    },
+    "content": {
+      "neutral": {
+        "subtle": {
+          "default": { "$value": "{neutral-dark.900}" },
+          "hover": { "$value": "{neutral-dark.1000}" },
+          "active": { "$value": "{neutral-dark.1000}" },
+          "disabled": { "$value": "{neutral-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{neutral-dark.1000}" },
+          "hover": { "$value": "{neutral-dark.1100}" },
+          "active": { "$value": "{neutral-dark.1100}" },
+          "disabled": { "$value": "{neutral-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{neutral-dark.1100}" },
+          "hover": { "$value": "{neutral-dark.1200}" },
+          "active": { "$value": "{neutral-dark.1200}" },
+          "disabled": { "$value": "{neutral-dark.800}" }
+        },
+        "bold": {
+          "default": { "$value": "{neutral-dark.800}" },
+          "hover": { "$value": "{neutral-dark.700}" },
+          "active": { "$value": "{neutral-dark.700}" },
+          "disabled": { "$value": "{neutral-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{neutral-dark.600}" },
+          "hover": { "$value": "{neutral-dark.500}" },
+          "active": { "$value": "{neutral-dark.500}" },
+          "disabled": { "$value": "{neutral-dark.900}" }
+        }
+      },
+      "accent": {
+        "subtle": {
+          "default": { "$value": "{gold-dark.900}" },
+          "hover": { "$value": "{gold-dark.1000}" },
+          "active": { "$value": "{gold-dark.1000}" },
+          "disabled": { "$value": "{gold-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{gold-dark.1000}" },
+          "hover": { "$value": "{gold-dark.1100}" },
+          "active": { "$value": "{gold-dark.1100}" },
+          "disabled": { "$value": "{gold-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{gold-dark.1100}" },
+          "hover": { "$value": "{gold-dark.1200}" },
+          "active": { "$value": "{gold-dark.1200}" },
+          "disabled": { "$value": "{gold-dark.800}" }
+        },
+        "bold": {
+          "default": { "$value": "{gold-dark.800}" },
+          "hover": { "$value": "{gold-dark.700}" },
+          "active": { "$value": "{gold-dark.700}" },
+          "disabled": { "$value": "{gold-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{gold-dark.600}" },
+          "hover": { "$value": "{gold-dark.500}" },
+          "active": { "$value": "{gold-dark.500}" },
+          "disabled": { "$value": "{gold-dark.900}" }
+        }
+      },
+      "success": {
+        "subtle": {
+          "default": { "$value": "{green-dark.900}" },
+          "hover": { "$value": "{green-dark.1000}" },
+          "active": { "$value": "{green-dark.1000}" },
+          "disabled": { "$value": "{green-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{green-dark.1000}" },
+          "hover": { "$value": "{green-dark.1100}" },
+          "active": { "$value": "{green-dark.1100}" },
+          "disabled": { "$value": "{green-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{green-dark.1100}" },
+          "hover": { "$value": "{green-dark.1200}" },
+          "active": { "$value": "{green-dark.1200}" },
+          "disabled": { "$value": "{green-dark.800}" }
+        },
+        "bold": {
+          "default": { "$value": "{green-dark.800}" },
+          "hover": { "$value": "{green-dark.700}" },
+          "active": { "$value": "{green-dark.700}" },
+          "disabled": { "$value": "{green-dark.900}" }
+        }
+      },
+      "warning": {
+        "subtle": {
+          "default": { "$value": "{orange-dark.900}" },
+          "hover": { "$value": "{orange-dark.1000}" },
+          "active": { "$value": "{orange-dark.1000}" },
+          "disabled": { "$value": "{orange-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{orange-dark.1000}" },
+          "hover": { "$value": "{orange-dark.1100}" },
+          "active": { "$value": "{orange-dark.1100}" },
+          "disabled": { "$value": "{orange-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{orange-dark.1100}" },
+          "hover": { "$value": "{orange-dark.1200}" },
+          "active": { "$value": "{orange-dark.1200}" },
+          "disabled": { "$value": "{orange-dark.800}" }
+        }
+      },
+      "danger": {
+        "subtle": {
+          "default": { "$value": "{red-dark.900}" },
+          "hover": { "$value": "{red-dark.1000}" },
+          "active": { "$value": "{red-dark.1000}" },
+          "disabled": { "$value": "{red-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{red-dark.1000}" },
+          "hover": { "$value": "{red-dark.1100}" },
+          "active": { "$value": "{red-dark.1100}" },
+          "disabled": { "$value": "{red-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{red-dark.1100}" },
+          "hover": { "$value": "{red-dark.1200}" },
+          "active": { "$value": "{red-dark.1200}" },
+          "disabled": { "$value": "{red-dark.800}" }
+        },
+        "bold": {
+          "default": { "$value": "{red-dark.800}" },
+          "hover": { "$value": "{red-dark.700}" },
+          "active": { "$value": "{red-dark.700}" },
+          "disabled": { "$value": "{red-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{red-dark.600}" },
+          "hover": { "$value": "{red-dark.500}" },
+          "active": { "$value": "{red-dark.500}" },
+          "disabled": { "$value": "{red-dark.900}" }
+        },
+        "boldest": {
+          "default": { "$value": "{red-dark.200}" },
+          "hover": { "$value": "{red-dark.100}" },
+          "active": { "$value": "{red-dark.100}" },
+          "disabled": { "$value": "{red-dark.900}" }
+        }
+      },
+      "info": {
+        "subtle": {
+          "default": { "$value": "{blue-dark.900}" },
+          "hover": { "$value": "{blue-dark.1000}" },
+          "active": { "$value": "{blue-dark.1000}" },
+          "disabled": { "$value": "{blue-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{blue-dark.1000}" },
+          "hover": { "$value": "{blue-dark.1100}" },
+          "active": { "$value": "{blue-dark.1100}" },
+          "disabled": { "$value": "{blue-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{blue-dark.1100}" },
+          "hover": { "$value": "{blue-dark.1200}" },
+          "active": { "$value": "{blue-dark.1200}" },
+          "disabled": { "$value": "{blue-dark.800}" }
+        }
+      },
+      "link": {
+        "default": { "$value": "{blue-dark.1100}" },
+        "hover": { "$value": "{blue-dark.1100}" },
+        "visited": { "$value": "{gold-dark.1100}" }
+      },
+      "button": {
+        "cta": {
+          "default": { "$value": "{gold-dark.600}" },
+          "hover": { "$value": "{gold-dark.500}" },
+          "active": { "$value": "{gold-dark.500}" },
+          "disabled": { "$value": "{gold-dark.900}" }
+        },
+        "destructive": {
+          "default": { "$value": "{neutral-dark.1200}" },
+          "hover": { "$value": "{neutral-dark.1100}" },
+          "active": { "$value": "{neutral-dark.1100}" },
+          "disabled": { "$value": "{red-dark.1000}" }
+        }
+      }
+    },
+    "border": {
+      "neutral": {
+        "subtle": {
+          "default": { "$value": "{neutral-dark.500}" },
+          "hover": { "$value": "{neutral-dark.600}" },
+          "active": { "$value": "{neutral-dark.600}" },
+          "disabled": { "$value": "{neutral-dark.500}" }
+        },
+        "normal": {
+          "default": { "$value": "{neutral-dark.600}" },
+          "hover": { "$value": "{neutral-dark.700}" },
+          "active": { "$value": "{neutral-dark.700}" },
+          "disabled": { "$value": "{neutral-dark.600}" }
+        },
+        "prominent": {
+          "default": { "$value": "{neutral-dark.700}" },
+          "hover": { "$value": "{neutral-dark.800}" },
+          "active": { "$value": "{neutral-dark.800}" },
+          "disabled": { "$value": "{neutral-dark.700}" }
+        },
+        "muted": {
+          "default": { "$value": "{neutral-dark.800}" },
+          "hover": { "$value": "{neutral.900}" },
+          "active": { "$value": "{neutral.900}" },
+          "disabled": { "$value": "{neutral-dark.800}" }
+        },
+        "bold": {
+          "default": { "$value": "{neutral-dark.900}" },
+          "hover": { "$value": "{neutral-dark.1000}" },
+          "active": { "$value": "{neutral-dark.1000}" },
+          "disabled": { "$value": "{neutral-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{neutral-dark.1000}" },
+          "hover": { "$value": "{neutral-dark.1100}" },
+          "active": { "$value": "{neutral-dark.1100}" },
+          "disabled": { "$value": "{neutral-dark.1000}" }
+        },
+        "boldest": {
+          "default": { "$value": "{neutral-dark.1100}" },
+          "hover": { "$value": "{neutral-dark.1200}" },
+          "active": { "$value": "{neutral-dark.1200}" },
+          "disabled": { "$value": "{neutral-dark.1100}" }
+        }
+      },
+      "accent": {
+        "subtle": {
+          "default": { "$value": "{gold-dark.500}" },
+          "hover": { "$value": "{gold-dark.600}" },
+          "active": { "$value": "{gold-dark.600}" },
+          "disabled": { "$value": "{gold-dark.500}" }
+        },
+        "normal": {
+          "default": { "$value": "{gold-dark.600}" },
+          "hover": { "$value": "{gold-dark.700}" },
+          "active": { "$value": "{gold-dark.700}" },
+          "disabled": { "$value": "{gold-dark.600}" }
+        },
+        "prominent": {
+          "default": { "$value": "{gold-dark.700}" },
+          "hover": { "$value": "{gold-dark.800}" },
+          "active": { "$value": "{gold-dark.800}" },
+          "disabled": { "$value": "{gold-dark.700}" }
+        },
+        "bold": {
+          "default": { "$value": "{gold-dark.900}" },
+          "hover": { "$value": "{gold-dark.1000}" },
+          "active": { "$value": "{gold-dark.1000}" },
+          "disabled": { "$value": "{gold-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{gold-dark.1000}" },
+          "hover": { "$value": "{gold-dark.1100}" },
+          "active": { "$value": "{gold-dark.1100}" },
+          "disabled": { "$value": "{gold-dark.1000}" }
+        }
+      },
+      "success": {
+        "subtle": {
+          "default": { "$value": "{green-dark.500}" },
+          "hover": { "$value": "{green-dark.600}" },
+          "active": { "$value": "{green-dark.600}" },
+          "disabled": { "$value": "{green-dark.500}" }
+        },
+        "normal": {
+          "default": { "$value": "{green-dark.600}" },
+          "hover": { "$value": "{green-dark.700}" },
+          "active": { "$value": "{green-dark.700}" },
+          "disabled": { "$value": "{green-dark.600}" }
+        },
+        "prominent": {
+          "default": { "$value": "{green-dark.700}" },
+          "hover": { "$value": "{green-dark.800}" },
+          "active": { "$value": "{green-dark.800}" },
+          "disabled": { "$value": "{green-dark.700}" }
+        },
+        "bold": {
+          "default": { "$value": "{green-dark.900}" },
+          "hover": { "$value": "{green-dark.1000}" },
+          "active": { "$value": "{green-dark.1000}" },
+          "disabled": { "$value": "{green-dark.900}" }
+        }
+      },
+      "warning": {
+        "subtle": {
+          "default": { "$value": "{orange-dark.500}" },
+          "hover": { "$value": "{orange-dark.600}" },
+          "active": { "$value": "{orange-dark.600}" },
+          "disabled": { "$value": "{orange-dark.500}" }
+        },
+        "normal": {
+          "default": { "$value": "{orange-dark.600}" },
+          "hover": { "$value": "{orange-dark.700}" },
+          "active": { "$value": "{orange-dark.700}" },
+          "disabled": { "$value": "{orange-dark.600}" }
+        },
+        "prominent": {
+          "default": { "$value": "{orange-dark.700}" },
+          "hover": { "$value": "{orange-dark.800}" },
+          "active": { "$value": "{orange-dark.800}" },
+          "disabled": { "$value": "{orange-dark.700}" }
+        }
+      },
+      "danger": {
+        "subtle": {
+          "default": { "$value": "{red-dark.500}" },
+          "hover": { "$value": "{red-dark.600}" },
+          "active": { "$value": "{red-dark.600}" },
+          "disabled": { "$value": "{red-dark.500}" }
+        },
+        "normal": {
+          "default": { "$value": "{red-dark.600}" },
+          "hover": { "$value": "{red-dark.700}" },
+          "active": { "$value": "{red-dark.700}" },
+          "disabled": { "$value": "{red-dark.600}" }
+        },
+        "prominent": {
+          "default": { "$value": "{red-dark.700}" },
+          "hover": { "$value": "{red-dark.800}" },
+          "active": { "$value": "{red-dark.800}" },
+          "disabled": { "$value": "{red-dark.700}" }
+        },
+        "bold": {
+          "default": { "$value": "{red-dark.900}" },
+          "hover": { "$value": "{red-dark.1000}" },
+          "active": { "$value": "{red-dark.1000}" },
+          "disabled": { "$value": "{red-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{red-dark.1000}" },
+          "hover": { "$value": "{red-dark.1100}" },
+          "active": { "$value": "{red-dark.1100}" },
+          "disabled": { "$value": "{red-dark.1000}" }
+        },
+        "boldest": {
+          "default": { "$value": "{red.1100}" },
+          "hover": { "$value": "{red.1200}" },
+          "active": { "$value": "{red.1200}" },
+          "disabled": { "$value": "{red.1100}" }
+        }
+      },
+      "info": {
+        "subtle": {
+          "default": { "$value": "{blue-dark.500}" },
+          "hover": { "$value": "{blue-dark.600}" },
+          "active": { "$value": "{blue-dark.600}" },
+          "disabled": { "$value": "{blue-dark.500}" }
+        },
+        "normal": {
+          "default": { "$value": "{blue-dark.600}" },
+          "hover": { "$value": "{blue-dark.700}" },
+          "active": { "$value": "{blue-dark.700}" },
+          "disabled": { "$value": "{blue-dark.600}" }
+        },
+        "prominent": {
+          "default": { "$value": "{blue-dark.700}" },
+          "hover": { "$value": "{blue-dark.800}" },
+          "active": { "$value": "{blue-dark.800}" },
+          "disabled": { "$value": "{blue-dark.700}" }
+        },
+        "bold": {
+          "default": { "$value": "{blue-dark.900}" },
+          "hover": { "$value": "{blue-dark.1000}" },
+          "active": { "$value": "{blue-dark.1000}" },
+          "disabled": { "$value": "{blue-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{blue-dark.1000}" },
+          "hover": { "$value": "{blue-dark.1100}" },
+          "active": { "$value": "{blue-dark.1100}" },
+          "disabled": { "$value": "{blue-dark.1000}" }
+        }
+      },
+      "transparent": {
+        "subtle": {
+          "default": { "$value": "{alpha-white-dark.5}" },
+          "hover": { "$value": "{alpha-white-dark.7-5}" },
+          "active": { "$value": "{alpha-white-dark.10}" },
+          "disabled": { "$value": "{alpha-white-dark.5}" }
+        },
+        "normal": {
+          "default": { "$value": "{alpha-white-dark.7-5}" },
+          "hover": { "$value": "{alpha-white-dark.10}" },
+          "active": { "$value": "{alpha-white-dark.15}" },
+          "disabled": { "$value": "{alpha-white-dark.7-5}" }
+        },
+        "prominent": {
+          "default": { "$value": "{alpha-white-dark.10}" },
+          "hover": { "$value": "{alpha-white-dark.15}" },
+          "active": { "$value": "{alpha-white-dark.20}" },
+          "disabled": { "$value": "{alpha-white-dark.10}" }
+        }
+      },
+      "button": {
+        "cta": {
+          "default": { "$value": "{gold-dark.700}" },
+          "hover": { "$value": "{gold-dark.700}" },
+          "active": { "$value": "{gold-dark.700}" },
+          "disabled": { "$value": "{gold-dark.700}" }
+        },
+        "destructive": {
+          "default": { "$value": { "colorSpace": "oklch", "components": [0.3025, 0.102, 24.52], "hex": "#571012" } },
+          "hover": { "$value": { "colorSpace": "oklch", "components": [0.3025, 0.102, 24.52], "hex": "#571012" } },
+          "active": { "$value": { "colorSpace": "oklch", "components": [0.3025, 0.102, 24.52], "hex": "#571012" } },
+          "disabled": { "$value": "{red-dark.1000}" }
+        }
+      }
+    },
+    "icon": {
+      "neutral": {
+        "subtle": {
+          "default": { "$value": "{neutral-dark.900}" },
+          "hover": { "$value": "{neutral-dark.1000}" },
+          "active": { "$value": "{neutral-dark.1000}" },
+          "disabled": { "$value": "{neutral-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{neutral-dark.1000}" },
+          "hover": { "$value": "{neutral-dark.1100}" },
+          "active": { "$value": "{neutral-dark.1100}" },
+          "disabled": { "$value": "{neutral-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{neutral-dark.1100}" },
+          "hover": { "$value": "{neutral-dark.1200}" },
+          "active": { "$value": "{neutral-dark.1200}" },
+          "disabled": { "$value": "{neutral-dark.800}" }
+        },
+        "bold": {
+          "default": { "$value": "{neutral-dark.800}" },
+          "hover": { "$value": "{neutral-dark.700}" },
+          "active": { "$value": "{neutral-dark.700}" },
+          "disabled": { "$value": "{neutral-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{neutral-dark.600}" },
+          "hover": { "$value": "{neutral-dark.500}" },
+          "active": { "$value": "{neutral-dark.500}" },
+          "disabled": { "$value": "{neutral-dark.900}" }
+        },
+        "boldest": {
+          "default": { "$value": "{neutral-dark.200}" },
+          "hover": { "$value": "{neutral-dark.100}" },
+          "active": { "$value": "{neutral-dark.100}" },
+          "disabled": { "$value": "{neutral-dark.900}" }
+        }
+      },
+      "accent": {
+        "subtle": {
+          "default": { "$value": "{gold-dark.900}" },
+          "hover": { "$value": "{gold-dark.1000}" },
+          "active": { "$value": "{gold-dark.1000}" },
+          "disabled": { "$value": "{gold-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{gold-dark.1000}" },
+          "hover": { "$value": "{gold-dark.1100}" },
+          "active": { "$value": "{gold-dark.1100}" },
+          "disabled": { "$value": "{gold-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{gold-dark.1100}" },
+          "hover": { "$value": "{gold-dark.1200}" },
+          "active": { "$value": "{gold-dark.1200}" },
+          "disabled": { "$value": "{gold-dark.800}" }
+        },
+        "bold": {
+          "default": { "$value": "{gold-dark.800}" },
+          "hover": { "$value": "{gold-dark.700}" },
+          "active": { "$value": "{gold-dark.700}" },
+          "disabled": { "$value": "{gold-dark.900}" }
+        }
+      },
+      "success": {
+        "subtle": {
+          "default": { "$value": "{green-dark.900}" },
+          "hover": { "$value": "{green-dark.1000}" },
+          "active": { "$value": "{green-dark.1000}" },
+          "disabled": { "$value": "{green-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{green-dark.1000}" },
+          "hover": { "$value": "{green-dark.1100}" },
+          "active": { "$value": "{green-dark.1100}" },
+          "disabled": { "$value": "{green-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{green-dark.1100}" },
+          "hover": { "$value": "{green-dark.1200}" },
+          "active": { "$value": "{green-dark.1200}" },
+          "disabled": { "$value": "{green-dark.800}" }
+        }
+      },
+      "warning": {
+        "subtle": {
+          "default": { "$value": "{orange-dark.900}" },
+          "hover": { "$value": "{orange-dark.1000}" },
+          "active": { "$value": "{orange-dark.1000}" },
+          "disabled": { "$value": "{orange-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{orange-dark.1000}" },
+          "hover": { "$value": "{orange-dark.1100}" },
+          "active": { "$value": "{orange-dark.1100}" },
+          "disabled": { "$value": "{orange-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{orange-dark.1100}" },
+          "hover": { "$value": "{orange-dark.1200}" },
+          "active": { "$value": "{orange-dark.1200}" },
+          "disabled": { "$value": "{orange-dark.800}" }
+        }
+      },
+      "danger": {
+        "subtle": {
+          "default": { "$value": "{red-dark.900}" },
+          "hover": { "$value": "{red-dark.1000}" },
+          "active": { "$value": "{red-dark.1000}" },
+          "disabled": { "$value": "{red-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{red-dark.1000}" },
+          "hover": { "$value": "{red-dark.1100}" },
+          "active": { "$value": "{red-dark.1100}" },
+          "disabled": { "$value": "{red-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{red-dark.1100}" },
+          "hover": { "$value": "{red-dark.1200}" },
+          "active": { "$value": "{red-dark.1200}" },
+          "disabled": { "$value": "{red-dark.800}" }
+        },
+        "bold": {
+          "default": { "$value": "{red-dark.800}" },
+          "hover": { "$value": "{red-dark.700}" },
+          "active": { "$value": "{red-dark.700}" },
+          "disabled": { "$value": "{red-dark.900}" }
+        },
+        "bolder": {
+          "default": { "$value": "{red-dark.600}" },
+          "hover": { "$value": "{red-dark.500}" },
+          "active": { "$value": "{red-dark.500}" },
+          "disabled": { "$value": "{red-dark.900}" }
+        },
+        "boldest": {
+          "default": { "$value": "{red-dark.200}" },
+          "hover": { "$value": "{red-dark.100}" },
+          "active": { "$value": "{red-dark.100}" },
+          "disabled": { "$value": "{red-dark.900}" }
+        }
+      },
+      "info": {
+        "subtle": {
+          "default": { "$value": "{blue-dark.900}" },
+          "hover": { "$value": "{blue-dark.1000}" },
+          "active": { "$value": "{blue-dark.1000}" },
+          "disabled": { "$value": "{blue-dark.800}" }
+        },
+        "normal": {
+          "default": { "$value": "{blue-dark.1000}" },
+          "hover": { "$value": "{blue-dark.1100}" },
+          "active": { "$value": "{blue-dark.1100}" },
+          "disabled": { "$value": "{blue-dark.800}" }
+        },
+        "prominent": {
+          "default": { "$value": "{blue-dark.1100}" },
+          "hover": { "$value": "{blue-dark.1200}" },
+          "active": { "$value": "{blue-dark.1200}" },
+          "disabled": { "$value": "{blue-dark.800}" }
+        }
+      }
+    },
+    "focus": { "$value": "{gold.1000}" }
+  }
+}

@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: breadcrumbs
+    name: Breadcrumbs
+    description: Where a page sits, as links back up, split by slashes. The last crumb is the page you're on. A crumb can carry a caret to switch to its siblings, and a long trail folds its middle into a menu.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Split out of the page header's trail. API after Geist's Breadcrumb, React Aria's Breadcrumbs and the WAI-ARIA breadcrumb pattern; shape, sizes and the switcher from the Breadcrumbs artboard on the Components page in Paper.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/breadcrumbs.tsx
+    imports:
+      - platform: react
+        code: import { Breadcrumbs, Breadcrumb } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The text style of the whole trail.
+        values:
+          - id: md
+            description: "`text-label-14-medium`. The default, on its own above content or in a panel."
+          - id: lg
+            description: "`text-label-16-medium`. Beside a page's title, in the page header."
+      - kind: boolean
+        traitType: variant
+        id: switcher
+        name: Switcher
+        description: A caret right after a crumb's name opens a menu of its siblings, like the other design systems, with a check on this one. The name still links to its page; only the caret switches.
+      - kind: boolean
+        traitType: variant
+        id: folded
+        name: Folded
+        description: Past `maxItems` crumbs (4 by default), the first crumb and the last few stay, and the ones between fold into a "…" button that opens a menu of their links.
+      - kind: boolean
+        traitType: variant
+        id: heading
+        name: Heading
+        description: The current crumb is the page's h1, as in the page header.
+      - kind: boolean
+        traitType: state
+        id: current
+        name: Current
+        description: The last crumb. Primary, `aria-current="page"`, and never a link.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A link gets a `bg-muted` fill and turns primary; so do the fold and the caret. Plain text and the current crumb don't change.
+      - kind: boolean
+        traitType: state
+        id: truncated
+        name: Truncated
+        description: A crumb that doesn't fit ends in "…". Earlier crumbs stop at 192px and give up their room first, down to a letter; the current crumb truncates last.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a trail has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Sizes
+            items:
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: Crumbs
+            items:
+              - { label: Link, example: trail }
+              - { label: Plain text, example: plain-text }
+              - { label: Current, example: trail }
+              - { label: Heading, example: page-header }
+              - { label: Switcher, example: switch-spaces }
+          - label: Long trails
+            items:
+              - { label: Truncated, example: long-names }
+              - { label: Folded, example: folded }
+          - label: States
+            items:
+              - label: Hover
+              - label: Keyboard focus
+              - { label: Switcher open, example: switch-spaces }
+              - { label: Fold open, example: folded }
+          - label: Keyboard
+            items:
+              - label: Tab moves through the links, the carets and the fold
+              - label: Enter opens a link
+              - label: Enter or Space opens a menu, arrow keys move in it
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: landmark
+            definition: A `nav` named "Breadcrumb", around an ordered list with one item per crumb. It sits 4px left, so the first crumb's text lines up with what's beside it.
+          - term: crumb
+            definition: Padded 4px across and 2px down, `rounded-sm`, so a hover fill and the focus ring sit around the text without moving it.
+          - term: link
+            definition: A crumb above this page. Tertiary; `bg-muted` and primary on hover.
+          - term: plain text
+            definition: A level with no page of its own, like Components. Tertiary, not a link, no hover.
+          - term: separator
+            definition: A "/" before every crumb but the first, tertiary, hidden from screen readers. 6px from the text on each side, 8px at lg.
+          - term: current
+            definition: The last crumb, the page you're on. Primary; every crumb is medium weight, so the color alone sets it apart.
+          - term: switcher
+            definition: Optional. A muted icon button right after a crumb's name, 24px square at both sizes, as tall as a crumb, with no tooltip. Its up-down caret is 12px, smaller than an icon button's 16px, so it sits within the text. Its menu, 200px wide, lists the siblings under a label, with a check on this one.
+          - term: fold
+            definition: Optional. A muted icon button with a 16px "…", after the first crumb. 24px square at both sizes, with no tooltip. Its menu lists the crumbs it hides.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: last-is-current
+            level: must
+            statement: End the trail with the page you're on. Every crumb before it links to its page, unless that level has no page.
+          - level: should
+            statement: Start at the top of the space, not at the space itself. The switcher already says which space you're in.
+          - level: should
+            statement: Use crumbs for a hierarchy, where each crumb is the parent of the next. For views of the same thing, use tabs.
+          - id: switcher-siblings
+            level: should
+            statement: Give a crumb a switcher when people move between its siblings often, like design systems. Keep it to one switcher per trail.
+          - level: should-not
+            statement: Show a trail of one. With no parent, the title alone says where you are.
+          - level: may
+            statement: Lower `maxItems` where room is short, like a narrow panel.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: breadcrumbs#last-is-current
+            statement: Put every crumb in one `Breadcrumbs`, top first. Give a `Breadcrumb` an `href`, or `render={<Link href="…" />}` for Next links; leave both off for a level with no page. Don't give the last one a link; it becomes the current page on its own.
+          - level: must
+            statement: Never write the "/" yourself, and never wrap `Breadcrumbs` in another `nav`. It draws the separators and is its own landmark.
+          - level: must
+            refines:
+              - to: breadcrumbs#switcher-siblings
+            statement: "For a switcher, pass `switcher={{ label, items: [{ value, name }], value, onValueChange }}` to the crumb. `items` holds every sibling, this one included; navigate in `onValueChange`."
+          - level: should
+            statement: In a page header, pass the crumbs to `PageHeader`'s `breadcrumbs`; it adds the title as the current crumb, as the page's h1.
+    uses:
+      - to: menu
+      - to: icon-button
+      - to: type.label.14
+      - to: type.label.16
+      - to: font.weight.medium
+      - to: color.content.tertiary
+      - to: color.content.primary
+      - to: color.bg.muted
+      - to: radius.sm
+      - to: color.focus
+    alternatives:
+      - to: tabs

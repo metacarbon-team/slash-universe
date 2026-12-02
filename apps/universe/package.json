@@ -1,0 +1,44 @@
+{
+  "name": "@slash-universe/universe",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node ../../scripts/ds-publish.mjs; next dev",
+    "build": "node scripts/check-auth.mjs && node ../../scripts/ds-publish.mjs && node scripts/db-migrate.mjs --build && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "check:auth": "node scripts/check-auth.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/db-migrate.mjs"
+  },
+  "dependencies": {
+    "@clerk/mcp-tools": "^1.0.0",
+    "@clerk/nextjs": "^7.10.9",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@neondatabase/serverless": "^1.2.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "@slash-universe/internal-app": "workspace:*",
+    "@slash-universe/slash-app": "workspace:*",
+    "@vercel/blob": "^2.9.0",
+    "@xyflow/react": "^13.0.3",
+    "acorn": "^8.19.0",
+    "drizzle-orm": "^0.45.4",
+    "esbuild": "^0.28.2",
+    "mcp-handler": "^2.4.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "typescript": "^5"
+  }
+}

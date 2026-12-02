@@ -1,0 +1,25 @@
+{
+  "$description": "Fixed sizes for icons, avatars and controls, plus four layout widths. Rows and headers have no fixed height: they grow from their padding, with any minimum set in the component.",
+  "size": {
+    "$type": "dimension",
+    "icon": {
+      "sm": { "$value": { "value": 12, "unit": "px" }, "$description": "Icons inside badges, carets and small buttons." },
+      "md": { "$value": { "value": 16, "unit": "px" }, "$description": "The default icon size." }
+    },
+    "avatar": {
+      "sm": { "$value": { "value": 20, "unit": "px" }, "$description": "People in tables, menus and the account box." },
+      "md": { "$value": { "value": 32, "unit": "px" }, "$description": "The avatar tile that starts a canvas row." },
+      "lg": { "$value": { "value": 40, "unit": "px" }, "$description": "A person's detail panel header." }
+    },
+    "control": {
+      "xs": { "$value": { "value": 24, "unit": "px" }, "$description": "Icon buttons in a line of text, like a breadcrumb's fold and caret." },
+      "sm":{ "$value": { "value": 28, "unit": "px" }, "$description": "Nav items and segments inside a segmented control." },
+      "md": { "$value": { "value": 32, "unit": "px" }, "$description": "Buttons, inputs, filters and the space switcher." },
+      "lg": { "$value": { "value": 36, "unit": "px" }, "$description": "Selects in a side panel and the account box." }
+    },
+    "sidebar": { "$value": { "value": 248, "unit": "px" }, "$description": "The navigation panel." },
+    "panel": { "$value": { "value": 320, "unit": "px" }, "$description": "A detail panel on the right." },
+    "popover": { "$value": { "value": 300, "unit": "px" }, "$description": "Popovers and menus with descriptions." },
+    "dialog": { "$value": { "value": 520, "unit": "px" }, "$description": "A dialog." }
+  }
+}

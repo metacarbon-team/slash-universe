@@ -1,0 +1,4109 @@
+"use client";
+
+// Live examples for the components page: each component in its variants and
+// states, built only from the Internal app system. Mock data only.
+
+import { useMemo, useState } from "react";
+import {
+  ArrowUpRight,
+  Bell,
+  BookOpen,
+  Browser,
+  CaretDown,
+  Check,
+  ChatCircle,
+  CheckCircle,
+  Clock,
+  Copy,
+  Cursor,
+  DotsThree,
+  Flag,
+  GearSix,
+  Hand,
+  Info,
+  LinkSimple,
+  ListBullets,
+  MagnifyingGlass,
+  PaperPlaneRight,
+  PencilSimple,
+  Plus,
+  Rows,
+  SignOut,
+  Sparkle,
+  SquaresFour,
+  Trash,
+  User,
+  Users,
+  Warning,
+  WarningCircle,
+  X,
+  XCircle,
+} from "@phosphor-icons/react";
+import {
+  AccountBox,
+  AppShell,
+  Avatar,
+  Badge,
+  Breadcrumb,
+  Breadcrumbs,
+  Button,
+  CanvasPlayground,
+  CodeBlock,
+  Comment,
+  CommentPin,
+  CommentPopup,
+  CommentRow,
+  control,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogClose,
+  DialogPopup,
+  DialogTray,
+  DialogTrigger,
+  EmptyState,
+  Field,
+  IconButton,
+  Input,
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+  NavItem,
+  NavSection,
+  PageHeader,
+  Popover,
+  PopoverPopup,
+  PopoverTrigger,
+  SegmentedControl,
+  Select,
+  Sidebar,
+  SpaceSwitcher,
+  SpecTree,
+  Switch,
+  Tab,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+  TabList,
+  TabPanel,
+  Tabs,
+  Textarea,
+  Toolbar,
+  ToolbarSeparator,
+  ToolbarTool,
+  ToolbarTools,
+  Tooltip,
+  type PlaygroundValues,
+  type SortDescriptor,
+  type SpecTreeNode,
+} from "@slash-universe/internal-app";
+
+// ---- Mock data ------------------------------------------------------------------------
+
+const ROLES = [
+  { value: "reviewer", label: "Reviewer" },
+  { value: "builder", label: "Builder" },
+  { value: "admin", label: "Admin" },
+];
+
+const SPACES = [
+  { value: "app", name: "App design", icon: <Browser />, meta: "18 canvases" },
+  { value: "systems", name: "Design systems", icon: <SquaresFour />, meta: "v0.1.0" },
+  { value: "marketing", name: "Marketing website", icon: <BookOpen />, meta: "12 pages" },
+];
+
+type Member = { id: string; name: string; email: string; role: string; areas: string[]; sessions: number; active: string; order: number };
+
+const MEMBERS: Member[] = [
+  { id: "mc", name: "Maya Chen", email: "maya@slash.com", role: "Builder", areas: ["Expenses", "Cards"], sessions: 2, active: "Now", order: 0 },
+  { id: "jp", name: "Jonah Park", email: "jonah@slash.com", role: "Builder", areas: ["Onboarding"], sessions: 1, active: "1h ago", order: 1 },
+  { id: "pr", name: "Priya Rao", email: "priya@slash.com", role: "Reviewer", areas: ["Expenses"], sessions: 0, active: "3h ago", order: 2 },
+  { id: "tw", name: "Theo Walsh", email: "theo@slash.com", role: "Admin", areas: [], sessions: 0, active: "Nov 8", order: 3 },
+];
+
+// ---- Components -----------------------------------------------------------------------
+
+// Button's examples are plain canvases (no properties), each with a title, a
+// description and its code: the pattern for every component page, one canvas per trait.
+// Each id is "example-" plus the id its spec tree cases link to (exampleAnchor in _review/entry.tsx).
+function ButtonSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-variants"
+        title="Variants"
+        description="Default for most actions, cta for the main one, ghost for quiet ones, danger and danger bold to delete."
+        code={[
+          `<Button>Save draft</Button>`,
+          `<Button variant="cta">Invite member</Button>`,
+          `<Button variant="ghost">Cancel</Button>`,
+          `<Button variant="danger">Delete canvas</Button>`,
+          `<Button variant="danger-bold">Revoke all sessions</Button>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="default">
+          <Button>Save draft</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="cta">
+          <Button variant="cta">Invite member</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="ghost">
+          <Button variant="ghost">Cancel</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="danger">
+          <Button variant="danger">Delete canvas</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="danger-bold">
+          <Button variant="danger-bold">Revoke all sessions</Button>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 32px, is the default. Small for table rows and toolbars, large beside a large select."
+        code={[`<Button size="sm">Small</Button>`, `<Button>Medium</Button>`, `<Button size="lg">Large</Button>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm">
+          <Button size="sm">Small</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <Button>Medium</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <Button size="lg">Large</Button>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icons"
+        title="Icons"
+        description="An icon before the label, or after it, like a caret that opens a menu or an arrow that leaves the page."
+        code={[
+          `<Button variant="cta" icon={<Plus />}>New canvas</Button>`,
+          `<Button iconEnd={<CaretDown />}>Sort</Button>`,
+          `<Button variant="ghost" iconEnd={<ArrowUpRight />}>Source</Button>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon">
+          <Button variant="cta" icon={<Plus />}>
+            New canvas
+          </Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="iconEnd">
+          <Button iconEnd={<CaretDown />}>Sort</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="ghost · iconEnd">
+          <Button variant="ghost" iconEnd={<ArrowUpRight />}>
+            Source
+          </Button>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="Disabled grays it out. Loading puts a spinner in place of the leading icon and blocks clicks."
+        code={[
+          `<Button disabled>Disabled</Button>`,
+          `<Button variant="cta" disabled>Disabled</Button>`,
+          `<Button loading>Saving</Button>`,
+          `<Button variant="cta" loading>Publishing</Button>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled">
+          <Button disabled>Disabled</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="cta · disabled">
+          <Button variant="cta" disabled>
+            Disabled
+          </Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="loading">
+          <Button loading>Saving</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="cta · loading">
+          <Button variant="cta" loading>
+            Publishing
+          </Button>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function IconButtonSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-variants"
+        title="Variants"
+        description="Ghost, the default, for toolbars and headers. Muted, quieter, among tertiary text, like a breadcrumb's fold. Secondary beside default buttons. Primary rarely, for a main action with no room for a label."
+        code={[
+          `<IconButton icon={<MagnifyingGlass />} label="Search" />`,
+          `<IconButton icon={<DotsThree />} label="More" variant="muted" />`,
+          `<IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />`,
+          `<IconButton icon={<Plus />} label="New canvas" variant="primary" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="ghost">
+          <IconButton icon={<MagnifyingGlass />} label="Search" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="muted">
+          <IconButton icon={<DotsThree />} label="More" variant="muted" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="secondary">
+          <IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="primary">
+          <IconButton icon={<Plus />} label="New canvas" variant="primary" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Every size is a square. Medium, 32px, is the default. Extra small, 24px, in a line of text, like a breadcrumb's fold. Small inside code blocks, dialog headers and dense rows, large beside a large input."
+        code={[
+          `<IconButton icon={<Copy />} label="Copy" size="xs" variant="secondary" />`,
+          `<IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />`,
+          `<IconButton icon={<Copy />} label="Copy" variant="secondary" />`,
+          `<IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="xs">
+          <IconButton icon={<Copy />} label="Copy" size="xs" variant="secondary" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm">
+          <IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <IconButton icon={<Copy />} label="Copy" variant="secondary" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tooltip"
+        title="Tooltip"
+        description="Hover or focus one and its label shows in a tooltip. Move to the next and its tooltip opens at once."
+        code={[
+          `<IconButton icon={<MagnifyingGlass />} label="Search" />`,
+          `<IconButton icon={<LinkSimple />} label="Copy link" />`,
+          `<IconButton icon={<GearSix />} label="Settings" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="in a toolbar">
+          <span className="flex items-center gap-1">
+            <IconButton icon={<MagnifyingGlass />} label="Search" />
+            <IconButton icon={<LinkSimple />} label="Copy link" />
+            <IconButton icon={<GearSix />} label="Settings" />
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="Disabled grays the icon and drops the hover. As a menu's trigger it stays filled while its menu is open: open the last one."
+        code={[
+          `<IconButton icon={<Trash />} label="Delete" disabled />`,
+          `<IconButton icon={<Trash />} label="Delete" variant="secondary" disabled />`,
+          `<Menu>`,
+          `  <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />`,
+          `  <MenuPopup>…</MenuPopup>`,
+          `</Menu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled">
+          <IconButton icon={<Trash />} label="Delete" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="secondary · disabled">
+          <IconButton icon={<Trash />} label="Delete" variant="secondary" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="menu open">
+          <Menu>
+            <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />
+            <MenuPopup className="w-56">
+              <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
+              <MenuItem icon={<LinkSimple />}>Copy link</MenuItem>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// A mock photo for Avatar: an abstract gradient in the app's public folder, never a real person.
+const MOCK_PHOTO = "/mock/avatar-photo.svg";
+
+// One icon per tone, saying the same thing as its color.
+const AVATAR_TONES = [
+  { tone: "neutral", icon: <Bell />, name: "Bell" },
+  { tone: "info", icon: <Info />, name: "Info" },
+  { tone: "success", icon: <CheckCircle />, name: "CheckCircle" },
+  { tone: "warning", icon: <Warning />, name: "Warning" },
+  { tone: "danger", icon: <XCircle />, name: "XCircle" },
+] as const;
+
+const toneProp = (tone: string) => (tone === "neutral" ? "" : ` tone="${tone}"`);
+
+function AvatarSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-variants"
+        title="Variants"
+        description="Default for product UI, quiet in tables, menus and rows. Outlined adds a ring and a soft shadow, for emphasis, like an alert or a feature announcement."
+        code={[
+          `<Avatar name="Maya Chen" />`,
+          `<Avatar name="Maya Chen" variant="outlined" />`,
+          `<Avatar icon={<Browser />} shape="square" />`,
+          `<Avatar icon={<Browser />} shape="square" variant="outlined" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="default">
+          <Avatar name="Maya Chen" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="outlined">
+          <Avatar name="Maya Chen" variant="outlined" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon · default">
+          <Avatar icon={<Browser />} shape="square" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon · outlined">
+          <Avatar icon={<Browser />} shape="square" variant="outlined" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tones"
+        title="Tones"
+        description="A status color, only to mark a state, on an icon that says the same thing. Never to tell people or spaces apart; they stay neutral."
+        code={AVATAR_TONES.map((t) => `<Avatar icon={<${t.name} />} shape="square"${toneProp(t.tone)} />`).join("\n")}
+      >
+        {AVATAR_TONES.map((t) => (
+          <CanvasPlayground.Item key={t.tone} caption={t.tone}>
+            <Avatar icon={t.icon} shape="square" tone={t.tone} />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-outlined-tones"
+        title="Outlined tones"
+        description="Outlined in a tone, the ring takes the status color too. The most expressive avatar: one per view, to lead an alert or an announcement."
+        code={AVATAR_TONES.map((t) => `<Avatar icon={<${t.name} />} shape="square" variant="outlined"${toneProp(t.tone)} />`).join("\n")}
+      >
+        {AVATAR_TONES.map((t) => (
+          <CanvasPlayground.Item key={t.tone} caption={`outlined · ${t.tone}`}>
+            <Avatar icon={t.icon} shape="square" variant="outlined" tone={t.tone} />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-shapes"
+        title="Shapes"
+        description="Round for people, square for things, like a space or a canvas, so the two never look alike."
+        code={[`<Avatar name="Maya Chen" />`, `<Avatar name="Design systems" shape="square" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="round">
+          <Avatar name="Maya Chen" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="square">
+          <Avatar name="Design systems" shape="square" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 32px, is the default and starts a canvas row. Small for people in tables and menus, large for a person's detail panel. A square's corners grow with it."
+        code={[
+          `<Avatar name="Maya Chen" size="sm" />`,
+          `<Avatar name="Maya Chen" />`,
+          `<Avatar name="Maya Chen" size="lg" />`,
+          `<Avatar name="Design systems" shape="square" size="sm" />`,
+          `<Avatar name="Design systems" shape="square" />`,
+          `<Avatar name="Design systems" shape="square" size="lg" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm">
+          <Avatar name="Maya Chen" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <Avatar name="Maya Chen" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <Avatar name="Maya Chen" size="lg" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="square · sm">
+          <Avatar name="Design systems" shape="square" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="square · md">
+          <Avatar name="Design systems" shape="square" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="square · lg">
+          <Avatar name="Design systems" shape="square" size="lg" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icon-tiles"
+        title="Icon tiles"
+        description="An icon instead of initials, on a lighter tile with a ring, for a thing like a canvas. Inverse marks the current space in the switcher."
+        code={[
+          `<Avatar icon={<Browser />} shape="square" size="sm" />`,
+          `<Avatar icon={<Browser />} shape="square" />`,
+          `<Avatar icon={<Browser />} shape="square" size="lg" />`,
+          `<Avatar icon={<SquaresFour />} shape="square" inverse />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · sm">
+          <Avatar icon={<Browser />} shape="square" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon">
+          <Avatar icon={<Browser />} shape="square" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="icon · lg">
+          <Avatar icon={<Browser />} shape="square" size="lg" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="inverse">
+          <Avatar icon={<SquaresFour />} shape="square" inverse />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-photo"
+        title="Photo"
+        description="A person's photo when there is one, always with their name. Initials show while it loads, and stay if it fails. Outlined gives it an edge and a soft shadow."
+        code={[
+          `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" size="sm" />`,
+          `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" />`,
+          `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" size="lg" />`,
+          `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" size="lg" variant="outlined" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="src · sm">
+          <Avatar name="Maya Chen" src={MOCK_PHOTO} size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="src">
+          <Avatar name="Maya Chen" src={MOCK_PHOTO} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="src · lg">
+          <Avatar name="Maya Chen" src={MOCK_PHOTO} size="lg" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="src · lg · outlined">
+          <Avatar name="Maya Chen" src={MOCK_PHOTO} size="lg" variant="outlined" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-emphasis"
+        title="For emphasis"
+        description="A large outlined tile leads an alert or a feature announcement, its tone and icon saying the same thing, beside a title and a line of text."
+        code={[
+          `<span className="flex items-start gap-3">`,
+          `  <Avatar icon={<Sparkle />} shape="square" size="lg" variant="outlined" tone="info" />`,
+          `  <span className="flex flex-col gap-0.5">`,
+          `    <span className="text-label-14-medium">Spec trees on every page</span>`,
+          `    <span className="text-body-13 text-secondary">Every case, linked to its example.</span>`,
+          `  </span>`,
+          `</span>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="outlined · info" className="w-80 max-w-full">
+          <span className="flex items-start gap-3">
+            <Avatar icon={<Sparkle />} shape="square" size="lg" variant="outlined" tone="info" />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-label-14-medium">Spec trees on every page</span>
+              <span className="text-body-13 text-secondary">Every case, linked to its example.</span>
+            </span>
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="outlined · warning" className="w-80 max-w-full">
+          <span className="flex items-start gap-3">
+            <Avatar icon={<Warning />} shape="square" size="lg" variant="outlined" tone="warning" />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-label-14-medium">3 canvases use off-system colors</span>
+              <span className="text-body-13 text-secondary">Swap them for semantic tokens before the review.</span>
+            </span>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-with-a-name"
+        title="With a name"
+        description="Show the name beside a person's avatar: small in a table or a menu. A medium tile starts a canvas row, above its area."
+        code={[
+          `<span className="flex items-center gap-2">`,
+          `  <Avatar name="Priya Rao" size="sm" />`,
+          `  Priya Rao`,
+          `</span>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm · person">
+          <span className="flex items-center gap-2">
+            <Avatar name="Priya Rao" size="sm" />
+            <span>Priya Rao</span>
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md · icon tile">
+          <span className="flex items-center gap-3">
+            <Avatar icon={<Browser />} shape="square" />
+            <span className="flex flex-col">
+              <span className="text-label-14-medium">Submission policy</span>
+              <span className="text-label-12 text-tertiary">Expenses</span>
+            </span>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// One label per tone: neutral for an area, a status only for a state.
+const BADGE_TONES = [
+  { tone: "neutral", label: "Expenses" },
+  { tone: "info", label: "In progress" },
+  { tone: "success", label: "Approved" },
+  { tone: "warning", label: "Pending" },
+  { tone: "danger", label: "Failed" },
+] as const;
+
+function BadgeSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-variants"
+        title="Variants"
+        description="Default for most badges, a fill that stays quiet in tables and rows. Outlined adds a border, to stand out a little, like a version after a title or a new feature."
+        code={[
+          `<Badge>Expenses</Badge>`,
+          `<Badge variant="outlined">Expenses</Badge>`,
+          `<Badge tone="info">In progress</Badge>`,
+          `<Badge variant="outlined" tone="info">In progress</Badge>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="default">
+          <Badge>Expenses</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="outlined">
+          <Badge variant="outlined">Expenses</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="info · default">
+          <Badge tone="info">In progress</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="info · outlined">
+          <Badge variant="outlined" tone="info">
+            In progress
+          </Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tones"
+        title="Tones"
+        description="Neutral for areas, roles and versions. A status color only for a state: info, success, warning or danger."
+        code={BADGE_TONES.map((t) => `<Badge${t.tone === "neutral" ? "" : ` tone="${t.tone}"`}>${t.label}</Badge>`).join("\n")}
+      >
+        {BADGE_TONES.map((t) => (
+          <CanvasPlayground.Item key={t.tone} caption={t.tone}>
+            <Badge tone={t.tone}>{t.label}</Badge>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-outlined-tones"
+        title="Outlined tones"
+        description="Outlined in a tone, the border takes the status color. Keep one variant per row or column, so a table reads evenly."
+        code={BADGE_TONES.map((t) => `<Badge variant="outlined"${t.tone === "neutral" ? "" : ` tone="${t.tone}"`}>${t.label}</Badge>`).join("\n")}
+      >
+        {BADGE_TONES.map((t) => (
+          <CanvasPlayground.Item key={t.tone} caption={`outlined · ${t.tone}`}>
+            <Badge variant="outlined" tone={t.tone}>
+              {t.label}
+            </Badge>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-status-dots"
+        title="Status dots"
+        description="A dot on a neutral badge: the quiet way to show a state. Prefer it to a status tone when there are many on screen."
+        code={[
+          `<Badge dot="success">Live</Badge>`,
+          `<Badge dot="info">Building</Badge>`,
+          `<Badge dot="warning">Experimental</Badge>`,
+          `<Badge dot="danger">Check failed</Badge>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption='dot="success"'>
+          <Badge dot="success">Live</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='dot="info"'>
+          <Badge dot="info">Building</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='dot="warning"'>
+          <Badge dot="warning">Experimental</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='dot="danger"'>
+          <Badge dot="danger">Check failed</Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icons"
+        title="Icons"
+        description="A 12px icon before the label, when it says what the count is, like flags or comments."
+        code={[
+          `<Badge tone="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `<Badge tone="info" icon={<Sparkle />}>Claude building</Badge>`,
+          `<Badge icon={<ChatCircle />}>7 comments</Badge>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="warning · icon">
+          <Badge tone="warning" icon={<Flag />}>
+            3 off-system
+          </Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="info · icon">
+          <Badge tone="info" icon={<Sparkle />}>
+            Claude building
+          </Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="neutral · icon">
+          <Badge icon={<ChatCircle />}>7 comments</Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 22px, is the default. Small, 16px, sits inline with 14px text, like after a canvas title. No more than two after a title."
+        code={[
+          `<Badge>v4</Badge>`,
+          `<span className="flex items-center gap-2">`,
+          `  Submission policy`,
+          `  <Badge size="sm" tone="warning" icon={<Flag />}>3 off-system</Badge>`,
+          `  <Badge size="sm">v4</Badge>`,
+          `</span>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md">
+          <Badge>v4</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm · after a title">
+          <span className="flex items-center gap-2">
+            <span className="text-label-14-medium">Submission policy</span>
+            <Badge size="sm" tone="warning" icon={<Flag />}>
+              3 off-system
+            </Badge>
+            <Badge size="sm">v4</Badge>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** A canvas's trail, from the top down; the last one is the page. Mock data. */
+const CANVAS_TRAIL = ["Payments", "Checkout redesign", "Card form", "Versions", "Version 12", "Comments"];
+const LONG_TRAIL = ["Payments and invoicing for small teams", "Checkout redesign with saved cards and wallets", "Card form error states and inline validation"];
+
+/** Linked crumbs from labels, to `#breadcrumbs` here. */
+const links = (labels: string[]) =>
+  labels.map((label) => (
+    <Breadcrumb key={label} href="#breadcrumbs">
+      {label}
+    </Breadcrumb>
+  ));
+
+/** A trail from labels: links, then the last one as the current page. */
+const crumbs = (labels: string[]) => [...links(labels.slice(0, -1)), <Breadcrumb key={labels.at(-1)}>{labels.at(-1)}</Breadcrumb>];
+
+/** The code for a trail of labels, one crumb per line. */
+function crumbsCode(labels: string[], props = "") {
+  return [
+    `<Breadcrumbs${props}>`,
+    ...labels.map((label, i) =>
+      i < labels.length - 1 ? `  <Breadcrumb render={<Link href="…" />}>${label}</Breadcrumb>` : `  <Breadcrumb>${label}</Breadcrumb>`,
+    ),
+    `</Breadcrumbs>`,
+  ].join("\n");
+}
+
+const TRAIL = ["Settings", "Members", "Maya Chen"];
+
+const DESIGN_SYSTEMS = [
+  { value: "internal-app", name: "Internal app" },
+  { value: "slash-ds", name: "Slash DS" },
+];
+
+const SWITCHER_CODE = [
+  `<Breadcrumbs>`,
+  `  <Breadcrumb`,
+  `    render={<Link href="/design-systems/internal-app" />}`,
+  `    switcher={{`,
+  `      label: "Design systems",`,
+  `      items: [{ value: "internal-app", name: "Internal app" }, { value: "slash-ds", name: "Slash DS" }],`,
+  `      value: "internal-app",`,
+  `      onValueChange: (value) => router.push(\`/design-systems/\${value}\`),`,
+  `    }}`,
+  `  >`,
+  `    Internal app`,
+  `  </Breadcrumb>`,
+  `  <Breadcrumb>Components</Breadcrumb>`,
+  `  <Breadcrumb>Button</Breadcrumb>`,
+  `</Breadcrumbs>`,
+].join("\n");
+
+/** A crumb with a switcher, starting on the first sibling. Picking one renames the crumb and moves the check; here it goes nowhere. */
+function SwitcherCrumb({ label, items }: { label: string; items: Array<{ value: string; name: string }> }) {
+  const [value, setValue] = useState(items[0].value);
+  return (
+    <Breadcrumb href="#breadcrumbs" switcher={{ label, items, value, onValueChange: setValue }}>
+      {items.find((i) => i.value === value)?.name}
+    </Breadcrumb>
+  );
+}
+
+/** "Internal app ⇅", a crumb that switches between the design systems. */
+const SystemCrumb = () => <SwitcherCrumb label="Design systems" items={DESIGN_SYSTEMS} />;
+
+function BreadcrumbsSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-trail"
+        title="A trail"
+        description="Links back up, then the page you're on. The last crumb is the current page: primary, and not a link."
+        code={crumbsCode(TRAIL)}
+      >
+        <Breadcrumbs>{crumbs(TRAIL)}</Breadcrumbs>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Both medium weight. md, label-14, is the default, on its own above content or in a panel. lg, label-16, sits beside a page's title; the page header uses it."
+        code={[`<Breadcrumbs>…</Breadcrumbs>`, `<Breadcrumbs size="lg">…</Breadcrumbs>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md">
+          <Breadcrumbs>{crumbs(TRAIL)}</Breadcrumbs>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <Breadcrumbs size="lg">{crumbs(TRAIL)}</Breadcrumbs>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-plain-text"
+        title="A level with no page"
+        description="A crumb without a link is plain text, for a level that groups pages but has none of its own, like Components here."
+        code={[
+          `<Breadcrumbs>`,
+          `  <Breadcrumb render={<Link href="/design-systems/internal-app" />}>Internal app</Breadcrumb>`,
+          `  <Breadcrumb>Components</Breadcrumb>`,
+          `  <Breadcrumb>Table</Breadcrumb>`,
+          `</Breadcrumbs>`,
+        ].join("\n")}
+      >
+        <Breadcrumbs>
+          <Breadcrumb href="#breadcrumbs">Internal app</Breadcrumb>
+          <Breadcrumb>Components</Breadcrumb>
+          <Breadcrumb>Table</Breadcrumb>
+        </Breadcrumbs>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-page-header"
+        resizable
+        title="In a page header"
+        description="Pass the crumbs above the page to the page header. It draws a large trail and adds the title as the last crumb, as the page's h1."
+        code={[
+          `<PageHeader`,
+          `  breadcrumbs={[`,
+          `    <Breadcrumb key="settings" render={<Link href="/settings" />}>Settings</Breadcrumb>,`,
+          `    <Breadcrumb key="members" render={<Link href="/settings/members" />}>Members</Breadcrumb>,`,
+          `  ]}`,
+          `  title="Maya Chen"`,
+          `/>`,
+        ].join("\n")}
+      >
+        <div className={HEADER_SURFACE}>
+          <PageHeader breadcrumbs={links(TRAIL.slice(0, -1))} title="Maya Chen" />
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-switch-spaces"
+        title="Switch spaces"
+        description="A crumb can carry a caret that lists its siblings, like the other design systems. Pick one to switch without going up a level first. The name still links to its own page."
+        code={SWITCHER_CODE}
+      >
+        <CanvasPlayground.Item caption="md">
+          <Breadcrumbs>
+            <SystemCrumb />
+            <Breadcrumb>Components</Breadcrumb>
+            <Breadcrumb>Button</Breadcrumb>
+          </Breadcrumbs>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg · in a page header" className="w-120 max-w-full">
+          <div className={HEADER_SURFACE}>
+            <PageHeader
+              breadcrumbs={[
+                <SystemCrumb key="system" />,
+                <Breadcrumb key="components">Components</Breadcrumb>,
+              ]}
+              title="Button"
+            />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-long-names"
+        resizable
+        title="Long names"
+        description="The trail stays on one line. Earlier crumbs stop at 192px and give up their room first; the page you're on truncates last. Narrow it."
+        code={crumbsCode(LONG_TRAIL)}
+      >
+        <div className="flex w-full">
+          <Breadcrumbs>{crumbs(LONG_TRAIL)}</Breadcrumbs>
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-folded"
+        title="Long trails"
+        description="Past four crumbs, the first and the last two stay, and the ones between fold into a menu of their links. maxItems moves the cut."
+        code={crumbsCode(CANVAS_TRAIL)}
+      >
+        <CanvasPlayground.Item caption="6 crumbs">
+          <Breadcrumbs>{crumbs(CANVAS_TRAIL)}</Breadcrumbs>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="maxItems={3}">
+          <Breadcrumbs maxItems={3}>{crumbs(CANVAS_TRAIL)}</Breadcrumbs>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// Inputs, selects and fields fill their width, so their canvases are resizable and each item has a
+// width the control fills; narrowing the canvas wraps the items, then narrows them.
+const FILL = "w-60 max-w-full";
+const FILL_WIDE = "w-72 max-w-full";
+
+const SLASH_KEY = <kbd className="rounded-xs border border-tertiary px-1 text-mono-label-11 text-tertiary">/</kbd>;
+
+function InputSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-text"
+        resizable
+        title="Text"
+        description="One line of text, like a name, a URL or a search. The placeholder is an example of what goes in, never the label."
+        code={[`<Input aria-label="Email" placeholder="name@slash.com" />`, `<Input aria-label="Canvas name" defaultValue="Submission policy" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+          <Input aria-label="Email" placeholder="name@slash.com" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="value" className={FILL}>
+          <Input aria-label="Canvas name" defaultValue="Submission policy" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        resizable
+        title="Sizes"
+        description="Medium, 32px, is the default. Small for filters in a dense toolbar, large for forms in a side panel. The same heights as Select and Button."
+        code={[
+          `<Input aria-label="Search" placeholder="Small" size="sm" />`,
+          `<Input aria-label="Search" placeholder="Medium" />`,
+          `<Input aria-label="Search" placeholder="Large" size="lg" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm" className={FILL}>
+          <Input aria-label="Search" placeholder="Small" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md" className={FILL}>
+          <Input aria-label="Search" placeholder="Medium" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg" className={FILL}>
+          <Input aria-label="Search" placeholder="Large" size="lg" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icon-and-end"
+        resizable
+        title="Icon and end"
+        description="An icon at the start, like a magnifying glass on search. Something at the end, like a shortcut hint or a unit."
+        code={[
+          `<Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={<kbd>/</kbd>} />`,
+          `<Input aria-label="Limit" defaultValue="2,500" end={<span>USD</span>} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · end" className={FILL_WIDE}>
+          <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={SLASH_KEY} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="end" className={FILL}>
+          <Input aria-label="Limit" defaultValue="2,500" end={<span className="text-label-13 text-tertiary">USD</span>} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        resizable
+        title="States"
+        description="Invalid draws a red border; the field around it says what's wrong. Disabled fills it and grays the text. Hover and focus are live."
+        code={[`<Input aria-label="Email" defaultValue="maya@" invalid />`, `<Input aria-label="Workspace" defaultValue="Slash" disabled />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid" className={FILL}>
+          <Input aria-label="Email" defaultValue="maya@" invalid />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <Input aria-label="Workspace" defaultValue="Slash" disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function FieldSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-hint"
+        resizable
+        title="Label and hint"
+        description="A label that says what goes in, always visible, and a hint of one line under the control when it helps. Around one input or one select."
+        code={[
+          `<Field label="Canvas name" description="People see this in the canvases table.">`,
+          `  <Input placeholder="Submission policy" />`,
+          `</Field>`,
+          `<Field label="Role" description="What they can do in their areas.">`,
+          `  <Select items={roles} defaultValue="builder" />`,
+          `</Field>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="input · description" className={FILL_WIDE}>
+          <Field label="Canvas name" description="People see this in the canvases table." className="w-full">
+            <Input placeholder="Submission policy" />
+          </Field>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="select · description" className={FILL_WIDE}>
+          <Field label="Role" description="What they can do in their areas." className="w-full">
+            <Select items={ROLES} defaultValue="builder" />
+          </Field>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-error"
+        resizable
+        title="Error"
+        description="Invalid turns the control red and the error takes the hint's place. Write it as what to do, not what went wrong."
+        code={[
+          `<Field`,
+          `  label="Email"`,
+          `  description="Where review requests go."`,
+          `  invalid`,
+          `  error="Use a work email, like name@slash.com."`,
+          `>`,
+          `  <Input defaultValue="maya@" />`,
+          `</Field>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid · error" className={FILL_WIDE}>
+          <Field label="Email" description="Where review requests go." invalid error="Use a work email, like name@slash.com." className="w-full">
+            <Input defaultValue="maya@" />
+          </Field>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-disabled"
+        resizable
+        title="Disabled"
+        description="The label and the control turn gray. Use the hint to say why it can't be changed."
+        code={[`<Field label="Workspace" description="Set by your admin." disabled>`, `  <Input defaultValue="Slash" />`, `</Field>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled" className={FILL_WIDE}>
+          <Field label="Workspace" description="Set by your admin." disabled className="w-full">
+            <Input defaultValue="Slash" />
+          </Field>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-stacked"
+        resizable
+        title="Stacked"
+        description="Fields in a form go in one column: 6px between a label and its control, 16px between fields."
+        code={[
+          `<div className="flex flex-col gap-4">`,
+          `  <Field label="Name">`,
+          `    <Input defaultValue="Maya Chen" />`,
+          `  </Field>`,
+          `  <Field label="Email" description="Where review requests go.">`,
+          `    <Input defaultValue="maya@slash.com" />`,
+          `  </Field>`,
+          `  <Field label="Role">`,
+          `    <Select items={roles} defaultValue="builder" />`,
+          `  </Field>`,
+          `</div>`,
+        ].join("\n")}
+      >
+        <div className="flex w-80 max-w-full flex-col gap-4">
+          <Field label="Name">
+            <Input defaultValue="Maya Chen" />
+          </Field>
+          <Field label="Email" description="Where review requests go.">
+            <Input defaultValue="maya@slash.com" />
+          </Field>
+          <Field label="Role">
+            <Select items={ROLES} defaultValue="builder" />
+          </Field>
+        </div>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const MEMBER_ROLES = [
+  { id: "mc", name: "Maya Chen", role: "builder" },
+  { id: "jp", name: "Jonah Park", role: "reviewer" },
+  { id: "tw", name: "Theo Walsh", role: "admin" },
+];
+
+function SelectSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-placeholder"
+        resizable
+        title="Placeholder and value"
+        description="Pick one from a short list. Until something is picked, the placeholder says what to pick."
+        code={[`<Select aria-label="Role" items={roles} placeholder="Role" />`, `<Select aria-label="Role" items={roles} defaultValue="builder" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+          <Select aria-label="Role" items={ROLES} placeholder="Role" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="value" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="builder" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        resizable
+        title="Sizes"
+        description="Medium, 32px, is the default. Small inside a table row, large in a side panel. The same heights as Input."
+        code={[
+          `<Select aria-label="Role" items={roles} defaultValue="reviewer" size="sm" />`,
+          `<Select aria-label="Role" items={roles} defaultValue="reviewer" />`,
+          `<Select aria-label="Role" items={roles} defaultValue="reviewer" size="lg" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="reviewer" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="lg" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        resizable
+        title="States"
+        description="Invalid draws a red border. Disabled grays it and keeps it shut. Open one: the list sits below, at least as wide, with a check on the current option."
+        code={[
+          `<Select aria-label="Role" items={roles} placeholder="Role" invalid />`,
+          `<Select aria-label="Role" items={roles} defaultValue="admin" disabled />`,
+          `<Select aria-label="Role" items={roles} defaultValue="builder" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid" className={FILL}>
+          <Select aria-label="Role" items={ROLES} placeholder="Role" invalid />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="admin" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="open" className={FILL}>
+          <Select aria-label="Role" items={ROLES} defaultValue="builder" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-in-a-table"
+        resizable
+        title="In a table row"
+        description="Small, with a name that says whose it is, like “Role for Maya Chen”."
+        code={[
+          `<TableCell>`,
+          `  <Select aria-label={\`Role for \${m.name}\`} items={roles} defaultValue={m.role} size="sm" />`,
+          `</TableCell>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Member roles" frame className="w-full">
+          <TableHeader>
+            <TableColumn isRowHeader nowrap>
+              Member
+            </TableColumn>
+            <TableColumn className="w-40">Role</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {MEMBER_ROLES.map((m) => (
+              <TableRow key={m.id} id={m.id}>
+                <TableCell>
+                  <span className="flex items-center gap-2">
+                    <Avatar name={m.name} size="sm" />
+                    {m.name}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <Select aria-label={`Role for ${m.name}`} items={ROLES} defaultValue={m.role} size="sm" />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// Overlays open from their triggers, so each canvas shows the trigger and says to open it.
+
+// Each in its entry's order, the default first.
+const POPOVER_SIDES = ["bottom", "top", "left", "right"] as const;
+const TOOLTIP_SIDES = ["top", "bottom", "left", "right"] as const;
+const sideName = (side: string) => side[0].toUpperCase() + side.slice(1);
+
+function MenuSpecimen() {
+  const [sort, setSort] = useState("changed");
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-actions"
+        title="Actions"
+        description="Actions on one thing, like a canvas. Icons before labels, a shortcut as meta, a disabled item, and the destructive one last after a separator. Open it."
+        code={[
+          `<Menu>`,
+          `  <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />`,
+          `  <MenuPopup>`,
+          `    <MenuItem icon={<PencilSimple />}>Rename</MenuItem>`,
+          `    <MenuItem icon={<LinkSimple />} meta="⌘L">Copy link</MenuItem>`,
+          `    <MenuItem icon={<Copy />} disabled>Duplicate</MenuItem>`,
+          `    <MenuSeparator />`,
+          `    <MenuItem icon={<Trash />} destructive>Delete canvas</MenuItem>`,
+          `  </MenuPopup>`,
+          `</Menu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · meta · disabled · destructive">
+          <Menu>
+            <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />
+            <MenuPopup className="w-56">
+              <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
+              <MenuItem icon={<LinkSimple />} meta="⌘L">
+                Copy link
+              </MenuItem>
+              <MenuItem icon={<Copy />} disabled>
+                Duplicate
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem icon={<Trash />} destructive>
+                Delete canvas
+              </MenuItem>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-choices"
+        title="Choices"
+        description="Pick one, like a sort order: a check on the current choice, and a pick closes the menu. A button with a caret opens it."
+        code={[
+          `<Menu>`,
+          `  <MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`,
+          `  <MenuPopup>`,
+          `    <MenuGroup>`,
+          `      <MenuGroupLabel>Sort by</MenuGroupLabel>`,
+          `      <MenuRadioGroup value={sort} onValueChange={setSort}>`,
+          `        <MenuRadioItem value="changed">Date changed</MenuRadioItem>`,
+          `        <MenuRadioItem value="created">Date created</MenuRadioItem>`,
+          `        <MenuRadioItem value="name">Name</MenuRadioItem>`,
+          `      </MenuRadioGroup>`,
+          `    </MenuGroup>`,
+          `  </MenuPopup>`,
+          `</Menu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="radio">
+          <Menu>
+            <MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />
+            <MenuPopup className="w-56">
+              <MenuGroup>
+                <MenuGroupLabel>Sort by</MenuGroupLabel>
+                <MenuRadioGroup value={sort} onValueChange={(v: string) => setSort(v)}>
+                  <MenuRadioItem value="changed">Date changed</MenuRadioItem>
+                  <MenuRadioItem value="created">Date created</MenuRadioItem>
+                  <MenuRadioItem value="name">Name</MenuRadioItem>
+                </MenuRadioGroup>
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-groups"
+        title="Groups"
+        description="Related items under a small label, split by separators. A small tile can stand in for an icon, like a space's. Keep a menu under ten items."
+        code={[
+          `<MenuPopup>`,
+          `  <MenuItem icon={<PencilSimple />}>Rename</MenuItem>`,
+          `  <MenuItem icon={<LinkSimple />}>Copy link</MenuItem>`,
+          `  <MenuSeparator />`,
+          `  <MenuGroup>`,
+          `    <MenuGroupLabel>Move to</MenuGroupLabel>`,
+          `    <MenuItem icon={<Avatar icon={<Browser />} shape="square" size="sm" />}>App design</MenuItem>`,
+          `    …`,
+          `  </MenuGroup>`,
+          `</MenuPopup>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="group · label · separator">
+          <Menu>
+            <MenuTrigger render={<Button iconEnd={<CaretDown />}>Canvas</Button>} />
+            <MenuPopup className="w-60">
+              <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
+              <MenuItem icon={<LinkSimple />}>Copy link</MenuItem>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuGroupLabel>Move to</MenuGroupLabel>
+                {SPACES.map((s) => (
+                  <MenuItem key={s.value} icon={<Avatar icon={s.icon} shape="square" size="sm" />} meta={s.meta}>
+                    {s.name}
+                  </MenuItem>
+                ))}
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const LINKS = [
+  { name: "DES-865 Submission policy", app: "Linear" },
+  { name: "Card policy spec", app: "Notion" },
+  { name: "Walkthrough · 3 min", app: "Loom" },
+  { name: "Explorations", app: "Paper" },
+];
+
+/** A canvas's links: content, not actions. Rows sized from padding, like menu items. */
+function LinkRows() {
+  return LINKS.map((l) => (
+    <a
+      key={l.name}
+      href="#popover"
+      className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-label-14 transition outline-none hover:bg-muted focus-visible:bg-muted"
+    >
+      <LinkSimple className="size-icon-md shrink-0 text-secondary" />
+      <span className="min-w-0 flex-1 truncate">{l.name}</span>
+      <span className="text-label-12 text-tertiary">{l.app}</span>
+    </a>
+  ));
+}
+
+function PopoverSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-content"
+        title="Content"
+        description="Something to read or follow, not a list of actions, like a canvas's links. A heading row names it, with a count at the end. Open it."
+        code={[
+          `<Popover>`,
+          `  <PopoverTrigger render={<Button size="sm" icon={<LinkSimple />} aria-label="4 links">4</Button>} />`,
+          `  <PopoverPopup title="Links" meta={4}>`,
+          `    <a href="…" className="flex items-center gap-2 rounded-sm px-2 py-1.5 …">…</a>`,
+          `  </PopoverPopup>`,
+          `</Popover>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="title · meta">
+          <Popover>
+            <PopoverTrigger
+              render={
+                <Button size="sm" icon={<LinkSimple />} aria-label={`${LINKS.length} links`}>
+                  {LINKS.length}
+                </Button>
+              }
+            />
+            <PopoverPopup title="Links" meta={LINKS.length}>
+              <LinkRows />
+            </PopoverPopup>
+          </Popover>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-form"
+        title="A small form"
+        description="A filter or a setting that takes a moment, like when a canvas changed. Anything longer belongs in a dialog or a side panel."
+        code={[
+          `<Popover>`,
+          `  <PopoverTrigger render={<Button iconEnd={<CaretDown />}>Changed</Button>} />`,
+          `  <PopoverPopup title="Changed">`,
+          `    <Select aria-label="Changed within" items={ranges} defaultValue="30" />`,
+          `    <Button size="sm" variant="ghost">Clear</Button>`,
+          `    <Button size="sm" variant="cta">Apply</Button>`,
+          `  </PopoverPopup>`,
+          `</Popover>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="title">
+          <Popover>
+            <PopoverTrigger render={<Button iconEnd={<CaretDown />}>Changed</Button>} />
+            <PopoverPopup title="Changed">
+              <div className="flex flex-col gap-3 px-2 pt-1 pb-2">
+                <Select aria-label="Changed within" items={[{ value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }]} defaultValue="30" />
+                <div className="flex justify-end gap-2">
+                  <Button size="sm" variant="ghost">
+                    Clear
+                  </Button>
+                  <Button size="sm" variant="cta">
+                    Apply
+                  </Button>
+                </div>
+              </div>
+            </PopoverPopup>
+          </Popover>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sides"
+        title="Sides"
+        description="Below by default, and it flips when there's no room. Above, like from the account box at the bottom of the sidebar."
+        code={POPOVER_SIDES.map((side) => `<PopoverPopup title="Links"${side === "bottom" ? "" : ` side="${side}"`}>…</PopoverPopup>`).join("\n")}
+      >
+        {POPOVER_SIDES.map((side) => (
+          <CanvasPlayground.Item key={side} caption={side}>
+            <Popover>
+              <PopoverTrigger render={<Button size="sm">{sideName(side)}</Button>} />
+              <PopoverPopup title="Links" meta={LINKS.length} side={side}>
+                <LinkRows />
+              </PopoverPopup>
+            </Popover>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// A dialog tray's own rows: a link at the end of a status, a key, and step progress. Mock content only.
+const TRAY_LINK = "shrink-0 text-label-13-medium text-primary underline decoration-(--border-color-primary) underline-offset-3";
+const TRAY_KEY = "inline-flex h-5 min-w-5 items-center justify-center rounded-xs bg-primary px-1 text-mono-label-12 text-secondary material-small";
+const TRAY_STEP = "h-1 w-5 rounded-full";
+
+function DialogSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-task"
+        title="Task"
+        description="A task that has to finish or be cancelled before going on, like connecting Claude. The header, body and actions sit on one card, and a status sits in the tray under it. Open it."
+        code={[
+          `<Dialog>`,
+          `  <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />`,
+          `  <DialogPopup icon={<Sparkle />} title="Connect Claude" description="…">`,
+          `    <DialogBody>…</DialogBody>`,
+          `    <DialogActions>`,
+          `      <Button variant="cta" icon={<Copy />}>Copy prompt for chat</Button>`,
+          `    </DialogActions>`,
+          `    <DialogTray>`,
+          `      <span className="size-1.5 rounded-full bg-success-solid" />`,
+          `      <span className="flex-1">Connected as Maya Chen · Builder · 2 sessions</span>`,
+          `      <a href="…">Manage sessions</a>`,
+          `    </DialogTray>`,
+          `  </DialogPopup>`,
+          `</Dialog>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · actions · status tray">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />
+            <DialogPopup
+              icon={<Sparkle />}
+              title="Connect Claude"
+              description="Claude builds canvases right here, with the Slash app system and a mock API. People review."
+            >
+              <DialogBody>
+                <Field label="Claude Code">
+                  <CodeBlock language="shell" code="claude mcp add slash-universe https://universe.example.com/mcp" />
+                </Field>
+                <Field label="MCP server">
+                  <Input readOnly defaultValue="https://universe.example.com/mcp" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <Button variant="cta" icon={<Copy />}>
+                  Copy prompt for chat
+                </Button>
+              </DialogActions>
+              <DialogTray>
+                <span className="size-1.5 shrink-0 rounded-full bg-success-solid" />
+                <span className="min-w-0 flex-1">Connected as Maya Chen · Builder · 2 sessions</span>
+                <button type="button" className={TRAY_LINK}>
+                  Manage sessions
+                </button>
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-form"
+        title="A form"
+        description="A short form, titled with what it does. Cancel, then the main action last. With nothing to say there's no tray, and the dialog is just the card."
+        code={[
+          `<DialogPopup title="Rename canvas">`,
+          `  <DialogBody>`,
+          `    <Field label="Name"><Input defaultValue="Submission policy" /></Field>`,
+          `  </DialogBody>`,
+          `  <DialogActions>`,
+          `    <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
+          `    <Button variant="cta">Rename</Button>`,
+          `  </DialogActions>`,
+          `</DialogPopup>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="body · actions · no tray">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
+            <DialogPopup title="Rename canvas">
+              <DialogBody>
+                <Field label="Name" description="People see this in the canvases table.">
+                  <Input defaultValue="Submission policy" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Rename</Button>} />
+              </DialogActions>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-confirm"
+        title="Confirm a delete"
+        description="A danger button opens it; the title asks, the description says what goes with it. With no body the actions follow the header, and a danger tray says what can't be undone."
+        code={[
+          `<Dialog>`,
+          `  <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />`,
+          `  <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too.">`,
+          `    <DialogActions>`,
+          `      <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
+          `      <Button variant="danger-bold" icon={<Trash />}>Delete canvas</Button>`,
+          `    </DialogActions>`,
+          `    <DialogTray tone="danger" icon={<WarningCircle />}>This can't be undone.</DialogTray>`,
+          `  </DialogPopup>`,
+          `</Dialog>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="no body · danger tray">
+          <Dialog>
+            <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />
+            <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too.">
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <Button variant="danger-bold" icon={<Trash />}>
+                  Delete canvas
+                </Button>
+              </DialogActions>
+              <DialogTray tone="danger" icon={<WarningCircle />}>
+                This can&apos;t be undone.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tray-tones"
+        title="Tray tones"
+        description="A message in a tone when it's a state: info for news, success for checks that passed, warning for something to know before going on. Neutral for anything else. Its icon says the same as its tone."
+        code={[
+          `<DialogTray icon={<Info />} title="Links keep working">`,
+          `  Old links to this canvas point to the new name.`,
+          `</DialogTray>`,
+          `<DialogTray tone="info" icon={<Info />} title="Joins as a guest">…</DialogTray>`,
+          `<DialogTray tone="success" icon={<CheckCircle />} title="All checks passed">…</DialogTray>`,
+          `<DialogTray tone="warning" icon={<Warning />} title="Claude is still building a draft">…</DialogTray>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="neutral">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
+            <DialogPopup title="Rename canvas">
+              <DialogBody>
+                <Field label="Name">
+                  <Input defaultValue="Submission policy" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Rename</Button>} />
+              </DialogActions>
+              <DialogTray icon={<Info />} title="Links keep working">
+                Old links to this canvas point to the new name.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='tone="info"'>
+          <Dialog>
+            <DialogTrigger render={<Button icon={<Plus />}>Invite people</Button>} />
+            <DialogPopup title="Invite people" description="They get an email and sign in with Google.">
+              <DialogBody>
+                <Field label="Email">
+                  <Input defaultValue="ines@studionorth.co" />
+                </Field>
+                <Field label="Role" description="Can comment, approve and request changes. Building needs Builder.">
+                  <Select items={ROLES} defaultValue="reviewer" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Send invite</Button>} />
+              </DialogActions>
+              <DialogTray tone="info" icon={<Info />} title="Joins as a guest">
+                studionorth.co is outside slash.com. Guests keep access until Dec 31, and you can change that later.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='tone="success"'>
+          <Dialog>
+            <DialogTrigger render={<Button>Publish Expenses</Button>} />
+            <DialogPopup title="Publish Expenses v4?" description="Everyone in Expenses sees it next time they open it.">
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Publish</Button>} />
+              </DialogActions>
+              <DialogTray tone="success" icon={<CheckCircle />} title="All checks passed">
+                18 canvases, no off-system colors.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='tone="warning"'>
+          <Dialog>
+            <DialogTrigger render={<Button icon={<Check />}>Approve v4</Button>} />
+            <DialogPopup title="Approve v4?" description="Submission policy moves to approved, and Maya gets a note.">
+              <DialogBody>
+                <Field label="Note for Maya">
+                  <Input placeholder="Optional" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta" icon={<Check />}>Approve v4</Button>} />
+              </DialogActions>
+              <DialogTray tone="warning" icon={<Warning />} title="Claude is still building a draft">
+                The draft isn&apos;t part of v4. It stays open for Maya after you approve.
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tray-rows"
+        title="Rows of your own"
+        description="Without a title, the tray is one row for anything short: key hints, so the actions stay clean, or where you are in steps, with Back on the left."
+        code={[
+          `<DialogTray>`,
+          `  <kbd>⌘</kbd><kbd>Enter</kbd> to send  <kbd>Esc</kbd> to close`,
+          `</DialogTray>`,
+          ``,
+          `<DialogActions>`,
+          `  <Button variant="ghost" className="mr-auto">Back</Button>`,
+          `  <Button variant="cta">Continue</Button>`,
+          `</DialogActions>`,
+          `<DialogTray>`,
+          `  <span className="flex gap-1">…</span>`,
+          `  Step 2 of 3 · Who can see it`,
+          `</DialogTray>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="key hints">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<ChatCircle />}>Request changes</Button>} />
+            <DialogPopup title="Request changes" description="Maya gets your note and the canvas goes back to her.">
+              <DialogBody>
+                <Field label="What to change">
+                  <Input defaultValue="Use the policy name from the card, not the code." />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="cta">Send</Button>} />
+              </DialogActions>
+              <DialogTray className="gap-4">
+                <span className="flex items-center gap-1.5">
+                  <kbd className={TRAY_KEY}>⌘</kbd>
+                  <kbd className={TRAY_KEY}>Enter</kbd>
+                  to send
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <kbd className={TRAY_KEY}>Esc</kbd>
+                  to close
+                </span>
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="steps">
+          <Dialog>
+            <DialogTrigger render={<Button icon={<Plus />}>New space</Button>} />
+            <DialogPopup title="Who can see it" description="Pick the areas whose people can open this space.">
+              <DialogBody>
+                <Field label="Areas">
+                  <Input defaultValue="Expenses, Cards" />
+                </Field>
+              </DialogBody>
+              <DialogActions>
+                <Button variant="ghost" className="mr-auto">
+                  Back
+                </Button>
+                <Button variant="cta">Continue</Button>
+              </DialogActions>
+              <DialogTray className="gap-3">
+                <span aria-hidden className="flex shrink-0 gap-1">
+                  <span className={`${TRAY_STEP} bg-inverse-primary`} />
+                  <span className={`${TRAY_STEP} bg-inverse-primary`} />
+                  <span className={`${TRAY_STEP} bg-(--border-color-secondary)`} />
+                </span>
+                Step 2 of 3 · Who can see it
+              </DialogTray>
+            </DialogPopup>
+          </Dialog>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function TooltipSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-sides"
+        title="Sides"
+        description="Above by default, and it flips when there's no room. To the right, like beside a collapsed sidebar. Hover or focus each."
+        code={TOOLTIP_SIDES.map((side) => `<Tooltip content="Copy link"${side === "top" ? "" : ` side="${side}"`}>…</Tooltip>`).join("\n")}
+      >
+        {TOOLTIP_SIDES.map((side) => (
+          <CanvasPlayground.Item key={side} caption={side}>
+            <Tooltip content="Copy link" side={side}>
+              <Button size="sm" icon={<LinkSimple />}>
+                {sideName(side)}
+              </Button>
+            </Tooltip>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-shortcuts"
+        title="Shortcuts"
+        description="A shortcut for a control that already shows its name. Move from one to the next: the next opens at once, without the delay or the fade."
+        code={[
+          `<Tooltip content="/">`,
+          `  <Button size="sm" variant="ghost" icon={<MagnifyingGlass />}>Search</Button>`,
+          `</Tooltip>`,
+          `<Tooltip content="⌘L">`,
+          `  <Button size="sm" variant="ghost" icon={<LinkSimple />}>Copy link</Button>`,
+          `</Tooltip>`,
+          `<Tooltip content="C">`,
+          `  <Button size="sm" variant="ghost" icon={<Plus />}>New canvas</Button>`,
+          `</Tooltip>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="instant">
+          <span className="flex items-center gap-1">
+            <Tooltip content="/">
+              <Button size="sm" variant="ghost" icon={<MagnifyingGlass />}>
+                Search
+              </Button>
+            </Tooltip>
+            <Tooltip content="⌘L">
+              <Button size="sm" variant="ghost" icon={<LinkSimple />}>
+                Copy link
+              </Button>
+            </Tooltip>
+            <Tooltip content="C">
+              <Button size="sm" variant="ghost" icon={<Plus />}>
+                New canvas
+              </Button>
+            </Tooltip>
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// A canvas's views, for the Tabs examples and playground.
+const CANVAS_TABS = [
+  { value: "overview", label: "Overview", panel: "What the canvas is for, who's on it, and where it stands." },
+  { value: "versions", label: "Versions", count: 5, panel: "Five published versions, newest first." },
+  { value: "comments", label: "Comments", count: 7, panel: "Seven comments, two open." },
+  { value: "checks", label: "Checks", count: 3, panel: "Three off-system checks to look at." },
+];
+
+/** Tabs that fill their width, each with a panel. On a surface, as on a page, so they read off the dot grid. */
+function CanvasTabs({ counts = false, disabled = false }: { counts?: boolean; disabled?: boolean }) {
+  return (
+    <Tabs defaultValue="overview" className="flex w-full flex-col gap-4 rounded-md bg-primary px-4 pt-1 pb-4 material-small">
+      <TabList>
+        {CANVAS_TABS.map((t) => (
+          <Tab key={t.value} value={t.value} count={counts ? t.count : undefined} disabled={disabled && t.value === "checks"}>
+            {t.label}
+          </Tab>
+        ))}
+      </TabList>
+      {CANVAS_TABS.map((t) => (
+        <TabPanel key={t.value} value={t.value} className="text-body-14 text-secondary">
+          {t.panel}
+        </TabPanel>
+      ))}
+    </Tabs>
+  );
+}
+
+function TabsSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-views"
+        resizable
+        title="Views"
+        description="Views of the same thing, each with its own panel, like a canvas's overview and versions. One or two words each, five tabs at most. The underline slides to the active one."
+        code={[
+          `<Tabs defaultValue="overview">`,
+          `  <TabList>`,
+          `    <Tab value="overview">Overview</Tab>`,
+          `    <Tab value="versions">Versions</Tab>`,
+          `    …`,
+          `  </TabList>`,
+          `  <TabPanel value="overview">…</TabPanel>`,
+          `  <TabPanel value="versions">…</TabPanel>`,
+          `</Tabs>`,
+        ].join("\n")}
+      >
+        <CanvasTabs />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-counts"
+        resizable
+        title="Counts"
+        description="A count after a label, when how many is worth knowing before opening it."
+        code={[`<Tab value="versions" count={5}>Versions</Tab>`, `<Tab value="comments" count={7}>Comments</Tab>`].join("\n")}
+      >
+        <CanvasTabs counts />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-disabled"
+        resizable
+        title="Disabled"
+        description="A view that isn't there yet, like checks before the first run: gray, and skipped by the arrow keys."
+        code={`<Tab value="checks" disabled>Checks</Tab>`}
+      >
+        <CanvasTabs disabled />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const SETTINGS = [
+  { label: "Email me when a canvas needs my review", on: true },
+  { label: "Let Claude publish versions", on: false },
+  { label: "Show off-system checks", on: false, disabled: true },
+];
+
+function SwitchSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="On or off, and it takes effect at once. Disabled mutes the track. Without a label beside it, pass aria-label."
+        code={[
+          `<Switch aria-label="Email me" />`,
+          `<Switch aria-label="Email me" defaultChecked />`,
+          `<Switch aria-label="Email me" disabled />`,
+          `<Switch aria-label="Email me" defaultChecked disabled />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="off">
+          <Switch aria-label="Email me" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="on">
+          <Switch aria-label="Email me" defaultChecked />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled">
+          <Switch aria-label="Email me" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="on · disabled">
+          <Switch aria-label="Email me" defaultChecked disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-label"
+        resizable
+        title="With a label"
+        description="The label at the start, the switch at the end, and the whole row toggles it. Say what it turns on, not “Enabled”."
+        code={[
+          `<Switch label="Email me when a canvas needs my review" defaultChecked />`,
+          `<Switch label="Let Claude publish versions" />`,
+          `<Switch label="Show off-system checks" disabled />`,
+        ].join("\n")}
+      >
+        <div className="flex w-80 max-w-full flex-col gap-3">
+          {SETTINGS.map((s) => (
+            <Switch key={s.label} label={s.label} defaultChecked={s.on} disabled={s.disabled} />
+          ))}
+        </div>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const SHOW = [
+  { value: "members", label: "Members", count: 21 },
+  { value: "guests", label: "Guests", count: 3 },
+];
+
+const LAYOUTS = [
+  { value: "list", label: "List", icon: <Rows /> },
+  { value: "grid", label: "Grid", icon: <SquaresFour /> },
+];
+
+const SHOW_LABELS = SHOW.map(({ value, label }) => ({ value, label }));
+
+// ---- Textarea, Toolbar, Comments ------------------------------------------------------
+
+function TextareaSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-framed"
+        resizable
+        title="Framed"
+        description="Text over more than one line, like a description. It grows with what's typed, then scrolls. In a Field for its label."
+        code={[`<Field label="Description">`, `  <Textarea rows={3} placeholder="What changes, and why" />`, `</Field>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="rows={3}" className={FILL_WIDE}>
+          <Field label="Description" className="w-full">
+            <Textarea rows={3} placeholder="What changes, and why" />
+          </Field>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm" className={FILL}>
+          <Textarea aria-label="Note" size="sm" defaultValue="Ask Maya about the empty state." />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-end"
+        resizable
+        title="End and bare"
+        description="A send button at the end, for a reply. Bare drops the frame, for text typed straight onto a surface, like a new comment."
+        code={[
+          `<Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />`,
+          `<Textarea variant="bare" aria-label="Comment" placeholder="Add a comment" rows={2} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="end" className={FILL_WIDE}>
+          <Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="bare" className={FILL_WIDE}>
+          <Textarea variant="bare" aria-label="Comment" placeholder="Add a comment" rows={2} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        resizable
+        title="States"
+        description="Invalid draws a red border; disabled fills it and grays the text. Focus is live."
+        code={[`<Textarea aria-label="Reason" defaultValue="Because" invalid />`, `<Textarea aria-label="Reason" defaultValue="Locked" disabled />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid" className={FILL}>
+          <Textarea aria-label="Reason" defaultValue="Because" invalid />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <Textarea aria-label="Reason" defaultValue="Locked" disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function ToolbarSpecimen() {
+  const [tool, setTool] = useState("select");
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-tools"
+        title="Tools"
+        description="One tool on at a time, each with its name and key in a tooltip. The page listens for the keys. Floats at the bottom of a canvas."
+        code={[
+          `<Toolbar label="Canvas tools">`,
+          `  <ToolbarTools label="Tool" value={tool} onValueChange={setTool}>`,
+          `    <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />`,
+          `    <ToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />`,
+          `    <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />`,
+          `  </ToolbarTools>`,
+          `</Toolbar>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="three tools">
+          <Toolbar label="Canvas tools">
+            <ToolbarTools label="Tool" value={tool} onValueChange={setTool}>
+              <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
+              <ToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />
+              <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />
+            </ToolbarTools>
+          </Toolbar>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="separator · disabled">
+          <Toolbar label="Canvas tools">
+            <ToolbarTools label="Tool" value="select" onValueChange={() => {}}>
+              <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
+            </ToolbarTools>
+            <ToolbarSeparator />
+            <ToolbarTools label="Comment" value="select" onValueChange={() => {}}>
+              <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" disabled />
+            </ToolbarTools>
+          </Toolbar>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function CommentsSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-pins"
+        title="Pins"
+        description="The author's initials in a bubble whose bottom-left corner sits on the spot. White while it waits, dark when open, quiet when resolved."
+        code={[
+          `<CommentPin name="Jonah Park" label="Jonah Park's comment" />`,
+          `<CommentPin name="Maya Chen" label="Maya Chen's comment, open" state="open" />`,
+          `<CommentPin name="Leo Brandt" label="Leo Brandt's comment, resolved" state="resolved" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="default">
+          <CommentPin name="Jonah Park" label="Jonah Park's comment" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="open">
+          <CommentPin name="Maya Chen" label="Maya Chen's comment, open" state="open" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="resolved">
+          <CommentPin name="Leo Brandt" label="Leo Brandt's comment, resolved" state="resolved" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-thread"
+        title="Thread"
+        description="The popup by an open pin: where it is, resolve and close, the comments, and a reply field where Enter sends."
+        code={[
+          `<CommentPopup`,
+          `  aria-label="Jonah Park's thread on Ready to submit"`,
+          `  title="Ready to submit"`,
+          `  actions={<><IconButton size="xs" icon={<CheckCircle />} label="Resolve" /><IconButton size="xs" icon={<X />} label="Close" /></>}`,
+          `  footer={<Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />}`,
+          `>`,
+          `  <Comment name="Jonah Park" time="2h" lead>Should Submit stay disabled, or show what's missing on click?</Comment>`,
+          `  <Comment name="Maya Chen" time="1h" meta="via Claude">Disabled for now. The checklist already says what's missing.</Comment>`,
+          `</CommentPopup>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="thread">
+          <CommentPopup
+            aria-label="Jonah Park's thread on Ready to submit"
+            title="Ready to submit"
+            actions={
+              <>
+                <IconButton size="xs" icon={<CheckCircle />} label="Resolve" />
+                <IconButton size="xs" icon={<X />} label="Close" />
+              </>
+            }
+            footer={<Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />}
+          >
+            <Comment name="Jonah Park" time="2h" lead>
+              Should Submit stay disabled, or show what&apos;s missing on click?
+            </Comment>
+            <Comment name="Maya Chen" time="1h" meta="via Claude">
+              Disabled for now. The checklist already says what&apos;s missing.
+            </Comment>
+          </CommentPopup>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="new comment">
+          <CommentPopup
+            aria-label="New comment on Submitted"
+            title="Submitted"
+            footer={
+              <div className="flex flex-col gap-3">
+                <Textarea variant="bare" aria-label="Comment" placeholder="Add a comment" rows={2} defaultValue={`The copy should read "Submitted for review" here`} />
+                <div className="flex justify-end">
+                  <Button size="sm" variant="cta">
+                    Post
+                  </Button>
+                </div>
+              </div>
+            }
+          />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-rows"
+        title="Rows"
+        description="Threads in a list, newest first: who, when, the first comment cut to three lines, and where it is with its replies. The open thread's row is selected."
+        code={[
+          `<CommentRow name="Jonah Park" time="2h" body="Should Submit stay disabled…" meta="Ready to submit · 1 reply" selected />`,
+          `<CommentRow name="Ana Ruiz" time="Yesterday" body="What if the receipt amount…" meta="Reply with receipt · 3 replies" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="selected · default" className="w-72 max-w-full">
+          <div className="flex w-full flex-col">
+            <CommentRow name="Jonah Park" time="2h" body="Should Submit stay disabled, or show what's missing on click?" meta="Ready to submit · 1 reply" selected />
+            <CommentRow name="Ana Ruiz" time="Yesterday" body="What if the receipt amount doesn't match the expense?" meta="Reply with receipt · 3 replies" />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function SegmentedSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-labels"
+        title="Labels"
+        description="One of two to five short values that change what a view shows, like members or guests. One is always on. A count after a label when it helps."
+        code={[
+          `<SegmentedControl`,
+          `  label="Show"`,
+          `  options={[`,
+          `    { value: "members", label: "Members", count: 21 },`,
+          `    { value: "guests", label: "Guests", count: 3 },`,
+          `  ]}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="label">
+          <SegmentedControl label="Show" options={SHOW_LABELS} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="count">
+          <SegmentedControl label="Show" options={SHOW} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 32px, is the default. Small in a page's top bar, beside its title."
+        code={[`<SegmentedControl label="View" options={views} />`, `<SegmentedControl label="View" options={views} size="sm" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md">
+          <SegmentedControl
+            label="View"
+            options={[
+              { value: "human", label: "Human" },
+              { value: "agent", label: "Agent" },
+            ]}
+          />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm">
+          <SegmentedControl
+            label="View"
+            size="sm"
+            options={[
+              { value: "human", label: "Human" },
+              { value: "agent", label: "Agent" },
+            ]}
+          />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icons-only"
+        title="Icons only"
+        description="Square segments with an icon each, like a list or grid layout, or the theme switch. Each option's label names it for screen readers."
+        code={[
+          `const layouts = [`,
+          `  { value: "list", label: "List", icon: <Rows /> },`,
+          `  { value: "grid", label: "Grid", icon: <SquaresFour /> },`,
+          `];`,
+          `<SegmentedControl label="Layout" iconOnly options={layouts} />`,
+          `<SegmentedControl label="Layout" iconOnly size="sm" options={layouts} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="iconOnly">
+          <SegmentedControl label="Layout" iconOnly options={LAYOUTS} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="iconOnly · sm">
+          <SegmentedControl label="Layout" iconOnly size="sm" options={LAYOUTS} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-disabled"
+        title="Disabled option"
+        description="An option that can't be picked right now goes gray. The others still work."
+        code={[
+          `<SegmentedControl`,
+          `  label="Range"`,
+          `  options={[`,
+          `    { value: "week", label: "Week" },`,
+          `    { value: "month", label: "Month" },`,
+          `    { value: "year", label: "Year", disabled: true },`,
+          `  ]}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled">
+          <SegmentedControl
+            label="Range"
+            options={[
+              { value: "week", label: "Week" },
+              { value: "month", label: "Month" },
+              { value: "year", label: "Year", disabled: true },
+            ]}
+          />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// Literal class names, so Tailwind sees them in source: each is also the sample's fill.
+const BARE_TOKENS = [
+  { utility: "bg-primary", value: "gray.1", use: "The main surface: panels, dialogs and menus." },
+  { utility: "bg-secondary", value: "gray.2", use: "The app background behind panels." },
+  { utility: "bg-tertiary", value: "gray.3", use: "Wells inside a surface, like code blocks." },
+  { utility: "bg-muted", value: "gray.4", use: "Hover on rows and menu items." },
+  { utility: "bg-selected", value: "gray.5", use: "The current nav item, a selected row." },
+];
+
+function TableSpecimen() {
+  const [sort, setSort] = useState<SortDescriptor>({ column: "name", direction: "ascending" });
+  const rows = useMemo(() => {
+    const key = sort.column === "active" ? "order" : "name";
+    const sorted = [...MEMBERS].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
+    return sort.direction === "descending" ? sorted.reverse() : sorted;
+  }, [sort]);
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-records"
+        resizable
+        title="Records"
+        description="Rows people scan, sort and pick, like members. On a page they sit straight on the panel, without the frame."
+        code={[`<Table aria-label="Members" selectionMode="single" sortDescriptor={sort} onSortChange={setSort}>`, `  …`, `</Table>`].join("\n")}
+      >
+        <Table
+          aria-label="Members"
+          frame
+          className="w-full"
+          sortDescriptor={sort}
+          onSortChange={setSort}
+          selectionMode="single"
+          defaultSelectedKeys={["mc"]}
+        >
+          <TableHeader>
+            <TableColumn id="name" isRowHeader allowsSorting>
+              Member
+            </TableColumn>
+            <TableColumn id="role">Role</TableColumn>
+            <TableColumn id="areas">Areas</TableColumn>
+            <TableColumn id="claude">Claude</TableColumn>
+            <TableColumn id="active" allowsSorting align="end">
+              Last active
+            </TableColumn>
+          </TableHeader>
+          <TableBody items={rows}>
+            {(m) => (
+              <TableRow id={m.id}>
+                <TableCell>
+                  <span className="flex items-center gap-2.5">
+                    <Avatar name={m.name} size="md" />
+                    <span className="flex flex-col">
+                      <span className="text-label-14-medium">{m.name}</span>
+                      <span className="text-label-12 text-tertiary">{m.email}</span>
+                    </span>
+                  </span>
+                </TableCell>
+                <TableCell>{m.role}</TableCell>
+                <TableCell>
+                  {m.areas.length ? (
+                    <span className="flex gap-1">
+                      {m.areas.map((a) => (
+                        <Badge key={a}>{a}</Badge>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="text-tertiary">All areas</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {m.sessions ? (
+                    <Badge dot="success">
+                      {m.sessions} {m.sessions === 1 ? "session" : "sessions"}
+                    </Badge>
+                  ) : (
+                    <span className="text-tertiary">–</span>
+                  )}
+                </TableCell>
+                <TableCell className="text-secondary">
+                  {m.active}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-reference"
+        resizable
+        title="Reference rows"
+        description="Rows nobody picks, like guidelines: a muted header, cells lined up on their first line, and the agent rules below people's, muted, with dashed dividers."
+        code={[
+          `<Table aria-label="Guidelines" frame verticalAlign="baseline">`,
+          `  <TableHeader muted>…</TableHeader>`,
+          `  <TableBody>`,
+          `    <TableRow id="one-cta">…</TableRow>`,
+          `    <TableRow id="import" muted dashed>…</TableRow>`,
+          `  </TableBody>`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Guidelines" frame verticalAlign="baseline" className="w-full">
+          <TableHeader muted>
+            <TableColumn className="w-28">Level</TableColumn>
+            <TableColumn isRowHeader>How to use</TableColumn>
+          </TableHeader>
+          <TableBody>
+            <TableRow id="one-cta">
+              <TableCell>
+                <span className="rounded-xs bg-inverse-primary px-1.5 text-mono-label-12 text-inverse-primary">must</span>
+              </TableCell>
+              <TableCell className="text-body-14">Use one CTA per view.</TableCell>
+            </TableRow>
+            <TableRow id="label">
+              <TableCell>
+                <span className="rounded-xs bg-muted px-1.5 text-mono-label-12">should</span>
+              </TableCell>
+              <TableCell className="text-body-14">Label with the result, like &ldquo;Invite member&rdquo;, not &ldquo;OK&rdquo;.</TableCell>
+            </TableRow>
+            <TableRow id="import" muted dashed>
+              <TableCell>
+                <span className="inline-flex items-center gap-1 text-label-12">
+                  <Sparkle aria-hidden className="size-icon-sm" />
+                  Agent
+                </span>
+              </TableCell>
+              <TableCell className="text-body-14">Import Button from the system and pass variant and size, never colors or heights.</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-column-dividers"
+        resizable
+        title="Column dividers"
+        description="A line between columns, for values people compare across them, like a token in each theme. The token column is nowrap, so a name never breaks at a dash."
+        code={[
+          `<Table aria-label="Content colors" frame columnDividers>`,
+          `  <TableHeader muted>`,
+          `    <TableColumn isRowHeader nowrap>Token</TableColumn>`,
+          `    …`,
+          `  </TableHeader>`,
+          `  …`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Content colors" frame columnDividers className="w-full">
+          <TableHeader muted>
+            <TableColumn isRowHeader nowrap>
+              Token
+            </TableColumn>
+            <TableColumn>Light</TableColumn>
+            <TableColumn>Dark</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {[
+              ["text-primary", "gray 12", "gray-dark 12"],
+              ["text-secondary", "gray 11", "gray-dark 11"],
+              ["text-tertiary", "gray 10", "gray-dark 10"],
+            ].map(([token, light, dark]) => (
+              <TableRow key={token} id={token}>
+                <TableCell className="text-mono-label-13">{token}</TableCell>
+                <TableCell className="text-secondary">{light}</TableCell>
+                <TableCell className="text-secondary">{dark}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-truncate"
+        resizable
+        title="Truncate"
+        description="A column of text people scan, not read, cut to one line. Hover a cut summary for the whole of it. Narrow the canvas: the summary column gives way first."
+        code={[
+          `<Table aria-label="Canvases" frame>`,
+          `  <TableHeader>`,
+          `    <TableColumn isRowHeader nowrap>Canvas</TableColumn>`,
+          `    <TableColumn truncate>Summary</TableColumn>`,
+          `    <TableColumn align="end">Updated</TableColumn>`,
+          `  </TableHeader>`,
+          `  …`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Canvases" frame className="w-full">
+          <TableHeader>
+            <TableColumn isRowHeader nowrap>
+              Canvas
+            </TableColumn>
+            <TableColumn truncate>Summary</TableColumn>
+            <TableColumn align="end">Updated</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {[
+              ["Expense approvals", "Approve or send back an expense, with the receipt, the policy it breaks and who asked for it.", "2h ago"],
+              ["Card limits", "Raise a card's limit for a set time, then let it fall back on its own.", "Yesterday"],
+              ["Claude's notes", "What Claude checked on this canvas and flagged.", "Now"],
+            ].map(([name, summary, updated]) => (
+              <TableRow key={name} id={name}>
+                <TableCell className="text-label-14-medium">{name}</TableCell>
+                <TableCell className="text-secondary">{summary}</TableCell>
+                <TableCell className="text-secondary">{updated}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-hidden-header"
+        resizable
+        title="Hidden header"
+        description="Only screen readers hear the column names, when the cells speak for themselves, like an anatomy."
+        code={[`<Table aria-label="Anatomy" frame verticalAlign="baseline">`, `  <TableHeader visuallyHidden>…</TableHeader>`, `  …`, `</Table>`].join("\n")}
+      >
+        <Table aria-label="Anatomy" frame verticalAlign="baseline" className="w-full">
+          <TableHeader visuallyHidden>
+            <TableColumn isRowHeader>Part</TableColumn>
+            <TableColumn>What it is</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {[
+              ["container", "The control, with the variant's fill or border."],
+              ["leading icon", "Optional. 16px, in the label's color."],
+              ["label", "A verb, in sentence case."],
+            ].map(([part, what]) => (
+              <TableRow key={part} id={part}>
+                <TableCell className="w-40 text-label-14-medium">{part}</TableCell>
+                <TableCell className="text-body-14 text-secondary">{what}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-bare"
+        resizable
+        title="Bare"
+        description="No frame, no header fill and no padding at its edges, for a short reference list under its own heading, like tokens. Rows keep their dividers, and the table lines up with the heading above it. Hover a row: highlightRows lights it up, though nothing opens."
+        code={[
+          `<Table aria-label="Backgrounds" bare highlightRows>`,
+          `  <TableHeader>`,
+          `    <TableColumn isRowHeader nowrap>Token</TableColumn>`,
+          `    <TableColumn nowrap>Value</TableColumn>`,
+          `    <TableColumn>Use</TableColumn>`,
+          `  </TableHeader>`,
+          `  …`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <span className="flex w-full flex-col gap-2 rounded-md bg-primary p-4 material-small">
+          <span className="text-label-14-medium">Backgrounds</span>
+          <Table aria-label="Backgrounds" bare highlightRows>
+            <TableHeader>
+              <TableColumn isRowHeader nowrap>
+                Token
+              </TableColumn>
+              <TableColumn nowrap>Value</TableColumn>
+              <TableColumn>Use</TableColumn>
+            </TableHeader>
+            <TableBody>
+              {BARE_TOKENS.map((t) => (
+                <TableRow key={t.utility} id={t.utility}>
+                  <TableCell>
+                    <span className="flex items-center gap-3">
+                      <span className={`h-8 w-16 shrink-0 rounded-xs material-small ${t.utility}`} />
+                      <span className="text-mono-label-13">{t.utility}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-mono-label-13 text-secondary">{t.value}</TableCell>
+                  <TableCell className="text-body-13 text-secondary">{t.use}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </span>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-empty"
+        resizable
+        title="Empty"
+        description="With no rows, the body shows an empty state across every column: what's missing and how to add it."
+        code={`<TableBody renderEmptyState={() => <EmptyState … />}>{[]}</TableBody>`}
+      >
+        <Table aria-label="Members matching filters" frame className="w-full">
+          <TableHeader>
+            <TableColumn isRowHeader>Member</TableColumn>
+            <TableColumn>Role</TableColumn>
+            <TableColumn align="end">Last active</TableColumn>
+          </TableHeader>
+          <TableBody
+            renderEmptyState={() => (
+              <EmptyState icon={<Users />} title="No members match" description="Try another role or area, or clear the filters.">
+                <Button size="sm">Clear filters</Button>
+              </EmptyState>
+            )}
+          >
+            {[]}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// Mock code, one per language.
+const SAMPLE_CODE = {
+  tsx: `import { Button } from "@slash-universe/internal-app";\n\n// The main action goes last.\n<Button variant="ghost">Cancel</Button>\n<Button variant="cta" icon={<Plus />}>Invite member</Button>`,
+  yaml: `- kind: component\n  id: button\n  name: Button\n  description: Starts an action.\n  metadata:\n    status: { status: experimental }`,
+  shell: "claude mcp add slash-universe https://universe.example.com/mcp",
+  text: "https://universe.example.com/mcp",
+};
+
+function CodeBlockSpecimen({ yaml }: { yaml: string }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-languages"
+        resizable
+        title="Languages"
+        description="TSX for components and imports, YAML for entries, each colored by the code block. Shell and plain text are under One line."
+        code={[`<CodeBlock language="tsx" code={code} />`, `<CodeBlock language="yaml" code={entry} />`].join("\n")}
+      >
+        {(["tsx", "yaml"] as const).map((language) => (
+          <CanvasPlayground.Item key={language} caption={language} className="w-full">
+            <CodeBlock language={language} code={SAMPLE_CODE[language]} className="w-full" />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-title"
+        resizable
+        title="Title"
+        description="A header row, like a file name, with the copy button in it."
+        code={`<CodeBlock language="yaml" title="components/button.dsds.yaml" code={entry} />`}
+      >
+        {/* The start of Button's entry: enough to show the title, short enough to fit the canvas. */}
+        <CodeBlock language="yaml" title="components/button.dsds.yaml" code={yaml.split("\n").slice(0, 12).join("\n")} className="w-full" />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-one-line"
+        resizable
+        title="One line"
+        description="A single command or URL sits in one row with its copy button. Shell puts a $ before it that isn't copied; text stays plain. Leave the button off only for code nobody copies."
+        code={[
+          `<CodeBlock`,
+          `  language="shell"`,
+          `  code="claude mcp add slash-universe https://universe.example.com/mcp"`,
+          `/>`,
+          `<CodeBlock code="https://universe.example.com/mcp" />`,
+          `<CodeBlock code="https://universe.example.com/mcp" copy={false} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="shell" className="w-full">
+          <CodeBlock language="shell" code={SAMPLE_CODE.shell} className="w-full" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="text" className="w-full">
+          <CodeBlock code={SAMPLE_CODE.text} className="w-full" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="copy={false}" className="w-full">
+          <CodeBlock code={SAMPLE_CODE.text} copy={false} className="w-full" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-frame"
+        resizable
+        title="Without a frame"
+        description="Inside something that already has a surface, like a playground's footer or a panel, the code block drops its own."
+        code={[`<div className="rounded-md bg-primary material-small">`, `  …`, `  <CodeBlock frame={false} language="tsx" code={code} />`, `</div>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="frame={false}" className="w-full">
+          <div className="flex w-full flex-col rounded-md bg-primary material-small">
+            <p className="border-b border-divider-secondary px-4 py-2 text-label-14-medium">Invite</p>
+            <div className="p-1">
+              <CodeBlock frame={false} language="tsx" code={`<Button variant="cta" icon={<Plus />}>Invite member</Button>`} />
+            </div>
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** Empty states sit on a surface, as they would in a panel or a table. */
+const EMPTY_SURFACE = "w-120 max-w-full rounded-md bg-primary material-small";
+
+function EmptyStateSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-action"
+        resizable
+        title="With an action"
+        description="Say what's empty plainly, then how it fills up, and offer the action that fills it when the person can take it."
+        code={[
+          `<EmptyState`,
+          `  icon={<Browser />}`,
+          `  title="No canvases yet"`,
+          `  description="Connect Claude and ask it to build one. It shows up here for review."`,
+          `>`,
+          `  <Button variant="cta" icon={<Sparkle />}>Connect Claude</Button>`,
+          `</EmptyState>`,
+        ].join("\n")}
+      >
+        <div className={EMPTY_SURFACE}>
+          <EmptyState icon={<Browser />} title="No canvases yet" description="Connect Claude and ask it to build one. It shows up here for review.">
+            <Button variant="cta" icon={<Sparkle />}>
+              Connect Claude
+            </Button>
+          </EmptyState>
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-no-action"
+        resizable
+        title="Without an action"
+        description="When the person can't fill it themselves, like a reviewer with nothing to review, leave the button out."
+        code={[
+          `<EmptyState`,
+          `  icon={<CheckCircle />}`,
+          `  title="Nothing to review"`,
+          `  description="When someone asks for your review, the canvas shows up here."`,
+          `/>`,
+        ].join("\n")}
+      >
+        <div className={EMPTY_SURFACE}>
+          <EmptyState icon={<CheckCircle />} title="Nothing to review" description="When someone asks for your review, the canvas shows up here." />
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-in-a-table"
+        resizable
+        title="In a table"
+        description="Returned from the table body when there are no rows. Filters that match nothing get their own message and a way out."
+        code={[
+          `<TableBody`,
+          `  renderEmptyState={() => (`,
+          `    <EmptyState icon={<MagnifyingGlass />} title="No canvases match these filters" description="…">`,
+          `      <Button size="sm">Clear filters</Button>`,
+          `    </EmptyState>`,
+          `  )}`,
+          `>`,
+          `  {[]}`,
+          `</TableBody>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Canvases matching filters" frame className="w-full">
+          <TableHeader>
+            <TableColumn isRowHeader>Canvas</TableColumn>
+            <TableColumn>Area</TableColumn>
+            <TableColumn align="end">Changed</TableColumn>
+          </TableHeader>
+          <TableBody
+            renderEmptyState={() => (
+              <EmptyState icon={<MagnifyingGlass />} title="No canvases match these filters" description="Try another area, or clear the filters to see all 18.">
+                <Button size="sm">Clear filters</Button>
+              </EmptyState>
+            )}
+          >
+            {[]}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// ---- Patterns -------------------------------------------------------------------------
+
+function ShellAccountBox() {
+  return (
+    <AccountBox
+      name="Maya Chen"
+      detail="maya@slash.com · via Google"
+      status={{ label: "Claude", on: true }}
+      summary={
+        <dl className="grid grid-cols-[64px_1fr] gap-y-1 text-label-13">
+          <dt className="text-tertiary">Role</dt>
+          <dd>Builder</dd>
+          <dt className="text-tertiary">Areas</dt>
+          <dd>Expenses, Cards</dd>
+        </dl>
+      }
+    >
+      <MenuItem icon={<Sparkle />} meta="2 sessions">
+        Connect Claude
+      </MenuItem>
+      <MenuItem icon={<GearSix />} meta="Settings">
+        Members
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={<SignOut />}>Sign out</MenuItem>
+    </AccountBox>
+  );
+}
+
+function ShellSidebar() {
+  return (
+    <Sidebar
+      header={
+        <>
+          <SpaceSwitcher spaces={SPACES} defaultValue="app" />
+          <IconButton icon={<MagnifyingGlass />} label="Search" />
+        </>
+      }
+      footer={<ShellAccountBox />}
+    >
+      <NavSection>
+        <NavItem href="#app-shell" icon={<ListBullets />} count={18} active>
+          All canvases
+        </NavItem>
+        <NavItem href="#app-shell" icon={<CheckCircle />} count={3}>
+          Needs my review
+        </NavItem>
+        <NavItem href="#app-shell" icon={<User />} count={6}>
+          Assigned to me
+        </NavItem>
+        <NavItem href="#app-shell" icon={<Clock />}>
+          Recently viewed
+        </NavItem>
+      </NavSection>
+    </Sidebar>
+  );
+}
+
+const CANVASES = [
+  { id: "865", name: "Submission policy", area: "Expenses", who: "Maya Chen", changed: "Now", flags: 3 },
+  { id: "879", name: "Platform onboarding prefill", area: "Onboarding", who: "Jonah Park", changed: "5h ago", flags: 0 },
+  { id: "871", name: "Accounting fields", area: "Expenses", who: "Priya Rao", changed: "Yesterday", flags: 1 },
+];
+
+// The switcher's spaces: one shows but can't be picked, like a space that isn't built yet.
+const SWITCHER_SPACES = SPACES.map((s) => (s.value === "marketing" ? { ...s, meta: "Soon", disabled: true } : s));
+
+function AppShellSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-shell"
+        resizable
+        title="Shell"
+        description="The frame every screen sits in: the sidebar, and the main panel with the page header and the page. Open the space switcher and the account box. Narrow it: the main panel gives way, the sidebar keeps its width."
+        code={[
+          `<AppShell`,
+          `  sidebar={`,
+          `    <Sidebar header={<SpaceSwitcher spaces={spaces} />} footer={<AccountBox name="Maya Chen" … />}>`,
+          `      <NavSection>`,
+          `        <NavItem href="/canvases" icon={<ListBullets />} count={18} active>All canvases</NavItem>`,
+          `        …`,
+          `      </NavSection>`,
+          `    </Sidebar>`,
+          `  }`,
+          `>`,
+          `  <PageHeader title="All canvases" count={18} actions={…}>…</PageHeader>`,
+          `  …`,
+          `</AppShell>`,
+        ].join("\n")}
+      >
+        <ShellSpecimen />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-space-switcher"
+        title="Space switcher"
+        description="The current space's dark tile and name. Open it: each space shows its tile, name and a version or page count, and one that isn't built yet shows but can't be picked."
+        code={[
+          `<SpaceSwitcher`,
+          `  defaultValue="app"`,
+          `  spaces={[`,
+          `    { value: "app", name: "App design", icon: <Browser />, meta: "18 canvases" },`,
+          `    …`,
+          `    { value: "marketing", name: "Marketing website", icon: <BookOpen />, meta: "Soon", disabled: true },`,
+          `  ]}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled space" className="w-sidebar">
+          <div className="flex w-full rounded-sm bg-primary p-2.5 material-small">
+            <SpaceSwitcher spaces={SWITCHER_SPACES} defaultValue="app" />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-nav"
+        title="Nav"
+        description="Nav items under an optional section label, each with an icon and a count when it helps. The current page has a muted fill and a medium label. Seven items or fewer."
+        code={[
+          `<NavSection>`,
+          `  <NavItem href="/canvases" icon={<ListBullets />} count={18} active>All canvases</NavItem>`,
+          `  <NavItem href="/review" icon={<CheckCircle />} count={3}>Needs my review</NavItem>`,
+          `</NavSection>`,
+          `<NavSection label="Areas">`,
+          `  <NavItem href="/areas/expenses">Expenses</NavItem>`,
+          `</NavSection>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="active · count · label" className="w-sidebar">
+          <nav aria-label="Example" className="flex w-full flex-col gap-3 rounded-sm bg-primary p-2.5 material-small">
+            <NavSection>
+              <NavItem href="#app-shell" icon={<ListBullets />} count={18} active>
+                All canvases
+              </NavItem>
+              <NavItem href="#app-shell" icon={<CheckCircle />} count={3}>
+                Needs my review
+              </NavItem>
+              <NavItem href="#app-shell" icon={<Clock />}>
+                Recently viewed
+              </NavItem>
+            </NavSection>
+            <NavSection label="Areas">
+              <NavItem href="#app-shell" count={9}>
+                Expenses
+              </NavItem>
+              <NavItem href="#app-shell" count={5}>
+                Cards
+              </NavItem>
+            </NavSection>
+          </nav>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-account-box"
+        title="Account box"
+        description="The person, and whether Claude is connected. Open it: their role and areas, Connect Claude, Members and Sign out. It opens upward, from the bottom of the sidebar."
+        code={[
+          `<AccountBox`,
+          `  name="Maya Chen"`,
+          `  detail="maya@slash.com · via Google"`,
+          `  status={{ label: "Claude", on: true }}`,
+          `  summary={…}`,
+          `>`,
+          `  <MenuItem icon={<Sparkle />} meta="2 sessions">Connect Claude</MenuItem>`,
+          `  …`,
+          `</AccountBox>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="Claude connected" className="w-sidebar">
+          <div className="w-full rounded-sm bg-primary p-2.5 material-small">
+            <ShellAccountBox />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** The whole shell, 448px tall so it fits a canvas: the sidebar, a list page's header and its table. */
+function ShellSpecimen() {
+  return (
+    <AppShell className="h-112 w-full rounded-md" sidebar={<ShellSidebar />}>
+      <PageHeader title="All canvases" count={18} actions={<Button variant="cta" icon={<Plus />}>New canvas</Button>}>
+        <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} className="w-64" />
+        <Button iconEnd={<CaretDown />}>Assigned to</Button>
+        <Button iconEnd={<CaretDown />}>Area</Button>
+      </PageHeader>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <Table aria-label="Canvases" onRowAction={() => {}}>
+            <TableHeader>
+              <TableColumn isRowHeader>Canvas</TableColumn>
+              <TableColumn>Area</TableColumn>
+              <TableColumn align="end">Changed</TableColumn>
+            </TableHeader>
+            <TableBody items={CANVASES}>
+              {(c) => (
+                <TableRow id={c.id}>
+                  <TableCell>
+                    <span className="flex items-center gap-3">
+                      <Avatar icon={<Browser />} shape="square" />
+                      <span className="flex items-center gap-2">
+                        <span className="text-label-14-medium">{c.name}</span>
+                        <span className="text-label-12 text-tertiary">DES-{c.id}</span>
+                        {c.flags ? (
+                          <Badge size="sm" tone="warning" icon={<Flag />}>
+                            {c.flags} off-system
+                          </Badge>
+                        ) : null}
+                      </span>
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge>{c.area}</Badge>
+                  </TableCell>
+                  <TableCell className="text-secondary">
+                    {c.changed}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+      </div>
+    </AppShell>
+  );
+}
+
+/** A page header sits at the top of the main panel; on a canvas, on a panel of its own. */
+const HEADER_SURFACE = "w-full rounded-md bg-primary material-small";
+
+const SEARCH_PEOPLE_CODE = [
+  `  <Input`,
+  `    aria-label="Search people"`,
+  `    placeholder="Search people"`,
+  `    icon={<MagnifyingGlass />}`,
+  `    className="w-64"`,
+  `  />`,
+];
+
+const MEMBERS_TOOLBAR = (
+  <>
+    <Input aria-label="Search people" placeholder="Search people" icon={<MagnifyingGlass />} className="w-64" />
+    <Button iconEnd={<CaretDown />}>Role</Button>
+    <SegmentedControl label="Show" className="ml-auto" options={SHOW} />
+  </>
+);
+
+const ENTRY_META = (
+  <>
+    <Badge dot="warning">experimental</Badge>
+    <Badge>v0.1.0</Badge>
+  </>
+);
+
+const ENTRY_ACTIONS = (
+  <>
+    <SegmentedControl
+      label="View"
+      size="sm"
+      options={[
+        { value: "human", label: "Human" },
+        { value: "agent", label: "Agent" },
+      ]}
+    />
+    <IconButton icon={<ArrowUpRight />} label="Open source file" />
+  </>
+);
+
+function PageHeaderSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-list"
+        resizable
+        title="A list page"
+        description="The title and how many things the page lists, the CTA at the end, and a toolbar under it for search, filters and a segmented control. Narrow it: the toolbar wraps."
+        code={[
+          `<PageHeader`,
+          `  title="Members"`,
+          `  count={24}`,
+          `  actions={<Button variant="cta" icon={<Plus />}>Invite</Button>}`,
+          `>`,
+          ...SEARCH_PEOPLE_CODE,
+          `  <Button iconEnd={<CaretDown />}>Role</Button>`,
+          `  <SegmentedControl label="Show" className="ml-auto" options={show} />`,
+          `</PageHeader>`,
+        ].join("\n")}
+      >
+        <div className={HEADER_SURFACE}>
+          <PageHeader title="Members" count={24} actions={<Button variant="cta" icon={<Plus />}>Invite</Button>}>
+            {MEMBERS_TOOLBAR}
+          </PageHeader>
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-detail"
+        resizable
+        title="A detail page"
+        description="Breadcrumbs back up before the title, a badge or two after it, like a status and a version, and the page's own actions at the end."
+        code={[
+          `<PageHeader`,
+          `  breadcrumbs={[<Breadcrumb key="components" render={<Link href="/components" />}>Components</Breadcrumb>]}`,
+          `  title="Button"`,
+          `  meta={<><Badge dot="warning">experimental</Badge><Badge>v0.1.0</Badge></>}`,
+          `  actions={<IconButton icon={<ArrowUpRight />} label="Open source file" />}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <div className={HEADER_SURFACE}>
+          <PageHeader
+            breadcrumbs={[
+              <Breadcrumb key="components" href="#page-header">
+                Components
+              </Breadcrumb>,
+            ]}
+            title="Button"
+            meta={ENTRY_META}
+            actions={ENTRY_ACTIONS}
+          />
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-title-only"
+        resizable
+        title="Title only"
+        description="Every page has one page header, even with nothing else in it, like Settings. Don't repeat the space's name; the switcher already says it."
+        code={`<PageHeader title="Settings" />`}
+      >
+        <div className={HEADER_SURFACE}>
+          <PageHeader title="Settings" />
+        </div>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// ---- Playgrounds -----------------------------------------------------------------------
+
+const BUTTON_CONTROLS = {
+  children: control.text("Save draft", { label: "Label" }),
+  variant: control.enum(["default", "cta", "ghost", "danger", "danger-bold"]),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<Plus />}" : null) }),
+  iconEnd: control.boolean({ label: "Trailing icon", code: (on) => (on ? "iconEnd={<CaretDown />}" : null) }),
+  disabled: control.boolean(),
+  loading: control.boolean(),
+};
+
+function ButtonPlayground() {
+  return (
+    <CanvasPlayground title="Button" name="Button" controls={BUTTON_CONTROLS}>
+      {(p) => (
+        <Button
+          variant={p.variant}
+          size={p.size}
+          icon={p.icon ? <Plus /> : undefined}
+          iconEnd={p.iconEnd ? <CaretDown /> : undefined}
+          disabled={p.disabled}
+          loading={p.loading}
+        >
+          {p.children || "Button"}
+        </Button>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const BADGE_CONTROLS = {
+  children: control.text("Pending", { label: "Label" }),
+  variant: control.enum(["default", "outlined"]),
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"]),
+  size: control.enum(["sm", "md"], { default: "md" }),
+  dot: control.enum(["none", "success", "info", "warning", "danger"], {
+    label: "Status dot",
+    code: (d) => (d === "none" ? null : `dot="${d}"`),
+  }),
+  icon: control.boolean({ code: (on) => (on ? "icon={<Flag />}" : null) }),
+};
+
+function BadgePlayground({ id, title = "Badge", description }: { id?: string; title?: string; description?: string }) {
+  return (
+    <CanvasPlayground id={id} title={title} description={description} name="Badge" controls={BADGE_CONTROLS}>
+      {(p) => (
+        <Badge
+          variant={p.variant}
+          tone={p.tone}
+          size={p.size}
+          dot={p.dot === "none" ? undefined : p.dot}
+          icon={p.icon ? <Flag /> : undefined}
+        >
+          {p.children || "Badge"}
+        </Badge>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const AVATAR_CONTROLS = {
+  // Always in the code: it's the initials and the accessible name.
+  name: control.text("Maya Chen", { code: (v) => (v ? `name="${v}"` : null) }),
+  variant: control.enum(["default", "outlined"]),
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"]),
+  shape: control.enum(["round", "square"]),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  icon: control.boolean({ label: "Icon tile", code: (on) => (on ? "icon={<Browser />}" : null) }),
+  src: control.boolean({ label: "Photo", code: (on) => (on ? `src="${MOCK_PHOTO}"` : null) }),
+  inverse: control.boolean(),
+};
+
+function AvatarPlayground() {
+  return (
+    <CanvasPlayground title="Avatar" name="Avatar" controls={AVATAR_CONTROLS}>
+      {(p) => (
+        <Avatar
+          name={p.name || undefined}
+          variant={p.variant}
+          tone={p.tone}
+          shape={p.shape}
+          size={p.size}
+          icon={p.icon ? <Browser /> : undefined}
+          src={p.src ? MOCK_PHOTO : undefined}
+          inverse={p.inverse}
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const ICON_BUTTON_CONTROLS = {
+  // The icon isn't a property here, but the code needs it, so it rides along with the label.
+  label: control.text("Search", { code: (v) => `icon={<MagnifyingGlass />} label="${v || "Search"}"` }),
+  variant: control.enum(["ghost", "muted", "secondary", "primary"]),
+  size: control.enum(["xs", "sm", "md", "lg"], { default: "md" }),
+  tooltip: control.boolean({ default: true }),
+  disabled: control.boolean(),
+};
+
+function IconButtonPlayground() {
+  return (
+    <CanvasPlayground title="Icon button" name="IconButton" controls={ICON_BUTTON_CONTROLS}>
+      {(p) => (
+        <IconButton icon={<MagnifyingGlass />} label={p.label || "Search"} variant={p.variant} size={p.size} tooltip={p.tooltip} disabled={p.disabled} />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const INPUT_CONTROLS = {
+  // A search box: the one input that may go without a Field, so it needs a name of its own.
+  placeholder: control.text("Search canvases", { code: (v) => `aria-label="Search canvases"${v ? ` placeholder="${v}"` : ""}` }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<MagnifyingGlass />}" : null) }),
+  end: control.boolean({ label: "End slot", code: (on) => (on ? "end={<kbd>/</kbd>}" : null) }),
+  invalid: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function InputPlayground() {
+  return (
+    <CanvasPlayground title="Input" name="Input" resizable controls={INPUT_CONTROLS}>
+      {(p) => (
+        <Input
+          aria-label="Search canvases"
+          placeholder={p.placeholder}
+          size={p.size}
+          icon={p.icon ? <MagnifyingGlass /> : undefined}
+          end={p.end ? SLASH_KEY : undefined}
+          invalid={p.invalid}
+          disabled={p.disabled}
+          className="w-80 max-w-full"
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const FIELD_CONTROLS = {
+  label: control.text("Email"),
+  description: control.text("Where review requests go.", { label: "Hint" }),
+  error: control.text("Use a work email, like name@slash.com."),
+  control: control.enum(["input", "select"]),
+  invalid: control.boolean(),
+  disabled: control.boolean(),
+};
+
+type FieldValues = PlaygroundValues<typeof FIELD_CONTROLS>;
+
+/** A Field wraps its control, so its code is written out rather than made from one element. */
+function fieldCode(p: FieldValues) {
+  const props = [
+    `label="${p.label || "Label"}"`,
+    p.description && `description="${p.description}"`,
+    p.invalid && "invalid",
+    // The error only shows when invalid, so it's only in the code then.
+    p.invalid && p.error && `error="${p.error}"`,
+    p.disabled && "disabled",
+  ].filter(Boolean) as string[];
+  const child = p.control === "select" ? `<Select items={roles} placeholder="Role" />` : `<Input defaultValue="maya@" />`;
+  // Props on lines of their own once they don't fit on one.
+  const open = props.join(" ").length > 72 ? [`<Field`, ...props.map((s) => `  ${s}`), `>`] : [`<Field ${props.join(" ")}>`];
+  return [...open, `  ${child}`, `</Field>`].join("\n");
+}
+
+function FieldPlayground() {
+  return (
+    <CanvasPlayground title="Field" resizable controls={FIELD_CONTROLS} code={fieldCode}>
+      {(p) => (
+        <Field
+          label={p.label || "Label"}
+          description={p.description || undefined}
+          error={p.error || undefined}
+          invalid={p.invalid}
+          disabled={p.disabled}
+          className="w-80 max-w-full"
+        >
+          {p.control === "select" ? <Select items={ROLES} placeholder="Role" invalid={p.invalid} /> : <Input defaultValue="maya@" />}
+        </Field>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const SELECT_CONTROLS = {
+  placeholder: control.text("Role", { code: (v) => `aria-label="Role" items={roles}${v ? ` placeholder="${v}"` : ""}` }),
+  defaultValue: control.enum(["none", "reviewer", "builder", "admin"], { label: "Value", code: (v) => (v === "none" ? null : `defaultValue="${v}"`) }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  invalid: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function SelectPlayground() {
+  return (
+    <CanvasPlayground title="Select" name="Select" resizable controls={SELECT_CONTROLS}>
+      {(p) => (
+        <Select
+          // A new value from the properties starts it over; a pick on the canvas stays until then.
+          key={p.defaultValue}
+          aria-label="Role"
+          items={ROLES}
+          placeholder={p.placeholder || undefined}
+          defaultValue={p.defaultValue === "none" ? null : p.defaultValue}
+          size={p.size}
+          invalid={p.invalid}
+          disabled={p.disabled}
+          className="w-60 max-w-full"
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+// Overlay playgrounds: change a property, then open the popup again to see it.
+
+const PLACEMENT = {
+  side: control.enum(POPOVER_SIDES, { as: "segmented" }),
+  align: control.enum(["start", "center", "end"]),
+};
+
+/** ` side="top" align="end"`, leaving out defaults. */
+const placementCode = (p: { side: string; align: string }, defaults = { side: "bottom", align: "start" }) =>
+  `${p.side === defaults.side ? "" : ` side="${p.side}"`}${p.align === defaults.align ? "" : ` align="${p.align}"`}`;
+
+const MENU_CONTROLS = {
+  ...PLACEMENT,
+  icons: control.boolean({ label: "Item icons" }),
+  meta: control.boolean({ label: "Item meta" }),
+  disabled: control.boolean({ label: "Disabled item" }),
+  destructive: control.boolean({ label: "Destructive item" }),
+};
+
+function menuCode(p: PlaygroundValues<typeof MENU_CONTROLS>) {
+  const icon = (name: string) => (p.icons ? ` icon={<${name} />}` : "");
+  return [
+    `<Menu>`,
+    `  <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />`,
+    `  <MenuPopup${placementCode(p)}>`,
+    `    <MenuItem${icon("PencilSimple")}>Rename</MenuItem>`,
+    `    <MenuItem${icon("LinkSimple")}${p.meta ? ` meta="⌘L"` : ""}>Copy link</MenuItem>`,
+    `    <MenuItem${icon("Copy")}${p.disabled ? " disabled" : ""}>Duplicate</MenuItem>`,
+    ...(p.destructive ? [`    <MenuSeparator />`, `    <MenuItem${icon("Trash")} destructive>Delete canvas</MenuItem>`] : []),
+    `  </MenuPopup>`,
+    `</Menu>`,
+  ].join("\n");
+}
+
+function MenuPlayground() {
+  return (
+    <CanvasPlayground title="Menu" controls={MENU_CONTROLS} code={menuCode}>
+      {(p) => (
+        <Menu>
+          <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />
+          <MenuPopup side={p.side} align={p.align} className="w-56">
+            <MenuItem icon={p.icons ? <PencilSimple /> : undefined}>Rename</MenuItem>
+            <MenuItem icon={p.icons ? <LinkSimple /> : undefined} meta={p.meta ? "⌘L" : undefined}>
+              Copy link
+            </MenuItem>
+            <MenuItem icon={p.icons ? <Copy /> : undefined} disabled={p.disabled}>
+              Duplicate
+            </MenuItem>
+            {p.destructive ? (
+              <>
+                <MenuSeparator />
+                <MenuItem icon={p.icons ? <Trash /> : undefined} destructive>
+                  Delete canvas
+                </MenuItem>
+              </>
+            ) : null}
+          </MenuPopup>
+        </Menu>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const POPOVER_CONTROLS = {
+  title: control.text("Links"),
+  meta: control.boolean({ label: "Count" }),
+  ...PLACEMENT,
+};
+
+function popoverCode(p: PlaygroundValues<typeof POPOVER_CONTROLS>) {
+  const props = `${p.title ? ` title="${p.title}"` : ""}${p.meta ? ` meta={${LINKS.length}}` : ""}${placementCode(p)}`;
+  return [
+    `<Popover>`,
+    `  <PopoverTrigger render={<Button size="sm" icon={<LinkSimple />} aria-label="${LINKS.length} links">${LINKS.length}</Button>} />`,
+    `  <PopoverPopup${props}>…</PopoverPopup>`,
+    `</Popover>`,
+  ].join("\n");
+}
+
+function PopoverPlayground() {
+  return (
+    <CanvasPlayground title="Popover" controls={POPOVER_CONTROLS} code={popoverCode}>
+      {(p) => (
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button size="sm" icon={<LinkSimple />} aria-label={`${LINKS.length} links`}>
+                {LINKS.length}
+              </Button>
+            }
+          />
+          <PopoverPopup title={p.title || undefined} meta={p.meta ? LINKS.length : undefined} side={p.side} align={p.align}>
+            <LinkRows />
+          </PopoverPopup>
+        </Popover>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const DIALOG_CONTROLS = {
+  title: control.text("Rename canvas"),
+  description: control.boolean(),
+  icon: control.boolean({ label: "Icon tile" }),
+  actions: control.boolean({ default: true }),
+  tray: control.enum(["none", "neutral", "info", "success", "warning", "danger"], { label: "Tray" }),
+  trayTitle: control.boolean({ label: "Tray title", default: true }),
+};
+
+const DIALOG_DESCRIPTION = "People see the name in the canvases table and in links.";
+
+// A message for each tray tone, about renaming a canvas. Mock content only.
+const DIALOG_TRAYS = {
+  neutral: { icon: <Info />, iconName: "Info", title: "Links keep working", text: "Old links to this canvas point to the new name." },
+  info: { icon: <Info />, iconName: "Info", title: "Shared with 3 people", text: "They see the new name next time they open it." },
+  success: { icon: <CheckCircle />, iconName: "CheckCircle", title: "Name is free", text: "No other canvas in Expenses uses it." },
+  warning: { icon: <Warning />, iconName: "Warning", title: "Jonah is reviewing it", text: "He sees the new name when he reloads." },
+  danger: { icon: <WarningCircle />, iconName: "WarningCircle", title: "2 docs embed it", text: "Their embeds stop showing it until they're updated." },
+} as const;
+
+function dialogCode(p: PlaygroundValues<typeof DIALOG_CONTROLS>) {
+  const props = [p.icon && "icon={<PencilSimple />}", `title="${p.title || "Rename canvas"}"`, p.description && `description="${DIALOG_DESCRIPTION}"`].filter(
+    Boolean,
+  ) as string[];
+  // Props on lines of their own once they don't fit on one.
+  const open = props.join(" ").length > 64 ? [`  <DialogPopup`, ...props.map((s) => `    ${s}`), `  >`] : [`  <DialogPopup ${props.join(" ")}>`];
+  const tray = p.tray === "none" ? null : DIALOG_TRAYS[p.tray];
+  const trayProps = tray
+    ? [p.tray !== "neutral" && `tone="${p.tray}"`, `icon={<${tray.iconName} />}`, p.trayTitle && `title="${tray.title}"`].filter(Boolean).join(" ")
+    : "";
+  return [
+    `<Dialog>`,
+    `  <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />`,
+    ...open,
+    `    <DialogBody>`,
+    `      <Field label="Name"><Input defaultValue="Submission policy" /></Field>`,
+    `    </DialogBody>`,
+    ...(p.actions
+      ? [
+          `    <DialogActions>`,
+          `      <DialogClose render={<Button variant="ghost">Cancel</Button>} />`,
+          `      <Button variant="cta">Rename</Button>`,
+          `    </DialogActions>`,
+        ]
+      : []),
+    ...(tray ? [`    <DialogTray ${trayProps}>`, `      ${tray.text}`, `    </DialogTray>`] : []),
+    `  </DialogPopup>`,
+    `</Dialog>`,
+  ].join("\n");
+}
+
+function DialogPlayground() {
+  return (
+    <CanvasPlayground title="Dialog" controls={DIALOG_CONTROLS} code={dialogCode}>
+      {(p) => {
+        const tray = p.tray === "none" ? null : DIALOG_TRAYS[p.tray];
+        return (
+          <Dialog>
+            <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
+            <DialogPopup
+              title={p.title || "Rename canvas"}
+              description={p.description ? DIALOG_DESCRIPTION : undefined}
+              icon={p.icon ? <PencilSimple /> : undefined}
+            >
+              <DialogBody>
+                <Field label="Name">
+                  <Input defaultValue="Submission policy" />
+                </Field>
+              </DialogBody>
+              {p.actions ? (
+                <DialogActions>
+                  <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                  <DialogClose render={<Button variant="cta">Rename</Button>} />
+                </DialogActions>
+              ) : null}
+              {tray && p.tray !== "none" ? (
+                <DialogTray tone={p.tray} icon={tray.icon} title={p.trayTitle ? tray.title : undefined}>
+                  {tray.text}
+                </DialogTray>
+              ) : null}
+            </DialogPopup>
+          </Dialog>
+        );
+      }}
+    </CanvasPlayground>
+  );
+}
+
+const TOOLTIP_CONTROLS = {
+  content: control.text("⌘L"),
+  side: control.enum(TOOLTIP_SIDES, { as: "segmented" }),
+  align: control.enum(["center", "start", "end"]),
+};
+
+function TooltipPlayground() {
+  return (
+    <CanvasPlayground
+      title="Tooltip"
+      controls={TOOLTIP_CONTROLS}
+      code={(p) =>
+        [
+          `<Tooltip content="${p.content}"${placementCode(p, { side: "top", align: "center" })}>`,
+          `  <Button icon={<LinkSimple />}>Copy link</Button>`,
+          `</Tooltip>`,
+        ].join("\n")
+      }
+    >
+      {(p) => (
+        <Tooltip content={p.content || "⌘L"} side={p.side} align={p.align}>
+          <Button icon={<LinkSimple />}>Copy link</Button>
+        </Tooltip>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const TABS_CONTROLS = {
+  count: control.boolean({ label: "Counts" }),
+  disabled: control.boolean({ label: "Disabled tab" }),
+};
+
+function tabsCode(p: PlaygroundValues<typeof TABS_CONTROLS>) {
+  return [
+    `<Tabs defaultValue="overview">`,
+    `  <TabList>`,
+    ...CANVAS_TABS.map((t) => {
+      const props = [`value="${t.value}"`, p.count && t.count !== undefined && `count={${t.count}}`, p.disabled && t.value === "checks" && "disabled"].filter(Boolean);
+      return `    <Tab ${props.join(" ")}>${t.label}</Tab>`;
+    }),
+    `  </TabList>`,
+    `  <TabPanel value="overview">…</TabPanel>`,
+    `  …`,
+    `</Tabs>`,
+  ].join("\n");
+}
+
+function TabsPlayground() {
+  return (
+    <CanvasPlayground title="Tabs" resizable controls={TABS_CONTROLS} code={tabsCode}>
+      {(p) => <CanvasTabs counts={p.count} disabled={p.disabled} />}
+    </CanvasPlayground>
+  );
+}
+
+const BREADCRUMBS_CONTROLS = {
+  size: control.enum(["md", "lg"]),
+  crumbs: control.enum(["2", "3", "4", "6"], { label: "Crumbs", default: "3" }),
+  current: control.text("Comments", { label: "Current page" }),
+  switcher: control.boolean({ label: "Switcher on the first" }),
+};
+
+/** Payments' siblings, for the playground's switcher. Mock data. */
+const PROJECTS = [
+  { value: "payments", name: "Payments" },
+  { value: "onboarding", name: "Onboarding" },
+  { value: "growth", name: "Growth" },
+];
+
+/** The playground's trail: the first crumbs of a canvas's trail, then the current page. */
+const playgroundTrail = (p: PlaygroundValues<typeof BREADCRUMBS_CONTROLS>) => [...CANVAS_TRAIL.slice(0, Number(p.crumbs) - 1), p.current || "Comments"];
+
+function breadcrumbsCode(p: PlaygroundValues<typeof BREADCRUMBS_CONTROLS>) {
+  const lines = crumbsCode(playgroundTrail(p), p.size === "md" ? "" : ` size="${p.size}"`).split("\n");
+  if (p.switcher) {
+    lines[1] = `  <Breadcrumb render={<Link href="…" />} switcher={{ label: "Projects", items: projects, value: "payments", onValueChange: go }}>Payments</Breadcrumb>`;
+  }
+  return lines.join("\n");
+}
+
+function BreadcrumbsPlayground() {
+  return (
+    <CanvasPlayground title="Breadcrumbs" resizable controls={BREADCRUMBS_CONTROLS} code={breadcrumbsCode}>
+      {(p) => {
+        const trail = crumbs(playgroundTrail(p));
+        if (p.switcher) trail[0] = <SwitcherCrumb key="switcher" label="Projects" items={PROJECTS} />;
+        return (
+          <div className="flex w-full justify-center">
+            <Breadcrumbs size={p.size}>{trail}</Breadcrumbs>
+          </div>
+        );
+      }}
+    </CanvasPlayground>
+  );
+}
+
+const SWITCH_CONTROLS = {
+  label: control.text("Email me when a canvas needs my review", { code: (v) => (v ? `label="${v}"` : `aria-label="Email me"`) }),
+  defaultChecked: control.boolean({ label: "On" }),
+  disabled: control.boolean(),
+};
+
+function SwitchPlayground() {
+  return (
+    <CanvasPlayground title="Switch" name="Switch" resizable controls={SWITCH_CONTROLS}>
+      {(p) =>
+        p.label ? (
+          // A new starting value from the properties starts it over; a flip on the canvas stays until then.
+          <Switch key={String(p.defaultChecked)} label={p.label} defaultChecked={p.defaultChecked} disabled={p.disabled} className="w-80 max-w-full" />
+        ) : (
+          <Switch key={String(p.defaultChecked)} aria-label="Email me" defaultChecked={p.defaultChecked} disabled={p.disabled} />
+        )
+      }
+    </CanvasPlayground>
+  );
+}
+
+const SEGMENTED_CONTROLS = {
+  size: control.enum(["md", "sm"]),
+  iconOnly: control.boolean({ label: "Icons only" }),
+  count: control.boolean({ label: "Counts" }),
+  disabled: control.boolean({ label: "Disabled option" }),
+};
+
+function SegmentedPlayground() {
+  return (
+    <CanvasPlayground
+      title="Segmented control"
+      controls={SEGMENTED_CONTROLS}
+      code={(p) => {
+        const props = [p.size !== "md" && `size="${p.size}"`, p.iconOnly && "iconOnly"].filter(Boolean);
+        const options = (p.iconOnly ? LAYOUTS : SHOW).map((o, i) => {
+          const parts = [`value: "${o.value}"`, `label: "${o.label}"`];
+          if ("icon" in o) parts.push(`icon: <${o.value === "list" ? "Rows" : "SquaresFour"} />`);
+          if (p.count && "count" in o && !p.iconOnly) parts.push(`count: ${o.count}`);
+          if (p.disabled && i === 1) parts.push("disabled: true");
+          return `    { ${parts.join(", ")} },`;
+        });
+        return [`<SegmentedControl`, `  label="${p.iconOnly ? "Layout" : "Show"}"`, ...props.map((s) => `  ${s}`), `  options={[`, ...options, `  ]}`, `/>`].join("\n");
+      }}
+    >
+      {(p) => {
+        const base = p.iconOnly ? LAYOUTS : p.count ? SHOW : SHOW_LABELS;
+        const options = base.map((o, i) => ({ ...o, disabled: p.disabled && i === 1 }));
+        return <SegmentedControl key={String(p.iconOnly)} label={p.iconOnly ? "Layout" : "Show"} size={p.size} iconOnly={p.iconOnly} options={options} />;
+      }}
+    </CanvasPlayground>
+  );
+}
+
+const CODE_BLOCK_CONTROLS = {
+  // The first option is the component's default, plain text. The code it shows follows the language.
+  language: control.enum(["text", "tsx", "yaml", "shell"], { code: (v) => (v === "text" ? "code={code}" : `language="${v}" code={code}`) }),
+  title: control.text(""),
+  copy: control.boolean({ default: true }),
+  frame: control.boolean({ default: true }),
+};
+
+function CodeBlockPlayground() {
+  return (
+    <CanvasPlayground title="Code block" name="CodeBlock" resizable controls={CODE_BLOCK_CONTROLS}>
+      {(p) => (
+        <CodeBlock
+          language={p.language}
+          code={SAMPLE_CODE[p.language]}
+          title={p.title || undefined}
+          copy={p.copy}
+          frame={p.frame}
+          // Off its frame it's on the dot grid; a fill keeps it readable.
+          className={p.frame ? "w-full" : "w-full bg-primary"}
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const EMPTY_STATE_CONTROLS = {
+  title: control.text("No canvases yet"),
+  icon: control.boolean({ label: "Icon tile" }),
+  description: control.boolean(),
+  actions: control.enum(["none", "one", "two"]),
+};
+
+const EMPTY_DESCRIPTION = "Connect Claude and ask it to build one. It shows up here for review.";
+
+function emptyStateCode(p: PlaygroundValues<typeof EMPTY_STATE_CONTROLS>) {
+  const props = [p.icon && "icon={<Browser />}", `title="${p.title || "No canvases yet"}"`, p.description && `description="${EMPTY_DESCRIPTION}"`].filter(
+    Boolean,
+  ) as string[];
+  const buttons = [
+    ...(p.actions === "two" ? [`  <Button>Read the guide</Button>`] : []),
+    ...(p.actions === "none" ? [] : [`  <Button variant="cta" icon={<Sparkle />}>Connect Claude</Button>`]),
+  ];
+  const open = props.join(" ").length > 64 ? [`<EmptyState`, ...props.map((s) => `  ${s}`), buttons.length ? `>` : `/>`] : [`<EmptyState ${props.join(" ")}${buttons.length ? ">" : " />"}`];
+  return [...open, ...buttons, ...(buttons.length ? [`</EmptyState>`] : [])].join("\n");
+}
+
+function EmptyStatePlayground() {
+  return (
+    <CanvasPlayground title="Empty state" resizable controls={EMPTY_STATE_CONTROLS} code={emptyStateCode}>
+      {(p) => (
+        <div className={EMPTY_SURFACE}>
+          <EmptyState icon={p.icon ? <Browser /> : undefined} title={p.title || "No canvases yet"} description={p.description ? EMPTY_DESCRIPTION : undefined}>
+            {p.actions === "none" ? null : (
+              <>
+                {p.actions === "two" ? <Button>Read the guide</Button> : null}
+                <Button variant="cta" icon={<Sparkle />}>
+                  Connect Claude
+                </Button>
+              </>
+            )}
+          </EmptyState>
+        </div>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const PAGE_HEADER_CONTROLS = {
+  title: control.text("Members"),
+  count: control.boolean(),
+  breadcrumbs: control.boolean(),
+  meta: control.boolean(),
+  actions: control.boolean(),
+  toolbar: control.boolean(),
+};
+
+function pageHeaderCode(p: PlaygroundValues<typeof PAGE_HEADER_CONTROLS>) {
+  const props = [
+    p.breadcrumbs && `breadcrumbs={[<Breadcrumb key="settings" render={<Link href="/settings" />}>Settings</Breadcrumb>]}`,
+    `title="${p.title || "Members"}"`,
+    p.count && "count={24}",
+    p.meta && `meta={<Badge>Admin only</Badge>}`,
+    p.actions && `actions={<Button variant="cta" icon={<Plus />}>Invite</Button>}`,
+  ].filter(Boolean) as string[];
+  const toolbar = p.toolbar
+    ? [
+        ...SEARCH_PEOPLE_CODE,
+        `  <Button iconEnd={<CaretDown />}>Role</Button>`,
+        `  <SegmentedControl label="Show" className="ml-auto" options={show} />`,
+      ]
+    : [];
+  const end = toolbar.length ? ">" : "/>";
+  const open = props.join(" ").length > 64 ? [`<PageHeader`, ...props.map((s) => `  ${s}`), end] : [`<PageHeader ${props.join(" ")}${toolbar.length ? ">" : " />"}`];
+  return [...open, ...toolbar, ...(toolbar.length ? [`</PageHeader>`] : [])].join("\n");
+}
+
+function PageHeaderPlayground() {
+  return (
+    <CanvasPlayground title="Page header" resizable controls={PAGE_HEADER_CONTROLS} code={pageHeaderCode}>
+      {(p) => (
+        <div className={HEADER_SURFACE}>
+          <PageHeader
+            breadcrumbs={
+              p.breadcrumbs
+                ? [
+                    <Breadcrumb key="settings" href="#page-header">
+                      Settings
+                    </Breadcrumb>,
+                  ]
+                : undefined
+            }
+            title={p.title || "Members"}
+            count={p.count ? 24 : undefined}
+            meta={p.meta ? <Badge>Admin only</Badge> : undefined}
+            actions={
+              p.actions ? (
+                <Button variant="cta" icon={<Plus />}>
+                  Invite
+                </Button>
+              ) : undefined
+            }
+          >
+            {p.toolbar ? MEMBERS_TOOLBAR : null}
+          </PageHeader>
+        </div>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+/** The playground's own examples: each optional part on and off. The bare canvas comes first, since it can't have a title. */
+function CanvasPlaygroundSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground id="example-canvas">
+        <CanvasPlayground.Item caption='dot="success"'>
+          <Badge dot="success">Live</Badge>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption='tone="warning"'>
+          <Badge tone="warning" icon={<Flag />}>
+            3 off-system
+          </Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-header"
+        title="Header"
+        description="A title, and a line like this one when it helps. Without a title there's no header, as above. Under each thing, a caption with the prop value it shows."
+      >
+        <CanvasPlayground.Item caption="sm">
+          <Avatar name="Maya Chen" size="sm" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <Avatar name="Maya Chen" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="lg">
+          <Avatar name="Maya Chen" size="lg" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-code-footer"
+        title="Code footer"
+        description="The code for what's on the canvas, with a copy button."
+        code={`<Badge dot="success">Live</Badge>`}
+      >
+        <CanvasPlayground.Item caption='dot="success"'>
+          <Badge dot="success">Live</Badge>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <BadgePlayground
+        id="example-properties"
+        title="Properties"
+        description="Controls beside the canvas, and the code they make. One per page, above the examples."
+      />
+    </div>
+  );
+}
+
+// ---- Spec tree ------------------------------------------------------------------------
+
+const leaf = (label: string, example: boolean, check: boolean): SpecTreeNode => ({ label, coverage: [example, check] });
+const LANES = ["Example", "Check"];
+
+// Mock coverage, part of the Table page in Paper.
+const TABLE_TREE: SpecTreeNode = {
+  label: "Table",
+  children: [
+    {
+      label: "Row",
+      children: [
+        { label: "Interaction", children: [leaf("Normal", true, true), leaf("Hover", true, true), leaf("Selected", true, true)] },
+        { label: "Actions", children: [leaf("Move up", true, false), leaf("Move down", true, false), leaf("Add new", true, true), leaf("Delete", true, true)] },
+      ],
+    },
+    { label: "Keyboard support", children: [leaf("Enter", true, true), leaf("Tab", true, true), leaf("Arrow up", false, true)] },
+  ],
+};
+
+// Badge's traits, as its own page shows them.
+const BADGE_TREE: SpecTreeNode = {
+  label: "Badge",
+  children: [
+    { label: "Variant", children: ["neutral", "info", "success", "warning", "danger"].map((label) => ({ label })) },
+    { label: "Size", children: [{ label: "md" }, { label: "sm" }] },
+    { label: "Status dot", children: ["success", "info", "warning", "danger"].map((label) => ({ label })) },
+    { label: "Options", children: [{ label: "Icon" }] },
+  ],
+};
+
+const NONE_TREE: SpecTreeNode = {
+  label: "Button",
+  children: [
+    { label: "Keyboard", children: [leaf("Enter", true, true), leaf("Space", false, true)] },
+    { label: "Errors", children: [{ label: "None", none: true }] },
+  ],
+};
+
+function SpecTreeSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-lanes"
+        resizable
+        title="Lanes"
+        description="A mark per lane on every case: a dot when it's covered, a ring when it's missing. The footer counts both."
+        code={`<SpecTree tree={table} lanes={["Example", "Check"]} />`}
+      >
+        <SpecTree tree={TABLE_TREE} lanes={LANES} className="w-full" />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-without-lanes"
+        resizable
+        title="Without lanes"
+        description="The tree and the number of cases, as on every entry page until entries say what's covered."
+        code={`<SpecTree tree={badge} />`}
+      >
+        <SpecTree tree={BADGE_TREE} className="w-full" />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-none"
+        resizable
+        title="None"
+        description="A case that doesn't apply: muted, with dashes, and left out of the counts."
+        code={[
+          `const errors = { label: "Errors", children: [{ label: "None", none: true }] };`,
+          `<SpecTree tree={{ label: "Button", children: [keyboard, errors] }} lanes={["Example", "Check"]} />`,
+        ].join("\n")}
+      >
+        <SpecTree tree={NONE_TREE} lanes={LANES} className="w-full" />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// ---- Table playground -----------------------------------------------------------------
+
+type CanvasStatus = "draft" | "review" | "changes" | "approved";
+
+// Mock canvases. `order` is how recently each changed, for sorting by Updated.
+const TABLE_ROWS: Array<{ id: string; name: string; summary: string; status: CanvasStatus; owner: string; flags: number; updated: string; order: number }> = [
+  {
+    id: "865",
+    name: "Submission policy",
+    summary: "Who can submit an expense, with which receipts, and what happens when one breaks the policy.",
+    status: "review",
+    owner: "Maya Chen",
+    flags: 3,
+    updated: "Now",
+    order: 0,
+  },
+  {
+    id: "858",
+    name: "Expense approvals",
+    summary: "Approve or send back an expense, with the receipt, the policy it breaks and who asked for it.",
+    status: "changes",
+    owner: "Jonah Park",
+    flags: 2,
+    updated: "2h ago",
+    order: 1,
+  },
+  {
+    id: "879",
+    name: "Platform onboarding prefill",
+    summary: "Fill in a new company's details from what they already gave us, so setup takes minutes.",
+    status: "draft",
+    owner: "Jonah Park",
+    flags: 0,
+    updated: "5h ago",
+    order: 2,
+  },
+  {
+    id: "871",
+    name: "Accounting fields",
+    summary: "Map each expense to its ledger account and tax code before it's exported.",
+    status: "approved",
+    owner: "Priya Rao",
+    flags: 0,
+    updated: "Yesterday",
+    order: 3,
+  },
+  {
+    id: "842",
+    name: "Card limits",
+    summary: "Raise a card's limit for a set time, then let it fall back on its own.",
+    status: "approved",
+    owner: "Theo Walsh",
+    flags: 1,
+    updated: "Nov 12",
+    order: 4,
+  },
+  {
+    id: "833",
+    name: "Claude's notes",
+    summary: "What Claude checked on this canvas and flagged.",
+    status: "review",
+    owner: "Priya Rao",
+    flags: 5,
+    updated: "Nov 8",
+    order: 5,
+  },
+];
+
+// A status is the one place a hue shows: blue for work in progress, orange for pending work, green for approved.
+const CANVAS_STATUS: Record<CanvasStatus, { label: string; dot?: "info" | "warning" | "success" }> = {
+  draft: { label: "Draft" },
+  review: { label: "In review", dot: "info" },
+  changes: { label: "Changes asked", dot: "warning" },
+  approved: { label: "Approved", dot: "success" },
+};
+
+const TABLE_CONTROLS = {
+  header: control.enum(["default", "muted", "visuallyHidden"], { as: "select" }),
+  frame: control.boolean(),
+  bare: control.boolean(),
+  highlightRows: control.boolean(),
+  columnDividers: control.boolean(),
+  verticalAlign: control.enum(["middle", "baseline"]),
+  summary: control.enum(["wrap", "nowrap", "truncate"], { default: "truncate", label: "Summary text" }),
+  rows: control.enum(["static", "selectable", "open"], { label: "Rows" }),
+  sortable: control.boolean(),
+  muted: control.boolean({ label: "Muted last row" }),
+  dashed: control.boolean({ label: "Dashed last row" }),
+  empty: control.boolean(),
+};
+
+type TableValues = PlaygroundValues<typeof TABLE_CONTROLS>;
+
+/** The table is made of parts, so its code is written out rather than made from one element. */
+function tableCode(p: TableValues) {
+  const props = [
+    `aria-label="Canvases"`,
+    // Bare takes the frame's place.
+    p.frame && !p.bare && "frame",
+    p.bare && "bare",
+    // Only a static table needs it; rows that open or can be picked hover anyway.
+    p.highlightRows && p.rows === "static" && !p.sortable && "highlightRows",
+    p.columnDividers && "columnDividers",
+    p.verticalAlign !== "middle" && `verticalAlign="${p.verticalAlign}"`,
+    p.rows === "selectable" && `selectionMode="single"`,
+    p.rows === "open" && "onRowAction={open}",
+    p.sortable && "sortDescriptor={sort} onSortChange={setSort}",
+  ].filter(Boolean);
+  const last = [p.muted && "muted", p.dashed && "dashed"].filter(Boolean);
+  const sorts = p.sortable ? " allowsSorting" : "";
+  return [
+    `<Table ${props.join(" ")}>`,
+    `  <TableHeader${p.header === "default" ? "" : ` ${p.header}`}>`,
+    `    <TableColumn isRowHeader${sorts}>Canvas</TableColumn>`,
+    `    <TableColumn${p.summary === "wrap" ? "" : ` ${p.summary}`}>Summary</TableColumn>`,
+    `    <TableColumn>Status</TableColumn>`,
+    `    <TableColumn nowrap>Owner</TableColumn>`,
+    `    <TableColumn align="end"${sorts}>Flags</TableColumn>`,
+    `    <TableColumn align="end"${sorts}>Updated</TableColumn>`,
+    `  </TableHeader>`,
+    ...(p.empty
+      ? [`  <TableBody renderEmptyState={() => <EmptyState … />}>{[]}</TableBody>`]
+      : [`  <TableBody>`, `    <TableRow>…</TableRow>`, `    <TableRow${last.length ? ` ${last.join(" ")}` : ""}>…</TableRow>`, `  </TableBody>`]),
+    `</Table>`,
+  ].join("\n");
+}
+
+// Its own component, so sorting can keep state.
+function PlaygroundTable({ p }: { p: TableValues }) {
+  const [sort, setSort] = useState<SortDescriptor>({ column: "name", direction: "ascending" });
+  const rows = useMemo(() => {
+    if (!p.sortable) return TABLE_ROWS;
+    const key = sort.column === "updated" ? "order" : sort.column === "flags" ? "flags" : "name";
+    const sorted = [...TABLE_ROWS].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
+    return sort.direction === "descending" ? sorted.reverse() : sorted;
+  }, [p.sortable, sort]);
+  const lastId = rows[rows.length - 1]?.id;
+  return (
+    <Table
+      aria-label="Canvases"
+      frame={p.frame}
+      bare={p.bare}
+      highlightRows={p.highlightRows}
+      columnDividers={p.columnDividers}
+      verticalAlign={p.verticalAlign}
+      selectionMode={p.rows === "selectable" ? "single" : undefined}
+      onRowAction={p.rows === "open" ? () => {} : undefined}
+      sortDescriptor={p.sortable ? sort : undefined}
+      onSortChange={p.sortable ? setSort : undefined}
+      // Off the frame, a fill keeps it off the dot grid.
+      className={p.frame && !p.bare ? "w-full" : "w-full bg-primary"}
+    >
+      {/* Wider than the canvas beside the properties: narrow it, expand it, or switch the summary to see each fit. */}
+      <TableHeader muted={p.header === "muted"} visuallyHidden={p.header === "visuallyHidden"}>
+        <TableColumn id="name" isRowHeader allowsSorting={p.sortable}>
+          Canvas
+        </TableColumn>
+        <TableColumn id="summary" nowrap={p.summary === "nowrap"} truncate={p.summary === "truncate"}>
+          Summary
+        </TableColumn>
+        <TableColumn id="status">Status</TableColumn>
+        <TableColumn id="owner" nowrap>
+          Owner
+        </TableColumn>
+        <TableColumn id="flags" allowsSorting={p.sortable} align="end">
+          Flags
+        </TableColumn>
+        <TableColumn id="updated" allowsSorting={p.sortable} align="end">
+          Updated
+        </TableColumn>
+      </TableHeader>
+      <TableBody
+        items={p.empty ? [] : rows}
+        // Rows are cached; the summary's setting changes how their cells render, so it's a dependency.
+        dependencies={[p.muted, p.dashed, p.summary, lastId]}
+        renderEmptyState={() => <EmptyState icon={<Rows />} title="No canvases yet" description="They show up once a designer publishes one." />}
+      >
+        {(c) => (
+          <TableRow id={c.id} muted={p.muted && c.id === lastId} dashed={p.dashed && c.id === lastId}>
+            <TableCell className="text-label-14-medium">{c.name}</TableCell>
+            <TableCell className="text-secondary">{c.summary}</TableCell>
+            <TableCell>
+              <Badge dot={CANVAS_STATUS[c.status].dot}>{CANVAS_STATUS[c.status].label}</Badge>
+            </TableCell>
+            <TableCell>
+              <span className="flex items-center gap-2">
+                <Avatar name={c.owner} size="sm" />
+                {c.owner}
+              </span>
+            </TableCell>
+            <TableCell className={c.flags ? undefined : "text-tertiary"}>{c.flags || "–"}</TableCell>
+            <TableCell className="text-secondary">{c.updated}</TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  );
+}
+
+function TablePlayground() {
+  return (
+    <CanvasPlayground title="Table" resizable controls={TABLE_CONTROLS} code={tableCode}>
+      {(p) => <PlaygroundTable p={p} />}
+    </CanvasPlayground>
+  );
+}
+
+/** The playground for a component's page, if it has one. Add one here as each component gets its turn. */
+export function Playground({ id }: { id: string }) {
+  switch (id) {
+    case "button":
+      return <ButtonPlayground />;
+    case "icon-button":
+      return <IconButtonPlayground />;
+    case "avatar":
+      return <AvatarPlayground />;
+    case "badge":
+      return <BadgePlayground />;
+    case "breadcrumbs":
+      return <BreadcrumbsPlayground />;
+    case "input":
+      return <InputPlayground />;
+    case "field":
+      return <FieldPlayground />;
+    case "select":
+      return <SelectPlayground />;
+    case "menu":
+      return <MenuPlayground />;
+    case "popover":
+      return <PopoverPlayground />;
+    case "dialog":
+      return <DialogPlayground />;
+    case "tooltip":
+      return <TooltipPlayground />;
+    case "tabs":
+      return <TabsPlayground />;
+    case "switch":
+      return <SwitchPlayground />;
+    case "segmented-control":
+      return <SegmentedPlayground />;
+    case "code-block":
+      return <CodeBlockPlayground />;
+    case "empty-state":
+      return <EmptyStatePlayground />;
+    case "page-header":
+      return <PageHeaderPlayground />;
+    case "table":
+      return <TablePlayground />;
+    default:
+      return null;
+  }
+}
+
+// ---- Switch -------------------------------------------------------------------------
+
+/**
+ * A page's examples: a canvas per variant, size or trait, each with a title, a line on when to use
+ * it, captions, its code and an `example-` anchor that its spec tree can link to. Every page draws
+ * its own canvases, as Button's do.
+ */
+export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
+  switch (id) {
+    case "canvas-playground":
+      return <CanvasPlaygroundSpecimen />;
+    case "spec-tree":
+      return <SpecTreeSpecimen />;
+    case "switch":
+      return <SwitchSpecimen />;
+    case "button":
+      return <ButtonSpecimen />;
+    case "icon-button":
+      return <IconButtonSpecimen />;
+    case "avatar":
+      return <AvatarSpecimen />;
+    case "badge":
+      return <BadgeSpecimen />;
+    case "breadcrumbs":
+      return <BreadcrumbsSpecimen />;
+    case "input":
+      return <InputSpecimen />;
+    case "field":
+      return <FieldSpecimen />;
+    case "select":
+      return <SelectSpecimen />;
+    case "menu":
+      return <MenuSpecimen />;
+    case "popover":
+      return <PopoverSpecimen />;
+    case "dialog":
+      return <DialogSpecimen />;
+    case "tooltip":
+      return <TooltipSpecimen />;
+    case "tabs":
+      return <TabsSpecimen />;
+    case "segmented-control":
+      return <SegmentedSpecimen />;
+    case "textarea":
+      return <TextareaSpecimen />;
+    case "toolbar":
+      return <ToolbarSpecimen />;
+    case "comments":
+      return <CommentsSpecimen />;
+    case "table":
+      return <TableSpecimen />;
+    case "code-block":
+      return <CodeBlockSpecimen yaml={yaml} />;
+    case "empty-state":
+      return <EmptyStateSpecimen />;
+    case "app-shell":
+      return <AppShellSpecimen />;
+    case "page-header":
+      return <PageHeaderSpecimen />;
+    default:
+      return <p className="text-body-14 text-tertiary">No examples yet.</p>;
+  }
+}

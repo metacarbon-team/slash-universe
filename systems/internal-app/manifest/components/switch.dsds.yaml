@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: switch
+    name: Switch
+    description: Turns one setting on or off, and it takes effect at once. Inverse when on.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Added for the canvas playground's on and off properties. Not in the Paper drafts.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/switch.tsx
+    imports:
+      - platform: react
+        code: import { Switch } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: A label at the start of the row and the switch at the end. The whole row toggles it.
+      - kind: boolean
+        traitType: state
+        id: checked
+        name: On
+        description: An inverse track with the thumb at the end.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The system's 2px focus ring around the track.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        description: A muted track and gray label; can't be toggled.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: track
+            definition: "20 by 32px, `rounded-full`. `bg-selected` off, `bg-inverse-primary` on."
+          - term: thumb
+            definition: "16px, `bg-primary`, `material-small`. Slides 12px when on."
+          - term: label
+            definition: Optional. `text-label-14`, at the start of the row.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a switch for a setting that applies as soon as it's flipped. A choice that waits for a Save button belongs in a form.
+          - level: must
+            statement: Label it with what it turns on, like "Email me when a canvas needs my review", not "Enabled".
+            tags: [accessibility]
+          - level: should-not
+            statement: Use a switch to pick between two values that aren't on and off. Use a segmented control.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Pass `label`, or `aria-label` when the label sits elsewhere. Use `checked` and `onCheckedChange`, or `defaultChecked`.
+    uses:
+      - to: color.bg.selected
+      - to: color.bg.inverse.primary
+      - to: material.small
+      - to: radius.full
+    alternatives:
+      - to: segmented-control

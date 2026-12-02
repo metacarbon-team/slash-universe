@@ -1,0 +1,27 @@
+{
+  "$description": "Shadows, from Slash's drop shadows and its solid button shadows. The same in both themes, as in Slash.",
+  "shadow": {
+    "$type": "shadow",
+    "sm": { "$value": { "color": { "colorSpace": "oklch", "components": [0.1905, 0.01, 97.9], "alpha": 0.05, "hex": "#15140f" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 1, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }, "$description": "Lifts a control off the surface: inputs, selects and solid buttons." },
+    "md": { "$value": { "color": { "colorSpace": "oklch", "components": [0.1905, 0.01, 97.9], "alpha": 0.1, "hex": "#15140f" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 6, "unit": "px" }, "spread": { "value": -2, "unit": "px" } }, "$description": "A pressed solid button, tooltips." },
+    "lg": { "$value": { "color": { "colorSpace": "oklch", "components": [0.1905, 0.01, 97.9], "alpha": 0.1, "hex": "#15140f" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 10, "unit": "px" }, "blur": { "value": 20, "unit": "px" }, "spread": { "value": -4, "unit": "px" } }, "$description": "Panels, menus and popovers." },
+    "xl": { "$value": { "color": { "colorSpace": "oklch", "components": [0.1905, 0.01, 97.9], "alpha": 0.08, "hex": "#15140f" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 20, "unit": "px" }, "blur": { "value": 30, "unit": "px" }, "spread": { "value": -4, "unit": "px" } }, "$description": "Dialogs." },
+    "2xl": { "$value": { "color": { "colorSpace": "oklch", "components": [0.1905, 0.01, 97.9], "alpha": 0.15, "hex": "#15140f" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 25, "unit": "px" }, "blur": { "value": 50, "unit": "px" }, "spread": { "value": -12, "unit": "px" } }, "$description": "The highest surfaces." },
+    "inner": {
+      "sm": { "$value": { "color": { "colorSpace": "oklch", "components": [0.1905, 0.01, 97.9], "alpha": 0.1, "hex": "#15140f" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }, "$description": "A well pressed into the surface." }
+    },
+    "cta": {
+      "$description": "The bevel of a solid button: light on top, dark below, and a deeper press.",
+      "neutral": {
+        "default": { "$value": [{ "color": { "colorSpace": "oklch", "components": [1, 0, 263.28], "alpha": 0.25, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2.5, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }, { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.4, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": -2.5, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }], "$description": "The CTA button at rest." },
+        "pressed": { "$value": { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.4, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 6, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }, "$description": "The CTA button pressed, lightly." },
+        "active": { "$value": { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.72, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 6, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }, "$description": "The CTA button while pressed." }
+      },
+      "destructive": {
+        "default": { "$value": [{ "color": { "colorSpace": "oklch", "components": [1, 0, 263.28], "alpha": 0.24, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2.5, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }, { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.2, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": -2.5, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }], "$description": "The destructive button at rest." },
+        "pressed": { "$value": { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.18, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }, "$description": "The destructive button pressed, lightly." },
+        "active": { "$value": { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.24, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }, "$description": "The destructive button while pressed." }
+      }
+    }
+  }
+}

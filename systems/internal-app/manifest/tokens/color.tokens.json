@@ -1,0 +1,98 @@
+{
+  "$description": "Semantic colors, light theme. Each one points at a palette step; themes/dark.tokens.json points the same tokens at the same steps of the dark scales.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$description": "Backgrounds: three surfaces, two interactive states, three inverse surfaces, the overlay, and a subtle and a solid background per status.",
+      "primary": { "$value": "{gray.1}", "$description": "The main surface: panels, dialogs, popovers and menus." },
+      "secondary": { "$value": "{gray.2}", "$description": "The app background behind panels, and sidebars." },
+      "tertiary": { "$value": "{gray.3}", "$description": "Wells inside a surface: code blocks, table headers, empty states." },
+      "muted": { "$value": "{gray.4}", "$description": "Hover on rows, menu items and ghost controls; neutral badges." },
+      "selected": { "$value": "{gray.5}", "$description": "The current nav item, a selected row, a pressed control." },
+      "inverse": {
+        "primary": { "$value": "{gray-dark.1}", "$description": "Inverse surface: primary buttons, tooltips, the space mark." },
+        "secondary": { "$value": "{gray-dark.2}", "$description": "Hover on an inverse surface." },
+        "tertiary": { "$value": "{gray-dark.3}", "$description": "Pressed, or a well, on an inverse surface." }
+      },
+      "overlay": {
+        "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.4, "hex": "#000000" },
+        "$description": "The scrim behind a dialog."
+      },
+      "info": { "$value": "{blue.3}", "$description": "Info badge or banner, like Claude building." },
+      "info-solid": { "$value": "{blue.9}", "$description": "Info dot or solid fill." },
+      "success": { "$value": "{green.3}", "$description": "Success badge or banner, like approved." },
+      "success-solid": { "$value": "{green.9}", "$description": "Dot for a live or connected Claude session." },
+      "warning": { "$value": "{orange.3}", "$description": "Warning badge or banner, like an off-system flag." },
+      "warning-solid": { "$value": "{orange.9}", "$description": "Dot for pending requests." },
+      "danger": { "$value": "{red.3}", "$description": "Error badge or banner." },
+      "danger-solid": { "$value": "{red.9}", "$description": "Solid red for dots and marks." },
+      "danger-bold": { "$value": "{red.10}", "$description": "Fill of a danger-bold button. A step darker than danger-solid so white text passes AA (5.3:1); the same red in both themes." },
+      "danger-bold-hover": { "$value": "{red.11}", "$description": "Fill of a danger-bold button on hover and press." }
+    },
+    "content": {
+      "$description": "Text and icons: three levels, disabled, three levels on inverse surfaces, and one per status.",
+      "primary": { "$value": "{gray.12}", "$description": "Titles, values, body text and icons." },
+      "secondary": { "$value": "{gray.11}", "$description": "Descriptions, labels and inactive nav items." },
+      "tertiary": { "$value": "{gray.10}", "$description": "Meta: counts, timestamps, column headers, placeholders. Passes AA on the primary and secondary backgrounds." },
+      "disabled": { "$value": "{gray.8}", "$description": "Disabled controls only. Never for something people need to read." },
+      "on-solid": { "$value": "{gray.1}", "$description": "Text and icons on a bold status fill, like a danger-bold button. White in both themes." },
+      "inverse": {
+        "primary": { "$value": "{gray-dark.12}", "$description": "Text and icons on an inverse surface." },
+        "secondary": { "$value": "{gray-dark.11}", "$description": "Secondary text on an inverse surface." },
+        "tertiary": { "$value": "{gray-dark.10}", "$description": "Meta on an inverse surface, like a shortcut in a tooltip." }
+      },
+      "info": { "$value": "{blue.11}", "$description": "Text and icons for information and work in progress." },
+      "success": { "$value": "{green.11}", "$description": "Text and icons for approved, live or connected." },
+      "warning": { "$value": "{orange.11}", "$description": "Text and icons for flags and pending work." },
+      "danger": { "$value": "{red.11}", "$description": "Text and icons for errors and destructive actions, like Remove." }
+    },
+    "border": {
+      "$description": "Borders around things, from strongest to faintest, an inverse border, and one per status.",
+      "primary": { "$value": "{gray.8}", "$description": "Strong: a hovered input, dashed empty filters." },
+      "secondary": { "$value": "{gray.7}", "$description": "Inputs, selects and secondary buttons." },
+      "tertiary": { "$value": "{gray.6}", "$description": "Badges, table frames and flat cards. Raised surfaces use a material instead." },
+      "inverse": { "$value": "{gray-dark.7}", "$description": "A border on an inverse surface." },
+      "info": { "$value": "{blue.7}", "$description": "Border of an info badge or banner." },
+      "success": { "$value": "{green.7}", "$description": "Border of a success badge or banner." },
+      "warning": { "$value": "{orange.7}", "$description": "Border of a warning badge or banner." },
+      "danger": { "$value": "{red.7}", "$description": "Border of an error badge or banner." }
+    },
+    "divider": {
+      "$description": "Lines between things.",
+      "primary": { "$value": "{gray.6}", "$description": "Table header rules and lines between sections." },
+      "secondary": { "$value": "{gray.5}", "$description": "Lines between table rows and list items." }
+    },
+    "ring": {
+      "$description": "The ring of a material: its hairline edge. Every material uses the default; add material-info (or success, warning, danger) next to a material to recolor it.",
+      "default": {
+        "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.1, "hex": "#000000" },
+        "$description": "The ring of every material. Black at 10%, white at 15% in dark."
+      },
+      "info": { "$value": "{blue.7}", "$description": "Ring of an info callout or alert. material-info." },
+      "success": { "$value": "{green.7}", "$description": "Ring of a success callout or alert. material-success." },
+      "warning": { "$value": "{orange.7}", "$description": "Ring of a warning callout or alert. material-warning." },
+      "danger": { "$value": "{red.7}", "$description": "Ring of an error callout or alert. material-danger." }
+    },
+    "focus": { "$value": "{blue.9}", "$description": "Keyboard focus ring, 2px with a 2px gap. Focus is a state, so it's blue." },
+    "selection": { "$value": "{gray.7}", "$description": "Selected text. Gray, like everything else." },
+    "code": {
+      "$description": "Syntax colors, only inside a code block: the one place hue marks something other than a state. Geist's code block palette, by way of Sugar High's vercel theme. Names, punctuation and JSX text stay in content primary; comments in content secondary.",
+      "keyword": {
+        "$value": { "colorSpace": "oklch", "components": [0.536, 0.206, 2.9], "hex": "#c41662" },
+        "$description": "Keywords, like import, from, const and true. Pink."
+      },
+      "string": {
+        "$value": { "colorSpace": "oklch", "components": [0.516, 0.144, 147.8], "hex": "#107d32" },
+        "$description": "Strings, and values in YAML. Green."
+      },
+      "component": {
+        "$value": { "colorSpace": "oklch", "components": [0.516, 0.144, 147.8], "hex": "#107d32" },
+        "$description": "Components and classes, like Button. Green, like strings."
+      },
+      "property": {
+        "$value": { "colorSpace": "oklch", "components": [0.552, 0.224, 25.5], "hex": "#d60020" },
+        "$description": "Props and object keys, and keys in YAML. Red."
+      }
+    }
+  }
+}
