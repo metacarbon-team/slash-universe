@@ -7,11 +7,13 @@
   },
   "scripts": {
     "dev": "pnpm --filter @slash-universe/universe dev",
+    "dev:keys": "VERCEL_ORG_ID=team_PBUMWJnFNDyZ1hODbfdMTVsB VERCEL_PROJECT_ID=prj_GoiI4DSsGEFyc4Z3ZsHuQqvq6V2A vercel env run -- node scripts/with-dev-keys.mjs pnpm dev",
     "build": "pnpm --filter @slash-universe/universe build",
     "lint": "pnpm --filter @slash-universe/universe lint",
     "check:auth": "pnpm --filter @slash-universe/universe check:auth",
     "db:generate": "pnpm --filter @slash-universe/universe db:generate",
     "db:migrate": "pnpm --filter @slash-universe/universe db:migrate",
+    "db:migrate:keys": "VERCEL_ORG_ID=team_PBUMWJnFNDyZ1hODbfdMTVsB VERCEL_PROJECT_ID=prj_GoiI4DSsGEFyc4Z3ZsHuQqvq6V2A vercel env run -- node scripts/with-dev-keys.mjs pnpm db:migrate",
     "ds:build": "node scripts/build-system.mjs",
     "ds:check": "node scripts/ds-check.mjs",
     "changeset": "changeset",

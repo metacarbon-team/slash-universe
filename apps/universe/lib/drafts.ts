@@ -2,9 +2,10 @@
 // MCP tool or server action that calls them already has. Every write goes in one batch with its
 // activity row, which keeps the record before and after it, so it can be undone.
 //
-// A file's source and the module esbuild made from it go into Blob under their hashes first; the
-// row in draft_files then points at them. A write also redoes the prototype's Tailwind pass over
-// every file's classes, so the frame has the CSS for them.
+// A file's source and the module esbuild made from it go into the store under their hashes first
+// (private Blob, or .published/ off Vercel: lib/prototypes/blob.ts); the row in draft_files then
+// points at them. A write also redoes the prototype's Tailwind pass over every file's classes, so
+// the frame has the CSS for them.
 
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
@@ -141,7 +142,7 @@ export async function writeDraftFile(canvasId: string, path: string, source: str
   return { path, size, imports: compiled.imports, unchanged: false };
 }
 
-/** Takes a file out of the draft. Its source stays in Blob, so the activity row can bring it back. */
+/** Takes a file out of the draft. Its source stays in the store, so the activity row can bring it back. */
 export async function removeDraftFile(canvasId: string, path: string, actor: Actor) {
   const { canvas, draft } = await draftFor(canvasId);
   const files = await listDraftFiles(draft.id);
