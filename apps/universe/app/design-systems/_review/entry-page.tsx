@@ -3,12 +3,13 @@
 // its files. Each system brings its own playground and examples: Internal app draws its components
 // in the page, every other system in a frame (see frame/).
 //
-// A guide, like New component, is about building the system rather than a piece of it: no
-// playground or examples, its rules a part per topic, and its checklist at the end.
+// A pattern whose rules come in topics, like New component, a guide to building the system rather
+// than a piece of it, has no playground or examples: its anatomy, a part per topic, and its
+// checklist at the end.
 
 import type { ReactNode } from "react";
 import { CodeBlock, SpecTree } from "@slash-universe/internal-app";
-import { Anatomy, Files, GuideTopics, Guidelines, KindLine, Part, specTreeFor, Steps, Text, type Entry, type Group, type Review } from "./review";
+import { Anatomy, Files, Guidelines, hasTopics, KindLine, Part, specTreeFor, Steps, Text, Topics, type Entry, type Group, type Review } from "./review";
 
 type WithOrigin = Entry & { metadata?: { origin?: { note?: string } } };
 
@@ -43,7 +44,7 @@ export function EntryPage({ review, History, entry, group, playground, examples,
     </div>
   );
 
-  if (group === "guides") {
+  if (hasTopics(entry)) {
     return (
       <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
         {intro}
@@ -52,7 +53,7 @@ export function EntryPage({ review, History, entry, group, playground, examples,
             <Anatomy entry={entry} />
           </Part>
         ) : null}
-        <GuideTopics entry={entry} linkFor={review.linkFor} />
+        <Topics entry={entry} linkFor={review.linkFor} />
         <Steps entry={entry} />
         <Part id="changelog" title="Changelog">
           <History entry={entry} />

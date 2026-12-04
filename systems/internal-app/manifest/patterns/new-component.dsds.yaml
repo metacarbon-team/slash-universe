@@ -9,7 +9,7 @@ entries:
     metadata:
       status: { status: experimental }
       since: 0.1.0
-      tags: [guide]
+      tags: [pattern]
       origin:
         method: generated
         author: generated

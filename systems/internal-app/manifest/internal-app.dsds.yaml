@@ -139,7 +139,7 @@ refs:
     role: pattern
   - href: ./patterns/new-component.dsds.yaml
     rel: file
-    role: guide
+    role: pattern
   - href: ./patterns/page-header.dsds.yaml
     rel: file
     role: pattern

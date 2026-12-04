@@ -49,11 +49,8 @@ export type Entry = {
   refs?: Array<{ href?: string; rel?: string }>;
 };
 
-export type Group = "guides" | "foundations" | "components" | "patterns";
-/** Guides, like New component, sit under Getting started, with the overview and the changelog. */
-export const GROUP_NAME: Record<Group, string> = { guides: "Getting started", foundations: "Foundations", components: "Components", patterns: "Patterns" };
-/** What's in a system, as its overview and its sidebar list it. Guides are about building it, not in it. */
-export const CONTENTS: Group[] = ["foundations", "components", "patterns"];
+export type Group = "foundations" | "components" | "patterns";
+export const GROUP_NAME: Record<Group, string> = { foundations: "Foundations", components: "Components", patterns: "Patterns" };
 
 /** The sidebar's nav, as plain data so a client component can mark the current page. */
 export type NavGroup = { label: string; items: Array<{ name: string; href: string }> };
@@ -78,7 +75,6 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
   const byName = (a: Entry, b: Entry) => a.name.localeCompare(b.name);
 
   const GROUPS: Record<Group, Entry[]> = {
-    guides: entries.filter((e) => e.kind === "entry" && e.metadata?.tags?.includes("guide")).sort(byName),
     foundations: foundations.map((id) => byId.get(id)!).filter(Boolean),
     components: entries.filter((e) => e.kind === "component").sort(byName),
     patterns: entries.filter((e) => e.kind === "entry" && e.metadata?.tags?.includes("pattern")).sort(byName),
@@ -102,17 +98,18 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
   // A group with nothing in it yet has no section.
   const NAV: NavGroup[] = [
     {
-      label: GROUP_NAME.guides,
+      label: "Getting started",
       items: [
         { name: "Overview", href: base },
         { name: "Changelog", href: CHANGELOG_HREF },
-        ...GROUPS.guides.map((e) => ({ name: e.name, href: hrefFor("guides", e.id) })),
       ],
     },
-    ...CONTENTS.filter((g) => GROUPS[g].length).map((g) => ({
-      label: GROUP_NAME[g],
-      items: GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
-    })),
+    ...(Object.keys(GROUPS) as Group[])
+      .filter((g) => GROUPS[g].length)
+      .map((g) => ({
+        label: GROUP_NAME[g],
+        items: GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
+      })),
   ];
 
   /** The system version, linking to its changelog. */
@@ -206,8 +203,7 @@ export function Meta({ children }: { children: React.ReactNode }) {
 
 /** The kind and id above an entry's description. */
 export function KindLine({ entry }: { entry: Entry }) {
-  const tags = entry.metadata?.tags ?? [];
-  const kind = tags.includes("pattern") ? "pattern" : tags.includes("guide") ? "guide" : entry.kind;
+  const kind = entry.metadata?.tags?.includes("pattern") ? "pattern" : entry.kind;
   return (
     <div className="flex items-center gap-2">
       <span className="rounded-xs bg-selected px-1.5 text-mono-label-12 text-secondary">{kind}</span>
@@ -247,17 +243,26 @@ export function Guidelines({ entry, linkFor }: { entry: Entry; linkFor?: LinkFor
 }
 
 /**
- * A guide's guidelines, a part per topic. A topic is every guidelines section with the same title,
- * the one for people and the one for agents, in the order they're written; the people's section
- * gives the part its description.
+ * An entry's guidelines by topic. A topic is every guidelines section with the same title, the
+ * one for people and the one for agents, in the order they're written. Most entries have one, How
+ * to use (with React for agents beside it); a guide like New component has several.
  */
-export function GuideTopics({ entry, linkFor }: { entry: Entry; linkFor?: LinkFor }) {
+function topicsOf(entry: Entry) {
   const topics = new Map<string, Section[]>();
   for (const s of entry.sections ?? []) {
     if (s.kind !== "guidelines") continue;
     const title = s.title ?? "Guidelines";
     topics.set(title, [...(topics.get(title) ?? []), s]);
   }
+  return topics;
+}
+
+/** True when an entry's rules for people come in more than one topic, so each gets a part of its own. */
+export const hasTopics = (entry: Entry) => new Set((entry.sections ?? []).filter((s) => s.kind === "guidelines" && s.for !== "agent").map((s) => s.title)).size > 1;
+
+/** An entry's guidelines, a part per topic; the people's section gives the part its description. */
+export function Topics({ entry, linkFor }: { entry: Entry; linkFor?: LinkFor }) {
+  const topics = topicsOf(entry);
   return (
     <>
       {[...topics].map(([title, sections]) => (

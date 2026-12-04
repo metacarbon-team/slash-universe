@@ -6,7 +6,6 @@ import { makeReview } from "../../_review/review";
 
 export {
   Anatomy,
-  CONTENTS,
   exampleAnchor,
   Files,
   GROUP_NAME,

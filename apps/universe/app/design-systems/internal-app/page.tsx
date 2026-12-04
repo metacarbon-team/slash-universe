@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CONTENTS, GROUP_NAME, GROUPS, Guidelines, hrefFor, KindLine, Part, ReviewPage, StatusMeta, system } from "./_review/entry";
+import { GROUP_NAME, GROUPS, Guidelines, hrefFor, KindLine, Part, ReviewPage, StatusMeta, system, type Group } from "./_review/entry";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Overview · Internal app" };
@@ -22,7 +22,7 @@ export default async function Overview() {
       </Part>
       <Part id="contents" title="What's in it">
         <div className="grid grid-cols-3 gap-8">
-          {CONTENTS.map((g) => (
+          {(Object.keys(GROUPS) as Group[]).map((g) => (
             <div key={g} className="flex flex-col gap-1">
               <span className="pb-1 text-label-13-medium text-tertiary">
                 {GROUP_NAME[g]} <span className="text-label-13">{GROUPS[g].length}</span>
