@@ -1,8 +1,10 @@
 // Internal app's component and pattern pages: the shared entry page (../../_review/entry-page.tsx)
-// with Internal app's own playgrounds and examples, drawn live in the page.
+// with Internal app's own playgrounds and examples, drawn live in the page, and a guide's live
+// examples by topic.
 
 import { manifest } from "@slash-universe/internal-app";
 import { EntryPage as SharedEntryPage } from "../../_review/entry-page";
+import { GuideExample } from "../components/guide-examples";
 import { Playground, Specimen } from "../components/specimens";
 import { History } from "./changelog";
 import { review, type Entry, type Group } from "./entry";
@@ -23,6 +25,7 @@ export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
       group={group}
       playground={PLAYGROUNDS.has(entry.id) ? <Playground id={entry.id} /> : null}
       examples={<Specimen id={entry.id} yaml={excerpt} />}
+      topicExample={(topic) => <GuideExample entry={entry.id} topic={topic} />}
     />
   );
 }

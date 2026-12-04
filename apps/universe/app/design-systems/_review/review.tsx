@@ -5,11 +5,28 @@
 // they show.
 
 import Link from "next/link";
-import { Sparkle } from "@phosphor-icons/react/dist/ssr";
-import { Badge, Breadcrumb, PageHeader, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, type SpecTreeNode } from "@slash-universe/internal-app";
+import type { ReactNode } from "react";
+import { Check, Sparkle, X } from "@phosphor-icons/react/dist/ssr";
+import {
+  Badge,
+  Breadcrumb,
+  CodeBlock,
+  PageHeader,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+  type CodeBlockProps,
+  type SpecTreeNode,
+} from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "../internal-app/_review/theme-switcher";
 
 type Pointer = { to?: string; href?: string; rel?: string; role?: string };
+
+/** A rule's example. Its description is markdown, usually one fenced code block. */
+type Example = { title?: string; description?: string };
 
 type Item = {
   id?: string;
@@ -24,9 +41,22 @@ type Item = {
   refs?: Pointer[];
   /** The outside standard it follows, like a WCAG criterion. */
   evidence?: Pointer[];
+  /** A rule's example: what to do, or for a must-not or should-not, what not to. */
+  example?: Example;
 };
 
-type Section = { kind: string; for: "all" | "human" | "agent"; context?: string; title?: string; description?: string; items?: Item[] };
+/** A headed block of prose beside a section's items, like a decision tree. */
+type Freeform = { title: string; body?: string };
+
+type Section = {
+  kind: string;
+  for: "all" | "human" | "agent";
+  context?: string;
+  title?: string;
+  description?: string;
+  items?: Item[];
+  freeform?: Freeform[];
+};
 
 export type Entry = {
   id: string;
@@ -197,6 +227,68 @@ export function Text({ children }: { children: string }) {
   );
 }
 
+type Block = { kind: "text"; text: string } | { kind: "code"; code: string; language: NonNullable<CodeBlockProps["language"]> };
+
+const LANGUAGES: Record<string, NonNullable<CodeBlockProps["language"]>> = {
+  tsx: "tsx",
+  ts: "tsx",
+  jsx: "tsx",
+  yaml: "yaml",
+  yml: "yaml",
+  shell: "shell",
+  sh: "shell",
+  bash: "shell",
+};
+
+/** DSDS markdown as blocks: paragraphs, split at blank lines, and fenced code. */
+function blocksOf(markdown: string): Block[] {
+  const blocks: Block[] = [];
+  const text = (chunk: string) =>
+    chunk
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .forEach((p) => blocks.push({ kind: "text", text: p }));
+  let last = 0;
+  for (const m of markdown.matchAll(/```(\w*)\n([\s\S]*?)\n```/g)) {
+    text(markdown.slice(last, m.index));
+    blocks.push({ kind: "code", code: m[2], language: LANGUAGES[m[1]] ?? "text" });
+    last = (m.index ?? 0) + m[0].length;
+  }
+  text(markdown.slice(last));
+  return blocks;
+}
+
+/**
+ * DSDS markdown: paragraphs with inline code, and each fenced block as a CodeBlock. The first
+ * code block carries `title` in its header; with no code, the title is a line of its own. With
+ * `fill`, a lone code block grows to the height of its row, so a do and a don't line up.
+ */
+function Markdown({ text, title, fill }: { text: string; title?: ReactNode; fill?: boolean }) {
+  const blocks = blocksOf(text);
+  const first = blocks.findIndex((b) => b.kind === "code");
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {title && first === -1 ? <div className="text-label-14-medium">{title}</div> : null}
+      {blocks.map((b, i) =>
+        b.kind === "text" ? (
+          <p key={i} className="max-w-170 text-body-14 text-secondary">
+            <Text>{b.text}</Text>
+          </p>
+        ) : (
+          <CodeBlock
+            key={i}
+            language={b.language}
+            code={b.code}
+            title={i === first ? title : undefined}
+            className={fill && blocks.length === 1 ? "flex-1" : undefined}
+          />
+        ),
+      )}
+    </div>
+  );
+}
+
 export function Meta({ children }: { children: React.ReactNode }) {
   return <span className="text-mono-label-12 text-tertiary">{children}</span>;
 }
@@ -260,22 +352,124 @@ function topicsOf(entry: Entry) {
 /** True when an entry's rules for people come in more than one topic, so each gets a part of its own. */
 export const hasTopics = (entry: Entry) => new Set((entry.sections ?? []).filter((s) => s.kind === "guidelines" && s.for !== "agent").map((s) => s.title)).size > 1;
 
-/** An entry's guidelines, a part per topic; the people's section gives the part its description. */
-export function Topics({ entry, linkFor }: { entry: Entry; linkFor?: LinkFor }) {
+/** A topic's or a part's id, from its title: `Parts and props` is `parts-and-props`. */
+const slugOf = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+/**
+ * An entry's guidelines, a part per topic. Each part reads from the top down: the people's section
+ * gives its description, then come its freeform blocks (a decision tree, say), the system's live
+ * example for the topic, the rules' own examples as do and don't, and the rules.
+ */
+export function Topics({ entry, linkFor, example }: { entry: Entry; linkFor?: LinkFor; example?: (topic: string) => ReactNode }) {
   const topics = topicsOf(entry);
   return (
     <>
       {[...topics].map(([title, sections]) => (
-        <Part
-          key={title}
-          id={title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
-          title={title}
-          description={(sections.find((s) => s.for !== "agent") ?? sections[0]).description}
-        >
+        <Part key={title} id={slugOf(title)} title={title} description={(sections.find((s) => s.for !== "agent") ?? sections[0]).description}>
+          {sections.map((s, i) => (
+            <Freeforms key={i} section={s} />
+          ))}
+          {example?.(slugOf(title))}
+          <RuleExamples sections={sections} />
           <GuidelinesTable label={title} sections={sections} linkFor={linkFor} />
         </Part>
       ))}
     </>
+  );
+}
+
+/** A section's freeform blocks, each with its title on its first code block. */
+function Freeforms({ section }: { section: Section }) {
+  return (
+    <>
+      {(section.freeform ?? []).map((f) => (
+        <Markdown key={f.title} text={f.body ?? ""} title={f.title} />
+      ))}
+    </>
+  );
+}
+
+/**
+ * The examples on a topic's rules, in the order they're written, so a do and the don't after it
+ * sit side by side. A must-not or should-not rule's example is a don't.
+ */
+function RuleExamples({ sections }: { sections: Section[] }) {
+  const items = sections.flatMap((s) => s.items ?? []).filter((item) => item.example);
+  if (!items.length) return null;
+  return (
+    <div className="grid gap-3 lg:grid-cols-2">
+      {items.map((item, i) => {
+        const dont = item.level === "must-not" || item.level === "should-not";
+        const title = (
+          <span className="flex items-center gap-1.5">
+            {dont ? <X aria-hidden className="size-icon-sm text-danger" /> : <Check aria-hidden className="size-icon-sm text-success" />}
+            <span className="text-label-12-medium text-primary">{dont ? "Don't" : "Do"}</span>
+            {item.example!.title}
+          </span>
+        );
+        return <Markdown key={i} text={item.example!.description ?? ""} title={title} fill />;
+      })}
+    </div>
+  );
+}
+
+const sectionFor = (entry: Entry, context: string) => (entry.sections ?? []).find((s) => s.kind === "definitions" && s.context === context && s.items?.length);
+
+/**
+ * A guide's principles, a `definitions` section with `context: slash.principles`: numbered, in two
+ * columns, straight on the page.
+ */
+export function Principles({ entry }: { entry: Entry }) {
+  const section = sectionFor(entry, "slash.principles");
+  if (!section) return null;
+  return (
+    <Part id="principles" title={section.title ?? "Principles"} description={section.description}>
+      <ol className="grid gap-x-10 gap-y-6 pt-1 sm:grid-cols-2">
+        {section.items!.map((item, i) => (
+          <li key={item.term} className="flex items-baseline gap-3">
+            <span className="text-mono-label-12 text-tertiary">{String(i + 1).padStart(2, "0")}</span>
+            <div className="flex flex-col gap-1">
+              <h3 className="text-label-14-medium">{item.term}</h3>
+              <p className="text-body-14 text-secondary">
+                <Text>{item.definition ?? ""}</Text>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Part>
+  );
+}
+
+/** A guide's glossary, a `definitions` section with `context: terms`: each term over its line, in two columns. */
+export function Concepts({ entry }: { entry: Entry }) {
+  const section = sectionFor(entry, "terms");
+  if (!section) return null;
+  return (
+    <Part id="concepts" title={section.title ?? "Concepts"} description={section.description}>
+      <dl className="grid gap-x-10 sm:grid-cols-2">
+        {section.items!.map((item) => (
+          <div key={item.term} className="flex flex-col gap-0.5 border-t border-divider-primary py-3">
+            <dt className="text-label-14-medium">{item.term}</dt>
+            <dd className="text-body-14 text-secondary">
+              <Text>{item.definition ?? ""}</Text>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Part>
+  );
+}
+
+/** The anatomy part of a guide: its freeform blocks, like where the files live, over the table. */
+export function AnatomyPart({ entry }: { entry: Entry }) {
+  const section = sectionFor(entry, "anatomy");
+  if (!section) return null;
+  return (
+    <Part id="anatomy" title={section.title ?? "Anatomy"} description={section.description}>
+      <Freeforms section={section} />
+      <Anatomy entry={entry} />
+    </Part>
   );
 }
 

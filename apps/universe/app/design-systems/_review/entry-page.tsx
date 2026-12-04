@@ -4,12 +4,29 @@
 // in the page, every other system in a frame (see frame/).
 //
 // A pattern whose rules come in topics, like New component, a guide to building the system rather
-// than a piece of it, has no playground or examples: its anatomy, a part per topic, and its
-// checklist at the end.
+// than a piece of it, has no playground: its principles and concepts, its anatomy, a part per
+// topic with its trees, examples and rules, and its checklist at the end.
 
 import type { ReactNode } from "react";
 import { CodeBlock, SpecTree } from "@slash-universe/internal-app";
-import { Anatomy, Files, Guidelines, hasTopics, KindLine, Part, specTreeFor, Steps, Text, Topics, type Entry, type Group, type Review } from "./review";
+import {
+  Anatomy,
+  AnatomyPart,
+  Concepts,
+  Files,
+  Guidelines,
+  hasTopics,
+  KindLine,
+  Part,
+  Principles,
+  specTreeFor,
+  Steps,
+  Text,
+  Topics,
+  type Entry,
+  type Group,
+  type Review,
+} from "./review";
 
 type WithOrigin = Entry & { metadata?: { origin?: { note?: string } } };
 
@@ -23,16 +40,17 @@ export type EntryPageProps = {
   playground?: ReactNode;
   /** Canvases, one per variant, size or trait. */
   examples?: ReactNode;
+  /** A guide's live example for one of its topics, by the topic's id, like `states`. Nothing for a topic without one. */
+  topicExample?: (topic: string) => ReactNode;
   /** Show where the entry came from and how it differs, from its origin note: for a system handed over to someone else. */
   origin?: { title: string; description?: string };
 };
 
-export function EntryPage({ review, History, entry, group, playground, examples, origin }: EntryPageProps) {
+export function EntryPage({ review, History, entry, group, playground, examples, topicExample, origin }: EntryPageProps) {
   const { ReviewPage, StatusMeta } = review;
   const importLine = entry.imports?.[0]?.code;
   const spec = specTreeFor(entry);
   const note = (entry as WithOrigin).metadata?.origin?.note;
-  const anatomy = entry.sections?.find((s) => s.kind === "definitions" && s.context === "anatomy");
   const intro = (
     <div className="flex flex-col gap-4">
       <KindLine entry={entry} />
@@ -48,12 +66,10 @@ export function EntryPage({ review, History, entry, group, playground, examples,
     return (
       <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
         {intro}
-        {anatomy ? (
-          <Part id="anatomy" title={anatomy.title ?? "Anatomy"} description={anatomy.description}>
-            <Anatomy entry={entry} />
-          </Part>
-        ) : null}
-        <Topics entry={entry} linkFor={review.linkFor} />
+        <Principles entry={entry} />
+        <Concepts entry={entry} />
+        <AnatomyPart entry={entry} />
+        <Topics entry={entry} linkFor={review.linkFor} example={topicExample} />
         <Steps entry={entry} />
         <Part id="changelog" title="Changelog">
           <History entry={entry} />
