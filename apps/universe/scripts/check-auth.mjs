@@ -36,6 +36,8 @@ const EXEMPT = {
   "app/no-access/page.tsx": "where signed-in people without a role land; it shows no data",
   "app/.well-known/oauth-protected-resource/mcp/route.ts": "public OAuth metadata MCP clients read before they sign in",
   "app/.well-known/oauth-authorization-server/route.ts": "public OAuth metadata MCP clients read before they sign in",
+  "app/published/[...path]/route.ts":
+    "off Vercel only; frames send no cookie, so it checks each link's signature, made by a server action that checked the role",
 };
 const DATA_MODULES = ["db", "lib/canvases", "lib/people"];
 

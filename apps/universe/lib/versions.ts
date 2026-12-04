@@ -35,7 +35,7 @@ export type Published = {
   warnings: string[];
 };
 
-/** Reads many sources from Blob, a few at a time. */
+/** Reads many sources from the store, a few at a time. */
 async function readSources(canvasId: string, files: { path: string; contentHash: string }[]) {
   const out: { path: string; source: string }[] = [];
   const queue = [...files];
@@ -43,7 +43,7 @@ async function readSources(canvasId: string, files: { path: string; contentHash:
     for (let f = queue.shift(); f; f = queue.shift()) {
       const ext = f.path.endsWith(".tsx") ? "tsx" : "ts";
       const source = await readText(canvasPaths.source(canvasId, f.contentHash, ext));
-      if (source === null) throw new Error(`The source of ${f.path} isn't in Blob.`);
+      if (source === null) throw new Error(`The source of ${f.path} isn't in the store. A draft written on a Vercel deployment can't be published from a local run, or the other way round.`);
       out.push({ path: f.path, source });
     }
   };

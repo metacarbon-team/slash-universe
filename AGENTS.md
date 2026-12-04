@@ -40,12 +40,14 @@ pnpm workspaces. Run everything from the root: `pnpm dev`, `pnpm build`, `pnpm d
 - Never edit `CHANGELOG.md`, a package version or the system entry's `metadata.version` by hand. To release, run `pnpm ds:version` in the pull request that releases: it versions the changesets, dates each release in `CHANGELOG.md` and syncs the versions. After it merges, run `pnpm ds:tag` on main and push the tags.
 - A released version is frozen as a folder: `runtime.js` (`src/runtime.ts` and its dependencies, with React left to the page's import map), `styles.css` with its `fonts/`, `manifest.json` and `CHANGELOG.md`. `pnpm ds:publish` builds it, and the app's build runs it first. The Vercel production build uploads it to private Blob at `systems/<system>/<version>/`, once, never overwritten. The prototype kit (`kits/prototype/`), React (`vendor/react/`) and Phosphor's icons (`vendor/phosphor/`) publish the same way, the vendored ones at their npm version.
 - Preview builds publish every system, the kit, React and the icons as content-hashed dev versions, like `0.1.0-dev.3f9c2a1b`, released or not, to the preview Blob store; the same content keeps its version, so it uploads once. Anywhere else they go to `.published/` in the repo, as the same dev versions, to look at. `ds:publish` then writes `apps/universe/lib/prototypes/runtimes.generated.json`, what the app's frames load.
+- Drafts' files go to private Blob on Vercel. Off Vercel they go to `.published/canvases/`, so a local run builds and plays prototypes too. Each side has only its own files: a draft written locally won't play on a deployment, and the other way round.
 
 ## Security
 
 - Secrets live only in Vercel environment variables, as the Secret type. `NEXT_PUBLIC_` goes only on the Clerk publishable key.
-- No `.env` files in the repo. Don't read `.env*` files or run commands that print keys (like `vercel env pull`); project settings deny them.
-- Local runs use development keys only.
+- Development keys are the one exception: Config variables in Vercel's Development environment, because a Secret can't be read back to a local run. They're `pk_test_`/`sk_test_` Clerk keys and a Neon branch for local work, never a Preview or Production key.
+- No `.env` files in the repo. Don't read `.env*` files or run commands that print keys (like `vercel env pull` or `vercel env run`); project settings deny them.
+- Local runs use development keys only. `pnpm dev:keys` runs the app with them: `vercel env run` hands them to `scripts/with-dev-keys.mjs` without writing a file, and the script checks they're development keys and drops Vercel's own variables, so the app runs as a local run. `pnpm db:migrate:keys` migrates the local branch. Both need the Vercel CLI, logged in; they name the project by its IDs, so no folder is linked. Don't run `vercel link`: it writes a `.env.local` with a live OIDC token. Plain `pnpm dev` runs without keys.
 - Check the role on the server inside every route and server action, not only in middleware.
 - Mock data only; never real customer data.
 
