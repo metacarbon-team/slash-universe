@@ -8542,7 +8542,7 @@
     },
     {
       "path": "manifest/patterns/new-component.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: new-component\n    name: New component\n    description: How a component joins the system, from whether it should be a component at all to the commit. Start with the principles and the concepts; then each topic gives a short explanation, an example and its rules. Claude follows the same guide.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: Written from the system's own components, with Dialog, Menu, Select, Table and Button as the models, before filling the gaps shadcn/ui shows.\n    sections:\n      # ---- Principles and concepts -----------------------------------------------------\n      - kind: definitions\n        context: slash.principles\n        for: all\n        title: Principles\n        description: Six ideas behind every rule on this page.\n        items:\n          - term: Behavior comes from a primitive\n            definition: Base UI or React Aria already handles keys, focus and screen readers, and has been tested for it. The system adds the look and never rewrites that behavior.\n          - term: Parts you can see\n            definition: \"Each piece people place is a part with a plain name, like `DialogTrigger` and `DialogPopup`. Read the JSX and you can picture the UI.\"\n          - term: The common case is one line\n            definition: A dialog's title is a slot you fill through a prop, not a part you place. Parts are for what people arrange themselves.\n          - term: Gray until something happens\n            definition: Color only ever means a state, and every state, like hover, focus, disabled or invalid, looks the same in every component.\n          - term: Adjustable, as a last resort\n            definition: \"Every part takes `children` and `className`, so no screen gets stuck. Past layout, reaching for them is the last resort: a variant, a slot or a prop comes first.\"\n          - term: Done means documented\n            definition: The entry, its examples and a changeset ship in the same commit as the code. Claude reads the entry before it builds with the component.\n      - kind: definitions\n        context: terms\n        for: all\n        title: Concepts\n        description: The words this guide uses, each in a line.\n        items:\n          - term: Component\n            definition: Something people place on a screen, with behavior of its own, like a checkbox, a menu or a toast. Parts that always go together, like a dialog's trigger and popup, make one component.\n          - term: Pattern\n            definition: \"A guide to building a kind of page or block well, like a multistep form or a table of records: what goes in, in what order, and how it behaves. There's nothing to import. It's the judgment a designer brings, written down for people and for Claude.\"\n          - term: Primitive\n            definition: \"An unstyled part from a library that brings the behavior, like Base UI's `Menu` or React Aria's `Table`.\"\n          - term: Anatomy\n            definition: \"The pieces a component is made of, each with its tokens and sizes: its parts, its slots, and the elements it draws itself.\"\n          - term: Part\n            definition: \"A piece you place in JSX, exported on its own, like `MenuTrigger`, `MenuPopup` or `MenuItem`. Only a compound component has parts.\"\n          - term: Slot\n            definition: \"A place in a component you fill through a prop, like Button's `icon` or Page header's `actions`. It takes any content, not just text.\"\n          - term: Prop\n            definition: \"An option on a part, like `variant`, `size` or `disabled`. A slot is a prop too, one that takes content.\"\n          - term: Variant\n            definition: \"A look picked with a prop, like `variant=\\\"ghost\\\"` or `size=\\\"sm\\\"`. A component's variants come from one `tv()` call.\"\n          - term: State\n            definition: How it looks after something happens, like hover, keyboard focus, disabled, invalid, loading or open.\n          - term: Trait\n            definition: A variant, size or state as its entry writes it down, with how it looks.\n          - term: Spec tree\n            definition: Every case a component supports, as a tree, each case linked to the canvas that shows it.\n          - term: Canvas\n            definition: A live example on a component's page, with a title, a line on when to use it, and its code.\n          - term: Entry\n            definition: \"A component's documentation as data, in `manifest/`: what it is, its traits, its spec tree and its rules. Its page is built from it, and Claude reads it.\"\n          - term: Changeset\n            definition: One line for the changelog, written with the change and in the same commit.\n\n      # ---- Anatomy -----------------------------------------------------------------------\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        description: A component lives in six places in the repo. It isn't done until it's in all six. Here's where they are for a checkbox.\n        freeform:\n          - title: In the repo\n            body: |\n              ```text\n              slash-universe/\n              ├─ systems/internal-app/\n              │  ├─ src/components/checkbox.tsx              source\n              │  ├─ src/runtime.ts                           export\n              │  ├─ manifest/components/checkbox.dsds.yaml   entry\n              │  └─ manifest/internal-app.dsds.yaml          lists the entry\n              ├─ apps/universe/app/design-systems/internal-app/\n              │  └─ components/specimens.tsx                 examples\n              ├─ .agents/skills/internal-app/SKILL.md        skill\n              └─ .changeset/<random-name>.md                 changeset\n              ```\n        items:\n          - term: source\n            definition: \"`src/components/<name>.tsx`: its parts and their `tv()` styles, in one file. The file opens with a comment that says what the component is for and shows it in use.\"\n          - term: export\n            definition: \"Every part, its styles and its prop types, exported from `src/runtime.ts`. That's what the app imports from `@slash-universe/internal-app`, and what a published version's `runtime.js` bundles.\"\n          - term: entry\n            definition: \"`manifest/components/<name>.dsds.yaml`, listed in the system file: its traits, spec tree, anatomy, guidelines for people and for agents, and what it uses.\"\n          - term: examples\n            definition: Its canvases on its page, one per variant, size or trait, and a playground when it has props worth turning.\n          - term: skill\n            definition: \"One line in `.agents/skills/internal-app/SKILL.md`, under its group: its parts and main props, so Claude finds it.\"\n          - term: changeset\n            definition: One minor changeset that names it, in the same commit.\n\n      # ---- Component or pattern --------------------------------------------------------\n      - kind: guidelines\n        framing: when-to-use\n        for: all\n        title: Component or pattern\n        description: \"Start here. Most new things turn out to be a variant of a component the system already has. The rest are a new component, or not a component at all but a pattern: a guide to building a kind of page or block, like a multistep form.\"\n        freeform:\n          - title: Which is it?\n            body: |\n              ```text\n              Does a component already do the job?\n              ├─ Yes, but it needs another look\n              │    → a variant of that component      Button variant=\"danger\"\n              └─ No\n                 ├─ Something people place on a screen, with behavior of its own\n                 │    → a component                   Checkbox, Menu, Toast\n                 └─ A kind of page or block that takes judgment to build well\n                      → a pattern, a guide            Multistep forms, tables of records\n              ```\n        items:\n          - id: variant-first\n            level: should\n            statement: Look for a component that already does the job before making one. A new look for the same behavior is a variant, not a component.\n          - id: component\n            level: should\n            statement: Make a component for something people place on a screen, a control or a surface with its own behavior and states, like a checkbox or a toast. Parts that always go together, like a dialog's trigger and popup, make one component.\n          - id: pattern\n            level: should\n            statement: \"Write a pattern, not a component, for a kind of page or block that takes several components and a designer's judgment to get right: the steps and sections of a long form, or which columns a table shows, in what order, and what sorts and filters. A pattern is a guide with examples that people and Claude follow when they build one. There's nothing to import.\"\n          - id: pattern-as-component\n            level: should-not\n            statement: \"Turn a pattern into a component that lays every case out one way, like a `MultistepForm`. Each screen puts the system's components together itself, following the pattern.\"\n          - id: names\n            level: should\n            statement: Name it what shadcn, Base UI and Geist call it, so people and Claude find it, like Checkbox, Toast or Skeleton. A name the system already uses keeps its meaning.\n      - kind: guidelines\n        for: agent\n        title: Component or pattern\n        items:\n          - level: must\n            statement: \"Put a component in `src/components/`, with its entry in `manifest/components/` (`kind: component`).\"\n          - level: must\n            refines:\n              - to: new-component#pattern\n            statement: When it's a pattern, stop and say so. This guide is for components; patterns don't have a guide of their own yet.\n          - level: must\n            refines:\n              - to: new-component#variant-first\n            statement: \"Read the skill and search `src/components/` before writing a component. When one nearly does the job, propose a variant and ask.\"\n\n      # ---- Primitive ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Primitive\n        description: \"A primitive is an unstyled part from a library that already does the hard work: keys, focus, and what a screen reader says. The system only adds the look.\"\n        freeform:\n          - title: Which primitive?\n            body: |\n              ```text\n              Does it need behavior, like keys, focus, or opening and closing?\n              ├─ No\n              │    → a plain element                  Skeleton, Kbd\n              └─ Yes\n                 ├─ Base UI has a part for it\n                 │    → Base UI                       Menu, Dialog, Checkbox, Toast\n                 └─ Only React Aria has one\n                      → React Aria                    Table, Calendar, Tree\n              ```\n        items:\n          - id: base-ui-first\n            level: must\n            statement: Build on Base UI first. It has most of what a component needs, like menus, dialogs, popovers, fields, checkboxes, sliders, toasts and toggles.\n            example:\n              title: Switch, on Base UI's switch\n              description: |\n                ```tsx\n                import { Switch as Base } from \"@base-ui/react/switch\";\n\n                export function Switch(props: SwitchProps) {\n                  return (\n                    <Base.Root className=\"… data-checked:bg-inverse-primary\" {...props}>\n                      <Base.Thumb className=\"… data-checked:translate-x-3\" />\n                    </Base.Root>\n                  );\n                }\n                ```\n          - id: react-aria\n            level: should\n            statement: Use React Aria Components where Base UI has no primitive, like a table or grid with selection and sorting, a calendar, a tree, or drag and drop. Table is the example.\n          - id: one-primitive\n            level: must-not\n            statement: Build one component on both Base UI and React Aria, or write behavior by hand that a primitive already has, like focus trapping, typeahead or arrow keys between items.\n            example:\n              title: Arrow keys by hand\n              description: |\n                ```tsx\n                function onKeyDown(event: KeyboardEvent) {\n                  if (event.key === \"ArrowDown\") focusNext();\n                  if (event.key === \"ArrowUp\") focusPrevious();\n                }\n                ```\n          - level: may\n            statement: Use a plain element for something with no behavior, like a skeleton or a key hint.\n      - kind: guidelines\n        for: agent\n        title: Primitive\n        items:\n          - level: must\n            refines:\n              - to: new-component#base-ui-first\n            statement: \"Import each Base UI part from its own path and name it `Base`, like `import { Menu as Base } from \\\"@base-ui/react/menu\\\"`. A second primitive in the same file keeps its own name, like `ToggleGroup`.\"\n          - level: must\n            statement: \"Read Base UI's docs for the version pinned in the system's `package.json` before using a part's API, and keep it pinned.\"\n          - level: should\n            refines:\n              - to: new-component#react-aria\n            statement: \"Import React Aria parts from `react-aria-components` with an `Aria` prefix, like `Table as AriaTable`, and style them from their `data-*` states.\"\n          - level: may\n            refines:\n              - to: new-component#one-primitive\n            statement: Use another of the system's components inside, like a Tooltip in a table cell or an Avatar in a dialog's header. That isn't mixing primitives.\n\n      # ---- Parts, slots and props -------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Parts, slots and props\n        description: \"Three ways to put a component together. Parts are pieces you place in JSX, like `DialogTrigger`; only a component whose pieces sit apart, like a trigger and its popup, has them. Slots are places you fill through a prop, like Button's `icon`. Props set the rest, like `variant`. Whatever most uses need is a slot or a prop, so the common case stays short.\"\n        freeform:\n          - title: Dialog, part by part\n            body: |\n              ```text\n              Dialog                  holds open and closed\n              ├─ DialogTrigger        opens it: render={<Button>Delete</Button>}\n              └─ DialogPopup          the card; title and description are slots\n                 ├─ DialogBody        what it's about\n                 ├─ DialogActions     its buttons\n                 │  └─ DialogClose    closes it: render={<Button>Cancel</Button>}\n                 └─ DialogTray        one message under the card, in a tone\n              ```\n          - title: Button, slot by slot\n            body: |\n              ```text\n              Button                  the button itself; className goes here\n              ├─ icon                 slot: an icon, or a spinner while it loads\n              ├─ children             the label\n              └─ iconEnd              slot: a caret or an arrow\n              ```\n        items:\n          - id: flat-parts\n            level: must\n            statement: \"Name parts flat, the component's name and then the part's, each one exported: `Dialog`, `DialogTrigger`, `DialogPopup`. No dotted parts like `Dialog.Popup`.\"\n          - id: part-names\n            level: should\n            statement: \"Reuse the part names the system has, so every component reads alike. `Trigger` opens, `Popup` floats, `Body` holds the content, `Actions` the buttons, `Close` closes, `Item` is one row, `Group` and `GroupLabel` gather rows, `Separator` divides them.\"\n          - id: slot-names\n            level: should\n            statement: \"Name a slot for what goes in it, like `icon`, `iconEnd`, `title`, `description`, `meta` or `actions`, and let it take any content, not just text.\"\n          - id: prop-for-common-case\n            level: should\n            statement: \"Give the common case a slot or a prop, not a part. A dialog's title is a slot of `DialogPopup`, a button's icon is its `icon` slot, a menu item's shortcut is `meta`. Make it a part when people arrange it themselves, or when there can be many.\"\n            example:\n              title: The title and description are slots\n              description: |\n                ```tsx\n                <DialogPopup\n                  title=\"Delete canvas?\"\n                  description=\"Its comments go with it.\"\n                >\n                  <DialogActions>…</DialogActions>\n                </DialogPopup>\n                ```\n          - id: part-for-prop\n            level: should-not\n            statement: Make a part for what a slot can hold, so every use repeats the same wrapper.\n            example:\n              title: A header part in every dialog\n              description: |\n                ```tsx\n                <DialogPopup>\n                  <DialogHeader>\n                    <DialogTitle>Delete canvas?</DialogTitle>\n                    <DialogDescription>…</DialogDescription>\n                  </DialogHeader>\n                </DialogPopup>\n                ```\n          - id: render-prop\n            level: must\n            statement: \"Let a trigger take its control through `render`, so a Button or IconButton opens it and keeps its own look.\"\n            example:\n              title: The button is the trigger\n              description: |\n                ```tsx\n                <MenuTrigger render={<Button>Sort</Button>} />\n                ```\n          - id: nested-trigger\n            level: must-not\n            statement: Put a control inside a trigger. It nests a button in a button, which a keyboard and a screen reader both trip on.\n            example:\n              title: A button inside the trigger\n              description: |\n                ```tsx\n                <MenuTrigger>\n                  <Button>Sort</Button>\n                </MenuTrigger>\n                ```\n          - id: adjustable\n            level: must\n            statement: \"Let every part take `className`, and `children` wherever content goes, like a button's label or a dialog's body, so no screen gets stuck. Use `className` for layout, like `ml-auto` or `w-64`.\"\n            example:\n              title: Layout through className\n              description: |\n                ```tsx\n                <Input\n                  aria-label=\"Search people\"\n                  className=\"w-64\"\n                />\n                ```\n          - id: restyle\n            level: should-not\n            statement: \"Restyle a component through `className` or `children`, like its color, height or text style. It's the last resort, for a one-off the system can't do yet: reach for a variant, a slot or a prop first, and when the same override comes up twice, make it a variant.\"\n            example:\n              title: A danger button by hand\n              description: |\n                ```tsx\n                <Button className=\"h-10 bg-danger text-label-16\">\n                  Delete canvas\n                </Button>\n                ```\n      - kind: guidelines\n        for: agent\n        title: Parts, slots and props\n        items:\n          - level: must\n            refines:\n              - to: new-component#flat-parts\n            statement: \"Export a Base UI part that needs no styling as it is, like `export const DialogTrigger = Base.Trigger`. Wrap the parts that take the system's look in a function with the system's props.\"\n          - level: must\n            refines:\n              - to: new-component#render-prop\n            statement: \"For a part of your own that can render as something else, like a crumb that's a Next `Link`, use Base UI's `useRender` and `mergeProps`, as `Breadcrumb` does.\"\n          - level: must\n            refines:\n              - to: new-component#adjustable\n            statement: \"Take `className` as a plain string and pass it last, `styles({ variant, size, className })` or `cn(styles(), className)`, so it wins over the part's own classes. Type `children` and every slot as `ReactNode`.\"\n          - level: should\n            statement: \"Type a part's props from its primitive's, replacing what the system decides: `Omit<Base.Item.Props, \\\"className\\\"> & { className?: string; … }`. Give each prop of your own a one-line doc comment, and export the type as `<Part>Props`.\"\n          - level: should\n            statement: \"Use the prop names the system has: `variant`, `size`, `tone`, `label`, `disabled`, `invalid`, `loading`, and for slots `icon`, `iconEnd`, `title`, `description`, `meta`, `actions`. A yes-or-no prop reads as a state, `open`, not `isOpen`.\"\n          - level: may\n            statement: \"Take items as data when they're all alike, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators.\"\n          - level: should\n            statement: \"Open the file with a comment: what it's for in a sentence, then its parts in use, as `dialog.tsx` does. Add `\\\"use client\\\"` when the file uses state, effects or context itself.\"\n\n      # ---- Variants and sizes ------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Variants and sizes\n        description: \"A variant is a look you pick with a prop, like `variant=\\\"ghost\\\"` or `size=\\\"sm\\\"`. A component's variants all come from one `tv()` call, written in the system's tokens.\"\n        items:\n          - id: variant-names\n            level: should\n            statement: \"Give it only the variants its uses need. Name a variant for its job when it has one (`cta`, `ghost`, `danger`), and for its look only when it hasn't (`outlined`). `default` is the one most uses take.\"\n          - id: sizes\n            level: should\n            statement: \"Use `sm`, `md` and `lg`, the control heights 28, 32 and 36px, with `md` as the default. `xs`, 24px, is for an icon button inside text.\"\n          - id: tone-is-state\n            level: must\n            statement: \"Color it only through `tone`, and only for a state: info, success, warning or danger. Otherwise it's gray.\"\n            refs:\n              - to: color#color-means-state\n                rel: relates-to\n          - id: line-up\n            level: should\n            statement: Size a control like the controls beside it, so a row of Input, Select and Button lines up.\n      - kind: guidelines\n        for: agent\n        title: Variants and sizes\n        items:\n          - level: must\n            statement: \"Write styles with `tv()` and join classes with `cn()`, both from `src/lib/tv.ts`, never from `tailwind-variants`, `clsx` or a template string. They know the system's text styles, sizes and materials, so a later class replaces an earlier one of its kind.\"\n          - level: should\n            statement: \"Use `tv()`'s `slots` for a component that styles several elements together, as `dialogTrayStyles` does, and name them after its anatomy. They're how it's styled, not slots people fill. Set `defaultVariants` there, not as default props. Export the styles as `<name>Styles` when something else needs the look, like `buttonStyles` on a link.\"\n          - level: must\n            statement: \"Use only the system's utilities: its colors, text styles (`text-label-14-medium`), sizes (`h-control-md`, `size-icon-md`), radii and materials, and Tailwind's 4px spacing steps. No hex, no `--palette-*`, no `font-medium` or `text-sm`.\"\n            refs:\n              - to: color#semantic-only\n                rel: relates-to\n              - to: typography#text-style-only\n                rel: relates-to\n          - level: should\n            statement: \"Reuse the shared classes in `src/lib/styles.ts`: `floating` and `popupMotion` for popups, `listItem`, `listIcon` and `listLabel` for rows, `fieldFrame`, `fieldSize` and `fieldFocus` for fields. Move a class there when a second component needs it.\"\n\n      # ---- States ------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: States\n        description: Every control shows hover, keyboard focus, disabled, invalid and loading the same way, so people learn them once.\n        items:\n          - id: hover-press\n            level: must\n            statement: \"On hover the fill steps up one level, and on press one more: `bg-tertiary` then `bg-muted` on a bordered control, `bg-muted` then `bg-selected` on a ghost one.\"\n          - id: focus-ring\n            level: must\n            statement: Show keyboard focus with the system's ring, 2px in the focus color and 2px outside the control, or just inside a field's border. Only the keyboard shows it; a click doesn't.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html\n                role: WCAG 2.4.7\n          - id: disabled\n            level: must\n            statement: \"Show disabled as `text-disabled` on a quieter fill, with no hover. When the reason isn't plain, say why next to it.\"\n          - id: invalid\n            level: must\n            statement: \"Show invalid as a `border-danger` frame, with an error under it, through a Field, that says what's wrong and how to fix it. Red alone never says it.\"\n            refs:\n              - to: field\n                rel: relates-to\n          - id: loading\n            level: should\n            statement: Show loading as a spinner in place of the leading icon. The control keeps its colors and blocks clicks, so the action can't run twice. Loading and disabled never go together.\n            refs:\n              - to: button#loading\n                rel: relates-to\n          - id: open-selected\n            level: should\n            statement: Keep a trigger's pressed fill while its popup is open. Show a selected or checked item with a check, a fill or a mark, never with color alone.\n      - kind: guidelines\n        for: agent\n        title: States\n        items:\n          - level: must\n            statement: \"Style states from the primitive's data attributes: Base UI's `data-disabled`, `data-highlighted`, `data-checked`, `data-pressed`, `data-popup-open` and `data-invalid`; React Aria's `data-hovered`, `data-pressed`, `data-selected` and `data-focus-visible`.\"\n          - level: must\n            refines:\n              - to: new-component#focus-ring\n            statement: \"Leave focus to the base `:focus-visible` ring and change only its offset or radius, like `focus-visible:-outline-offset-1`. Never put `outline-none` on something that takes focus: in Tailwind 4 it turns the ring off. A React Aria part draws the ring from `data-focus-visible` with `outline-solid`, as Table does; a field uses `fieldFocus`.\"\n          - level: must\n            refines:\n              - to: new-component#loading\n            statement: \"Mark loading with `aria-busy` and `data-loading`, and stop the action in its handler rather than with `disabled`, so the control keeps focus. Spin the icon with `motion-safe:animate-spin`.\"\n          - level: should\n            refines:\n              - to: new-component#invalid\n            statement: \"Set `aria-invalid` on the control, or `invalid` on its Field, and style invalid from it, as `fieldFrame` does.\"\n\n      # ---- Accessibility -----------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Accessibility\n        description: What every component owes people on a keyboard or a screen reader. Most of it comes with the primitive; the rest is mostly names, and never saying something with color alone. Each component's own accessibility rules sharpen these.\n        tags: [accessibility]\n        items:\n          - id: names\n            level: must\n            statement: \"Give every control a name: a visible label through a Field, or a `label` on an icon-only control, which its tooltip shows.\"\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html\n                role: WCAG 4.1.2\n            refs:\n              - to: input#visible-label\n                rel: relates-to\n              - to: textarea#visible-label\n                rel: relates-to\n              - to: select#give-it-a-visible-label-through-a-field-or-an-accessible-name-in-a-table-row\n                rel: relates-to\n              - to: switch#label-it-with-what-it-turns-on-like-email-me-when-a-canvas-needs-my-review-not-enabled\n                rel: relates-to\n              - to: icon-button#needs-label\n                rel: relates-to\n              - to: segmented-control#name-the-group-like-show-or-theme-and-every-icon-only-segment\n                rel: relates-to\n              - to: toolbar#names\n                rel: relates-to\n              - to: comments#names\n                rel: relates-to\n              - to: icons#give-an-icon-only-control-an-accessible-name\n                rel: relates-to\n            example:\n              title: An icon button says what it does\n              description: |\n                ```tsx\n                <IconButton icon={<Trash />} label=\"Delete comment\" />\n                ```\n          - id: unnamed\n            level: must-not\n            statement: Leave an icon-only control without a name. A screen reader only says \"button\".\n            tags: [accessibility]\n            example:\n              title: An icon with no name\n              description: |\n                ```tsx\n                <button onClick={remove}>\n                  <Trash />\n                </button>\n                ```\n          - id: keyboard\n            level: must\n            statement: \"Make everything work from the keyboard alone, in reading order. The spec tree's Keyboard branch lists the component's keys.\"\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html\n                role: WCAG 2.1.1\n            refs:\n              - to: spec-tree#keyboard-and-errors\n                rel: relates-to\n          - id: focus-moves\n            level: must\n            statement: Move focus into a popup or a dialog when it opens, and back to its trigger when it closes.\n            tags: [accessibility]\n          - id: tooltips\n            level: must\n            statement: Attach a tooltip to something that takes focus, and keep anything people need out of it.\n            tags: [accessibility]\n            refs:\n              - to: tooltip#attach-it-to-something-that-takes-keyboard-focus-so-it-opens-without-a-mouse\n                rel: relates-to\n              - to: tooltip#put-anything-people-need-to-read-or-click-in-a-tooltip-tooltips-are-for-names-and-shortcuts\n                rel: relates-to\n          - id: color-alone\n            level: must\n            statement: Say a state with a word or an icon too, never with color alone.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html\n                role: WCAG 1.4.1\n            refs:\n              - to: color#color-means-state\n                rel: relates-to\n            example:\n              title: The dot has a word beside it\n              description: |\n                ```tsx\n                <Badge dot=\"danger\">Changes requested</Badge>\n                ```\n          - id: contrast\n            level: should\n            statement: Keep text people need to read in primary or secondary. Tertiary is for meta, like counts and timestamps, on primary and secondary backgrounds only.\n            tags: [accessibility]\n            refs:\n              - to: color#use-tertiary-content-only-for-meta-like-counts-timestamps-and-column-headers-it-passes-aa-on-the-primary-and-secondary-backgrounds-not-on-muted-or-selected-ones\n                rel: relates-to\n          - id: target-size\n            level: should\n            statement: Make every target at least 24px square, the smallest control.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html\n                role: WCAG 2.5.8\n          - id: announce\n            level: should\n            statement: Announce what changes away from focus, like a toast or a saved state, through a live region.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html\n                role: WCAG 4.1.3\n      - kind: guidelines\n        for: agent\n        title: Accessibility\n        tags: [accessibility]\n        items:\n          - level: must\n            statement: \"Keep the roles, states and keys the primitive gives. Don't override `role` or `tabIndex`, or stop its key events.\"\n          - level: must\n            refines:\n              - to: new-component#names\n            statement: \"Make the name a required prop when there's no visible label, like `label` on `IconButton`, and pass it on as `aria-label`. Mark decorative icons `aria-hidden`.\"\n          - level: should\n            statement: \"Tag a component's accessibility rules `tags: [accessibility]`, so they're found with these.\"\n\n      # ---- Motion ------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Motion\n        description: \"Motion shows what changed, then gets out of the way: hover and press in 120ms, a popup fading in over 200ms. Nothing bounces or slides.\"\n        items:\n          - id: durations\n            level: should\n            statement: Use fast, 120ms, for hover and press, and base, 200ms, for a popup opening and closing, both with the standard easing.\n            refs:\n              - to: motion#use-fast-120ms-for-hover-and-press-feedback-base-200ms-for-menus-popovers-and-dialogs\n                rel: relates-to\n          - id: popups\n            level: should\n            statement: Fade a popup in from where it opens, scaling up from 98%. Nothing slides far, bounces or springs.\n          - id: reduced-motion\n            level: must\n            statement: Respect reduced motion. Fades stay; scale and movement go.\n            tags: [accessibility]\n            refs:\n              - to: motion#respect-reduced-motion-fades-may-stay-movement-goes\n                rel: relates-to\n          - level: should-not\n            statement: Make people wait for motion. It follows what they did and never holds it up.\n      - kind: guidelines\n        for: agent\n        title: Motion\n        items:\n          - level: must\n            refines:\n              - to: new-component#popups\n            statement: \"Use `popupMotion` from `src/lib/styles.ts` on anything that floats, and `transition` for a state change. Add `duration-(--duration-base)` only for base.\"\n          - level: must\n            refines:\n              - to: new-component#reduced-motion\n            statement: \"Put scale and movement behind `motion-safe:`, like `motion-safe:active:scale-97` and `motion-safe:animate-spin`.\"\n\n      # ---- Entry -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Entry\n        description: \"The entry is the component's documentation as data. Its page is built from it, Claude reads it before building with the component, and `pnpm ds:check` checks most of it. Here's the start of one, and the spec tree it would have.\"\n        freeform:\n          - title: The start of an entry\n            body: |\n              ```yaml\n              - kind: component\n                id: checkbox\n                name: Checkbox\n                description: Checks one option in a form, saved with the rest of it.\n                metadata:\n                  status: { status: experimental }\n                  since: 0.2.0\n                  group: form\n                  tags: [component]\n                traits:\n                  - kind: boolean\n                    traitType: state\n                    id: checked\n                    name: Checked\n                    description: An inverse box with a check.\n                sections:\n                  - kind: slash.spec-tree   # every trait as cases, then Keyboard and Errors\n                  - kind: definitions       # the anatomy\n                  - kind: guidelines        # for people, then one for agents\n              ```\n        items:\n          - level: must\n            statement: \"Give it an `id` in kebab case that never changes once it's released, a `name` in sentence case, and a `description` that says what it is and what it's for in a sentence or two.\"\n          - level: must\n            statement: \"Fill its `metadata`: `status` experimental until it's reviewed, `since` the version it ships in, `group` (action, display, feedback, form, navigation or overlay), `tags: [component]`, and an `origin` note on where its design came from.\"\n          - level: must\n            statement: \"List every variant, size and state as a trait: an `enum` for a choice, like variant or size, and a `boolean` for an option, like an icon, or a state, like hover, keyboard focus, disabled or invalid. Each one says how it looks.\"\n          - level: must\n            statement: Write a spec tree with every trait as cases, ending with Keyboard and Errors. A case links the example that shows it, or says it doesn't apply.\n            refs:\n              - to: spec-tree#keyboard-and-errors\n                rel: relates-to\n          - level: must\n            statement: Write an anatomy, each piece with its tokens and sizes and whether it's a part, a slot or the component's own element, and guidelines for people, on when and how to use it, and for agents, with the React rules.\n          - level: should\n            statement: \"Say what it `uses`, components and tokens, and its `alternatives`, like Select for Segmented control. Use `combos` for traits that never go together, like loading and disabled.\"\n      - kind: guidelines\n        for: agent\n        title: Entry\n        items:\n          - level: must\n            statement: \"Start from an existing entry's header: the schema comment, `schemaVersion: 0.23.1` and `name: Internal app`. Point `sourceFiles` at the source, and `imports` at one line that imports every part.\"\n          - level: must\n            statement: \"List the file in the system file's `refs`, with `rel: file` and `role: component`, in alphabetical order.\"\n          - level: should\n            statement: \"Give a people's rule an `id` when an agent rule sharpens it, and point the agent rule at it with `refines`, like `refines: [{ to: dialog#one-message }]`.\"\n\n      # ---- Examples ----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Examples\n        description: \"A component's page shows it live, on canvases like this one: one per variant, size or state, each with a title, a line on when to use it, captions, and its code.\"\n        items:\n          - level: must\n            statement: Show every variant, size and state on a canvas, one canvas per trait, each with a title, a line on when to use it, captions and its code.\n          - level: should\n            statement: Add a playground when it has props worth turning. A page has one at most.\n          - level: must\n            statement: Use mock data about the app's own things, like canvases, versions, members and comments. Never real customer data.\n          - level: should\n            statement: Check it in light and dark, with the page's theme switcher, and with the keyboard alone.\n      - kind: guidelines\n        for: agent\n        title: Examples\n        items:\n          - level: must\n            statement: \"Write a `<Name>Specimen` in `apps/universe/app/design-systems/internal-app/components/specimens.tsx` and add it to `Specimen`. Give each canvas the id `example-<id>`, which its spec tree's cases link to.\"\n          - level: should\n            statement: \"For a playground, write a `<Name>Playground` with `control.enum`, `control.boolean` and `control.text`, add it to `Playground`, and add its id to `PLAYGROUNDS` in `_review/entry-page.tsx`.\"\n          - level: must\n            statement: \"Add its line to the skill, `.agents/skills/internal-app/SKILL.md`, under its group.\"\n\n      # ---- Changeset ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Changeset\n        description: A changeset is one line for the changelog, written with the change and in the same commit. It shows under Unreleased until the system releases.\n        freeform:\n          - title: The command, from the repo's root\n            body: |\n              ```shell\n              pnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: A new component, for one option saved with a form.\"\n              ```\n          - title: The file it writes, like .changeset/brave-dots-sing.md\n            body: |\n              ```text\n              ---\n              \"@slash-universe/internal-app\": minor\n              ---\n\n              Checkbox: A new component, for one option saved with a form.\n              ```\n        items:\n          - level: must\n            statement: \"Add a minor changeset with a new component, in the same commit. Its line starts with the component's name and says what it's for, like \\\"Checkbox: A new component, for …\\\".\"\n          - level: must-not\n            statement: \"Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand. `pnpm ds:version` writes them when the system releases.\"\n      - kind: guidelines\n        for: agent\n        title: Changeset\n        items:\n          - level: must\n            statement: \"Run `pnpm changeset --minor @slash-universe/internal-app -m \\\"Checkbox: …\\\"`, then `pnpm ds:build`, which adds it to the changelog page.\"\n\n      # ---- Done --------------------------------------------------------------------------\n      - kind: steps\n        for: all\n        title: Done when\n        description: Run these from the repo's root, in order, before the commit.\n        ordered: true\n        items:\n          - title: \"`pnpm ds:build`\"\n            description: Regenerates the theme and the generated JSON, the changelog included.\n          - title: \"`pnpm ds:check`\"\n            description: Passes. Every entry validates, every pointer lands, the spec tree covers every trait, and the source is exported with an entry pointing at it.\n          - title: \"`pnpm typecheck`\"\n            description: Passes, across the system and the app.\n          - title: \"`pnpm lint`\"\n            description: Passes.\n          - title: Look at it\n            description: \"Its page on a local run (`pnpm dev:keys`), in light and dark, and with the keyboard alone.\"\n          - title: Commit\n            description: One commit with the source, the export, the entry, the examples, the skill line, the changeset and the generated files.\n    uses:\n      - to: dialog\n      - to: menu\n      - to: select\n      - to: table\n      - to: button\n      - to: breadcrumbs\n      - to: spec-tree\n      - to: canvas-playground\n      - to: motion\n      - to: color.focus\n    refs:\n      - href: ../../../../.agents/skills/internal-app/SKILL.md\n        rel: relates-to\n        note: The skill points here for anything new in the system.\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: new-component\n    name: New component\n    description: A guide to adding a component to the system, from deciding whether you need one to committing it. Start with the principles and concepts. Each section after them covers one topic, with an example and its guidelines. Claude follows the same guide.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: Written from the system's own components, with Dialog, Menu, Select, Table and Button as the models, before filling the gaps shadcn/ui shows.\n    sections:\n      # ---- Principles and concepts -----------------------------------------------------\n      - kind: definitions\n        context: slash.principles\n        for: all\n        title: Principles\n        description: The ideas behind the guidelines on this page.\n        items:\n          - term: Build on primitives\n            definition: Base UI and React Aria handle keyboard interaction, focus and screen reader support, and they're well tested. We add the styling and leave their behavior as it is.\n          - term: Compose with parts\n            definition: \"A compound component is a set of named parts, like `DialogTrigger` and `DialogPopup`. Reading the JSX tells you what's on screen.\"\n          - term: Keep the common case simple\n            definition: \"Content that most uses need, like a dialog's title, goes in a prop. Parts are for content people arrange themselves.\"\n          - term: Use color for status\n            definition: \"Components are grayscale. Color is reserved for status: info, success, warning and danger. Interaction states, like hover, focus and disabled, look the same in every component.\"\n          - term: Flexible when needed\n            definition: \"Every part accepts `className` and `children`, so a screen is never blocked. Use them freely for layout. Use them to change how a component looks only as a last resort.\"\n          - term: Document as you build\n            definition: A component ships with its entry, examples and changeset in the same commit. Claude reads the entry before it builds with the component.\n      - kind: definitions\n        context: terms\n        for: all\n        title: Concepts\n        description: Terms used throughout this guide.\n        items:\n          - term: Component\n            definition: A reusable piece of UI with its own behavior and states, like Checkbox, Menu or Toast. A component can be made of several parts.\n          - term: Pattern\n            definition: \"A written guide to building a type of page or block, like a multistep form or a table of records. It covers what goes in, in what order, and how it behaves. A pattern has no code to import.\"\n          - term: Primitive\n            definition: \"An unstyled component from a library, like Base UI's `Menu` or React Aria's `Table`. It provides the behavior: keyboard interaction, focus management and accessibility.\"\n          - term: Part\n            definition: \"One piece of a compound component that you place in JSX, like `MenuTrigger` or `MenuItem`. Each part is exported on its own.\"\n          - term: Slot\n            definition: \"A prop that accepts content, like Button's `icon` or Page header's `actions`. A slot takes any element, not just text.\"\n          - term: Prop\n            definition: \"A setting you pass to a component or part, like `variant`, `size` or `disabled`.\"\n          - term: Variant\n            definition: \"A predefined style, set with the `variant` prop, like `ghost` or `danger`. A variant changes how a component looks, not how it behaves.\"\n          - term: Size\n            definition: \"A predefined height and spacing, set with the `size` prop: `sm`, `md` or `lg`.\"\n          - term: State\n            definition: How a component looks in response to interaction or status, like hover, focus, disabled, invalid, loading or open.\n          - term: Anatomy\n            definition: \"The elements a component is made of: its parts, its slots and the elements it renders itself, each with its tokens and sizes.\"\n          - term: Trait\n            definition: A variant, size or state as recorded in the component's entry, with a description of how it looks.\n          - term: Spec tree\n            definition: Every case a component must support, organized as a tree. Each case links to the example that shows it.\n          - term: Canvas\n            definition: A live example on a component's page, with a title, a short description and its code.\n          - term: Entry\n            definition: \"A component's documentation, stored as data in `manifest/`. The component's page is generated from it, and Claude reads it before using the component.\"\n          - term: Changeset\n            definition: A one-line changelog note, committed together with the change.\n\n      # ---- Anatomy -----------------------------------------------------------------------\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        description: A component is spread across six files in the repo, and it's complete only when all six are in place. Here they are for a checkbox.\n        freeform:\n          - title: Files in the repo\n            body: |\n              ```text\n              slash-universe/\n              ├─ systems/internal-app/\n              │  ├─ src/components/checkbox.tsx              source\n              │  ├─ src/runtime.ts                           export\n              │  ├─ manifest/components/checkbox.dsds.yaml   entry\n              │  └─ manifest/internal-app.dsds.yaml          lists the entry\n              ├─ apps/universe/app/design-systems/internal-app/\n              │  └─ components/specimens.tsx                 examples\n              ├─ .agents/skills/internal-app/SKILL.md        skill\n              └─ .changeset/<random-name>.md                 changeset\n              ```\n        items:\n          - term: source\n            definition: \"`src/components/<name>.tsx`. The component's parts and their `tv()` styles, in one file. It starts with a comment that describes the component and shows it in use.\"\n          - term: export\n            definition: \"`src/runtime.ts`. Exports every part, its styles and its prop types. The app imports them from `@slash-universe/internal-app`, and each published version bundles them in `runtime.js`.\"\n          - term: entry\n            definition: \"`manifest/components/<name>.dsds.yaml`, listed in the system file. Holds the component's traits, spec tree, anatomy, guidelines and dependencies.\"\n          - term: examples\n            definition: \"`specimens.tsx` in the app. The canvases on the component's page: one per variant, size or state, and a playground when its props are worth exploring.\"\n          - term: skill\n            definition: \"`.agents/skills/internal-app/SKILL.md`. One line under the component's group, with its parts and main props, so Claude can find it.\"\n          - term: changeset\n            definition: \"`.changeset/<random-name>.md`. A minor changeset that names the component.\"\n\n      # ---- Component or pattern --------------------------------------------------------\n      - kind: guidelines\n        framing: when-to-use\n        for: all\n        title: Component or pattern\n        description: \"Check what you need before you build. Most requests turn out to be a new variant of an existing component. The rest are a new component, or a pattern: a written guide to building a type of page or block.\"\n        freeform:\n          - title: What to build\n            body: |\n              ```text\n              Does an existing component do the job?\n              ├─ Yes, but it needs a different style\n              │    → a variant of that component      Button variant=\"danger\"\n              └─ No\n                 ├─ A reusable piece of UI with its own behavior\n                 │    → a component                   Checkbox, Menu, Toast\n                 └─ A type of page or block that combines components\n                      → a pattern                     Multistep form, table of records\n              ```\n        items:\n          - id: variant-first\n            level: should\n            statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.\n          - id: component\n            level: should\n            statement: Create a component for a reusable control or surface with its own behavior and states, like a checkbox or a toast. Pieces that always appear together, like a dialog's trigger and popup, belong to one component.\n          - id: pattern\n            level: should\n            statement: \"Write a pattern for a type of page or block that combines several components and needs design judgment, like the steps of a long form, or a table's columns, sorting and filters. A pattern is a written guide with examples, for people and Claude. It has no code to import.\"\n          - id: pattern-as-component\n            level: should-not\n            statement: \"Turn a pattern into a component, like a `MultistepForm`. It forces every case into one layout. Screens should compose the system's components by following the pattern instead.\"\n          - id: names\n            level: should\n            statement: Use the name shadcn/ui, Base UI and Geist use, like Checkbox, Toast or Skeleton, so people and Claude can find it. Don't give a name the system already uses a new meaning.\n      - kind: guidelines\n        for: agent\n        title: Component or pattern\n        items:\n          - level: must\n            statement: \"Put a component in `src/components/` and its entry in `manifest/components/`, with `kind: component`.\"\n          - level: must\n            refines:\n              - to: new-component#pattern\n            statement: If the request is for a pattern, stop and say so. This guide covers components only; patterns don't have a guide yet.\n          - level: must\n            refines:\n              - to: new-component#variant-first\n            statement: \"Read the skill and search `src/components/` before writing a component. If an existing one nearly fits, propose a variant and ask.\"\n\n      # ---- Primitive ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Primitive\n        description: \"A primitive is an unstyled component from a library. It handles keyboard interaction, focus and screen reader support. We add the styling.\"\n        freeform:\n          - title: Which primitive to use\n            body: |\n              ```text\n              Does it need behavior, like keyboard support, focus, or opening and closing?\n              ├─ No\n              │    → a plain element                  Skeleton, Kbd\n              └─ Yes\n                 ├─ Base UI has a primitive for it\n                 │    → Base UI                       Menu, Dialog, Checkbox, Toast\n                 └─ Only React Aria has one\n                      → React Aria                    Table, Calendar, Tree\n              ```\n        items:\n          - id: base-ui-first\n            level: must\n            statement: Build on Base UI first. It covers most components, including menus, dialogs, popovers, fields, checkboxes, sliders, toasts and toggles.\n            example:\n              title: A switch built on Base UI\n              description: |\n                ```tsx\n                import { Switch as Base } from \"@base-ui/react/switch\";\n\n                export function Switch(props: SwitchProps) {\n                  return (\n                    <Base.Root className=\"… data-checked:bg-inverse-primary\" {...props}>\n                      <Base.Thumb className=\"… data-checked:translate-x-3\" />\n                    </Base.Root>\n                  );\n                }\n                ```\n          - id: react-aria\n            level: should\n            statement: Use React Aria Components when Base UI has no primitive, like a table or grid with selection and sorting, a calendar, a tree, or drag and drop. Table is built this way.\n          - id: one-primitive\n            level: must-not\n            statement: Mix Base UI and React Aria in one component, or rebuild behavior a primitive already provides, like focus trapping, typeahead or arrow-key navigation.\n            example:\n              title: Arrow keys handled by hand\n              description: |\n                ```tsx\n                function onKeyDown(event: KeyboardEvent) {\n                  if (event.key === \"ArrowDown\") focusNext();\n                  if (event.key === \"ArrowUp\") focusPrevious();\n                }\n                ```\n          - level: may\n            statement: Use a plain HTML element for a component with no behavior, like a skeleton or a keyboard hint.\n      - kind: guidelines\n        for: agent\n        title: Primitive\n        items:\n          - level: must\n            refines:\n              - to: new-component#base-ui-first\n            statement: \"Import each Base UI part from its own path as `Base`, like `import { Menu as Base } from \\\"@base-ui/react/menu\\\"`. If the file uses a second primitive, keep that one's own name, like `ToggleGroup`.\"\n          - level: must\n            statement: \"Read Base UI's docs for the version pinned in the system's `package.json` before using a part's API. Keep the version pinned.\"\n          - level: should\n            refines:\n              - to: new-component#react-aria\n            statement: \"Import React Aria parts from `react-aria-components` with an `Aria` prefix, like `Table as AriaTable`, and style them with their `data-*` attributes.\"\n          - level: may\n            refines:\n              - to: new-component#one-primitive\n            statement: Use the system's other components inside yours, like a Tooltip in a table cell or an Avatar in a dialog header. This doesn't count as mixing primitives.\n\n      # ---- Parts, slots and props -------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Parts, slots and props\n        description: \"A component's API is made of parts, slots and props. Parts are pieces you place in JSX, like `DialogTrigger`; only compound components have them. Slots are props that accept content, like Button's `icon`. Other props set options, like `variant`. Put what most uses need in a slot or a prop, so the common case stays short.\"\n        freeform:\n          - title: Dialog parts\n            body: |\n              ```text\n              Dialog                  manages the open state\n              ├─ DialogTrigger        opens the dialog: render={<Button>Delete</Button>}\n              └─ DialogPopup          the card; title and description are slots\n                 ├─ DialogBody        the content\n                 ├─ DialogActions     the buttons\n                 │  └─ DialogClose    closes the dialog: render={<Button>Cancel</Button>}\n                 └─ DialogTray        an optional message below the card\n              ```\n          - title: Button slots\n            body: |\n              ```text\n              Button                  the button; accepts className\n              ├─ icon                 slot: a leading icon, replaced by a spinner while loading\n              ├─ children             the label\n              └─ iconEnd              slot: a trailing icon, like a caret or an arrow\n              ```\n        items:\n          - id: flat-parts\n            level: must\n            statement: \"Name each part with the component's name followed by the part's, and export each one: `Dialog`, `DialogTrigger`, `DialogPopup`. Don't use dot notation, like `Dialog.Popup`.\"\n          - id: part-names\n            level: should\n            statement: \"Reuse the system's part names, so every component reads the same way: `Trigger` opens, `Popup` floats, `Body` holds the content, `Actions` holds the buttons, `Close` closes, `Item` is one row, `Group` and `GroupLabel` group rows, and `Separator` divides them.\"\n          - id: slot-names\n            level: should\n            statement: \"Name a slot after its content, like `icon`, `iconEnd`, `title`, `description`, `meta` or `actions`. Accept any element, not just text.\"\n          - id: prop-for-common-case\n            level: should\n            statement: \"Use a slot or a prop for common content, not a part. A dialog's title is a slot on `DialogPopup`, a button's icon is its `icon` slot, and a menu item's shortcut is `meta`. Use a part when people arrange the content themselves, or when there can be several.\"\n            example:\n              title: Title and description as slots\n              description: |\n                ```tsx\n                <DialogPopup\n                  title=\"Delete canvas?\"\n                  description=\"Its comments are deleted too.\"\n                >\n                  <DialogActions>…</DialogActions>\n                </DialogPopup>\n                ```\n          - id: part-for-prop\n            level: should-not\n            statement: Create a part for content a slot can hold. Every use then repeats the same wrapper.\n            example:\n              title: A header part in every dialog\n              description: |\n                ```tsx\n                <DialogPopup>\n                  <DialogHeader>\n                    <DialogTitle>Delete canvas?</DialogTitle>\n                    <DialogDescription>…</DialogDescription>\n                  </DialogHeader>\n                </DialogPopup>\n                ```\n          - id: render-prop\n            level: must\n            statement: \"Let a trigger take its control through the `render` prop, so a Button or IconButton can open it and keep its own style.\"\n            example:\n              title: A button as the trigger\n              description: |\n                ```tsx\n                <MenuTrigger render={<Button>Sort</Button>} />\n                ```\n          - id: nested-trigger\n            level: must-not\n            statement: Put a control inside a trigger. It nests a button inside a button, which breaks keyboard and screen reader support.\n            example:\n              title: A button inside the trigger\n              description: |\n                ```tsx\n                <MenuTrigger>\n                  <Button>Sort</Button>\n                </MenuTrigger>\n                ```\n          - id: adjustable\n            level: must\n            statement: \"Accept `className` on every part, and `children` wherever there's content, like a button's label or a dialog's body. Use `className` for layout, like `ml-auto` or `w-64`.\"\n            example:\n              title: Layout with className\n              description: |\n                ```tsx\n                <Input\n                  aria-label=\"Search people\"\n                  className=\"w-64\"\n                />\n                ```\n          - id: restyle\n            level: should-not\n            statement: \"Change a component's style through `className` or `children`, like its color, height or text style. Use this only as a last resort, for a one-off case the system doesn't support yet. Try a variant, slot or prop first, and if the same override appears twice, make it a variant.\"\n            example:\n              title: A custom danger button\n              description: |\n                ```tsx\n                <Button className=\"h-10 bg-danger text-label-16\">\n                  Delete canvas\n                </Button>\n                ```\n      - kind: guidelines\n        for: agent\n        title: Parts, slots and props\n        items:\n          - level: must\n            refines:\n              - to: new-component#flat-parts\n            statement: \"Export a Base UI part that needs no styling as it is, like `export const DialogTrigger = Base.Trigger`. Wrap a part that needs the system's styles in a function with the system's props.\"\n          - level: must\n            refines:\n              - to: new-component#render-prop\n            statement: \"For your own part that can render as another element, like a breadcrumb rendered as a Next `Link`, use Base UI's `useRender` and `mergeProps`, as `Breadcrumb` does.\"\n          - level: must\n            refines:\n              - to: new-component#adjustable\n            statement: \"Accept `className` as a string and apply it last, `styles({ variant, size, className })` or `cn(styles(), className)`, so it overrides the part's own classes. Type `children` and every slot as `ReactNode`.\"\n          - level: should\n            statement: \"Base a part's props on its primitive's props, minus what the system controls: `Omit<Base.Item.Props, \\\"className\\\"> & { className?: string; … }`. Give each prop you add a one-line doc comment, and export the type as `<Part>Props`.\"\n          - level: should\n            statement: \"Use the system's prop names: `variant`, `size`, `tone`, `label`, `disabled`, `invalid` and `loading`, and for slots `icon`, `iconEnd`, `title`, `description`, `meta` and `actions`. Name a boolean prop as a state, like `open`, not `isOpen`.\"\n          - level: may\n            statement: \"Accept items as data when they all have the same shape, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators.\"\n          - level: should\n            statement: \"Start the file with a comment: one sentence on what the component is for, then an example of its parts in use, as `dialog.tsx` does. Add `\\\"use client\\\"` when the file uses state, effects or context.\"\n\n      # ---- Variants and sizes ------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Variants and sizes\n        description: \"Variants and sizes are predefined styles you set with props, like `variant=\\\"ghost\\\"` or `size=\\\"sm\\\"`. All of a component's variants and sizes are defined in one `tv()` call, using the system's tokens.\"\n        items:\n          - id: variant-names\n            level: should\n            statement: \"Add only the variants real uses need. Name a variant for its purpose when it has one, like `cta`, `ghost` or `danger`, and for its appearance only when it doesn't, like `outlined`. Use `default` for the most common one.\"\n          - id: sizes\n            level: should\n            statement: \"Use `sm`, `md` and `lg` for control heights of 28, 32 and 36px, with `md` as the default. Use `xs`, 24px, only for an icon button inside text.\"\n          - id: tone-is-state\n            level: must\n            statement: \"Add color only through the `tone` prop, and only to show a status: info, success, warning or danger. Everything else stays grayscale.\"\n            refs:\n              - to: color#color-means-state\n                rel: relates-to\n          - id: line-up\n            level: should\n            statement: Match the size of neighboring controls, so a row of Input, Select and Button lines up.\n      - kind: guidelines\n        for: agent\n        title: Variants and sizes\n        items:\n          - level: must\n            statement: \"Write styles with `tv()` and combine classes with `cn()`, both from `src/lib/tv.ts`. Don't import `tailwind-variants` or `clsx`, or build class strings with template literals. These helpers know the system's text styles, sizes and materials, so a later class replaces an earlier one of the same kind.\"\n          - level: should\n            statement: \"Use `tv()` slots when a component styles several elements together, as `dialogTrayStyles` does, and name them after its anatomy. They're internal style names, not slots people fill. Set `defaultVariants` in `tv()`, not as default props. Export the styles as `<name>Styles` when something else needs the same look, like `buttonStyles` on a link.\"\n          - level: must\n            statement: \"Use only the system's utilities: its colors, text styles (`text-label-14-medium`), sizes (`h-control-md`, `size-icon-md`), radii and materials, and Tailwind's 4px spacing steps. No hex values, `--palette-*` variables, `font-medium` or `text-sm`.\"\n            refs:\n              - to: color#semantic-only\n                rel: relates-to\n              - to: typography#text-style-only\n                rel: relates-to\n          - level: should\n            statement: \"Reuse the shared classes in `src/lib/styles.ts`: `floating` and `popupMotion` for popups, `listItem`, `listIcon` and `listLabel` for rows, and `fieldFrame`, `fieldSize` and `fieldFocus` for fields. Move a class there when a second component needs it.\"\n\n      # ---- States ------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: States\n        description: Every control shows hover, focus, disabled, invalid and loading the same way, so people only have to learn them once.\n        items:\n          - id: hover-press\n            level: must\n            statement: \"On hover, raise the background one step, and one more on press: `bg-tertiary` then `bg-muted` on a bordered control, and `bg-muted` then `bg-selected` on a ghost one.\"\n          - id: focus-ring\n            level: must\n            statement: Show keyboard focus with the system's focus ring, 2px in the focus color, drawn 2px outside the control or just inside a field's border. Show it for keyboard focus only, not on click.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html\n                role: WCAG 2.4.7\n          - id: disabled\n            level: must\n            statement: \"Show disabled with `text-disabled` on a lighter background, and no hover. If the reason isn't obvious, explain it nearby.\"\n          - id: invalid\n            level: must\n            statement: \"Show invalid with a `border-danger` border and an error message below it, through a Field. The message says what's wrong and how to fix it. Don't rely on red alone.\"\n            refs:\n              - to: field\n                rel: relates-to\n          - id: loading\n            level: should\n            statement: Show loading with a spinner in place of the leading icon. The control keeps its colors and ignores clicks, so the action can't run twice. Don't combine loading and disabled.\n            refs:\n              - to: button#loading\n                rel: relates-to\n          - id: open-selected\n            level: should\n            statement: Keep a trigger's pressed background while its popup is open. Show a selected or checked item with a check, a background or a mark, never with color alone.\n      - kind: guidelines\n        for: agent\n        title: States\n        items:\n          - level: must\n            statement: \"Style states with the primitive's data attributes: Base UI's `data-disabled`, `data-highlighted`, `data-checked`, `data-pressed`, `data-popup-open` and `data-invalid`, and React Aria's `data-hovered`, `data-pressed`, `data-selected` and `data-focus-visible`.\"\n          - level: must\n            refines:\n              - to: new-component#focus-ring\n            statement: \"Rely on the base `:focus-visible` ring and only adjust its offset or radius, like `focus-visible:-outline-offset-1`. Never add `outline-none` to a focusable element: in Tailwind 4 it removes the ring. React Aria parts draw the ring from `data-focus-visible` with `outline-solid`, as Table does. Fields use `fieldFocus`.\"\n          - level: must\n            refines:\n              - to: new-component#loading\n            statement: \"Mark loading with `aria-busy` and `data-loading`, and block the action in its handler instead of with `disabled`, so the control keeps focus. Spin the icon with `motion-safe:animate-spin`.\"\n          - level: should\n            refines:\n              - to: new-component#invalid\n            statement: \"Set `aria-invalid` on the control, or `invalid` on its Field, and style the invalid state from it, as `fieldFrame` does.\"\n\n      # ---- Accessibility -----------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Accessibility\n        description: Every component must work with a keyboard and a screen reader. The primitive provides most of this. The rest is mostly about names, and never relying on color alone. Each component's own accessibility guidelines build on these.\n        tags: [accessibility]\n        items:\n          - id: names\n            level: must\n            statement: \"Give every control an accessible name: a visible label through a Field, or a `label` prop on an icon-only control, which its tooltip also shows.\"\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html\n                role: WCAG 4.1.2\n            refs:\n              - to: input#visible-label\n                rel: relates-to\n              - to: textarea#visible-label\n                rel: relates-to\n              - to: select#give-it-a-visible-label-through-a-field-or-an-accessible-name-in-a-table-row\n                rel: relates-to\n              - to: switch#label-it-with-what-it-turns-on-like-email-me-when-a-canvas-needs-my-review-not-enabled\n                rel: relates-to\n              - to: icon-button#needs-label\n                rel: relates-to\n              - to: segmented-control#name-the-group-like-show-or-theme-and-every-icon-only-segment\n                rel: relates-to\n              - to: toolbar#names\n                rel: relates-to\n              - to: comments#names\n                rel: relates-to\n              - to: icons#give-an-icon-only-control-an-accessible-name\n                rel: relates-to\n            example:\n              title: An icon button with a label\n              description: |\n                ```tsx\n                <IconButton icon={<Trash />} label=\"Delete comment\" />\n                ```\n          - id: unnamed\n            level: must-not\n            statement: Leave an icon-only control without a name. Screen readers announce it only as \"button\".\n            tags: [accessibility]\n            example:\n              title: An icon with no name\n              description: |\n                ```tsx\n                <button onClick={remove}>\n                  <Trash />\n                </button>\n                ```\n          - id: keyboard\n            level: must\n            statement: \"Make every interaction work with the keyboard alone, in reading order. List the component's keys in the Keyboard branch of its spec tree.\"\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html\n                role: WCAG 2.1.1\n            refs:\n              - to: spec-tree#keyboard-and-errors\n                rel: relates-to\n          - id: focus-moves\n            level: must\n            statement: Move focus into a popup or dialog when it opens, and return it to the trigger when it closes.\n            tags: [accessibility]\n          - id: tooltips\n            level: must\n            statement: Attach a tooltip only to an element that can take focus, and don't put essential information in it.\n            tags: [accessibility]\n            refs:\n              - to: tooltip#attach-it-to-something-that-takes-keyboard-focus-so-it-opens-without-a-mouse\n                rel: relates-to\n              - to: tooltip#put-anything-people-need-to-read-or-click-in-a-tooltip-tooltips-are-for-names-and-shortcuts\n                rel: relates-to\n          - id: color-alone\n            level: must\n            statement: Show a state with text or an icon as well as color.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html\n                role: WCAG 1.4.1\n            refs:\n              - to: color#color-means-state\n                rel: relates-to\n            example:\n              title: A status dot with a label\n              description: |\n                ```tsx\n                <Badge dot=\"danger\">Changes requested</Badge>\n                ```\n          - id: contrast\n            level: should\n            statement: Use primary or secondary text for anything people need to read. Use tertiary only for metadata, like counts and timestamps, and only on primary and secondary backgrounds.\n            tags: [accessibility]\n            refs:\n              - to: color#use-tertiary-content-only-for-meta-like-counts-timestamps-and-column-headers-it-passes-aa-on-the-primary-and-secondary-backgrounds-not-on-muted-or-selected-ones\n                rel: relates-to\n          - id: target-size\n            level: should\n            statement: Make every target at least 24 by 24px, the size of the smallest control.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html\n                role: WCAG 2.5.8\n          - id: announce\n            level: should\n            statement: Announce changes that happen away from focus, like a toast or a saved status, through a live region.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html\n                role: WCAG 4.1.3\n      - kind: guidelines\n        for: agent\n        title: Accessibility\n        tags: [accessibility]\n        items:\n          - level: must\n            statement: \"Keep the roles, states and keyboard handling the primitive provides. Don't override `role` or `tabIndex`, or stop its key events.\"\n          - level: must\n            refines:\n              - to: new-component#names\n            statement: \"When there's no visible label, make the name a required prop, like `label` on `IconButton`, and pass it on as `aria-label`. Mark decorative icons `aria-hidden`.\"\n          - level: should\n            statement: \"Tag a component's accessibility guidelines with `tags: [accessibility]`, so they're listed with these.\"\n\n      # ---- Motion ------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Motion\n        description: \"Motion shows what changed, then gets out of the way. Hover and press take 120ms, and a popup fades in over 200ms. Nothing bounces or slides.\"\n        items:\n          - id: durations\n            level: should\n            statement: Use the fast duration, 120ms, for hover and press, and the base duration, 200ms, for popups opening and closing. Both use the standard easing.\n            refs:\n              - to: motion#use-fast-120ms-for-hover-and-press-feedback-base-200ms-for-menus-popovers-and-dialogs\n                rel: relates-to\n          - id: popups\n            level: should\n            statement: Fade a popup in from its origin, scaling up from 98%. Don't slide it far, bounce it or spring it.\n          - id: reduced-motion\n            level: must\n            statement: Respect the reduced motion setting. Keep fades, and remove scaling and movement.\n            tags: [accessibility]\n            refs:\n              - to: motion#respect-reduced-motion-fades-may-stay-movement-goes\n                rel: relates-to\n          - level: should-not\n            statement: Make people wait for an animation to finish. Motion follows their action and never delays it.\n      - kind: guidelines\n        for: agent\n        title: Motion\n        items:\n          - level: must\n            refines:\n              - to: new-component#popups\n            statement: \"Use `popupMotion` from `src/lib/styles.ts` on anything that floats, and `transition` for state changes. Add `duration-(--duration-base)` only for the base duration.\"\n          - level: must\n            refines:\n              - to: new-component#reduced-motion\n            statement: \"Put scaling and movement behind `motion-safe:`, like `motion-safe:active:scale-97` and `motion-safe:animate-spin`.\"\n\n      # ---- Entry -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Entry\n        description: \"An entry is a component's documentation, stored as data. The component's page is generated from it, Claude reads it before using the component, and `pnpm ds:check` validates it. Below are the start of an entry and the spec tree it would have.\"\n        freeform:\n          - title: Start of an entry\n            body: |\n              ```yaml\n              - kind: component\n                id: checkbox\n                name: Checkbox\n                description: Checkbox is a form control for selecting one or more options.\n                metadata:\n                  status: { status: experimental }\n                  since: 0.2.0\n                  group: form\n                  tags: [component]\n                traits:\n                  - kind: boolean\n                    traitType: state\n                    id: checked\n                    name: Checked\n                    description: A filled box with a check mark.\n                sections:\n                  - kind: slash.spec-tree   # every trait as cases, then Keyboard and Errors\n                  - kind: definitions       # the anatomy\n                  - kind: guidelines        # for people, then one for agents\n              ```\n        items:\n          - level: must\n            statement: \"Give the entry an `id` in kebab case that never changes after release, a `name` in sentence case, and a `description` of one or two sentences that says what the component is and what it's for.\"\n          - level: must\n            statement: \"Fill in its `metadata`: `status` set to experimental until it's reviewed, `since` set to the version it ships in, a `group` (action, display, feedback, form, navigation or overlay), `tags: [component]`, and an `origin` note on where the design came from.\"\n          - level: must\n            statement: \"List every variant, size and state as a trait: an `enum` for a choice, like variant or size, and a `boolean` for an option, like an icon, or for a state, like hover, focus, disabled or invalid. Describe how each one looks.\"\n          - level: must\n            statement: Write a spec tree that covers every trait, ending with Keyboard and Errors. Each case links to the example that shows it, or is marked as not applicable.\n            refs:\n              - to: spec-tree#keyboard-and-errors\n                rel: relates-to\n          - level: must\n            statement: Write an anatomy that lists each element with its tokens and sizes, and says whether it's a part, a slot or an element the component renders. Add guidelines for people, on when and how to use it, and for agents, with the implementation rules.\n          - level: should\n            statement: \"List what it `uses`, components and tokens, and its `alternatives`, like Select for Segmented control. Use `combos` for traits that can't be combined, like loading and disabled.\"\n      - kind: guidelines\n        for: agent\n        title: Entry\n        items:\n          - level: must\n            statement: \"Copy the header of an existing entry: the schema comment, `schemaVersion: 0.23.1` and `name: Internal app`. Point `sourceFiles` at the source file, and `imports` at a single line that imports every part.\"\n          - level: must\n            statement: \"Add the file to the system file's `refs` with `rel: file` and `role: component`, in alphabetical order.\"\n          - level: should\n            statement: \"Give a people guideline an `id` when an agent guideline builds on it, and link the agent guideline to it with `refines`, like `refines: [{ to: dialog#one-message }]`.\"\n\n      # ---- Examples ----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Examples\n        description: \"A component's page shows it live, on canvases like the one below. Each variant, size and state gets its own canvas, with a title, a short description, captions and code.\"\n        items:\n          - level: must\n            statement: Show every variant, size and state on a canvas, one canvas per trait, each with a title, a short description of when to use it, captions and code.\n          - level: should\n            statement: Add a playground when the component has props worth exploring. A page has at most one.\n          - level: must\n            statement: Use mock data about the app's own content, like canvases, versions, members and comments. Never use real customer data.\n          - level: should\n            statement: Check the examples in the light and dark themes, using the page's theme switcher, and with the keyboard alone.\n      - kind: guidelines\n        for: agent\n        title: Examples\n        items:\n          - level: must\n            statement: \"Write a `<Name>Specimen` in `apps/universe/app/design-systems/internal-app/components/specimens.tsx` and add it to `Specimen`. Give each canvas the id `example-<id>`, which the spec tree's cases link to.\"\n          - level: should\n            statement: \"For a playground, write a `<Name>Playground` with `control.enum`, `control.boolean` and `control.text`, add it to `Playground`, and add its id to `PLAYGROUNDS` in `_review/entry-page.tsx`.\"\n          - level: must\n            statement: \"Add the component's line to the skill, `.agents/skills/internal-app/SKILL.md`, under its group.\"\n\n      # ---- Changeset ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Changeset\n        description: A changeset is a one-line changelog note, committed together with the change. It appears under Unreleased until the system's next release.\n        freeform:\n          - title: Command, run from the repo root\n            body: |\n              ```shell\n              pnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: A new component for selecting options in a form.\"\n              ```\n          - title: Resulting file, like .changeset/brave-dots-sing.md\n            body: |\n              ```text\n              ---\n              \"@slash-universe/internal-app\": minor\n              ---\n\n              Checkbox: A new component for selecting options in a form.\n              ```\n        items:\n          - level: must\n            statement: \"Add a minor changeset in the same commit as a new component. Start the line with the component's name and say what it's for, like \\\"Checkbox: A new component for …\\\".\"\n          - level: must-not\n            statement: \"Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand. `pnpm ds:version` updates them at release.\"\n      - kind: guidelines\n        for: agent\n        title: Changeset\n        items:\n          - level: must\n            statement: \"Run `pnpm changeset --minor @slash-universe/internal-app -m \\\"Checkbox: …\\\"`, then `pnpm ds:build` to add it to the changelog page.\"\n\n      # ---- Checklist ---------------------------------------------------------------------\n      - kind: steps\n        for: all\n        title: Checklist\n        description: Run these from the repo root, in order, before you commit.\n        ordered: true\n        items:\n          - title: \"`pnpm ds:build`\"\n            description: Regenerates the theme and the generated JSON, including the changelog.\n          - title: \"`pnpm ds:check`\"\n            description: Must pass. It validates every entry and link, checks that the spec tree covers every trait, and checks that the source is exported and has an entry.\n          - title: \"`pnpm typecheck`\"\n            description: Must pass for the system and the app.\n          - title: \"`pnpm lint`\"\n            description: Must pass.\n          - title: Review the page\n            description: \"Open the component's page in a local run (`pnpm dev:keys`), and check it in the light and dark themes and with the keyboard alone.\"\n          - title: Commit\n            description: Commit the source, export, entry, examples, skill line, changeset and generated files together.\n    uses:\n      - to: dialog\n      - to: menu\n      - to: select\n      - to: table\n      - to: button\n      - to: breadcrumbs\n      - to: spec-tree\n      - to: canvas-playground\n      - to: motion\n      - to: color.focus\n    refs:\n      - href: ../../../../.agents/skills/internal-app/SKILL.md\n        rel: relates-to\n        note: The skill points here for anything new in the system.\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -8551,7 +8551,7 @@
             "kind": "entry",
             "id": "new-component",
             "name": "New component",
-            "description": "How a component joins the system, from whether it should be a component at all to the commit. Start with the principles and the concepts; then each topic gives a short explanation, an example and its rules. Claude follows the same guide.",
+            "description": "A guide to adding a component to the system, from deciding whether you need one to committing it. Start with the principles and concepts. Each section after them covers one topic, with an example and its guidelines. Claude follows the same guide.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -8572,31 +8572,31 @@
                 "context": "slash.principles",
                 "for": "all",
                 "title": "Principles",
-                "description": "Six ideas behind every rule on this page.",
+                "description": "The ideas behind the guidelines on this page.",
                 "items": [
                   {
-                    "term": "Behavior comes from a primitive",
-                    "definition": "Base UI or React Aria already handles keys, focus and screen readers, and has been tested for it. The system adds the look and never rewrites that behavior."
+                    "term": "Build on primitives",
+                    "definition": "Base UI and React Aria handle keyboard interaction, focus and screen reader support, and they're well tested. We add the styling and leave their behavior as it is."
                   },
                   {
-                    "term": "Parts you can see",
-                    "definition": "Each piece people place is a part with a plain name, like `DialogTrigger` and `DialogPopup`. Read the JSX and you can picture the UI."
+                    "term": "Compose with parts",
+                    "definition": "A compound component is a set of named parts, like `DialogTrigger` and `DialogPopup`. Reading the JSX tells you what's on screen."
                   },
                   {
-                    "term": "The common case is one line",
-                    "definition": "A dialog's title is a slot you fill through a prop, not a part you place. Parts are for what people arrange themselves."
+                    "term": "Keep the common case simple",
+                    "definition": "Content that most uses need, like a dialog's title, goes in a prop. Parts are for content people arrange themselves."
                   },
                   {
-                    "term": "Gray until something happens",
-                    "definition": "Color only ever means a state, and every state, like hover, focus, disabled or invalid, looks the same in every component."
+                    "term": "Use color for status",
+                    "definition": "Components are grayscale. Color is reserved for status: info, success, warning and danger. Interaction states, like hover, focus and disabled, look the same in every component."
                   },
                   {
-                    "term": "Adjustable, as a last resort",
-                    "definition": "Every part takes `children` and `className`, so no screen gets stuck. Past layout, reaching for them is the last resort: a variant, a slot or a prop comes first."
+                    "term": "Flexible when needed",
+                    "definition": "Every part accepts `className` and `children`, so a screen is never blocked. Use them freely for layout. Use them to change how a component looks only as a last resort."
                   },
                   {
-                    "term": "Done means documented",
-                    "definition": "The entry, its examples and a changeset ship in the same commit as the code. Claude reads the entry before it builds with the component."
+                    "term": "Document as you build",
+                    "definition": "A component ships with its entry, examples and changeset in the same commit. Claude reads the entry before it builds with the component."
                   }
                 ]
               },
@@ -8605,63 +8605,67 @@
                 "context": "terms",
                 "for": "all",
                 "title": "Concepts",
-                "description": "The words this guide uses, each in a line.",
+                "description": "Terms used throughout this guide.",
                 "items": [
                   {
                     "term": "Component",
-                    "definition": "Something people place on a screen, with behavior of its own, like a checkbox, a menu or a toast. Parts that always go together, like a dialog's trigger and popup, make one component."
+                    "definition": "A reusable piece of UI with its own behavior and states, like Checkbox, Menu or Toast. A component can be made of several parts."
                   },
                   {
                     "term": "Pattern",
-                    "definition": "A guide to building a kind of page or block well, like a multistep form or a table of records: what goes in, in what order, and how it behaves. There's nothing to import. It's the judgment a designer brings, written down for people and for Claude."
+                    "definition": "A written guide to building a type of page or block, like a multistep form or a table of records. It covers what goes in, in what order, and how it behaves. A pattern has no code to import."
                   },
                   {
                     "term": "Primitive",
-                    "definition": "An unstyled part from a library that brings the behavior, like Base UI's `Menu` or React Aria's `Table`."
-                  },
-                  {
-                    "term": "Anatomy",
-                    "definition": "The pieces a component is made of, each with its tokens and sizes: its parts, its slots, and the elements it draws itself."
+                    "definition": "An unstyled component from a library, like Base UI's `Menu` or React Aria's `Table`. It provides the behavior: keyboard interaction, focus management and accessibility."
                   },
                   {
                     "term": "Part",
-                    "definition": "A piece you place in JSX, exported on its own, like `MenuTrigger`, `MenuPopup` or `MenuItem`. Only a compound component has parts."
+                    "definition": "One piece of a compound component that you place in JSX, like `MenuTrigger` or `MenuItem`. Each part is exported on its own."
                   },
                   {
                     "term": "Slot",
-                    "definition": "A place in a component you fill through a prop, like Button's `icon` or Page header's `actions`. It takes any content, not just text."
+                    "definition": "A prop that accepts content, like Button's `icon` or Page header's `actions`. A slot takes any element, not just text."
                   },
                   {
                     "term": "Prop",
-                    "definition": "An option on a part, like `variant`, `size` or `disabled`. A slot is a prop too, one that takes content."
+                    "definition": "A setting you pass to a component or part, like `variant`, `size` or `disabled`."
                   },
                   {
                     "term": "Variant",
-                    "definition": "A look picked with a prop, like `variant=\"ghost\"` or `size=\"sm\"`. A component's variants come from one `tv()` call."
+                    "definition": "A predefined style, set with the `variant` prop, like `ghost` or `danger`. A variant changes how a component looks, not how it behaves."
+                  },
+                  {
+                    "term": "Size",
+                    "definition": "A predefined height and spacing, set with the `size` prop: `sm`, `md` or `lg`."
                   },
                   {
                     "term": "State",
-                    "definition": "How it looks after something happens, like hover, keyboard focus, disabled, invalid, loading or open."
+                    "definition": "How a component looks in response to interaction or status, like hover, focus, disabled, invalid, loading or open."
+                  },
+                  {
+                    "term": "Anatomy",
+                    "definition": "The elements a component is made of: its parts, its slots and the elements it renders itself, each with its tokens and sizes."
                   },
                   {
                     "term": "Trait",
-                    "definition": "A variant, size or state as its entry writes it down, with how it looks."
+                    "definition": "A variant, size or state as recorded in the component's entry, with a description of how it looks."
                   },
                   {
                     "term": "Spec tree",
-                    "definition": "Every case a component supports, as a tree, each case linked to the canvas that shows it."
+                    "definition": "Every case a component must support, organized as a tree. Each case links to the example that shows it."
                   },
                   {
                     "term": "Canvas",
-                    "definition": "A live example on a component's page, with a title, a line on when to use it, and its code."
+                    "definition": "A live example on a component's page, with a title, a short description and its code."
                   },
                   {
                     "term": "Entry",
-                    "definition": "A component's documentation as data, in `manifest/`: what it is, its traits, its spec tree and its rules. Its page is built from it, and Claude reads it."
+                    "definition": "A component's documentation, stored as data in `manifest/`. The component's page is generated from it, and Claude reads it before using the component."
                   },
                   {
                     "term": "Changeset",
-                    "definition": "One line for the changelog, written with the change and in the same commit."
+                    "definition": "A one-line changelog note, committed together with the change."
                   }
                 ]
               },
@@ -8670,37 +8674,37 @@
                 "context": "anatomy",
                 "for": "all",
                 "title": "Anatomy",
-                "description": "A component lives in six places in the repo. It isn't done until it's in all six. Here's where they are for a checkbox.",
+                "description": "A component is spread across six files in the repo, and it's complete only when all six are in place. Here they are for a checkbox.",
                 "freeform": [
                   {
-                    "title": "In the repo",
+                    "title": "Files in the repo",
                     "body": "```text\nslash-universe/\n├─ systems/internal-app/\n│  ├─ src/components/checkbox.tsx              source\n│  ├─ src/runtime.ts                           export\n│  ├─ manifest/components/checkbox.dsds.yaml   entry\n│  └─ manifest/internal-app.dsds.yaml          lists the entry\n├─ apps/universe/app/design-systems/internal-app/\n│  └─ components/specimens.tsx                 examples\n├─ .agents/skills/internal-app/SKILL.md        skill\n└─ .changeset/<random-name>.md                 changeset\n```\n"
                   }
                 ],
                 "items": [
                   {
                     "term": "source",
-                    "definition": "`src/components/<name>.tsx`: its parts and their `tv()` styles, in one file. The file opens with a comment that says what the component is for and shows it in use."
+                    "definition": "`src/components/<name>.tsx`. The component's parts and their `tv()` styles, in one file. It starts with a comment that describes the component and shows it in use."
                   },
                   {
                     "term": "export",
-                    "definition": "Every part, its styles and its prop types, exported from `src/runtime.ts`. That's what the app imports from `@slash-universe/internal-app`, and what a published version's `runtime.js` bundles."
+                    "definition": "`src/runtime.ts`. Exports every part, its styles and its prop types. The app imports them from `@slash-universe/internal-app`, and each published version bundles them in `runtime.js`."
                   },
                   {
                     "term": "entry",
-                    "definition": "`manifest/components/<name>.dsds.yaml`, listed in the system file: its traits, spec tree, anatomy, guidelines for people and for agents, and what it uses."
+                    "definition": "`manifest/components/<name>.dsds.yaml`, listed in the system file. Holds the component's traits, spec tree, anatomy, guidelines and dependencies."
                   },
                   {
                     "term": "examples",
-                    "definition": "Its canvases on its page, one per variant, size or trait, and a playground when it has props worth turning."
+                    "definition": "`specimens.tsx` in the app. The canvases on the component's page: one per variant, size or state, and a playground when its props are worth exploring."
                   },
                   {
                     "term": "skill",
-                    "definition": "One line in `.agents/skills/internal-app/SKILL.md`, under its group: its parts and main props, so Claude finds it."
+                    "definition": "`.agents/skills/internal-app/SKILL.md`. One line under the component's group, with its parts and main props, so Claude can find it."
                   },
                   {
                     "term": "changeset",
-                    "definition": "One minor changeset that names it, in the same commit."
+                    "definition": "`.changeset/<random-name>.md`. A minor changeset that names the component."
                   }
                 ]
               },
@@ -8709,38 +8713,38 @@
                 "framing": "when-to-use",
                 "for": "all",
                 "title": "Component or pattern",
-                "description": "Start here. Most new things turn out to be a variant of a component the system already has. The rest are a new component, or not a component at all but a pattern: a guide to building a kind of page or block, like a multistep form.",
+                "description": "Check what you need before you build. Most requests turn out to be a new variant of an existing component. The rest are a new component, or a pattern: a written guide to building a type of page or block.",
                 "freeform": [
                   {
-                    "title": "Which is it?",
-                    "body": "```text\nDoes a component already do the job?\n├─ Yes, but it needs another look\n│    → a variant of that component      Button variant=\"danger\"\n└─ No\n   ├─ Something people place on a screen, with behavior of its own\n   │    → a component                   Checkbox, Menu, Toast\n   └─ A kind of page or block that takes judgment to build well\n        → a pattern, a guide            Multistep forms, tables of records\n```\n"
+                    "title": "What to build",
+                    "body": "```text\nDoes an existing component do the job?\n├─ Yes, but it needs a different style\n│    → a variant of that component      Button variant=\"danger\"\n└─ No\n   ├─ A reusable piece of UI with its own behavior\n   │    → a component                   Checkbox, Menu, Toast\n   └─ A type of page or block that combines components\n        → a pattern                     Multistep form, table of records\n```\n"
                   }
                 ],
                 "items": [
                   {
                     "id": "variant-first",
                     "level": "should",
-                    "statement": "Look for a component that already does the job before making one. A new look for the same behavior is a variant, not a component."
+                    "statement": "Check whether an existing component does the job before you create one. If it only needs a different style, add a variant."
                   },
                   {
                     "id": "component",
                     "level": "should",
-                    "statement": "Make a component for something people place on a screen, a control or a surface with its own behavior and states, like a checkbox or a toast. Parts that always go together, like a dialog's trigger and popup, make one component."
+                    "statement": "Create a component for a reusable control or surface with its own behavior and states, like a checkbox or a toast. Pieces that always appear together, like a dialog's trigger and popup, belong to one component."
                   },
                   {
                     "id": "pattern",
                     "level": "should",
-                    "statement": "Write a pattern, not a component, for a kind of page or block that takes several components and a designer's judgment to get right: the steps and sections of a long form, or which columns a table shows, in what order, and what sorts and filters. A pattern is a guide with examples that people and Claude follow when they build one. There's nothing to import."
+                    "statement": "Write a pattern for a type of page or block that combines several components and needs design judgment, like the steps of a long form, or a table's columns, sorting and filters. A pattern is a written guide with examples, for people and Claude. It has no code to import."
                   },
                   {
                     "id": "pattern-as-component",
                     "level": "should-not",
-                    "statement": "Turn a pattern into a component that lays every case out one way, like a `MultistepForm`. Each screen puts the system's components together itself, following the pattern."
+                    "statement": "Turn a pattern into a component, like a `MultistepForm`. It forces every case into one layout. Screens should compose the system's components by following the pattern instead."
                   },
                   {
                     "id": "names",
                     "level": "should",
-                    "statement": "Name it what shadcn, Base UI and Geist call it, so people and Claude find it, like Checkbox, Toast or Skeleton. A name the system already uses keeps its meaning."
+                    "statement": "Use the name shadcn/ui, Base UI and Geist use, like Checkbox, Toast or Skeleton, so people and Claude can find it. Don't give a name the system already uses a new meaning."
                   }
                 ]
               },
@@ -8751,7 +8755,7 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Put a component in `src/components/`, with its entry in `manifest/components/` (`kind: component`)."
+                    "statement": "Put a component in `src/components/` and its entry in `manifest/components/`, with `kind: component`."
                   },
                   {
                     "level": "must",
@@ -8760,7 +8764,7 @@
                         "to": "new-component#pattern"
                       }
                     ],
-                    "statement": "When it's a pattern, stop and say so. This guide is for components; patterns don't have a guide of their own yet."
+                    "statement": "If the request is for a pattern, stop and say so. This guide covers components only; patterns don't have a guide yet."
                   },
                   {
                     "level": "must",
@@ -8769,7 +8773,7 @@
                         "to": "new-component#variant-first"
                       }
                     ],
-                    "statement": "Read the skill and search `src/components/` before writing a component. When one nearly does the job, propose a variant and ask."
+                    "statement": "Read the skill and search `src/components/` before writing a component. If an existing one nearly fits, propose a variant and ask."
                   }
                 ]
               },
@@ -8777,40 +8781,40 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Primitive",
-                "description": "A primitive is an unstyled part from a library that already does the hard work: keys, focus, and what a screen reader says. The system only adds the look.",
+                "description": "A primitive is an unstyled component from a library. It handles keyboard interaction, focus and screen reader support. We add the styling.",
                 "freeform": [
                   {
-                    "title": "Which primitive?",
-                    "body": "```text\nDoes it need behavior, like keys, focus, or opening and closing?\n├─ No\n│    → a plain element                  Skeleton, Kbd\n└─ Yes\n   ├─ Base UI has a part for it\n   │    → Base UI                       Menu, Dialog, Checkbox, Toast\n   └─ Only React Aria has one\n        → React Aria                    Table, Calendar, Tree\n```\n"
+                    "title": "Which primitive to use",
+                    "body": "```text\nDoes it need behavior, like keyboard support, focus, or opening and closing?\n├─ No\n│    → a plain element                  Skeleton, Kbd\n└─ Yes\n   ├─ Base UI has a primitive for it\n   │    → Base UI                       Menu, Dialog, Checkbox, Toast\n   └─ Only React Aria has one\n        → React Aria                    Table, Calendar, Tree\n```\n"
                   }
                 ],
                 "items": [
                   {
                     "id": "base-ui-first",
                     "level": "must",
-                    "statement": "Build on Base UI first. It has most of what a component needs, like menus, dialogs, popovers, fields, checkboxes, sliders, toasts and toggles.",
+                    "statement": "Build on Base UI first. It covers most components, including menus, dialogs, popovers, fields, checkboxes, sliders, toasts and toggles.",
                     "example": {
-                      "title": "Switch, on Base UI's switch",
+                      "title": "A switch built on Base UI",
                       "description": "```tsx\nimport { Switch as Base } from \"@base-ui/react/switch\";\n\nexport function Switch(props: SwitchProps) {\n  return (\n    <Base.Root className=\"… data-checked:bg-inverse-primary\" {...props}>\n      <Base.Thumb className=\"… data-checked:translate-x-3\" />\n    </Base.Root>\n  );\n}\n```\n"
                     }
                   },
                   {
                     "id": "react-aria",
                     "level": "should",
-                    "statement": "Use React Aria Components where Base UI has no primitive, like a table or grid with selection and sorting, a calendar, a tree, or drag and drop. Table is the example."
+                    "statement": "Use React Aria Components when Base UI has no primitive, like a table or grid with selection and sorting, a calendar, a tree, or drag and drop. Table is built this way."
                   },
                   {
                     "id": "one-primitive",
                     "level": "must-not",
-                    "statement": "Build one component on both Base UI and React Aria, or write behavior by hand that a primitive already has, like focus trapping, typeahead or arrow keys between items.",
+                    "statement": "Mix Base UI and React Aria in one component, or rebuild behavior a primitive already provides, like focus trapping, typeahead or arrow-key navigation.",
                     "example": {
-                      "title": "Arrow keys by hand",
+                      "title": "Arrow keys handled by hand",
                       "description": "```tsx\nfunction onKeyDown(event: KeyboardEvent) {\n  if (event.key === \"ArrowDown\") focusNext();\n  if (event.key === \"ArrowUp\") focusPrevious();\n}\n```\n"
                     }
                   },
                   {
                     "level": "may",
-                    "statement": "Use a plain element for something with no behavior, like a skeleton or a key hint."
+                    "statement": "Use a plain HTML element for a component with no behavior, like a skeleton or a keyboard hint."
                   }
                 ]
               },
@@ -8826,11 +8830,11 @@
                         "to": "new-component#base-ui-first"
                       }
                     ],
-                    "statement": "Import each Base UI part from its own path and name it `Base`, like `import { Menu as Base } from \"@base-ui/react/menu\"`. A second primitive in the same file keeps its own name, like `ToggleGroup`."
+                    "statement": "Import each Base UI part from its own path as `Base`, like `import { Menu as Base } from \"@base-ui/react/menu\"`. If the file uses a second primitive, keep that one's own name, like `ToggleGroup`."
                   },
                   {
                     "level": "must",
-                    "statement": "Read Base UI's docs for the version pinned in the system's `package.json` before using a part's API, and keep it pinned."
+                    "statement": "Read Base UI's docs for the version pinned in the system's `package.json` before using a part's API. Keep the version pinned."
                   },
                   {
                     "level": "should",
@@ -8839,7 +8843,7 @@
                         "to": "new-component#react-aria"
                       }
                     ],
-                    "statement": "Import React Aria parts from `react-aria-components` with an `Aria` prefix, like `Table as AriaTable`, and style them from their `data-*` states."
+                    "statement": "Import React Aria parts from `react-aria-components` with an `Aria` prefix, like `Table as AriaTable`, and style them with their `data-*` attributes."
                   },
                   {
                     "level": "may",
@@ -8848,7 +8852,7 @@
                         "to": "new-component#one-primitive"
                       }
                     ],
-                    "statement": "Use another of the system's components inside, like a Tooltip in a table cell or an Avatar in a dialog's header. That isn't mixing primitives."
+                    "statement": "Use the system's other components inside yours, like a Tooltip in a table cell or an Avatar in a dialog header. This doesn't count as mixing primitives."
                   }
                 ]
               },
@@ -8856,46 +8860,46 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Parts, slots and props",
-                "description": "Three ways to put a component together. Parts are pieces you place in JSX, like `DialogTrigger`; only a component whose pieces sit apart, like a trigger and its popup, has them. Slots are places you fill through a prop, like Button's `icon`. Props set the rest, like `variant`. Whatever most uses need is a slot or a prop, so the common case stays short.",
+                "description": "A component's API is made of parts, slots and props. Parts are pieces you place in JSX, like `DialogTrigger`; only compound components have them. Slots are props that accept content, like Button's `icon`. Other props set options, like `variant`. Put what most uses need in a slot or a prop, so the common case stays short.",
                 "freeform": [
                   {
-                    "title": "Dialog, part by part",
-                    "body": "```text\nDialog                  holds open and closed\n├─ DialogTrigger        opens it: render={<Button>Delete</Button>}\n└─ DialogPopup          the card; title and description are slots\n   ├─ DialogBody        what it's about\n   ├─ DialogActions     its buttons\n   │  └─ DialogClose    closes it: render={<Button>Cancel</Button>}\n   └─ DialogTray        one message under the card, in a tone\n```\n"
+                    "title": "Dialog parts",
+                    "body": "```text\nDialog                  manages the open state\n├─ DialogTrigger        opens the dialog: render={<Button>Delete</Button>}\n└─ DialogPopup          the card; title and description are slots\n   ├─ DialogBody        the content\n   ├─ DialogActions     the buttons\n   │  └─ DialogClose    closes the dialog: render={<Button>Cancel</Button>}\n   └─ DialogTray        an optional message below the card\n```\n"
                   },
                   {
-                    "title": "Button, slot by slot",
-                    "body": "```text\nButton                  the button itself; className goes here\n├─ icon                 slot: an icon, or a spinner while it loads\n├─ children             the label\n└─ iconEnd              slot: a caret or an arrow\n```\n"
+                    "title": "Button slots",
+                    "body": "```text\nButton                  the button; accepts className\n├─ icon                 slot: a leading icon, replaced by a spinner while loading\n├─ children             the label\n└─ iconEnd              slot: a trailing icon, like a caret or an arrow\n```\n"
                   }
                 ],
                 "items": [
                   {
                     "id": "flat-parts",
                     "level": "must",
-                    "statement": "Name parts flat, the component's name and then the part's, each one exported: `Dialog`, `DialogTrigger`, `DialogPopup`. No dotted parts like `Dialog.Popup`."
+                    "statement": "Name each part with the component's name followed by the part's, and export each one: `Dialog`, `DialogTrigger`, `DialogPopup`. Don't use dot notation, like `Dialog.Popup`."
                   },
                   {
                     "id": "part-names",
                     "level": "should",
-                    "statement": "Reuse the part names the system has, so every component reads alike. `Trigger` opens, `Popup` floats, `Body` holds the content, `Actions` the buttons, `Close` closes, `Item` is one row, `Group` and `GroupLabel` gather rows, `Separator` divides them."
+                    "statement": "Reuse the system's part names, so every component reads the same way: `Trigger` opens, `Popup` floats, `Body` holds the content, `Actions` holds the buttons, `Close` closes, `Item` is one row, `Group` and `GroupLabel` group rows, and `Separator` divides them."
                   },
                   {
                     "id": "slot-names",
                     "level": "should",
-                    "statement": "Name a slot for what goes in it, like `icon`, `iconEnd`, `title`, `description`, `meta` or `actions`, and let it take any content, not just text."
+                    "statement": "Name a slot after its content, like `icon`, `iconEnd`, `title`, `description`, `meta` or `actions`. Accept any element, not just text."
                   },
                   {
                     "id": "prop-for-common-case",
                     "level": "should",
-                    "statement": "Give the common case a slot or a prop, not a part. A dialog's title is a slot of `DialogPopup`, a button's icon is its `icon` slot, a menu item's shortcut is `meta`. Make it a part when people arrange it themselves, or when there can be many.",
+                    "statement": "Use a slot or a prop for common content, not a part. A dialog's title is a slot on `DialogPopup`, a button's icon is its `icon` slot, and a menu item's shortcut is `meta`. Use a part when people arrange the content themselves, or when there can be several.",
                     "example": {
-                      "title": "The title and description are slots",
-                      "description": "```tsx\n<DialogPopup\n  title=\"Delete canvas?\"\n  description=\"Its comments go with it.\"\n>\n  <DialogActions>…</DialogActions>\n</DialogPopup>\n```\n"
+                      "title": "Title and description as slots",
+                      "description": "```tsx\n<DialogPopup\n  title=\"Delete canvas?\"\n  description=\"Its comments are deleted too.\"\n>\n  <DialogActions>…</DialogActions>\n</DialogPopup>\n```\n"
                     }
                   },
                   {
                     "id": "part-for-prop",
                     "level": "should-not",
-                    "statement": "Make a part for what a slot can hold, so every use repeats the same wrapper.",
+                    "statement": "Create a part for content a slot can hold. Every use then repeats the same wrapper.",
                     "example": {
                       "title": "A header part in every dialog",
                       "description": "```tsx\n<DialogPopup>\n  <DialogHeader>\n    <DialogTitle>Delete canvas?</DialogTitle>\n    <DialogDescription>…</DialogDescription>\n  </DialogHeader>\n</DialogPopup>\n```\n"
@@ -8904,16 +8908,16 @@
                   {
                     "id": "render-prop",
                     "level": "must",
-                    "statement": "Let a trigger take its control through `render`, so a Button or IconButton opens it and keeps its own look.",
+                    "statement": "Let a trigger take its control through the `render` prop, so a Button or IconButton can open it and keep its own style.",
                     "example": {
-                      "title": "The button is the trigger",
+                      "title": "A button as the trigger",
                       "description": "```tsx\n<MenuTrigger render={<Button>Sort</Button>} />\n```\n"
                     }
                   },
                   {
                     "id": "nested-trigger",
                     "level": "must-not",
-                    "statement": "Put a control inside a trigger. It nests a button in a button, which a keyboard and a screen reader both trip on.",
+                    "statement": "Put a control inside a trigger. It nests a button inside a button, which breaks keyboard and screen reader support.",
                     "example": {
                       "title": "A button inside the trigger",
                       "description": "```tsx\n<MenuTrigger>\n  <Button>Sort</Button>\n</MenuTrigger>\n```\n"
@@ -8922,18 +8926,18 @@
                   {
                     "id": "adjustable",
                     "level": "must",
-                    "statement": "Let every part take `className`, and `children` wherever content goes, like a button's label or a dialog's body, so no screen gets stuck. Use `className` for layout, like `ml-auto` or `w-64`.",
+                    "statement": "Accept `className` on every part, and `children` wherever there's content, like a button's label or a dialog's body. Use `className` for layout, like `ml-auto` or `w-64`.",
                     "example": {
-                      "title": "Layout through className",
+                      "title": "Layout with className",
                       "description": "```tsx\n<Input\n  aria-label=\"Search people\"\n  className=\"w-64\"\n/>\n```\n"
                     }
                   },
                   {
                     "id": "restyle",
                     "level": "should-not",
-                    "statement": "Restyle a component through `className` or `children`, like its color, height or text style. It's the last resort, for a one-off the system can't do yet: reach for a variant, a slot or a prop first, and when the same override comes up twice, make it a variant.",
+                    "statement": "Change a component's style through `className` or `children`, like its color, height or text style. Use this only as a last resort, for a one-off case the system doesn't support yet. Try a variant, slot or prop first, and if the same override appears twice, make it a variant.",
                     "example": {
-                      "title": "A danger button by hand",
+                      "title": "A custom danger button",
                       "description": "```tsx\n<Button className=\"h-10 bg-danger text-label-16\">\n  Delete canvas\n</Button>\n```\n"
                     }
                   }
@@ -8951,7 +8955,7 @@
                         "to": "new-component#flat-parts"
                       }
                     ],
-                    "statement": "Export a Base UI part that needs no styling as it is, like `export const DialogTrigger = Base.Trigger`. Wrap the parts that take the system's look in a function with the system's props."
+                    "statement": "Export a Base UI part that needs no styling as it is, like `export const DialogTrigger = Base.Trigger`. Wrap a part that needs the system's styles in a function with the system's props."
                   },
                   {
                     "level": "must",
@@ -8960,7 +8964,7 @@
                         "to": "new-component#render-prop"
                       }
                     ],
-                    "statement": "For a part of your own that can render as something else, like a crumb that's a Next `Link`, use Base UI's `useRender` and `mergeProps`, as `Breadcrumb` does."
+                    "statement": "For your own part that can render as another element, like a breadcrumb rendered as a Next `Link`, use Base UI's `useRender` and `mergeProps`, as `Breadcrumb` does."
                   },
                   {
                     "level": "must",
@@ -8969,23 +8973,23 @@
                         "to": "new-component#adjustable"
                       }
                     ],
-                    "statement": "Take `className` as a plain string and pass it last, `styles({ variant, size, className })` or `cn(styles(), className)`, so it wins over the part's own classes. Type `children` and every slot as `ReactNode`."
+                    "statement": "Accept `className` as a string and apply it last, `styles({ variant, size, className })` or `cn(styles(), className)`, so it overrides the part's own classes. Type `children` and every slot as `ReactNode`."
                   },
                   {
                     "level": "should",
-                    "statement": "Type a part's props from its primitive's, replacing what the system decides: `Omit<Base.Item.Props, \"className\"> & { className?: string; … }`. Give each prop of your own a one-line doc comment, and export the type as `<Part>Props`."
+                    "statement": "Base a part's props on its primitive's props, minus what the system controls: `Omit<Base.Item.Props, \"className\"> & { className?: string; … }`. Give each prop you add a one-line doc comment, and export the type as `<Part>Props`."
                   },
                   {
                     "level": "should",
-                    "statement": "Use the prop names the system has: `variant`, `size`, `tone`, `label`, `disabled`, `invalid`, `loading`, and for slots `icon`, `iconEnd`, `title`, `description`, `meta`, `actions`. A yes-or-no prop reads as a state, `open`, not `isOpen`."
+                    "statement": "Use the system's prop names: `variant`, `size`, `tone`, `label`, `disabled`, `invalid` and `loading`, and for slots `icon`, `iconEnd`, `title`, `description`, `meta` and `actions`. Name a boolean prop as a state, like `open`, not `isOpen`."
                   },
                   {
                     "level": "may",
-                    "statement": "Take items as data when they're all alike, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators."
+                    "statement": "Accept items as data when they all have the same shape, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators."
                   },
                   {
                     "level": "should",
-                    "statement": "Open the file with a comment: what it's for in a sentence, then its parts in use, as `dialog.tsx` does. Add `\"use client\"` when the file uses state, effects or context itself."
+                    "statement": "Start the file with a comment: one sentence on what the component is for, then an example of its parts in use, as `dialog.tsx` does. Add `\"use client\"` when the file uses state, effects or context."
                   }
                 ]
               },
@@ -8993,22 +8997,22 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Variants and sizes",
-                "description": "A variant is a look you pick with a prop, like `variant=\"ghost\"` or `size=\"sm\"`. A component's variants all come from one `tv()` call, written in the system's tokens.",
+                "description": "Variants and sizes are predefined styles you set with props, like `variant=\"ghost\"` or `size=\"sm\"`. All of a component's variants and sizes are defined in one `tv()` call, using the system's tokens.",
                 "items": [
                   {
                     "id": "variant-names",
                     "level": "should",
-                    "statement": "Give it only the variants its uses need. Name a variant for its job when it has one (`cta`, `ghost`, `danger`), and for its look only when it hasn't (`outlined`). `default` is the one most uses take."
+                    "statement": "Add only the variants real uses need. Name a variant for its purpose when it has one, like `cta`, `ghost` or `danger`, and for its appearance only when it doesn't, like `outlined`. Use `default` for the most common one."
                   },
                   {
                     "id": "sizes",
                     "level": "should",
-                    "statement": "Use `sm`, `md` and `lg`, the control heights 28, 32 and 36px, with `md` as the default. `xs`, 24px, is for an icon button inside text."
+                    "statement": "Use `sm`, `md` and `lg` for control heights of 28, 32 and 36px, with `md` as the default. Use `xs`, 24px, only for an icon button inside text."
                   },
                   {
                     "id": "tone-is-state",
                     "level": "must",
-                    "statement": "Color it only through `tone`, and only for a state: info, success, warning or danger. Otherwise it's gray.",
+                    "statement": "Add color only through the `tone` prop, and only to show a status: info, success, warning or danger. Everything else stays grayscale.",
                     "refs": [
                       {
                         "to": "color#color-means-state",
@@ -9019,7 +9023,7 @@
                   {
                     "id": "line-up",
                     "level": "should",
-                    "statement": "Size a control like the controls beside it, so a row of Input, Select and Button lines up."
+                    "statement": "Match the size of neighboring controls, so a row of Input, Select and Button lines up."
                   }
                 ]
               },
@@ -9030,15 +9034,15 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Write styles with `tv()` and join classes with `cn()`, both from `src/lib/tv.ts`, never from `tailwind-variants`, `clsx` or a template string. They know the system's text styles, sizes and materials, so a later class replaces an earlier one of its kind."
+                    "statement": "Write styles with `tv()` and combine classes with `cn()`, both from `src/lib/tv.ts`. Don't import `tailwind-variants` or `clsx`, or build class strings with template literals. These helpers know the system's text styles, sizes and materials, so a later class replaces an earlier one of the same kind."
                   },
                   {
                     "level": "should",
-                    "statement": "Use `tv()`'s `slots` for a component that styles several elements together, as `dialogTrayStyles` does, and name them after its anatomy. They're how it's styled, not slots people fill. Set `defaultVariants` there, not as default props. Export the styles as `<name>Styles` when something else needs the look, like `buttonStyles` on a link."
+                    "statement": "Use `tv()` slots when a component styles several elements together, as `dialogTrayStyles` does, and name them after its anatomy. They're internal style names, not slots people fill. Set `defaultVariants` in `tv()`, not as default props. Export the styles as `<name>Styles` when something else needs the same look, like `buttonStyles` on a link."
                   },
                   {
                     "level": "must",
-                    "statement": "Use only the system's utilities: its colors, text styles (`text-label-14-medium`), sizes (`h-control-md`, `size-icon-md`), radii and materials, and Tailwind's 4px spacing steps. No hex, no `--palette-*`, no `font-medium` or `text-sm`.",
+                    "statement": "Use only the system's utilities: its colors, text styles (`text-label-14-medium`), sizes (`h-control-md`, `size-icon-md`), radii and materials, and Tailwind's 4px spacing steps. No hex values, `--palette-*` variables, `font-medium` or `text-sm`.",
                     "refs": [
                       {
                         "to": "color#semantic-only",
@@ -9052,7 +9056,7 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Reuse the shared classes in `src/lib/styles.ts`: `floating` and `popupMotion` for popups, `listItem`, `listIcon` and `listLabel` for rows, `fieldFrame`, `fieldSize` and `fieldFocus` for fields. Move a class there when a second component needs it."
+                    "statement": "Reuse the shared classes in `src/lib/styles.ts`: `floating` and `popupMotion` for popups, `listItem`, `listIcon` and `listLabel` for rows, and `fieldFrame`, `fieldSize` and `fieldFocus` for fields. Move a class there when a second component needs it."
                   }
                 ]
               },
@@ -9060,17 +9064,17 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "States",
-                "description": "Every control shows hover, keyboard focus, disabled, invalid and loading the same way, so people learn them once.",
+                "description": "Every control shows hover, focus, disabled, invalid and loading the same way, so people only have to learn them once.",
                 "items": [
                   {
                     "id": "hover-press",
                     "level": "must",
-                    "statement": "On hover the fill steps up one level, and on press one more: `bg-tertiary` then `bg-muted` on a bordered control, `bg-muted` then `bg-selected` on a ghost one."
+                    "statement": "On hover, raise the background one step, and one more on press: `bg-tertiary` then `bg-muted` on a bordered control, and `bg-muted` then `bg-selected` on a ghost one."
                   },
                   {
                     "id": "focus-ring",
                     "level": "must",
-                    "statement": "Show keyboard focus with the system's ring, 2px in the focus color and 2px outside the control, or just inside a field's border. Only the keyboard shows it; a click doesn't.",
+                    "statement": "Show keyboard focus with the system's focus ring, 2px in the focus color, drawn 2px outside the control or just inside a field's border. Show it for keyboard focus only, not on click.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9084,12 +9088,12 @@
                   {
                     "id": "disabled",
                     "level": "must",
-                    "statement": "Show disabled as `text-disabled` on a quieter fill, with no hover. When the reason isn't plain, say why next to it."
+                    "statement": "Show disabled with `text-disabled` on a lighter background, and no hover. If the reason isn't obvious, explain it nearby."
                   },
                   {
                     "id": "invalid",
                     "level": "must",
-                    "statement": "Show invalid as a `border-danger` frame, with an error under it, through a Field, that says what's wrong and how to fix it. Red alone never says it.",
+                    "statement": "Show invalid with a `border-danger` border and an error message below it, through a Field. The message says what's wrong and how to fix it. Don't rely on red alone.",
                     "refs": [
                       {
                         "to": "field",
@@ -9100,7 +9104,7 @@
                   {
                     "id": "loading",
                     "level": "should",
-                    "statement": "Show loading as a spinner in place of the leading icon. The control keeps its colors and blocks clicks, so the action can't run twice. Loading and disabled never go together.",
+                    "statement": "Show loading with a spinner in place of the leading icon. The control keeps its colors and ignores clicks, so the action can't run twice. Don't combine loading and disabled.",
                     "refs": [
                       {
                         "to": "button#loading",
@@ -9111,7 +9115,7 @@
                   {
                     "id": "open-selected",
                     "level": "should",
-                    "statement": "Keep a trigger's pressed fill while its popup is open. Show a selected or checked item with a check, a fill or a mark, never with color alone."
+                    "statement": "Keep a trigger's pressed background while its popup is open. Show a selected or checked item with a check, a background or a mark, never with color alone."
                   }
                 ]
               },
@@ -9122,7 +9126,7 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Style states from the primitive's data attributes: Base UI's `data-disabled`, `data-highlighted`, `data-checked`, `data-pressed`, `data-popup-open` and `data-invalid`; React Aria's `data-hovered`, `data-pressed`, `data-selected` and `data-focus-visible`."
+                    "statement": "Style states with the primitive's data attributes: Base UI's `data-disabled`, `data-highlighted`, `data-checked`, `data-pressed`, `data-popup-open` and `data-invalid`, and React Aria's `data-hovered`, `data-pressed`, `data-selected` and `data-focus-visible`."
                   },
                   {
                     "level": "must",
@@ -9131,7 +9135,7 @@
                         "to": "new-component#focus-ring"
                       }
                     ],
-                    "statement": "Leave focus to the base `:focus-visible` ring and change only its offset or radius, like `focus-visible:-outline-offset-1`. Never put `outline-none` on something that takes focus: in Tailwind 4 it turns the ring off. A React Aria part draws the ring from `data-focus-visible` with `outline-solid`, as Table does; a field uses `fieldFocus`."
+                    "statement": "Rely on the base `:focus-visible` ring and only adjust its offset or radius, like `focus-visible:-outline-offset-1`. Never add `outline-none` to a focusable element: in Tailwind 4 it removes the ring. React Aria parts draw the ring from `data-focus-visible` with `outline-solid`, as Table does. Fields use `fieldFocus`."
                   },
                   {
                     "level": "must",
@@ -9140,7 +9144,7 @@
                         "to": "new-component#loading"
                       }
                     ],
-                    "statement": "Mark loading with `aria-busy` and `data-loading`, and stop the action in its handler rather than with `disabled`, so the control keeps focus. Spin the icon with `motion-safe:animate-spin`."
+                    "statement": "Mark loading with `aria-busy` and `data-loading`, and block the action in its handler instead of with `disabled`, so the control keeps focus. Spin the icon with `motion-safe:animate-spin`."
                   },
                   {
                     "level": "should",
@@ -9149,7 +9153,7 @@
                         "to": "new-component#invalid"
                       }
                     ],
-                    "statement": "Set `aria-invalid` on the control, or `invalid` on its Field, and style invalid from it, as `fieldFrame` does."
+                    "statement": "Set `aria-invalid` on the control, or `invalid` on its Field, and style the invalid state from it, as `fieldFrame` does."
                   }
                 ]
               },
@@ -9157,7 +9161,7 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Accessibility",
-                "description": "What every component owes people on a keyboard or a screen reader. Most of it comes with the primitive; the rest is mostly names, and never saying something with color alone. Each component's own accessibility rules sharpen these.",
+                "description": "Every component must work with a keyboard and a screen reader. The primitive provides most of this. The rest is mostly about names, and never relying on color alone. Each component's own accessibility guidelines build on these.",
                 "tags": [
                   "accessibility"
                 ],
@@ -9165,7 +9169,7 @@
                   {
                     "id": "names",
                     "level": "must",
-                    "statement": "Give every control a name: a visible label through a Field, or a `label` on an icon-only control, which its tooltip shows.",
+                    "statement": "Give every control an accessible name: a visible label through a Field, or a `label` prop on an icon-only control, which its tooltip also shows.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9214,14 +9218,14 @@
                       }
                     ],
                     "example": {
-                      "title": "An icon button says what it does",
+                      "title": "An icon button with a label",
                       "description": "```tsx\n<IconButton icon={<Trash />} label=\"Delete comment\" />\n```\n"
                     }
                   },
                   {
                     "id": "unnamed",
                     "level": "must-not",
-                    "statement": "Leave an icon-only control without a name. A screen reader only says \"button\".",
+                    "statement": "Leave an icon-only control without a name. Screen readers announce it only as \"button\".",
                     "tags": [
                       "accessibility"
                     ],
@@ -9233,7 +9237,7 @@
                   {
                     "id": "keyboard",
                     "level": "must",
-                    "statement": "Make everything work from the keyboard alone, in reading order. The spec tree's Keyboard branch lists the component's keys.",
+                    "statement": "Make every interaction work with the keyboard alone, in reading order. List the component's keys in the Keyboard branch of its spec tree.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9253,7 +9257,7 @@
                   {
                     "id": "focus-moves",
                     "level": "must",
-                    "statement": "Move focus into a popup or a dialog when it opens, and back to its trigger when it closes.",
+                    "statement": "Move focus into a popup or dialog when it opens, and return it to the trigger when it closes.",
                     "tags": [
                       "accessibility"
                     ]
@@ -9261,7 +9265,7 @@
                   {
                     "id": "tooltips",
                     "level": "must",
-                    "statement": "Attach a tooltip to something that takes focus, and keep anything people need out of it.",
+                    "statement": "Attach a tooltip only to an element that can take focus, and don't put essential information in it.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9279,7 +9283,7 @@
                   {
                     "id": "color-alone",
                     "level": "must",
-                    "statement": "Say a state with a word or an icon too, never with color alone.",
+                    "statement": "Show a state with text or an icon as well as color.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9296,14 +9300,14 @@
                       }
                     ],
                     "example": {
-                      "title": "The dot has a word beside it",
+                      "title": "A status dot with a label",
                       "description": "```tsx\n<Badge dot=\"danger\">Changes requested</Badge>\n```\n"
                     }
                   },
                   {
                     "id": "contrast",
                     "level": "should",
-                    "statement": "Keep text people need to read in primary or secondary. Tertiary is for meta, like counts and timestamps, on primary and secondary backgrounds only.",
+                    "statement": "Use primary or secondary text for anything people need to read. Use tertiary only for metadata, like counts and timestamps, and only on primary and secondary backgrounds.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9317,7 +9321,7 @@
                   {
                     "id": "target-size",
                     "level": "should",
-                    "statement": "Make every target at least 24px square, the smallest control.",
+                    "statement": "Make every target at least 24 by 24px, the size of the smallest control.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9331,7 +9335,7 @@
                   {
                     "id": "announce",
                     "level": "should",
-                    "statement": "Announce what changes away from focus, like a toast or a saved state, through a live region.",
+                    "statement": "Announce changes that happen away from focus, like a toast or a saved status, through a live region.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9354,7 +9358,7 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Keep the roles, states and keys the primitive gives. Don't override `role` or `tabIndex`, or stop its key events."
+                    "statement": "Keep the roles, states and keyboard handling the primitive provides. Don't override `role` or `tabIndex`, or stop its key events."
                   },
                   {
                     "level": "must",
@@ -9363,11 +9367,11 @@
                         "to": "new-component#names"
                       }
                     ],
-                    "statement": "Make the name a required prop when there's no visible label, like `label` on `IconButton`, and pass it on as `aria-label`. Mark decorative icons `aria-hidden`."
+                    "statement": "When there's no visible label, make the name a required prop, like `label` on `IconButton`, and pass it on as `aria-label`. Mark decorative icons `aria-hidden`."
                   },
                   {
                     "level": "should",
-                    "statement": "Tag a component's accessibility rules `tags: [accessibility]`, so they're found with these."
+                    "statement": "Tag a component's accessibility guidelines with `tags: [accessibility]`, so they're listed with these."
                   }
                 ]
               },
@@ -9375,12 +9379,12 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Motion",
-                "description": "Motion shows what changed, then gets out of the way: hover and press in 120ms, a popup fading in over 200ms. Nothing bounces or slides.",
+                "description": "Motion shows what changed, then gets out of the way. Hover and press take 120ms, and a popup fades in over 200ms. Nothing bounces or slides.",
                 "items": [
                   {
                     "id": "durations",
                     "level": "should",
-                    "statement": "Use fast, 120ms, for hover and press, and base, 200ms, for a popup opening and closing, both with the standard easing.",
+                    "statement": "Use the fast duration, 120ms, for hover and press, and the base duration, 200ms, for popups opening and closing. Both use the standard easing.",
                     "refs": [
                       {
                         "to": "motion#use-fast-120ms-for-hover-and-press-feedback-base-200ms-for-menus-popovers-and-dialogs",
@@ -9391,12 +9395,12 @@
                   {
                     "id": "popups",
                     "level": "should",
-                    "statement": "Fade a popup in from where it opens, scaling up from 98%. Nothing slides far, bounces or springs."
+                    "statement": "Fade a popup in from its origin, scaling up from 98%. Don't slide it far, bounce it or spring it."
                   },
                   {
                     "id": "reduced-motion",
                     "level": "must",
-                    "statement": "Respect reduced motion. Fades stay; scale and movement go.",
+                    "statement": "Respect the reduced motion setting. Keep fades, and remove scaling and movement.",
                     "tags": [
                       "accessibility"
                     ],
@@ -9409,7 +9413,7 @@
                   },
                   {
                     "level": "should-not",
-                    "statement": "Make people wait for motion. It follows what they did and never holds it up."
+                    "statement": "Make people wait for an animation to finish. Motion follows their action and never delays it."
                   }
                 ]
               },
@@ -9425,7 +9429,7 @@
                         "to": "new-component#popups"
                       }
                     ],
-                    "statement": "Use `popupMotion` from `src/lib/styles.ts` on anything that floats, and `transition` for a state change. Add `duration-(--duration-base)` only for base."
+                    "statement": "Use `popupMotion` from `src/lib/styles.ts` on anything that floats, and `transition` for state changes. Add `duration-(--duration-base)` only for the base duration."
                   },
                   {
                     "level": "must",
@@ -9434,7 +9438,7 @@
                         "to": "new-component#reduced-motion"
                       }
                     ],
-                    "statement": "Put scale and movement behind `motion-safe:`, like `motion-safe:active:scale-97` and `motion-safe:animate-spin`."
+                    "statement": "Put scaling and movement behind `motion-safe:`, like `motion-safe:active:scale-97` and `motion-safe:animate-spin`."
                   }
                 ]
               },
@@ -9442,29 +9446,29 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Entry",
-                "description": "The entry is the component's documentation as data. Its page is built from it, Claude reads it before building with the component, and `pnpm ds:check` checks most of it. Here's the start of one, and the spec tree it would have.",
+                "description": "An entry is a component's documentation, stored as data. The component's page is generated from it, Claude reads it before using the component, and `pnpm ds:check` validates it. Below are the start of an entry and the spec tree it would have.",
                 "freeform": [
                   {
-                    "title": "The start of an entry",
-                    "body": "```yaml\n- kind: component\n  id: checkbox\n  name: Checkbox\n  description: Checks one option in a form, saved with the rest of it.\n  metadata:\n    status: { status: experimental }\n    since: 0.2.0\n    group: form\n    tags: [component]\n  traits:\n    - kind: boolean\n      traitType: state\n      id: checked\n      name: Checked\n      description: An inverse box with a check.\n  sections:\n    - kind: slash.spec-tree   # every trait as cases, then Keyboard and Errors\n    - kind: definitions       # the anatomy\n    - kind: guidelines        # for people, then one for agents\n```\n"
+                    "title": "Start of an entry",
+                    "body": "```yaml\n- kind: component\n  id: checkbox\n  name: Checkbox\n  description: Checkbox is a form control for selecting one or more options.\n  metadata:\n    status: { status: experimental }\n    since: 0.2.0\n    group: form\n    tags: [component]\n  traits:\n    - kind: boolean\n      traitType: state\n      id: checked\n      name: Checked\n      description: A filled box with a check mark.\n  sections:\n    - kind: slash.spec-tree   # every trait as cases, then Keyboard and Errors\n    - kind: definitions       # the anatomy\n    - kind: guidelines        # for people, then one for agents\n```\n"
                   }
                 ],
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Give it an `id` in kebab case that never changes once it's released, a `name` in sentence case, and a `description` that says what it is and what it's for in a sentence or two."
+                    "statement": "Give the entry an `id` in kebab case that never changes after release, a `name` in sentence case, and a `description` of one or two sentences that says what the component is and what it's for."
                   },
                   {
                     "level": "must",
-                    "statement": "Fill its `metadata`: `status` experimental until it's reviewed, `since` the version it ships in, `group` (action, display, feedback, form, navigation or overlay), `tags: [component]`, and an `origin` note on where its design came from."
+                    "statement": "Fill in its `metadata`: `status` set to experimental until it's reviewed, `since` set to the version it ships in, a `group` (action, display, feedback, form, navigation or overlay), `tags: [component]`, and an `origin` note on where the design came from."
                   },
                   {
                     "level": "must",
-                    "statement": "List every variant, size and state as a trait: an `enum` for a choice, like variant or size, and a `boolean` for an option, like an icon, or a state, like hover, keyboard focus, disabled or invalid. Each one says how it looks."
+                    "statement": "List every variant, size and state as a trait: an `enum` for a choice, like variant or size, and a `boolean` for an option, like an icon, or for a state, like hover, focus, disabled or invalid. Describe how each one looks."
                   },
                   {
                     "level": "must",
-                    "statement": "Write a spec tree with every trait as cases, ending with Keyboard and Errors. A case links the example that shows it, or says it doesn't apply.",
+                    "statement": "Write a spec tree that covers every trait, ending with Keyboard and Errors. Each case links to the example that shows it, or is marked as not applicable.",
                     "refs": [
                       {
                         "to": "spec-tree#keyboard-and-errors",
@@ -9474,11 +9478,11 @@
                   },
                   {
                     "level": "must",
-                    "statement": "Write an anatomy, each piece with its tokens and sizes and whether it's a part, a slot or the component's own element, and guidelines for people, on when and how to use it, and for agents, with the React rules."
+                    "statement": "Write an anatomy that lists each element with its tokens and sizes, and says whether it's a part, a slot or an element the component renders. Add guidelines for people, on when and how to use it, and for agents, with the implementation rules."
                   },
                   {
                     "level": "should",
-                    "statement": "Say what it `uses`, components and tokens, and its `alternatives`, like Select for Segmented control. Use `combos` for traits that never go together, like loading and disabled."
+                    "statement": "List what it `uses`, components and tokens, and its `alternatives`, like Select for Segmented control. Use `combos` for traits that can't be combined, like loading and disabled."
                   }
                 ]
               },
@@ -9489,15 +9493,15 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Start from an existing entry's header: the schema comment, `schemaVersion: 0.23.1` and `name: Internal app`. Point `sourceFiles` at the source, and `imports` at one line that imports every part."
+                    "statement": "Copy the header of an existing entry: the schema comment, `schemaVersion: 0.23.1` and `name: Internal app`. Point `sourceFiles` at the source file, and `imports` at a single line that imports every part."
                   },
                   {
                     "level": "must",
-                    "statement": "List the file in the system file's `refs`, with `rel: file` and `role: component`, in alphabetical order."
+                    "statement": "Add the file to the system file's `refs` with `rel: file` and `role: component`, in alphabetical order."
                   },
                   {
                     "level": "should",
-                    "statement": "Give a people's rule an `id` when an agent rule sharpens it, and point the agent rule at it with `refines`, like `refines: [{ to: dialog#one-message }]`."
+                    "statement": "Give a people guideline an `id` when an agent guideline builds on it, and link the agent guideline to it with `refines`, like `refines: [{ to: dialog#one-message }]`."
                   }
                 ]
               },
@@ -9505,23 +9509,23 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Examples",
-                "description": "A component's page shows it live, on canvases like this one: one per variant, size or state, each with a title, a line on when to use it, captions, and its code.",
+                "description": "A component's page shows it live, on canvases like the one below. Each variant, size and state gets its own canvas, with a title, a short description, captions and code.",
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Show every variant, size and state on a canvas, one canvas per trait, each with a title, a line on when to use it, captions and its code."
+                    "statement": "Show every variant, size and state on a canvas, one canvas per trait, each with a title, a short description of when to use it, captions and code."
                   },
                   {
                     "level": "should",
-                    "statement": "Add a playground when it has props worth turning. A page has one at most."
+                    "statement": "Add a playground when the component has props worth exploring. A page has at most one."
                   },
                   {
                     "level": "must",
-                    "statement": "Use mock data about the app's own things, like canvases, versions, members and comments. Never real customer data."
+                    "statement": "Use mock data about the app's own content, like canvases, versions, members and comments. Never use real customer data."
                   },
                   {
                     "level": "should",
-                    "statement": "Check it in light and dark, with the page's theme switcher, and with the keyboard alone."
+                    "statement": "Check the examples in the light and dark themes, using the page's theme switcher, and with the keyboard alone."
                   }
                 ]
               },
@@ -9532,7 +9536,7 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Write a `<Name>Specimen` in `apps/universe/app/design-systems/internal-app/components/specimens.tsx` and add it to `Specimen`. Give each canvas the id `example-<id>`, which its spec tree's cases link to."
+                    "statement": "Write a `<Name>Specimen` in `apps/universe/app/design-systems/internal-app/components/specimens.tsx` and add it to `Specimen`. Give each canvas the id `example-<id>`, which the spec tree's cases link to."
                   },
                   {
                     "level": "should",
@@ -9540,7 +9544,7 @@
                   },
                   {
                     "level": "must",
-                    "statement": "Add its line to the skill, `.agents/skills/internal-app/SKILL.md`, under its group."
+                    "statement": "Add the component's line to the skill, `.agents/skills/internal-app/SKILL.md`, under its group."
                   }
                 ]
               },
@@ -9548,25 +9552,25 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Changeset",
-                "description": "A changeset is one line for the changelog, written with the change and in the same commit. It shows under Unreleased until the system releases.",
+                "description": "A changeset is a one-line changelog note, committed together with the change. It appears under Unreleased until the system's next release.",
                 "freeform": [
                   {
-                    "title": "The command, from the repo's root",
-                    "body": "```shell\npnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: A new component, for one option saved with a form.\"\n```\n"
+                    "title": "Command, run from the repo root",
+                    "body": "```shell\npnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: A new component for selecting options in a form.\"\n```\n"
                   },
                   {
-                    "title": "The file it writes, like .changeset/brave-dots-sing.md",
-                    "body": "```text\n---\n\"@slash-universe/internal-app\": minor\n---\n\nCheckbox: A new component, for one option saved with a form.\n```\n"
+                    "title": "Resulting file, like .changeset/brave-dots-sing.md",
+                    "body": "```text\n---\n\"@slash-universe/internal-app\": minor\n---\n\nCheckbox: A new component for selecting options in a form.\n```\n"
                   }
                 ],
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Add a minor changeset with a new component, in the same commit. Its line starts with the component's name and says what it's for, like \"Checkbox: A new component, for …\"."
+                    "statement": "Add a minor changeset in the same commit as a new component. Start the line with the component's name and say what it's for, like \"Checkbox: A new component for …\"."
                   },
                   {
                     "level": "must-not",
-                    "statement": "Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand. `pnpm ds:version` writes them when the system releases."
+                    "statement": "Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand. `pnpm ds:version` updates them at release."
                   }
                 ]
               },
@@ -9577,40 +9581,40 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Run `pnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: …\"`, then `pnpm ds:build`, which adds it to the changelog page."
+                    "statement": "Run `pnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: …\"`, then `pnpm ds:build` to add it to the changelog page."
                   }
                 ]
               },
               {
                 "kind": "steps",
                 "for": "all",
-                "title": "Done when",
-                "description": "Run these from the repo's root, in order, before the commit.",
+                "title": "Checklist",
+                "description": "Run these from the repo root, in order, before you commit.",
                 "ordered": true,
                 "items": [
                   {
                     "title": "`pnpm ds:build`",
-                    "description": "Regenerates the theme and the generated JSON, the changelog included."
+                    "description": "Regenerates the theme and the generated JSON, including the changelog."
                   },
                   {
                     "title": "`pnpm ds:check`",
-                    "description": "Passes. Every entry validates, every pointer lands, the spec tree covers every trait, and the source is exported with an entry pointing at it."
+                    "description": "Must pass. It validates every entry and link, checks that the spec tree covers every trait, and checks that the source is exported and has an entry."
                   },
                   {
                     "title": "`pnpm typecheck`",
-                    "description": "Passes, across the system and the app."
+                    "description": "Must pass for the system and the app."
                   },
                   {
                     "title": "`pnpm lint`",
-                    "description": "Passes."
+                    "description": "Must pass."
                   },
                   {
-                    "title": "Look at it",
-                    "description": "Its page on a local run (`pnpm dev:keys`), in light and dark, and with the keyboard alone."
+                    "title": "Review the page",
+                    "description": "Open the component's page in a local run (`pnpm dev:keys`), and check it in the light and dark themes and with the keyboard alone."
                   },
                   {
                     "title": "Commit",
-                    "description": "One commit with the source, the export, the entry, the examples, the skill line, the changeset and the generated files."
+                    "description": "Commit the source, export, entry, examples, skill line, changeset and generated files together."
                   }
                 ]
               }

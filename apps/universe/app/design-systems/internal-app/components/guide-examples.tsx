@@ -44,8 +44,8 @@ function VariantsAndSizes() {
   return (
     <CanvasPlayground
       id="example-variants-and-sizes"
-      title="Button's variants and sizes"
-      description="Three of its variants, then its three sizes. Each is one prop, and all of them come from the one tv() call below."
+      title="Button variants and sizes"
+      description="Three of Button's variants, then its three sizes. Each is set with one prop, and all of them are defined in the tv() call below."
       code={BUTTON_STYLES}
     >
       <CanvasPlayground.Item caption="default">
@@ -74,8 +74,8 @@ function States() {
   return (
     <CanvasPlayground
       id="example-states"
-      title="The same states everywhere"
-      description="Press Tab to move through them: each one shows the same focus ring. Hover and press step the fill up; disabled skips them."
+      title="Shared states"
+      description="Press Tab to move through the controls: each one shows the same focus ring. Hover and press raise the background one step each. Disabled controls respond to neither."
       code={[
         `<Button>Save draft</Button>`,
         `<Button disabled>Save draft</Button>`,
@@ -111,8 +111,8 @@ function Motion() {
   return (
     <CanvasPlayground
       id="example-motion"
-      title="A popup opening"
-      description="Open the menu: it fades in and grows from 98% where it opens, in 200ms. With reduced motion on, it only fades."
+      title="Popup motion"
+      description="Open the menu. It fades in and scales up from 98% at its origin, over 200ms. With reduced motion on, it only fades."
       code={[
         `// src/lib/styles.ts, on every popup`,
         `export const popupMotion =`,
@@ -157,8 +157,8 @@ function EntrySpecTree() {
     <CanvasPlayground
       id="example-spec-tree"
       resizable
-      title="A checkbox's spec tree"
-      description="Every case it has to support, as its entry's slash.spec-tree section lists them: each trait, then Keyboard and Errors. On its page, each case links to the canvas that shows it."
+      title="Checkbox spec tree"
+      description="Every case a checkbox must support, as its entry would list them: each trait, then Keyboard and Errors. On a component's page, each case links to the canvas that shows it."
     >
       <SpecTree tree={CHECKBOX_TREE} className="w-full" />
     </CanvasPlayground>
@@ -172,7 +172,7 @@ function Canvas() {
     <CanvasPlayground
       id="example-canvas"
       title="States"
-      description="Off until someone turns it on. Disabled when their role can't change it; say why next to it."
+      description="Off by default. Disabled when the person's role can't change the setting, with the reason shown nearby."
       code={[`<Switch label="${NOTIFY}" />`, `<Switch label="${NOTIFY}" defaultChecked />`, `<Switch label="${NOTIFY}" disabled />`].join("\n")}
     >
       <CanvasPlayground.Item caption="off">
