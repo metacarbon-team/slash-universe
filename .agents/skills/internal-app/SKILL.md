@@ -98,8 +98,8 @@ patterns     AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox
 ```
 
 - Triggers take the control through `render`: `<MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`.
-- Pass variants as props. `className` is for layout (`ml-auto`, `w-60`), never colors, heights or text styles.
-- Writing a new component in the system: follow the New component guide, `manifest/patterns/new-component.dsds.yaml` (Patterns › New component in the design system space). It says when something is a component or a pattern, Base UI first and React Aria where Base UI has no primitive, flat compound parts (`DialogPopup`, not `Dialog.Popup`) with a prop for the common case and `render` on triggers, variants with `tv()` and `cn()` from `src/lib/tv.ts`, states, accessibility, motion, what its entry and examples hold, and the checklist: `pnpm ds:build`, `pnpm ds:check`, `pnpm typecheck`, `pnpm lint`.
+- Pass variants as props, and fill slots (`icon`, `title`, `actions`, `meta`) through theirs. `className` is for layout (`ml-auto`, `w-60`). Restyling through `className` or `children`, like a color, a height or a text style, is the last resort, for a one-off no variant, slot or prop does yet.
+- Writing a new component in the system: follow the New component guide, `manifest/patterns/new-component.dsds.yaml` (Patterns › New component in the design system space). It says when something is a component or a pattern, Base UI first and React Aria where Base UI has no primitive, flat compound parts (`DialogPopup`, not `Dialog.Popup`) with a slot or a prop for the common case and `render` on triggers, `className` and `children` on every part, variants with `tv()` and `cn()` from `src/lib/tv.ts`, states, accessibility, motion, what its entry and examples hold, and the checklist: `pnpm ds:build`, `pnpm ds:check`, `pnpm typecheck`, `pnpm lint`.
 
 ## Rules
 

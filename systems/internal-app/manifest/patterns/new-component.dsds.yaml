@@ -20,16 +20,18 @@ entries:
         context: slash.principles
         for: all
         title: Principles
-        description: Five ideas behind every rule on this page.
+        description: Six ideas behind every rule on this page.
         items:
           - term: Behavior comes from a primitive
             definition: Base UI or React Aria already handles keys, focus and screen readers, and has been tested for it. The system adds the look and never rewrites that behavior.
           - term: Parts you can see
             definition: "Each piece people place is a part with a plain name, like `DialogTrigger` and `DialogPopup`. Read the JSX and you can picture the UI."
           - term: The common case is one line
-            definition: A dialog's title is a prop, not a part. Parts are for what people arrange themselves.
+            definition: A dialog's title is a slot you fill through a prop, not a part you place. Parts are for what people arrange themselves.
           - term: Gray until something happens
             definition: Color only ever means a state, and every state, like hover, focus, disabled or invalid, looks the same in every component.
+          - term: Adjustable, as a last resort
+            definition: "Every part takes `children` and `className`, so no screen gets stuck. Past layout, reaching for them is the last resort: a variant, a slot or a prop comes first."
           - term: Done means documented
             definition: The entry, its examples and a changeset ship in the same commit as the code. Claude reads the entry before it builds with the component.
       - kind: definitions
@@ -44,10 +46,14 @@ entries:
             definition: "A guide to building a kind of page or block well, like a multistep form or a table of records: what goes in, in what order, and how it behaves. There's nothing to import. It's the judgment a designer brings, written down for people and for Claude."
           - term: Primitive
             definition: "An unstyled part from a library that brings the behavior, like Base UI's `Menu` or React Aria's `Table`."
+          - term: Anatomy
+            definition: "The pieces a component is made of, each with its tokens and sizes: its parts, its slots, and the elements it draws itself."
           - term: Part
-            definition: "One exported piece of a compound component, like `MenuTrigger`, `MenuPopup` or `MenuItem`."
+            definition: "A piece you place in JSX, exported on its own, like `MenuTrigger`, `MenuPopup` or `MenuItem`. Only a compound component has parts."
+          - term: Slot
+            definition: "A place in a component you fill through a prop, like Button's `icon` or Page header's `actions`. It takes any content, not just text."
           - term: Prop
-            definition: "An option on a part, like `variant`, `size`, `label` or `icon`."
+            definition: "An option on a part, like `variant`, `size` or `disabled`. A slot is a prop too, one that takes content."
           - term: Variant
             definition: "A look picked with a prop, like `variant=\"ghost\"` or `size=\"sm\"`. A component's variants come from one `tv()` call."
           - term: State
@@ -220,22 +226,30 @@ entries:
               - to: new-component#one-primitive
             statement: Use another of the system's components inside, like a Tooltip in a table cell or an Avatar in a dialog's header. That isn't mixing primitives.
 
-      # ---- Parts and props ---------------------------------------------------------------
+      # ---- Parts, slots and props -------------------------------------------------------
       - kind: guidelines
         for: all
-        title: Parts and props
-        description: "A component with one element, like Button, is one function with props. One whose pieces sit apart, like a trigger and its popup, is compound: a few flat parts you put together in JSX. Whatever most uses need is a prop, so the common case stays short."
+        title: Parts, slots and props
+        description: "Three ways to put a component together. Parts are pieces you place in JSX, like `DialogTrigger`; only a component whose pieces sit apart, like a trigger and its popup, has them. Slots are places you fill through a prop, like Button's `icon`. Props set the rest, like `variant`. Whatever most uses need is a slot or a prop, so the common case stays short."
         freeform:
           - title: Dialog, part by part
             body: |
               ```text
               Dialog                  holds open and closed
               ├─ DialogTrigger        opens it: render={<Button>Delete</Button>}
-              └─ DialogPopup          the card; title and description are props
+              └─ DialogPopup          the card; title and description are slots
                  ├─ DialogBody        what it's about
                  ├─ DialogActions     its buttons
                  │  └─ DialogClose    closes it: render={<Button>Cancel</Button>}
                  └─ DialogTray        one message under the card, in a tone
+              ```
+          - title: Button, slot by slot
+            body: |
+              ```text
+              Button                  the button itself; className goes here
+              ├─ icon                 slot: an icon, or a spinner while it loads
+              ├─ children             the label
+              └─ iconEnd              slot: a caret or an arrow
               ```
         items:
           - id: flat-parts
@@ -244,11 +258,14 @@ entries:
           - id: part-names
             level: should
             statement: "Reuse the part names the system has, so every component reads alike. `Trigger` opens, `Popup` floats, `Body` holds the content, `Actions` the buttons, `Close` closes, `Item` is one row, `Group` and `GroupLabel` gather rows, `Separator` divides them."
+          - id: slot-names
+            level: should
+            statement: "Name a slot for what goes in it, like `icon`, `iconEnd`, `title`, `description`, `meta` or `actions`, and let it take any content, not just text."
           - id: prop-for-common-case
             level: should
-            statement: "Give the common case a prop, not a part. A dialog's title is a prop of `DialogPopup`, a button's icon is `icon`, a menu item's shortcut is `meta`. Make it a part when people arrange it themselves, or when there can be many."
+            statement: "Give the common case a slot or a prop, not a part. A dialog's title is a slot of `DialogPopup`, a button's icon is its `icon` slot, a menu item's shortcut is `meta`. Make it a part when people arrange it themselves, or when there can be many."
             example:
-              title: The title and description are props
+              title: The title and description are slots
               description: |
                 ```tsx
                 <DialogPopup
@@ -260,7 +277,7 @@ entries:
                 ```
           - id: part-for-prop
             level: should-not
-            statement: Make a part for what a prop can say, so every use repeats the same wrapper.
+            statement: Make a part for what a slot can hold, so every use repeats the same wrapper.
             example:
               title: A header part in every dialog
               description: |
@@ -292,18 +309,32 @@ entries:
                   <Button>Sort</Button>
                 </MenuTrigger>
                 ```
-          - id: prop-names
-            level: should
-            statement: "Use the prop names the system has: `variant`, `size`, `tone`, `label`, `description`, `icon`, `iconEnd`, `meta`, `disabled`, `invalid`, `loading`. A yes-or-no prop reads as a state, `open`, not `isOpen`."
-          - id: items-as-data
-            level: may
-            statement: "Take items as data when they're all alike, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators."
-          - id: classname-layout
+          - id: adjustable
             level: must
-            statement: "Keep `className` for layout, like `ml-auto` or `w-60`. Colors, heights and text styles come from variants."
+            statement: "Let every part take `className`, and `children` wherever content goes, like a button's label or a dialog's body, so no screen gets stuck. Use `className` for layout, like `ml-auto` or `w-64`."
+            example:
+              title: Layout through className
+              description: |
+                ```tsx
+                <Input
+                  aria-label="Search people"
+                  className="w-64"
+                />
+                ```
+          - id: restyle
+            level: should-not
+            statement: "Restyle a component through `className` or `children`, like its color, height or text style. It's the last resort, for a one-off the system can't do yet: reach for a variant, a slot or a prop first, and when the same override comes up twice, make it a variant."
+            example:
+              title: A danger button by hand
+              description: |
+                ```tsx
+                <Button className="h-10 bg-danger text-label-16">
+                  Delete canvas
+                </Button>
+                ```
       - kind: guidelines
         for: agent
-        title: Parts and props
+        title: Parts, slots and props
         items:
           - level: must
             refines:
@@ -313,8 +344,16 @@ entries:
             refines:
               - to: new-component#render-prop
             statement: "For a part of your own that can render as something else, like a crumb that's a Next `Link`, use Base UI's `useRender` and `mergeProps`, as `Breadcrumb` does."
+          - level: must
+            refines:
+              - to: new-component#adjustable
+            statement: "Take `className` as a plain string and pass it last, `styles({ variant, size, className })` or `cn(styles(), className)`, so it wins over the part's own classes. Type `children` and every slot as `ReactNode`."
           - level: should
-            statement: "Type a part's props from its primitive's, leaving out what the system decides: `Omit<Base.Item.Props, \"className\" | \"children\"> & { … }`. Give each prop of your own a one-line doc comment, and export the type as `<Part>Props`."
+            statement: "Type a part's props from its primitive's, replacing what the system decides: `Omit<Base.Item.Props, \"className\"> & { className?: string; … }`. Give each prop of your own a one-line doc comment, and export the type as `<Part>Props`."
+          - level: should
+            statement: "Use the prop names the system has: `variant`, `size`, `tone`, `label`, `disabled`, `invalid`, `loading`, and for slots `icon`, `iconEnd`, `title`, `description`, `meta`, `actions`. A yes-or-no prop reads as a state, `open`, not `isOpen`."
+          - level: may
+            statement: "Take items as data when they're all alike, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators."
           - level: should
             statement: "Open the file with a comment: what it's for in a sentence, then its parts in use, as `dialog.tsx` does. Add `\"use client\"` when the file uses state, effects or context itself."
 
@@ -346,7 +385,7 @@ entries:
           - level: must
             statement: "Write styles with `tv()` and join classes with `cn()`, both from `src/lib/tv.ts`, never from `tailwind-variants`, `clsx` or a template string. They know the system's text styles, sizes and materials, so a later class replaces an earlier one of its kind."
           - level: should
-            statement: "Use `slots` for a component with several styled parts, as `dialogTrayStyles` does, and set `defaultVariants` there, not as default props. Export the styles as `<name>Styles` when something else needs the look, like `buttonStyles` on a link."
+            statement: "Use `tv()`'s `slots` for a component that styles several elements together, as `dialogTrayStyles` does, and name them after its anatomy. They're how it's styled, not slots people fill. Set `defaultVariants` there, not as default props. Export the styles as `<name>Styles` when something else needs the look, like `buttonStyles` on a link."
           - level: must
             statement: "Use only the system's utilities: its colors, text styles (`text-label-14-medium`), sizes (`h-control-md`, `size-icon-md`), radii and materials, and Tailwind's 4px spacing steps. No hex, no `--palette-*`, no `font-medium` or `text-sm`."
             refs:
@@ -614,7 +653,7 @@ entries:
               - to: spec-tree#keyboard-and-errors
                 rel: relates-to
           - level: must
-            statement: Write an anatomy, each part with its tokens and sizes, and guidelines for people, on when and how to use it, and for agents, with the React rules.
+            statement: Write an anatomy, each piece with its tokens and sizes and whether it's a part, a slot or the component's own element, and guidelines for people, on when and how to use it, and for agents, with the React rules.
           - level: should
             statement: "Say what it `uses`, components and tokens, and its `alternatives`, like Select for Segmented control. Use `combos` for traits that never go together, like loading and disabled."
       - kind: guidelines
