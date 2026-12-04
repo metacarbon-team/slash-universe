@@ -137,6 +137,9 @@ refs:
   - href: ./patterns/comments.dsds.yaml
     rel: file
     role: pattern
+  - href: ./patterns/new-component.dsds.yaml
+    rel: file
+    role: guide
   - href: ./patterns/page-header.dsds.yaml
     rel: file
     role: pattern

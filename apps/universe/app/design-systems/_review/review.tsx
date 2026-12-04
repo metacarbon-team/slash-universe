@@ -9,7 +9,24 @@ import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { Badge, Breadcrumb, PageHeader, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, type SpecTreeNode } from "@slash-universe/internal-app";
 import { ThemeSwitcher } from "../internal-app/_review/theme-switcher";
 
-type Item = { id?: string; level?: string; statement?: string; term?: string; definition?: string };
+type Pointer = { to?: string; href?: string; rel?: string; role?: string };
+
+type Item = {
+  id?: string;
+  level?: string;
+  statement?: string;
+  term?: string;
+  definition?: string;
+  /** A step's. */
+  title?: string;
+  description?: string;
+  /** Other entries' rules this one relates to. */
+  refs?: Pointer[];
+  /** The outside standard it follows, like a WCAG criterion. */
+  evidence?: Pointer[];
+};
+
+type Section = { kind: string; for: "all" | "human" | "agent"; context?: string; title?: string; description?: string; items?: Item[] };
 
 export type Entry = {
   id: string;
@@ -18,7 +35,7 @@ export type Entry = {
   description: string;
   file: string;
   metadata?: { version?: string; status?: { status: string }; tags?: string[] };
-  sections?: Array<{ kind: string; for: "all" | "human" | "agent"; context?: string; title?: string; description?: string; items?: Item[] }>;
+  sections?: Section[];
   traits?: Array<{
     id: string;
     name?: string;
@@ -32,8 +49,11 @@ export type Entry = {
   refs?: Array<{ href?: string; rel?: string }>;
 };
 
-export type Group = "foundations" | "components" | "patterns";
-export const GROUP_NAME: Record<Group, string> = { foundations: "Foundations", components: "Components", patterns: "Patterns" };
+export type Group = "guides" | "foundations" | "components" | "patterns";
+/** Guides, like New component, sit under Getting started, with the overview and the changelog. */
+export const GROUP_NAME: Record<Group, string> = { guides: "Getting started", foundations: "Foundations", components: "Components", patterns: "Patterns" };
+/** What's in a system, as its overview and its sidebar list it. Guides are about building it, not in it. */
+export const CONTENTS: Group[] = ["foundations", "components", "patterns"];
 
 /** The sidebar's nav, as plain data so a client component can mark the current page. */
 export type NavGroup = { label: string; items: Array<{ name: string; href: string }> };
@@ -58,6 +78,7 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
   const byName = (a: Entry, b: Entry) => a.name.localeCompare(b.name);
 
   const GROUPS: Record<Group, Entry[]> = {
+    guides: entries.filter((e) => e.kind === "entry" && e.metadata?.tags?.includes("guide")).sort(byName),
     foundations: foundations.map((id) => byId.get(id)!).filter(Boolean),
     components: entries.filter((e) => e.kind === "component").sort(byName),
     patterns: entries.filter((e) => e.kind === "entry" && e.metadata?.tags?.includes("pattern")).sort(byName),
@@ -66,21 +87,32 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
   const hrefFor = (group: Group, id: string) => `${base}/${group}/${id}`;
   const CHANGELOG_HREF = `${base}/changelog`;
 
+  /**
+   * Where a pointer like `input#visible-label` goes: the entry's page, at its guidelines when it
+   * names a rule. Null for an entry without a page of its own, like a token.
+   */
+  const linkFor = (to: string): { name: string; href: string } | null => {
+    const [id, item] = to.split("#");
+    const entry = byId.get(id);
+    const group = (Object.keys(GROUPS) as Group[]).find((g) => GROUPS[g].some((e) => e.id === id));
+    if (!entry || !group) return null;
+    return { name: entry.name, href: `${hrefFor(group, id)}${item ? "#guidelines" : ""}` };
+  };
+
   // A group with nothing in it yet has no section.
   const NAV: NavGroup[] = [
     {
-      label: "Getting started",
+      label: GROUP_NAME.guides,
       items: [
         { name: "Overview", href: base },
         { name: "Changelog", href: CHANGELOG_HREF },
+        ...GROUPS.guides.map((e) => ({ name: e.name, href: hrefFor("guides", e.id) })),
       ],
     },
-    ...(Object.keys(GROUPS) as Group[])
-      .filter((g) => GROUPS[g].length)
-      .map((g) => ({
-        label: GROUP_NAME[g],
-        items: GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
-      })),
+    ...CONTENTS.filter((g) => GROUPS[g].length).map((g) => ({
+      label: GROUP_NAME[g],
+      items: GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
+    })),
   ];
 
   /** The system version, linking to its changelog. */
@@ -127,7 +159,7 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
     );
   }
 
-  return { entries, byId, system, BASE: base, GROUPS, NAV, hrefFor, CHANGELOG_HREF, VersionMeta, StatusMeta, ReviewPage };
+  return { entries, byId, system, BASE: base, GROUPS, NAV, hrefFor, linkFor, CHANGELOG_HREF, VersionMeta, StatusMeta, ReviewPage };
 }
 
 export type Review = ReturnType<typeof makeReview>;
@@ -174,7 +206,8 @@ export function Meta({ children }: { children: React.ReactNode }) {
 
 /** The kind and id above an entry's description. */
 export function KindLine({ entry }: { entry: Entry }) {
-  const kind = entry.metadata?.tags?.includes("pattern") ? "pattern" : entry.kind;
+  const tags = entry.metadata?.tags ?? [];
+  const kind = tags.includes("pattern") ? "pattern" : tags.includes("guide") ? "guide" : entry.kind;
   return (
     <div className="flex items-center gap-2">
       <span className="rounded-xs bg-selected px-1.5 text-mono-label-12 text-secondary">{kind}</span>
@@ -198,14 +231,77 @@ const levelRank = (level?: string) => {
   return i === -1 ? LEVEL_ORDER.length : i;
 };
 
+/** Where a pointer to another entry goes; a review's `linkFor`. */
+type LinkFor = (to: string) => { name: string; href: string } | null;
+
 /**
  * Guidelines as a framed table: people's rules by level (must, must-not,
  * should, should-not, may; written order within a level), then every agent
- * rule below them in written order, muted, with dashed dividers.
+ * rule below them in written order, muted, with dashed dividers. With
+ * `linkFor`, a rule's refs to other entries' rules link to their pages.
  */
-export function Guidelines({ entry }: { entry: Entry }) {
+export function Guidelines({ entry, linkFor }: { entry: Entry; linkFor?: LinkFor }) {
   const sections = (entry.sections ?? []).filter((s) => s.kind === "guidelines");
   if (!sections.length) return null;
+  return <GuidelinesTable label="Guidelines" sections={sections} linkFor={linkFor} />;
+}
+
+/**
+ * A guide's guidelines, a part per topic. A topic is every guidelines section with the same title,
+ * the one for people and the one for agents, in the order they're written; the people's section
+ * gives the part its description.
+ */
+export function GuideTopics({ entry, linkFor }: { entry: Entry; linkFor?: LinkFor }) {
+  const topics = new Map<string, Section[]>();
+  for (const s of entry.sections ?? []) {
+    if (s.kind !== "guidelines") continue;
+    const title = s.title ?? "Guidelines";
+    topics.set(title, [...(topics.get(title) ?? []), s]);
+  }
+  return (
+    <>
+      {[...topics].map(([title, sections]) => (
+        <Part
+          key={title}
+          id={title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+          title={title}
+          description={(sections.find((s) => s.for !== "agent") ?? sections[0]).description}
+        >
+          <GuidelinesTable label={title} sections={sections} linkFor={linkFor} />
+        </Part>
+      ))}
+    </>
+  );
+}
+
+/** Under a rule: the other entries' rules it relates to, and the standards it follows. */
+function Sources({ item, linkFor }: { item: Item; linkFor?: LinkFor }) {
+  const links = new Map<string, string>();
+  for (const ref of item.refs ?? []) {
+    const link = ref.to && linkFor ? linkFor(ref.to) : null;
+    if (link) links.set(link.href, link.name);
+  }
+  const standards = (item.evidence ?? []).filter((e) => e.href);
+  if (!links.size && !standards.length) return null;
+  const link = "text-secondary transition hover:text-primary";
+  return (
+    <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-label-12 text-tertiary">
+      See
+      {[...links].map(([href, name]) => (
+        <Link key={href} href={href} className={link}>
+          {name}
+        </Link>
+      ))}
+      {standards.map((e) => (
+        <a key={e.href} href={e.href} target="_blank" rel="noreferrer" className={link}>
+          {e.role ?? e.href}
+        </a>
+      ))}
+    </span>
+  );
+}
+
+function GuidelinesTable({ label, sections, linkFor }: { label: string; sections: Section[]; linkFor?: LinkFor }) {
   type Row = { key: string; item: Item; agent: boolean };
   const people: Row[] = [];
   const agents: Row[] = [];
@@ -213,7 +309,7 @@ export function Guidelines({ entry }: { entry: Entry }) {
   people.sort((a, b) => levelRank(a.item.level) - levelRank(b.item.level));
   const rows = [...people, ...agents];
   return (
-    <Table aria-label="Guidelines" frame verticalAlign="baseline">
+    <Table aria-label={label} frame verticalAlign="baseline">
       <TableHeader muted>
         <TableColumn className="w-28">Level</TableColumn>
         <TableColumn isRowHeader>How to use</TableColumn>
@@ -233,11 +329,48 @@ export function Guidelines({ entry }: { entry: Entry }) {
             </TableCell>
             <TableCell className="text-body-14">
               <Text>{row.item.statement ?? ""}</Text>
+              <Sources item={row.item} linkFor={linkFor} />
             </TableCell>
           </TableRow>
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+/**
+ * An entry's steps sections, like a guide's checklist: each step numbered, its title beside what
+ * it does or what done looks like, in a framed table like the anatomy.
+ */
+export function Steps({ entry }: { entry: Entry }) {
+  const sections = (entry.sections ?? []).filter((s) => s.kind === "steps" && s.items?.length);
+  return (
+    <>
+      {sections.map((s, i) => (
+        <Part key={i} id={`steps-${i}`} title={s.title ?? "Steps"} description={s.description}>
+          <Table aria-label={s.title ?? "Steps"} frame verticalAlign="baseline">
+            <TableHeader visuallyHidden>
+              <TableColumn>Step</TableColumn>
+              <TableColumn isRowHeader>What</TableColumn>
+              <TableColumn>Done when</TableColumn>
+            </TableHeader>
+            <TableBody>
+              {s.items!.map((item, n) => (
+                <TableRow key={n} id={String(n)}>
+                  <TableCell className="w-10 text-mono-label-12 text-tertiary">{n + 1}</TableCell>
+                  <TableCell className="w-40 text-label-14-medium">
+                    <Text>{item.title ?? ""}</Text>
+                  </TableCell>
+                  <TableCell className="text-body-14 text-secondary">
+                    <Text>{item.description ?? ""}</Text>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Part>
+      ))}
+    </>
   );
 }
 

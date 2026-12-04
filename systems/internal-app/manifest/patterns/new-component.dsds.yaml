@@ -1,0 +1,486 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: entry
+    id: new-component
+    name: New component
+    description: How a component joins the system. When it's a component at all, which primitive it stands on, how its parts and props are named, its variants, states, accessibility and motion, what its entry and examples hold, and what's done before it's committed. Every new component follows it, and so does Claude.
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      tags: [guide]
+      origin:
+        method: generated
+        author: generated
+        note: Written from the system's own components, with Dialog, Menu, Select, Table and Button as the models, before filling the gaps shadcn/ui shows.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        description: A component lives in six places in the repo. It isn't done until it's in all six.
+        items:
+          - term: source
+            definition: "`src/components/<name>.tsx`: its parts and their `tv()` styles, in one file. The file opens with a comment that says what the component is for and shows it in use."
+          - term: export
+            definition: "Every part, its styles and its prop types, exported from `src/runtime.ts`. That's what the app imports from `@slash-universe/internal-app`, and what a published version's `runtime.js` bundles."
+          - term: entry
+            definition: "`manifest/components/<name>.dsds.yaml`, listed in the system file: its traits, spec tree, anatomy, guidelines for people and for agents, and what it uses."
+          - term: examples
+            definition: Its canvases on its page, one per variant, size or trait, and a playground when it has props worth turning.
+          - term: skill
+            definition: "One line in `.agents/skills/internal-app/SKILL.md`, under its group: its parts and main props, so Claude finds it."
+          - term: changeset
+            definition: One minor changeset that names it, in the same commit.
+
+      # ---- Component or pattern --------------------------------------------------------
+      - kind: guidelines
+        framing: when-to-use
+        for: all
+        title: Component or pattern
+        description: A component is one control or surface with behavior of its own. A pattern is components put together the same way on several screens.
+        items:
+          - id: component
+            level: should
+            statement: Make a component for one control or surface with its own behavior and states, like a checkbox, a menu or a toast. It works on any screen.
+          - id: pattern
+            level: should
+            statement: Make a pattern for components put together the same way on several screens, like a page header or comments. It arranges components and doesn't restyle them.
+          - id: variant-first
+            level: should
+            statement: Look for a component that already does the job before making one. A new look for the same behavior is a variant, not a component.
+          - id: names
+            level: should
+            statement: Name it what shadcn, Base UI and Geist call it, so people and Claude find it, like Checkbox, Toast or Skeleton. A name the system already uses keeps its meaning.
+      - kind: guidelines
+        for: agent
+        title: Component or pattern
+        items:
+          - level: must
+            statement: "Put a component in `src/components/`, with its entry in `manifest/components/` (`kind: component`). Put a pattern in `src/patterns/`, with its entry in `manifest/patterns/` (`kind: entry`, `tags: [pattern]`)."
+          - level: must
+            refines:
+              - to: new-component#variant-first
+            statement: "Read the skill and search `src/components/` before writing a component. When one nearly does the job, propose a variant and ask."
+
+      # ---- Primitive ---------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Primitive
+        description: A primitive brings the behavior, focus and ARIA; the system brings the look.
+        items:
+          - id: base-ui-first
+            level: must
+            statement: Build on Base UI first. It has most of what a component needs, like menus, dialogs, popovers, fields, checkboxes, sliders, toasts and toggles.
+          - id: react-aria
+            level: should
+            statement: Use React Aria Components where Base UI has no primitive, like a table or grid with selection and sorting, a calendar or date picker, a tree, a list with selectable rows, or drag and drop. Table is the example.
+          - id: one-primitive
+            level: must-not
+            statement: Build one component on both Base UI and React Aria, or write behavior by hand that a primitive already has, like focus trapping, typeahead or arrow keys between items.
+          - level: may
+            statement: Use a plain element for something with no behavior, like a skeleton or a key hint.
+      - kind: guidelines
+        for: agent
+        title: Primitive
+        items:
+          - level: must
+            refines:
+              - to: new-component#base-ui-first
+            statement: "Import each Base UI part from its own path and name it `Base`, like `import { Menu as Base } from \"@base-ui/react/menu\"`. A second primitive in the same file keeps its own name, like `ToggleGroup`."
+          - level: must
+            statement: "Read Base UI's docs for the version pinned in the system's `package.json` before using a part's API, and keep it pinned."
+          - level: should
+            refines:
+              - to: new-component#react-aria
+            statement: "Import React Aria parts from `react-aria-components` with an `Aria` prefix, like `Table as AriaTable`, and style them from their `data-*` states."
+          - level: may
+            refines:
+              - to: new-component#one-primitive
+            statement: Use another of the system's components inside, like a Tooltip in a table cell or an Avatar in a dialog's header. That isn't mixing primitives.
+
+      # ---- Parts and props ---------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Parts and props
+        description: Flat parts named after the component, a prop for the common case, and triggers that take any control.
+        items:
+          - id: flat-parts
+            level: must
+            statement: "Name parts flat, the component's name and then the part's, each one exported: `Dialog`, `DialogTrigger`, `DialogPopup`, `DialogBody`, `DialogActions`. No dotted parts like `Dialog.Popup`."
+          - id: part-names
+            level: should
+            statement: "Reuse the part names the system has, so every component reads alike. `Trigger` opens, `Popup` floats, `Body` holds the content, `Actions` the buttons, `Close` closes, `Item` is one row, `Group` and `GroupLabel` gather rows, `Separator` divides them."
+          - id: prop-for-common-case
+            level: should
+            statement: "Give the common case a prop, not a part. A dialog's title and description are props of `DialogPopup`, a button's icon is `icon`, a menu item's shortcut is `meta`. Make it a part when people arrange it themselves, or when there can be many."
+          - id: one-or-compound
+            level: should
+            statement: Keep a component with one element one function with props, like Button or Badge. Make it compound only when its pieces sit apart, like a trigger here and a popup there.
+          - id: render-prop
+            level: must
+            statement: "Let a trigger take its control through `render`, so a Button or IconButton opens it and keeps its own look: `<MenuTrigger render={<Button>Sort</Button>} />`."
+          - id: items-as-data
+            level: may
+            statement: "Take items as data when they're all alike, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators."
+          - id: prop-names
+            level: should
+            statement: "Use the prop names the system has: `variant`, `size`, `tone`, `label`, `description`, `icon`, `iconEnd`, `meta`, `disabled`, `invalid`, `loading`. A yes-or-no prop reads as a state, `open`, not `isOpen`."
+          - id: classname-layout
+            level: must
+            statement: "Keep `className` for layout, like `ml-auto` or `w-60`. Colors, heights and text styles come from variants."
+      - kind: guidelines
+        for: agent
+        title: Parts and props
+        items:
+          - level: must
+            refines:
+              - to: new-component#flat-parts
+            statement: "Export a Base UI part that needs no styling as it is, like `export const DialogTrigger = Base.Trigger`. Wrap the parts that take the system's look in a function with the system's props."
+          - level: must
+            refines:
+              - to: new-component#render-prop
+            statement: "For a part of your own that can render as something else, like a crumb that's a Next `Link`, use Base UI's `useRender` and `mergeProps`, as `Breadcrumb` does."
+          - level: should
+            statement: "Type a part's props from its primitive's, leaving out what the system decides: `Omit<Base.Item.Props, \"className\" | \"children\"> & { … }`. Give each prop of your own a one-line doc comment, and export the type as `<Part>Props`."
+          - level: should
+            statement: "Open the file with a comment: what it's for in a sentence, then its parts in use, as `dialog.tsx` does. Add `\"use client\"` when the file uses state, effects or context itself."
+
+      # ---- Variants and sizes ------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Variants and sizes
+        description: Variants are props, from one `tv()` call, in the system's own tokens.
+        items:
+          - id: variant-names
+            level: should
+            statement: "Give it only the variants its uses need. Name a variant for its job when it has one (`cta`, `ghost`, `danger`), and for its look only when it hasn't (`outlined`). `default` is the one most uses take."
+          - id: sizes
+            level: should
+            statement: "Use `sm`, `md` and `lg`, the control heights 28, 32 and 36px, with `md` as the default. `xs`, 24px, is for an icon button inside text."
+          - id: tone-is-state
+            level: must
+            statement: "Color it only through `tone`, and only for a state: info, success, warning or danger. Otherwise it's gray."
+            refs:
+              - to: color#color-means-state
+                rel: relates-to
+          - level: should
+            statement: Size a control like the controls beside it, so a row of Input, Select and Button lines up.
+      - kind: guidelines
+        for: agent
+        title: Variants and sizes
+        items:
+          - level: must
+            statement: "Write styles with `tv()` and join classes with `cn()`, both from `src/lib/tv.ts`, never from `tailwind-variants`, `clsx` or a template string. They know the system's text styles, sizes and materials, so a later class replaces an earlier one of its kind."
+          - level: should
+            statement: "Use `slots` for a component with several styled parts, as `dialogTrayStyles` does, and set `defaultVariants` there, not as default props. Export the styles as `<name>Styles` when something else needs the look, like `buttonStyles` on a link."
+          - level: must
+            statement: "Use only the system's utilities: its colors, text styles (`text-label-14-medium`), sizes (`h-control-md`, `size-icon-md`), radii and materials, and Tailwind's 4px spacing steps. No hex, no `--palette-*`, no `font-medium` or `text-sm`."
+            refs:
+              - to: color#semantic-only
+                rel: relates-to
+              - to: typography#text-style-only
+                rel: relates-to
+          - level: should
+            statement: "Reuse the shared classes in `src/lib/styles.ts`: `floating` and `popupMotion` for popups, `listItem`, `listIcon` and `listLabel` for rows, `fieldFrame`, `fieldSize` and `fieldFocus` for fields. Move a class there when a second component needs it."
+
+      # ---- States ------------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: States
+        description: Every interactive component shows its states the same way.
+        items:
+          - id: hover-press
+            level: must
+            statement: "On hover the fill steps up one level, and on press one more: `bg-tertiary` then `bg-muted` on a bordered control, `bg-muted` then `bg-selected` on a ghost one."
+          - id: focus-ring
+            level: must
+            statement: Show keyboard focus with the system's ring, 2px in the focus color and 2px outside the control, or just inside a field's border. Only the keyboard shows it; a click doesn't.
+            tags: [accessibility]
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+                role: WCAG 2.4.7
+          - id: disabled
+            level: must
+            statement: "Show disabled as `text-disabled` on a quieter fill, with no hover. When the reason isn't plain, say why next to it."
+          - id: invalid
+            level: must
+            statement: "Show invalid as a `border-danger` frame, with an error under it, through a Field, that says what's wrong and how to fix it. Red alone never says it."
+            refs:
+              - to: field
+                rel: relates-to
+          - id: loading
+            level: should
+            statement: Show loading as a spinner in place of the leading icon. The control keeps its colors and blocks clicks, so the action can't run twice. Loading and disabled never go together.
+            refs:
+              - to: button#loading
+                rel: relates-to
+          - id: open-selected
+            level: should
+            statement: Keep a trigger's pressed fill while its popup is open. Show a selected or checked item with a check, a fill or a mark, never with color alone.
+      - kind: guidelines
+        for: agent
+        title: States
+        items:
+          - level: must
+            statement: "Style states from the primitive's data attributes: Base UI's `data-disabled`, `data-highlighted`, `data-checked`, `data-pressed`, `data-popup-open` and `data-invalid`; React Aria's `data-hovered`, `data-pressed`, `data-selected` and `data-focus-visible`."
+          - level: must
+            refines:
+              - to: new-component#focus-ring
+            statement: "Leave focus to the base `:focus-visible` ring and change only its offset or radius, like `focus-visible:-outline-offset-1`. Never put `outline-none` on something that takes focus: in Tailwind 4 it turns the ring off. A React Aria part draws the ring from `data-focus-visible` with `outline-solid`, as Table does; a field uses `fieldFocus`."
+          - level: must
+            refines:
+              - to: new-component#loading
+            statement: "Mark loading with `aria-busy` and `data-loading`, and stop the action in its handler rather than with `disabled`, so the control keeps focus. Spin the icon with `motion-safe:animate-spin`."
+          - level: should
+            refines:
+              - to: new-component#invalid
+            statement: "Set `aria-invalid` on the control, or `invalid` on its Field, and style invalid from it, as `fieldFrame` does."
+
+      # ---- Accessibility -----------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Accessibility
+        description: What every component owes people on a keyboard or a screen reader. The accessibility rules on each component's page sharpen these.
+        tags: [accessibility]
+        items:
+          - id: names
+            level: must
+            statement: "Give every control a name: a visible label through a Field, or a `label` on an icon-only control, which its tooltip shows."
+            tags: [accessibility]
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+                role: WCAG 4.1.2
+            refs:
+              - to: input#visible-label
+                rel: relates-to
+              - to: textarea#visible-label
+                rel: relates-to
+              - to: select#give-it-a-visible-label-through-a-field-or-an-accessible-name-in-a-table-row
+                rel: relates-to
+              - to: switch#label-it-with-what-it-turns-on-like-email-me-when-a-canvas-needs-my-review-not-enabled
+                rel: relates-to
+              - to: icon-button#needs-label
+                rel: relates-to
+              - to: segmented-control#name-the-group-like-show-or-theme-and-every-icon-only-segment
+                rel: relates-to
+              - to: toolbar#names
+                rel: relates-to
+              - to: comments#names
+                rel: relates-to
+              - to: icons#give-an-icon-only-control-an-accessible-name
+                rel: relates-to
+          - id: keyboard
+            level: must
+            statement: "Make everything work from the keyboard alone, in reading order. The spec tree's Keyboard branch lists the component's keys."
+            tags: [accessibility]
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html
+                role: WCAG 2.1.1
+            refs:
+              - to: spec-tree#keyboard-and-errors
+                rel: relates-to
+          - id: focus-moves
+            level: must
+            statement: Move focus into a popup or a dialog when it opens, and back to its trigger when it closes.
+            tags: [accessibility]
+          - id: tooltips
+            level: must
+            statement: Attach a tooltip to something that takes focus, and keep anything people need out of it.
+            tags: [accessibility]
+            refs:
+              - to: tooltip#attach-it-to-something-that-takes-keyboard-focus-so-it-opens-without-a-mouse
+                rel: relates-to
+              - to: tooltip#put-anything-people-need-to-read-or-click-in-a-tooltip-tooltips-are-for-names-and-shortcuts
+                rel: relates-to
+          - id: color-alone
+            level: must
+            statement: Never say something with color alone. A state has a word or an icon too.
+            tags: [accessibility]
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+                role: WCAG 1.4.1
+            refs:
+              - to: color#color-means-state
+                rel: relates-to
+          - id: contrast
+            level: should
+            statement: Keep text people need to read in primary or secondary. Tertiary is for meta, like counts and timestamps, on primary and secondary backgrounds only.
+            tags: [accessibility]
+            refs:
+              - to: color#use-tertiary-content-only-for-meta-like-counts-timestamps-and-column-headers-it-passes-aa-on-the-primary-and-secondary-backgrounds-not-on-muted-or-selected-ones
+                rel: relates-to
+          - id: target-size
+            level: should
+            statement: Make every target at least 24px square, the smallest control.
+            tags: [accessibility]
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+                role: WCAG 2.5.8
+          - id: announce
+            level: should
+            statement: Announce what changes away from focus, like a toast or a saved state, through a live region.
+            tags: [accessibility]
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+                role: WCAG 4.1.3
+      - kind: guidelines
+        for: agent
+        title: Accessibility
+        tags: [accessibility]
+        items:
+          - level: must
+            statement: "Keep the roles, states and keys the primitive gives. Don't override `role` or `tabIndex`, or stop its key events."
+          - level: must
+            refines:
+              - to: new-component#names
+            statement: "Make the name a required prop when there's no visible label, like `label` on `IconButton`, and pass it on as `aria-label`. Mark decorative icons `aria-hidden`."
+          - level: should
+            statement: "Tag a component's accessibility rules `tags: [accessibility]`, so they're found with these."
+
+      # ---- Motion ------------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Motion
+        description: Quick and quiet. Popups fade; nothing bounces or slides.
+        items:
+          - id: durations
+            level: should
+            statement: Use fast, 120ms, for hover and press, and base, 200ms, for a popup opening and closing, both with the standard easing.
+            refs:
+              - to: motion#use-fast-120ms-for-hover-and-press-feedback-base-200ms-for-menus-popovers-and-dialogs
+                rel: relates-to
+          - id: popups
+            level: should
+            statement: Fade a popup in from where it opens, scaling up from 98%. Nothing slides far, bounces or springs.
+          - id: reduced-motion
+            level: must
+            statement: Respect reduced motion. Fades stay; scale and movement go.
+            tags: [accessibility]
+            refs:
+              - to: motion#respect-reduced-motion-fades-may-stay-movement-goes
+                rel: relates-to
+          - level: should-not
+            statement: Make people wait for motion. It follows what they did and never holds it up.
+      - kind: guidelines
+        for: agent
+        title: Motion
+        items:
+          - level: must
+            refines:
+              - to: new-component#popups
+            statement: "Use `popupMotion` from `src/lib/styles.ts` on anything that floats, and `transition` for a state change. Add `duration-(--duration-base)` only for base."
+          - level: must
+            refines:
+              - to: new-component#reduced-motion
+            statement: "Put scale and movement behind `motion-safe:`, like `motion-safe:active:scale-97` and `motion-safe:animate-spin`."
+
+      # ---- Entry -------------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Entry
+        description: "What its DSDS entry holds. `pnpm ds:check` checks most of it."
+        items:
+          - level: must
+            statement: "Give it an `id` in kebab case that never changes once it's released, a `name` in sentence case, and a `description` that says what it is and what it's for in a sentence or two."
+          - level: must
+            statement: "Fill its `metadata`: `status` experimental until it's reviewed, `since` the version it ships in, `group` (action, display, feedback, form, navigation or overlay), `tags: [component]`, and an `origin` note on where its design came from."
+          - level: must
+            statement: "List every variant, size and state as a trait: an `enum` for a choice, like variant or size, and a `boolean` for an option, like an icon, or a state, like hover, keyboard focus, disabled or invalid. Each one says how it looks."
+          - level: must
+            statement: Write a spec tree with every trait as cases, ending with Keyboard and Errors. A case links the example that shows it, or says it doesn't apply.
+            refs:
+              - to: spec-tree#keyboard-and-errors
+                rel: relates-to
+          - level: must
+            statement: Write an anatomy, each part with its tokens and sizes, and guidelines for people, on when and how to use it, and for agents, with the React rules.
+          - level: should
+            statement: "Say what it `uses`, components and tokens, and its `alternatives`, like Select for Segmented control. Use `combos` for traits that never go together, like loading and disabled."
+      - kind: guidelines
+        for: agent
+        title: Entry
+        items:
+          - level: must
+            statement: "Start from an existing entry's header: the schema comment, `schemaVersion: 0.23.1` and `name: Internal app`. Point `sourceFiles` at the source, and `imports` at one line that imports every part."
+          - level: must
+            statement: "List the file in the system file's `refs`, with `rel: file` and `role: component`, in alphabetical order."
+          - level: should
+            statement: "Give a people's rule an `id` when an agent rule sharpens it, and point the agent rule at it with `refines`, like `refines: [{ to: dialog#one-message }]`."
+
+      # ---- Examples ----------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Examples
+        description: Its page shows it live, on canvases, built only from this system.
+        items:
+          - level: must
+            statement: Show every variant, size and state on a canvas, one canvas per trait, each with a title, a line on when to use it, captions and its code.
+          - level: should
+            statement: Add a playground when it has props worth turning. A page has one at most.
+          - level: must
+            statement: Use mock data about the app's own things, like canvases, versions, members and comments. Never real customer data.
+          - level: should
+            statement: Check it in light and dark, with the page's theme switcher, and with the keyboard alone.
+      - kind: guidelines
+        for: agent
+        title: Examples
+        items:
+          - level: must
+            statement: "Write a `<Name>Specimen` in `apps/universe/app/design-systems/internal-app/components/specimens.tsx` and add it to `Specimen`. Give each canvas the id `example-<id>`, which its spec tree's cases link to."
+          - level: should
+            statement: "For a playground, write a `<Name>Playground` with `control.enum`, `control.boolean` and `control.text`, add it to `Playground`, and add its id to `PLAYGROUNDS` in `_review/entry-page.tsx`."
+          - level: must
+            statement: "Add its line to the skill, `.agents/skills/internal-app/SKILL.md`, under its group."
+
+      # ---- Changeset ---------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Changeset
+        description: One line in the changelog, in the same commit.
+        items:
+          - level: must
+            statement: "Add a minor changeset with a new component, in the same commit. Its line starts with the component's name and says what it's for, like \"Checkbox: Checkbox is a new component for …\"."
+          - level: must-not
+            statement: "Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand. `pnpm ds:version` writes them when the system releases."
+      - kind: guidelines
+        for: agent
+        title: Changeset
+        items:
+          - level: must
+            statement: "Run `pnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: …\"`, then `pnpm ds:build`, which adds it to the changelog page."
+
+      # ---- Done --------------------------------------------------------------------------
+      - kind: steps
+        for: all
+        title: Done when
+        description: Run these from the repo's root, in order, before the commit.
+        ordered: true
+        items:
+          - title: "`pnpm ds:build`"
+            description: Regenerates the theme and the generated JSON, the changelog included.
+          - title: "`pnpm ds:check`"
+            description: Passes. Every entry validates, every pointer lands, the spec tree covers every trait, and the source is exported with an entry pointing at it.
+          - title: "`pnpm typecheck`"
+            description: Passes, across the system and the app.
+          - title: "`pnpm lint`"
+            description: Passes.
+          - title: Look at it
+            description: "Its page on a local run (`pnpm dev:keys`), in light and dark, and with the keyboard alone."
+          - title: Commit
+            description: One commit with the source, the export, the entry, the examples, the skill line, the changeset and the generated files.
+    uses:
+      - to: dialog
+      - to: menu
+      - to: select
+      - to: table
+      - to: button
+      - to: breadcrumbs
+      - to: spec-tree
+      - to: canvas-playground
+      - to: motion
+      - to: color.focus
+    refs:
+      - href: ../../../../.agents/skills/internal-app/SKILL.md
+        rel: relates-to
+        note: The skill points here for anything new in the system.

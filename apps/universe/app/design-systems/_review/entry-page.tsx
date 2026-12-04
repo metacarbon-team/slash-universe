@@ -2,10 +2,13 @@
 // playground and the examples on canvases, its spec tree and anatomy, its rules, its changelog and
 // its files. Each system brings its own playground and examples: Internal app draws its components
 // in the page, every other system in a frame (see frame/).
+//
+// A guide, like New component, is about building the system rather than a piece of it: no
+// playground or examples, its rules a part per topic, and its checklist at the end.
 
 import type { ReactNode } from "react";
 import { CodeBlock, SpecTree } from "@slash-universe/internal-app";
-import { Anatomy, Files, Guidelines, KindLine, Part, specTreeFor, Text, type Entry, type Group, type Review } from "./review";
+import { Anatomy, Files, GuideTopics, Guidelines, KindLine, Part, specTreeFor, Steps, Text, type Entry, type Group, type Review } from "./review";
 
 type WithOrigin = Entry & { metadata?: { origin?: { note?: string } } };
 
@@ -28,16 +31,40 @@ export function EntryPage({ review, History, entry, group, playground, examples,
   const importLine = entry.imports?.[0]?.code;
   const spec = specTreeFor(entry);
   const note = (entry as WithOrigin).metadata?.origin?.note;
+  const anatomy = entry.sections?.find((s) => s.kind === "definitions" && s.context === "anatomy");
+  const intro = (
+    <div className="flex flex-col gap-4">
+      <KindLine entry={entry} />
+      <h2 className="text-heading-28-semibold">{entry.name}</h2>
+      <p className="max-w-170 text-body-16 text-secondary">
+        <Text>{entry.description}</Text>
+      </p>
+      {importLine ? <CodeBlock language="tsx" code={importLine} className="max-w-170" /> : null}
+    </div>
+  );
+
+  if (group === "guides") {
+    return (
+      <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
+        {intro}
+        {anatomy ? (
+          <Part id="anatomy" title={anatomy.title ?? "Anatomy"} description={anatomy.description}>
+            <Anatomy entry={entry} />
+          </Part>
+        ) : null}
+        <GuideTopics entry={entry} linkFor={review.linkFor} />
+        <Steps entry={entry} />
+        <Part id="changelog" title="Changelog">
+          <History entry={entry} />
+        </Part>
+        <Files entry={entry} />
+      </ReviewPage>
+    );
+  }
+
   return (
     <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
-      <div className="flex flex-col gap-4">
-        <KindLine entry={entry} />
-        <h2 className="text-heading-28-semibold">{entry.name}</h2>
-        <p className="max-w-170 text-body-16 text-secondary">
-          <Text>{entry.description}</Text>
-        </p>
-        {importLine ? <CodeBlock language="tsx" code={importLine} className="max-w-170" /> : null}
-      </div>
+      {intro}
       {playground ? (
         <Part id="playground" title="Playground">
           {playground}
@@ -57,7 +84,7 @@ export function EntryPage({ review, History, entry, group, playground, examples,
         <Anatomy entry={entry} />
       </Part>
       <Part id="guidelines" title="Guidelines">
-        <Guidelines entry={entry} />
+        <Guidelines entry={entry} linkFor={review.linkFor} />
       </Part>
       {origin && note ? (
         <Part id="origin" title={origin.title} description={origin.description}>

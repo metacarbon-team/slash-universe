@@ -2,7 +2,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GROUP_NAME, Guidelines, KindLine, Part, Text, type Group } from "../_review/review";
+import { CONTENTS, GROUP_NAME, Guidelines, KindLine, Part, Text } from "../_review/review";
 import { GROUPS, hrefFor, ReviewPage, StatusMeta, system } from "./_review/entry";
 import { requireUser } from "@/lib/auth";
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Overview · Slash app" };
 
 export default async function Overview() {
   await requireUser();
-  const groups = (Object.keys(GROUPS) as Group[]).filter((g) => GROUPS[g].length);
+  const groups = CONTENTS.filter((g) => GROUPS[g].length);
   return (
     <ReviewPage title={system.name} meta={<StatusMeta entry={system} />}>
       <div className="flex flex-col gap-4">
