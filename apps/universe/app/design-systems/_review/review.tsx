@@ -416,15 +416,15 @@ function RuleExamples({ sections }: { sections: Section[] }) {
 const sectionFor = (entry: Entry, context: string) => (entry.sections ?? []).find((s) => s.kind === "definitions" && s.context === context && s.items?.length);
 
 /**
- * A guide's principles, a `definitions` section with `context: slash.principles`: numbered, in two
- * columns, straight on the page.
+ * A guide's principles, a `definitions` section with `context: slash.principles`: a numbered list,
+ * one under another, straight on the page.
  */
 export function Principles({ entry }: { entry: Entry }) {
   const section = sectionFor(entry, "slash.principles");
   if (!section) return null;
   return (
     <Part id="principles" title={section.title ?? "Principles"} description={section.description}>
-      <ol className="grid gap-x-10 gap-y-6 pt-1 sm:grid-cols-2">
+      <ol className="flex max-w-170 flex-col gap-5 pt-1">
         {section.items!.map((item, i) => (
           <li key={item.term} className="flex items-baseline gap-3">
             <span className="text-mono-label-12 text-tertiary">{String(i + 1).padStart(2, "0")}</span>
@@ -441,17 +441,20 @@ export function Principles({ entry }: { entry: Entry }) {
   );
 }
 
-/** A guide's glossary, a `definitions` section with `context: terms`: each term over its line, in two columns. */
+/**
+ * A guide's glossary, a `definitions` section with `context: terms`: one term to a row, its line
+ * beside it, or under it on a narrow page.
+ */
 export function Concepts({ entry }: { entry: Entry }) {
   const section = sectionFor(entry, "terms");
   if (!section) return null;
   return (
     <Part id="concepts" title={section.title ?? "Concepts"} description={section.description}>
-      <dl className="grid gap-x-10 sm:grid-cols-2">
+      <dl className="flex flex-col border-b border-divider-primary">
         {section.items!.map((item) => (
-          <div key={item.term} className="flex flex-col gap-0.5 border-t border-divider-primary py-3">
-            <dt className="text-label-14-medium">{item.term}</dt>
-            <dd className="text-body-14 text-secondary">
+          <div key={item.term} className="flex flex-col gap-0.5 border-t border-divider-primary py-2.5 sm:flex-row sm:items-baseline sm:gap-6">
+            <dt className="text-label-14-medium sm:w-32 sm:shrink-0">{item.term}</dt>
+            <dd className="max-w-170 text-body-14 text-secondary">
               <Text>{item.definition ?? ""}</Text>
             </dd>
           </div>
