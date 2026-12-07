@@ -6,6 +6,13 @@
     "bump": "minor",
     "changes": [
       {
+        "bump": "minor",
+        "names": [
+          "Collapsible"
+        ],
+        "text": "A new component for one section that opens and closes under its trigger, like resolved comments or advanced settings."
+      },
+      {
         "bump": "patch",
         "names": [
           "Menu",
@@ -57,6 +64,13 @@
           "Icon button"
         ],
         "text": "A tone for a button on a surface in a status tone, like an alert. Default and ghost buttons, and ghost and secondary icon buttons, take the tone's color; buttons in an alert's actions get it on their own."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Accordion"
+        ],
+        "text": "A new component for a list of sections that each open to show their content, like a canvas's checks."
       },
       {
         "bump": "minor",
@@ -139,6 +153,13 @@
       {
         "bump": "minor",
         "names": [
+          "Separator"
+        ],
+        "text": "A new component for a line between groups of content, horizontal or vertical."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "App shell"
         ],
         "text": "SpaceSwitcher is a ghost Select of spaces now, with a label for its name, like \"System\"."
@@ -149,6 +170,13 @@
           "New component"
         ],
         "text": "A new guide to adding a component to the system. It covers the principles and terms, where a component's files go, and, topic by topic, examples and guidelines: when to create a component, a variant or a pattern; building on Base UI first, and on React Aria where Base UI has no primitive; parts, slots and props, with `className` and `children` on every part as a last resort for restyling; variants and sizes with `tv()`; states; accessibility; motion; the entry, examples and changeset; and a checklist."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Kbd"
+        ],
+        "text": "A new component for a key or a shortcut, like ⌘K, in a hint, a list of shortcuts or a search field."
       },
       {
         "bump": "minor",
@@ -194,6 +222,13 @@
           "Checkbox"
         ],
         "text": "A new component that turns an option on or off in a form, alone or in a CheckboxGroup under a legend, with a parent checkbox for all of them."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Scroll area"
+        ],
+        "text": "A new component for a box of fixed size whose content scrolls, with thin scrollbars and an optional fade."
       }
     ]
   },

@@ -66,6 +66,16 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
              align, nowrap and truncate go on TableColumn, and its cells follow; without selection,
              row actions or sorting it's a plain table, so controls in cells keep their tab stops)
+             Accordion + AccordionItem (value, title, meta, icon; children open under the row; one open at
+             a time unless multiple; defaultValue={["…"]} to start some open; lines between items)
+             Collapsible + CollapsibleTrigger (meta), CollapsiblePanel (one section that opens under its
+             trigger, like resolved comments or advanced settings; defaultOpen, or open and onOpenChange)
+             Separator (horizontal · vertical; secondary between groups · primary between sections; spaced
+             by the layout's gap, not margins)
+             ScrollArea (a box that scrolls; give it a height through className; vertical · horizontal ·
+             both; fade for the edges; contentClassName lays out the content)
+             Kbd (a key or a shortcut; meta, shift, alt, ctrl as props, shown in the Mac's order; sm md;
+             a menu's or a tooltip's shortcut stays plain text)
              CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
              EmptyState (icon, title, description, actions)
              CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, description

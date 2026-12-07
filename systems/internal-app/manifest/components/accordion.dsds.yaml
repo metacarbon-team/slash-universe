@@ -1,0 +1,157 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: accordion
+    name: Accordion
+    description: A list of sections, each a row that opens to show its content, with lines between them. Like a canvas's checks or a guide's questions, where people read one or two and skip the rest.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Accordion, on Base UI's Accordion and its usage guidelines. The row is Menu's row at a larger size.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/accordion.tsx
+    imports:
+      - platform: react
+        code: import { Accordion, AccordionItem } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: multiple
+        name: Multiple
+        description: More than one section stays open. By default, opening one closes the other.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A 20px icon before the title, like a check's status.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Quiet text at the end of the row, before the caret, like a count or a status.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The content shows under the row, which grows to fit it over 200ms, and the caret turns up.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The caret darkens to the title's color.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Gray, and doesn't open or close. Tab skips it.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The row takes the system's focus ring.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything an accordion has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Content
+            items:
+              - { label: Rows with an icon and meta, example: checks }
+              - { label: "Questions, text only", example: questions }
+              - { label: A long title wraps, example: questions }
+              - { label: Rich content in a section, example: checks }
+          - label: Variants
+            items:
+              - { label: Multiple, example: questions }
+              - { label: Icon, example: checks }
+              - { label: Meta, example: checks }
+          - label: States
+            items:
+              - { label: Open, example: checks }
+              - { label: Hover, example: checks }
+              - { label: Disabled, example: states }
+              - label: Keyboard focus
+              - { label: Starts with a section open, example: checks }
+              - label: Reduced motion
+          - label: Keyboard
+            items:
+              - { label: "Tab moves to the next row, past a disabled one", example: states }
+              - { label: Enter or Space opens and closes the row, example: checks }
+              - label: Find in page opens a closed section that has the match
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: item
+            definition: One section, with a `divider-secondary` line under it, except the last.
+          - term: row
+            definition: The trigger, a button in an `h3`. 12px above and below, 8px between its parts.
+          - term: icon
+            definition: Slot. Optional, `size-icon-md` in `text-secondary`.
+          - term: title
+            definition: Slot. `text-label-14-medium`, `text-primary`. Wraps.
+          - term: meta
+            definition: Slot. Optional, `text-label-12`, `text-tertiary`.
+          - term: caret
+            definition: A 16px caret in `text-tertiary` that turns up while the section is open.
+          - term: panel
+            definition: The item's children, `text-body-14` in `text-secondary`, 16px below and 8px between. Opens to its height over 200ms.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use an accordion when people need one or two of several sections, like the details of a canvas's failed checks.
+          - level: should
+            statement: Write each title so people know what's inside without opening it, like "Contrast" with "2 issues" as its meta.
+          - level: should
+            statement: Allow multiple open sections when people compare them, like questions in a guide. Keep one open at a time when they read one, like a canvas's checks.
+          - level: should
+            statement: Start with the section people most likely need open, like the first failed check.
+          - id: not-for-key-content
+            level: should-not
+            statement: Hide content everyone needs to read in an accordion. Put it on the page.
+          - level: should-not
+            statement: Nest an accordion in another accordion. Split the content into pages or tabs.
+          - level: should-not
+            statement: Use an accordion for a single section. Use a collapsible.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: should
+            statement: "Pass `defaultValue` with the `value` of each section to start open, like `defaultValue={[\"contrast\"]}`, and `multiple` to let several stay open."
+          - level: should
+            statement: "Fill `title`, `meta` and `icon` on `AccordionItem`, and put the section's content in its children. Don't wrap the title in your own heading: the row is already an `h3`."
+          - level: must
+            statement: "Give every `AccordionItem` a `value` that's unique in its accordion."
+          - level: should-not
+            statement: "Turn off `hiddenUntilFound`. Find in page then misses the text in closed sections."
+    uses:
+      - to: color.divider.secondary
+      - to: color.content.primary
+      - to: color.content.secondary
+      - to: color.content.tertiary
+      - to: type.label.14
+      - to: type.label.12
+      - to: type.body.14
+      - to: size.icon.sm
+      - to: size.icon.md
+      - to: motion.duration.base
+    alternatives:
+      - to: collapsible
+      - to: tabs

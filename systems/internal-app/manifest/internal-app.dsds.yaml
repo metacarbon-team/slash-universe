@@ -65,6 +65,9 @@ refs:
   - href: ./foundations/icons.dsds.yaml
     rel: file
     role: foundation
+  - href: ./components/accordion.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/alert.dsds.yaml
     rel: file
     role: component
@@ -90,6 +93,9 @@ refs:
     rel: file
     role: component
   - href: ./components/code-block.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/collapsible.dsds.yaml
     rel: file
     role: component
   - href: ./components/comments.dsds.yaml
@@ -122,6 +128,9 @@ refs:
   - href: ./components/input.dsds.yaml
     rel: file
     role: component
+  - href: ./components/kbd.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/menu.dsds.yaml
     rel: file
     role: component
@@ -137,7 +146,13 @@ refs:
   - href: ./components/segmented-control.dsds.yaml
     rel: file
     role: component
+  - href: ./components/scroll-area.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/select.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/separator.dsds.yaml
     rel: file
     role: component
   - href: ./components/skeleton.dsds.yaml

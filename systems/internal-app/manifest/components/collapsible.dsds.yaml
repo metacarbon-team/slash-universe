@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: collapsible
+    name: Collapsible
+    description: One section that opens and closes under its trigger, like resolved comments, a fact sheet's extra rows or a form's advanced settings. It keeps what people rarely need out of the way.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Collapsible, on Base UI's Collapsible and its usage guidelines.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/collapsible.tsx
+    imports:
+      - platform: react
+        code: import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Quiet text after the label, like a count of what's inside.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The panel shows under the trigger, growing to fit over 200ms. The caret turns down and the label darkens.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The label darkens to `text-primary`.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Gray, and doesn't open or close.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The trigger takes the system's focus ring.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a collapsible has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Content
+            items:
+              - { label: "A list, like resolved comments", example: comments }
+              - { label: A fact sheet's extra rows, example: comments }
+              - { label: Fields in a form, example: form }
+          - label: Variants
+            items:
+              - { label: Meta, example: comments }
+          - label: States
+            items:
+              - { label: Open, example: comments }
+              - { label: Hover, example: comments }
+              - { label: Disabled, example: form }
+              - label: Keyboard focus
+              - { label: Starts open, example: comments }
+              - label: Reduced motion
+          - label: Keyboard
+            items:
+              - label: Tab moves to the trigger
+              - label: Enter or Space opens and closes it
+              - label: Find in page opens it when the match is inside
+          - label: Errors
+            items:
+              - { label: An invalid field inside stays reachable, example: form }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: trigger
+            definition: Part. A button sized to its label, 4px above and below, 6px between its parts. `text-label-14-medium`, `text-secondary`, and `text-primary` on hover and while open.
+          - term: caret
+            definition: A 16px caret in `text-tertiary`, before the label. It points right, and down while open.
+          - term: meta
+            definition: Slot on the trigger. Optional, `text-label-12`, `text-tertiary`.
+          - term: panel
+            definition: Part. Opens to its content's height over 200ms. 8px above its content and 8px between.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a collapsible for content people need now and then, like resolved comments or advanced settings.
+          - level: should
+            statement: Name what's inside in the trigger's label, like "Resolved comments", and count it in the meta.
+          - level: should
+            statement: Start it open when people likely need what's inside.
+          - id: invalid-inside
+            level: must
+            statement: Open it when a field inside is invalid, so people see the error.
+          - level: should-not
+            statement: Use a collapsible for a list of sections. Use an accordion.
+          - level: should-not
+            statement: Hide content everyone needs to read in a collapsible.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: should
+            statement: "Put `CollapsibleTrigger` and `CollapsiblePanel` inside `Collapsible`, and pass `defaultOpen` to start open."
+          - level: must
+            refines:
+              - to: collapsible#invalid-inside
+            statement: "Control a collapsible that holds fields with `open` and `onOpenChange`. In the form's `onSubmitCapture`, open it inside `flushSync` when a field in it is `:invalid`, so Form can focus that field."
+          - level: should
+            statement: "Lay out the panel's content with `className` on `CollapsiblePanel`, like `gap-1` for a tight list. Its top padding keeps the gap from the trigger."
+    uses:
+      - to: color.content.primary
+      - to: color.content.secondary
+      - to: color.content.tertiary
+      - to: type.label.14
+      - to: type.label.12
+      - to: size.icon.sm
+      - to: motion.duration.base
+    alternatives:
+      - to: accordion
+      - to: popover

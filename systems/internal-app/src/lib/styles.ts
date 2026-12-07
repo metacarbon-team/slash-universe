@@ -8,6 +8,14 @@ export const floating = "rounded-md bg-primary material-popover outline-none";
 export const popupMotion =
   "origin-(--transform-origin) transition-[opacity,scale] duration-(--duration-base) data-starting-style:opacity-0 data-ending-style:opacity-0 motion-safe:data-starting-style:scale-98 motion-safe:data-ending-style:scale-98";
 
+/**
+ * A panel that opens to its content's height and closes to none: Collapsible's and Accordion's. Pair it
+ * with `h-(--collapsible-panel-height)` or `h-(--accordion-panel-height)`, and pad what's inside, not the panel.
+ * It reaches 4px past its sides, so the focus ring of a control at the edge isn't cut off.
+ */
+export const panelMotion =
+  "-mx-1 overflow-hidden px-1 transition-[height] duration-(--duration-base) motion-reduce:transition-none data-starting-style:h-0 data-ending-style:h-0 [&[hidden]:not([hidden='until-found'])]:hidden";
+
 /** One row in a menu, select or switcher. Grows from its padding. */
 export const listItem =
   "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-label-14 text-primary outline-none select-none data-disabled:text-disabled data-highlighted:bg-muted";

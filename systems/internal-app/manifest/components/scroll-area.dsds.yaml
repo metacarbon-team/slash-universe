@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: scroll-area
+    name: Scroll area
+    description: A box of fixed size whose content scrolls, with thin scrollbars that show while the pointer is over it or it scrolls, the same in every browser. Like a list in a panel, a long log, or a row of chips.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Scroll Area, on Base UI's Scroll Area and its fade demo.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/scroll-area.tsx
+    imports:
+      - platform: react
+        code: import { ScrollArea } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: orientation
+        name: Orientation
+        description: Which way it scrolls.
+        values:
+          - id: vertical
+            description: The default. Up and down, like a list.
+          - id: horizontal
+            description: Side to side, like a row of chips.
+          - id: both
+            description: Both ways, like a wide log in a short box.
+      - kind: boolean
+        traitType: variant
+        id: fade
+        name: Fade
+        description: The edges fade over 24px where there's more to scroll, so a cut-off row reads as more to come. Vertical and horizontal only.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The scrollbar fades in over 200ms while the pointer is over the area, and shows at once while it scrolls. Its thumb darkens under the pointer.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The box takes the system's focus ring, drawn inside its edge.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a scroll area has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Orientation
+            items:
+              - { label: vertical, example: list }
+              - { label: horizontal, example: chips }
+              - { label: both, example: log }
+          - label: Variants
+            items:
+              - { label: Fade, example: list }
+          - label: Content
+            items:
+              - { label: Rows that take focus, example: list }
+              - { label: Text with no focusable content, example: log }
+              - { label: "Content that fits, with no scrollbar", example: chips }
+          - label: States
+            items:
+              - { label: Hover, example: list }
+              - label: Keyboard focus
+              - label: Scrolling
+          - label: Keyboard
+            items:
+              - { label: "When there's more to scroll, Tab stops at the box, then moves into its content", example: list }
+              - { label: The box scrolls to show the focused row, example: list }
+              - { label: "On the box, the arrow keys, Page Up and Page Down scroll it", example: log }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: box
+            definition: The root, sized with `className`, like `h-60` or `max-h-80`. Takes the radius of what holds it.
+          - term: viewport
+            definition: What scrolls. Its focus ring is drawn 2px inside.
+          - term: content
+            definition: The children, laid out with `contentClassName`.
+          - term: scrollbar
+            definition: 10px wide over the content's edge, with 2px around the thumb. Hidden until the pointer is over the box or it scrolls.
+          - term: thumb
+            definition: A `rounded-full` bar in `border-primary`, `text-tertiary` under the pointer.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a scroll area for a part of a screen that holds more than fits, like a list in a panel or a popover, so the rest of the screen stays put.
+          - level: should
+            statement: Fade the edges of a list whose cut-off rows could read as the end of it.
+          - level: should
+            statement: Let the page scroll when it's the page's main content. Use a scroll area only inside a part of it.
+          - level: should-not
+            statement: Put a scroll area inside another that scrolls the same way.
+          - level: should-not
+            statement: Scroll a row of tabs or buttons sideways when wrapping or a menu would show them all.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Give `ScrollArea` a height through `className`, like `h-60`, or put it in a flex column that limits it. Without one it grows with its content and never scrolls."
+          - level: should
+            statement: "Lay out the content with `contentClassName`, like `flex flex-col gap-1 p-1`, not with a wrapper div."
+          - level: should
+            statement: "Use `ScrollArea` instead of `overflow-auto` in panels and popovers, so the scrollbars look the same on every system."
+    uses:
+      - to: color.border.primary
+      - to: color.content.tertiary
+      - to: color.focus
+      - to: radius.full
+      - to: motion.duration.base
+    alternatives:
+      - to: table

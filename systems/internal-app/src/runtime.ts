@@ -4,6 +4,7 @@
 // file; pnpm ds:check enforces it. Patterns are documentation only and have no code here.
 
 // ---- Components -------------------------------------------------------------------
+export { Accordion, AccordionItem, type AccordionItemProps, type AccordionProps } from "./components/accordion";
 export { Alert, alertStyles, type AlertProps } from "./components/alert";
 export {
   AccountBox,
@@ -32,6 +33,14 @@ export {
 } from "./components/canvas-playground";
 export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from "./components/checkbox";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
+export {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+  type CollapsiblePanelProps,
+  type CollapsibleProps,
+  type CollapsibleTriggerProps,
+} from "./components/collapsible";
 export { ContextMenu, ContextMenuPopup, ContextMenuTrigger, type ContextMenuPopupProps } from "./components/context-menu";
 export {
   Comment,
@@ -73,6 +82,7 @@ export { Form, type FormProps, type FormValues } from "./components/form";
 export { HoverCard, HoverCardPopup, HoverCardTrigger, type HoverCardPopupProps } from "./components/hover-card";
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { Input, type InputProps } from "./components/input";
+export { Kbd, kbdStyles, type KbdProps } from "./components/kbd";
 export {
   Menu,
   MenuGroup,
@@ -91,7 +101,9 @@ export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
 export { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from "./components/radio-group";
 export { SegmentedControl, segmentedStyles, type SegmentedControlProps, type SegmentedOption } from "./components/segmented-control";
+export { ScrollArea, type ScrollAreaProps } from "./components/scroll-area";
 export { Select, type SelectAvatar, type SelectItem, type SelectProps } from "./components/select";
+export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
 export { Skeleton, skeletonStyles, type SkeletonProps } from "./components/skeleton";
 export { Slider, type SliderProps } from "./components/slider";
 export { SpecTree, type SpecTreeNode, type SpecTreeProps } from "./components/spec-tree";

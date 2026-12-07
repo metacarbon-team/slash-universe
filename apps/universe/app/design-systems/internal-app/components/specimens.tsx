@@ -4,6 +4,7 @@
 // states, built only from the Internal app system. Mock data only.
 
 import { useMemo, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import {
   AppWindow,
   ArrowClockwise,
@@ -48,6 +49,8 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import {
+  Accordion,
+  AccordionItem,
   AccountBox,
   Alert,
   AppShell,
@@ -60,6 +63,9 @@ import {
   Checkbox,
   CheckboxGroup,
   CodeBlock,
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
   Comment,
   CommentPin,
   CommentPopup,
@@ -90,6 +96,7 @@ import {
   HoverCardTrigger,
   IconButton,
   Input,
+  Kbd,
   Menu,
   MenuGroup,
   MenuGroupLabel,
@@ -107,9 +114,11 @@ import {
   PopoverTrigger,
   Radio,
   RadioGroup,
+  ScrollArea,
   SegmentedControl,
   Select,
   type SelectItem,
+  Separator,
   Sidebar,
   Skeleton,
   Slider,
@@ -986,7 +995,7 @@ function BreadcrumbsSpecimen() {
 const FILL = "w-60 max-w-full";
 const FILL_WIDE = "w-72 max-w-full";
 
-const SLASH_KEY = <kbd className="rounded-xs border border-tertiary px-1 text-mono-label-11 text-tertiary">/</kbd>;
+const SLASH_KEY = <Kbd size="sm">/</Kbd>;
 
 function InputSpecimen() {
   return (
@@ -1032,7 +1041,7 @@ function InputSpecimen() {
         title="Icon and end"
         description="An icon at the start, like a magnifying glass on search. Something at the end, like a shortcut hint or a unit."
         code={[
-          `<Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={<kbd>/</kbd>} />`,
+          `<Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={<Kbd size="sm">/</Kbd>} />`,
           `<Input aria-label="Limit" defaultValue="2,500" end={<span>USD</span>} />`,
         ].join("\n")}
       >
@@ -1632,9 +1641,8 @@ function PopoverSpecimen() {
   );
 }
 
-// A dialog tray's own rows: a link at the end of a status, a key, and step progress. Mock content only.
+// A dialog tray's own rows: a link at the end of a status, and step progress. Mock content only.
 const TRAY_LINK = "shrink-0 text-label-13-medium text-primary underline decoration-(--border-color-primary) underline-offset-3";
-const TRAY_KEY = "inline-flex h-5 min-w-5 items-center justify-center rounded-xs bg-primary px-1 text-mono-label-12 text-secondary material-small";
 const TRAY_STEP = "h-1 w-5 rounded-full";
 
 function DialogSpecimen() {
@@ -1858,7 +1866,7 @@ function DialogSpecimen() {
         description="Without a title, the tray is one row for anything short: key hints, so the actions stay clean, or where you are in steps, with Back on the left."
         code={[
           `<DialogTray>`,
-          `  <kbd>⌘</kbd><kbd>Enter</kbd> to send  <kbd>Esc</kbd> to close`,
+          `  <Kbd meta>Enter</Kbd> to send  <Kbd>Esc</Kbd> to close`,
           `</DialogTray>`,
           ``,
           `<DialogActions>`,
@@ -1886,12 +1894,11 @@ function DialogSpecimen() {
               </DialogActions>
               <DialogTray className="gap-4">
                 <span className="flex items-center gap-1.5">
-                  <kbd className={TRAY_KEY}>⌘</kbd>
-                  <kbd className={TRAY_KEY}>Enter</kbd>
+                  <Kbd meta>Enter</Kbd>
                   to send
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <kbd className={TRAY_KEY}>Esc</kbd>
+                  <Kbd>Esc</Kbd>
                   to close
                 </span>
               </DialogTray>
@@ -2609,6 +2616,555 @@ function HoverCardSpecimen() {
             </p>
           </CanvasPlayground.Item>
         ))}
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+// ---- Accordion, Collapsible, Separator, Scroll area, Kbd -----------------------------
+
+/** A canvas's checks, for an accordion. Mock content only. */
+const CANVAS_CHECKS = [
+  {
+    value: "contrast",
+    icon: <WarningCircle />,
+    iconName: "WarningCircle",
+    title: "Contrast",
+    meta: "2 issues",
+    body: (
+      <>
+        <p>The receipt total is tertiary text on a secondary background. The empty state&apos;s link is under 4.5:1 in dark.</p>
+        <Button size="sm" iconEnd={<ArrowUpRight />} className="self-start">
+          Show on canvas
+        </Button>
+      </>
+    ),
+  },
+  {
+    value: "tokens",
+    icon: <CheckCircle />,
+    iconName: "CheckCircle",
+    title: "Tokens",
+    meta: "Passed",
+    body: <p>Every color, radius and text style comes from Internal app.</p>,
+  },
+  {
+    value: "components",
+    icon: <Warning />,
+    iconName: "Warning",
+    title: "Components",
+    meta: "1 off-system",
+    body: <p>The receipt preview is drawn by hand. Use Skeleton while it loads.</p>,
+  },
+];
+
+/** Questions from a guide, for an accordion. Mock content only. */
+const GUIDE_QUESTIONS = [
+  { value: "access", title: "Who can see a canvas?", body: "People in its area, and admins. Change it in the canvas's settings." },
+  {
+    value: "publish",
+    title: "What happens when I publish a version?",
+    body: "The draft freezes as the next version and reviewers get a link. What you change after that goes to a new draft.",
+  },
+  {
+    value: "reopen",
+    title: "Can I reopen a resolved comment, or should I start a new thread on the same frame?",
+    body: "Reopen it from resolved comments, so the history stays in one thread.",
+  },
+];
+
+function AccordionSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-checks"
+        resizable
+        title="Checks"
+        description="A canvas's checks: an icon for how each went and the count in the meta, so people open only the one that failed. It starts with that one open, and opening another closes it."
+        code={[
+          `<Accordion defaultValue={["contrast"]}>`,
+          `  <AccordionItem value="contrast" icon={<WarningCircle />} title="Contrast" meta="2 issues">`,
+          `    <p>The receipt total is tertiary text on a secondary background. …</p>`,
+          `    <Button size="sm" iconEnd={<ArrowUpRight />} className="self-start">Show on canvas</Button>`,
+          `  </AccordionItem>`,
+          `  <AccordionItem value="tokens" icon={<CheckCircle />} title="Tokens" meta="Passed">…</AccordionItem>`,
+          `  <AccordionItem value="components" icon={<Warning />} title="Components" meta="1 off-system">…</AccordionItem>`,
+          `</Accordion>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="icon · meta · one open" className="w-96 max-w-full">
+          <Accordion defaultValue={["contrast"]} className="w-full">
+            {CANVAS_CHECKS.map((c) => (
+              <AccordionItem key={c.value} value={c.value} icon={c.icon} title={c.title} meta={c.meta}>
+                {c.body}
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-questions"
+        resizable
+        title="Questions"
+        description="A guide's questions, text only. Multiple, so people can keep two answers open and compare them. A long question wraps."
+        code={[
+          `<Accordion multiple>`,
+          `  <AccordionItem value="access" title="Who can see a canvas?">`,
+          `    People in its area, and admins. …`,
+          `  </AccordionItem>`,
+          `  …`,
+          `</Accordion>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="multiple" className="w-96 max-w-full">
+          <Accordion multiple className="w-full">
+            {GUIDE_QUESTIONS.map((q) => (
+              <AccordionItem key={q.value} value={q.value} title={q.title}>
+                {q.body}
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="A disabled section is gray and doesn't open, like approvals before anyone can review. Hover darkens the caret; focus is live."
+        code={[
+          `<Accordion>`,
+          `  <AccordionItem value="versions" title="Versions" meta="4">…</AccordionItem>`,
+          `  <AccordionItem value="approvals" title="Approvals" meta="Needs a reviewer" disabled>…</AccordionItem>`,
+          `</Accordion>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="disabled" className="w-80 max-w-full">
+          <Accordion className="w-full">
+            <AccordionItem value="versions" title="Versions" meta="4">
+              v4 is in review. v1 to v3 were approved by Priya.
+            </AccordionItem>
+            <AccordionItem value="approvals" title="Approvals" meta="Needs a reviewer" disabled>
+              No one has approved this version yet.
+            </AccordionItem>
+          </Accordion>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** Threads on a canvas, for a collapsible of resolved ones. Mock content only. */
+const OPEN_THREADS = [
+  { name: "Priya Rao", time: "2h", body: "The card needs the policy's name, not its code.", meta: "Receipt · 1 reply" },
+  { name: "Theo Walsh", time: "1d", body: "Can the limit show in the person's currency?", meta: "Limits" },
+];
+
+const RESOLVED_THREADS = [
+  { name: "Maya Chen", time: "3d", body: "Moved the total under the line items.", meta: "Receipt · 2 replies" },
+  { name: "Jonah Park", time: "4d", body: "Empty state copy is from the guide now.", meta: "Empty state" },
+  { name: "Priya Rao", time: "Nov 8", body: "Dark theme looks right.", meta: "Overview" },
+];
+
+function CommentsWithResolved() {
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <div className="flex flex-col">
+        {OPEN_THREADS.map((t) => (
+          <CommentRow key={t.body} {...t} />
+        ))}
+      </div>
+      <Collapsible>
+        {/* px-1.5 lines the caret up with the rows' avatars. */}
+        <CollapsibleTrigger meta={RESOLVED_THREADS.length} className="px-1.5">
+          Resolved comments
+        </CollapsibleTrigger>
+        <CollapsiblePanel className="gap-0">
+          {RESOLVED_THREADS.map((t) => (
+            <CommentRow key={t.body} {...t} />
+          ))}
+        </CollapsiblePanel>
+      </Collapsible>
+    </div>
+  );
+}
+
+function AdvancedSettingsForm() {
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  return (
+    <Form
+      className="w-full"
+      onFormSubmit={() => setSaved(true)}
+      // Before Form checks the fields, open the section if one inside fails, so Form can focus it.
+      onSubmitCapture={(event) => {
+        if (event.currentTarget.querySelector("[data-advanced] :invalid")) flushSync(() => setOpen(true));
+      }}
+      onChange={() => setSaved(false)}
+    >
+      <Field label="Name" name="name" error="Enter a name.">
+        <Input required defaultValue="Submission policy" />
+      </Field>
+      <Collapsible open={open} onOpenChange={setOpen} data-advanced>
+        <CollapsibleTrigger>Advanced settings</CollapsibleTrigger>
+        <CollapsiblePanel className="gap-4">
+          <Field label="Link" name="slug" description="Lowercase letters, numbers and dashes." error="Use lowercase letters, numbers and dashes.">
+            <Input required pattern="[a-z0-9\-]+" defaultValue="submission-policy" />
+          </Field>
+          <Field label="Version label" name="label">
+            <Input placeholder="v5" />
+          </Field>
+        </CollapsiblePanel>
+      </Collapsible>
+      <Collapsible disabled>
+        <CollapsibleTrigger meta="Admins only">Transfer ownership</CollapsibleTrigger>
+        <CollapsiblePanel>Only admins can move a canvas to someone else.</CollapsiblePanel>
+      </Collapsible>
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="cta">
+          Save
+        </Button>
+        {saved ? <span className="text-label-13 text-secondary">Saved</span> : null}
+      </div>
+    </Form>
+  );
+}
+
+function CollapsibleSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-comments"
+        resizable
+        title="Out of the way"
+        description="What people need now and then, under the rest. Resolved comments after the open ones, with a count, and a fact sheet's rarer rows, open from the start where people likely want them."
+        code={[
+          `<Collapsible>`,
+          `  <CollapsibleTrigger meta={3} className="px-1.5">Resolved comments</CollapsibleTrigger>`,
+          `  <CollapsiblePanel className="gap-0">`,
+          `    <CommentRow name="Maya Chen" time="3d" body="Moved the total under the line items." />`,
+          `    …`,
+          `  </CollapsiblePanel>`,
+          `</Collapsible>`,
+          ``,
+          `<Collapsible defaultOpen>`,
+          `  <CollapsibleTrigger>More details</CollapsibleTrigger>`,
+          `  <CollapsiblePanel>…</CollapsiblePanel>`,
+          `</Collapsible>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="meta" className="w-80 max-w-full">
+          <CommentsWithResolved />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="defaultOpen" className="w-72 max-w-full">
+          <div className="flex w-full flex-col gap-1">
+            <Facts rows={CANVAS_FACTS.slice(0, 2)} />
+            <Collapsible defaultOpen>
+              <CollapsibleTrigger>More details</CollapsibleTrigger>
+              <CollapsiblePanel className="pt-0">
+                <Facts rows={CANVAS_FACTS.slice(2)} />
+              </CollapsiblePanel>
+            </Collapsible>
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-form"
+        resizable
+        title="In a form"
+        description="Settings most people leave alone, closed. Clear the link and save: the section opens so its error shows. One that isn't yours to open is disabled, with the reason in its meta."
+        code={[
+          `const [open, setOpen] = useState(false);`,
+          ``,
+          `<Form`,
+          `  onSubmitCapture={(event) => {`,
+          `    if (event.currentTarget.querySelector("[data-advanced] :invalid")) flushSync(() => setOpen(true));`,
+          `  }}`,
+          `>`,
+          `  <Field label="Name" name="name">…</Field>`,
+          `  <Collapsible open={open} onOpenChange={setOpen} data-advanced>`,
+          `    <CollapsibleTrigger>Advanced settings</CollapsibleTrigger>`,
+          `    <CollapsiblePanel className="gap-4">`,
+          `      <Field label="Link" name="slug">…</Field>`,
+          `    </CollapsiblePanel>`,
+          `  </Collapsible>`,
+          `  <Collapsible disabled>`,
+          `    <CollapsibleTrigger meta="Admins only">Transfer ownership</CollapsibleTrigger>`,
+          `    …`,
+          `  </Collapsible>`,
+          `</Form>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="controlled · disabled" className="w-72 max-w-full">
+          <AdvancedSettingsForm />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function SeparatorSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-sections"
+        title="Sections"
+        description="Horizontal. Primary, the stronger line, between a panel's sections; secondary between groups in one. The column's gap spaces them."
+        code={[
+          `<div className="flex flex-col gap-3">`,
+          `  <div>…title…</div>`,
+          `  <Separator variant="primary" />`,
+          `  <div>…owner…</div>`,
+          `  <Separator />`,
+          `  <div>…reviewers…</div>`,
+          `</div>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="primary · secondary" className="w-72 max-w-full">
+          <div className="flex w-full flex-col gap-3 rounded-md bg-primary p-3 material-small">
+            <div className="flex flex-col">
+              <span className="text-label-14-medium text-primary">Submission policy</span>
+              <span className="text-label-12 text-tertiary">Expenses · v4</span>
+            </div>
+            <Separator variant="primary" />
+            <div className="flex items-center justify-between gap-3 text-label-13">
+              <span className="text-secondary">Owner</span>
+              <span className="flex items-center gap-2 text-primary">
+                <Avatar name="Maya Chen" size="sm" />
+                Maya Chen
+              </span>
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between gap-3 text-label-13">
+              <span className="text-secondary">Reviewers</span>
+              <span className="flex -space-x-1">
+                {MEMBERS.slice(1, 3).map((m) => (
+                  <Avatar key={m.id} name={m.name} size="sm" />
+                ))}
+              </span>
+            </div>
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-row"
+        title="In a row"
+        description="Vertical, as tall as its row. Between facts in a line of meta, and between groups of tools."
+        code={[
+          `<div className="flex items-center gap-3">`,
+          `  <span>3 screens</span>`,
+          `  <Separator orientation="vertical" />`,
+          `  <span>2 flows</span>`,
+          `  …`,
+          `</div>`,
+          ``,
+          `<div className="flex gap-2">`,
+          `  <div className="flex gap-1">…</div>`,
+          `  <Separator orientation="vertical" />`,
+          `  <div className="flex gap-1">…</div>`,
+          `</div>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="vertical · facts">
+          <div className="flex items-center gap-3 text-label-13 text-secondary">
+            <span>3 screens</span>
+            <Separator orientation="vertical" />
+            <span>2 flows</span>
+            <Separator orientation="vertical" />
+            <span>Updated 2h ago</span>
+          </div>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="vertical · groups">
+          <div className="flex gap-2">
+            <div className="flex gap-1">
+              <IconButton variant="ghost" icon={<Cursor />} label="Select" />
+              <IconButton variant="ghost" icon={<Hand />} label="Pan" />
+              <IconButton variant="ghost" icon={<ChatCircle />} label="Comment" />
+            </div>
+            <Separator orientation="vertical" />
+            <div className="flex gap-1">
+              <IconButton variant="ghost" icon={<MagnifyingGlassMinus />} label="Zoom out" />
+              <IconButton variant="ghost" icon={<MagnifyingGlassPlus />} label="Zoom in" />
+            </div>
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** Canvases in a space, for a list that scrolls. Mock content only. */
+const CANVAS_NAMES = [
+  "Submission policy",
+  "Card limits",
+  "Receipt matching",
+  "Spend alerts",
+  "Team budgets",
+  "Approval chains",
+  "Merchant rules",
+  "Monthly close",
+  "Vendor payments",
+  "Travel policy",
+  "Per diem",
+  "Reimbursements",
+];
+
+const AREAS = ["Expenses", "Cards", "Onboarding", "Payments", "Treasury", "Accounting", "Travel", "Bill pay", "Reporting", "Settings"];
+
+const RENDER_LOG = [
+  "12:04:11  render  Overview          ok      214ms",
+  "12:04:11  render  Receipt           ok      188ms",
+  "12:04:12  render  Empty state       error   TypeError: Cannot read properties of undefined (reading 'total') at ReceiptTotal (receipt.tsx:42:18)",
+  "12:04:12  render  Limits            ok      163ms",
+  "12:04:13  check   contrast          2 issues  receipt total 3.9:1, empty state link 4.2:1 in dark",
+  "12:04:13  check   tokens            passed",
+  "12:04:14  check   components        1 off-system  receipt preview",
+  "12:04:14  publish draft             blocked  fix the render error first",
+];
+
+function CanvasList({ fade }: { fade?: boolean }) {
+  return (
+    <ScrollArea fade={fade} className="h-56 w-full rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">
+      {CANVAS_NAMES.map((name) => (
+        <button key={name} type="button" className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-left text-label-14 text-primary transition hover:bg-muted">
+          <Browser className="size-icon-md shrink-0 text-secondary" />
+          <span className="truncate">{name}</span>
+        </button>
+      ))}
+    </ScrollArea>
+  );
+}
+
+function ScrollAreaSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-list"
+        title="A list"
+        description="Vertical, the default. A space's canvases in a panel of fixed height. The scrollbar shows while the pointer is over it. Fade softens the edge where there's more, so a cut-off row reads as more to come."
+        code={[
+          `<ScrollArea fade className="h-56 rounded-md bg-primary material-small" contentClassName="flex flex-col p-1">`,
+          `  {canvases.map((c) => <button key={c.id} …>{c.name}</button>)}`,
+          `</ScrollArea>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="fade" className={FILL}>
+          <CanvasList fade />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="no fade" className={FILL}>
+          <CanvasList />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-chips"
+        resizable
+        title="A row"
+        description="Horizontal, for a row of chips that's wider than its box. With room for all of them, there's nothing to scroll and no scrollbar."
+        code={[
+          `<ScrollArea orientation="horizontal" fade contentClassName="flex gap-1.5 pb-3">`,
+          `  {areas.map((a) => <Badge key={a}>{a}</Badge>)}`,
+          `</ScrollArea>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="horizontal · fade" className={FILL_WIDE}>
+          <ScrollArea orientation="horizontal" fade className="w-full" contentClassName="flex gap-1.5 pb-3">
+            {AREAS.map((a) => (
+              <Badge key={a}>{a}</Badge>
+            ))}
+          </ScrollArea>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="fits" className={FILL_WIDE}>
+          <ScrollArea orientation="horizontal" fade className="w-full" contentClassName="flex gap-1.5 pb-3">
+            {AREAS.slice(0, 3).map((a) => (
+              <Badge key={a}>{a}</Badge>
+            ))}
+          </ScrollArea>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-log"
+        resizable
+        title="Both ways"
+        description="A render log with long lines, in a short box. Tab to the box and scroll it with the arrow keys."
+        code={[
+          `<ScrollArea orientation="both" className="h-40 rounded-md bg-secondary" contentClassName="p-3">`,
+          `  <pre className="text-mono-label-12 text-secondary">{log}</pre>`,
+          `</ScrollArea>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="both" className="w-96 max-w-full">
+          <ScrollArea orientation="both" className="h-40 w-full rounded-md bg-secondary" contentClassName="p-3">
+            <pre className="text-mono-label-12 text-secondary">{RENDER_LOG.join("\n")}</pre>
+          </ScrollArea>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const SHORTCUTS = [
+  { label: "Search", keys: <Kbd meta>K</Kbd> },
+  { label: "Comment", keys: <Kbd>C</Kbd> },
+  { label: "Next frame", keys: <Kbd>→</Kbd> },
+  { label: "Zoom to fit", keys: <Kbd shift>1</Kbd> },
+  { label: "Publish version", keys: <Kbd meta shift>P</Kbd> },
+];
+
+function KbdSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-hints"
+        title="Hints"
+        description="md, the default, in a line that teaches a shortcut, like a dialog's tray. One key per shortcut, its modifiers inside."
+        code={[`<Kbd meta>Enter</Kbd> to send`, `<Kbd>Esc</Kbd> to close`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md · in a hint">
+          <div className="flex items-center gap-4 rounded-md bg-secondary px-3 py-2 text-label-13 text-secondary">
+            <span className="flex items-center gap-1.5">
+              <Kbd meta>Enter</Kbd>
+              to send
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Kbd>Esc</Kbd>
+              to close
+            </span>
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-shortcuts"
+        title="Shortcuts"
+        description="A list of what the keyboard does. Modifiers always come in the Mac's order, ⌃ ⌥ ⇧ ⌘, and screen readers hear their names."
+        code={SHORTCUTS.map((s) => `<Kbd${s.keys.props.meta ? " meta" : ""}${s.keys.props.shift ? " shift" : ""}>${s.keys.props.children}</Kbd>`).join("\n")}
+      >
+        <CanvasPlayground.Item caption="modifiers" className={FILL_WIDE}>
+          <dl className="flex w-full flex-col">
+            {SHORTCUTS.map((s) => (
+              <div key={s.label} className="flex items-center justify-between gap-4 border-b border-divider-secondary py-2 last:border-b-0">
+                <dt className="text-label-14 text-secondary">{s.label}</dt>
+                <dd>{s.keys}</dd>
+              </div>
+            ))}
+          </dl>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-field"
+        resizable
+        title="Small"
+        description="sm, 16px, beside small text, like at the end of a search field or in a line under it."
+        code={[
+          `<Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={<Kbd size="sm">/</Kbd>} />`,
+          `<p>Press <Kbd size="sm">?</Kbd> for every shortcut</p>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm · in a field" className={FILL_WIDE}>
+          <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={SLASH_KEY} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm · in text">
+          <p className="flex items-center gap-1 text-label-12 text-tertiary">
+            Press <Kbd size="sm">?</Kbd> for every shortcut
+          </p>
+        </CanvasPlayground.Item>
       </CanvasPlayground>
     </div>
   );
@@ -4749,7 +5305,7 @@ const INPUT_CONTROLS = {
   placeholder: control.text("Search canvases", { code: (v) => `aria-label="Search canvases"${v ? ` placeholder="${v}"` : ""}` }),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
   icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<MagnifyingGlass />}" : null) }),
-  end: control.boolean({ label: "End slot", code: (on) => (on ? "end={<kbd>/</kbd>}" : null) }),
+  end: control.boolean({ label: "End slot", code: (on) => (on ? `end={<Kbd size="sm">/</Kbd>}` : null) }),
   invalid: control.boolean(),
   disabled: control.boolean(),
 };
@@ -5121,6 +5677,71 @@ function HoverCardPlayground() {
           </HoverCard>{" "}
           asked for changes.
         </p>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const ACCORDION_CONTROLS = {
+  multiple: control.boolean(),
+  icon: control.boolean({ label: "Icons" }),
+  meta: control.boolean({ default: true }),
+  disabled: control.boolean({ label: "A disabled item" }),
+};
+
+function AccordionPlayground() {
+  return (
+    <CanvasPlayground
+      title="Accordion"
+      controls={ACCORDION_CONTROLS}
+      code={(p) =>
+        [
+          `<Accordion${p.multiple ? " multiple" : ""}>`,
+          ...CANVAS_CHECKS.map(
+            (c, i) =>
+              `  <AccordionItem value="${c.value}"${p.icon ? ` icon={<${c.iconName} />}` : ""} title="${c.title}"${p.meta ? ` meta="${c.meta}"` : ""}${p.disabled && i === 2 ? " disabled" : ""}>…</AccordionItem>`,
+          ),
+          `</Accordion>`,
+        ].join("\n")
+      }
+    >
+      {(p) => (
+        <Accordion key={String(p.multiple)} multiple={p.multiple} className="w-96 max-w-full">
+          {CANVAS_CHECKS.map((c, i) => (
+            <AccordionItem
+              key={c.value}
+              value={c.value}
+              icon={p.icon ? c.icon : undefined}
+              title={c.title}
+              meta={p.meta ? c.meta : undefined}
+              disabled={p.disabled && i === 2}
+            >
+              {c.body}
+            </AccordionItem>
+          ))}
+        </Accordion>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const KBD_CONTROLS = {
+  children: control.text("K", { label: "Key" }),
+  size: control.enum(["sm", "md"], { default: "md" }),
+  // On to start, for ⌘K, but off is Kbd's own default: say it whenever it's on.
+  meta: control.boolean({ label: "Command", default: true, code: (on) => (on ? "meta" : null) }),
+  shift: control.boolean({ label: "Shift" }),
+  alt: control.boolean({ label: "Option" }),
+  ctrl: control.boolean({ label: "Control" }),
+};
+
+function KbdPlayground() {
+  return (
+    <CanvasPlayground title="Kbd" name="Kbd" controls={KBD_CONTROLS}>
+      {(p) => (
+        <Kbd size={p.size} meta={p.meta} shift={p.shift} alt={p.alt} ctrl={p.ctrl}>
+          {p.children}
+        </Kbd>
       )}
     </CanvasPlayground>
   );
@@ -5901,6 +6522,10 @@ export function Playground({ id }: { id: string }) {
       return <DrawerPlayground />;
     case "hover-card":
       return <HoverCardPlayground />;
+    case "accordion":
+      return <AccordionPlayground />;
+    case "kbd":
+      return <KbdPlayground />;
     case "tooltip":
       return <TooltipPlayground />;
     case "tabs":
@@ -5971,6 +6596,16 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <ContextMenuSpecimen />;
     case "hover-card":
       return <HoverCardSpecimen />;
+    case "accordion":
+      return <AccordionSpecimen />;
+    case "collapsible":
+      return <CollapsibleSpecimen />;
+    case "separator":
+      return <SeparatorSpecimen />;
+    case "scroll-area":
+      return <ScrollAreaSpecimen />;
+    case "kbd":
+      return <KbdSpecimen />;
     case "tooltip":
       return <TooltipSpecimen />;
     case "tabs":

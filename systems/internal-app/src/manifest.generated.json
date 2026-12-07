@@ -1,6 +1,336 @@
 {
   "files": [
     {
+      "path": "manifest/components/accordion.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: accordion\n    name: Accordion\n    description: A list of sections, each a row that opens to show its content, with lines between them. Like a canvas's checks or a guide's questions, where people read one or two and skip the rest.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Accordion, on Base UI's Accordion and its usage guidelines. The row is Menu's row at a larger size.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/accordion.tsx\n    imports:\n      - platform: react\n        code: import { Accordion, AccordionItem } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: multiple\n        name: Multiple\n        description: More than one section stays open. By default, opening one closes the other.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 20px icon before the title, like a check's status.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text at the end of the row, before the caret, like a count or a status.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The content shows under the row, which grows to fit it over 200ms, and the caret turns up.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The caret darkens to the title's color.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray, and doesn't open or close. Tab skips it.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The row takes the system's focus ring.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything an accordion has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Content\n            items:\n              - { label: Rows with an icon and meta, example: checks }\n              - { label: \"Questions, text only\", example: questions }\n              - { label: A long title wraps, example: questions }\n              - { label: Rich content in a section, example: checks }\n          - label: Variants\n            items:\n              - { label: Multiple, example: questions }\n              - { label: Icon, example: checks }\n              - { label: Meta, example: checks }\n          - label: States\n            items:\n              - { label: Open, example: checks }\n              - { label: Hover, example: checks }\n              - { label: Disabled, example: states }\n              - label: Keyboard focus\n              - { label: Starts with a section open, example: checks }\n              - label: Reduced motion\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves to the next row, past a disabled one\", example: states }\n              - { label: Enter or Space opens and closes the row, example: checks }\n              - label: Find in page opens a closed section that has the match\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: item\n            definition: One section, with a `divider-secondary` line under it, except the last.\n          - term: row\n            definition: The trigger, a button in an `h3`. 12px above and below, 8px between its parts.\n          - term: icon\n            definition: Slot. Optional, `size-icon-md` in `text-secondary`.\n          - term: title\n            definition: Slot. `text-label-14-medium`, `text-primary`. Wraps.\n          - term: meta\n            definition: Slot. Optional, `text-label-12`, `text-tertiary`.\n          - term: caret\n            definition: A 16px caret in `text-tertiary` that turns up while the section is open.\n          - term: panel\n            definition: The item's children, `text-body-14` in `text-secondary`, 16px below and 8px between. Opens to its height over 200ms.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use an accordion when people need one or two of several sections, like the details of a canvas's failed checks.\n          - level: should\n            statement: Write each title so people know what's inside without opening it, like \"Contrast\" with \"2 issues\" as its meta.\n          - level: should\n            statement: Allow multiple open sections when people compare them, like questions in a guide. Keep one open at a time when they read one, like a canvas's checks.\n          - level: should\n            statement: Start with the section people most likely need open, like the first failed check.\n          - id: not-for-key-content\n            level: should-not\n            statement: Hide content everyone needs to read in an accordion. Put it on the page.\n          - level: should-not\n            statement: Nest an accordion in another accordion. Split the content into pages or tabs.\n          - level: should-not\n            statement: Use an accordion for a single section. Use a collapsible.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: should\n            statement: \"Pass `defaultValue` with the `value` of each section to start open, like `defaultValue={[\\\"contrast\\\"]}`, and `multiple` to let several stay open.\"\n          - level: should\n            statement: \"Fill `title`, `meta` and `icon` on `AccordionItem`, and put the section's content in its children. Don't wrap the title in your own heading: the row is already an `h3`.\"\n          - level: must\n            statement: \"Give every `AccordionItem` a `value` that's unique in its accordion.\"\n          - level: should-not\n            statement: \"Turn off `hiddenUntilFound`. Find in page then misses the text in closed sections.\"\n    uses:\n      - to: color.divider.secondary\n      - to: color.content.primary\n      - to: color.content.secondary\n      - to: color.content.tertiary\n      - to: type.label.14\n      - to: type.label.12\n      - to: type.body.14\n      - to: size.icon.sm\n      - to: size.icon.md\n      - to: motion.duration.base\n    alternatives:\n      - to: collapsible\n      - to: tabs\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "accordion",
+            "name": "Accordion",
+            "description": "A list of sections, each a row that opens to show its content, with lines between them. Like a canvas's checks or a guide's questions, where people read one or two and skip the rest.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Accordion, on Base UI's Accordion and its usage guidelines. The row is Menu's row at a larger size."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/accordion.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Accordion, AccordionItem } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "multiple",
+                "name": "Multiple",
+                "description": "More than one section stays open. By default, opening one closes the other."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "A 20px icon before the title, like a check's status."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "Quiet text at the end of the row, before the caret, like a count or a status."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "The content shows under the row, which grows to fit it over 200ms, and the caret turns up."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "The caret darkens to the title's color."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "Gray, and doesn't open or close. Tab skips it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The row takes the system's focus ring."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything an accordion has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Rows with an icon and meta",
+                        "example": "checks"
+                      },
+                      {
+                        "label": "Questions, text only",
+                        "example": "questions"
+                      },
+                      {
+                        "label": "A long title wraps",
+                        "example": "questions"
+                      },
+                      {
+                        "label": "Rich content in a section",
+                        "example": "checks"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "Multiple",
+                        "example": "questions"
+                      },
+                      {
+                        "label": "Icon",
+                        "example": "checks"
+                      },
+                      {
+                        "label": "Meta",
+                        "example": "checks"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "checks"
+                      },
+                      {
+                        "label": "Hover",
+                        "example": "checks"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "Starts with a section open",
+                        "example": "checks"
+                      },
+                      {
+                        "label": "Reduced motion"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves to the next row, past a disabled one",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Enter or Space opens and closes the row",
+                        "example": "checks"
+                      },
+                      {
+                        "label": "Find in page opens a closed section that has the match"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "item",
+                    "definition": "One section, with a `divider-secondary` line under it, except the last."
+                  },
+                  {
+                    "term": "row",
+                    "definition": "The trigger, a button in an `h3`. 12px above and below, 8px between its parts."
+                  },
+                  {
+                    "term": "icon",
+                    "definition": "Slot. Optional, `size-icon-md` in `text-secondary`."
+                  },
+                  {
+                    "term": "title",
+                    "definition": "Slot. `text-label-14-medium`, `text-primary`. Wraps."
+                  },
+                  {
+                    "term": "meta",
+                    "definition": "Slot. Optional, `text-label-12`, `text-tertiary`."
+                  },
+                  {
+                    "term": "caret",
+                    "definition": "A 16px caret in `text-tertiary` that turns up while the section is open."
+                  },
+                  {
+                    "term": "panel",
+                    "definition": "The item's children, `text-body-14` in `text-secondary`, 16px below and 8px between. Opens to its height over 200ms."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use an accordion when people need one or two of several sections, like the details of a canvas's failed checks."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write each title so people know what's inside without opening it, like \"Contrast\" with \"2 issues\" as its meta."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Allow multiple open sections when people compare them, like questions in a guide. Keep one open at a time when they read one, like a canvas's checks."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Start with the section people most likely need open, like the first failed check."
+                  },
+                  {
+                    "id": "not-for-key-content",
+                    "level": "should-not",
+                    "statement": "Hide content everyone needs to read in an accordion. Put it on the page."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Nest an accordion in another accordion. Split the content into pages or tabs."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use an accordion for a single section. Use a collapsible."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Pass `defaultValue` with the `value` of each section to start open, like `defaultValue={[\"contrast\"]}`, and `multiple` to let several stay open."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Fill `title`, `meta` and `icon` on `AccordionItem`, and put the section's content in its children. Don't wrap the title in your own heading: the row is already an `h3`."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Give every `AccordionItem` a `value` that's unique in its accordion."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Turn off `hiddenUntilFound`. Find in page then misses the text in closed sections."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.divider.secondary"
+              },
+              {
+                "to": "color.content.primary"
+              },
+              {
+                "to": "color.content.secondary"
+              },
+              {
+                "to": "color.content.tertiary"
+              },
+              {
+                "to": "type.label.14"
+              },
+              {
+                "to": "type.label.12"
+              },
+              {
+                "to": "type.body.14"
+              },
+              {
+                "to": "size.icon.sm"
+              },
+              {
+                "to": "size.icon.md"
+              },
+              {
+                "to": "motion.duration.base"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "collapsible"
+              },
+              {
+                "to": "tabs"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/alert.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: alert\n    name: Alert\n    description: A message in the page about the page or a part of it, like a draft still building or a sync that failed. It stays until what it's about changes. Neutral, or a status tone when the message is a state.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Alert, Primer's Banner and Atlassian's Section message. Tones, icon slot and title match DialogTray.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/alert.tsx\n    imports:\n      - platform: react\n        code: import { Alert } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: The fill, text and ring color. Neutral unless the message is a state.\n        values:\n          - id: neutral\n            description: \"`bg-tertiary`, secondary text with a primary title. A note, with no state.\"\n          - id: info\n            description: \"`bg-info`, `text-info`, `material-info`. Something to know before going on.\"\n          - id: success\n            description: \"`bg-success`, `text-success`, `material-success`. Something is done.\"\n          - id: warning\n            description: \"`bg-warning`, `text-warning`, `material-warning`. Something may go wrong.\"\n          - id: danger\n            description: \"`bg-danger`, `text-danger`, `material-danger`. Something went wrong.\"\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon before the message that says the same as its tone.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: A few words in medium, with the message under it. The icon lines up with the title.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: One or two small buttons at the end, like Retry or View draft.\n      - kind: boolean\n        traitType: variant\n        id: dismissible\n        name: Dismissible\n        description: A close button at the end, for a message the person can put away.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything an alert has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Tones\n            items:\n              - { label: neutral, example: tones }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n          - label: Content\n            items:\n              - { label: Icon, example: tones }\n              - { label: Title, example: title }\n              - { label: Actions, example: actions }\n              - { label: Dismissible, example: dismissible }\n              - { label: Long text wraps, example: title }\n          - label: Announced\n            items:\n              - { label: After an action, example: after-an-action }\n              - { label: On load, example: tones }\n          - label: Keyboard\n            items:\n              - label: Tab moves through its buttons\n              - label: Enter or Space presses a button\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"`rounded-md` with `material-small`; a status tone recolors its fill, text and ring. Padded 10px down, 12px at the start and 10px at the end.\"\n          - term: icon\n            definition: Optional. 16px, in a slot as tall as a line of text, so it lines up with the first line.\n          - term: title\n            definition: Optional. `text-body-13-medium`, primary in neutral, the tone's color otherwise.\n          - term: message\n            definition: \"`text-body-13`. One or two sentences; it wraps.\"\n          - term: actions\n            definition: Optional. Small buttons at the end, centred down the side, 6px apart. They take the alert's tone, a white fill with the tone's border and label.\n          - term: dismiss\n            definition: Optional. A 28px ghost icon button with an X, named \"Dismiss\", after the actions, in the alert's tone.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: tone-is-state\n            level: should\n            statement: Use neutral unless the message is a state. Info is something to know, success is done, warning may go wrong, danger went wrong.\n          - level: must\n            statement: Say what happened and what to do about it, in one or two sentences, the point first.\n          - level: should\n            statement: Put it at the top of what it's about, a page, a panel or a form, not far from it.\n          - level: should-not\n            statement: Show more than one alert in the same place. Combine them, or show the one that matters most.\n          - level: should\n            statement: For a short confirmation after an action, like \"Link copied\", use a toast. For a message in a dialog, use its tray.\n          - id: dismiss\n            level: should-not\n            statement: Let people dismiss an alert that has to stay until its cause is fixed, like a failed sync.\n          - id: announce\n            level: must\n            statement: Announce an alert that appears after something the person did. One that's there when the page loads isn't announced.\n          - level: may\n            statement: Add one or two actions that fix or explain it, like Retry or View draft.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: alert#tone-is-state\n            statement: \"Pass `tone` for the state and an icon that says the same: `Info` for info, `CheckCircle` for success, `Warning` for warning, `WarningCircle` for danger.\"\n          - level: must\n            refines:\n              - to: alert#announce\n            statement: \"When the alert appears after an action, give it `role=\\\"alert\\\"` for warning or danger and `role=\\\"status\\\"` otherwise. Leave the role off for one that's there on load.\"\n          - level: should\n            statement: \"Pass small default buttons through `actions`: `actions={<Button size=\\\"sm\\\">Retry</Button>}`. They take the alert's tone on their own; don't pass `tone` or a color.\"\n          - level: should\n            refines:\n              - to: alert#dismiss\n            statement: \"`onDismiss` adds the close button; hide the alert in state when it's called.\"\n    uses:\n      - to: button\n      - to: icon-button\n      - to: icons\n      - to: material.small\n      - to: radius.md\n      - to: type.body.13\n      - to: color.bg.tertiary\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n      - to: color.content.info\n      - to: color.content.success\n      - to: color.content.warning\n      - to: color.content.danger\n      - to: color.ring.info\n      - to: color.ring.success\n      - to: color.ring.warning\n      - to: color.ring.danger\n    alternatives:\n      - to: toast\n      - to: dialog\n      - to: badge\n",
       "doc": {
@@ -2858,6 +3188,284 @@
       }
     },
     {
+      "path": "manifest/components/collapsible.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: collapsible\n    name: Collapsible\n    description: One section that opens and closes under its trigger, like resolved comments, a fact sheet's extra rows or a form's advanced settings. It keeps what people rarely need out of the way.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Collapsible, on Base UI's Collapsible and its usage guidelines.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/collapsible.tsx\n    imports:\n      - platform: react\n        code: import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text after the label, like a count of what's inside.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The panel shows under the trigger, growing to fit over 200ms. The caret turns down and the label darkens.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The label darkens to `text-primary`.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray, and doesn't open or close.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The trigger takes the system's focus ring.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a collapsible has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Content\n            items:\n              - { label: \"A list, like resolved comments\", example: comments }\n              - { label: A fact sheet's extra rows, example: comments }\n              - { label: Fields in a form, example: form }\n          - label: Variants\n            items:\n              - { label: Meta, example: comments }\n          - label: States\n            items:\n              - { label: Open, example: comments }\n              - { label: Hover, example: comments }\n              - { label: Disabled, example: form }\n              - label: Keyboard focus\n              - { label: Starts open, example: comments }\n              - label: Reduced motion\n          - label: Keyboard\n            items:\n              - label: Tab moves to the trigger\n              - label: Enter or Space opens and closes it\n              - label: Find in page opens it when the match is inside\n          - label: Errors\n            items:\n              - { label: An invalid field inside stays reachable, example: form }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: Part. A button sized to its label, 4px above and below, 6px between its parts. `text-label-14-medium`, `text-secondary`, and `text-primary` on hover and while open.\n          - term: caret\n            definition: A 16px caret in `text-tertiary`, before the label. It points right, and down while open.\n          - term: meta\n            definition: Slot on the trigger. Optional, `text-label-12`, `text-tertiary`.\n          - term: panel\n            definition: Part. Opens to its content's height over 200ms. 8px above its content and 8px between.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a collapsible for content people need now and then, like resolved comments or advanced settings.\n          - level: should\n            statement: Name what's inside in the trigger's label, like \"Resolved comments\", and count it in the meta.\n          - level: should\n            statement: Start it open when people likely need what's inside.\n          - id: invalid-inside\n            level: must\n            statement: Open it when a field inside is invalid, so people see the error.\n          - level: should-not\n            statement: Use a collapsible for a list of sections. Use an accordion.\n          - level: should-not\n            statement: Hide content everyone needs to read in a collapsible.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: should\n            statement: \"Put `CollapsibleTrigger` and `CollapsiblePanel` inside `Collapsible`, and pass `defaultOpen` to start open.\"\n          - level: must\n            refines:\n              - to: collapsible#invalid-inside\n            statement: \"Control a collapsible that holds fields with `open` and `onOpenChange`. In the form's `onSubmitCapture`, open it inside `flushSync` when a field in it is `:invalid`, so Form can focus that field.\"\n          - level: should\n            statement: \"Lay out the panel's content with `className` on `CollapsiblePanel`, like `gap-1` for a tight list. Its top padding keeps the gap from the trigger.\"\n    uses:\n      - to: color.content.primary\n      - to: color.content.secondary\n      - to: color.content.tertiary\n      - to: type.label.14\n      - to: type.label.12\n      - to: size.icon.sm\n      - to: motion.duration.base\n    alternatives:\n      - to: accordion\n      - to: popover\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "collapsible",
+            "name": "Collapsible",
+            "description": "One section that opens and closes under its trigger, like resolved comments, a fact sheet's extra rows or a form's advanced settings. It keeps what people rarely need out of the way.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Collapsible, on Base UI's Collapsible and its usage guidelines."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/collapsible.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "Quiet text after the label, like a count of what's inside."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "The panel shows under the trigger, growing to fit over 200ms. The caret turns down and the label darkens."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "The label darkens to `text-primary`."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "Gray, and doesn't open or close."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The trigger takes the system's focus ring."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a collapsible has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "A list, like resolved comments",
+                        "example": "comments"
+                      },
+                      {
+                        "label": "A fact sheet's extra rows",
+                        "example": "comments"
+                      },
+                      {
+                        "label": "Fields in a form",
+                        "example": "form"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "Meta",
+                        "example": "comments"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "comments"
+                      },
+                      {
+                        "label": "Hover",
+                        "example": "comments"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "form"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "Starts open",
+                        "example": "comments"
+                      },
+                      {
+                        "label": "Reduced motion"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves to the trigger"
+                      },
+                      {
+                        "label": "Enter or Space opens and closes it"
+                      },
+                      {
+                        "label": "Find in page opens it when the match is inside"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "An invalid field inside stays reachable",
+                        "example": "form"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "trigger",
+                    "definition": "Part. A button sized to its label, 4px above and below, 6px between its parts. `text-label-14-medium`, `text-secondary`, and `text-primary` on hover and while open."
+                  },
+                  {
+                    "term": "caret",
+                    "definition": "A 16px caret in `text-tertiary`, before the label. It points right, and down while open."
+                  },
+                  {
+                    "term": "meta",
+                    "definition": "Slot on the trigger. Optional, `text-label-12`, `text-tertiary`."
+                  },
+                  {
+                    "term": "panel",
+                    "definition": "Part. Opens to its content's height over 200ms. 8px above its content and 8px between."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use a collapsible for content people need now and then, like resolved comments or advanced settings."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Name what's inside in the trigger's label, like \"Resolved comments\", and count it in the meta."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Start it open when people likely need what's inside."
+                  },
+                  {
+                    "id": "invalid-inside",
+                    "level": "must",
+                    "statement": "Open it when a field inside is invalid, so people see the error."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a collapsible for a list of sections. Use an accordion."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Hide content everyone needs to read in a collapsible."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Put `CollapsibleTrigger` and `CollapsiblePanel` inside `Collapsible`, and pass `defaultOpen` to start open."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "collapsible#invalid-inside"
+                      }
+                    ],
+                    "statement": "Control a collapsible that holds fields with `open` and `onOpenChange`. In the form's `onSubmitCapture`, open it inside `flushSync` when a field in it is `:invalid`, so Form can focus that field."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Lay out the panel's content with `className` on `CollapsiblePanel`, like `gap-1` for a tight list. Its top padding keeps the gap from the trigger."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.content.primary"
+              },
+              {
+                "to": "color.content.secondary"
+              },
+              {
+                "to": "color.content.tertiary"
+              },
+              {
+                "to": "type.label.14"
+              },
+              {
+                "to": "type.label.12"
+              },
+              {
+                "to": "size.icon.sm"
+              },
+              {
+                "to": "motion.duration.base"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "accordion"
+              },
+              {
+                "to": "popover"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/comments.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: comments\n    name: Comments\n    description: Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/comments.tsx\n    imports:\n      - platform: react\n        code: import { Comment, CommentPin, CommentPopup, CommentRow } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: state\n        name: Pin state\n        description: How a pin looks while its thread waits, while it's open, and once it's resolved.\n        values:\n          - id: default\n            description: White with a ring, while the thread waits.\n          - id: open\n            description: Dark, while its thread is open or a new comment is being written.\n          - id: resolved\n            description: Quiet, on the secondary background. Hidden until resolved threads are shown.\n      - kind: boolean\n        traitType: variant\n        id: lead\n        name: Lead comment\n        description: The thread's first comment, with a dark avatar like its open pin.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet words after a comment's time, like \"via Claude\".\n      - kind: boolean\n        traitType: state\n        id: selected\n        name: Selected row\n        description: The row whose thread is open, with a selected fill.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: CommentPin\n            definition: \"The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved.\"\n          - term: CommentPopup\n            definition: \"A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post.\"\n          - term: Comment\n            definition: \"A 20px avatar, the name (`text-label-14-medium`), when (`text-label-12`, tertiary) and what they wrote (`text-body-14`). The thread's first comment has a dark avatar, like its open pin.\"\n          - term: CommentRow\n            definition: \"A thread in a list: avatar, name and when, the first comment cut to three lines in secondary, and where it is with its replies in tertiary. A selected fill for the open thread.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: open-first\n            level: should\n            statement: List open threads by default, newest first; keep resolved ones behind a filter, and their pins hidden until it's on.\n          - id: names\n            level: must\n            statement: Name every pin by who wrote it and where, and every popup by its thread.\n            tags: [accessibility]\n          - level: should\n            statement: Say when a comment came from someone's Claude (\"via Claude\"), and where a thread is from another version.\n          - level: should\n            statement: Let Enter post and Shift and Enter start a new line; Esc closes the popup.\n          - level: should-not\n            statement: Color pins by person. Pins stay gray; dark marks the open one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: comments#names\n            statement: Pass `name` and `label` to `CommentPin`, and `aria-label` to `CommentPopup`.\n          - level: must\n            statement: Place a pin with its bottom-left corner on the point, and the popup at `left-8 -top-6` from it. Inside something that zooms, like a canvas board, keep both in a zero-size box at the point that undoes the zoom.\n          - level: should\n            statement: Use `Textarea` for the reply (with a send `IconButton` as its `end`) and, `variant=\"bare\"`, for a new comment, with a `cta` Post button.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: textarea\n      - to: material.popover\n",
       "doc": {
@@ -5370,6 +5978,235 @@
       }
     },
     {
+      "path": "manifest/components/kbd.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: kbd\n    name: Kbd\n    description: A key or a shortcut on a small raised key, like ⌘K, in a hint, a list of shortcuts or a search field. Screen readers hear the modifiers' names.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Kbd and Geist's Keyboard Input. The key is the one in Dialog's tray.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/kbd.tsx\n    imports:\n      - platform: react\n        code: import { Kbd } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Grows with its keys, from a square.\n        values:\n          - id: md\n            description: The default. 20px, in hints and on the page.\n          - id: sm\n            description: 16px, beside small text, like in a search field.\n      - kind: boolean\n        traitType: variant\n        id: modifiers\n        name: Modifiers\n        description: ⌃ ⌥ ⇧ ⌘ before the key, always in the Mac's order, whatever order they're passed in. Screen readers hear Control, Option, Shift and Command.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a kbd has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Sizes\n            items:\n              - { label: md, example: hints }\n              - { label: sm, example: field }\n          - label: Variants\n            items:\n              - { label: Modifiers, example: shortcuts }\n          - label: Content\n            items:\n              - { label: A letter, example: shortcuts }\n              - { label: \"A word, like Enter or Esc\", example: hints }\n              - { label: An arrow, example: shortcuts }\n              - { label: A shortcut with two modifiers, example: shortcuts }\n              - { label: In a hint, example: hints }\n              - { label: In a search field, example: field }\n          - label: Keyboard\n            items:\n              - { label: Not focusable, none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: key\n            definition: A `kbd`, `rounded-xs`, `bg-primary` with `material-small`, `text-secondary` in the mono label style, `text-mono-label-12` or `-11` at small. At least as wide as it's tall, with 4px at the sides.\n          - term: modifiers\n            definition: Symbols before the key, 2px apart. Each has its name for screen readers.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Show a shortcut with Kbd where people learn it, like a hint under a field or a list of shortcuts.\n          - level: should\n            statement: Write keys as the Mac labels them, like Enter, Esc, Tab and the arrows, and letters in uppercase.\n          - level: should\n            statement: Write a menu item's or a tooltip's shortcut as plain text, like \"⌘L\", which keeps them quiet.\n          - level: should-not\n            statement: Show a shortcut that doesn't work where it's shown.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Pass modifiers as props, like `<Kbd meta shift>P</Kbd>`, not as symbols in the children, so screen readers hear their names.\"\n          - level: should\n            statement: \"Use one `Kbd` per shortcut, and one per key only for a sequence, like `<Kbd>G</Kbd> then <Kbd>C</Kbd>`.\"\n          - level: should\n            statement: \"Use `size=\\\"sm\\\"` in an Input's `end` slot.\"\n    uses:\n      - to: color.bg.primary\n      - to: color.content.secondary\n      - to: material.small\n      - to: radius.xs\n      - to: font.family.mono\n    alternatives:\n      - to: tooltip\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "kbd",
+            "name": "Kbd",
+            "description": "A key or a shortcut on a small raised key, like ⌘K, in a hint, a list of shortcuts or a search field. Screen readers hear the modifiers' names.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Kbd and Geist's Keyboard Input. The key is the one in Dialog's tray."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/kbd.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Kbd } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Grows with its keys, from a square.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "The default. 20px, in hints and on the page."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "16px, beside small text, like in a search field."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "modifiers",
+                "name": "Modifiers",
+                "description": "⌃ ⌥ ⇧ ⌘ before the key, always in the Mac's order, whatever order they're passed in. Screen readers hear Control, Option, Shift and Command."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a kbd has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "md",
+                        "example": "hints"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "field"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "Modifiers",
+                        "example": "shortcuts"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "A letter",
+                        "example": "shortcuts"
+                      },
+                      {
+                        "label": "A word, like Enter or Esc",
+                        "example": "hints"
+                      },
+                      {
+                        "label": "An arrow",
+                        "example": "shortcuts"
+                      },
+                      {
+                        "label": "A shortcut with two modifiers",
+                        "example": "shortcuts"
+                      },
+                      {
+                        "label": "In a hint",
+                        "example": "hints"
+                      },
+                      {
+                        "label": "In a search field",
+                        "example": "field"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Not focusable",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "key",
+                    "definition": "A `kbd`, `rounded-xs`, `bg-primary` with `material-small`, `text-secondary` in the mono label style, `text-mono-label-12` or `-11` at small. At least as wide as it's tall, with 4px at the sides."
+                  },
+                  {
+                    "term": "modifiers",
+                    "definition": "Symbols before the key, 2px apart. Each has its name for screen readers."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Show a shortcut with Kbd where people learn it, like a hint under a field or a list of shortcuts."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write keys as the Mac labels them, like Enter, Esc, Tab and the arrows, and letters in uppercase."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write a menu item's or a tooltip's shortcut as plain text, like \"⌘L\", which keeps them quiet."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show a shortcut that doesn't work where it's shown."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Pass modifiers as props, like `<Kbd meta shift>P</Kbd>`, not as symbols in the children, so screen readers hear their names."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use one `Kbd` per shortcut, and one per key only for a sequence, like `<Kbd>G</Kbd> then <Kbd>C</Kbd>`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use `size=\"sm\"` in an Input's `end` slot."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.primary"
+              },
+              {
+                "to": "color.content.secondary"
+              },
+              {
+                "to": "material.small"
+              },
+              {
+                "to": "radius.xs"
+              },
+              {
+                "to": "font.family.mono"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "tooltip"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/menu.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: menu\n    name: Menu\n    description: A list of actions or choices that opens from a button. The space switcher and the account box are menus too.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the switcher and account menus in Paper (artboards 1b and 1c).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/menu.tsx\n    imports:\n      - platform: react\n        code: import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Item icon\n        description: An icon or a small tile before an item's label.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Item meta\n        description: Quiet text at the end of an item, like a count, a version or a shortcut.\n      - kind: boolean\n        traitType: variant\n        id: destructive\n        name: Destructive item\n        description: A red item, for deleting or revoking. Last in its menu.\n      - kind: boolean\n        traitType: variant\n        id: radio\n        name: Choice items\n        description: Items in a radio group, with a check on the current one. Picks close the menu.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Groups\n        description: Items under a small label, split by separators.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted item\n        description: The item under the pointer or the arrow keys gets a muted fill.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled item\n        description: Gray, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: Any Button or IconButton. Stays pressed while the menu is open.\n          - term: popup\n            definition: \"`bg-primary`, `rounded-md`, `material-popover`, 4px padding, at least as wide as the trigger.\"\n          - term: item\n            definition: A row with an optional icon, a label and optional meta. Grows from its padding.\n          - term: group label\n            definition: Optional. `text-label-12-medium`, tertiary.\n          - term: separator\n            definition: A divider between groups.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Keep a menu under ten items. Group related ones and split groups with a separator.\n          - level: should\n            statement: Put destructive items last, after a separator.\n          - level: should-not\n            statement: Put content people need to read in a menu. Use a Popover for that.\n          - level: must\n            statement: Every item does something or picks something. No plain text rows except a header, like the account box's.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Render the trigger through `MenuTrigger`'s `render` prop, like `render={<Button iconEnd={<CaretDown />}>Sort</Button>}`.\n          - level: should\n            statement: For a pick-one menu, use `MenuRadioGroup` with `MenuRadioItem`s; it shows the check and closes on pick.\n    uses:\n      - to: button\n      - to: icon-button\n      - to: material.popover\n      - to: radius.md\n      - to: color.bg.muted\n      - to: motion.duration.base\n",
       "doc": {
@@ -6218,6 +7055,284 @@
       }
     },
     {
+      "path": "manifest/components/scroll-area.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: scroll-area\n    name: Scroll area\n    description: A box of fixed size whose content scrolls, with thin scrollbars that show while the pointer is over it or it scrolls, the same in every browser. Like a list in a panel, a long log, or a row of chips.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Scroll Area, on Base UI's Scroll Area and its fade demo.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/scroll-area.tsx\n    imports:\n      - platform: react\n        code: import { ScrollArea } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: orientation\n        name: Orientation\n        description: Which way it scrolls.\n        values:\n          - id: vertical\n            description: The default. Up and down, like a list.\n          - id: horizontal\n            description: Side to side, like a row of chips.\n          - id: both\n            description: Both ways, like a wide log in a short box.\n      - kind: boolean\n        traitType: variant\n        id: fade\n        name: Fade\n        description: The edges fade over 24px where there's more to scroll, so a cut-off row reads as more to come. Vertical and horizontal only.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The scrollbar fades in over 200ms while the pointer is over the area, and shows at once while it scrolls. Its thumb darkens under the pointer.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The box takes the system's focus ring, drawn inside its edge.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a scroll area has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Orientation\n            items:\n              - { label: vertical, example: list }\n              - { label: horizontal, example: chips }\n              - { label: both, example: log }\n          - label: Variants\n            items:\n              - { label: Fade, example: list }\n          - label: Content\n            items:\n              - { label: Rows that take focus, example: list }\n              - { label: Text with no focusable content, example: log }\n              - { label: \"Content that fits, with no scrollbar\", example: chips }\n          - label: States\n            items:\n              - { label: Hover, example: list }\n              - label: Keyboard focus\n              - label: Scrolling\n          - label: Keyboard\n            items:\n              - { label: \"When there's more to scroll, Tab stops at the box, then moves into its content\", example: list }\n              - { label: The box scrolls to show the focused row, example: list }\n              - { label: \"On the box, the arrow keys, Page Up and Page Down scroll it\", example: log }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: box\n            definition: The root, sized with `className`, like `h-60` or `max-h-80`. Takes the radius of what holds it.\n          - term: viewport\n            definition: What scrolls. Its focus ring is drawn 2px inside.\n          - term: content\n            definition: The children, laid out with `contentClassName`.\n          - term: scrollbar\n            definition: 10px wide over the content's edge, with 2px around the thumb. Hidden until the pointer is over the box or it scrolls.\n          - term: thumb\n            definition: A `rounded-full` bar in `border-primary`, `text-tertiary` under the pointer.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a scroll area for a part of a screen that holds more than fits, like a list in a panel or a popover, so the rest of the screen stays put.\n          - level: should\n            statement: Fade the edges of a list whose cut-off rows could read as the end of it.\n          - level: should\n            statement: Let the page scroll when it's the page's main content. Use a scroll area only inside a part of it.\n          - level: should-not\n            statement: Put a scroll area inside another that scrolls the same way.\n          - level: should-not\n            statement: Scroll a row of tabs or buttons sideways when wrapping or a menu would show them all.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Give `ScrollArea` a height through `className`, like `h-60`, or put it in a flex column that limits it. Without one it grows with its content and never scrolls.\"\n          - level: should\n            statement: \"Lay out the content with `contentClassName`, like `flex flex-col gap-1 p-1`, not with a wrapper div.\"\n          - level: should\n            statement: \"Use `ScrollArea` instead of `overflow-auto` in panels and popovers, so the scrollbars look the same on every system.\"\n    uses:\n      - to: color.border.primary\n      - to: color.content.tertiary\n      - to: color.focus\n      - to: radius.full\n      - to: motion.duration.base\n    alternatives:\n      - to: table\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "scroll-area",
+            "name": "Scroll area",
+            "description": "A box of fixed size whose content scrolls, with thin scrollbars that show while the pointer is over it or it scrolls, the same in every browser. Like a list in a panel, a long log, or a row of chips.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Scroll Area, on Base UI's Scroll Area and its fade demo."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/scroll-area.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { ScrollArea } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "orientation",
+                "name": "Orientation",
+                "description": "Which way it scrolls.",
+                "values": [
+                  {
+                    "id": "vertical",
+                    "description": "The default. Up and down, like a list."
+                  },
+                  {
+                    "id": "horizontal",
+                    "description": "Side to side, like a row of chips."
+                  },
+                  {
+                    "id": "both",
+                    "description": "Both ways, like a wide log in a short box."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "fade",
+                "name": "Fade",
+                "description": "The edges fade over 24px where there's more to scroll, so a cut-off row reads as more to come. Vertical and horizontal only."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "The scrollbar fades in over 200ms while the pointer is over the area, and shows at once while it scrolls. Its thumb darkens under the pointer."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The box takes the system's focus ring, drawn inside its edge."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a scroll area has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Orientation",
+                    "items": [
+                      {
+                        "label": "vertical",
+                        "example": "list"
+                      },
+                      {
+                        "label": "horizontal",
+                        "example": "chips"
+                      },
+                      {
+                        "label": "both",
+                        "example": "log"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "Fade",
+                        "example": "list"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Rows that take focus",
+                        "example": "list"
+                      },
+                      {
+                        "label": "Text with no focusable content",
+                        "example": "log"
+                      },
+                      {
+                        "label": "Content that fits, with no scrollbar",
+                        "example": "chips"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "list"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "Scrolling"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "When there's more to scroll, Tab stops at the box, then moves into its content",
+                        "example": "list"
+                      },
+                      {
+                        "label": "The box scrolls to show the focused row",
+                        "example": "list"
+                      },
+                      {
+                        "label": "On the box, the arrow keys, Page Up and Page Down scroll it",
+                        "example": "log"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "box",
+                    "definition": "The root, sized with `className`, like `h-60` or `max-h-80`. Takes the radius of what holds it."
+                  },
+                  {
+                    "term": "viewport",
+                    "definition": "What scrolls. Its focus ring is drawn 2px inside."
+                  },
+                  {
+                    "term": "content",
+                    "definition": "The children, laid out with `contentClassName`."
+                  },
+                  {
+                    "term": "scrollbar",
+                    "definition": "10px wide over the content's edge, with 2px around the thumb. Hidden until the pointer is over the box or it scrolls."
+                  },
+                  {
+                    "term": "thumb",
+                    "definition": "A `rounded-full` bar in `border-primary`, `text-tertiary` under the pointer."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use a scroll area for a part of a screen that holds more than fits, like a list in a panel or a popover, so the rest of the screen stays put."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Fade the edges of a list whose cut-off rows could read as the end of it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Let the page scroll when it's the page's main content. Use a scroll area only inside a part of it."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put a scroll area inside another that scrolls the same way."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Scroll a row of tabs or buttons sideways when wrapping or a menu would show them all."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Give `ScrollArea` a height through `className`, like `h-60`, or put it in a flex column that limits it. Without one it grows with its content and never scrolls."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Lay out the content with `contentClassName`, like `flex flex-col gap-1 p-1`, not with a wrapper div."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use `ScrollArea` instead of `overflow-auto` in panels and popovers, so the scrollbars look the same on every system."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.border.primary"
+              },
+              {
+                "to": "color.content.tertiary"
+              },
+              {
+                "to": "color.focus"
+              },
+              {
+                "to": "radius.full"
+              },
+              {
+                "to": "motion.duration.base"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "table"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/segmented-control.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: segmented-control\n    name: Segmented control\n    description: Pick one of two to five options that change what a view shows, like members or guests, or the theme. One option is always on.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From Members and Guests in Settings › Members, and Human and Agent on the entry pages, in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/segmented-control.tsx\n    imports:\n      - platform: react\n        code: import { SegmentedControl } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. In a page's top bar.\n        description: The control height; segments sit 2px inside it.\n      - kind: boolean\n        traitType: variant\n        id: iconOnly\n        name: Icons only\n        description: Square segments with an icon each, named by their label for screen readers. The theme switch.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A count after a segment's label.\n      - kind: boolean\n        traitType: state\n        id: on\n        name: On\n        description: The current option sits on a raised primary segment with a small material.\n      - kind: boolean\n        traitType: state\n        id: hover\n        description: The label darkens.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        description: Gray; can't be picked.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: track\n            definition: \"`bg-muted`, `rounded-sm`, 2px padding.\"\n          - term: segment\n            definition: A label, an icon, or both, with an optional count.\n          - term: on segment\n            definition: \"`bg-primary`, `material-small`, `rounded-xs`.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use it for two to five short options. More belong in a Select.\n          - level: must\n            statement: Name the group, like \"Show\" or \"Theme\", and every icon-only segment.\n            tags: [accessibility]\n          - level: should-not\n            statement: Use it to move between pages. That's navigation, in the sidebar or tabs.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass `label` and `options={[{ value, label, icon?, count? }]}`. With `iconOnly`, each option's `label` becomes its accessible name.\n    uses:\n      - to: size.control.md\n      - to: size.control.sm\n      - to: color.bg.muted\n      - to: material.small\n    alternatives:\n      - to: tabs\n      - to: select\n",
       "doc": {
@@ -6647,6 +7762,227 @@
               },
               {
                 "to": "type.label.13"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/separator.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: separator\n    name: Separator\n    description: A 1px line between groups of content, like the sections of a panel or the facts in a row. Screen readers announce it as a separator.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Separator, on Base UI's Separator. The colors are the system's dividers.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/separator.tsx\n    imports:\n      - platform: react\n        code: import { Separator } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: orientation\n        name: Orientation\n        description: Which way the line runs.\n        values:\n          - id: horizontal\n            description: The default. Across its container, between stacked groups.\n          - id: vertical\n            description: As tall as its row, between groups side by side.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How strong the line is.\n        values:\n          - id: secondary\n            description: The default. `divider-secondary`, between items and groups.\n          - id: primary\n            description: \"`divider-primary`, a step darker, between a page's or a panel's sections.\"\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a separator has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Orientation\n            items:\n              - { label: horizontal, example: sections }\n              - { label: vertical, example: row }\n          - label: Variants\n            items:\n              - { label: secondary, example: sections }\n              - { label: primary, example: sections }\n          - label: Uses\n            items:\n              - { label: Between a panel's sections, example: sections }\n              - { label: Between facts in a row, example: row }\n              - { label: Between groups of buttons, example: row }\n          - label: Keyboard\n            items:\n              - { label: Not focusable, none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: line\n            definition: A 1px border, `divider-secondary` or `divider-primary`. Full width, or as tall as its row. No margin; the layout around it spaces it.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a separator between groups that spacing alone doesn't set apart, like a panel's sections or groups of buttons.\n          - level: should\n            statement: Use primary between sections and secondary between items and groups, so the stronger line marks the bigger break.\n          - level: should-not\n            statement: Put a separator between every item in a list. Use spacing, or a list's own rows.\n          - level: should-not\n            statement: Draw a separator next to a border, like at the top of a card or under a page header.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: should\n            statement: \"Space a separator with the layout around it, like `gap-4` on a flex column, not margins on the separator.\"\n          - level: should\n            statement: \"Use `MenuSeparator` in a menu and `ToolbarSeparator` in a toolbar. Use `Separator` everywhere else.\"\n          - level: should-not\n            statement: \"Draw a line with `border-t` or an `<hr>` between groups. Use `Separator`, so screen readers announce it and the color stays the system's.\"\n    uses:\n      - to: color.divider.secondary\n      - to: color.divider.primary\n    alternatives:\n      - to: menu\n      - to: toolbar\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "separator",
+            "name": "Separator",
+            "description": "A 1px line between groups of content, like the sections of a panel or the facts in a row. Screen readers announce it as a separator.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Separator, on Base UI's Separator. The colors are the system's dividers."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/separator.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Separator } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "orientation",
+                "name": "Orientation",
+                "description": "Which way the line runs.",
+                "values": [
+                  {
+                    "id": "horizontal",
+                    "description": "The default. Across its container, between stacked groups."
+                  },
+                  {
+                    "id": "vertical",
+                    "description": "As tall as its row, between groups side by side."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "variant",
+                "name": "Variant",
+                "description": "How strong the line is.",
+                "values": [
+                  {
+                    "id": "secondary",
+                    "description": "The default. `divider-secondary`, between items and groups."
+                  },
+                  {
+                    "id": "primary",
+                    "description": "`divider-primary`, a step darker, between a page's or a panel's sections."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a separator has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Orientation",
+                    "items": [
+                      {
+                        "label": "horizontal",
+                        "example": "sections"
+                      },
+                      {
+                        "label": "vertical",
+                        "example": "row"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "secondary",
+                        "example": "sections"
+                      },
+                      {
+                        "label": "primary",
+                        "example": "sections"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Uses",
+                    "items": [
+                      {
+                        "label": "Between a panel's sections",
+                        "example": "sections"
+                      },
+                      {
+                        "label": "Between facts in a row",
+                        "example": "row"
+                      },
+                      {
+                        "label": "Between groups of buttons",
+                        "example": "row"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Not focusable",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "line",
+                    "definition": "A 1px border, `divider-secondary` or `divider-primary`. Full width, or as tall as its row. No margin; the layout around it spaces it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use a separator between groups that spacing alone doesn't set apart, like a panel's sections or groups of buttons."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use primary between sections and secondary between items and groups, so the stronger line marks the bigger break."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put a separator between every item in a list. Use spacing, or a list's own rows."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Draw a separator next to a border, like at the top of a card or under a page header."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Space a separator with the layout around it, like `gap-4` on a flex column, not margins on the separator."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use `MenuSeparator` in a menu and `ToolbarSeparator` in a toolbar. Use `Separator` everywhere else."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Draw a line with `border-t` or an `<hr>` between groups. Use `Separator`, so screen readers announce it and the color stays the system's."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.divider.secondary"
+              },
+              {
+                "to": "color.divider.primary"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "menu"
+              },
+              {
+                "to": "toolbar"
               }
             ]
           }
@@ -12338,7 +13674,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -12450,6 +13786,11 @@
             "role": "foundation"
           },
           {
+            "href": "./components/accordion.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/alert.dsds.yaml",
             "rel": "file",
             "role": "component"
@@ -12491,6 +13832,11 @@
           },
           {
             "href": "./components/code-block.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/collapsible.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
@@ -12545,6 +13891,11 @@
             "role": "component"
           },
           {
+            "href": "./components/kbd.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/menu.dsds.yaml",
             "rel": "file",
             "role": "component"
@@ -12570,7 +13921,17 @@
             "role": "component"
           },
           {
+            "href": "./components/scroll-area.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/select.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/separator.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
