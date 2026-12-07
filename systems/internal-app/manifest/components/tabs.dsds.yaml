@@ -40,7 +40,7 @@ entries:
       - kind: boolean
         traitType: state
         id: disabled
-        description: Gray, skipped by the keyboard.
+        description: Gray, and can't be selected. The arrow keys still reach it, so screen readers announce it.
     sections:
       - kind: definitions
         context: anatomy

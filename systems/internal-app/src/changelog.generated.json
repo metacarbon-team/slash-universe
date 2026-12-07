@@ -8,6 +8,14 @@
       {
         "bump": "patch",
         "names": [
+          "Menu",
+          "Tabs"
+        ],
+        "text": "A disabled item or tab is described as it works: the arrow keys still reach it, so screen readers announce it, but it can't be picked."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Button"
         ],
         "text": "Loading shows the Spinner component in place of its own icon; it looks the same."

@@ -2051,7 +2051,7 @@ function TabsSpecimen() {
         id="example-disabled"
         resizable
         title="Disabled"
-        description="A view that isn't there yet, like checks before the first run: gray, and skipped by the arrow keys."
+        description="A view that isn't there yet, like checks before the first run: gray, and the arrow keys reach it but can't select it."
         code={`<Tab value="checks" disabled>Checks</Tab>`}
       >
         <CanvasTabs disabled />

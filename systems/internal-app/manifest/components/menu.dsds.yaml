@@ -57,7 +57,7 @@ entries:
         traitType: state
         id: disabled
         name: Disabled item
-        description: Gray, skipped by the keyboard.
+        description: Gray, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.
     sections:
       - kind: definitions
         context: anatomy
