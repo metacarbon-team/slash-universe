@@ -20,7 +20,7 @@ entries:
         file: ../../src/components/table.tsx
     imports:
       - platform: react
-        code: import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from "@slash-universe/internal-app";
+        code: import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, RouterProvider } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: enum
@@ -109,7 +109,7 @@ entries:
         traitType: variant
         id: actionable
         name: Rows that open
-        description: Pressing a row opens what it shows, like a canvas.
+        description: Pressing a row opens what it shows, like a canvas. A row with an href is a link, so ⌘ or Ctrl and a click opens it in a new tab.
       - kind: boolean
         traitType: variant
         id: muted
@@ -268,7 +268,7 @@ entries:
           - level: must
             statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.
           - level: should
-            statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.
+            statement: "For rows that open a page, pass `href` on each `TableRow`, so ⌘ or Ctrl and a click opens it in a new tab. Wrap the app once in `RouterProvider` with the router's `navigate`, like `(href) => router.push(href)`, so a row opens without reloading the page. A static table ignores `href`: when the table doesn't sort or pick rows, pass `onRowAction` and push the row's page in it."
           - level: should
             refines:
               - to: table#checkboxes

@@ -153,6 +153,7 @@ export {
   type ToolbarToolsProps,
 } from "./components/toolbar";
 export {
+  RouterProvider,
   Table,
   TableBody,
   TableCell,

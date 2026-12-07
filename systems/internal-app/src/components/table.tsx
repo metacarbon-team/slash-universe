@@ -49,6 +49,14 @@
 // start of each row, and one to the header that picks every row.
 //
 //   <Table aria-label="Canvases" selectionMode="multiple" selectedKeys={picked} onSelectionChange={setPicked}>…</Table>
+//
+// Rows that open a page are links: an href on each row. Pressing one goes to it, and ⌘ or Ctrl
+// with a click opens it in a new tab. Inside a RouterProvider, given the app router's navigate,
+// it goes there without reloading the page; without one, the browser loads it. A static table
+// has no links, so it ignores href: give it onRowAction instead, or sorting.
+//
+//   <RouterProvider navigate={(href) => router.push(href)}>…the app…</RouterProvider>
+//   <TableRow id={row.id} href={`/canvases/${row.id}`}>…</TableRow>
 
 import { CaretDown, CaretUp, Check, Minus } from "@phosphor-icons/react";
 import {
@@ -74,6 +82,8 @@ import { cn } from "../lib/tv";
 import { Tooltip } from "./tooltip";
 
 export type { Key, Selection, SortDescriptor } from "react-aria-components";
+// Row links go through the app's router inside it. See the top of this file.
+export { RouterProvider } from "react-aria-components";
 
 type Align = "start" | "end";
 type Styled<P> = Omit<P, "className"> & { className?: string };
