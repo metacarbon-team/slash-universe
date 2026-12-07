@@ -41,9 +41,9 @@ entries:
         description: Terms used throughout this guide.
         items:
           - term: Component
-            definition: A reusable piece of UI with its own behavior and states, like Checkbox, Menu or Toast. A component can be made of several parts.
+            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Menu or Toast, however big it is. A component can be made of several parts.
           - term: Pattern
-            definition: "A written guide to building a type of page or block, like a multistep form or a table of records. It covers what goes in, in what order, and how it behaves. A pattern has no code to import."
+            definition: "The documented way to handle a recurring situation with the system's existing components, like confirming a delete or validating a form. It says when it applies, the flow and the rules, and lists the components it uses. A pattern has no code, variants or states of its own."
           - term: Primitive
             definition: "An unstyled component from a library, like Base UI's `Menu` or React Aria's `Table`. It provides the behavior: keyboard interaction, focus management and accessibility."
           - term: Part
@@ -111,7 +111,7 @@ entries:
         framing: when-to-use
         for: all
         title: Component or pattern
-        description: "Check what you need before you build. Most requests turn out to be a new variant of an existing component. The rest are a new component, or a pattern: a written guide to building a type of page or block."
+        description: "Check what you need before you build. Most requests turn out to be a new variant of an existing component. The rest are a new component, or a pattern: the documented way to handle a recurring situation with components the system already has."
         freeform:
           - title: What to build
             body: |
@@ -120,10 +120,10 @@ entries:
               ├─ Yes, but it needs a different style
               │    → a variant of that component      Button variant="danger"
               └─ No
-                 ├─ A reusable piece of UI with its own behavior
-                 │    → a component                   Checkbox, Menu, Toast
-                 └─ A type of page or block that combines components
-                      → a pattern                     Multistep form, table of records
+                 ├─ It needs behavior, states or an API of its own
+                 │    → a component                   Checkbox, Combobox, Data table
+                 └─ Existing components cover it; it needs rules for when and how
+                      → a pattern                     Delete confirmation, Form validation
               ```
         items:
           - id: variant-first
@@ -131,13 +131,16 @@ entries:
             statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.
           - id: component
             level: should
-            statement: Create a component for a reusable control or surface with its own behavior and states, like a checkbox or a toast. Pieces that always appear together, like a dialog's trigger and popup, belong to one component.
+            statement: Create a component for anything with its own behavior, states or API, like a checkbox, a combobox or a data table, however big it is. Pieces that always appear together, like a dialog's trigger and popup, belong to one component.
           - id: pattern
             level: should
-            statement: "Write a pattern for a type of page or block that combines several components and needs design judgment, like the steps of a long form, or a table's columns, sorting and filters. A pattern is a written guide with examples, for people and Claude. It has no code to import."
+            statement: "Write a pattern for a recurring situation the system's components already handle together, like confirming a delete, validating a form, or choosing a table's columns, sorting and filters. A pattern says when it applies, the flow as steps, and the rules, and lists the components it `uses`. A component that follows it points back to it with `uses`."
+          - id: big-component-as-pattern
+            level: must-not
+            statement: Call something a pattern because it's large or hard to build. If it has its own behavior or API, like a data table, it's a component. How to use it, like which columns a table shows, can be a pattern that uses it.
           - id: pattern-as-component
             level: should-not
-            statement: "Turn a pattern into a component, like a `MultistepForm`. It forces every case into one layout. Screens should compose the system's components by following the pattern instead."
+            statement: "Turn a pattern into a component that wraps the components it uses, like a `DeleteConfirmation` with a fixed dialog inside. Screens compose the components themselves and follow the pattern's rules."
           - id: names
             level: should
             statement: Use the name shadcn/ui, Base UI and Geist use, like Checkbox, Toast or Skeleton, so people and Claude can find it. Don't give a name the system already uses a new meaning.
@@ -150,7 +153,7 @@ entries:
           - level: must
             refines:
               - to: new-component#pattern
-            statement: If the request is for a pattern, stop and say so. This guide covers components only; patterns don't have a guide yet.
+            statement: "If the request is for a pattern, stop and say so. This guide covers components only. A pattern is an entry with `kind: entry` and `tags: [pattern]` in `manifest/patterns/`, with no source, traits or imports, and patterns don't have a guide yet."
           - level: must
             refines:
               - to: new-component#variant-first
