@@ -6,7 +6,7 @@ import { clerkClient, type User } from "@clerk/nextjs/server";
 
 export type Person = { id: string; name: string; email: string | null; imageUrl: string | null };
 
-function toPerson(user: User): Person {
+export function toPerson(user: User): Person {
   const email = user.primaryEmailAddress?.emailAddress ?? null;
   const name = user.fullName || user.username || email || "Unknown person";
   return { id: user.id, name, email, imageUrl: user.hasImage ? user.imageUrl : null };
