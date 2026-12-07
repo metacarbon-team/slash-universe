@@ -299,6 +299,14 @@
       {
         "bump": "minor",
         "names": [
+          "Page header",
+          "Typography"
+        ],
+        "text": "The page title is heading 18 medium, the same weight as the breadcrumbs' current crumb."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Pagination"
         ],
         "text": "Moves through a table's pages, with previous and next, the pages around the current one, and a compact form."

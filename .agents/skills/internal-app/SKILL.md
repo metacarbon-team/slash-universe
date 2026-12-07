@@ -31,7 +31,7 @@ type         text-{heading|label|body}-{size}[-medium|-semibold]     Geist, norm
              text-mono-{label|body}-{size}[-medium|-semibold]       Geist Mono
              heading 16 18 20 24 28 32 · label 10 11 12 13 14 16 18 20 · body 12 13 14 16 18 20
              label for one line of UI, body for text that wraps, heading for titles
-             e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-semibold, text-mono-label-12
+             e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-medium (page title), text-mono-label-12
 space        Tailwind's standard 4px step: p-4 is 16px, gap-1.5 is 6px
 size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-md  size-avatar-lg
              h-control-xs  h-control-sm  h-control-md  h-control-lg     (24 28 32 36; xs for an icon button in text)

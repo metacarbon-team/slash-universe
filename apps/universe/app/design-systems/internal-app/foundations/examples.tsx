@@ -650,7 +650,7 @@ function TypographyExamples() {
         id="example-class"
         title="How a class is built"
         description="A text style is one class: the group, the size, and a weight when it isn't normal. Label and body come in mono too. Line height and tracking come with the size; never set them on their own."
-        code={[`<span className="text-label-14-medium">Maya Chen</span>`, `<span className="text-mono-label-12">DES-865</span>`, `<h1 className="text-heading-18-semibold">All canvases</h1>`].join("\n")}
+        code={[`<span className="text-label-14-medium">Maya Chen</span>`, `<span className="text-mono-label-12">DES-865</span>`, `<h1 className="text-heading-18-medium">All canvases</h1>`].join("\n")}
       >
         <span className="flex items-start gap-2">
           <ClassPart text="text-" label="always" />
@@ -680,7 +680,7 @@ function TypographyExamples() {
       <CanvasPlayground
         id="example-weights"
         title="Weights"
-        description="Normal by default. Medium for names and labels that need to stand out, semibold for headings and the space name."
+        description="Normal by default. Medium for the page title, and for names and labels that need to stand out. Semibold for other headings and the space name."
         code={[`<span className="text-label-14">Maya Chen</span>`, `<span className="text-label-14-medium">Maya Chen</span>`, `<span className="text-label-14-semibold">Maya Chen</span>`].join("\n")}
       >
         <CanvasPlayground.Item caption="normal">
@@ -713,9 +713,9 @@ function TypographyExamples() {
         id="example-defaults"
         resizable
         title="Defaults"
-        description="Heading 18 semibold for a page title, label 14 for app text, label 12 for meta like counts and times, and body 14 for paragraphs."
+        description="Heading 18 medium for a page title, label 14 for app text, label 12 for meta like counts and times, and body 14 for paragraphs."
         code={[
-          `<h1 className="text-heading-18-semibold">Submission policy</h1>`,
+          `<h1 className="text-heading-18-medium">Submission policy</h1>`,
           `<p className="text-body-14 text-secondary">…</p>`,
           `<span className="text-label-14">Maya Chen</span>`,
           `<span className="text-label-12 text-tertiary">2h ago</span>`,
@@ -723,7 +723,7 @@ function TypographyExamples() {
       >
         <span className="flex w-120 max-w-full flex-col gap-3 rounded-md bg-primary p-4 material-small">
           <span className="flex items-baseline gap-2">
-            <span className="text-heading-18-semibold">Submission policy</span>
+            <span className="text-heading-18-medium">Submission policy</span>
             <span className="text-label-12 text-tertiary">DES-865</span>
           </span>
           <span className="text-body-14 text-secondary">{PARAGRAPH}</span>
