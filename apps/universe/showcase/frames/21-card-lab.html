@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 · Card lab</title>
+<link rel="stylesheet" href="../assets/stage.css">
+<link rel="stylesheet" href="../assets/lab.css">
+<link rel="stylesheet" href="../assets/universe.css">
+<style>
+  /* Card lab: the lit metal card as a real 3D card (assets/metal.js, vgpu): both faces, the rolled edge and its
+     thickness, from a camera. Drag to turn and tilt it, or use Turn and Tilt; Spin swings it to and fro. Every setting
+     of its look is in the sidebar; what's changed here is saved and used by the Cards tiles. */
+  html, body { background: #0a0a09; }
+  .lab-view { overflow: hidden; touch-action: none; cursor: grab;
+    background: radial-gradient(70% 60% at 50% 46%, #1a1916, #0a0a09 70%); }
+  .lab-view.dragging { cursor: grabbing; }
+  #gpu { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .side .note { margin: 0; color: var(--dim); line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="lab-view" id="view"><canvas id="gpu"></canvas></div>
+
+<aside class="side" aria-label="Card settings">
+  <div class="scroll" id="controls"></div>
+  <div class="actions"><button type="button" id="reset">Reset</button><button type="button" id="copy">Copy</button></div>
+</aside>
+
+<script src="../assets/sequence.js"></script>
+<script type="module">
+  import { start, GROUPS, ROWS, KEY, DESIGNS, MATERIALS, readSaved, readLook } from '../assets/metal.js';
+
+  const view = document.getElementById('view'), canvas = document.getElementById('gpu');
+  const box = document.getElementById('controls');
+  const SIDES = [['front', 'Front'], ['back', 'Back']];
+  const ROW = Object.fromEntries(ROWS.map((r) => [r.id, r]));
+
+  let state = { design: 'platinum', material: 'gold', turn: -18, tilt: 10, spin: false, set: {} };
+  state = { ...state, ...readSaved() };
+  state.set = state.set || {};
+  if (!Number.isFinite(+state.tilt)) state.tilt = 10;
+  if (state.design !== 'platinum') state.design = 'lines';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  let L = readLook(state);
+
+  // ── Sidebar ──
+  const dec = (step) => (String(step).split('.')[1] || '').length;
+  const fmt = (r, v) => String(+(+v).toFixed(dec(r.step)));
+  const clampTo = (r, v) => Math.min(r.max, Math.max(r.min, v));
+  const POSE = {
+    turn: { kind: 'num', id: 'turn', label: 'Turn', min: -180, max: 180, step: 1, def: -18 },
+    tilt: { kind: 'num', id: 'tilt', label: 'Tilt', min: -70, max: 70, step: 1, def: 10 },
+  };
+  const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
+  function rowHTML(r) {
+    const head = `<span title="Double-click to reset">${r.label}</span>`;
+    if (r.kind === 'color') return `<div class="row color" data-id="${r.id}">${head}<input type="color" aria-label="${r.label}"><input type="text" aria-label="${r.label} hex" spellcheck="false"></div>`;
+    return `<div class="row" data-id="${r.id}">${head}<input type="range" min="${r.min}" max="${r.max}" step="${r.step}" aria-label="${r.label}"><input type="text" class="val" inputmode="decimal" spellcheck="false" aria-label="${r.label} value"></div>`;
+  }
+  const pick = (id, items, cls = '') => `<div class="pick ${cls}" role="radiogroup" aria-label="${id}" data-pick="${id}">` +
+    items.map(([v, label]) => `<button type="button" role="radio" data-v="${v}">${label}</button>`).join('') + '</div>';
+  box.innerHTML = '<section id="note" hidden><p class="note"></p></section>' +
+    '<section><h2>Card</h2>' + pick('design', DESIGNS) + pick('material', MATERIALS, 'three') + pick('side', SIDES) +
+    `<div class="row switch"><span>Spin</span><button type="button" role="switch" id="spin" aria-label="Spin"></button></div>` +
+    rowHTML(POSE.turn) + rowHTML(POSE.tilt) + '</section>' +
+    GROUPS.map(([title, rows]) => `<section data-group="${title}"><h2>${title}</h2>${rows.map(rowHTML).join('')}</section>`).join('');
+  const rowEl = (id) => box.querySelector(`.row[data-id="${id}"]`);
+  const MAT_TITLES = new Set(MATERIALS.map(([, t]) => t));
+  const sideOf = (turn) => (Math.abs(wrap(turn)) > 90 ? 'back' : 'front');
+
+  function show(r) {
+    const el = rowEl(r.id), pose = r.id in POSE, v = pose ? +state[r.id] : L[r.id];
+    el.classList.toggle('set', !pose && r.id in state.set);
+    if (r.kind === 'color') { el.children[1].value = v; if (document.activeElement !== el.children[2]) el.children[2].value = v; return; }
+    const range = el.children[1], val = el.children[2];
+    range.value = v; range.style.setProperty('--p', ((v - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
+    if (document.activeElement !== val) val.value = fmt(r, v);
+  }
+  function refresh() {
+    const picked = { design: state.design, material: state.material, side: sideOf(state.turn) };
+    for (const k of Object.keys(picked)) box.querySelectorAll(`[data-pick="${k}"] button`).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === picked[k])));
+    document.getElementById('spin').setAttribute('aria-checked', String(!!state.spin));
+    const matTitle = MATERIALS.find(([id]) => id === state.material)[1];
+    box.querySelectorAll('section[data-group]').forEach((s) => { const t = s.dataset.group; s.hidden = MAT_TITLES.has(t) && t !== matTitle; });
+    ROWS.forEach(show); show(POSE.turn); show(POSE.tilt);
+  }
+  function change(r, v) {
+    if (r.id in POSE) { state[r.id] = v === undefined ? r.def : +v; save(); refresh(); pose(); return; }
+    if (v === undefined) delete state.set[r.id]; else state.set[r.id] = v;
+    save(); L = readLook(state); show(r);
+    if (gl) gl.setLook(L);
+  }
+  const rowOf = (el) => { const row = el.closest('.row'); return row && (POSE[row.dataset.id] || ROW[row.dataset.id]); };
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.pick button');
+    if (b) {
+      const k = b.closest('.pick').dataset.pick;
+      if (k === 'side') { if (sideOf(state.turn) !== b.dataset.v) state.turn = wrap(+state.turn + 180); }   // the other side: half a turn
+      else state[k] = b.dataset.v;
+      save(); refresh(); pose(); return;
+    }
+    if (e.target.closest('#spin')) { state.spin = !state.spin; save(); refresh(); spinClock(); }
+  });
+  box.addEventListener('input', (e) => {
+    const t = e.target, r = rowOf(t); if (!r) return;
+    if (r.kind === 'color') {
+      const v = t.type === 'color' ? t.value : t.value.trim();
+      if (/^#?[0-9a-f]{6}$/i.test(v)) change(r, (v[0] === '#' ? v : '#' + v).toLowerCase());
+      return;
+    }
+    const v = parseFloat(t.value.replace(',', '.'));
+    if (Number.isFinite(v)) change(r, fmt(r, clampTo(r, v)));
+  });
+  box.addEventListener('change', (e) => { const r = rowOf(e.target); if (r) show(r); });
+  box.addEventListener('dblclick', (e) => { if (e.target.matches('.row > span')) { const r = rowOf(e.target); if (r) change(r, undefined); } });
+  document.getElementById('reset').addEventListener('click', () => { state.set = {}; save(); L = readLook(state); refresh(); if (gl) gl.setLook(L); });
+  document.getElementById('copy').addEventListener('click', (e) => {
+    const out = JSON.stringify(L, null, 2);
+    const btn = e.currentTarget, done = () => { btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1400); };
+    const fallbackCopy = () => { const t = document.createElement('textarea'); t.value = out; document.body.append(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (err) {} t.remove(); };
+    if (navigator.clipboard) navigator.clipboard.writeText(out).then(done, fallbackCopy); else fallbackCopy();
+  });
+
+  // ── The card ──
+  let gl = null, card = null, yaw = +state.turn, pitch = +state.tilt;
+  function layout() {
+    const w = view.clientWidth || 1, h = view.clientHeight || 1;
+    if (card) card.resize(w, h).set({ view: [w, h], cardW: Math.round(Math.min(w * .62, h * .62 * 1.586)) });
+  }
+  function pose() {
+    if (!state.spin) { yaw = +state.turn; pitch = +state.tilt; }
+    if (card) { card.set({ design: state.design, material: state.material, yaw, pitch }); gl.flush(); }
+  }
+  // Spin: a slow swing either side, drawn every frame while on and the frame is in view
+  let spinRaf = 0, t0 = performance.now(), visible = !document.hidden, onscreen = true;
+  function spinFrame(now) {
+    spinRaf = 0;
+    if (!state.spin || !visible) return;
+    const t = (now - t0) / 1000;
+    yaw = +state.turn + 42 * Math.sin(t / 5.2 * Math.PI * 2);
+    pitch = +state.tilt + 6 * Math.sin(t / 7.3 * Math.PI * 2);
+    if (card) { card.set({ yaw, pitch }); gl.flush(); }
+    spinRaf = requestAnimationFrame(spinFrame);
+  }
+  function spinClock() {
+    if (state.spin && visible && !spinRaf) spinRaf = requestAnimationFrame(spinFrame);
+    if (!state.spin) pose();
+  }
+  const setVisible = () => { visible = onscreen && !document.hidden; spinClock(); };
+  document.addEventListener('visibilitychange', setVisible);
+  new IntersectionObserver(([e]) => { onscreen = e.isIntersecting; setVisible(); }).observe(document.documentElement);
+
+  // Drag to turn (across) and tilt (up and down)
+  let drag = null;
+  view.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    drag = { x: e.clientX, y: e.clientY, turn: +state.turn, tilt: +state.tilt, id: e.pointerId };
+    view.setPointerCapture(e.pointerId); view.classList.add('dragging');
+    if (state.spin) { state.spin = false; refresh(); }
+  });
+  view.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    state.turn = Math.round(wrap(drag.turn + (e.clientX - drag.x) * .4));
+    state.tilt = Math.round(clampTo(POSE.tilt, drag.tilt + (e.clientY - drag.y) * .3));
+    refresh(); pose();
+  });
+  const end = (e) => { if (drag && e.pointerId === drag.id) { drag = null; view.classList.remove('dragging'); save(); } };
+  view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+
+  new ResizeObserver(() => { layout(); if (gl) gl.flush(); }).observe(view);
+  refresh();
+  start({ name: window.ShowcaseSeq ? ShowcaseSeq.NAME.text : 'Bessie Cooper' }).then((r) => {
+    gl = r; gl.setLook(L);
+    card = gl.card3d(canvas);
+    card.onready = () => gl.flush();
+    layout(); pose(); spinClock();
+  }, (err) => {
+    console.warn('[card lab] no WebGPU:', err && err.message ? err.message : err);
+    const note = document.getElementById('note');
+    note.hidden = false; note.firstChild.textContent = 'The 3D card needs WebGPU, which this browser doesn’t have.';
+  });
+</script>
+</body>
+</html>

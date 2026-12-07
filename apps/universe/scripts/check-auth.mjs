@@ -38,6 +38,8 @@ const EXEMPT = {
   "app/.well-known/oauth-authorization-server/route.ts": "public OAuth metadata MCP clients read before they sign in",
   "app/published/[...path]/route.ts":
     "off Vercel only; frames send no cookie, so it checks each link's signature, made by a server action that checked the role",
+  "app/brand-kit/files/[token]/[...path]/route.ts":
+    "the showcase labs' files; their frames send no cookie, so it checks the link's signature, made by a page that checked the role",
 };
 const DATA_MODULES = ["db", "lib/canvases", "lib/people"];
 
