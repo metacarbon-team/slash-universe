@@ -47,6 +47,13 @@
       {
         "bump": "minor",
         "names": [
+          "Tables of records"
+        ],
+        "text": "A pattern for records people find, sort, pick and act on, page by page."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Select"
         ],
         "text": "A ghost variant with no frame until it's hovered, an icon or an avatar before each option and the value, and quiet meta text at the end of an option."
@@ -57,6 +64,13 @@
           "Hover card"
         ],
         "text": "A new component, a preview of what a link points to, shown while the pointer rests on it or it has focus."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Menu"
+        ],
+        "text": "MenuCheckboxItem turns an item on and off, and the menu stays open, like a table's columns."
       },
       {
         "bump": "minor",
@@ -196,6 +210,13 @@
       {
         "bump": "minor",
         "names": [
+          "Table"
+        ],
+        "text": "With several rows to pick, a checkbox column starts the table, and the header's checkbox picks every row."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "App shell"
         ],
         "text": "SpaceSwitcher is a ghost Select of spaces now, with a label for its name, like \"System\"."
@@ -258,6 +279,13 @@
           "Drawer"
         ],
         "text": "A new component, a side sheet that slides in from the right over the page, for a canvas's details or a table's filters, in two widths. It swipes away on a touch screen."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Pagination"
+        ],
+        "text": "Moves through a table's pages, with previous and next, the pages around the current one, and a compact form."
       },
       {
         "bump": "minor",

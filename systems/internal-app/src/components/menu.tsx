@@ -101,6 +101,24 @@ export function MenuRadioItem({ icon, meta, children, className, closeOnClick = 
   );
 }
 
+export type MenuCheckboxItemProps = Omit<Base.CheckboxItem.Props, "children" | "className"> & ItemContent & { className?: string };
+
+/** An option that turns on and off, with a check while it's on, like a column to show. The menu stays open, so several can change. */
+export function MenuCheckboxItem({ icon, meta, children, className, ...props }: MenuCheckboxItemProps) {
+  return (
+    <Base.CheckboxItem className={cn(listItem, className)} {...props}>
+      <Content icon={icon} meta={meta}>
+        {children}
+      </Content>
+      <span className="flex size-icon-md shrink-0 items-center justify-center">
+        <Base.CheckboxItemIndicator className="flex text-primary">
+          <Check className="size-icon-md" />
+        </Base.CheckboxItemIndicator>
+      </span>
+    </Base.CheckboxItem>
+  );
+}
+
 export function MenuGroupLabel({ children, className }: { children: ReactNode; className?: string }) {
   return <Base.GroupLabel className={cn(listLabel, className)}>{children}</Base.GroupLabel>;
 }

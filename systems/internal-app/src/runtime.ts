@@ -103,6 +103,7 @@ export { Input, type InputProps } from "./components/input";
 export { Kbd, kbdStyles, type KbdProps } from "./components/kbd";
 export {
   Menu,
+  MenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
@@ -111,12 +112,14 @@ export {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
+  type MenuCheckboxItemProps,
   type MenuItemProps,
   type MenuPopupProps,
   type MenuRadioItemProps,
 } from "./components/menu";
 export { Meter, type MeterProps } from "./components/meter";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
+export { Pagination, type PaginationProps } from "./components/pagination";
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
 export { Progress, progressStyles, type ProgressProps } from "./components/progress";
 export { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from "./components/radio-group";

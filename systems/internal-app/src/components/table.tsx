@@ -44,10 +44,17 @@
 // it, for a short reference list like tokens:
 //
 //   <Table aria-label="Backgrounds" bare>…</Table>
+//
+// Several rows picked at once, for an action on all of them: the table adds a checkbox to the
+// start of each row, and one to the header that picks every row.
+//
+//   <Table aria-label="Canvases" selectionMode="multiple" selectedKeys={picked} onSelectionChange={setPicked}>…</Table>
 
-import { CaretDown, CaretUp } from "@phosphor-icons/react";
+import { CaretDown, CaretUp, Check, Minus } from "@phosphor-icons/react";
 import {
   Cell as AriaCell,
+  Checkbox as AriaCheckbox,
+  Collection as AriaCollection,
   Column as AriaColumn,
   Row as AriaRow,
   Table as AriaTable,
@@ -62,7 +69,7 @@ import {
   type TableProps as AriaTableProps,
 } from "react-aria-components";
 import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ariaFocusRing as focusRing } from "../lib/styles";
+import { ariaFocusRing as focusRing, choiceBox, choiceFill } from "../lib/styles";
 import { cn } from "../lib/tv";
 import { Tooltip } from "./tooltip";
 
@@ -82,6 +89,9 @@ type ColumnOptions = { align?: Align; nowrap?: boolean; truncate?: boolean; isRo
 // out by a server component gets its parts as client references, which never equal the components
 // themselves. Columns built from a function (dynamic columns) don't know their place: give their
 // cells align, nowrap and truncate.
+//
+// `checkboxes` puts a checkbox column first, which isn't in `columns`: a cell's column is one
+// further along than React Aria counts.
 const TableContext = createContext({
   frame: false,
   bare: false,
@@ -91,6 +101,7 @@ const TableContext = createContext({
   columns: [] as ColumnOptions[],
   setColumn: (() => {}) as (index: number, options: ColumnOptions) => void,
   isStatic: false,
+  checkboxes: false,
 });
 const HeaderContext = createContext({ muted: false });
 // The header tells each column where it sits, and a static row each of its cells, since React
@@ -147,6 +158,9 @@ export function Table({
   // Nothing to pick, open, sort or drag: a plain table, not a grid.
   const isStatic =
     (!props.selectionMode || props.selectionMode === "none") && !props.onRowAction && !props.sortDescriptor && !props.onSortChange && !props.dragAndDropHooks;
+  // Several rows picked at once: a checkbox for each. With selectionBehavior="replace", modifier
+  // keys pick several instead, as in a file list, and there are none.
+  const checkboxes = props.selectionMode === "multiple" && props.selectionBehavior !== "replace";
   const classes = cn(
     // Relative, so a visually hidden header stays inside the table.
     "relative w-full border-separate border-spacing-0 text-label-14 text-primary",
@@ -164,7 +178,7 @@ export function Table({
     columns[index] = options;
   };
   const table = (
-    <TableContext.Provider value={{ frame, bare, highlightRows, columnDividers, verticalAlign, columns, setColumn, isStatic }}>
+    <TableContext.Provider value={{ frame, bare, highlightRows, columnDividers, verticalAlign, columns, setColumn, isStatic, checkboxes }}>
       {isStatic ? (
         <table
           aria-label={props["aria-label"]}
@@ -194,15 +208,28 @@ export type TableHeaderProps<T extends object> = Styled<AriaTableHeaderProps<T>>
 
 // Comes before TableBody, as in HTML: its columns fill in the options their cells follow.
 export function TableHeader<T extends object>({ muted = false, visuallyHidden = false, className, children, ...props }: TableHeaderProps<T>) {
-  const { isStatic } = useContext(TableContext);
+  const { isStatic, checkboxes } = useContext(TableContext);
   const classes = cn("text-left", visuallyHidden && "sr-only", className);
   const columns = typeof children === "function" ? null : withIndex(children, ColumnIndexContext);
+  // With checkboxes, the checkbox column comes first; columns from a function follow it as a collection.
+  const { columns: items, dependencies, ...rest } = props;
   return (
     <HeaderContext.Provider value={{ muted }}>
       {isStatic ? (
         <thead className={classes}>
           <tr>{columns}</tr>
         </thead>
+      ) : checkboxes ? (
+        <AriaTableHeader className={classes} {...rest}>
+          <TableColumn className={selectionClasses}>
+            <SelectionCheckbox />
+          </TableColumn>
+          {columns ?? (
+            <AriaCollection items={items} dependencies={dependencies}>
+              {children}
+            </AriaCollection>
+          )}
+        </AriaTableHeader>
       ) : (
         <AriaTableHeader className={classes} {...props}>
           {columns ?? children}
@@ -322,7 +349,7 @@ export type TableRowProps<T extends object> = Styled<RowProps<T>> & {
 // they're static: nothing to pick, and their text can be selected and copied. A static table can
 // still highlight the row under the pointer (highlightRows), as a guide for the eye.
 export function TableRow<T extends object>({ muted = false, dashed = false, className, ...props }: TableRowProps<T>) {
-  const { isStatic, highlightRows } = useContext(TableContext);
+  const { isStatic, highlightRows, checkboxes } = useContext(TableContext);
   const classes = cn(
     "transition data-hovered:bg-secondary data-selected:bg-tertiary data-pressed:bg-muted",
     isStatic && highlightRows && "hover:bg-secondary",
@@ -331,6 +358,24 @@ export function TableRow<T extends object>({ muted = false, dashed = false, clas
     focusRing,
     className,
   );
+  if (checkboxes) {
+    // The row's checkbox first, then its cells; cells from a function follow as a collection.
+    const { children, columns, dependencies, ...rest } = props;
+    return (
+      <AriaRow data-dashed={dashed || undefined} className={classes} {...rest}>
+        <TableCell className={selectionClasses}>
+          <SelectionCheckbox />
+        </TableCell>
+        {typeof children === "function" ? (
+          <AriaCollection items={columns} dependencies={dependencies}>
+            {children}
+          </AriaCollection>
+        ) : (
+          children
+        )}
+      </AriaRow>
+    );
+  }
   if (!isStatic) return <AriaRow data-dashed={dashed || undefined} className={classes} {...props} />;
   return (
     <tr data-dashed={dashed || undefined} data-key={props.id} className={classes}>
@@ -349,12 +394,13 @@ export type TableCellProps = Styled<CellProps> & {
 };
 
 export function TableCell({ align, nowrap, truncate, className, children, ...props }: TableCellProps) {
-  const { bare, columnDividers, verticalAlign, columns, isStatic } = useContext(TableContext);
+  const { bare, columnDividers, verticalAlign, columns, isStatic, checkboxes } = useContext(TableContext);
   const staticIndex = useContext(CellIndexContext);
   // A cell follows its column's align, nowrap and truncate unless it sets its own. Numbers and
-  // dates (end-aligned) stay whole, so "1h ago" never breaks after "1h".
+  // dates (end-aligned) stay whole, so "1h ago" never breaks after "1h". React Aria counts the
+  // checkbox column; `columns` doesn't.
   const resolve = (columnIndex?: number | null) => {
-    const column = columnIndex == null ? undefined : columns[columnIndex];
+    const column = columnIndex == null ? undefined : columns[columnIndex - (checkboxes ? 1 : 0)];
     const end = (align ?? column?.align) === "end";
     const cut = truncate ?? column?.truncate ?? false;
     const whole = !cut && (nowrap ?? column?.nowrap ?? end);
@@ -393,6 +439,37 @@ export function TableCell({ align, nowrap, truncate, className, children, ...pro
     <AriaCell className={({ columnIndex }) => classes(columnIndex)} {...props}>
       {(values) => fill(typeof children === "function" ? children(values) : children, values.columnIndex)}
     </AriaCell>
+  );
+}
+
+// The checkbox column: as narrow as its checkbox, 16px from the next column, like the table's edge.
+const selectionClasses = "w-px pr-1";
+
+/**
+ * The checkbox a row is picked with. In the header it picks every row, and shows a dash while only
+ * some are picked. React Aria wires it to the table through its slot.
+ */
+function SelectionCheckbox() {
+  return (
+    <AriaCheckbox slot="selection" className="group/choice flex cursor-default items-center outline-none">
+      {({ isSelected, isIndeterminate, isDisabled }) => (
+        <span
+          data-disabled={isDisabled || undefined}
+          className={cn(
+            choiceBox,
+            "mt-0 rounded-xs",
+            // Its input is hidden, so the box shows the ring.
+            "group-data-focus-visible/choice:outline-2 group-data-focus-visible/choice:outline-offset-2 group-data-focus-visible/choice:outline-solid group-data-focus-visible/choice:outline-focus",
+          )}
+        >
+          {isSelected || isIndeterminate ? (
+            <span data-disabled={isDisabled || undefined} className={cn(choiceFill, "rounded-xs [&>svg]:size-icon-sm")}>
+              {isIndeterminate ? <Minus weight="bold" /> : <Check weight="bold" />}
+            </span>
+          ) : null}
+        </span>
+      )}
+    </AriaCheckbox>
   );
 }
 

@@ -45,6 +45,11 @@ entries:
         description: Items in a radio group, with a check on the current one. Picks close the menu.
       - kind: boolean
         traitType: variant
+        id: checkbox
+        name: On and off items
+        description: Items that each turn on and off, with a check while on, like the columns a table shows. The menu stays open, so several can change.
+      - kind: boolean
+        traitType: variant
         id: group
         name: Groups
         description: Items under a small label, split by separators.
@@ -69,7 +74,7 @@ entries:
           - term: popup
             definition: "`bg-primary`, `rounded-md`, `material-popover`, 4px padding, at least as wide as the trigger."
           - term: item
-            definition: A row with an optional icon, a label and optional meta. Grows from its padding.
+            definition: A row with an optional icon, a label and optional meta. Grows from its padding. A choice item or an on and off item ends with a 16px check while it's on.
           - term: group label
             definition: Optional. `text-label-12-medium`, tertiary.
           - term: separator
@@ -94,6 +99,8 @@ entries:
             statement: Render the trigger through `MenuTrigger`'s `render` prop, like `render={<Button iconEnd={<CaretDown />}>Sort</Button>}`.
           - level: should
             statement: For a pick-one menu, use `MenuRadioGroup` with `MenuRadioItem`s; it shows the check and closes on pick.
+          - level: should
+            statement: "For settings that each turn on and off, like a table's columns, use a `MenuCheckboxItem` for each, with `checked` and `onCheckedChange`. Pass `disabled` to one that has to stay on, like the row header's column."
     uses:
       - to: button
       - to: icon-button

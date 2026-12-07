@@ -100,6 +100,8 @@ export function EntryPage({ review, History, entry, group, playground, examples,
       <Part id="anatomy" title="Anatomy">
         <Anatomy entry={entry} />
       </Part>
+      {/* A pattern's flow, like a table of records' find, sort, pick and act. */}
+      <Steps entry={entry} />
       <Part id="guidelines" title="Guidelines">
         <Guidelines entry={entry} linkFor={review.linkFor} />
       </Part>

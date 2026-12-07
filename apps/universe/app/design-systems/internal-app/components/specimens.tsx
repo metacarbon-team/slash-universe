@@ -12,11 +12,13 @@ import {
   Bell,
   BookOpen,
   Browser,
+  Archive,
   CaretDown,
   Check,
   ChatCircle,
   CheckCircle,
   Clock,
+  Columns,
   Copy,
   CreditCard,
   Cursor,
@@ -106,6 +108,7 @@ import {
   Input,
   Kbd,
   Menu,
+  MenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
@@ -118,6 +121,7 @@ import {
   NavItem,
   NavSection,
   PageHeader,
+  Pagination,
   parseDate,
   Popover,
   PopoverPopup,
@@ -156,6 +160,7 @@ import {
   Tooltip,
   useToast,
   type PlaygroundValues,
+  type Selection,
   type SortDescriptor,
   type SpecTreeNode,
 } from "@slash-universe/internal-app";
@@ -1521,6 +1526,8 @@ const sideName = (side: string) => side[0].toUpperCase() + side.slice(1);
 
 function MenuSpecimen() {
   const [sort, setSort] = useState("changed");
+  const [shown, setShown] = useState(["summary", "status", "updated"]);
+  const show = (column: string) => (on: boolean) => setShown((s) => (on ? [...s, column] : s.filter((c) => c !== column)));
   return (
     <div className="flex flex-col gap-6">
       <CanvasPlayground
@@ -1590,6 +1597,48 @@ function MenuSpecimen() {
                   <MenuRadioItem value="created">Date created</MenuRadioItem>
                   <MenuRadioItem value="name">Name</MenuRadioItem>
                 </MenuRadioGroup>
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-checkbox"
+        title="On and off"
+        description="Settings that each turn on and off, like the columns a table shows: a check on each one that's on, and the menu stays open so several can change. One that has to stay on is disabled."
+        code={[
+          `<Menu>`,
+          `  <MenuTrigger render={<Button icon={<Columns />}>Columns</Button>} />`,
+          `  <MenuPopup>`,
+          `    <MenuGroup>`,
+          `      <MenuGroupLabel>Show columns</MenuGroupLabel>`,
+          `      <MenuCheckboxItem checked disabled>Canvas</MenuCheckboxItem>`,
+          `      <MenuCheckboxItem checked={shown.includes("summary")} onCheckedChange={show("summary")}>Summary</MenuCheckboxItem>`,
+          `      …`,
+          `    </MenuGroup>`,
+          `  </MenuPopup>`,
+          `</Menu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="checkbox">
+          <Menu>
+            <MenuTrigger render={<Button icon={<Columns />}>Columns</Button>} />
+            <MenuPopup className="w-56">
+              <MenuGroup>
+                <MenuGroupLabel>Show columns</MenuGroupLabel>
+                <MenuCheckboxItem checked disabled>
+                  Canvas
+                </MenuCheckboxItem>
+                {[
+                  ["summary", "Summary"],
+                  ["status", "Status"],
+                  ["owner", "Owner"],
+                  ["updated", "Updated"],
+                ].map(([id, name]) => (
+                  <MenuCheckboxItem key={id} checked={shown.includes(id)} onCheckedChange={show(id)}>
+                    {name}
+                  </MenuCheckboxItem>
+                ))}
               </MenuGroup>
             </MenuPopup>
           </Menu>
@@ -4220,6 +4269,8 @@ const BARE_TOKENS = [
 
 function TableSpecimen() {
   const [sort, setSort] = useState<SortDescriptor>({ column: "name", direction: "ascending" });
+  const [picked, setPicked] = useState<Selection>(new Set(["jp", "pr"]));
+  const pickedCount = picked === "all" ? MEMBERS.length : picked.size;
   const rows = useMemo(() => {
     const key = sort.column === "active" ? "order" : "name";
     const sorted = [...MEMBERS].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
@@ -4294,6 +4345,50 @@ function TableSpecimen() {
             )}
           </TableBody>
         </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-checkboxes"
+        resizable
+        title="Several rows at once"
+        description="For an action on several rows, like removing members: the table puts a checkbox at the start of each row. Clicking a row or its checkbox picks it, and Space does from the keyboard. The header's checkbox picks every row, and shows a dash while only some are."
+        code={[
+          `const [picked, setPicked] = useState<Selection>(new Set());`,
+          ``,
+          `<Table aria-label="Members" selectionMode="multiple" selectedKeys={picked} onSelectionChange={setPicked}>`,
+          `  <TableHeader>`,
+          `    <TableColumn isRowHeader>Member</TableColumn>`,
+          `    …`,
+          `  </TableHeader>`,
+          `  …`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <div className="flex w-full flex-col gap-3">
+          <Table aria-label="Members" frame className="w-full" selectionMode="multiple" selectedKeys={picked} onSelectionChange={setPicked}>
+            <TableHeader>
+              <TableColumn isRowHeader>Member</TableColumn>
+              <TableColumn>Role</TableColumn>
+              <TableColumn align="end">Last active</TableColumn>
+            </TableHeader>
+            <TableBody items={MEMBERS}>
+              {(m) => (
+                <TableRow id={m.id}>
+                  <TableCell>
+                    <span className="flex items-center gap-2.5">
+                      <Avatar name={m.name} size="sm" />
+                      <span className="text-label-14-medium">{m.name}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell>{m.role}</TableCell>
+                  <TableCell className="text-secondary">{m.active}</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+          <p className="text-label-13 text-secondary" aria-live="polite">
+            {pickedCount === 0 ? "No members picked" : `${pickedCount} of ${MEMBERS.length} picked`}
+          </p>
+        </div>
       </CanvasPlayground>
       <CanvasPlayground
         id="example-reference"
@@ -7277,7 +7372,7 @@ const TABLE_CONTROLS = {
   columnDividers: control.boolean(),
   verticalAlign: control.enum(["middle", "baseline"]),
   summary: control.enum(["wrap", "nowrap", "truncate"], { default: "truncate", label: "Summary text" }),
-  rows: control.enum(["static", "selectable", "open"], { label: "Rows" }),
+  rows: control.enum(["static", "selectable", "checkboxes", "open"], { label: "Rows" }),
   sortable: control.boolean(),
   muted: control.boolean({ label: "Muted last row" }),
   dashed: control.boolean({ label: "Dashed last row" }),
@@ -7298,6 +7393,7 @@ function tableCode(p: TableValues) {
     p.columnDividers && "columnDividers",
     p.verticalAlign !== "middle" && `verticalAlign="${p.verticalAlign}"`,
     p.rows === "selectable" && `selectionMode="single"`,
+    p.rows === "checkboxes" && `selectionMode="multiple"`,
     p.rows === "open" && "onRowAction={open}",
     p.sortable && "sortDescriptor={sort} onSortChange={setSort}",
   ].filter(Boolean);
@@ -7338,7 +7434,7 @@ function PlaygroundTable({ p }: { p: TableValues }) {
       highlightRows={p.highlightRows}
       columnDividers={p.columnDividers}
       verticalAlign={p.verticalAlign}
-      selectionMode={p.rows === "selectable" ? "single" : undefined}
+      selectionMode={p.rows === "selectable" ? "single" : p.rows === "checkboxes" ? "multiple" : undefined}
       onRowAction={p.rows === "open" ? () => {} : undefined}
       sortDescriptor={p.sortable ? sort : undefined}
       onSortChange={p.sortable ? setSort : undefined}
@@ -7397,6 +7493,400 @@ function TablePlayground() {
     <CanvasPlayground title="Table" resizable controls={TABLE_CONTROLS} code={tableCode}>
       {(p) => <PlaygroundTable p={p} />}
     </CanvasPlayground>
+  );
+}
+
+// ---- Pagination ---------------------------------------------------------------------
+
+/** Pagination with its own page, starting at `start`. */
+function Pages({ start, pageCount, ...props }: { start: number; pageCount: number; compact?: boolean; size?: "sm" | "md" }) {
+  const [page, setPage] = useState(start);
+  return <Pagination page={page} pageCount={pageCount} onPageChange={setPage} {...props} />;
+}
+
+function PaginationSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-pages"
+        title="Pages"
+        description="Every page's number, up to seven, with the current one filled. Previous is disabled on the first page and Next on the last. Tab moves through them; Enter or Space goes to the page."
+        code={[`const [page, setPage] = useState(3);`, ``, `<Pagination page={page} pageCount={7} onPageChange={setPage} />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="7 pages">
+          <Pages start={3} pageCount={7} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-many"
+        title="Many pages"
+        description="Past seven pages, the first and last stay, with the pages around the current one between them and an ellipsis for the rest. It's always seven slots, so it doesn't change width as people page."
+        code={`<Pagination page={page} pageCount={20} onPageChange={setPage} />`}
+      >
+        <CanvasPlayground.Item caption="page 1 of 20">
+          <Pages start={1} pageCount={20} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="page 10 of 20">
+          <Pages start={10} pageCount={20} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-compact"
+        title="Compact"
+        description="Where seven pages don't fit, like a side panel: where people are, between Previous and Next."
+        code={`<Pagination compact page={page} pageCount={12} onPageChange={setPage} />`}
+      >
+        <CanvasPlayground.Item caption="compact">
+          <Pages start={3} pageCount={12} compact />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 32px, under a table, like Button. Small, 28px, in a dense panel."
+        code={[`<Pagination page={page} pageCount={7} onPageChange={setPage} />`, `<Pagination size="sm" page={page} pageCount={7} onPageChange={setPage} />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md">
+          <Pages start={3} pageCount={7} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sm">
+          <Pages start={3} pageCount={7} size="sm" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const PAGINATION_CONTROLS = {
+  pageCount: control.enum(["5", "7", "12", "50"], { default: "12", label: "Pages" }),
+  compact: control.boolean(),
+  size: control.enum(["md", "sm"]),
+};
+
+function PaginationPlayground() {
+  return (
+    <CanvasPlayground
+      title="Pagination"
+      name="Pagination"
+      controls={PAGINATION_CONTROLS}
+      code={(p) =>
+        `<Pagination${p.compact ? " compact" : ""}${p.size === "md" ? "" : ` size="${p.size}"`} page={page} pageCount={${p.pageCount}} onPageChange={setPage} />`
+      }
+    >
+      {(p) => <Pages key={p.pageCount} start={1} pageCount={Number(p.pageCount)} compact={p.compact} size={p.size} />}
+    </CanvasPlayground>
+  );
+}
+
+// ---- Tables of records (pattern) --------------------------------------------------------
+
+// Two dozen mock canvases, enough for four pages. `order` is how recently each changed.
+const RECORD_NAMES = [
+  "Submission policy",
+  "Expense approvals",
+  "Platform onboarding prefill",
+  "Accounting fields",
+  "Card limits",
+  "Claude's notes",
+  "Receipt matching",
+  "Vendor onboarding",
+  "Bill pay approvals",
+  "Travel policy",
+  "Spend alerts",
+  "Reimbursements",
+  "Team budgets",
+  "Card controls",
+  "Month-end close",
+  "Tax codes",
+  "Merchant rules",
+  "Virtual cards",
+  "Statement export",
+  "Audit trail",
+  "Approval chains",
+  "Mileage",
+  "Per diem",
+  "Subscriptions",
+];
+const RECORD_UPDATED = ["Now", "1h ago", "2h ago", "5h ago", "Yesterday", "Dec 4", "Dec 3", "Dec 1", "Nov 30", "Nov 28", "Nov 26", "Nov 24"];
+const RECORD_OWNERS = ["Maya Chen", "Jonah Park", "Priya Rao", "Theo Walsh"];
+const RECORD_STATUSES: CanvasStatus[] = ["review", "changes", "draft", "approved", "approved", "review"];
+type CanvasRecord = { id: string; name: string; status: CanvasStatus; owner: string; flags: number; updated: string; order: number };
+const RECORDS: CanvasRecord[] = RECORD_NAMES.map((name, i) => ({
+  id: String(900 - i * 3),
+  name,
+  status: RECORD_STATUSES[i % RECORD_STATUSES.length],
+  owner: RECORD_OWNERS[(i * 3) % RECORD_OWNERS.length],
+  flags: [3, 2, 0, 0, 1, 5, 0, 2][i % 8],
+  updated: RECORD_UPDATED[i] ?? `Nov ${23 - i}`,
+  order: i,
+}));
+
+const RECORDS_PAGE_SIZE = 6;
+const RECORD_COLUMNS = [
+  { id: "status", name: "Status" },
+  { id: "owner", name: "Owner" },
+  { id: "flags", name: "Flags" },
+  { id: "updated", name: "Updated" },
+] as const;
+type RecordColumn = (typeof RECORD_COLUMNS)[number]["id"];
+
+/**
+ * Canvases to find, sort, pick and archive: search and a status filter, a column menu, a table
+ * with checkboxes, and pagination under it. Archiving takes rows away, with Undo in a toast.
+ */
+function CanvasRecords() {
+  const toast = useToast();
+  const [records, setRecords] = useState(RECORDS);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<string>("all");
+  const [sort, setSort] = useState<SortDescriptor>({ column: "updated", direction: "descending" });
+  const [page, setPage] = useState(1);
+  const [picked, setPicked] = useState<Selection>(new Set());
+  const [shown, setShown] = useState<Set<RecordColumn>>(new Set(["status", "owner", "updated"]));
+
+  // Filter, then sort, then slice out the page.
+  const sorted = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const found = records.filter((r) => (status === "all" || r.status === status) && r.name.toLowerCase().includes(q));
+    // Newer is bigger, so descending puts the latest first.
+    const value = (r: CanvasRecord) => (sort.column === "updated" ? -r.order : sort.column === "flags" ? r.flags : r.name.toLowerCase());
+    const up = [...found].sort((a, b) => (value(a) < value(b) ? -1 : value(a) > value(b) ? 1 : 0));
+    return sort.direction === "descending" ? up.reverse() : up;
+  }, [records, query, status, sort]);
+  const pageCount = Math.max(1, Math.ceil(sorted.length / RECORDS_PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const rows = sorted.slice((current - 1) * RECORDS_PAGE_SIZE, current * RECORDS_PAGE_SIZE);
+  // "all" is every row the table shows: this page's.
+  const pickedIds = picked === "all" ? rows.map((r) => r.id) : [...picked].map(String);
+  const filtering = query !== "" || status !== "all";
+
+  // A new search or filter starts at the first page, with nothing picked.
+  const narrow = (change: () => void) => {
+    change();
+    setPage(1);
+    setPicked(new Set());
+  };
+  const archive = () => {
+    const ids = new Set(pickedIds);
+    const archived = records.filter((r) => ids.has(r.id));
+    setRecords((rs) => rs.filter((r) => !ids.has(r.id)));
+    setPicked(new Set());
+    toast.add({
+      title: `Archived ${archived.length} ${archived.length === 1 ? "canvas" : "canvases"}`,
+      actionProps: { children: "Undo", onClick: () => setRecords((rs) => [...rs, ...archived]) },
+    });
+  };
+  const show = (column: RecordColumn) => (on: boolean) =>
+    setShown((s) => {
+      const next = new Set(s);
+      if (on) next.add(column);
+      else next.delete(column);
+      return next;
+    });
+
+  const first = (current - 1) * RECORDS_PAGE_SIZE + 1;
+  return (
+    <div className="flex w-full flex-col gap-3">
+      {/* The toolbar, or the picked rows' count and actions in its place. */}
+      <div className="flex h-control-sm items-center gap-2">
+        {pickedIds.length ? (
+          <>
+            <span className="text-label-13-medium tabular-nums">{pickedIds.length} selected</span>
+            <Button size="sm" icon={<Archive />} onClick={archive}>
+              Archive
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setPicked(new Set())} className="ml-auto">
+              Clear
+            </Button>
+          </>
+        ) : (
+          <>
+            <Input
+              size="sm"
+              icon={<MagnifyingGlass />}
+              placeholder="Search canvases"
+              aria-label="Search canvases"
+              value={query}
+              onValueChange={(v) => narrow(() => setQuery(v))}
+              className="w-56"
+            />
+            <Select
+              size="sm"
+              aria-label="Status"
+              items={[{ value: "all", label: "All statuses" }, ...(Object.keys(CANVAS_STATUS) as CanvasStatus[]).map((s) => ({ value: s, label: CANVAS_STATUS[s].label }))]}
+              value={status}
+              onValueChange={(v) => narrow(() => setStatus(v ?? "all"))}
+              className="w-40"
+            />
+            {filtering ? (
+              <Button size="sm" variant="ghost" onClick={() => narrow(() => (setQuery(""), setStatus("all")))}>
+                Clear filters
+              </Button>
+            ) : null}
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button size="sm" icon={<Columns />} className="ml-auto">
+                    Columns
+                  </Button>
+                }
+              />
+              <MenuPopup align="end" className="w-48">
+                <MenuGroup>
+                  <MenuGroupLabel>Show columns</MenuGroupLabel>
+                  <MenuCheckboxItem checked disabled>
+                    Canvas
+                  </MenuCheckboxItem>
+                  {RECORD_COLUMNS.map((c) => (
+                    <MenuCheckboxItem key={c.id} checked={shown.has(c.id)} onCheckedChange={show(c.id)}>
+                      {c.name}
+                    </MenuCheckboxItem>
+                  ))}
+                </MenuGroup>
+              </MenuPopup>
+            </Menu>
+          </>
+        )}
+      </div>
+      <Table
+        aria-label="Canvases"
+        frame
+        className="w-full"
+        selectionMode="multiple"
+        selectedKeys={picked}
+        onSelectionChange={setPicked}
+        sortDescriptor={sort}
+        onSortChange={setSort}
+      >
+        <TableHeader>
+          <TableColumn id="name" isRowHeader allowsSorting>
+            Canvas
+          </TableColumn>
+          {shown.has("status") && <TableColumn id="status">Status</TableColumn>}
+          {shown.has("owner") && (
+            <TableColumn id="owner" nowrap>
+              Owner
+            </TableColumn>
+          )}
+          {shown.has("flags") && (
+            <TableColumn id="flags" align="end" allowsSorting>
+              Flags
+            </TableColumn>
+          )}
+          {shown.has("updated") && (
+            <TableColumn id="updated" align="end" allowsSorting>
+              Updated
+            </TableColumn>
+          )}
+        </TableHeader>
+        <TableBody
+          items={rows}
+          dependencies={[shown]}
+          renderEmptyState={() =>
+            filtering ? (
+              <EmptyState icon={<MagnifyingGlass />} title="No canvases match" description="Try another search, or clear the filters.">
+                <Button size="sm" onClick={() => narrow(() => (setQuery(""), setStatus("all")))}>
+                  Clear filters
+                </Button>
+              </EmptyState>
+            ) : (
+              <EmptyState icon={<Rows />} title="No canvases" description="Archived canvases stay in the archive." />
+            )
+          }
+        >
+          {(r) => (
+            <TableRow id={r.id}>
+              <TableCell className="text-label-14-medium">{r.name}</TableCell>
+              {shown.has("status") && (
+                <TableCell>
+                  <Badge dot={CANVAS_STATUS[r.status].dot}>{CANVAS_STATUS[r.status].label}</Badge>
+                </TableCell>
+              )}
+              {shown.has("owner") && (
+                <TableCell>
+                  <span className="flex items-center gap-2">
+                    <Avatar name={r.owner} size="sm" />
+                    {r.owner}
+                  </span>
+                </TableCell>
+              )}
+              {shown.has("flags") && <TableCell className={r.flags ? undefined : "text-tertiary"}>{r.flags || "–"}</TableCell>}
+              {shown.has("updated") && <TableCell className="text-secondary">{r.updated}</TableCell>}
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+      {/* The rows showing, and the pages; just the count when they fit on one. */}
+      <div className="flex h-control-md items-center justify-between gap-3">
+        <span className="text-label-13 text-secondary tabular-nums">
+          {sorted.length ? `${first}–${first + rows.length - 1} of ${sorted.length}` : "No canvases"}
+        </span>
+        {pageCount > 1 ? (
+          <Pagination
+            label="Canvases pages"
+            page={current}
+            pageCount={pageCount}
+            onPageChange={(p) => {
+              setPage(p);
+              setPicked(new Set());
+            }}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function TablesOfRecordsSpecimen() {
+  return (
+    <ToastProvider>
+      <CanvasPlayground
+        id="example-canvases"
+        resizable
+        title="Canvases"
+        description="Search, filter by status, sort by name, flags or date, show or hide columns, pick canvases and archive them, and page through them. Archiving shows a toast with Undo."
+        code={[
+          `// Filter, then sort, then slice out the page.`,
+          `const rows = sorted.slice((page - 1) * pageSize, page * pageSize);`,
+          ``,
+          `<div className="flex flex-col gap-3">`,
+          `  <div className="flex h-control-sm items-center gap-2">`,
+          `    {count ? (`,
+          `      <>`,
+          `        <span className="text-label-13-medium">{count} selected</span>`,
+          `        <Button size="sm" icon={<Archive />} onClick={archive}>Archive</Button>`,
+          `        <Button size="sm" variant="ghost" onClick={clear} className="ml-auto">Clear</Button>`,
+          `      </>`,
+          `    ) : (`,
+          `      <>`,
+          `        <Input size="sm" icon={<MagnifyingGlass />} placeholder="Search canvases" aria-label="Search canvases" … className="w-56" />`,
+          `        <Select size="sm" aria-label="Status" items={statuses} … className="w-40" />`,
+          `        <Menu>`,
+          `          <MenuTrigger render={<Button size="sm" icon={<Columns />} className="ml-auto">Columns</Button>} />`,
+          `          <MenuPopup align="end">…<MenuCheckboxItem checked={shown.has("owner")} onCheckedChange={…}>Owner</MenuCheckboxItem>…</MenuPopup>`,
+          `        </Menu>`,
+          `      </>`,
+          `    )}`,
+          `  </div>`,
+          `  <Table aria-label="Canvases" selectionMode="multiple" selectedKeys={picked} onSelectionChange={setPicked}`,
+          `    sortDescriptor={sort} onSortChange={setSort}>`,
+          `    <TableHeader>`,
+          `      <TableColumn id="name" isRowHeader allowsSorting>Canvas</TableColumn>`,
+          `      {shown.has("owner") && <TableColumn id="owner" nowrap>Owner</TableColumn>}`,
+          `      …`,
+          `    </TableHeader>`,
+          `    <TableBody items={rows} dependencies={[shown]} renderEmptyState={…}>…</TableBody>`,
+          `  </Table>`,
+          `  <div className="flex h-control-md items-center justify-between gap-3">`,
+          `    <span className="text-label-13 text-secondary tabular-nums">1–6 of 24</span>`,
+          `    <Pagination label="Canvases pages" page={page} pageCount={pageCount} onPageChange={setPage} />`,
+          `  </div>`,
+          `</div>`,
+        ].join("\n")}
+      >
+        <CanvasRecords />
+      </CanvasPlayground>
+    </ToastProvider>
   );
 }
 
@@ -7465,6 +7955,8 @@ export function Playground({ id }: { id: string }) {
       return <PageHeaderPlayground />;
     case "table":
       return <TablePlayground />;
+    case "pagination":
+      return <PaginationPlayground />;
     default:
       return null;
   }
@@ -7549,6 +8041,10 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <CommentsSpecimen />;
     case "table":
       return <TableSpecimen />;
+    case "pagination":
+      return <PaginationSpecimen />;
+    case "tables-of-records":
+      return <TablesOfRecordsSpecimen />;
     case "code-block":
       return <CodeBlockSpecimen yaml={yaml} />;
     case "empty-state":

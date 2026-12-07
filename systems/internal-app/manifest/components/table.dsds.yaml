@@ -102,6 +102,11 @@ entries:
         description: Rows can be picked, like the member whose details show in the side panel.
       - kind: boolean
         traitType: variant
+        id: checkboxes
+        name: Several rows at once
+        description: A checkbox starts each row, for an action on several rows, like archiving canvases. Clicking a row or its checkbox picks it. The header's checkbox picks every row, and shows a dash while only some are picked.
+      - kind: boolean
+        traitType: variant
         id: actionable
         name: Rows that open
         description: Pressing a row opens what it shows, like a canvas.
@@ -159,6 +164,8 @@ entries:
             definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.
           - term: cell
             definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but a cell in an end-aligned or `nowrap` column stays on one line, and one in a `truncate` column is cut to one line with an ellipsis, its whole text in a tooltip.
+          - term: checkbox column
+            definition: With several rows to pick, the first column. As narrow as its 16px checkbox, with the table's 16px edge on its left and 16px to the next column. Not in `columns` and never a row header.
           - term: column divider
             definition: Optional. A `divider-secondary` line on the start of every column but the first.
           - term: empty state
@@ -186,6 +193,11 @@ entries:
             statement: Show rules by level, must first, then must-not, should, should-not and may, keeping the written order within a level. Every agent rule comes after people's rules, muted, with dashed dividers, even when it refines one of them. People read the strictest rules first, without agent rules in between.
           - level: should
             statement: Line up rows that wrap on their first line of text, so a level or a term sits beside the start of what it labels.
+          - id: checkboxes
+            level: should
+            statement: Add checkboxes only when there's an action for several rows at once, like archiving canvases. To show one row's details, pick one row; to go to a row's page, open it.
+          - level: should
+            statement: Say how many rows are picked, and put the actions for them beside the count. See Tables of records.
       - kind: guidelines
         for: agent
         title: React
@@ -201,10 +213,15 @@ entries:
           - level: should
             statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.
           - level: should
+            refines:
+              - to: table#checkboxes
+            statement: "For several rows at once, pass `selectionMode=\"multiple\"` with `selectedKeys` and `onSelectionChange`, and keep the picks in state as a `Selection`. The table adds the checkbox column itself; don't add a `TableColumn` or `TableCell` for it. `onSelectionChange` gets `\"all\"` when the header's checkbox picks every row."
+          - level: should
             statement: For a list of tokens or other samples, pass `bare` to `Table` instead of `frame`, and keep it static. Put the sample and the token's name in the row header's cell, side by side. When rows are long and many, add `highlightRows` rather than `onRowAction`; a row action tells screen readers the row does something.
     uses:
       - to: empty-state
       - to: tooltip
+      - to: checkbox
       - to: type.label.12
       - to: type.label.14
       - to: color.divider.primary

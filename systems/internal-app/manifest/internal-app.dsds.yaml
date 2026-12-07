@@ -152,6 +152,9 @@ refs:
   - href: ./components/page-header.dsds.yaml
     rel: file
     role: component
+  - href: ./components/pagination.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/popover.dsds.yaml
     rel: file
     role: component
@@ -207,5 +210,8 @@ refs:
     rel: file
     role: component
   - href: ./patterns/new-component.dsds.yaml
+    rel: file
+    role: pattern
+  - href: ./patterns/tables-of-records.dsds.yaml
     rel: file
     role: pattern

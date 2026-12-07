@@ -67,7 +67,9 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              on the panel; a reference table like guidelines takes frame, columnDividers,
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
              align, nowrap and truncate go on TableColumn, and its cells follow; without selection,
-             row actions or sorting it's a plain table, so controls in cells keep their tab stops)
+             row actions or sorting it's a plain table, so controls in cells keep their tab stops;
+             selectionMode="multiple" adds a checkbox column by itself, with selectedKeys and
+             onSelectionChange, "all" from the header's checkbox)
              Accordion + AccordionItem (value, title, meta, icon; children open under the row; one open at
              a time unless multiple; defaultValue={["…"]} to start some open; lines between items)
              Collapsible + CollapsibleTrigger (meta), CollapsiblePanel (one section that opens under its
@@ -128,7 +130,12 @@ navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox 
              SegmentedControl (one of two to five values; iconOnly)
              CommandMenu + CommandMenuTrigger (one per page, opened with ⌘K; groups of { label, items },
              each item { value, label, icon, meta, keywords, onSelect }; the menu closes, then onSelect runs)
-overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuGroupLabel, MenuSeparator
+             Pagination (page from 1, pageCount, onPageChange; under a table of records; first, last and
+             the pages around the current one, seven slots; compact for "3 of 12"; md sm; label when a
+             page has two)
+overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuCheckboxItem
+             (on and off, checked and onCheckedChange, stays open, like a table's columns), MenuGroupLabel,
+             MenuSeparator
              ContextMenu + ContextMenuTrigger (the area, styled by you), ContextMenuPopup holding Menu's items
              (a right click or a long press on one thing; the same items behind a More button too)
              Popover + PopoverTrigger, PopoverPopup (content, not actions)
@@ -153,6 +160,7 @@ feedback     Alert (neutral · info · success · warning · danger; icon, title
              Skeleton (rect · circle; sized with className, my-1 h-3 for a 20px line; aria-busy on the region)
 ```
 
+- A list of records people find, sort, pick and act on, like canvases: follow Tables of records, `manifest/patterns/tables-of-records.dsds.yaml`. Search, filters and a column menu above a Table with checkboxes, the picked rows' count and actions in the toolbar's place, the rows showing and Pagination under it.
 - Triggers take the control through `render`: `<MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`.
 - Pass variants as props, and fill slots (`icon`, `title`, `actions`, `meta`) through theirs. `className` is for layout (`ml-auto`, `w-60`). Restyling through `className` or `children`, like a color, a height or a text style, is the last resort, for a one-off no variant, slot or prop does yet.
 - Writing a new component in the system: follow the New component guide, `manifest/patterns/new-component.dsds.yaml` (Patterns › New component in the design system space). It says when something is a component or a pattern, Base UI first and React Aria where Base UI has no primitive, flat compound parts (`DialogPopup`, not `Dialog.Popup`) with a slot or a prop for the common case and `render` on triggers, `className` and `children` on every part, variants with `tv()` and `cn()` from `src/lib/tv.ts`, states, accessibility, motion, what its entry and examples hold, and the checklist: `pnpm ds:build`, `pnpm ds:check`, `pnpm typecheck`, `pnpm lint`.

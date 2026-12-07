@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: pagination
+    name: Pagination
+    description: Moves through a long list a page at a time, like canvases under a table. Shows the first and last pages and the ones around the current page, with an ellipsis for the rest.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Pagination and Primer's, as one component with a page count rather than parts. Its arrows are ghost icon buttons, and the current page takes the selected fill.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/pagination.tsx
+    imports:
+      - platform: react
+        code: import { Pagination } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: compact
+        name: Compact
+        description: "\"3 of 12\" between Previous and Next instead of the pages' numbers, for a narrow space like a side panel."
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The heights of Button and IconButton.
+        values:
+          - id: md
+            description: 32px. The default, under a table.
+          - id: sm
+            description: 28px. In a dense panel.
+      - kind: boolean
+        traitType: state
+        id: current
+        name: Current page
+        description: The selected fill and medium text. Screen readers hear it as the current page.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A page's number takes `bg-muted` and primary text, like a ghost button.
+      - kind: boolean
+        traitType: state
+        id: ellipsis
+        name: Ellipsis
+        description: Past seven pages, an ellipsis stands for the pages left out. There are always seven slots, so the control keeps its width from page to page.
+      - kind: boolean
+        traitType: state
+        id: ends
+        name: First or last page
+        description: Previous is disabled on the first page, and Next on the last.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The system's 2px focus ring around the button.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything pagination has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Variants
+            items:
+              - { label: "Pages, by number", example: pages }
+              - { label: Compact, example: compact }
+          - label: Sizes
+            items:
+              - { label: md, example: sizes }
+              - { label: sm, example: sizes }
+          - label: Content
+            items:
+              - { label: "Previous and Next, named for screen readers", example: pages }
+              - { label: "The first and last pages, and the ones around the current page", example: many }
+          - label: States
+            items:
+              - { label: Current page, example: pages }
+              - { label: Hover, example: pages }
+              - { label: Ellipsis, example: many }
+              - { label: First or last page, example: pages }
+              - label: Keyboard focus
+          - label: Keyboard
+            items:
+              - { label: "Tab moves through Previous, the pages and Next", example: pages }
+              - { label: Enter or Space goes to the page, example: pages }
+          - label: Errors
+            items:
+              - { label: "None; a page that fails to load shows an alert in the table's place", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: previous and next
+            definition: Ghost icon buttons with a 16px caret, at the ends. Disabled at the first and last page.
+          - term: page
+            definition: "`text-label-13`, secondary, tabular figures, centered in a button at least as wide as it is tall, `rounded-sm`. 4px apart."
+          - term: current page
+            definition: "`bg-selected`, `text-label-13-medium`, primary."
+          - term: ellipsis
+            definition: Tertiary, in a page's place, so the row doesn't shift.
+          - term: count
+            definition: "Compact only. \"3 of 12\", `text-label-13`, secondary, tabular figures, 8px from each arrow."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Page a table of records when it's longer than people scan at once, at 20 to 50 rows a page. For something people read in order, like comments, show more at the end instead.
+          - level: should
+            statement: Put it under the table, at the end, with the rows it shows at the start, like "21–40 of 134".
+          - level: should-not
+            statement: Show it when every row fits on one page.
+          - id: reset
+            level: should
+            statement: Go back to the first page when the search, a filter or the sort changes, so people see the top of the new list.
+          - level: should
+            statement: Use compact in a narrow space, like a side panel, where seven pages don't fit.
+          - id: label
+            level: must
+            statement: Name each one when a page has two, like "Canvases pages" and "Versions pages".
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Keep the page in state, counted from 1, and pass `page`, `pageCount` and `onPageChange`. `pageCount` is `Math.ceil(rows / pageSize)`. Show that page's rows yourself, with `rows.slice((page - 1) * pageSize, page * pageSize)`."
+          - level: should
+            refines:
+              - to: pagination#reset
+            statement: "Set the page back to 1 in the same handler that changes the search, a filter or the sort. When rows go away, like after archiving, keep the page within `pageCount`."
+          - level: must
+            refines:
+              - to: pagination#label
+            statement: "Pass `label` when a page has two, like `label=\"Canvases pages\"`."
+    uses:
+      - to: icon-button
+      - to: radius.sm
+      - to: type.label.13
+      - to: color.bg.muted
+      - to: color.bg.selected
+      - to: color.focus
