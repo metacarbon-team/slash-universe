@@ -13,6 +13,14 @@
         "text": "A new component for one section that opens and closes under its trigger, like resolved comments or advanced settings."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Button",
+          "Icon button"
+        ],
+        "text": "Toggles. With pressed or defaultPressed, a button stays on until it's clicked again."
+      },
+      {
         "bump": "patch",
         "names": [
           "Menu",
@@ -146,6 +154,20 @@
       {
         "bump": "minor",
         "names": [
+          "Combobox"
+        ],
+        "text": "New entry. Pick from a long list by typing to filter it, one option or several as chips."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Command menu"
+        ],
+        "text": "New entry. A search over the app's places and actions, opened with ⌘K."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Toast"
         ],
         "text": "A new component on Base UI's toast. ToastProvider renders a stack in the corner of the window; useToast() adds toasts by type, with an action, or from a promise."
@@ -177,6 +199,13 @@
           "Kbd"
         ],
         "text": "A new component for a key or a shortcut, like ⌘K, in a hint, a list of shortcuts or a search field."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Select"
+        ],
+        "text": "Points to Combobox for more than fifteen options."
       },
       {
         "bump": "minor",

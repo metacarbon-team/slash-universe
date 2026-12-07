@@ -53,9 +53,11 @@ Import every component from `@slash-universe/internal-app`. Each has an entry in
 
 ```
 action       Button (default · cta · ghost · danger · danger-bold; sm md lg; icon, iconEnd, loading;
-             scales to 97% when pressed)
+             scales to 97% when pressed; pressed and onPressedChange, or defaultPressed, make default
+             or ghost a toggle that stays on, its label unchanged)
              IconButton (ghost · muted · secondary · primary; square, xs 24 · sm · md · lg, the icon 16px
-             at every size; label required, shows as a tooltip; render it as a MenuTrigger to open a menu)
+             at every size; label required, shows as a tooltip; render it as a MenuTrigger to open a menu;
+             pressed or defaultPressed for a toggle, like showing a pane)
              buttonStyles() for a link that looks like a button
 display      Avatar (round person or square tile; default · outlined; tone neutral or a status, only for
              a state; sm md lg; name, src, icon, inverse)
@@ -93,6 +95,9 @@ form         Field (label, description, error, invalid, name) around one Input, 
              Select (items, each { value, label, icon or avatar, meta }, avatar as Avatar's props, 20px;
              placeholder; default · ghost, no frame until hovered, for a switcher or a toolbar; sm md lg;
              icon for a fixed one, like a funnel)
+             Combobox (a Select you type in to filter, for more than about fifteen options; Select's items;
+             placeholder says what to search for; empty for no matches; multiple for chips, value an array;
+             required in a Form; sm md lg; icon)
              Switch (on or off, takes effect at once; label)
              Checkbox (on or off, saved with the form; label, description, or aria-label alone; indeterminate;
              alone takes name, required, error) and CheckboxGroup (label is the legend, name, value as an
@@ -113,6 +118,8 @@ navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox 
              caret for a crumb's siblings; past maxItems, 4, the middle folds into a menu)
              Tabs + TabList, Tab, TabPanel (views with their own panels)
              SegmentedControl (one of two to five values; iconOnly)
+             CommandMenu + CommandMenuTrigger (one per page, opened with ⌘K; groups of { label, items },
+             each item { value, label, icon, meta, keywords, onSelect }; the menu closes, then onSelect runs)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuGroupLabel, MenuSeparator
              ContextMenu + ContextMenuTrigger (the area, styled by you), ContextMenuPopup holding Menu's items
              (a right click or a long press on one thing; the same items behind a More button too)

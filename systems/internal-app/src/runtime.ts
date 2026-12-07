@@ -41,6 +41,14 @@ export {
   type CollapsibleProps,
   type CollapsibleTriggerProps,
 } from "./components/collapsible";
+export { Combobox, type ComboboxItem, type ComboboxProps } from "./components/combobox";
+export {
+  CommandMenu,
+  CommandMenuTrigger,
+  type CommandGroup,
+  type CommandItem,
+  type CommandMenuProps,
+} from "./components/command-menu";
 export { ContextMenu, ContextMenuPopup, ContextMenuTrigger, type ContextMenuPopupProps } from "./components/context-menu";
 export {
   Comment,

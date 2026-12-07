@@ -81,8 +81,11 @@ export type SelectProps<V extends string = string> = {
   className?: string;
 };
 
-/** What leads an option, in the list and on the trigger. The avatar is hidden from screen readers: the label names it. */
-function Lead({ item }: { item: SelectItem }) {
+/**
+ * What leads an option, in the list and on the trigger. The avatar is hidden from screen readers: the label names it.
+ * Combobox shares it, so options look the same in both.
+ */
+export function OptionLead({ item }: { item: Pick<SelectItem, "icon" | "avatar"> }) {
   if (item.avatar) {
     return (
       <span data-slot="avatar" aria-hidden className={avatarSlot}>
@@ -136,7 +139,7 @@ export function Select<V extends string = string>({
             if (!item) return <span className="min-w-0 truncate">{placeholder}</span>;
             return (
               <>
-                {icon ? null : <Lead item={item} />}
+                {icon ? null : <OptionLead item={item} />}
                 <span className="min-w-0 truncate">{item.label}</span>
               </>
             );
@@ -152,7 +155,7 @@ export function Select<V extends string = string>({
             <Base.List className="overflow-y-auto">
               {items.map((item) => (
                 <Base.Item key={item.value} value={item.value} disabled={item.disabled} className={listItem}>
-                  <Lead item={item} />
+                  <OptionLead item={item} />
                   <Base.ItemText className="min-w-0 flex-1 truncate">{item.label}</Base.ItemText>
                   {item.meta ? <span className="shrink-0 text-label-12 text-tertiary">{item.meta}</span> : null}
                   <Base.ItemIndicator className="flex text-primary">

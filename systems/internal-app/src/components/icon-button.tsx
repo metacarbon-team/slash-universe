@@ -7,7 +7,11 @@
 // the button, through the tooltip when it's on:
 //
 //   <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />
+//
+// With `pressed` or `defaultPressed` it's a toggle that stays on until it's
+// clicked again, like the comments pane. Its icon and label stay the same.
 
+import { Toggle } from "@base-ui/react/toggle";
 import type { ComponentProps, ReactElement } from "react";
 import { useSurfaceTone } from "../lib/tone";
 import { tv, type VariantProps } from "../lib/tv";
@@ -17,12 +21,15 @@ export const iconButtonStyles = tv({
   // The icon is 16px at every size.
   base: "inline-flex shrink-0 items-center justify-center rounded-sm transition select-none disabled:text-disabled [&_svg]:size-icon-md [&_svg]:shrink-0",
   variants: {
+    // Ghost, muted and secondary can be toggles: while on, they look as they do with their menu open.
     variant: {
-      ghost: "text-secondary hover:bg-muted hover:text-primary active:bg-selected data-popup-open:bg-muted data-popup-open:text-primary disabled:bg-transparent",
+      ghost:
+        "text-secondary hover:bg-muted hover:text-primary active:bg-selected data-popup-open:bg-muted data-popup-open:text-primary data-pressed:bg-muted data-pressed:text-primary disabled:bg-transparent",
       // Quieter than ghost, for buttons that sit among tertiary text, like a breadcrumb's caret.
-      muted: "text-tertiary hover:bg-muted hover:text-primary active:bg-selected data-popup-open:bg-muted data-popup-open:text-primary disabled:bg-transparent",
+      muted:
+        "text-tertiary hover:bg-muted hover:text-primary active:bg-selected data-popup-open:bg-muted data-popup-open:text-primary data-pressed:bg-muted data-pressed:text-primary disabled:bg-transparent",
       secondary:
-        "border border-tertiary bg-primary text-primary hover:bg-tertiary active:bg-muted data-popup-open:bg-muted disabled:bg-secondary",
+        "border border-tertiary bg-primary text-primary hover:bg-tertiary active:bg-muted data-popup-open:bg-muted data-pressed:bg-muted disabled:bg-secondary",
       primary: "bg-inverse-primary text-inverse-primary hover:bg-inverse-tertiary active:bg-inverse-secondary disabled:bg-muted",
     },
     // Always square: one fixed width and height per size, never padding.
@@ -64,15 +71,47 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-
     label: string;
     /** Show the label in a tooltip on hover. On by default. */
     tooltip?: boolean;
+    /** Makes it a toggle, on or off. Ghost, muted and secondary only. Use when controlled. */
+    pressed?: boolean;
+    /** Makes it a toggle that starts on or off. */
+    defaultPressed?: boolean;
+    /** Called when a toggle is clicked, with whether it's now on. */
+    onPressedChange?: (pressed: boolean) => void;
   };
 
-export function IconButton({ icon, label, tooltip = true, variant, size, tone, className, type = "button", ...props }: IconButtonProps) {
+export function IconButton({
+  icon,
+  label,
+  tooltip = true,
+  pressed,
+  defaultPressed,
+  onPressedChange,
+  variant,
+  size,
+  tone,
+  className,
+  type = "button",
+  ...props
+}: IconButtonProps) {
   // Inside a surface in a tone, like an alert, the button takes its tone unless one is given.
   const surface = useSurfaceTone();
-  const button = (
-    <button type={type} aria-label={label} className={iconButtonStyles({ variant, size, tone: tone ?? surface, className })} {...props}>
-      {icon}
-    </button>
-  );
+  const classes = iconButtonStyles({ variant, size, tone: tone ?? surface, className });
+  const button =
+    pressed !== undefined || defaultPressed !== undefined ? (
+      // Toggle adds aria-pressed and data-pressed, and keeps the state when it's not controlled.
+      <Toggle
+        pressed={pressed}
+        defaultPressed={defaultPressed}
+        onPressedChange={(next) => onPressedChange?.(next)}
+        disabled={props.disabled}
+        render={<button type={type} aria-label={label} className={classes} {...props} />}
+      >
+        {icon}
+      </Toggle>
+    ) : (
+      <button type={type} aria-label={label} className={classes} {...props}>
+        {icon}
+      </button>
+    );
   return tooltip ? <Tooltip content={label}>{button}</Tooltip> : button;
 }

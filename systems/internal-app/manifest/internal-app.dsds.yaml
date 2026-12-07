@@ -98,6 +98,12 @@ refs:
   - href: ./components/collapsible.dsds.yaml
     rel: file
     role: component
+  - href: ./components/combobox.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/command-menu.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/comments.dsds.yaml
     rel: file
     role: component

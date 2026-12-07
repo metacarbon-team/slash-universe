@@ -66,6 +66,11 @@ import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
+  Combobox,
+  type ComboboxItem,
+  type CommandGroup,
+  CommandMenu,
+  CommandMenuTrigger,
   Comment,
   CommentPin,
   CommentPopup,
@@ -306,6 +311,73 @@ function ButtonSpecimen() {
           </Alert>
         </CanvasPlayground.Item>
       </CanvasPlayground>
+      <CanvasPlayground
+        id="example-toggles"
+        title="Toggles"
+        description="With pressed or defaultPressed, a button stays on until it's clicked again, and keeps the fill of a press while it's on. Its label stays the same. Default and ghost only."
+        code={[
+          `<Button defaultPressed={false}>Show resolved</Button>`,
+          `<Button defaultPressed>Show resolved</Button>`,
+          `<Button pressed={showResolved} onPressedChange={setShowResolved}>Show resolved</Button>`,
+          `<Button variant="ghost" icon={<ChatCircle />} defaultPressed>Comments</Button>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="off">
+          <Button defaultPressed={false}>Show resolved</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="on">
+          <Button defaultPressed>Show resolved</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="controlled">
+          <ShowResolvedToggle />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="ghost · off">
+          <Button variant="ghost" icon={<ChatCircle />} defaultPressed={false}>
+            Comments
+          </Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="ghost · on">
+          <Button variant="ghost" icon={<ChatCircle />} defaultPressed>
+            Comments
+          </Button>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** A toggle whose state the page uses: the count of comments it shows. */
+function ShowResolvedToggle() {
+  const [on, setOn] = useState(false);
+  return (
+    <span className="flex items-center gap-3">
+      <Button size="sm" pressed={on} onPressedChange={setOn}>
+        Show resolved
+      </Button>
+      <span className="text-label-13 text-tertiary">{on ? "12 comments" : "4 comments"}</span>
+    </span>
+  );
+}
+
+/** An icon toggle that shows a pane: the canvas beside it narrows. */
+function CommentsPaneToggle() {
+  const [on, setOn] = useState(true);
+  return (
+    <div className="flex h-24 w-72 max-w-full overflow-hidden rounded-md bg-primary material-small">
+      <div className="flex flex-1 flex-col gap-2 p-2">
+        <span className="flex items-center justify-between">
+          <span className="text-label-13-medium text-primary">Card form</span>
+          <IconButton icon={<ChatCircle />} label="Comments" size="sm" pressed={on} onPressedChange={setOn} />
+        </span>
+        <span className="flex-1 rounded-sm bg-secondary" />
+      </div>
+      {on ? (
+        <div className="flex w-24 flex-col gap-1.5 border-l border-divider-secondary p-2">
+          <span className="text-label-12-medium text-secondary">Comments</span>
+          <span className="h-2 w-16 rounded-full bg-muted" />
+          <span className="h-2 w-12 rounded-full bg-muted" />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -442,6 +514,30 @@ function IconButtonSpecimen() {
           <Alert tone="danger" icon={<WarningCircle />} onDismiss={() => {}} className="w-80">
             Couldn&apos;t sync with the Payments repo.
           </Alert>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-toggles"
+        title="Toggles"
+        description="With pressed or defaultPressed, an icon button stays on until it's clicked again, like the one that shows a canvas's comments. While on it looks as it does with its menu open. Ghost, muted and secondary only."
+        code={[
+          `<IconButton icon={<ChatCircle />} label="Comments" defaultPressed={false} />`,
+          `<IconButton icon={<ChatCircle />} label="Comments" defaultPressed />`,
+          `<IconButton icon={<SquaresFour />} label="Show grid" variant="secondary" defaultPressed />`,
+          `<IconButton icon={<ChatCircle />} label="Comments" pressed={showComments} onPressedChange={setShowComments} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="off">
+          <IconButton icon={<ChatCircle />} label="Comments" defaultPressed={false} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="on">
+          <IconButton icon={<ChatCircle />} label="Comments" defaultPressed />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="secondary · on">
+          <IconButton icon={<SquaresFour />} label="Show grid" variant="secondary" defaultPressed />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="controlled · shows a pane">
+          <CommentsPaneToggle />
         </CanvasPlayground.Item>
       </CanvasPlayground>
     </div>
@@ -3170,6 +3266,256 @@ function KbdSpecimen() {
   );
 }
 
+// ---- Search and selection: Combobox, Command menu -------------------------------------
+
+// A team long enough to need search. Two people share a name; their roles tell them apart. Mock names only.
+const TEAM: ComboboxItem[] = [
+  ["mc", "Maya Chen", "Builder"],
+  ["jp", "Jonah Park", "Builder"],
+  ["pr", "Priya Rao", "Reviewer"],
+  ["tw", "Theo Walsh", "Admin"],
+  ["am", "Ava Moreno", "Reviewer"],
+  ["ln", "Liam Novak", "Builder"],
+  ["sr", "Sofia Rossi", "Reviewer"],
+  ["nk", "Noah Kim", "Builder"],
+  ["el", "Emma Lindqvist", "Reviewer"],
+  ["lf", "Lucas Ferreira", "Builder"],
+  ["mh", "Mia Hoffmann", "Admin"],
+  ["eb", "Ethan Brooks", "Reviewer"],
+  ["za", "Zara Ahmed", "Builder"],
+  ["og", "Oliver Grant", "Reviewer"],
+  ["cd", "Chloe Dubois", "Builder"],
+  ["ms", "Mateo Silva", "Reviewer"],
+  ["hs", "Hana Sato", "Builder"],
+  ["km", "Kofi Mensah", "Reviewer"],
+  ["ak", "Alex Kim", "Builder"],
+  ["ak2", "Alex Kim", "Reviewer"],
+].map(([value, label, meta]) => ({ value, label, meta, avatar: { name: label } }));
+
+const TEAM_AWAY = TEAM.map((p) => (p.value === "tw" ? { ...p, meta: "Away", disabled: true } : p));
+
+const AREA_OPTIONS: ComboboxItem[] = [...AREAS, "Payments and invoicing for small teams"].map((label) => ({
+  value: label.toLowerCase().replaceAll(" ", "-"),
+  label,
+}));
+
+const CANVAS_OPTIONS: ComboboxItem[] = CANVAS_NAMES.map((label) => ({ value: label.toLowerCase().replaceAll(" ", "-"), label, icon: <Browser /> }));
+
+const TEAM_CODE = `const team = [{ value: "mc", label: "Maya Chen", meta: "Builder", avatar: { name: "Maya Chen" } }, …];`;
+
+function RequestReviewForm() {
+  const [sent, setSent] = useState<string | null>(null);
+  return (
+    <Form onFormSubmit={(values) => setSent(TEAM.find((p) => p.value === values.reviewer)?.label ?? null)} className="w-72 max-w-full">
+      <Field label="Reviewer" name="reviewer" error="Pick someone to review it.">
+        <Combobox items={TEAM} placeholder="Search people" required />
+      </Field>
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="cta" onClick={() => setSent(null)}>
+          Request review
+        </Button>
+        {sent ? <Sent>Sent to {sent}.</Sent> : null}
+      </div>
+    </Form>
+  );
+}
+
+function ComboboxSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-reviewer"
+        resizable
+        title="Placeholder and value"
+        description="Twenty people, too many to scan. Type a few letters and the list narrows; Enter picks the highlighted one. With a pick, the field shows its avatar and a clear button."
+        code={[
+          TEAM_CODE,
+          `<Field label="Reviewer">`,
+          `  <Combobox items={team} placeholder="Search people" empty="No people match" />`,
+          `</Field>`,
+          `<Field label="Reviewer">`,
+          `  <Combobox items={team} defaultValue="pr" />`,
+          `</Field>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+          <Field label="Reviewer" className="w-full">
+            <Combobox items={TEAM} placeholder="Search people" empty="No people match" />
+          </Field>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="value" className={FILL}>
+          <Field label="Reviewer" className="w-full">
+            <Combobox items={TEAM} defaultValue="pr" empty="No people match" />
+          </Field>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-multiple"
+        resizable
+        title="Multiple"
+        description="Each pick is a chip, with a button to remove it. Backspace in the empty field removes the last one, and Left from the field's start moves to the chips. The field grows a line at a time."
+        code={[
+          `<Field label="Areas">`,
+          `  <Combobox multiple items={areas} defaultValue={["expenses", "cards"]} placeholder="Add areas" />`,
+          `</Field>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="multiple" className={FILL_WIDE}>
+          <Field label="Areas" className="w-full">
+            <Combobox multiple items={AREA_OPTIONS} defaultValue={["expenses", "cards"]} placeholder="Add areas" empty="No areas match" />
+          </Field>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="wraps · long label" className={FILL_WIDE}>
+          <Field label="Areas" className="w-full">
+            <Combobox
+              multiple
+              items={AREA_OPTIONS}
+              defaultValue={["expenses", "cards", "onboarding", "treasury", "payments-and-invoicing-for-small-teams"]}
+              placeholder="Add areas"
+              empty="No areas match"
+            />
+          </Field>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icons"
+        resizable
+        title="Icons"
+        description="Options with their own icons, like canvases. A fixed icon at the start, like a magnifying glass, says it's a search and takes the place of a pick's avatar."
+        code={[
+          `<Combobox aria-label="Canvas" items={canvases} placeholder="Move to canvas" />`,
+          `<Combobox aria-label="Person" icon={<MagnifyingGlass />} items={team} placeholder="Search people" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="each option's" className={FILL}>
+          <Combobox aria-label="Canvas" items={CANVAS_OPTIONS} placeholder="Move to canvas" empty="No canvases match" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="fixed" className={FILL}>
+          <Combobox aria-label="Person" icon={<MagnifyingGlass />} items={TEAM} placeholder="Search people" empty="No people match" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        resizable
+        title="Sizes"
+        description="Medium, 32px, is the default. Small in a table row or a filter bar, large in a side panel. The same heights as Input and Select."
+        code={[
+          `<Combobox aria-label="Reviewer" items={team} defaultValue="mc" size="sm" />`,
+          `<Combobox aria-label="Reviewer" items={team} defaultValue="mc" />`,
+          `<Combobox aria-label="Reviewer" items={team} defaultValue="mc" size="lg" />`,
+          `<Combobox aria-label="Areas" multiple items={areas} defaultValue={["cards"]} size="sm" />`,
+        ].join("\n")}
+      >
+        {(["sm", "md", "lg"] as const).map((size) => (
+          <CanvasPlayground.Item key={size} caption={size} className={FILL}>
+            <div className="flex w-full flex-col gap-2">
+              <Combobox aria-label="Reviewer" items={TEAM} defaultValue="mc" size={size} />
+              <Combobox aria-label="Areas" multiple items={AREA_OPTIONS} defaultValue={["cards"]} size={size} />
+            </div>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        resizable
+        title="States"
+        description="Request review with no one picked: the field turns red and says why. Disabled grays it and keeps it shut; one option can be disabled too, like someone away. Type “zz” to see no matches."
+        code={[
+          `<Form onFormSubmit={send}>`,
+          `  <Field label="Reviewer" name="reviewer" error="Pick someone to review it.">`,
+          `    <Combobox items={team} placeholder="Search people" required />`,
+          `  </Field>`,
+          `  <Button type="submit" variant="cta">Request review</Button>`,
+          `</Form>`,
+          `<Combobox aria-label="Reviewer" items={team} defaultValue="mc" disabled />`,
+          `<Combobox aria-label="Reviewer" items={teamWithOneAway} placeholder="Search people" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="required">
+          <RequestReviewForm />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <Combobox aria-label="Reviewer" items={TEAM} defaultValue="mc" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="a disabled option" className={FILL}>
+          <Combobox aria-label="Reviewer" items={TEAM_AWAY} placeholder="Search people" empty="No people match" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function CommandMenuDemo() {
+  const [ran, setRan] = useState<string | null>(null);
+  const groups: CommandGroup[] = useMemo(
+    () => [
+      {
+        label: "Canvases",
+        items: CANVAS_NAMES.map((name) => ({
+          value: `canvas-${name}`,
+          label: name,
+          icon: <Browser />,
+          meta: "Expenses",
+          onSelect: () => setRan(`Opened ${name}.`),
+        })),
+      },
+      {
+        label: "Spaces",
+        items: SPACES.map((s) => ({ value: `space-${s.value}`, label: s.name, icon: s.icon, meta: s.meta, onSelect: () => setRan(`Opened ${s.name}.`) })),
+      },
+      {
+        label: "Actions",
+        items: [
+          { value: "new-canvas", label: "New canvas", icon: <Plus />, keywords: ["create", "add"], onSelect: () => setRan("Started a new canvas.") },
+          { value: "invite", label: "Invite member", icon: <Users />, keywords: ["people", "team"], onSelect: () => setRan("Opened the invite.") },
+          { value: "copy-link", label: "Copy link", icon: <LinkSimple />, keywords: ["share", "url"], onSelect: () => setRan("Copied the link.") },
+          { value: "publish", label: "Publish version", icon: <PaperPlaneRight />, meta: "Nothing new", disabled: true, onSelect: () => {} },
+          { value: "dark-mode", label: "Dark mode", icon: <GearSix />, keywords: ["theme", "appearance"], onSelect: () => setRan("Switched to dark mode.") },
+          { value: "sign-out", label: "Sign out", icon: <SignOut />, keywords: ["log out"], onSelect: () => setRan("Signed out.") },
+        ],
+      },
+    ],
+    [],
+  );
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <CommandMenu groups={groups} placeholder="Search canvases and actions" empty="No canvases or actions match">
+        <CommandMenuTrigger render={<Button icon={<MagnifyingGlass />} iconEnd={<Kbd size="sm" meta>K</Kbd>}>Search</Button>} />
+      </CommandMenu>
+      {ran ? <Sent>{ran}</Sent> : null}
+    </div>
+  );
+}
+
+function CommandMenuSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-menu"
+        title="Command menu"
+        description="Click Search or press ⌘K. Type “canvas” or “theme”, which finds Dark mode by a keyword. Arrow keys move, Enter runs the highlighted command and closes the menu, Esc closes it."
+        code={[
+          `const groups = [`,
+          `  { label: "Canvases", items: canvases.map((c) => ({ value: c.id, label: c.name, icon: <Browser />, meta: c.area, onSelect: () => open(c) })) },`,
+          `  { label: "Actions", items: [`,
+          `    { value: "new-canvas", label: "New canvas", icon: <Plus />, keywords: ["create", "add"], onSelect: create },`,
+          `    { value: "dark-mode", label: "Dark mode", icon: <GearSix />, keywords: ["theme"], onSelect: toggleTheme },`,
+          `  ] },`,
+          `];`,
+          ``,
+          `<CommandMenu groups={groups} placeholder="Search canvases and actions" empty="No canvases or actions match">`,
+          `  <CommandMenuTrigger render={<Button icon={<MagnifyingGlass />} iconEnd={<Kbd size="sm" meta>K</Kbd>}>Search</Button>} />`,
+          `</CommandMenu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="trigger and ⌘K">
+          <CommandMenuDemo />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
 // ---- Textarea, Toolbar, Comments ------------------------------------------------------
 
 function TextareaSpecimen() {
@@ -5197,6 +5543,8 @@ const BUTTON_CONTROLS = {
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
   icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<Plus />}" : null) }),
   iconEnd: control.boolean({ label: "Trailing icon", code: (on) => (on ? "iconEnd={<CaretDown />}" : null) }),
+  // A toggle that starts on; click it on the canvas to turn it off.
+  toggle: control.boolean({ label: "Toggle, on", code: (on) => (on ? "defaultPressed" : null) }),
   disabled: control.boolean(),
   loading: control.boolean(),
 };
@@ -5206,10 +5554,12 @@ function ButtonPlayground() {
     <CanvasPlayground title="Button" name="Button" controls={BUTTON_CONTROLS}>
       {(p) => (
         <Button
+          key={String(p.toggle)}
           variant={p.variant}
           size={p.size}
           icon={p.icon ? <Plus /> : undefined}
           iconEnd={p.iconEnd ? <CaretDown /> : undefined}
+          defaultPressed={p.toggle || undefined}
           disabled={p.disabled}
           loading={p.loading}
         >
@@ -5287,6 +5637,8 @@ const ICON_BUTTON_CONTROLS = {
   variant: control.enum(["ghost", "muted", "secondary", "primary"]),
   size: control.enum(["xs", "sm", "md", "lg"], { default: "md" }),
   tooltip: control.boolean({ default: true }),
+  // A toggle that starts on; click it on the canvas to turn it off.
+  toggle: control.boolean({ label: "Toggle, on", code: (on) => (on ? "defaultPressed" : null) }),
   disabled: control.boolean(),
 };
 
@@ -5294,7 +5646,16 @@ function IconButtonPlayground() {
   return (
     <CanvasPlayground title="Icon button" name="IconButton" controls={ICON_BUTTON_CONTROLS}>
       {(p) => (
-        <IconButton icon={<MagnifyingGlass />} label={p.label || "Search"} variant={p.variant} size={p.size} tooltip={p.tooltip} disabled={p.disabled} />
+        <IconButton
+          key={String(p.toggle)}
+          icon={<MagnifyingGlass />}
+          label={p.label || "Search"}
+          variant={p.variant}
+          size={p.size}
+          tooltip={p.tooltip}
+          defaultPressed={p.toggle || undefined}
+          disabled={p.disabled}
+        />
       )}
     </CanvasPlayground>
   );
@@ -5404,6 +5765,36 @@ function SelectPlayground() {
           className="w-60 max-w-full"
         />
       )}
+    </CanvasPlayground>
+  );
+}
+
+const COMBOBOX_CONTROLS = {
+  placeholder: control.text("Search people", { code: (v) => `aria-label="Reviewer" items={team}${v ? ` placeholder="${v}"` : ""}` }),
+  multiple: control.boolean(),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  icon: control.boolean({ code: (v) => (v ? "icon={<MagnifyingGlass />}" : null) }),
+  invalid: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function ComboboxPlayground() {
+  return (
+    <CanvasPlayground title="Combobox" name="Combobox" resizable controls={COMBOBOX_CONTROLS}>
+      {(p) => {
+        const shared = {
+          "aria-label": "Reviewer",
+          items: TEAM,
+          placeholder: p.placeholder || undefined,
+          size: p.size,
+          icon: p.icon ? <MagnifyingGlass /> : undefined,
+          empty: "No people match",
+          invalid: p.invalid,
+          disabled: p.disabled,
+          className: "w-72 max-w-full",
+        };
+        return p.multiple ? <Combobox key="multiple" multiple {...shared} /> : <Combobox key="single" {...shared} />;
+      }}
     </CanvasPlayground>
   );
 }
@@ -6512,6 +6903,8 @@ export function Playground({ id }: { id: string }) {
       return <FieldPlayground />;
     case "select":
       return <SelectPlayground />;
+    case "combobox":
+      return <ComboboxPlayground />;
     case "menu":
       return <MenuPlayground />;
     case "popover":
@@ -6606,6 +6999,10 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <ScrollAreaSpecimen />;
     case "kbd":
       return <KbdSpecimen />;
+    case "combobox":
+      return <ComboboxSpecimen />;
+    case "command-menu":
+      return <CommandMenuSpecimen />;
     case "tooltip":
       return <TooltipSpecimen />;
     case "tabs":

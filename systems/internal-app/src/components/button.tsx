@@ -2,7 +2,11 @@
 
 // Button: starts an action. For a link that looks like a button, put
 // buttonStyles() on the <a> instead.
+//
+// With `pressed` or `defaultPressed` it's a toggle: it stays on until it's
+// clicked again, like "Show resolved". Its label stays the same either way.
 
+import { Toggle } from "@base-ui/react/toggle";
 import type { ComponentProps, ReactNode } from "react";
 import { useSurfaceTone } from "../lib/tone";
 import { tv, type VariantProps } from "../lib/tv";
@@ -13,10 +17,11 @@ export const buttonStyles = tv({
   base: "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm whitespace-nowrap transition select-none disabled:text-disabled aria-busy:cursor-progress motion-safe:not-disabled:not-aria-busy:active:scale-97 [&_svg]:size-icon-md [&_svg]:shrink-0",
   variants: {
     variant: {
+      // Default and ghost can be toggles: while on, they keep the fill of a press.
       default:
-        "border border-tertiary bg-primary text-primary hover:bg-tertiary active:bg-muted disabled:border-divider-secondary disabled:bg-secondary",
+        "border border-tertiary bg-primary text-primary hover:bg-tertiary active:bg-muted data-pressed:bg-muted disabled:border-divider-secondary disabled:bg-secondary",
       cta: "bg-inverse-primary text-inverse-primary hover:bg-inverse-tertiary active:bg-inverse-secondary disabled:bg-muted",
-      ghost: "text-primary hover:bg-muted active:bg-selected disabled:bg-transparent",
+      ghost: "text-primary hover:bg-muted active:bg-selected data-pressed:bg-muted disabled:bg-transparent",
       danger:
         "border border-tertiary bg-primary text-danger hover:border-danger hover:bg-danger active:border-danger active:bg-danger disabled:border-divider-secondary disabled:bg-secondary",
       "danger-bold": "bg-danger-bold text-on-solid hover:bg-danger-bold-hover active:bg-danger-bold-hover disabled:bg-muted",
@@ -57,13 +62,56 @@ export type ButtonProps = Omit<ComponentProps<"button">, "children"> &
     icon?: ReactNode;
     /** An icon after the label, like a caret or an arrow. */
     iconEnd?: ReactNode;
-    /** Shows a spinner and blocks clicks, without greying the button out. */
+    /** Shows a spinner and blocks clicks, without greying the button out. Not on a toggle. */
     loading?: boolean;
+    /** Makes it a toggle, on or off. Default and ghost only. Use when controlled. */
+    pressed?: boolean;
+    /** Makes it a toggle that starts on or off. */
+    defaultPressed?: boolean;
+    /** Called when a toggle is clicked, with whether it's now on. */
+    onPressedChange?: (pressed: boolean) => void;
   };
 
-export function Button({ variant, size, tone, icon, iconEnd, loading = false, className, children, type = "button", onClick, ...props }: ButtonProps) {
+export function Button({
+  variant,
+  size,
+  tone,
+  icon,
+  iconEnd,
+  loading = false,
+  pressed,
+  defaultPressed,
+  onPressedChange,
+  className,
+  children,
+  type = "button",
+  onClick,
+  ...props
+}: ButtonProps) {
   // Inside a surface in a tone, like an alert, the button takes its tone unless one is given.
   const surface = useSurfaceTone();
+  const classes = buttonStyles({ variant, size, tone: tone ?? surface, className });
+  const content = (
+    <>
+      {loading ? <Spinner aria-hidden /> : icon}
+      {children}
+      {iconEnd}
+    </>
+  );
+  if (pressed !== undefined || defaultPressed !== undefined) {
+    // Toggle adds aria-pressed and data-pressed, and keeps the state when it's not controlled.
+    return (
+      <Toggle
+        pressed={pressed}
+        defaultPressed={defaultPressed}
+        onPressedChange={(next) => onPressedChange?.(next)}
+        disabled={props.disabled}
+        render={<button type={type} onClick={onClick} className={classes} {...props} />}
+      >
+        {content}
+      </Toggle>
+    );
+  }
   return (
     <button
       type={type}
@@ -71,12 +119,10 @@ export function Button({ variant, size, tone, icon, iconEnd, loading = false, cl
       aria-disabled={loading || undefined}
       data-loading={loading || undefined}
       onClick={loading ? (e) => e.preventDefault() : onClick}
-      className={buttonStyles({ variant, size, tone: tone ?? surface, className })}
+      className={classes}
       {...props}
     >
-      {loading ? <Spinner aria-hidden /> : icon}
-      {children}
-      {iconEnd}
+      {content}
     </button>
   );
 }

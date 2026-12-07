@@ -1,0 +1,203 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: combobox
+    name: Combobox
+    description: Pick from a long list by typing to filter it, like a reviewer out of everyone on the team. A Select with a search field; only the options can be picked, never free text. With multiple, each pick is a chip in the field.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Combobox, on Base UI's Combobox and its usage guidelines. The field is Input's and the list is Select's.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/combobox.tsx
+    imports:
+      - platform: react
+        code: import { Combobox } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: multiple
+        name: Multiple
+        description: Pick several. Each pick is a chip in the field with a button to remove it, and the field grows a line at a time as they wrap.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A 16px icon before each option, like a status. Or one fixed icon at the start of the field, like a magnifying glass.
+      - kind: boolean
+        traitType: variant
+        id: avatar
+        name: Avatar
+        description: A 20px Avatar before each option, for people or spaces. The field shows the picked one's.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Quiet text at the end of an option in the list, like a role. Not in the field.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Same heights as Input.
+        values:
+          - id: md
+            description: 32px. The default.
+          - id: sm
+            description: 28px. Inside a table row or a filter bar.
+          - id: lg
+            description: 36px. In a side panel.
+      - kind: boolean
+        traitType: state
+        id: placeholder
+        name: Placeholder
+        description: Tertiary text that says what to search for, until there's a pick or text.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The list floats below, at least as wide as the field, and narrows as people type. Picked options have a check.
+      - kind: boolean
+        traitType: state
+        id: highlighted
+        name: Highlighted option
+        description: The option under the pointer or the arrow keys gets a muted fill.
+      - kind: boolean
+        traitType: state
+        id: empty
+        name: No matches
+        description: When nothing matches, the list says so in tertiary text, and screen readers hear it.
+      - kind: boolean
+        traitType: state
+        id: filled
+        name: Filled
+        description: A clear button shows before the caret, and empties the field.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        name: Invalid
+        description: A red border.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Gray text and a secondary fill; doesn't open. One option can be disabled too.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a combobox has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Variants
+            items:
+              - { label: Multiple, example: multiple }
+              - { label: Icon, example: icons }
+              - { label: Avatar, example: reviewer }
+              - { label: Meta, example: reviewer }
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: Content
+            items:
+              - { label: "A long list, filtered as people type", example: reviewer }
+              - { label: Chips that wrap to a second line, example: multiple }
+              - { label: A long label truncates, example: multiple }
+          - label: States
+            items:
+              - { label: Placeholder, example: reviewer }
+              - { label: Open, example: reviewer }
+              - { label: Highlighted option, example: reviewer }
+              - { label: No matches, example: states }
+              - { label: Filled, example: reviewer }
+              - { label: Invalid, example: states }
+              - { label: Disabled, example: states }
+              - { label: A disabled option, example: states }
+              - label: Keyboard focus
+          - label: Keyboard
+            items:
+              - { label: Typing opens the list and filters it, example: reviewer }
+              - { label: Down and Up move through the options, example: reviewer }
+              - { label: Enter picks the highlighted option, example: reviewer }
+              - { label: Esc closes the list, example: reviewer }
+              - { label: "In multiple, Backspace in an empty field removes the last chip", example: multiple }
+              - { label: "In multiple, Left from the field's start moves to the chips", example: multiple }
+          - label: Errors
+            items:
+              - { label: "Required, nothing picked", example: states }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: field
+            definition: The Input frame, with the search text, a clear button and a caret. Clicking anywhere in it puts the cursor in the text.
+          - term: icon
+            definition: Optional. 16px, `text-tertiary`, 8px before the text. Or the picked option's avatar, which sits as far from the left edge as from the top and bottom.
+          - term: clear
+            definition: A 24px button with a 12px cross, `text-tertiary`, shown only when there's a pick. 20px at small.
+          - term: caret
+            definition: A 24px button with a 12px caret, `text-tertiary`, that opens and closes the list. 20px at small.
+          - term: chip
+            definition: "With multiple. `bg-muted`, `rounded-xs`, 24px tall, `text-label-13`, with a 20px remove button. 20px and `text-label-12` at small, 28px and `text-label-14` at large. 4px between chips."
+          - term: popup
+            definition: "Select's: `bg-primary`, `rounded-md`, `material-popover`, 4px padding, up to 320px tall."
+          - term: option
+            definition: Select's row, `text-label-14`, with the option's icon or avatar first, its meta in `text-label-12`, tertiary, and a check on picked ones.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a combobox when there are more options than people can scan, about fifteen, like people or areas. For fewer, use a select.
+          - level: should
+            statement: Use multiple when several picks make sense together, like the areas a canvas covers. For two to five options that all fit, use checkboxes.
+          - level: should
+            statement: Write the placeholder as what to search for, like "Search people", and the no-matches text as what wasn't found, like "No people match".
+          - level: should
+            statement: Give options with the same label something that tells them apart, like a role in the meta.
+          - level: should-not
+            statement: Use a combobox for a search that takes any text, like a search of canvases. Use an input, or a command menu for places and actions.
+          - id: label
+            level: must
+            statement: Give it a visible label through a Field, or an accessible name in a table row or a filter bar.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Pass options as `items={[{ value, label }]}`, the same shape as Select's. Values are ids, labels are what people type and read. `value`, `defaultValue` and `onValueChange` take ids."
+          - level: should
+            statement: "Pass `multiple` for several picks; `value` and `onValueChange` then take an array of ids."
+          - level: should
+            statement: "Define `items` outside the component, or in `useMemo`, so the list isn't rebuilt on every render."
+          - level: should
+            refines:
+              - to: combobox#label
+            statement: "Put it in a `Field` for its label and error. In a table row or a filter bar, use `size=\"sm\"` and `aria-label`."
+    uses:
+      - to: input
+      - to: select
+      - to: field
+      - to: avatar
+      - to: material.popover
+      - to: radius.md
+      - to: radius.xs
+      - to: color.bg.muted
+      - to: type.label.14
+      - to: type.label.13
+      - to: type.label.12
+    alternatives:
+      - to: select
+      - to: checkbox
+      - to: command-menu

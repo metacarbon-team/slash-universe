@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: command-menu
+    name: Command menu
+    description: A search field over the app's places and actions, opened with ⌘K. People type a few letters, the list narrows, and Enter goes there or runs it. Commands sit in groups, like canvases and actions.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Command, on Base UI's Autocomplete in a Dialog, from its command palette demo. The rows are Menu's.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/command-menu.tsx
+    imports:
+      - platform: react
+        code: import { CommandMenu, CommandMenuTrigger } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A 16px icon before a command, like a canvas or a plus.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Quiet text at the end of a command, like where it lives, or its shortcut as plain text.
+      - kind: boolean
+        traitType: variant
+        id: trigger
+        name: Trigger
+        description: A button on the page that opens it, like a search button in a header. Without one, ⌘K still does.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Floats near the top of the window over a dimmed page, with the field focused and the first command highlighted.
+      - kind: boolean
+        traitType: state
+        id: highlighted
+        name: Highlighted command
+        description: The command Enter runs, with a muted fill. It follows the arrow keys and the pointer, and stays put when the pointer leaves.
+      - kind: boolean
+        traitType: state
+        id: empty
+        name: No results
+        description: When nothing matches, the list says so, and screen readers hear it.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled command
+        description: Gray, and can't be picked.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a command menu has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Variants
+            items:
+              - { label: Icon, example: menu }
+              - { label: Meta, example: menu }
+              - { label: Trigger, example: menu }
+          - label: Content
+            items:
+              - { label: "Groups, each with a label", example: menu }
+              - { label: Keywords that find a command by another word, example: menu }
+              - { label: A long list scrolls under the field, example: menu }
+          - label: States
+            items:
+              - { label: Open, example: menu }
+              - { label: Highlighted command, example: menu }
+              - { label: No results, example: menu }
+              - { label: Disabled command, example: menu }
+              - label: Reduced motion
+          - label: Keyboard
+            items:
+              - { label: "⌘K or Ctrl+K opens and closes it", example: menu }
+              - { label: Typing filters the list and highlights the first match, example: menu }
+              - { label: Down and Up move through the commands, example: menu }
+              - { label: Enter runs the highlighted command and closes the menu, example: menu }
+              - { label: Esc closes it and returns focus, example: menu }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: popup
+            definition: Dialog's card, 520px wide, `rounded-lg`, `material-modal`, 12% of the window from the top, so it doesn't move as the list narrows.
+          - term: field
+            definition: 48px tall, with a 16px magnifying glass in `text-tertiary` and `text-label-16`. A `divider-secondary` line under it.
+          - term: list
+            definition: A scroll area up to 384px tall, 4px padding, 4px between groups.
+          - term: group label
+            definition: Menu's group label, `text-label-12-medium`, `text-tertiary`.
+          - term: command
+            definition: Menu's row, `text-label-14`, with the icon first and the meta at the end in `text-label-12`, `text-tertiary`.
+          - term: hints
+            definition: A row of key hints under a `divider-secondary` line, Kbd at small and `text-label-12`, `text-tertiary`. Screen readers hear them once, from the field.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use one command menu for the whole app, over places people go and actions they run often, like a canvas or "New canvas".
+          - level: should
+            statement: Group commands by what they are, like Canvases, Spaces and Actions, with places first.
+          - level: should
+            statement: Label a place by its name and an action by a verb, like "Billing settings" and "New canvas".
+          - level: should
+            statement: Add keywords for words people might type instead, like "theme" for "Dark mode".
+          - level: should-not
+            statement: Put actions only the command menu has. Each command should also be on the page, so people who never press ⌘K can find it.
+          - level: should-not
+            statement: Use a command menu to pick a value in a form. Use a combobox.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Give every command a `value` that's unique in the menu and an `onSelect` that goes there or runs it. The menu closes before `onSelect` runs."
+          - level: must
+            statement: "Render one `CommandMenu` per page with `hotkey` on, the default. Turn it off on any other, or ⌘K opens both."
+          - level: should
+            statement: "Put a `CommandMenuTrigger` inside it to show a button, like `<CommandMenuTrigger render={<Button variant=\"ghost\" icon={<MagnifyingGlass />}>Search</Button>} />`."
+          - level: should
+            statement: "Write a shortcut in `meta` as plain text, like \"⌘N\", as Menu does."
+    uses:
+      - to: dialog
+      - to: menu
+      - to: scroll-area
+      - to: kbd
+      - to: material.modal
+      - to: radius.lg
+      - to: color.bg.muted
+      - to: color.divider.secondary
+      - to: type.label.16
+      - to: type.label.14
+      - to: type.label.12
+    alternatives:
+      - to: combobox
+      - to: menu

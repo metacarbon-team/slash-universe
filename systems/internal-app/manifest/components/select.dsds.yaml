@@ -104,7 +104,7 @@ entries:
         title: How to use
         items:
           - level: should
-            statement: Use a select when the options don't fit side by side, or in a table row or a side panel. Two or three short options in a toolbar fit a segmented control; more than fifteen need search.
+            statement: Use a select when the options don't fit side by side, or in a table row or a side panel. Two or three short options in a toolbar fit a segmented control; more than fifteen need a combobox, which filters as people type.
           - level: should
             statement: Order options the way people think about them, like roles from least to most access, not alphabetically.
           - id: ghost
@@ -143,3 +143,6 @@ entries:
       - to: color.bg.muted
       - to: type.label.14
       - to: type.label.13
+    alternatives:
+      - to: combobox
+      - to: segmented-control

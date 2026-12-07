@@ -1818,7 +1818,7 @@
     },
     {
       "path": "manifest/components/button.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. One CTA per view, labelled with what it does.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the Button draft in Paper (Review app · Screens, artboard 8), mapped onto the system's tokens.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button, buttonStyles } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much the button stands out.\n        values:\n          - id: default\n            description: The default. A bordered button for most actions.\n          - id: cta\n            description: Solid, inverse. The call to action, the one main action of a view, like Invite or Publish.\n          - id: ghost\n            description: No border or fill until hovered. Cancel, and quiet actions in toolbars.\n          - id: danger\n            description: Red label on a neutral button, red tint on hover. Deletes or revokes something, where it sits among other actions.\n          - id: danger-bold\n            description: Solid red with white text. The final step of a delete or revoke, like the confirm button in a dialog.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control height.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Table rows, toolbars and dense panels.\n          - id: lg\n            description: 36px. Next to a large select in a side panel.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: For a button on a surface in a status tone, like an alert, so it matches. Default and ghost take it; the other variants keep their colors. Inside an alert's actions it's set for you.\n        values:\n          - id: neutral\n            description: The default. The variant's own colors.\n          - id: info\n            description: \"Default: `border-info` and `text-info` on a white fill, `bg-info` on hover. Ghost: `text-info`, a white fill on hover.\"\n          - id: success\n            description: The same, in success.\n          - id: warning\n            description: The same, in warning.\n          - id: danger\n            description: The same, in danger. Unlike the danger variant, it's for a danger surface, not for deleting.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Leading icon\n        description: An icon before the label. Replaced by the spinner while loading.\n      - kind: boolean\n        traitType: variant\n        id: iconEnd\n        name: Trailing icon\n        description: An icon after the label, like a caret that opens a menu or an arrow that leaves the page.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The fill steps up one level.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The fill steps up another level and the button scales to 97% while held. No scaling when disabled, loading, or when reduced motion is on.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring, outside the button.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray label and fill, no hover. Prefer explaining why an action isn't available.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner in place of the leading icon. Keeps its colors and blocks clicks, so the action can't run twice.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button has to support. Each case links to the example that shows it and the test that checks it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: variants }\n              - { label: cta, example: variants }\n              - { label: ghost, example: variants }\n              - { label: danger, example: variants }\n              - { label: danger-bold, example: variants }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Tones\n            items:\n              - { label: neutral, example: variants }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n              - { label: Set by an alert, example: tones }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Disabled, example: states }\n              - { label: Loading, example: states }\n          - label: Content\n            items:\n              - { label: Label, example: variants }\n              - { label: Leading icon, example: icons }\n              - { label: Trailing icon, example: icons }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The control. `h-control-*`, `rounded-sm`, and the variant's fill or border.\n          - term: leading icon\n            definition: Optional. 16px, in the label's color.\n          - term: label\n            definition: A verb, in sentence case. `text-label-14-medium`, or `-13-` at small.\n          - term: trailing icon\n            definition: Optional. A caret or an arrow.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one CTA per view.\n          - level: should\n            statement: Label with the result, like \"Invite member\" or \"Revoke session\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of the row.\n          - level: must-not\n            statement: Use danger or danger bold for an action that can be undone. They're for deleting and revoking.\n          - level: should\n            statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.\n          - level: may\n            statement: Use small in table rows, toolbars and dense side panels.\n          - id: tone-on-surface\n            level: should\n            statement: Give a button a tone only when it sits on a surface in that tone, like an alert, so it matches. On the page, use the variants.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: Import `Button` from `@slash-universe/internal-app`. Pass `variant` and `size`, never colors or heights in `className`; `className` is for layout only, like `ml-auto`.\n          - level: must\n            statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.\n          - level: should\n            statement: Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them.\n          - level: should\n            refines:\n              - to: button#tone-on-surface\n            statement: Buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there. Pass it yourself only for a surface of your own in a tone, and `tone=\"neutral\"` to keep a button gray inside one.\n    uses:\n      - to: size.control.md\n      - to: radius.sm\n      - to: type.label.14\n      - to: color.bg.inverse.primary\n      - to: color.border.tertiary\n      - to: color.content.info\n      - to: color.content.success\n      - to: color.content.warning\n      - to: color.content.danger\n      - to: color.border.info\n      - to: color.border.success\n      - to: color.border.warning\n      - to: color.border.danger\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n      - to: color.bg.danger-bold\n      - to: color.bg.danger-bold-hover\n      - to: color.content.on-solid\n      - to: color.focus\n      - to: icons\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. One CTA per view, labelled with what it does.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the Button draft in Paper (Review app · Screens, artboard 8), mapped onto the system's tokens.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button, buttonStyles } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much the button stands out.\n        values:\n          - id: default\n            description: The default. A bordered button for most actions.\n          - id: cta\n            description: Solid, inverse. The call to action, the one main action of a view, like Invite or Publish.\n          - id: ghost\n            description: No border or fill until hovered. Cancel, and quiet actions in toolbars.\n          - id: danger\n            description: Red label on a neutral button, red tint on hover. Deletes or revokes something, where it sits among other actions.\n          - id: danger-bold\n            description: Solid red with white text. The final step of a delete or revoke, like the confirm button in a dialog.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control height.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Table rows, toolbars and dense panels.\n          - id: lg\n            description: 36px. Next to a large select in a side panel.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: For a button on a surface in a status tone, like an alert, so it matches. Default and ghost take it; the other variants keep their colors. Inside an alert's actions it's set for you.\n        values:\n          - id: neutral\n            description: The default. The variant's own colors.\n          - id: info\n            description: \"Default: `border-info` and `text-info` on a white fill, `bg-info` on hover. Ghost: `text-info`, a white fill on hover.\"\n          - id: success\n            description: The same, in success.\n          - id: warning\n            description: The same, in warning.\n          - id: danger\n            description: The same, in danger. Unlike the danger variant, it's for a danger surface, not for deleting.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Leading icon\n        description: An icon before the label. Replaced by the spinner while loading.\n      - kind: boolean\n        traitType: variant\n        id: iconEnd\n        name: Trailing icon\n        description: An icon after the label, like a caret that opens a menu or an arrow that leaves the page.\n      - kind: boolean\n        traitType: variant\n        id: toggle\n        name: Toggle\n        description: Stays on after a click until it's clicked again, like \"Show resolved\". Default and ghost only. Screen readers hear whether it's on.\n      - kind: boolean\n        traitType: state\n        id: on\n        name: On\n        description: A toggle that's on keeps the fill of a press, `bg-muted`, until it's clicked again.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The fill steps up one level.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The fill steps up another level and the button scales to 97% while held. No scaling when disabled, loading, or when reduced motion is on.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring, outside the button.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray label and fill, no hover. Prefer explaining why an action isn't available.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner in place of the leading icon. Keeps its colors and blocks clicks, so the action can't run twice.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n      - subject: toggle\n        level: must-not\n        items: [loading]\n        note: A toggle changes at once, so there's nothing to wait for.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button has to support. Each case links to the example that shows it and the test that checks it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: variants }\n              - { label: cta, example: variants }\n              - { label: ghost, example: variants }\n              - { label: danger, example: variants }\n              - { label: danger-bold, example: variants }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Tones\n            items:\n              - { label: neutral, example: variants }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n              - { label: Set by an alert, example: tones }\n          - label: Toggle\n            items:\n              - { label: Toggle, example: toggles }\n              - { label: On, example: toggles }\n              - { label: \"Controlled, with pressed and onPressedChange\", example: toggles }\n              - { label: Ghost, example: toggles }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Disabled, example: states }\n              - { label: Loading, example: states }\n          - label: Content\n            items:\n              - { label: Label, example: variants }\n              - { label: Leading icon, example: icons }\n              - { label: Trailing icon, example: icons }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n              - { label: Enter or Space turns a toggle on and off, example: toggles }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The control. `h-control-*`, `rounded-sm`, and the variant's fill or border.\n          - term: leading icon\n            definition: Optional. 16px, in the label's color.\n          - term: label\n            definition: A verb, in sentence case. `text-label-14-medium`, or `-13-` at small.\n          - term: trailing icon\n            definition: Optional. A caret or an arrow.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one CTA per view.\n          - level: should\n            statement: Label with the result, like \"Invite member\" or \"Revoke session\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of the row.\n          - level: must-not\n            statement: Use danger or danger bold for an action that can be undone. They're for deleting and revoking.\n          - level: should\n            statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.\n          - level: may\n            statement: Use small in table rows, toolbars and dense side panels.\n          - id: tone-on-surface\n            level: should\n            statement: Give a button a tone only when it sits on a surface in that tone, like an alert, so it matches. On the page, use the variants.\n          - id: toggle\n            level: should\n            statement: Use a toggle for one setting that changes what the view shows and stays, like \"Show resolved\". For a choice between views, use a segmented control; for a setting that's saved, use a switch.\n          - level: should\n            statement: Keep a toggle's label the same when it's on. The fill and screen readers say it's on; a label that changes too, like \"Hide resolved\", reads as the opposite.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: Import `Button` from `@slash-universe/internal-app`. Pass `variant` and `size`, never colors or heights in `className`; `className` is for layout only, like `ml-auto`.\n          - level: must\n            statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.\n          - level: should\n            statement: Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them.\n          - level: should\n            refines:\n              - to: button#tone-on-surface\n            statement: Buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there. Pass it yourself only for a surface of your own in a tone, and `tone=\"neutral\"` to keep a button gray inside one.\n          - level: should\n            refines:\n              - to: button#toggle\n            statement: \"For a toggle, pass `pressed` and `onPressedChange` when the page uses its state, or `defaultPressed` when only the button does. Either one makes it a toggle.\"\n    uses:\n      - to: size.control.md\n      - to: radius.sm\n      - to: type.label.14\n      - to: color.bg.inverse.primary\n      - to: color.border.tertiary\n      - to: color.content.info\n      - to: color.content.success\n      - to: color.content.warning\n      - to: color.content.danger\n      - to: color.border.info\n      - to: color.border.success\n      - to: color.border.warning\n      - to: color.border.danger\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n      - to: color.bg.danger-bold\n      - to: color.bg.danger-bold-hover\n      - to: color.content.on-solid\n      - to: color.bg.muted\n      - to: color.focus\n      - to: icons\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -1952,6 +1952,20 @@
               },
               {
                 "kind": "boolean",
+                "traitType": "variant",
+                "id": "toggle",
+                "name": "Toggle",
+                "description": "Stays on after a click until it's clicked again, like \"Show resolved\". Default and ghost only. Screen readers hear whether it's on."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "on",
+                "name": "On",
+                "description": "A toggle that's on keeps the fill of a press, `bg-muted`, until it's clicked again."
+              },
+              {
+                "kind": "boolean",
                 "traitType": "state",
                 "id": "hover",
                 "name": "Hover",
@@ -1994,6 +2008,14 @@
                   "disabled"
                 ],
                 "note": "A button is either working or unavailable, not both."
+              },
+              {
+                "subject": "toggle",
+                "level": "must-not",
+                "items": [
+                  "loading"
+                ],
+                "note": "A toggle changes at once, so there's nothing to wait for."
               }
             ],
             "sections": [
@@ -2075,6 +2097,27 @@
                     ]
                   },
                   {
+                    "label": "Toggle",
+                    "items": [
+                      {
+                        "label": "Toggle",
+                        "example": "toggles"
+                      },
+                      {
+                        "label": "On",
+                        "example": "toggles"
+                      },
+                      {
+                        "label": "Controlled, with pressed and onPressedChange",
+                        "example": "toggles"
+                      },
+                      {
+                        "label": "Ghost",
+                        "example": "toggles"
+                      }
+                    ]
+                  },
+                  {
                     "label": "States",
                     "items": [
                       {
@@ -2121,6 +2164,10 @@
                       },
                       {
                         "label": "Space"
+                      },
+                      {
+                        "label": "Enter or Space turns a toggle on and off",
+                        "example": "toggles"
                       }
                     ]
                   },
@@ -2193,6 +2240,15 @@
                     "id": "tone-on-surface",
                     "level": "should",
                     "statement": "Give a button a tone only when it sits on a surface in that tone, like an alert, so it matches. On the page, use the variants."
+                  },
+                  {
+                    "id": "toggle",
+                    "level": "should",
+                    "statement": "Use a toggle for one setting that changes what the view shows and stays, like \"Show resolved\". For a choice between views, use a segmented control; for a setting that's saved, use a switch."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep a toggle's label the same when it's on. The fill and screen readers say it's on; a label that changes too, like \"Hide resolved\", reads as the opposite."
                   }
                 ]
               },
@@ -2226,6 +2282,15 @@
                       }
                     ],
                     "statement": "Buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there. Pass it yourself only for a surface of your own in a tone, and `tone=\"neutral\"` to keep a button gray inside one."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "button#toggle"
+                      }
+                    ],
+                    "statement": "For a toggle, pass `pressed` and `onPressedChange` when the page uses its state, or `defaultPressed` when only the button does. Either one makes it a toggle."
                   }
                 ]
               }
@@ -2290,6 +2355,9 @@
               },
               {
                 "to": "color.content.on-solid"
+              },
+              {
+                "to": "color.bg.muted"
               },
               {
                 "to": "color.focus"
@@ -3459,6 +3527,764 @@
               },
               {
                 "to": "popover"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/combobox.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: combobox\n    name: Combobox\n    description: Pick from a long list by typing to filter it, like a reviewer out of everyone on the team. A Select with a search field; only the options can be picked, never free text. With multiple, each pick is a chip in the field.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Combobox, on Base UI's Combobox and its usage guidelines. The field is Input's and the list is Select's.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/combobox.tsx\n    imports:\n      - platform: react\n        code: import { Combobox } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: multiple\n        name: Multiple\n        description: Pick several. Each pick is a chip in the field with a button to remove it, and the field grows a line at a time as they wrap.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon before each option, like a status. Or one fixed icon at the start of the field, like a magnifying glass.\n      - kind: boolean\n        traitType: variant\n        id: avatar\n        name: Avatar\n        description: A 20px Avatar before each option, for people or spaces. The field shows the picked one's.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text at the end of an option in the list, like a role. Not in the field.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Same heights as Input.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Inside a table row or a filter bar.\n          - id: lg\n            description: 36px. In a side panel.\n      - kind: boolean\n        traitType: state\n        id: placeholder\n        name: Placeholder\n        description: Tertiary text that says what to search for, until there's a pick or text.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The list floats below, at least as wide as the field, and narrows as people type. Picked options have a check.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted option\n        description: The option under the pointer or the arrow keys gets a muted fill.\n      - kind: boolean\n        traitType: state\n        id: empty\n        name: No matches\n        description: When nothing matches, the list says so in tertiary text, and screen readers hear it.\n      - kind: boolean\n        traitType: state\n        id: filled\n        name: Filled\n        description: A clear button shows before the caret, and empties the field.\n      - kind: boolean\n        traitType: state\n        id: invalid\n        name: Invalid\n        description: A red border.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray text and a secondary fill; doesn't open. One option can be disabled too.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a combobox has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: Multiple, example: multiple }\n              - { label: Icon, example: icons }\n              - { label: Avatar, example: reviewer }\n              - { label: Meta, example: reviewer }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Content\n            items:\n              - { label: \"A long list, filtered as people type\", example: reviewer }\n              - { label: Chips that wrap to a second line, example: multiple }\n              - { label: A long label truncates, example: multiple }\n          - label: States\n            items:\n              - { label: Placeholder, example: reviewer }\n              - { label: Open, example: reviewer }\n              - { label: Highlighted option, example: reviewer }\n              - { label: No matches, example: states }\n              - { label: Filled, example: reviewer }\n              - { label: Invalid, example: states }\n              - { label: Disabled, example: states }\n              - { label: A disabled option, example: states }\n              - label: Keyboard focus\n          - label: Keyboard\n            items:\n              - { label: Typing opens the list and filters it, example: reviewer }\n              - { label: Down and Up move through the options, example: reviewer }\n              - { label: Enter picks the highlighted option, example: reviewer }\n              - { label: Esc closes the list, example: reviewer }\n              - { label: \"In multiple, Backspace in an empty field removes the last chip\", example: multiple }\n              - { label: \"In multiple, Left from the field's start moves to the chips\", example: multiple }\n          - label: Errors\n            items:\n              - { label: \"Required, nothing picked\", example: states }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: field\n            definition: The Input frame, with the search text, a clear button and a caret. Clicking anywhere in it puts the cursor in the text.\n          - term: icon\n            definition: Optional. 16px, `text-tertiary`, 8px before the text. Or the picked option's avatar, which sits as far from the left edge as from the top and bottom.\n          - term: clear\n            definition: A 24px button with a 12px cross, `text-tertiary`, shown only when there's a pick. 20px at small.\n          - term: caret\n            definition: A 24px button with a 12px caret, `text-tertiary`, that opens and closes the list. 20px at small.\n          - term: chip\n            definition: \"With multiple. `bg-muted`, `rounded-xs`, 24px tall, `text-label-13`, with a 20px remove button. 20px and `text-label-12` at small, 28px and `text-label-14` at large. 4px between chips.\"\n          - term: popup\n            definition: \"Select's: `bg-primary`, `rounded-md`, `material-popover`, 4px padding, up to 320px tall.\"\n          - term: option\n            definition: Select's row, `text-label-14`, with the option's icon or avatar first, its meta in `text-label-12`, tertiary, and a check on picked ones.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a combobox when there are more options than people can scan, about fifteen, like people or areas. For fewer, use a select.\n          - level: should\n            statement: Use multiple when several picks make sense together, like the areas a canvas covers. For two to five options that all fit, use checkboxes.\n          - level: should\n            statement: Write the placeholder as what to search for, like \"Search people\", and the no-matches text as what wasn't found, like \"No people match\".\n          - level: should\n            statement: Give options with the same label something that tells them apart, like a role in the meta.\n          - level: should-not\n            statement: Use a combobox for a search that takes any text, like a search of canvases. Use an input, or a command menu for places and actions.\n          - id: label\n            level: must\n            statement: Give it a visible label through a Field, or an accessible name in a table row or a filter bar.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Pass options as `items={[{ value, label }]}`, the same shape as Select's. Values are ids, labels are what people type and read. `value`, `defaultValue` and `onValueChange` take ids.\"\n          - level: should\n            statement: \"Pass `multiple` for several picks; `value` and `onValueChange` then take an array of ids.\"\n          - level: should\n            statement: \"Define `items` outside the component, or in `useMemo`, so the list isn't rebuilt on every render.\"\n          - level: should\n            refines:\n              - to: combobox#label\n            statement: \"Put it in a `Field` for its label and error. In a table row or a filter bar, use `size=\\\"sm\\\"` and `aria-label`.\"\n    uses:\n      - to: input\n      - to: select\n      - to: field\n      - to: avatar\n      - to: material.popover\n      - to: radius.md\n      - to: radius.xs\n      - to: color.bg.muted\n      - to: type.label.14\n      - to: type.label.13\n      - to: type.label.12\n    alternatives:\n      - to: select\n      - to: checkbox\n      - to: command-menu\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "combobox",
+            "name": "Combobox",
+            "description": "Pick from a long list by typing to filter it, like a reviewer out of everyone on the team. A Select with a search field; only the options can be picked, never free text. With multiple, each pick is a chip in the field.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Combobox, on Base UI's Combobox and its usage guidelines. The field is Input's and the list is Select's."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/combobox.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Combobox } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "multiple",
+                "name": "Multiple",
+                "description": "Pick several. Each pick is a chip in the field with a button to remove it, and the field grows a line at a time as they wrap."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "A 16px icon before each option, like a status. Or one fixed icon at the start of the field, like a magnifying glass."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "avatar",
+                "name": "Avatar",
+                "description": "A 20px Avatar before each option, for people or spaces. The field shows the picked one's."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "Quiet text at the end of an option in the list, like a role. Not in the field."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Same heights as Input.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "32px. The default."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "28px. Inside a table row or a filter bar."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "36px. In a side panel."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "placeholder",
+                "name": "Placeholder",
+                "description": "Tertiary text that says what to search for, until there's a pick or text."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "The list floats below, at least as wide as the field, and narrows as people type. Picked options have a check."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "highlighted",
+                "name": "Highlighted option",
+                "description": "The option under the pointer or the arrow keys gets a muted fill."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "empty",
+                "name": "No matches",
+                "description": "When nothing matches, the list says so in tertiary text, and screen readers hear it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "filled",
+                "name": "Filled",
+                "description": "A clear button shows before the caret, and empties the field."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "invalid",
+                "name": "Invalid",
+                "description": "A red border."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "Gray text and a secondary fill; doesn't open. One option can be disabled too."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a combobox has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "Multiple",
+                        "example": "multiple"
+                      },
+                      {
+                        "label": "Icon",
+                        "example": "icons"
+                      },
+                      {
+                        "label": "Avatar",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "Meta",
+                        "example": "reviewer"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "A long list, filtered as people type",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "Chips that wrap to a second line",
+                        "example": "multiple"
+                      },
+                      {
+                        "label": "A long label truncates",
+                        "example": "multiple"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Placeholder",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "Open",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "Highlighted option",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "No matches",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Filled",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "Invalid",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      },
+                      {
+                        "label": "A disabled option",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Typing opens the list and filters it",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "Down and Up move through the options",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "Enter picks the highlighted option",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "Esc closes the list",
+                        "example": "reviewer"
+                      },
+                      {
+                        "label": "In multiple, Backspace in an empty field removes the last chip",
+                        "example": "multiple"
+                      },
+                      {
+                        "label": "In multiple, Left from the field's start moves to the chips",
+                        "example": "multiple"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "Required, nothing picked",
+                        "example": "states"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "field",
+                    "definition": "The Input frame, with the search text, a clear button and a caret. Clicking anywhere in it puts the cursor in the text."
+                  },
+                  {
+                    "term": "icon",
+                    "definition": "Optional. 16px, `text-tertiary`, 8px before the text. Or the picked option's avatar, which sits as far from the left edge as from the top and bottom."
+                  },
+                  {
+                    "term": "clear",
+                    "definition": "A 24px button with a 12px cross, `text-tertiary`, shown only when there's a pick. 20px at small."
+                  },
+                  {
+                    "term": "caret",
+                    "definition": "A 24px button with a 12px caret, `text-tertiary`, that opens and closes the list. 20px at small."
+                  },
+                  {
+                    "term": "chip",
+                    "definition": "With multiple. `bg-muted`, `rounded-xs`, 24px tall, `text-label-13`, with a 20px remove button. 20px and `text-label-12` at small, 28px and `text-label-14` at large. 4px between chips."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "Select's: `bg-primary`, `rounded-md`, `material-popover`, 4px padding, up to 320px tall."
+                  },
+                  {
+                    "term": "option",
+                    "definition": "Select's row, `text-label-14`, with the option's icon or avatar first, its meta in `text-label-12`, tertiary, and a check on picked ones."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use a combobox when there are more options than people can scan, about fifteen, like people or areas. For fewer, use a select."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use multiple when several picks make sense together, like the areas a canvas covers. For two to five options that all fit, use checkboxes."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write the placeholder as what to search for, like \"Search people\", and the no-matches text as what wasn't found, like \"No people match\"."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give options with the same label something that tells them apart, like a role in the meta."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a combobox for a search that takes any text, like a search of canvases. Use an input, or a command menu for places and actions."
+                  },
+                  {
+                    "id": "label",
+                    "level": "must",
+                    "statement": "Give it a visible label through a Field, or an accessible name in a table row or a filter bar.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Pass options as `items={[{ value, label }]}`, the same shape as Select's. Values are ids, labels are what people type and read. `value`, `defaultValue` and `onValueChange` take ids."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Pass `multiple` for several picks; `value` and `onValueChange` then take an array of ids."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Define `items` outside the component, or in `useMemo`, so the list isn't rebuilt on every render."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "combobox#label"
+                      }
+                    ],
+                    "statement": "Put it in a `Field` for its label and error. In a table row or a filter bar, use `size=\"sm\"` and `aria-label`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "input"
+              },
+              {
+                "to": "select"
+              },
+              {
+                "to": "field"
+              },
+              {
+                "to": "avatar"
+              },
+              {
+                "to": "material.popover"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "radius.xs"
+              },
+              {
+                "to": "color.bg.muted"
+              },
+              {
+                "to": "type.label.14"
+              },
+              {
+                "to": "type.label.13"
+              },
+              {
+                "to": "type.label.12"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "select"
+              },
+              {
+                "to": "checkbox"
+              },
+              {
+                "to": "command-menu"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/command-menu.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: command-menu\n    name: Command menu\n    description: A search field over the app's places and actions, opened with ⌘K. People type a few letters, the list narrows, and Enter goes there or runs it. Commands sit in groups, like canvases and actions.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Command, on Base UI's Autocomplete in a Dialog, from its command palette demo. The rows are Menu's.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/command-menu.tsx\n    imports:\n      - platform: react\n        code: import { CommandMenu, CommandMenuTrigger } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon before a command, like a canvas or a plus.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text at the end of a command, like where it lives, or its shortcut as plain text.\n      - kind: boolean\n        traitType: variant\n        id: trigger\n        name: Trigger\n        description: A button on the page that opens it, like a search button in a header. Without one, ⌘K still does.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Floats near the top of the window over a dimmed page, with the field focused and the first command highlighted.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted command\n        description: The command Enter runs, with a muted fill. It follows the arrow keys and the pointer, and stays put when the pointer leaves.\n      - kind: boolean\n        traitType: state\n        id: empty\n        name: No results\n        description: When nothing matches, the list says so, and screen readers hear it.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled command\n        description: Gray, and can't be picked.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a command menu has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: Icon, example: menu }\n              - { label: Meta, example: menu }\n              - { label: Trigger, example: menu }\n          - label: Content\n            items:\n              - { label: \"Groups, each with a label\", example: menu }\n              - { label: Keywords that find a command by another word, example: menu }\n              - { label: A long list scrolls under the field, example: menu }\n          - label: States\n            items:\n              - { label: Open, example: menu }\n              - { label: Highlighted command, example: menu }\n              - { label: No results, example: menu }\n              - { label: Disabled command, example: menu }\n              - label: Reduced motion\n          - label: Keyboard\n            items:\n              - { label: \"⌘K or Ctrl+K opens and closes it\", example: menu }\n              - { label: Typing filters the list and highlights the first match, example: menu }\n              - { label: Down and Up move through the commands, example: menu }\n              - { label: Enter runs the highlighted command and closes the menu, example: menu }\n              - { label: Esc closes it and returns focus, example: menu }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: popup\n            definition: Dialog's card, 520px wide, `rounded-lg`, `material-modal`, 12% of the window from the top, so it doesn't move as the list narrows.\n          - term: field\n            definition: 48px tall, with a 16px magnifying glass in `text-tertiary` and `text-label-16`. A `divider-secondary` line under it.\n          - term: list\n            definition: A scroll area up to 384px tall, 4px padding, 4px between groups.\n          - term: group label\n            definition: Menu's group label, `text-label-12-medium`, `text-tertiary`.\n          - term: command\n            definition: Menu's row, `text-label-14`, with the icon first and the meta at the end in `text-label-12`, `text-tertiary`.\n          - term: hints\n            definition: A row of key hints under a `divider-secondary` line, Kbd at small and `text-label-12`, `text-tertiary`. Screen readers hear them once, from the field.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use one command menu for the whole app, over places people go and actions they run often, like a canvas or \"New canvas\".\n          - level: should\n            statement: Group commands by what they are, like Canvases, Spaces and Actions, with places first.\n          - level: should\n            statement: Label a place by its name and an action by a verb, like \"Billing settings\" and \"New canvas\".\n          - level: should\n            statement: Add keywords for words people might type instead, like \"theme\" for \"Dark mode\".\n          - level: should-not\n            statement: Put actions only the command menu has. Each command should also be on the page, so people who never press ⌘K can find it.\n          - level: should-not\n            statement: Use a command menu to pick a value in a form. Use a combobox.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Give every command a `value` that's unique in the menu and an `onSelect` that goes there or runs it. The menu closes before `onSelect` runs.\"\n          - level: must\n            statement: \"Render one `CommandMenu` per page with `hotkey` on, the default. Turn it off on any other, or ⌘K opens both.\"\n          - level: should\n            statement: \"Put a `CommandMenuTrigger` inside it to show a button, like `<CommandMenuTrigger render={<Button variant=\\\"ghost\\\" icon={<MagnifyingGlass />}>Search</Button>} />`.\"\n          - level: should\n            statement: \"Write a shortcut in `meta` as plain text, like \\\"⌘N\\\", as Menu does.\"\n    uses:\n      - to: dialog\n      - to: menu\n      - to: scroll-area\n      - to: kbd\n      - to: material.modal\n      - to: radius.lg\n      - to: color.bg.muted\n      - to: color.divider.secondary\n      - to: type.label.16\n      - to: type.label.14\n      - to: type.label.12\n    alternatives:\n      - to: combobox\n      - to: menu\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "command-menu",
+            "name": "Command menu",
+            "description": "A search field over the app's places and actions, opened with ⌘K. People type a few letters, the list narrows, and Enter goes there or runs it. Commands sit in groups, like canvases and actions.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "navigation",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Command, on Base UI's Autocomplete in a Dialog, from its command palette demo. The rows are Menu's."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/command-menu.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { CommandMenu, CommandMenuTrigger } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "A 16px icon before a command, like a canvas or a plus."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "Quiet text at the end of a command, like where it lives, or its shortcut as plain text."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "trigger",
+                "name": "Trigger",
+                "description": "A button on the page that opens it, like a search button in a header. Without one, ⌘K still does."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "Floats near the top of the window over a dimmed page, with the field focused and the first command highlighted."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "highlighted",
+                "name": "Highlighted command",
+                "description": "The command Enter runs, with a muted fill. It follows the arrow keys and the pointer, and stays put when the pointer leaves."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "empty",
+                "name": "No results",
+                "description": "When nothing matches, the list says so, and screen readers hear it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled command",
+                "description": "Gray, and can't be picked."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a command menu has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "Icon",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Meta",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Trigger",
+                        "example": "menu"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Groups, each with a label",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Keywords that find a command by another word",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "A long list scrolls under the field",
+                        "example": "menu"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Highlighted command",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "No results",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Disabled command",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Reduced motion"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "⌘K or Ctrl+K opens and closes it",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Typing filters the list and highlights the first match",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Down and Up move through the commands",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Enter runs the highlighted command and closes the menu",
+                        "example": "menu"
+                      },
+                      {
+                        "label": "Esc closes it and returns focus",
+                        "example": "menu"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "popup",
+                    "definition": "Dialog's card, 520px wide, `rounded-lg`, `material-modal`, 12% of the window from the top, so it doesn't move as the list narrows."
+                  },
+                  {
+                    "term": "field",
+                    "definition": "48px tall, with a 16px magnifying glass in `text-tertiary` and `text-label-16`. A `divider-secondary` line under it."
+                  },
+                  {
+                    "term": "list",
+                    "definition": "A scroll area up to 384px tall, 4px padding, 4px between groups."
+                  },
+                  {
+                    "term": "group label",
+                    "definition": "Menu's group label, `text-label-12-medium`, `text-tertiary`."
+                  },
+                  {
+                    "term": "command",
+                    "definition": "Menu's row, `text-label-14`, with the icon first and the meta at the end in `text-label-12`, `text-tertiary`."
+                  },
+                  {
+                    "term": "hints",
+                    "definition": "A row of key hints under a `divider-secondary` line, Kbd at small and `text-label-12`, `text-tertiary`. Screen readers hear them once, from the field."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use one command menu for the whole app, over places people go and actions they run often, like a canvas or \"New canvas\"."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Group commands by what they are, like Canvases, Spaces and Actions, with places first."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Label a place by its name and an action by a verb, like \"Billing settings\" and \"New canvas\"."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Add keywords for words people might type instead, like \"theme\" for \"Dark mode\"."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put actions only the command menu has. Each command should also be on the page, so people who never press ⌘K can find it."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a command menu to pick a value in a form. Use a combobox."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Give every command a `value` that's unique in the menu and an `onSelect` that goes there or runs it. The menu closes before `onSelect` runs."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Render one `CommandMenu` per page with `hotkey` on, the default. Turn it off on any other, or ⌘K opens both."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put a `CommandMenuTrigger` inside it to show a button, like `<CommandMenuTrigger render={<Button variant=\"ghost\" icon={<MagnifyingGlass />}>Search</Button>} />`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write a shortcut in `meta` as plain text, like \"⌘N\", as Menu does."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "dialog"
+              },
+              {
+                "to": "menu"
+              },
+              {
+                "to": "scroll-area"
+              },
+              {
+                "to": "kbd"
+              },
+              {
+                "to": "material.modal"
+              },
+              {
+                "to": "radius.lg"
+              },
+              {
+                "to": "color.bg.muted"
+              },
+              {
+                "to": "color.divider.secondary"
+              },
+              {
+                "to": "type.label.16"
+              },
+              {
+                "to": "type.label.14"
+              },
+              {
+                "to": "type.label.12"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "combobox"
+              },
+              {
+                "to": "menu"
               }
             ]
           }
@@ -5385,7 +6211,7 @@
     },
     {
       "path": "manifest/components/icon-button.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action shown as an icon alone, like search, close or copy. Its label shows in a tooltip.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the search, close and copy buttons in the Paper drafts. The muted variant and the xs size from the breadcrumbs' fold and caret.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much it stands out.\n        values:\n          - id: ghost\n            description: The default. Gray icon, no fill until hovered.\n          - id: muted\n            description: Quieter than ghost. A tertiary icon, for a button among tertiary text, like a breadcrumb's fold and caret. The same fill on hover.\n          - id: secondary\n            description: Bordered, like a default button.\n          - id: primary\n            description: Solid, inverse. Rare; for a main action that has no room for a label.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square control, as wide as it is tall. The icon is 16px at every size.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: xs\n            description: 24px. In a line of text, like a breadcrumb's fold and caret.\n          - id: sm\n            description: 28px. Inside code blocks, dialog headers and dense rows.\n          - id: lg\n            description: 36px.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: For a button on a surface in a status tone, like an alert's dismiss, so it matches. Ghost and secondary take it, the same way Button's default and ghost do. Inside an alert's actions it's set for you.\n        values:\n          - id: neutral\n            description: The default. The variant's own colors.\n          - id: info\n            description: \"Ghost: `text-info`, a white fill on hover. Secondary: `border-info` and `text-info` on a white fill, `bg-info` on hover.\"\n          - id: success\n            description: The same, in success.\n          - id: warning\n            description: The same, in warning.\n          - id: danger\n            description: The same, in danger.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: Shows the label on hover and focus. On by default.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The icon darkens and a fill appears.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Menu open\n        description: Stays filled while the menu or popover it opens is open.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray icon, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything an icon button has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: ghost, example: variants }\n              - { label: muted, example: variants }\n              - { label: secondary, example: variants }\n              - { label: primary, example: variants }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Tones\n            items:\n              - { label: neutral, example: variants }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n              - { label: Set by an alert, example: tones }\n          - label: Content\n            items:\n              - { label: Icon, example: variants }\n              - { label: Tooltip, example: tooltip }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Menu open, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n              - { label: Enter or Space opens the menu it triggers, example: states }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square `size-control-*`, 24 to 36px, `rounded-sm`. One fixed width and height per size, never padding.\n          - term: icon\n            definition: 16px Phosphor, regular weight, at every size.\n          - term: tooltip\n            definition: The label, on hover and keyboard focus.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: needs-label\n            level: must\n            statement: Give every icon button a label that says what it does, like \"Search\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon button only when the icon is well known. Otherwise use a button with a label.\n          - level: should\n            statement: Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else.\n          - level: should-not\n            statement: Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret.\n          - id: tone-on-surface\n            level: should\n            statement: Give an icon button a tone only when it sits on a surface in that tone, like an alert, so it matches.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#needs-label\n            statement: \"`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set.\"\n          - level: should\n            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button.\n          - level: should\n            refines:\n              - to: icon-button#tone-on-surface\n            statement: Icon buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there.\n    uses:\n      - to: tooltip\n      - to: size.control.xs\n      - to: size.control.md\n      - to: size.icon.md\n      - to: radius.sm\n      - to: icons\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action shown as an icon alone, like search, close or copy. Its label shows in a tooltip.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the search, close and copy buttons in the Paper drafts. The muted variant and the xs size from the breadcrumbs' fold and caret.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much it stands out.\n        values:\n          - id: ghost\n            description: The default. Gray icon, no fill until hovered.\n          - id: muted\n            description: Quieter than ghost. A tertiary icon, for a button among tertiary text, like a breadcrumb's fold and caret. The same fill on hover.\n          - id: secondary\n            description: Bordered, like a default button.\n          - id: primary\n            description: Solid, inverse. Rare; for a main action that has no room for a label.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square control, as wide as it is tall. The icon is 16px at every size.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: xs\n            description: 24px. In a line of text, like a breadcrumb's fold and caret.\n          - id: sm\n            description: 28px. Inside code blocks, dialog headers and dense rows.\n          - id: lg\n            description: 36px.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: For a button on a surface in a status tone, like an alert's dismiss, so it matches. Ghost and secondary take it, the same way Button's default and ghost do. Inside an alert's actions it's set for you.\n        values:\n          - id: neutral\n            description: The default. The variant's own colors.\n          - id: info\n            description: \"Ghost: `text-info`, a white fill on hover. Secondary: `border-info` and `text-info` on a white fill, `bg-info` on hover.\"\n          - id: success\n            description: The same, in success.\n          - id: warning\n            description: The same, in warning.\n          - id: danger\n            description: The same, in danger.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: Shows the label on hover and focus. On by default.\n      - kind: boolean\n        traitType: variant\n        id: toggle\n        name: Toggle\n        description: Stays on after a click until it's clicked again, like the button that shows a canvas's comments. Ghost, muted and secondary only. Screen readers hear whether it's on.\n      - kind: boolean\n        traitType: state\n        id: on\n        name: On\n        description: A toggle that's on looks as it does with its menu open, a `bg-muted` fill and a `text-primary` icon, until it's clicked again.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The icon darkens and a fill appears.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Menu open\n        description: Stays filled while the menu or popover it opens is open.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray icon, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything an icon button has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: ghost, example: variants }\n              - { label: muted, example: variants }\n              - { label: secondary, example: variants }\n              - { label: primary, example: variants }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Tones\n            items:\n              - { label: neutral, example: variants }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n              - { label: Set by an alert, example: tones }\n          - label: Content\n            items:\n              - { label: Icon, example: variants }\n              - { label: Tooltip, example: tooltip }\n          - label: Toggle\n            items:\n              - { label: Toggle, example: toggles }\n              - { label: On, example: toggles }\n              - { label: \"Controlled, with pressed and onPressedChange\", example: toggles }\n              - { label: secondary, example: toggles }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Menu open, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n              - { label: Enter or Space opens the menu it triggers, example: states }\n              - { label: Enter or Space turns a toggle on and off, example: toggles }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square `size-control-*`, 24 to 36px, `rounded-sm`. One fixed width and height per size, never padding.\n          - term: icon\n            definition: 16px Phosphor, regular weight, at every size.\n          - term: tooltip\n            definition: The label, on hover and keyboard focus.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: needs-label\n            level: must\n            statement: Give every icon button a label that says what it does, like \"Search\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon button only when the icon is well known. Otherwise use a button with a label.\n          - level: should\n            statement: Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else.\n          - level: should-not\n            statement: Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret.\n          - id: tone-on-surface\n            level: should\n            statement: Give an icon button a tone only when it sits on a surface in that tone, like an alert, so it matches.\n          - id: toggle\n            level: should\n            statement: Use a toggle for a pane or a layer of the view that people show and hide, like comments on a canvas. For tools of which one is on at a time, use a toolbar's tools.\n          - level: should\n            statement: Keep a toggle's icon and label the same when it's on, like \"Comments\". The fill and screen readers say it's on.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#needs-label\n            statement: \"`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set.\"\n          - level: should\n            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button.\n          - level: should\n            refines:\n              - to: icon-button#tone-on-surface\n            statement: Icon buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there.\n          - level: should\n            refines:\n              - to: icon-button#toggle\n            statement: \"For a toggle, pass `pressed` and `onPressedChange` when the page uses its state, like a pane it shows, or `defaultPressed` when only the button does.\"\n    uses:\n      - to: tooltip\n      - to: color.bg.muted\n      - to: size.control.xs\n      - to: size.control.md\n      - to: size.icon.md\n      - to: radius.sm\n      - to: icons\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -5512,6 +6338,20 @@
               },
               {
                 "kind": "boolean",
+                "traitType": "variant",
+                "id": "toggle",
+                "name": "Toggle",
+                "description": "Stays on after a click until it's clicked again, like the button that shows a canvas's comments. Ghost, muted and secondary only. Screen readers hear whether it's on."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "on",
+                "name": "On",
+                "description": "A toggle that's on looks as it does with its menu open, a `bg-muted` fill and a `text-primary` icon, until it's clicked again."
+              },
+              {
+                "kind": "boolean",
                 "traitType": "state",
                 "id": "hover",
                 "name": "Hover",
@@ -5624,6 +6464,27 @@
                     ]
                   },
                   {
+                    "label": "Toggle",
+                    "items": [
+                      {
+                        "label": "Toggle",
+                        "example": "toggles"
+                      },
+                      {
+                        "label": "On",
+                        "example": "toggles"
+                      },
+                      {
+                        "label": "Controlled, with pressed and onPressedChange",
+                        "example": "toggles"
+                      },
+                      {
+                        "label": "secondary",
+                        "example": "toggles"
+                      }
+                    ]
+                  },
+                  {
                     "label": "States",
                     "items": [
                       {
@@ -5657,6 +6518,10 @@
                       {
                         "label": "Enter or Space opens the menu it triggers",
                         "example": "states"
+                      },
+                      {
+                        "label": "Enter or Space turns a toggle on and off",
+                        "example": "toggles"
                       }
                     ]
                   },
@@ -5720,6 +6585,15 @@
                     "id": "tone-on-surface",
                     "level": "should",
                     "statement": "Give an icon button a tone only when it sits on a surface in that tone, like an alert, so it matches."
+                  },
+                  {
+                    "id": "toggle",
+                    "level": "should",
+                    "statement": "Use a toggle for a pane or a layer of the view that people show and hide, like comments on a canvas. For tools of which one is on at a time, use a toolbar's tools."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep a toggle's icon and label the same when it's on, like \"Comments\". The fill and screen readers say it's on."
                   }
                 ]
               },
@@ -5749,6 +6623,15 @@
                       }
                     ],
                     "statement": "Icon buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "icon-button#toggle"
+                      }
+                    ],
+                    "statement": "For a toggle, pass `pressed` and `onPressedChange` when the page uses its state, like a pane it shows, or `defaultPressed` when only the button does."
                   }
                 ]
               }
@@ -5756,6 +6639,9 @@
             "uses": [
               {
                 "to": "tooltip"
+              },
+              {
+                "to": "color.bg.muted"
               },
               {
                 "to": "size.control.xs"
@@ -7507,7 +8393,7 @@
     },
     {
       "path": "manifest/components/select.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: select\n    name: Select\n    description: Pick one option from a short list, like a role or an area. Looks like an Input at rest, or has no frame until it's hovered; the list opens below it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the role selects in Settings › Members in Paper (artboard 14).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/select.tsx\n    imports:\n      - platform: react\n        code: import { Select } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        values:\n          - id: default\n            description: The Input frame. In a form, a table row or a side panel.\n          - id: ghost\n            description: No border or fill at rest, a `bg-tertiary` fill on hover and `bg-muted` while open, and a medium label, like a button's. A red border when invalid. For a select that stands alone, like a switcher in a sidebar or a sort in a toolbar.\n        description: How much frame the trigger has.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon before each option and the value, like a lock for \"Only me\". Each option's own, which follows the value, or one fixed icon for the Select, like a funnel for a filter.\n      - kind: boolean\n        traitType: variant\n        id: avatar\n        name: Avatar\n        description: A 20px Avatar before each option and the value, for people or spaces. Round with initials or a photo for a person, a square tile for a space.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text at the end of an option in the list, like a count or \"Later\". Not on the trigger.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Inside a table row.\n          - id: lg\n            description: 36px. In a side panel.\n        description: Same heights as Input.\n      - kind: boolean\n        traitType: state\n        id: placeholder\n        name: Placeholder\n        description: Tertiary text that says what to pick, until something is picked.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The list floats below, at least as wide as the trigger. The current option has a check.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted option\n        description: The option under the pointer or the arrow keys gets a muted fill.\n      - kind: boolean\n        traitType: state\n        id: invalid\n        description: A red border.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        description: Gray text and icon, a muted avatar, and a secondary fill unless it's ghost; doesn't open. One option can be disabled too.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: The Input frame, or none for ghost, with the value and a caret.\n          - term: icon\n            definition: Optional. 16px, 8px before the value; a fixed one tertiary, an option's own secondary. The trigger keeps its padding, like Input with an icon, so the two line up in a form.\n          - term: avatar\n            definition: \"Optional, in place of the icon. A small Avatar, 20px, 8px before the value, hidden from screen readers since the label names it. It sits as far from the left edge as from the top and bottom: 6px at md, 4px at sm, 8px at lg.\"\n          - term: popup\n            definition: \"`bg-primary`, `rounded-md`, `material-popover`, 4px padding.\"\n          - term: option\n            definition: A row, `text-label-14`, with the option's icon or avatar first, its meta in `text-label-12`, tertiary, and a check on the current one.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a select when the options don't fit side by side, or in a table row or a side panel. Two or three short options in a toolbar fit a segmented control; more than fifteen need search.\n          - level: should\n            statement: Order options the way people think about them, like roles from least to most access, not alphabetically.\n          - id: ghost\n            level: should\n            statement: Use ghost for a select that stands alone, like a switcher between spaces or a sort in a toolbar. In a form or a table row, use the default, so it reads as a field.\n          - id: icons\n            level: may\n            statement: Give options icons when they help people tell them apart, like a lock for \"Only me\". For people or spaces, use avatars. Give all of them one, or none.\n          - id: label\n            level: must\n            statement: Give it a visible label through a Field, or an accessible name in a table row, a toolbar or a sidebar.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass options as `items={[{ value, label }]}`. Values are ids, labels are what people read.\n          - level: should\n            statement: In a table row use `size=\"sm\"` and `aria-label`, like \"Role for Maya Chen\".\n          - level: should\n            refines:\n              - to: select#ghost\n            statement: \"For a switcher, `variant=\\\"ghost\\\"` with `aria-label`, like \\\"System\\\", and an `avatar` on each item, like `{ icon: <AppWindow />, shape: \\\"square\\\", inverse: true }`; the trigger shows the current one's.\"\n          - level: should\n            refines:\n              - to: select#icons\n            statement: \"Put an option's icon on its item, `{ value, label, icon }`, or its avatar as Avatar's props, `avatar: { name, src }`; Select sizes the avatar. Pass `icon` on the Select only for one that stays the same whatever is picked; it takes the place of the options' own on the trigger.\"\n    uses:\n      - to: input\n      - to: field\n      - to: avatar\n      - to: material.popover\n      - to: radius.md\n      - to: color.bg.tertiary\n      - to: color.bg.muted\n      - to: type.label.14\n      - to: type.label.13\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: select\n    name: Select\n    description: Pick one option from a short list, like a role or an area. Looks like an Input at rest, or has no frame until it's hovered; the list opens below it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the role selects in Settings › Members in Paper (artboard 14).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/select.tsx\n    imports:\n      - platform: react\n        code: import { Select } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        values:\n          - id: default\n            description: The Input frame. In a form, a table row or a side panel.\n          - id: ghost\n            description: No border or fill at rest, a `bg-tertiary` fill on hover and `bg-muted` while open, and a medium label, like a button's. A red border when invalid. For a select that stands alone, like a switcher in a sidebar or a sort in a toolbar.\n        description: How much frame the trigger has.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon before each option and the value, like a lock for \"Only me\". Each option's own, which follows the value, or one fixed icon for the Select, like a funnel for a filter.\n      - kind: boolean\n        traitType: variant\n        id: avatar\n        name: Avatar\n        description: A 20px Avatar before each option and the value, for people or spaces. Round with initials or a photo for a person, a square tile for a space.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text at the end of an option in the list, like a count or \"Later\". Not on the trigger.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Inside a table row.\n          - id: lg\n            description: 36px. In a side panel.\n        description: Same heights as Input.\n      - kind: boolean\n        traitType: state\n        id: placeholder\n        name: Placeholder\n        description: Tertiary text that says what to pick, until something is picked.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The list floats below, at least as wide as the trigger. The current option has a check.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted option\n        description: The option under the pointer or the arrow keys gets a muted fill.\n      - kind: boolean\n        traitType: state\n        id: invalid\n        description: A red border.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        description: Gray text and icon, a muted avatar, and a secondary fill unless it's ghost; doesn't open. One option can be disabled too.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: The Input frame, or none for ghost, with the value and a caret.\n          - term: icon\n            definition: Optional. 16px, 8px before the value; a fixed one tertiary, an option's own secondary. The trigger keeps its padding, like Input with an icon, so the two line up in a form.\n          - term: avatar\n            definition: \"Optional, in place of the icon. A small Avatar, 20px, 8px before the value, hidden from screen readers since the label names it. It sits as far from the left edge as from the top and bottom: 6px at md, 4px at sm, 8px at lg.\"\n          - term: popup\n            definition: \"`bg-primary`, `rounded-md`, `material-popover`, 4px padding.\"\n          - term: option\n            definition: A row, `text-label-14`, with the option's icon or avatar first, its meta in `text-label-12`, tertiary, and a check on the current one.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a select when the options don't fit side by side, or in a table row or a side panel. Two or three short options in a toolbar fit a segmented control; more than fifteen need a combobox, which filters as people type.\n          - level: should\n            statement: Order options the way people think about them, like roles from least to most access, not alphabetically.\n          - id: ghost\n            level: should\n            statement: Use ghost for a select that stands alone, like a switcher between spaces or a sort in a toolbar. In a form or a table row, use the default, so it reads as a field.\n          - id: icons\n            level: may\n            statement: Give options icons when they help people tell them apart, like a lock for \"Only me\". For people or spaces, use avatars. Give all of them one, or none.\n          - id: label\n            level: must\n            statement: Give it a visible label through a Field, or an accessible name in a table row, a toolbar or a sidebar.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass options as `items={[{ value, label }]}`. Values are ids, labels are what people read.\n          - level: should\n            statement: In a table row use `size=\"sm\"` and `aria-label`, like \"Role for Maya Chen\".\n          - level: should\n            refines:\n              - to: select#ghost\n            statement: \"For a switcher, `variant=\\\"ghost\\\"` with `aria-label`, like \\\"System\\\", and an `avatar` on each item, like `{ icon: <AppWindow />, shape: \\\"square\\\", inverse: true }`; the trigger shows the current one's.\"\n          - level: should\n            refines:\n              - to: select#icons\n            statement: \"Put an option's icon on its item, `{ value, label, icon }`, or its avatar as Avatar's props, `avatar: { name, src }`; Select sizes the avatar. Pass `icon` on the Select only for one that stays the same whatever is picked; it takes the place of the options' own on the trigger.\"\n    uses:\n      - to: input\n      - to: field\n      - to: avatar\n      - to: material.popover\n      - to: radius.md\n      - to: color.bg.tertiary\n      - to: color.bg.muted\n      - to: type.label.14\n      - to: type.label.13\n    alternatives:\n      - to: combobox\n      - to: segmented-control\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -7675,7 +8561,7 @@
                 "items": [
                   {
                     "level": "should",
-                    "statement": "Use a select when the options don't fit side by side, or in a table row or a side panel. Two or three short options in a toolbar fit a segmented control; more than fifteen need search."
+                    "statement": "Use a select when the options don't fit side by side, or in a table row or a side panel. Two or three short options in a toolbar fit a segmented control; more than fifteen need a combobox, which filters as people type."
                   },
                   {
                     "level": "should",
@@ -7762,6 +8648,14 @@
               },
               {
                 "to": "type.label.13"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "combobox"
+              },
+              {
+                "to": "segmented-control"
               }
             ]
           }
@@ -13674,7 +14568,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -13837,6 +14731,16 @@
           },
           {
             "href": "./components/collapsible.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/combobox.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/command-menu.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

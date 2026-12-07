@@ -73,6 +73,16 @@ entries:
         name: Tooltip
         description: Shows the label on hover and focus. On by default.
       - kind: boolean
+        traitType: variant
+        id: toggle
+        name: Toggle
+        description: Stays on after a click until it's clicked again, like the button that shows a canvas's comments. Ghost, muted and secondary only. Screen readers hear whether it's on.
+      - kind: boolean
+        traitType: state
+        id: on
+        name: On
+        description: A toggle that's on looks as it does with its menu open, a `bg-muted` fill and a `text-primary` icon, until it's clicked again.
+      - kind: boolean
         traitType: state
         id: hover
         name: Hover
@@ -117,6 +127,12 @@ entries:
             items:
               - { label: Icon, example: variants }
               - { label: Tooltip, example: tooltip }
+          - label: Toggle
+            items:
+              - { label: Toggle, example: toggles }
+              - { label: On, example: toggles }
+              - { label: "Controlled, with pressed and onPressedChange", example: toggles }
+              - { label: secondary, example: toggles }
           - label: States
             items:
               - label: Hover
@@ -129,6 +145,7 @@ entries:
               - label: Enter
               - label: Space
               - { label: Enter or Space opens the menu it triggers, example: states }
+              - { label: Enter or Space turns a toggle on and off, example: toggles }
           - label: Errors
             items:
               - { label: None, none: true }
@@ -160,6 +177,11 @@ entries:
           - id: tone-on-surface
             level: should
             statement: Give an icon button a tone only when it sits on a surface in that tone, like an alert, so it matches.
+          - id: toggle
+            level: should
+            statement: Use a toggle for a pane or a layer of the view that people show and hide, like comments on a canvas. For tools of which one is on at a time, use a toolbar's tools.
+          - level: should
+            statement: Keep a toggle's icon and label the same when it's on, like "Comments". The fill and screen readers say it's on.
       - kind: guidelines
         for: agent
         title: React
@@ -174,8 +196,13 @@ entries:
             refines:
               - to: icon-button#tone-on-surface
             statement: Icon buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there.
+          - level: should
+            refines:
+              - to: icon-button#toggle
+            statement: "For a toggle, pass `pressed` and `onPressedChange` when the page uses its state, like a pane it shows, or `defaultPressed` when only the button does."
     uses:
       - to: tooltip
+      - to: color.bg.muted
       - to: size.control.xs
       - to: size.control.md
       - to: size.icon.md
