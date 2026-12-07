@@ -31,6 +31,13 @@
       {
         "bump": "minor",
         "names": [
+          "Hover card"
+        ],
+        "text": "A new component, a preview of what a link points to, shown while the pointer rests on it or it has focus."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Internal app"
         ],
         "text": "The package exports its changelog as `changelog`, built by ds:build from CHANGELOG.md and the pending changesets: each release with its date and bump, and each line with the entries it names."
@@ -56,6 +63,13 @@
           "Spinner"
         ],
         "text": "A new component for a short or unknown wait. It takes the text color around it, is announced as a status, and comes in sm and md."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Context menu"
+        ],
+        "text": "A new component, the actions on one thing opened with a right click or a long press. It holds Menu's items."
       },
       {
         "bump": "minor",
@@ -144,6 +158,20 @@
           "Page header"
         ],
         "text": "Breadcrumbs is a new component, a trail back up whose last crumb is the current page, with a caret on a crumb to switch to its siblings and a fold for the middle of a long trail. Page header builds its trail with it and makes the title the last crumb."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Dialog"
+        ],
+        "text": "An alert dialog, with alert, confirms something that can't be undone. It has no close button, and a click outside doesn't close it."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Drawer"
+        ],
+        "text": "A new component, a side sheet that slides in from the right over the page, for a canvas's details or a table's filters, in two widths. It swipes away on a touch screen."
       },
       {
         "bump": "minor",

@@ -104,10 +104,17 @@ navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox 
              Tabs + TabList, Tab, TabPanel (views with their own panels)
              SegmentedControl (one of two to five values; iconOnly)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuGroupLabel, MenuSeparator
+             ContextMenu + ContextMenuTrigger (the area, styled by you), ContextMenuPopup holding Menu's items
+             (a right click or a long press on one thing; the same items behind a More button too)
              Popover + PopoverTrigger, PopoverPopup (content, not actions)
+             HoverCard + HoverCardTrigger (a link, href), HoverCardPopup (a preview of where a link goes, on
+             hover or focus; only what that page shows too, no buttons or links)
              Dialog + DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose
              (header, body and actions on a white card; an optional tray under it holds one message,
-             neutral or a status tone)
+             neutral or a status tone; <Dialog alert> to confirm what can't be undone: no close button,
+             a click outside doesn't close it)
+             Drawer + DrawerTrigger, DrawerPopup (title, description; md 320 · lg 520), DrawerBody, DrawerActions,
+             DrawerClose (a side sheet from the right for details, filters or a longer form)
              Tooltip (wrap one focusable element); TooltipProvider once around the app
              Comments: CommentPin (default · open · resolved), CommentPopup (title, actions, footer),
              Comment (lead, meta), CommentRow (selected); threads pinned to a spot, like a frame

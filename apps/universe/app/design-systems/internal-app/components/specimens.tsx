@@ -65,6 +65,9 @@ import {
   CommentPopup,
   CommentRow,
   control,
+  ContextMenu,
+  ContextMenuPopup,
+  ContextMenuTrigger,
   Dialog,
   DialogActions,
   DialogBody,
@@ -72,10 +75,19 @@ import {
   DialogPopup,
   DialogTray,
   DialogTrigger,
+  Drawer,
+  DrawerActions,
+  DrawerBody,
+  DrawerClose,
+  DrawerPopup,
+  DrawerTrigger,
   EmptyState,
   Field,
   Fieldset,
   Form,
+  HoverCard,
+  HoverCardPopup,
+  HoverCardTrigger,
   IconButton,
   Input,
   Menu,
@@ -1717,9 +1729,9 @@ function DialogSpecimen() {
       <CanvasPlayground
         id="example-confirm"
         title="Confirm a delete"
-        description="A danger button opens it; the title asks, the description says what goes with it. With no body the actions follow the header, and a danger tray says what can't be undone."
+        description="An alert dialog: no close button, and a click outside doesn't close it, so only Cancel, Delete or Escape answers. A danger button opens it; the title asks, the description says what goes with it. With no body the actions follow the header, and a danger tray says what can't be undone."
         code={[
-          `<Dialog>`,
+          `<Dialog alert>`,
           `  <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />`,
           `  <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too.">`,
           `    <DialogActions>`,
@@ -1731,15 +1743,19 @@ function DialogSpecimen() {
           `</Dialog>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="no body · danger tray">
-          <Dialog>
+        <CanvasPlayground.Item caption="alert · no body · danger tray">
+          <Dialog alert>
             <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />
             <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too.">
               <DialogActions>
                 <DialogClose render={<Button variant="ghost">Cancel</Button>} />
-                <Button variant="danger-bold" icon={<Trash />}>
-                  Delete canvas
-                </Button>
+                <DialogClose
+                  render={
+                    <Button variant="danger-bold" icon={<Trash />}>
+                      Delete canvas
+                    </Button>
+                  }
+                />
               </DialogActions>
               <DialogTray tone="danger" icon={<WarningCircle />}>
                 This can&apos;t be undone.
@@ -2109,6 +2125,494 @@ const LAYOUTS = [
 ];
 
 const SHOW_LABELS = SHOW.map(({ value, label }) => ({ value, label }));
+
+// ---- Drawer, Context menu, Hover card -------------------------------------------------
+
+/** A canvas's facts, a label and a value on each row. Mock content only. */
+function Facts({ rows }: { rows: { label: string; value: ReactNode }[] }) {
+  return (
+    <dl className="flex flex-col">
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-center justify-between gap-4 border-b border-divider-secondary py-2 last:border-b-0">
+          <dt className="text-label-14 text-secondary">{r.label}</dt>
+          <dd className="flex min-w-0 items-center gap-2 text-label-14 text-primary">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const CANVAS_FACTS = [
+  { label: "Area", value: "Expenses" },
+  {
+    label: "Owner",
+    value: (
+      <>
+        <Avatar name="Maya Chen" size="sm" />
+        Maya Chen
+      </>
+    ),
+  },
+  { label: "Status", value: <Badge tone="info">In review</Badge> },
+  { label: "Versions", value: "4" },
+  { label: "Changed", value: "Now" },
+];
+
+function CanvasDetails() {
+  return (
+    <>
+      <Facts rows={CANVAS_FACTS} />
+      <div className="flex flex-col gap-1">
+        <p className="text-label-12-medium text-tertiary">Links</p>
+        <div className="-mx-2 flex flex-col">
+          <LinkRows />
+        </div>
+      </div>
+    </>
+  );
+}
+
+const AREA_ITEMS = ["Expenses", "Cards", "Onboarding", "Accounting"].map((a) => ({ value: a.toLowerCase(), label: a }));
+const FILTER_AREAS = ["Expenses", "Cards", "Onboarding", "Accounting", "Payments", "Treasury", "Rewards", "Settings"];
+const CANVAS_STATUSES = [
+  { value: "draft", label: "Draft" },
+  { value: "review", label: "In review" },
+  { value: "changes", label: "Changes requested" },
+  { value: "approved", label: "Approved" },
+];
+
+/** Its own state: Save submits the form from the actions, and closes the drawer when it's valid. */
+function CanvasSettingsDrawer() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger render={<Button icon={<GearSix />}>Settings</Button>} />
+      <DrawerPopup title="Canvas settings" description="Submission policy" size="lg">
+        <DrawerBody>
+          <Form id="canvas-settings" onFormSubmit={() => setOpen(false)}>
+            <Field label="Name" name="name" error="Enter a name.">
+              <Input required defaultValue="Submission policy" />
+            </Field>
+            <Field label="Area" name="area">
+              <Select items={AREA_ITEMS} defaultValue="expenses" />
+            </Field>
+            <Field label="Description" name="description" description="People see it under the name in the canvases table.">
+              <Textarea rows={3} defaultValue="Which receipts a card spend needs, and when finance asks for them." />
+            </Field>
+            <RadioGroup label="Who can see it" name="access" defaultValue="area">
+              <Radio value="area" label="People in Expenses" />
+              <Radio value="everyone" label="Everyone at Slash" />
+            </RadioGroup>
+          </Form>
+        </DrawerBody>
+        <DrawerActions>
+          <DrawerClose render={<Button variant="ghost">Cancel</Button>} />
+          <Button type="submit" form="canvas-settings" variant="cta">
+            Save
+          </Button>
+        </DrawerActions>
+      </DrawerPopup>
+    </Drawer>
+  );
+}
+
+function DrawerSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-details"
+        title="Details"
+        description="A closer look at one thing while the page stays behind it, like a canvas's facts and links. md, a detail panel's width. It only shows things, so it has no actions; the close button is enough. Open it."
+        code={[
+          `<Drawer>`,
+          `  <DrawerTrigger render={<Button icon={<Info />}>Details</Button>} />`,
+          `  <DrawerPopup title="Submission policy" description="Canvas in Expenses · v4">`,
+          `    <DrawerBody>…</DrawerBody>`,
+          `  </DrawerPopup>`,
+          `</Drawer>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md · description · no actions">
+          <Drawer>
+            <DrawerTrigger render={<Button icon={<Info />}>Details</Button>} />
+            <DrawerPopup title="Submission policy" description="Canvas in Expenses · v4">
+              <DrawerBody>
+                <CanvasDetails />
+              </DrawerBody>
+            </DrawerPopup>
+          </Drawer>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-form"
+        title="A form"
+        description="A longer form than a dialog holds, like a canvas's settings. lg, a dialog's width. Cancel, then Save last along the bottom; Save submits the form in the body, so its errors show under its fields. Empty the name and save."
+        code={[
+          `<Drawer open={open} onOpenChange={setOpen}>`,
+          `  <DrawerTrigger render={<Button icon={<GearSix />}>Settings</Button>} />`,
+          `  <DrawerPopup title="Canvas settings" description="Submission policy" size="lg">`,
+          `    <DrawerBody>`,
+          `      <Form id="canvas-settings" onFormSubmit={save}>`,
+          `        <Field label="Name" name="name" error="Enter a name."><Input required … /></Field>`,
+          `        …`,
+          `      </Form>`,
+          `    </DrawerBody>`,
+          `    <DrawerActions>`,
+          `      <DrawerClose render={<Button variant="ghost">Cancel</Button>} />`,
+          `      <Button type="submit" form="canvas-settings" variant="cta">Save</Button>`,
+          `    </DrawerActions>`,
+          `  </DrawerPopup>`,
+          `</Drawer>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption='size="lg" · actions'>
+          <CanvasSettingsDrawer />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-filters"
+        title="Long content"
+        description="More than fits, like a table's filters. The body scrolls; the header and the actions stay in view. Clear goes first, on the left, and the main action says what it does."
+        code={[
+          `<DrawerPopup title="Filters" description="18 canvases in App design">`,
+          `  <DrawerBody>`,
+          `    <CheckboxGroup label="Area" defaultValue={["Expenses"]}>…</CheckboxGroup>`,
+          `    <CheckboxGroup label="Status">…</CheckboxGroup>`,
+          `    <RadioGroup label="Changed" defaultValue="30">…</RadioGroup>`,
+          `    <CheckboxGroup label="Owner">…</CheckboxGroup>`,
+          `  </DrawerBody>`,
+          `  <DrawerActions>`,
+          `    <Button variant="ghost" className="mr-auto">Clear</Button>`,
+          `    <DrawerClose render={<Button variant="cta">Show 12 canvases</Button>} />`,
+          `  </DrawerActions>`,
+          `</DrawerPopup>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="the body scrolls">
+          <Drawer>
+            <DrawerTrigger render={<Button icon={<Funnel />}>Filters</Button>} />
+            <DrawerPopup title="Filters" description="18 canvases in App design">
+              <DrawerBody>
+                <CheckboxGroup label="Area" defaultValue={["Expenses", "Cards"]}>
+                  {FILTER_AREAS.map((a) => (
+                    <Checkbox key={a} value={a} label={a} />
+                  ))}
+                </CheckboxGroup>
+                <CheckboxGroup label="Status" defaultValue={["review"]}>
+                  {CANVAS_STATUSES.map((s) => (
+                    <Checkbox key={s.value} value={s.value} label={s.label} />
+                  ))}
+                </CheckboxGroup>
+                <RadioGroup label="Changed" defaultValue="30">
+                  <Radio value="7" label="In the last 7 days" />
+                  <Radio value="30" label="In the last 30 days" />
+                  <Radio value="any" label="Any time" />
+                </RadioGroup>
+                <CheckboxGroup label="Owner">
+                  {MEMBERS.map((m) => (
+                    <Checkbox key={m.id} value={m.id} label={m.name} />
+                  ))}
+                </CheckboxGroup>
+              </DrawerBody>
+              <DrawerActions>
+                <Button variant="ghost" className="mr-auto">
+                  Clear
+                </Button>
+                <DrawerClose render={<Button variant="cta">Show 12 canvases</Button>} />
+              </DrawerActions>
+            </DrawerPopup>
+          </Drawer>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** A canvas's actions, written once for its context menu and its More button. */
+function CanvasActions() {
+  return (
+    <>
+      <MenuItem icon={<ArrowUpRight />}>Open</MenuItem>
+      <MenuItem icon={<PencilSimple />}>Rename</MenuItem>
+      <MenuItem icon={<LinkSimple />} meta="⌘L">
+        Copy link
+      </MenuItem>
+      <MenuItem icon={<Copy />} disabled>
+        Duplicate
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={<Trash />} destructive>
+        Delete canvas
+      </MenuItem>
+    </>
+  );
+}
+
+/** A row's status and where it lives, the same in its context menu and its More button. */
+function RowActions({ status, onStatusChange }: { status: string; onStatusChange: (value: string) => void }) {
+  return (
+    <>
+      <MenuGroup>
+        <MenuGroupLabel>Status</MenuGroupLabel>
+        <MenuRadioGroup value={status} onValueChange={(v: string) => onStatusChange(v)}>
+          {CANVAS_STATUSES.map((s) => (
+            <MenuRadioItem key={s.value} value={s.value}>
+              {s.label}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuGroup>
+      <MenuSeparator />
+      <MenuGroup>
+        <MenuGroupLabel>Move to</MenuGroupLabel>
+        {SPACES.map((s) => (
+          <MenuItem key={s.value} icon={<Avatar icon={s.icon} shape="square" size="sm" />}>
+            {s.name}
+          </MenuItem>
+        ))}
+      </MenuGroup>
+    </>
+  );
+}
+
+function CanvasRows() {
+  const [status, setStatus] = useState<Record<string, string>>({ "865": "review", "879": "draft", "871": "approved" });
+  return (
+    <div className="flex w-96 max-w-full flex-col divide-y divide-divider-secondary rounded-md bg-primary material-small">
+      {CANVASES.map((c) => {
+        const set = (v: string) => setStatus((s) => ({ ...s, [c.id]: v }));
+        return (
+          <ContextMenu key={c.id}>
+            <ContextMenuTrigger className="flex items-center gap-3 py-1.5 pr-1.5 pl-3 transition select-none first:rounded-t-md last:rounded-b-md data-popup-open:bg-muted">
+              <span className="min-w-0 flex-1 truncate text-label-14-medium">{c.name}</span>
+              <span className="shrink-0 text-label-12 text-tertiary">{CANVAS_STATUSES.find((s) => s.value === status[c.id])?.label}</span>
+              <Menu>
+                <MenuTrigger render={<IconButton icon={<DotsThree />} label={`More for ${c.name}`} size="sm" />} />
+                <MenuPopup align="end" className="w-56">
+                  <RowActions status={status[c.id]} onStatusChange={set} />
+                </MenuPopup>
+              </Menu>
+            </ContextMenuTrigger>
+            <ContextMenuPopup className="w-56">
+              <RowActions status={status[c.id]} onStatusChange={set} />
+            </ContextMenuPopup>
+          </ContextMenu>
+        );
+      })}
+    </div>
+  );
+}
+
+function ContextMenuSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-actions"
+        title="Actions"
+        description="Right click the card, or long press it on a touch screen: the menu opens at the pointer. Its More button opens the same items, for anyone who doesn't right click. Icons, a shortcut as meta, a disabled item, and the destructive one last."
+        code={[
+          `function CanvasActions() {`,
+          `  return (`,
+          `    <>`,
+          `      <MenuItem icon={<ArrowUpRight />}>Open</MenuItem>`,
+          `      <MenuItem icon={<LinkSimple />} meta="⌘L">Copy link</MenuItem>`,
+          `      …`,
+          `      <MenuSeparator />`,
+          `      <MenuItem icon={<Trash />} destructive>Delete canvas</MenuItem>`,
+          `    </>`,
+          `  );`,
+          `}`,
+          ``,
+          `<ContextMenu>`,
+          `  <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-small">`,
+          `    …`,
+          `    <Menu>`,
+          `      <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" size="sm" />} />`,
+          `      <MenuPopup align="end"><CanvasActions /></MenuPopup>`,
+          `    </Menu>`,
+          `  </ContextMenuTrigger>`,
+          `  <ContextMenuPopup><CanvasActions /></ContextMenuPopup>`,
+          `</ContextMenu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="right click the card">
+          <ContextMenu>
+            <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-small select-none">
+              <div className="flex h-28 items-center justify-center rounded-sm bg-secondary text-tertiary">
+                <Browser className="size-icon-md" />
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-label-14-medium">Submission policy</span>
+                  <span className="truncate text-label-12 text-tertiary">Expenses · v4 · Now</span>
+                </div>
+                <Menu>
+                  <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" size="sm" />} />
+                  <MenuPopup align="end" className="w-56">
+                    <CanvasActions />
+                  </MenuPopup>
+                </Menu>
+              </div>
+            </ContextMenuTrigger>
+            <ContextMenuPopup className="w-56">
+              <CanvasActions />
+            </ContextMenuPopup>
+          </ContextMenu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-rows"
+        title="Rows"
+        description="One menu per row, like in a table of canvases. The row takes a fill while its menu is open. Choices under a label, with a check on the current one, and a group of places to move it to."
+        code={[
+          `<ContextMenu>`,
+          `  <ContextMenuTrigger className="flex items-center gap-3 … data-popup-open:bg-muted">…</ContextMenuTrigger>`,
+          `  <ContextMenuPopup>`,
+          `    <MenuGroup>`,
+          `      <MenuGroupLabel>Status</MenuGroupLabel>`,
+          `      <MenuRadioGroup value={status} onValueChange={setStatus}>`,
+          `        <MenuRadioItem value="draft">Draft</MenuRadioItem>`,
+          `        …`,
+          `      </MenuRadioGroup>`,
+          `    </MenuGroup>`,
+          `    <MenuSeparator />`,
+          `    <MenuGroup>`,
+          `      <MenuGroupLabel>Move to</MenuGroupLabel>`,
+          `      …`,
+          `    </MenuGroup>`,
+          `  </ContextMenuPopup>`,
+          `</ContextMenu>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="choices · groups">
+          <CanvasRows />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** Who someone is, for a hover card on their name. Mock content only. */
+function PersonCard({ member }: { member: Member }) {
+  const where = member.areas.length ? ` in ${member.areas.join(" and ")}` : "";
+  return (
+    <>
+      <div className="flex items-center gap-2.5">
+        <Avatar name={member.name} size="md" />
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-label-14-medium text-primary">{member.name}</span>
+          <span className="truncate text-label-12 text-tertiary">{member.email}</span>
+        </div>
+      </div>
+      <p className="text-body-13 text-secondary">
+        {member.role}
+        {where}. Active {member.active === "Now" ? "now" : member.active}.
+      </p>
+    </>
+  );
+}
+
+/** A canvas's thumbnail, name and status, for a hover card on a link to it. Mock content only. */
+function CanvasPreview() {
+  return (
+    <>
+      <div className="flex h-28 items-center justify-center rounded-sm bg-secondary text-tertiary">
+        <Browser className="size-icon-md" />
+      </div>
+      <div className="flex items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-label-14-medium text-primary">Submission policy</span>
+          <span className="truncate text-label-12 text-tertiary">Expenses · v4 · Maya Chen</span>
+        </div>
+        <Badge tone="info" size="sm">
+          In review
+        </Badge>
+      </div>
+    </>
+  );
+}
+
+function HoverCardSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-person"
+        title="A person"
+        description="A name in a sentence, like in a comment. Rest the pointer on it, or tab to it: the card shows their role and when they were last here. Their profile has the same."
+        code={[
+          `<p>`,
+          `  <HoverCard>`,
+          `    <HoverCardTrigger href="/people/maya">Maya Chen</HoverCardTrigger>`,
+          `    <HoverCardPopup>`,
+          `      <div className="flex items-center gap-2.5"><Avatar name="Maya Chen" size="md" />…</div>`,
+          `      <p className="text-body-13 text-secondary">Builder in Expenses and Cards. Active now.</p>`,
+          `    </HoverCardPopup>`,
+          `  </HoverCard>{" "}`,
+          `  asked for changes on v4.`,
+          `</p>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="inline · avatar · facts">
+          <p className="w-72 max-w-full text-body-14 text-secondary">
+            <HoverCard>
+              <HoverCardTrigger href="#example-person">Maya Chen</HoverCardTrigger>
+              <HoverCardPopup>
+                <PersonCard member={MEMBERS[0]} />
+              </HoverCardPopup>
+            </HoverCard>{" "}
+            asked for changes on v4. The card needs the policy&apos;s name, not its code.
+          </p>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-canvas"
+        title="A canvas"
+        description="A link to another canvas: its thumbnail, name and status, before anyone follows it. Move the pointer onto the card and it stays open."
+        code={[
+          `<HoverCard>`,
+          `  <HoverCardTrigger href="/app-design/865">Submission policy</HoverCardTrigger>`,
+          `  <HoverCardPopup>`,
+          `    <div className="h-28 rounded-sm bg-secondary">…</div>`,
+          `    <div className="flex items-start gap-2">…<Badge tone="info" size="sm">In review</Badge></div>`,
+          `  </HoverCardPopup>`,
+          `</HoverCard>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="thumbnail · status">
+          <p className="w-72 max-w-full text-body-14 text-secondary">
+            Builds on{" "}
+            <HoverCard>
+              <HoverCardTrigger href="#example-canvas">Submission policy</HoverCardTrigger>
+              <HoverCardPopup>
+                <CanvasPreview />
+              </HoverCardPopup>
+            </HoverCard>
+            , with the card rules from finance.
+          </p>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sides"
+        title="Sides"
+        description="Below by default, lined up with the link's start, and it flips when there's no room. Above for a link low in a panel, to the right for one in a sidebar."
+        code={POPOVER_SIDES.map((side) => `<HoverCardPopup${side === "bottom" ? "" : ` side="${side}"`}>…</HoverCardPopup>`).join("\n")}
+      >
+        {POPOVER_SIDES.map((side, i) => (
+          <CanvasPlayground.Item key={side} caption={side}>
+            <p className="text-body-14 text-secondary">
+              <HoverCard>
+                <HoverCardTrigger href={`#example-sides`}>{MEMBERS[i].name}</HoverCardTrigger>
+                <HoverCardPopup side={side}>
+                  <PersonCard member={MEMBERS[i]} />
+                </HoverCardPopup>
+              </HoverCard>
+            </p>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+    </div>
+  );
+}
 
 // ---- Textarea, Toolbar, Comments ------------------------------------------------------
 
@@ -4536,6 +5040,92 @@ function DialogPlayground() {
   );
 }
 
+const DRAWER_CONTROLS = {
+  title: control.text("Submission policy"),
+  size: control.enum(["md", "lg"], { as: "segmented" }),
+  description: control.boolean({ default: true }),
+  actions: control.boolean(),
+};
+
+const DRAWER_DESCRIPTION = "Canvas in Expenses · v4";
+
+function drawerCode(p: PlaygroundValues<typeof DRAWER_CONTROLS>) {
+  const props = [`title="${p.title || "Submission policy"}"`, p.description && `description="${DRAWER_DESCRIPTION}"`, p.size !== "md" && `size="${p.size}"`].filter(
+    Boolean,
+  ) as string[];
+  const open = props.join(" ").length > 64 ? [`  <DrawerPopup`, ...props.map((s) => `    ${s}`), `  >`] : [`  <DrawerPopup ${props.join(" ")}>`];
+  return [
+    `<Drawer>`,
+    `  <DrawerTrigger render={<Button icon={<Info />}>Details</Button>} />`,
+    ...open,
+    `    <DrawerBody>…</DrawerBody>`,
+    ...(p.actions
+      ? [
+          `    <DrawerActions>`,
+          `      <DrawerClose render={<Button variant="ghost">Cancel</Button>} />`,
+          `      <Button variant="cta">Save</Button>`,
+          `    </DrawerActions>`,
+        ]
+      : []),
+    `  </DrawerPopup>`,
+    `</Drawer>`,
+  ].join("\n");
+}
+
+function DrawerPlayground() {
+  return (
+    <CanvasPlayground title="Drawer" controls={DRAWER_CONTROLS} code={drawerCode}>
+      {(p) => (
+        <Drawer>
+          <DrawerTrigger render={<Button icon={<Info />}>Details</Button>} />
+          <DrawerPopup title={p.title || "Submission policy"} description={p.description ? DRAWER_DESCRIPTION : undefined} size={p.size}>
+            <DrawerBody>
+              <CanvasDetails />
+            </DrawerBody>
+            {p.actions ? (
+              <DrawerActions>
+                <DrawerClose render={<Button variant="ghost">Cancel</Button>} />
+                <DrawerClose render={<Button variant="cta">Save</Button>} />
+              </DrawerActions>
+            ) : null}
+          </DrawerPopup>
+        </Drawer>
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const HOVER_CARD_CONTROLS = { ...PLACEMENT };
+
+function HoverCardPlayground() {
+  return (
+    <CanvasPlayground
+      title="Hover card"
+      controls={HOVER_CARD_CONTROLS}
+      code={(p) =>
+        [
+          `<HoverCard>`,
+          `  <HoverCardTrigger href="/people/maya">Maya Chen</HoverCardTrigger>`,
+          `  <HoverCardPopup${placementCode(p)}>…</HoverCardPopup>`,
+          `</HoverCard>`,
+        ].join("\n")
+      }
+    >
+      {(p) => (
+        <p className="text-body-14 text-secondary">
+          <HoverCard>
+            <HoverCardTrigger href="#playground">Maya Chen</HoverCardTrigger>
+            <HoverCardPopup side={p.side} align={p.align}>
+              <PersonCard member={MEMBERS[0]} />
+            </HoverCardPopup>
+          </HoverCard>{" "}
+          asked for changes.
+        </p>
+      )}
+    </CanvasPlayground>
+  );
+}
+
 const TOOLTIP_CONTROLS = {
   content: control.text("⌘L"),
   side: control.enum(TOOLTIP_SIDES, { as: "segmented" }),
@@ -5307,6 +5897,10 @@ export function Playground({ id }: { id: string }) {
       return <PopoverPlayground />;
     case "dialog":
       return <DialogPlayground />;
+    case "drawer":
+      return <DrawerPlayground />;
+    case "hover-card":
+      return <HoverCardPlayground />;
     case "tooltip":
       return <TooltipPlayground />;
     case "tabs":
@@ -5371,6 +5965,12 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <PopoverSpecimen />;
     case "dialog":
       return <DialogSpecimen />;
+    case "drawer":
+      return <DrawerSpecimen />;
+    case "context-menu":
+      return <ContextMenuSpecimen />;
+    case "hover-card":
+      return <HoverCardSpecimen />;
     case "tooltip":
       return <TooltipSpecimen />;
     case "tabs":

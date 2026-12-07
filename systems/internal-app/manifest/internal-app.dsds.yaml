@@ -95,7 +95,13 @@ refs:
   - href: ./components/comments.dsds.yaml
     rel: file
     role: component
+  - href: ./components/context-menu.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/dialog.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/drawer.dsds.yaml
     rel: file
     role: component
   - href: ./components/empty-state.dsds.yaml
@@ -105,6 +111,9 @@ refs:
     rel: file
     role: component
   - href: ./components/form.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/hover-card.dsds.yaml
     rel: file
     role: component
   - href: ./components/icon-button.dsds.yaml

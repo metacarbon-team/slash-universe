@@ -3045,8 +3045,301 @@
       }
     },
     {
+      "path": "manifest/components/context-menu.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: context-menu\n    name: Context menu\n    description: The actions for one thing, opened where it is with a right click or a long press, like a canvas card, a row or a frame. It holds Menu's items, so it reads and works like any other menu.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Context Menu, on Base UI's Context Menu, which shares Menu's popup and items.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/context-menu.tsx\n    imports:\n      - platform: react\n        code: import { ContextMenu, ContextMenuTrigger, ContextMenuPopup, MenuItem, MenuSeparator } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Item icon\n        description: An icon before an item's label, as in Menu.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Item meta\n        description: Quiet text at the end of an item, like a shortcut.\n      - kind: boolean\n        traitType: variant\n        id: destructive\n        name: Destructive item\n        description: A red item, for deleting or archiving. Last, after a separator.\n      - kind: boolean\n        traitType: variant\n        id: radio\n        name: Choice items\n        description: Items in a radio group, with a check on the current one, like a canvas's status.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Groups\n        description: Items under a small label, split by separators.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Fades in at the pointer, or at the trigger after a long press, and moves in to stay on screen. Escape, a pick or a click outside closes it.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted item\n        description: The item under the pointer or the arrow keys gets a muted fill.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled item\n        description: Gray, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a context menu has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Opening\n            items:\n              - { label: Right click, example: actions }\n              - label: Long press on a touch screen\n              - { label: Near the window's edge, example: rows }\n          - label: Items\n            items:\n              - { label: Item icon, example: actions }\n              - { label: Item meta, example: actions }\n              - { label: Destructive item, example: actions }\n              - { label: Choice items, example: rows }\n              - { label: Groups, example: rows }\n          - label: States\n            items:\n              - { label: Open, example: actions }\n              - { label: Highlighted item, example: actions }\n              - { label: Disabled item, example: actions }\n          - label: Keyboard\n            items:\n              - label: Arrow keys move between items, and wrap at the ends\n              - label: Enter or Space picks the highlighted item\n              - label: Escape closes it\n              - label: A More button on the same thing opens the same items from the keyboard\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: The thing the menu acts on, like a card or a row, styled and sized as it would be anyway.\n          - term: popup\n            definition: \"Menu's: `bg-primary`, `rounded-md`, `material-popover`, 4px padding, as wide as its items. It opens at the pointer.\"\n          - term: items\n            definition: Menu's items, group labels and separators.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a context menu as a shortcut to the actions on one thing, like a canvas card, a table row or a frame.\n          - id: also-elsewhere\n            level: must\n            statement: Put every action somewhere else too, like a More button on the same thing. People who don't think to right click, and keyboard users, never see a context menu.\n            tags: [accessibility]\n          - id: same-items\n            level: should\n            statement: Show the same items, in the same order, as the More button's menu.\n          - level: should\n            statement: Keep it under ten items, with the destructive one last after a separator.\n          - level: must-not\n            statement: Replace the browser's own menu on text people copy or on links.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Wrap the thing in `ContextMenuTrigger`, with its own layout classes, and put Menu's parts in `ContextMenuPopup`, like `MenuItem`, `MenuSeparator`, `MenuGroup` with `MenuGroupLabel`, and `MenuRadioGroup` with `MenuRadioItem`.\n          - level: should\n            refines:\n              - to: context-menu#also-elsewhere\n              - to: context-menu#same-items\n            statement: Write the items once, in a component of their own, and render it in both the `ContextMenuPopup` and a `MenuPopup` opened by an `IconButton` with `DotsThree`.\n    uses:\n      - to: menu\n      - to: material.popover\n      - to: radius.md\n      - to: color.bg.muted\n      - to: motion.duration.base\n    alternatives:\n      - to: menu\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "context-menu",
+            "name": "Context menu",
+            "description": "The actions for one thing, opened where it is with a right click or a long press, like a canvas card, a row or a frame. It holds Menu's items, so it reads and works like any other menu.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "overlay",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Context Menu, on Base UI's Context Menu, which shares Menu's popup and items."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/context-menu.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { ContextMenu, ContextMenuTrigger, ContextMenuPopup, MenuItem, MenuSeparator } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Item icon",
+                "description": "An icon before an item's label, as in Menu."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Item meta",
+                "description": "Quiet text at the end of an item, like a shortcut."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "destructive",
+                "name": "Destructive item",
+                "description": "A red item, for deleting or archiving. Last, after a separator."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "radio",
+                "name": "Choice items",
+                "description": "Items in a radio group, with a check on the current one, like a canvas's status."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "group",
+                "name": "Groups",
+                "description": "Items under a small label, split by separators."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "Fades in at the pointer, or at the trigger after a long press, and moves in to stay on screen. Escape, a pick or a click outside closes it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "highlighted",
+                "name": "Highlighted item",
+                "description": "The item under the pointer or the arrow keys gets a muted fill."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled item",
+                "description": "Gray, and does nothing when picked. The arrow keys still reach it, so screen readers announce it."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a context menu has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Opening",
+                    "items": [
+                      {
+                        "label": "Right click",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Long press on a touch screen"
+                      },
+                      {
+                        "label": "Near the window's edge",
+                        "example": "rows"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Items",
+                    "items": [
+                      {
+                        "label": "Item icon",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Item meta",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Destructive item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Choice items",
+                        "example": "rows"
+                      },
+                      {
+                        "label": "Groups",
+                        "example": "rows"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Highlighted item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Disabled item",
+                        "example": "actions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Arrow keys move between items, and wrap at the ends"
+                      },
+                      {
+                        "label": "Enter or Space picks the highlighted item"
+                      },
+                      {
+                        "label": "Escape closes it"
+                      },
+                      {
+                        "label": "A More button on the same thing opens the same items from the keyboard"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "trigger",
+                    "definition": "The thing the menu acts on, like a card or a row, styled and sized as it would be anyway."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "Menu's: `bg-primary`, `rounded-md`, `material-popover`, 4px padding, as wide as its items. It opens at the pointer."
+                  },
+                  {
+                    "term": "items",
+                    "definition": "Menu's items, group labels and separators."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Use a context menu as a shortcut to the actions on one thing, like a canvas card, a table row or a frame."
+                  },
+                  {
+                    "id": "also-elsewhere",
+                    "level": "must",
+                    "statement": "Put every action somewhere else too, like a More button on the same thing. People who don't think to right click, and keyboard users, never see a context menu.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "id": "same-items",
+                    "level": "should",
+                    "statement": "Show the same items, in the same order, as the More button's menu."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it under ten items, with the destructive one last after a separator."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Replace the browser's own menu on text people copy or on links."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Wrap the thing in `ContextMenuTrigger`, with its own layout classes, and put Menu's parts in `ContextMenuPopup`, like `MenuItem`, `MenuSeparator`, `MenuGroup` with `MenuGroupLabel`, and `MenuRadioGroup` with `MenuRadioItem`."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "context-menu#also-elsewhere"
+                      },
+                      {
+                        "to": "context-menu#same-items"
+                      }
+                    ],
+                    "statement": "Write the items once, in a component of their own, and render it in both the `ContextMenuPopup` and a `MenuPopup` opened by an `IconButton` with `DotsThree`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "menu"
+              },
+              {
+                "to": "material.popover"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "color.bg.muted"
+              },
+              {
+                "to": "motion.duration.base"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "menu"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/dialog.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: dialog\n    name: Dialog\n    description: A focused task above the page, like connecting Claude or confirming a delete. The header, body and actions sit on a white card; an optional tray under it holds one message. The page behind is dimmed until it closes.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From Connect Claude in Paper (artboard 13), then \"Dialog · actions in the card\" and the in-context screens on the Components page.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/dialog.tsx\n    imports:\n      - platform: react\n        code: import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon tile\n        description: An icon tile before the title.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: One or two sentences under the title.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: Buttons at the end of the card, under the body, the main one last. Back goes first, on the left, in steps.\n      - kind: boolean\n        traitType: variant\n        id: tray\n        name: Tray\n        description: One message under the card, like a status, a warning or what can't be undone. It stays in view while the body scrolls. With nothing to say there's no tray, and the dialog is just the card.\n      - kind: enum\n        traitType: variant\n        id: tray-tone\n        name: Tray tone\n        description: The tray's color, like Badge's tones. A status color only when the message is a state.\n        values:\n          - id: neutral\n            description: The default. `bg-tertiary`, a primary title and secondary text. A note, a status line, key hints or steps.\n          - id: info\n            description: Blue. News, like a guest from outside slash.com.\n          - id: success\n            description: Green. Checks that passed.\n          - id: warning\n            description: Orange. Something to know before going on, like Claude still building a draft.\n          - id: danger\n            description: Red. What can't be undone.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: overlay\n            definition: \"`bg-overlay` over the whole page.\"\n          - term: popup\n            definition: \"`w-dialog`, `rounded-lg`, `material-modal`, as tall as the window at most. It clips the card's ring at its edges, so only the line above the tray shows.\"\n          - term: card\n            definition: \"`bg-primary`, `rounded-lg`, `material-small`. Holds the header, the body and the actions.\"\n          - term: header\n            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right.\n          - term: body\n            definition: The task. 16px at the sides and below. It scrolls when the dialog is taller than the window.\n          - term: actions\n            definition: Optional. Buttons at the end, 8px apart, 16px at the sides and below. With no body they follow the header.\n          - term: tray\n            definition: \"Optional. Under the card, tucked 12px behind its bottom corners, 12px top and bottom and 16px at the sides, in `text-body-13`. A 16px icon in a 16 by 20 slot, an optional title in `text-body-13-medium`, and the text; or a row of your own. Neutral is `bg-tertiary`; a tone takes its status background and content color.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a side panel.\n          - level: must\n            statement: Title it with what it does, like \"Connect Claude\" or \"Delete canvas?\".\n          - level: must-not\n            statement: Open a dialog from a dialog.\n          - level: should\n            statement: Put the main action last, and Cancel before it. In steps, Back goes first, on the left.\n          - id: one-message\n            level: should\n            statement: Put at most one message in the tray, a sentence or two that matter before the main action, like a status or a warning. Leave the tray out when there's nothing to say.\n          - id: tray-tone-is-state\n            level: must\n            statement: Give the tray a status tone only when its message is a state, and an icon that says the same thing. Everything else is neutral.\n          - level: should-not\n            statement: Put actions or form fields in the tray. A link at the end of a status line is fine.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Use `DialogPopup` with `title`, then `DialogBody`, `DialogActions` and an optional `DialogTray`, as its direct children. Use `DialogClose render={<Button variant=\"ghost\">Cancel</Button>}` for a cancel button.\n          - level: must\n            refines:\n              - to: dialog#tray-tone-is-state\n            statement: Set `tone` on `DialogTray` only for a state, and pass a matching icon, like `tone=\"warning\" icon={<Warning />}`. Never color the tray with `className`.\n          - level: should\n            statement: For a delete confirmation, leave out the body; the actions' last button is `variant=\"danger-bold\"` and says what it deletes, the button that opened the dialog is `variant=\"danger\"`, and a `tone=\"danger\"` tray says what can't be undone.\n          - level: should\n            refines:\n              - to: dialog#one-message\n            statement: For a message, pass `icon`, an optional `title` and the text as children. For a row of your own, like a status dot, its text and a link, leave out `title` and pass the row as children.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: material.modal\n      - to: material.small\n      - to: radius.lg\n      - to: size.dialog\n      - to: color.bg.overlay\n      - to: color.bg.primary\n      - to: color.bg.tertiary\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: dialog\n    name: Dialog\n    description: A focused task above the page, like connecting Claude or confirming a delete. The header, body and actions sit on a white card; an optional tray under it holds one message. The page behind is dimmed until it closes.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From Connect Claude in Paper (artboard 13), then \"Dialog · actions in the card\" and the in-context screens on the Components page.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/dialog.tsx\n    imports:\n      - platform: react\n        code: import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon tile\n        description: An icon tile before the title.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: One or two sentences under the title.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: Buttons at the end of the card, under the body, the main one last. Back goes first, on the left, in steps.\n      - kind: boolean\n        traitType: variant\n        id: tray\n        name: Tray\n        description: One message under the card, like a status, a warning or what can't be undone. It stays in view while the body scrolls. With nothing to say there's no tray, and the dialog is just the card.\n      - kind: enum\n        traitType: variant\n        id: tray-tone\n        name: Tray tone\n        description: The tray's color, like Badge's tones. A status color only when the message is a state.\n        values:\n          - id: neutral\n            description: The default. `bg-tertiary`, a primary title and secondary text. A note, a status line, key hints or steps.\n          - id: info\n            description: Blue. News, like a guest from outside slash.com.\n          - id: success\n            description: Green. Checks that passed.\n          - id: warning\n            description: Orange. Something to know before going on, like Claude still building a draft.\n          - id: danger\n            description: Red. What can't be undone.\n      - kind: boolean\n        traitType: variant\n        id: alert\n        name: Alert\n        description: Asks to confirm something that can't be undone, like a delete. It has no close button and a click outside doesn't close it, so the answer comes from its buttons or Escape. Screen readers announce it as an alert dialog.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it; an alert dialog closes only from its buttons or Escape.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: overlay\n            definition: \"`bg-overlay` over the whole page.\"\n          - term: popup\n            definition: \"`w-dialog`, `rounded-lg`, `material-modal`, as tall as the window at most. It clips the card's ring at its edges, so only the line above the tray shows.\"\n          - term: card\n            definition: \"`bg-primary`, `rounded-lg`, `material-small`. Holds the header, the body and the actions.\"\n          - term: header\n            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right; an alert dialog has no close button, and 16px on the right.\n          - term: body\n            definition: The task. 16px at the sides and below. It scrolls when the dialog is taller than the window.\n          - term: actions\n            definition: Optional. Buttons at the end, 8px apart, 16px at the sides and below. With no body they follow the header.\n          - term: tray\n            definition: \"Optional. Under the card, tucked 12px behind its bottom corners, 12px top and bottom and 16px at the sides, in `text-body-13`. A 16px icon in a 16 by 20 slot, an optional title in `text-body-13-medium`, and the text; or a row of your own. Neutral is `bg-tertiary`; a tone takes its status background and content color.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a drawer.\n          - id: alert\n            level: should\n            statement: Make a dialog that confirms something that can't be undone, like a delete, an alert dialog. It has no close button and a click outside doesn't close it, so a stray click can't decide for anyone.\n          - level: should-not\n            statement: Make a dialog an alert dialog when it holds a task, like a form. Closing it loses nothing that can't be done again.\n          - level: must\n            statement: Title it with what it does, like \"Connect Claude\" or \"Delete canvas?\".\n          - level: must-not\n            statement: Open a dialog from a dialog.\n          - level: should\n            statement: Put the main action last, and Cancel before it. In steps, Back goes first, on the left.\n          - id: one-message\n            level: should\n            statement: Put at most one message in the tray, a sentence or two that matter before the main action, like a status or a warning. Leave the tray out when there's nothing to say.\n          - id: tray-tone-is-state\n            level: must\n            statement: Give the tray a status tone only when its message is a state, and an icon that says the same thing. Everything else is neutral.\n          - level: should-not\n            statement: Put actions or form fields in the tray. A link at the end of a status line is fine.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Use `DialogPopup` with `title`, then `DialogBody`, `DialogActions` and an optional `DialogTray`, as its direct children. Use `DialogClose render={<Button variant=\"ghost\">Cancel</Button>}` for a cancel button.\n          - level: must\n            refines:\n              - to: dialog#tray-tone-is-state\n            statement: Set `tone` on `DialogTray` only for a state, and pass a matching icon, like `tone=\"warning\" icon={<Warning />}`. Never color the tray with `className`.\n          - level: should\n            refines:\n              - to: dialog#alert\n            statement: For a delete confirmation, pass `alert` to `Dialog` and leave out the body; the actions' last button is `variant=\"danger-bold\"` and says what it deletes, the button that opened the dialog is `variant=\"danger\"`, and a `tone=\"danger\"` tray says what can't be undone.\n          - level: should\n            refines:\n              - to: dialog#one-message\n            statement: For a message, pass `icon`, an optional `title` and the text as children. For a row of your own, like a status dot, its text and a link, leave out `title` and pass the row as children.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: material.modal\n      - to: material.small\n      - to: radius.lg\n      - to: size.dialog\n      - to: color.bg.overlay\n      - to: color.bg.primary\n      - to: color.bg.tertiary\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n    alternatives:\n      - to: drawer\n      - to: popover\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -3144,10 +3437,17 @@
               },
               {
                 "kind": "boolean",
+                "traitType": "variant",
+                "id": "alert",
+                "name": "Alert",
+                "description": "Asks to confirm something that can't be undone, like a delete. It has no close button and a click outside doesn't close it, so the answer comes from its buttons or Escape. Screen readers announce it as an alert dialog."
+              },
+              {
+                "kind": "boolean",
                 "traitType": "state",
                 "id": "open",
                 "name": "Open",
-                "description": "The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it."
+                "description": "The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it; an alert dialog closes only from its buttons or Escape."
               }
             ],
             "sections": [
@@ -3171,7 +3471,7 @@
                   },
                   {
                     "term": "header",
-                    "definition": "Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right."
+                    "definition": "Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right; an alert dialog has no close button, and 16px on the right."
                   },
                   {
                     "term": "body",
@@ -3194,7 +3494,16 @@
                 "items": [
                   {
                     "level": "should",
-                    "statement": "Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a side panel."
+                    "statement": "Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a drawer."
+                  },
+                  {
+                    "id": "alert",
+                    "level": "should",
+                    "statement": "Make a dialog that confirms something that can't be undone, like a delete, an alert dialog. It has no close button and a click outside doesn't close it, so a stray click can't decide for anyone."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Make a dialog an alert dialog when it holds a task, like a form. Closing it loses nothing that can't be done again."
                   },
                   {
                     "level": "must",
@@ -3244,7 +3553,12 @@
                   },
                   {
                     "level": "should",
-                    "statement": "For a delete confirmation, leave out the body; the actions' last button is `variant=\"danger-bold\"` and says what it deletes, the button that opened the dialog is `variant=\"danger\"`, and a `tone=\"danger\"` tray says what can't be undone."
+                    "refines": [
+                      {
+                        "to": "dialog#alert"
+                      }
+                    ],
+                    "statement": "For a delete confirmation, pass `alert` to `Dialog` and leave out the body; the actions' last button is `variant=\"danger-bold\"` and says what it deletes, the button that opened the dialog is `variant=\"danger\"`, and a `tone=\"danger\"` tray says what can't be undone."
                   },
                   {
                     "level": "should",
@@ -3300,6 +3614,312 @@
               },
               {
                 "to": "color.bg.danger"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "drawer"
+              },
+              {
+                "to": "popover"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/drawer.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: drawer\n    name: Drawer\n    description: A side sheet that slides in from the right, above the page, for a longer look or a longer task without leaving it, like a canvas's details or a table's filters. The page behind is dimmed until it closes.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Sheet, on Base UI's Drawer with its swipe to dismiss. The header and close button are Dialog's; it sits in the app shell's 6px gutter, like another panel.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/drawer.tsx\n    imports:\n      - platform: react\n        code: import { Drawer, DrawerTrigger, DrawerPopup, DrawerBody, DrawerActions, DrawerClose } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: One line under the title, like what it belongs to.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: Buttons along the bottom, above a divider, the main one last. A drawer that only shows things has none.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width. It's never wider than the window.\n        values:\n          - id: md\n            description: The default. A detail panel's width, 320px, for details and lists.\n          - id: lg\n            description: A dialog's width, 520px, for a form or a table.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Slides in from the right as the overlay fades in, and focus moves into it. Escape, the close button or a click outside closes it. With reduced motion it fades.\n      - kind: boolean\n        traitType: state\n        id: swiping\n        name: Swiping\n        description: On a touch screen it follows a swipe to the right, the overlay fading with it, and closes past halfway.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a drawer has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Content\n            items:\n              - { label: Title, example: details }\n              - { label: Description, example: details }\n              - { label: Actions, example: form }\n              - { label: No actions, example: details }\n              - { label: Long content scrolls, example: history }\n          - label: Sizes\n            items:\n              - { label: md, example: details }\n              - { label: lg, example: form }\n          - label: States\n            items:\n              - { label: Open, example: details }\n              - label: Swiping\n              - label: Reduced motion\n          - label: Keyboard\n            items:\n              - label: Focus moves into the drawer when it opens\n              - label: Tab stays inside it while it's open\n              - label: Escape closes it, and focus goes back to the trigger\n          - label: Errors\n            items:\n              - { label: None; a form inside shows its own, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: overlay\n            definition: \"`bg-overlay` over the whole page. It fades with a swipe.\"\n          - term: popup\n            definition: \"`w-panel` or `w-dialog`, `rounded-lg`, `material-modal`, `bg-primary`. 6px from the window's top, right and bottom, like the app shell's panels.\"\n          - term: header\n            definition: The title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right.\n          - term: body\n            definition: Takes the height that's left and scrolls. 16px at the sides and below, 16px between its parts.\n          - term: actions\n            definition: Optional. Buttons at the end, 8px apart, 12px above and below and 16px at the sides, above a `border-divider-secondary` line.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a drawer to look at or change one thing in more depth while the page stays in view behind it, like a canvas's details, its history or a table's filters. For a short task that has to finish first, use a dialog.\n          - level: must\n            statement: Title it with what it shows, like the canvas's name or \"Filters\".\n          - level: should\n            statement: Put Cancel, then the main action last, along the bottom. A drawer that only shows things has no actions; its close button is enough.\n          - id: size\n            level: should\n            statement: Leave it at md for details and lists. Make it lg for a form or a table that needs the room.\n          - level: must-not\n            statement: Open a drawer from a drawer. Change what it shows, or go to a page.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Use `DrawerPopup` with `title`, then `DrawerBody` and an optional `DrawerActions`, as its direct children. Render the trigger through `DrawerTrigger`'s `render` prop, and Cancel as `DrawerClose render={<Button variant=\"ghost\">Cancel</Button>}`.\n          - level: should\n            refines:\n              - to: drawer#size\n            statement: Pass `size=\"lg\"` for a form or a table; leave it out for details.\n          - level: should\n            statement: For a form, put a `Form` with an `id` in `DrawerBody`, and give the save button `type=\"submit\"` and `form` with that id, so it submits from the actions.\n    uses:\n      - to: icon-button\n      - to: button\n      - to: material.modal\n      - to: radius.lg\n      - to: size.panel\n      - to: size.dialog\n      - to: color.bg.overlay\n      - to: color.bg.primary\n      - to: color.divider.secondary\n      - to: motion.duration.base\n    alternatives:\n      - to: dialog\n      - to: popover\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "drawer",
+            "name": "Drawer",
+            "description": "A side sheet that slides in from the right, above the page, for a longer look or a longer task without leaving it, like a canvas's details or a table's filters. The page behind is dimmed until it closes.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "overlay",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Sheet, on Base UI's Drawer with its swipe to dismiss. The header and close button are Dialog's; it sits in the app shell's 6px gutter, like another panel."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/drawer.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Drawer, DrawerTrigger, DrawerPopup, DrawerBody, DrawerActions, DrawerClose } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "description",
+                "name": "Description",
+                "description": "One line under the title, like what it belongs to."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "actions",
+                "name": "Actions",
+                "description": "Buttons along the bottom, above a divider, the main one last. A drawer that only shows things has none."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Its width. It's never wider than the window.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "The default. A detail panel's width, 320px, for details and lists."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "A dialog's width, 520px, for a form or a table."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "Slides in from the right as the overlay fades in, and focus moves into it. Escape, the close button or a click outside closes it. With reduced motion it fades."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "swiping",
+                "name": "Swiping",
+                "description": "On a touch screen it follows a swipe to the right, the overlay fading with it, and closes past halfway."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a drawer has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Title",
+                        "example": "details"
+                      },
+                      {
+                        "label": "Description",
+                        "example": "details"
+                      },
+                      {
+                        "label": "Actions",
+                        "example": "form"
+                      },
+                      {
+                        "label": "No actions",
+                        "example": "details"
+                      },
+                      {
+                        "label": "Long content scrolls",
+                        "example": "history"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "md",
+                        "example": "details"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "form"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "details"
+                      },
+                      {
+                        "label": "Swiping"
+                      },
+                      {
+                        "label": "Reduced motion"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Focus moves into the drawer when it opens"
+                      },
+                      {
+                        "label": "Tab stays inside it while it's open"
+                      },
+                      {
+                        "label": "Escape closes it, and focus goes back to the trigger"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; a form inside shows its own",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "overlay",
+                    "definition": "`bg-overlay` over the whole page. It fades with a swipe."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "`w-panel` or `w-dialog`, `rounded-lg`, `material-modal`, `bg-primary`. 6px from the window's top, right and bottom, like the app shell's panels."
+                  },
+                  {
+                    "term": "header",
+                    "definition": "The title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right."
+                  },
+                  {
+                    "term": "body",
+                    "definition": "Takes the height that's left and scrolls. 16px at the sides and below, 16px between its parts."
+                  },
+                  {
+                    "term": "actions",
+                    "definition": "Optional. Buttons at the end, 8px apart, 12px above and below and 16px at the sides, above a `border-divider-secondary` line."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a drawer to look at or change one thing in more depth while the page stays in view behind it, like a canvas's details, its history or a table's filters. For a short task that has to finish first, use a dialog."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Title it with what it shows, like the canvas's name or \"Filters\"."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put Cancel, then the main action last, along the bottom. A drawer that only shows things has no actions; its close button is enough."
+                  },
+                  {
+                    "id": "size",
+                    "level": "should",
+                    "statement": "Leave it at md for details and lists. Make it lg for a form or a table that needs the room."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Open a drawer from a drawer. Change what it shows, or go to a page."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Use `DrawerPopup` with `title`, then `DrawerBody` and an optional `DrawerActions`, as its direct children. Render the trigger through `DrawerTrigger`'s `render` prop, and Cancel as `DrawerClose render={<Button variant=\"ghost\">Cancel</Button>}`."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "drawer#size"
+                      }
+                    ],
+                    "statement": "Pass `size=\"lg\"` for a form or a table; leave it out for details."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a form, put a `Form` with an `id` in `DrawerBody`, and give the save button `type=\"submit\"` and `form` with that id, so it submits from the actions."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "button"
+              },
+              {
+                "to": "material.modal"
+              },
+              {
+                "to": "radius.lg"
+              },
+              {
+                "to": "size.panel"
+              },
+              {
+                "to": "size.dialog"
+              },
+              {
+                "to": "color.bg.overlay"
+              },
+              {
+                "to": "color.bg.primary"
+              },
+              {
+                "to": "color.divider.secondary"
+              },
+              {
+                "to": "motion.duration.base"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "dialog"
+              },
+              {
+                "to": "popover"
               }
             ]
           }
@@ -3882,6 +4502,273 @@
               },
               {
                 "to": "alert"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/hover-card.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: hover-card\n    name: Hover card\n    description: A preview of what a link points to, shown while the pointer rests on it or it has focus, like a person's role in a comment or a canvas's latest version. It only adds to the link.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Hover Card, on Base UI's Preview Card and its usage guidelines. The surface is Popover's.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/hover-card.tsx\n    imports:\n      - platform: react\n        code: import { HoverCard, HoverCardTrigger, HoverCardPopup } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: Where it opens. Flips if there's no room.\n        values:\n          - id: bottom\n            description: The default, lined up with the link's start.\n          - id: top\n            description: Above, like for a link near the bottom of a panel.\n          - id: left\n            description: To the left.\n          - id: right\n            description: To the right, like for a link in a sidebar.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Fades in after the pointer rests on the link for 600ms, or when it gets focus, and fades out 300ms after the pointer leaves both. The link's underline darkens while it's open.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The link takes the system's focus ring, and the card opens.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a hover card has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Content\n            items:\n              - { label: A person, example: person }\n              - { label: A canvas, example: canvas }\n              - { label: Inline in a sentence, example: person }\n          - label: Sides\n            items:\n              - { label: bottom, example: sides }\n              - { label: top, example: sides }\n              - { label: left, example: sides }\n              - { label: right, example: sides }\n          - label: States\n            items:\n              - { label: Open, example: person }\n              - label: Keyboard focus\n              - { label: The pointer moves onto the card and it stays, example: canvas }\n          - label: Keyboard\n            items:\n              - label: Focus on the link opens it\n              - label: Moving focus away closes it\n              - label: Enter follows the link\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: A link in the text around it, `text-primary`, underlined in `border-primary` 3px below; the underline darkens on hover and while the card is open.\n          - term: popup\n            definition: \"`w-popover`, `bg-primary`, `rounded-md`, `material-popover`, 12px padding and 12px between its parts. 6px from the link.\"\n          - term: content\n            definition: An avatar or a thumbnail, a name, and a line or two of facts.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: supplementary\n            level: must\n            statement: Show only what's also on the page the link opens. Touch, keyboard and screen reader users can't reach what's in the card.\n            tags: [accessibility]\n          - level: should\n            statement: Use a hover card to show who or what a link points to before people follow it, like a person's role or a canvas's status.\n          - level: must-not\n            statement: Put buttons, links or form fields in a hover card. For content people act on, use a popover that opens on click.\n          - level: should\n            statement: Keep it short enough to take in at a glance, a name and a line or two.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: hover-card#supplementary\n            statement: Make `HoverCardTrigger` a real link with `href`, or `render={<Link href=\"…\" />}`, so following it shows everything the card does.\n          - level: should\n            statement: Put an `Avatar` or a thumbnail and the name in a row, then a line in `text-body-13` `text-secondary`, inside `HoverCardPopup`.\n    uses:\n      - to: avatar\n      - to: material.popover\n      - to: size.popover\n      - to: radius.md\n      - to: color.border.primary\n      - to: motion.duration.base\n    alternatives:\n      - to: popover\n      - to: tooltip\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "hover-card",
+            "name": "Hover card",
+            "description": "A preview of what a link points to, shown while the pointer rests on it or it has focus, like a person's role in a comment or a canvas's latest version. It only adds to the link.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "overlay",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Hover Card, on Base UI's Preview Card and its usage guidelines. The surface is Popover's."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/hover-card.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { HoverCard, HoverCardTrigger, HoverCardPopup } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "side",
+                "name": "Side",
+                "description": "Where it opens. Flips if there's no room.",
+                "values": [
+                  {
+                    "id": "bottom",
+                    "description": "The default, lined up with the link's start."
+                  },
+                  {
+                    "id": "top",
+                    "description": "Above, like for a link near the bottom of a panel."
+                  },
+                  {
+                    "id": "left",
+                    "description": "To the left."
+                  },
+                  {
+                    "id": "right",
+                    "description": "To the right, like for a link in a sidebar."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "Fades in after the pointer rests on the link for 600ms, or when it gets focus, and fades out 300ms after the pointer leaves both. The link's underline darkens while it's open."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The link takes the system's focus ring, and the card opens."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a hover card has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "A person",
+                        "example": "person"
+                      },
+                      {
+                        "label": "A canvas",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Inline in a sentence",
+                        "example": "person"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sides",
+                    "items": [
+                      {
+                        "label": "bottom",
+                        "example": "sides"
+                      },
+                      {
+                        "label": "top",
+                        "example": "sides"
+                      },
+                      {
+                        "label": "left",
+                        "example": "sides"
+                      },
+                      {
+                        "label": "right",
+                        "example": "sides"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "person"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "The pointer moves onto the card and it stays",
+                        "example": "canvas"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Focus on the link opens it"
+                      },
+                      {
+                        "label": "Moving focus away closes it"
+                      },
+                      {
+                        "label": "Enter follows the link"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "trigger",
+                    "definition": "A link in the text around it, `text-primary`, underlined in `border-primary` 3px below; the underline darkens on hover and while the card is open."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "`w-popover`, `bg-primary`, `rounded-md`, `material-popover`, 12px padding and 12px between its parts. 6px from the link."
+                  },
+                  {
+                    "term": "content",
+                    "definition": "An avatar or a thumbnail, a name, and a line or two of facts."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "supplementary",
+                    "level": "must",
+                    "statement": "Show only what's also on the page the link opens. Touch, keyboard and screen reader users can't reach what's in the card.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a hover card to show who or what a link points to before people follow it, like a person's role or a canvas's status."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Put buttons, links or form fields in a hover card. For content people act on, use a popover that opens on click."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it short enough to take in at a glance, a name and a line or two."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "hover-card#supplementary"
+                      }
+                    ],
+                    "statement": "Make `HoverCardTrigger` a real link with `href`, or `render={<Link href=\"…\" />}`, so following it shows everything the card does."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put an `Avatar` or a thumbnail and the name in a row, then a line in `text-body-13` `text-secondary`, inside `HoverCardPopup`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "avatar"
+              },
+              {
+                "to": "material.popover"
+              },
+              {
+                "to": "size.popover"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "color.border.primary"
+              },
+              {
+                "to": "motion.duration.base"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "popover"
+              },
+              {
+                "to": "tooltip"
               }
             ]
           }
@@ -11451,7 +12338,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -11613,7 +12500,17 @@
             "role": "component"
           },
           {
+            "href": "./components/context-menu.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/dialog.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/drawer.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
@@ -11629,6 +12526,11 @@
           },
           {
             "href": "./components/form.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/hover-card.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

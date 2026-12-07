@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: hover-card
+    name: Hover card
+    description: A preview of what a link points to, shown while the pointer rests on it or it has focus, like a person's role in a comment or a canvas's latest version. It only adds to the link.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Hover Card, on Base UI's Preview Card and its usage guidelines. The surface is Popover's.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/hover-card.tsx
+    imports:
+      - platform: react
+        code: import { HoverCard, HoverCardTrigger, HoverCardPopup } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: side
+        name: Side
+        description: Where it opens. Flips if there's no room.
+        values:
+          - id: bottom
+            description: The default, lined up with the link's start.
+          - id: top
+            description: Above, like for a link near the bottom of a panel.
+          - id: left
+            description: To the left.
+          - id: right
+            description: To the right, like for a link in a sidebar.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Fades in after the pointer rests on the link for 600ms, or when it gets focus, and fades out 300ms after the pointer leaves both. The link's underline darkens while it's open.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The link takes the system's focus ring, and the card opens.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a hover card has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Content
+            items:
+              - { label: A person, example: person }
+              - { label: A canvas, example: canvas }
+              - { label: Inline in a sentence, example: person }
+          - label: Sides
+            items:
+              - { label: bottom, example: sides }
+              - { label: top, example: sides }
+              - { label: left, example: sides }
+              - { label: right, example: sides }
+          - label: States
+            items:
+              - { label: Open, example: person }
+              - label: Keyboard focus
+              - { label: The pointer moves onto the card and it stays, example: canvas }
+          - label: Keyboard
+            items:
+              - label: Focus on the link opens it
+              - label: Moving focus away closes it
+              - label: Enter follows the link
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: trigger
+            definition: A link in the text around it, `text-primary`, underlined in `border-primary` 3px below; the underline darkens on hover and while the card is open.
+          - term: popup
+            definition: "`w-popover`, `bg-primary`, `rounded-md`, `material-popover`, 12px padding and 12px between its parts. 6px from the link."
+          - term: content
+            definition: An avatar or a thumbnail, a name, and a line or two of facts.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: supplementary
+            level: must
+            statement: Show only what's also on the page the link opens. Touch, keyboard and screen reader users can't reach what's in the card.
+            tags: [accessibility]
+          - level: should
+            statement: Use a hover card to show who or what a link points to before people follow it, like a person's role or a canvas's status.
+          - level: must-not
+            statement: Put buttons, links or form fields in a hover card. For content people act on, use a popover that opens on click.
+          - level: should
+            statement: Keep it short enough to take in at a glance, a name and a line or two.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: hover-card#supplementary
+            statement: Make `HoverCardTrigger` a real link with `href`, or `render={<Link href="…" />}`, so following it shows everything the card does.
+          - level: should
+            statement: Put an `Avatar` or a thumbnail and the name in a row, then a line in `text-body-13` `text-secondary`, inside `HoverCardPopup`.
+    uses:
+      - to: avatar
+      - to: material.popover
+      - to: size.popover
+      - to: radius.md
+      - to: color.border.primary
+      - to: motion.duration.base
+    alternatives:
+      - to: popover
+      - to: tooltip

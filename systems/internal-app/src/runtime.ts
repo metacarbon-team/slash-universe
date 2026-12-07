@@ -32,6 +32,7 @@ export {
 } from "./components/canvas-playground";
 export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from "./components/checkbox";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
+export { ContextMenu, ContextMenuPopup, ContextMenuTrigger, type ContextMenuPopupProps } from "./components/context-menu";
 export {
   Comment,
   CommentPin,
@@ -53,11 +54,23 @@ export {
   DialogTrigger,
   dialogTrayStyles,
   type DialogPopupProps,
+  type DialogProps,
   type DialogTrayProps,
 } from "./components/dialog";
+export {
+  Drawer,
+  DrawerActions,
+  DrawerBody,
+  DrawerClose,
+  DrawerPopup,
+  DrawerTrigger,
+  type DrawerPopupProps,
+  type DrawerProps,
+} from "./components/drawer";
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
 export { Field, Fieldset, type FieldProps, type FieldsetProps } from "./components/field";
 export { Form, type FormProps, type FormValues } from "./components/form";
+export { HoverCard, HoverCardPopup, HoverCardTrigger, type HoverCardPopupProps } from "./components/hover-card";
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { Input, type InputProps } from "./components/input";
 export {

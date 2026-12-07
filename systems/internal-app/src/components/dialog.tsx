@@ -18,16 +18,44 @@
 //       <DialogTray tone="warning" icon={<Warning />} title="Claude is still building a draft">…</DialogTray>
 //     </DialogPopup>
 //   </Dialog>
+//
+// An alert dialog asks to confirm something that can't be undone. It has no close button and a click
+// outside doesn't close it, so the answer comes from its buttons or Escape:
+//
+//   <Dialog alert>
+//     <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />
+//     <DialogPopup title="Delete Billing settings?" description="Its 4 versions and 12 comments go too. You can't undo this.">
+//       <DialogActions>
+//         <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+//         <Button variant="danger-bold" onClick={remove}>Delete canvas</Button>
+//       </DialogActions>
+//     </DialogPopup>
+//   </Dialog>
 
+import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { X } from "@phosphor-icons/react";
-import { Children, isValidElement, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, type ReactNode } from "react";
 import { popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { Avatar } from "./avatar";
 import { IconButton } from "./icon-button";
 
-export const Dialog = Base.Root;
+const AlertContext = createContext(false);
+
+export type DialogProps = Base.Root.Props & {
+  /** Confirms something that can't be undone: role="alertdialog", no close button, and a click outside doesn't close it. */
+  alert?: boolean;
+};
+
+export function Dialog({ alert = false, ...props }: DialogProps) {
+  return (
+    <AlertContext.Provider value={alert}>
+      {alert ? <AlertDialog.Root {...(props as AlertDialog.Root.Props)} /> : <Base.Root {...props} />}
+    </AlertContext.Provider>
+  );
+}
+
 export const DialogTrigger = Base.Trigger;
 export const DialogClose = Base.Close;
 
@@ -44,6 +72,7 @@ export type DialogPopupProps = {
 };
 
 export function DialogPopup({ title, description, icon, children, className }: DialogPopupProps) {
+  const alert = useContext(AlertContext);
   // The tray sits under the card, so it's pulled out of the children; everything else goes on the card.
   const items = Children.toArray(children);
   const tray = items.filter((c) => isValidElement(c) && c.type === DialogTray);
@@ -59,13 +88,14 @@ export function DialogPopup({ title, description, icon, children, className }: D
         >
           {/* Above the tray, which tucks 12px under its bottom corners. */}
           <div className="relative z-10 flex min-h-0 flex-col rounded-lg bg-primary material-small">
-            <div className="flex shrink-0 items-start gap-3 py-4 pr-3 pl-4">
+            {/* Without the close button, the header keeps the same inset on both sides. */}
+            <div className={cn("flex shrink-0 items-start gap-3 py-4 pl-4", alert ? "pr-4" : "pr-3")}>
               {icon ? <Avatar icon={icon} shape="square" size="md" /> : null}
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <Base.Title className="text-heading-16-semibold">{title}</Base.Title>
                 {description ? <Base.Description className="text-body-13 text-secondary">{description}</Base.Description> : null}
               </div>
-              <Base.Close render={<IconButton icon={<X />} label="Close" size="sm" tooltip={false} />} />
+              {alert ? null : <Base.Close render={<IconButton icon={<X />} label="Close" size="sm" tooltip={false} />} />}
             </div>
             {card}
           </div>

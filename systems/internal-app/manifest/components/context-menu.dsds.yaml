@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: context-menu
+    name: Context menu
+    description: The actions for one thing, opened where it is with a right click or a long press, like a canvas card, a row or a frame. It holds Menu's items, so it reads and works like any other menu.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Context Menu, on Base UI's Context Menu, which shares Menu's popup and items.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/context-menu.tsx
+    imports:
+      - platform: react
+        code: import { ContextMenu, ContextMenuTrigger, ContextMenuPopup, MenuItem, MenuSeparator } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Item icon
+        description: An icon before an item's label, as in Menu.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Item meta
+        description: Quiet text at the end of an item, like a shortcut.
+      - kind: boolean
+        traitType: variant
+        id: destructive
+        name: Destructive item
+        description: A red item, for deleting or archiving. Last, after a separator.
+      - kind: boolean
+        traitType: variant
+        id: radio
+        name: Choice items
+        description: Items in a radio group, with a check on the current one, like a canvas's status.
+      - kind: boolean
+        traitType: variant
+        id: group
+        name: Groups
+        description: Items under a small label, split by separators.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Fades in at the pointer, or at the trigger after a long press, and moves in to stay on screen. Escape, a pick or a click outside closes it.
+      - kind: boolean
+        traitType: state
+        id: highlighted
+        name: Highlighted item
+        description: The item under the pointer or the arrow keys gets a muted fill.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled item
+        description: Gray, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a context menu has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Opening
+            items:
+              - { label: Right click, example: actions }
+              - label: Long press on a touch screen
+              - { label: Near the window's edge, example: rows }
+          - label: Items
+            items:
+              - { label: Item icon, example: actions }
+              - { label: Item meta, example: actions }
+              - { label: Destructive item, example: actions }
+              - { label: Choice items, example: rows }
+              - { label: Groups, example: rows }
+          - label: States
+            items:
+              - { label: Open, example: actions }
+              - { label: Highlighted item, example: actions }
+              - { label: Disabled item, example: actions }
+          - label: Keyboard
+            items:
+              - label: Arrow keys move between items, and wrap at the ends
+              - label: Enter or Space picks the highlighted item
+              - label: Escape closes it
+              - label: A More button on the same thing opens the same items from the keyboard
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: trigger
+            definition: The thing the menu acts on, like a card or a row, styled and sized as it would be anyway.
+          - term: popup
+            definition: "Menu's: `bg-primary`, `rounded-md`, `material-popover`, 4px padding, as wide as its items. It opens at the pointer."
+          - term: items
+            definition: Menu's items, group labels and separators.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a context menu as a shortcut to the actions on one thing, like a canvas card, a table row or a frame.
+          - id: also-elsewhere
+            level: must
+            statement: Put every action somewhere else too, like a More button on the same thing. People who don't think to right click, and keyboard users, never see a context menu.
+            tags: [accessibility]
+          - id: same-items
+            level: should
+            statement: Show the same items, in the same order, as the More button's menu.
+          - level: should
+            statement: Keep it under ten items, with the destructive one last after a separator.
+          - level: must-not
+            statement: Replace the browser's own menu on text people copy or on links.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Wrap the thing in `ContextMenuTrigger`, with its own layout classes, and put Menu's parts in `ContextMenuPopup`, like `MenuItem`, `MenuSeparator`, `MenuGroup` with `MenuGroupLabel`, and `MenuRadioGroup` with `MenuRadioItem`.
+          - level: should
+            refines:
+              - to: context-menu#also-elsewhere
+              - to: context-menu#same-items
+            statement: Write the items once, in a component of their own, and render it in both the `ContextMenuPopup` and a `MenuPopup` opened by an `IconButton` with `DotsThree`.
+    uses:
+      - to: menu
+      - to: material.popover
+      - to: radius.md
+      - to: color.bg.muted
+      - to: motion.duration.base
+    alternatives:
+      - to: menu

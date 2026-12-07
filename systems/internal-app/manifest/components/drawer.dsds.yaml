@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: drawer
+    name: Drawer
+    description: A side sheet that slides in from the right, above the page, for a longer look or a longer task without leaving it, like a canvas's details or a table's filters. The page behind is dimmed until it closes.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Sheet, on Base UI's Drawer with its swipe to dismiss. The header and close button are Dialog's; it sits in the app shell's 6px gutter, like another panel.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/drawer.tsx
+    imports:
+      - platform: react
+        code: import { Drawer, DrawerTrigger, DrawerPopup, DrawerBody, DrawerActions, DrawerClose } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: One line under the title, like what it belongs to.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: Buttons along the bottom, above a divider, the main one last. A drawer that only shows things has none.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Its width. It's never wider than the window.
+        values:
+          - id: md
+            description: The default. A detail panel's width, 320px, for details and lists.
+          - id: lg
+            description: A dialog's width, 520px, for a form or a table.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Slides in from the right as the overlay fades in, and focus moves into it. Escape, the close button or a click outside closes it. With reduced motion it fades.
+      - kind: boolean
+        traitType: state
+        id: swiping
+        name: Swiping
+        description: On a touch screen it follows a swipe to the right, the overlay fading with it, and closes past halfway.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a drawer has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Content
+            items:
+              - { label: Title, example: details }
+              - { label: Description, example: details }
+              - { label: Actions, example: form }
+              - { label: No actions, example: details }
+              - { label: Long content scrolls, example: history }
+          - label: Sizes
+            items:
+              - { label: md, example: details }
+              - { label: lg, example: form }
+          - label: States
+            items:
+              - { label: Open, example: details }
+              - label: Swiping
+              - label: Reduced motion
+          - label: Keyboard
+            items:
+              - label: Focus moves into the drawer when it opens
+              - label: Tab stays inside it while it's open
+              - label: Escape closes it, and focus goes back to the trigger
+          - label: Errors
+            items:
+              - { label: None; a form inside shows its own, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: overlay
+            definition: "`bg-overlay` over the whole page. It fades with a swipe."
+          - term: popup
+            definition: "`w-panel` or `w-dialog`, `rounded-lg`, `material-modal`, `bg-primary`. 6px from the window's top, right and bottom, like the app shell's panels."
+          - term: header
+            definition: The title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right.
+          - term: body
+            definition: Takes the height that's left and scrolls. 16px at the sides and below, 16px between its parts.
+          - term: actions
+            definition: Optional. Buttons at the end, 8px apart, 12px above and below and 16px at the sides, above a `border-divider-secondary` line.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a drawer to look at or change one thing in more depth while the page stays in view behind it, like a canvas's details, its history or a table's filters. For a short task that has to finish first, use a dialog.
+          - level: must
+            statement: Title it with what it shows, like the canvas's name or "Filters".
+          - level: should
+            statement: Put Cancel, then the main action last, along the bottom. A drawer that only shows things has no actions; its close button is enough.
+          - id: size
+            level: should
+            statement: Leave it at md for details and lists. Make it lg for a form or a table that needs the room.
+          - level: must-not
+            statement: Open a drawer from a drawer. Change what it shows, or go to a page.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Use `DrawerPopup` with `title`, then `DrawerBody` and an optional `DrawerActions`, as its direct children. Render the trigger through `DrawerTrigger`'s `render` prop, and Cancel as `DrawerClose render={<Button variant="ghost">Cancel</Button>}`.
+          - level: should
+            refines:
+              - to: drawer#size
+            statement: Pass `size="lg"` for a form or a table; leave it out for details.
+          - level: should
+            statement: For a form, put a `Form` with an `id` in `DrawerBody`, and give the save button `type="submit"` and `form` with that id, so it submits from the actions.
+    uses:
+      - to: icon-button
+      - to: button
+      - to: material.modal
+      - to: radius.lg
+      - to: size.panel
+      - to: size.dialog
+      - to: color.bg.overlay
+      - to: color.bg.primary
+      - to: color.divider.secondary
+      - to: motion.duration.base
+    alternatives:
+      - to: dialog
+      - to: popover

@@ -60,10 +60,15 @@ entries:
           - id: danger
             description: Red. What can't be undone.
       - kind: boolean
+        traitType: variant
+        id: alert
+        name: Alert
+        description: Asks to confirm something that can't be undone, like a delete. It has no close button and a click outside doesn't close it, so the answer comes from its buttons or Escape. Screen readers announce it as an alert dialog.
+      - kind: boolean
         traitType: state
         id: open
         name: Open
-        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it.
+        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it; an alert dialog closes only from its buttons or Escape.
     sections:
       - kind: definitions
         context: anatomy
@@ -77,7 +82,7 @@ entries:
           - term: card
             definition: "`bg-primary`, `rounded-lg`, `material-small`. Holds the header, the body and the actions."
           - term: header
-            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right.
+            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right; an alert dialog has no close button, and 16px on the right.
           - term: body
             definition: The task. 16px at the sides and below. It scrolls when the dialog is taller than the window.
           - term: actions
@@ -89,7 +94,12 @@ entries:
         title: How to use
         items:
           - level: should
-            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a side panel.
+            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a drawer.
+          - id: alert
+            level: should
+            statement: Make a dialog that confirms something that can't be undone, like a delete, an alert dialog. It has no close button and a click outside doesn't close it, so a stray click can't decide for anyone.
+          - level: should-not
+            statement: Make a dialog an alert dialog when it holds a task, like a form. Closing it loses nothing that can't be done again.
           - level: must
             statement: Title it with what it does, like "Connect Claude" or "Delete canvas?".
           - level: must-not
@@ -115,7 +125,9 @@ entries:
               - to: dialog#tray-tone-is-state
             statement: Set `tone` on `DialogTray` only for a state, and pass a matching icon, like `tone="warning" icon={<Warning />}`. Never color the tray with `className`.
           - level: should
-            statement: For a delete confirmation, leave out the body; the actions' last button is `variant="danger-bold"` and says what it deletes, the button that opened the dialog is `variant="danger"`, and a `tone="danger"` tray says what can't be undone.
+            refines:
+              - to: dialog#alert
+            statement: For a delete confirmation, pass `alert` to `Dialog` and leave out the body; the actions' last button is `variant="danger-bold"` and says what it deletes, the button that opened the dialog is `variant="danger"`, and a `tone="danger"` tray says what can't be undone.
           - level: should
             refines:
               - to: dialog#one-message
@@ -135,3 +147,6 @@ entries:
       - to: color.bg.success
       - to: color.bg.warning
       - to: color.bg.danger
+    alternatives:
+      - to: drawer
+      - to: popover
