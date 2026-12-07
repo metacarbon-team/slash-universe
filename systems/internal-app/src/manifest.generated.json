@@ -6704,6 +6704,428 @@
       }
     },
     {
+      "path": "manifest/components/frame.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: frame\n    name: Frame\n    description: One page of a prototype on a canvas's board, drawn small, with a label above it and a caption under it. Asleep it's a still picture; awake it runs and takes the pointer and the keys.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Taken out of the canvas board's own nodes (the Prototype and step frames, their chips and captions), after frames in Paper and Figma. Reviewers already pin comments to frames, so it keeps that name.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/frame.tsx\n    imports:\n      - platform: react\n        code: import { Frame, FrameCaption, FrameLabel, FrameScreen } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: state\n        name: State\n        description: How the screen looks while it's a still picture, once it's picked, and while it runs.\n        values:\n          - id: asleep\n            description: The default. A white page with a ring (`material-small`). A click on it is the board's.\n          - id: selected\n            description: Picked with the select tool. A blue ring, raised (`material-medium material-info`).\n          - id: awake\n            description: Running, and taking the pointer and the keys. The same blue ring as selected. One frame on a board at a time.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: The page isn't there yet. A pulsing Skeleton fills the screen, and the screen is `aria-busy`.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: A small tag above the screen, or on its own above a flow's row of frames. An icon for the kind of section, its title and a quiet count.\n      - kind: boolean\n        traitType: variant\n        id: overlay\n        name: Overlay\n        description: Content over the page that isn't clipped to it, like comment pins and their popups.\n      - kind: boolean\n        traitType: variant\n        id: index\n        name: Step number\n        description: The step's place in its flow, from 1, at the start of the caption in a column that keeps titles lined up.\n      - kind: boolean\n        traitType: state\n        id: current\n        name: Current step\n        description: The step the prototype is on. A play mark in place of its number, and its title in medium, primary.\n      - kind: boolean\n        traitType: state\n        id: live\n        name: Playing\n        description: The prototype is running. A green dot before a medium title, like \"Playing\", then where it's got to.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: Small icon buttons at the end of the caption, like Restart and Stop.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a frame has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Parts\n            items:\n              - { label: Label, example: prototype }\n              - { label: \"A label on its own, above a flow's row of frames\", example: steps }\n              - { label: \"The screen, 8 by 5, as wide as the frame\", example: states }\n              - { label: Overlay, example: overlay }\n          - label: States\n            items:\n              - { label: asleep, example: states }\n              - { label: selected, example: states }\n              - { label: awake, example: states }\n              - { label: Loading, example: states }\n              - { label: \"Hover: the frame's own action shows on the screen\", example: steps }\n          - label: Caption\n            items:\n              - { label: Step number, example: captions }\n              - { label: Current step, example: steps }\n              - { label: Playing, example: prototype }\n              - { label: Actions, example: captions }\n              - { label: \"Quiet words only, like the build it shows\", example: captions }\n          - label: Content\n            items:\n              - { label: \"Label: icon, title and a count\", example: labels }\n              - { label: \"Long titles truncate, in the label and the caption\", example: labels }\n          - label: Keyboard\n            items:\n              - { label: \"Tab reaches the buttons on the screen and in the caption, in reading order\", example: prototype }\n              - { label: \"Enter or Space presses them, like Play\", example: prototype }\n              - { label: \"The page inside stays out of the tab order until it's awake; the page that runs it does this\", none: true }\n          - label: Errors\n            items:\n              - { label: \"A page that can't load stays a placeholder; the canvas says why in its panel\", example: states }\n              - { label: \"An error inside the page shows inside the frame, as the prototype draws it\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: Frame\n            definition: \"Part. The column: label, screen and caption, 8px apart (`gap-2`). The board sets its width; 256px draws a 1280 by 800 page at a fifth.\"\n          - term: FrameLabel\n            definition: \"Part. 24px high, `rounded-sm`, `bg-primary`, `material-small`, 8px side padding, as wide as its content. A 12px icon in secondary, the title in `text-label-12-medium`, primary, and the count in `text-label-12`, tertiary, 6px apart.\"\n          - term: FrameScreen\n            definition: \"Part. 8 by 5, `rounded-sm`, `bg-primary`. Asleep, `material-small`; selected or awake, `material-medium material-info`.\"\n          - term: page\n            definition: \"Rendered. The screen's children, clipped to its corners. A Skeleton fills it while loading.\"\n          - term: overlay\n            definition: \"Slot on FrameScreen. Over the page and not clipped, so a comment's popup can open past the edge. It lets the pointer through; what's in it takes the pointer back.\"\n          - term: FrameCaption\n            definition: \"Part. A row under the screen, 6px gaps. The board sets its height: 16px for a step, 24px for a prototype with buttons.\"\n          - term: index\n            definition: \"Prop on FrameCaption. The step's number in `text-label-12-medium`, tertiary, tabular figures, in a 10px column. A filled 8px play mark in primary when the step is current.\"\n          - term: dot\n            definition: \"Rendered when the caption is live. 6px, `bg-success-solid`.\"\n          - term: title\n            definition: \"FrameCaption's children. `text-label-12`, secondary; medium and primary when current or live. Truncates.\"\n          - term: meta\n            definition: \"Slot on FrameCaption. `text-label-12`, tertiary. Takes the rest of the row and truncates.\"\n          - term: actions\n            definition: \"Slot on FrameCaption. IconButtons at `size=\\\"xs\\\"`, 24px, at the end.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-awake\n            level: must\n            statement: Keep one frame awake at a time. Waking another puts the first back to sleep, and it starts from its own step again when it wakes.\n          - id: ring\n            level: should\n            statement: Use the blue ring only for the frame people are looking at, the awake one or the ones they picked. Not for hover.\n          - id: labels\n            level: should\n            statement: Label a prototype's frame, and each flow once, above its row. Steps in a flow have a caption only, numbered from 1.\n          - id: hover-action\n            level: should\n            statement: Show a frame's own main action, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.\n          - level: should\n            statement: Keep a caption's buttons to the frame itself, like Restart, Zoom to it and Stop, and show them while it's awake.\n          - level: should\n            statement: Show loading until the page says it's ready, not an empty white screen.\n          - level: should-not\n            statement: Put the frame's title inside its screen. The page is the prototype's own; what it is goes in the label and the caption.\n          - id: names\n            level: must\n            statement: \"Give the page inside a title that says where it is, like \\\"Submit a receipt, step 2: Add a photo\\\", and give every button in the caption a label.\"\n            tags: [accessibility]\n          - level: must-not\n            statement: Show the current step or a playing prototype with color alone. The play mark, the dot and the words \"Playing\" say it too.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Set the width on `Frame`, with `className` or `style`. `FrameScreen` fills it at 8 by 5; don't give it a height.\"\n          - level: must\n            statement: \"Put the page, like an iframe, in `FrameScreen`'s children, and comment pins and their popups in `overlay`. Children are clipped to the corners; the overlay isn't, and lets the pointer through, so give what's in it `pointer-events-auto`.\"\n          - level: must\n            refines:\n              - to: frame#one-awake\n            statement: \"Pass `awake` to the frame that runs and `selected` to the ones the select tool picked. Pass `loading` until the page is ready; the screen shows a Skeleton in place of its children.\"\n          - level: must\n            statement: \"Pass `index` from 1 to a step's `FrameCaption`, and `current` while the prototype is on it. A playing prototype's caption is `live`, with \\\"Playing\\\" as its children and the step it's on as `meta`.\"\n          - level: must\n            refines:\n              - to: frame#names\n            statement: \"Pass `currentLabel` when \\\"The prototype is on this step\\\" doesn't fit, and `label` to each IconButton in `actions`.\"\n          - level: should\n            statement: \"On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them.\"\n          - level: should\n            refines:\n              - to: frame#labels\n            statement: \"Use `FrameLabel` on its own for a flow's label, with a `FlowArrow` icon and the step count as `meta`, like \\\"4 steps\\\".\"\n    uses:\n      - to: skeleton\n      - to: icon-button\n      - to: comments\n      - to: material.small\n      - to: material.medium\n      - to: radius.sm\n      - to: color.bg.primary\n      - to: color.bg.success-solid\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "frame",
+            "name": "Frame",
+            "description": "One page of a prototype on a canvas's board, drawn small, with a label above it and a caption under it. Asleep it's a still picture; awake it runs and takes the pointer and the keys.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Taken out of the canvas board's own nodes (the Prototype and step frames, their chips and captions), after frames in Paper and Figma. Reviewers already pin comments to frames, so it keeps that name."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/frame.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Frame, FrameCaption, FrameLabel, FrameScreen } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "state",
+                "name": "State",
+                "description": "How the screen looks while it's a still picture, once it's picked, and while it runs.",
+                "values": [
+                  {
+                    "id": "asleep",
+                    "description": "The default. A white page with a ring (`material-small`). A click on it is the board's."
+                  },
+                  {
+                    "id": "selected",
+                    "description": "Picked with the select tool. A blue ring, raised (`material-medium material-info`)."
+                  },
+                  {
+                    "id": "awake",
+                    "description": "Running, and taking the pointer and the keys. The same blue ring as selected. One frame on a board at a time."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "loading",
+                "name": "Loading",
+                "description": "The page isn't there yet. A pulsing Skeleton fills the screen, and the screen is `aria-busy`."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "A small tag above the screen, or on its own above a flow's row of frames. An icon for the kind of section, its title and a quiet count."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "overlay",
+                "name": "Overlay",
+                "description": "Content over the page that isn't clipped to it, like comment pins and their popups."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "index",
+                "name": "Step number",
+                "description": "The step's place in its flow, from 1, at the start of the caption in a column that keeps titles lined up."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "current",
+                "name": "Current step",
+                "description": "The step the prototype is on. A play mark in place of its number, and its title in medium, primary."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "live",
+                "name": "Playing",
+                "description": "The prototype is running. A green dot before a medium title, like \"Playing\", then where it's got to."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "actions",
+                "name": "Actions",
+                "description": "Small icon buttons at the end of the caption, like Restart and Stop."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a frame has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "prototype"
+                      },
+                      {
+                        "label": "A label on its own, above a flow's row of frames",
+                        "example": "steps"
+                      },
+                      {
+                        "label": "The screen, 8 by 5, as wide as the frame",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Overlay",
+                        "example": "overlay"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "asleep",
+                        "example": "states"
+                      },
+                      {
+                        "label": "selected",
+                        "example": "states"
+                      },
+                      {
+                        "label": "awake",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Loading",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Hover: the frame's own action shows on the screen",
+                        "example": "steps"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Caption",
+                    "items": [
+                      {
+                        "label": "Step number",
+                        "example": "captions"
+                      },
+                      {
+                        "label": "Current step",
+                        "example": "steps"
+                      },
+                      {
+                        "label": "Playing",
+                        "example": "prototype"
+                      },
+                      {
+                        "label": "Actions",
+                        "example": "captions"
+                      },
+                      {
+                        "label": "Quiet words only, like the build it shows",
+                        "example": "captions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Label: icon, title and a count",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Long titles truncate, in the label and the caption",
+                        "example": "labels"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab reaches the buttons on the screen and in the caption, in reading order",
+                        "example": "prototype"
+                      },
+                      {
+                        "label": "Enter or Space presses them, like Play",
+                        "example": "prototype"
+                      },
+                      {
+                        "label": "The page inside stays out of the tab order until it's awake; the page that runs it does this",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "A page that can't load stays a placeholder; the canvas says why in its panel",
+                        "example": "states"
+                      },
+                      {
+                        "label": "An error inside the page shows inside the frame, as the prototype draws it",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "Frame",
+                    "definition": "Part. The column: label, screen and caption, 8px apart (`gap-2`). The board sets its width; 256px draws a 1280 by 800 page at a fifth."
+                  },
+                  {
+                    "term": "FrameLabel",
+                    "definition": "Part. 24px high, `rounded-sm`, `bg-primary`, `material-small`, 8px side padding, as wide as its content. A 12px icon in secondary, the title in `text-label-12-medium`, primary, and the count in `text-label-12`, tertiary, 6px apart."
+                  },
+                  {
+                    "term": "FrameScreen",
+                    "definition": "Part. 8 by 5, `rounded-sm`, `bg-primary`. Asleep, `material-small`; selected or awake, `material-medium material-info`."
+                  },
+                  {
+                    "term": "page",
+                    "definition": "Rendered. The screen's children, clipped to its corners. A Skeleton fills it while loading."
+                  },
+                  {
+                    "term": "overlay",
+                    "definition": "Slot on FrameScreen. Over the page and not clipped, so a comment's popup can open past the edge. It lets the pointer through; what's in it takes the pointer back."
+                  },
+                  {
+                    "term": "FrameCaption",
+                    "definition": "Part. A row under the screen, 6px gaps. The board sets its height: 16px for a step, 24px for a prototype with buttons."
+                  },
+                  {
+                    "term": "index",
+                    "definition": "Prop on FrameCaption. The step's number in `text-label-12-medium`, tertiary, tabular figures, in a 10px column. A filled 8px play mark in primary when the step is current."
+                  },
+                  {
+                    "term": "dot",
+                    "definition": "Rendered when the caption is live. 6px, `bg-success-solid`."
+                  },
+                  {
+                    "term": "title",
+                    "definition": "FrameCaption's children. `text-label-12`, secondary; medium and primary when current or live. Truncates."
+                  },
+                  {
+                    "term": "meta",
+                    "definition": "Slot on FrameCaption. `text-label-12`, tertiary. Takes the rest of the row and truncates."
+                  },
+                  {
+                    "term": "actions",
+                    "definition": "Slot on FrameCaption. IconButtons at `size=\"xs\"`, 24px, at the end."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "one-awake",
+                    "level": "must",
+                    "statement": "Keep one frame awake at a time. Waking another puts the first back to sleep, and it starts from its own step again when it wakes."
+                  },
+                  {
+                    "id": "ring",
+                    "level": "should",
+                    "statement": "Use the blue ring only for the frame people are looking at, the awake one or the ones they picked. Not for hover."
+                  },
+                  {
+                    "id": "labels",
+                    "level": "should",
+                    "statement": "Label a prototype's frame, and each flow once, above its row. Steps in a flow have a caption only, numbered from 1."
+                  },
+                  {
+                    "id": "hover-action",
+                    "level": "should",
+                    "statement": "Show a frame's own main action, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep a caption's buttons to the frame itself, like Restart, Zoom to it and Stop, and show them while it's awake."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show loading until the page says it's ready, not an empty white screen."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put the frame's title inside its screen. The page is the prototype's own; what it is goes in the label and the caption."
+                  },
+                  {
+                    "id": "names",
+                    "level": "must",
+                    "statement": "Give the page inside a title that says where it is, like \"Submit a receipt, step 2: Add a photo\", and give every button in the caption a label.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Show the current step or a playing prototype with color alone. The play mark, the dot and the words \"Playing\" say it too.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Set the width on `Frame`, with `className` or `style`. `FrameScreen` fills it at 8 by 5; don't give it a height."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Put the page, like an iframe, in `FrameScreen`'s children, and comment pins and their popups in `overlay`. Children are clipped to the corners; the overlay isn't, and lets the pointer through, so give what's in it `pointer-events-auto`."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "frame#one-awake"
+                      }
+                    ],
+                    "statement": "Pass `awake` to the frame that runs and `selected` to the ones the select tool picked. Pass `loading` until the page is ready; the screen shows a Skeleton in place of its children."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Pass `index` from 1 to a step's `FrameCaption`, and `current` while the prototype is on it. A playing prototype's caption is `live`, with \"Playing\" as its children and the step it's on as `meta`."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "frame#names"
+                      }
+                    ],
+                    "statement": "Pass `currentLabel` when \"The prototype is on this step\" doesn't fit, and `label` to each IconButton in `actions`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "frame#labels"
+                      }
+                    ],
+                    "statement": "Use `FrameLabel` on its own for a flow's label, with a `FlowArrow` icon and the step count as `meta`, like \"4 steps\"."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "skeleton"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "comments"
+              },
+              {
+                "to": "material.small"
+              },
+              {
+                "to": "material.medium"
+              },
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "color.bg.primary"
+              },
+              {
+                "to": "color.bg.success-solid"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/hover-card.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: hover-card\n    name: Hover card\n    description: A preview of what a link points to, shown while the pointer rests on it or it has focus, like a person's role in a comment or a canvas's latest version. It only adds to the link.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Hover Card, on Base UI's Preview Card and its usage guidelines. The surface is Popover's.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/hover-card.tsx\n    imports:\n      - platform: react\n        code: import { HoverCard, HoverCardTrigger, HoverCardPopup } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: Where it opens. Flips if there's no room.\n        values:\n          - id: bottom\n            description: The default, lined up with the link's start.\n          - id: top\n            description: Above, like for a link near the bottom of a panel.\n          - id: left\n            description: To the left.\n          - id: right\n            description: To the right, like for a link in a sidebar.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Fades in after the pointer rests on the link for 600ms, or when it gets focus, and fades out 300ms after the pointer leaves both. The link's underline darkens while it's open.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The link takes the system's focus ring, and the card opens.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a hover card has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Content\n            items:\n              - { label: A person, example: person }\n              - { label: A canvas, example: canvas }\n              - { label: Inline in a sentence, example: person }\n          - label: Sides\n            items:\n              - { label: bottom, example: sides }\n              - { label: top, example: sides }\n              - { label: left, example: sides }\n              - { label: right, example: sides }\n          - label: States\n            items:\n              - { label: Open, example: person }\n              - label: Keyboard focus\n              - { label: The pointer moves onto the card and it stays, example: canvas }\n          - label: Keyboard\n            items:\n              - label: Focus on the link opens it\n              - label: Moving focus away closes it\n              - label: Enter follows the link\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: A link in the text around it, `text-primary`, underlined in `border-primary` 3px below; the underline darkens on hover and while the card is open.\n          - term: popup\n            definition: \"`w-popover`, `bg-primary`, `rounded-md`, `material-popover`, 12px padding and 12px between its parts. 6px from the link.\"\n          - term: content\n            definition: An avatar or a thumbnail, a name, and a line or two of facts.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: supplementary\n            level: must\n            statement: Show only what's also on the page the link opens. Touch, keyboard and screen reader users can't reach what's in the card.\n            tags: [accessibility]\n          - level: should\n            statement: Use a hover card to show who or what a link points to before people follow it, like a person's role or a canvas's status.\n          - level: must-not\n            statement: Put buttons, links or form fields in a hover card. For content people act on, use a popover that opens on click.\n          - level: should\n            statement: Keep it short enough to take in at a glance, a name and a line or two.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: hover-card#supplementary\n            statement: Make `HoverCardTrigger` a real link with `href`, or `render={<Link href=\"…\" />}`, so following it shows everything the card does.\n          - level: should\n            statement: Put an `Avatar` or a thumbnail and the name in a row, then a line in `text-body-13` `text-secondary`, inside `HoverCardPopup`.\n    uses:\n      - to: avatar\n      - to: material.popover\n      - to: size.popover\n      - to: radius.md\n      - to: color.border.primary\n      - to: motion.duration.base\n    alternatives:\n      - to: popover\n      - to: tooltip\n",
       "doc": {
@@ -16554,7 +16976,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/meter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/pagination.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/tables-of-records.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/frame.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/meter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/pagination.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/tables-of-records.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -16772,6 +17194,11 @@
           },
           {
             "href": "./components/form.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/frame.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

@@ -97,6 +97,17 @@ export {
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
 export { Field, Fieldset, type FieldProps, type FieldsetProps } from "./components/field";
 export { Form, type FormProps, type FormValues } from "./components/form";
+export {
+  Frame,
+  FrameCaption,
+  FrameLabel,
+  FrameScreen,
+  frameStyles,
+  type FrameCaptionProps,
+  type FrameLabelProps,
+  type FrameProps,
+  type FrameScreenProps,
+} from "./components/frame";
 export { HoverCard, HoverCardPopup, HoverCardTrigger, type HoverCardPopupProps } from "./components/hover-card";
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { Input, type InputProps } from "./components/input";

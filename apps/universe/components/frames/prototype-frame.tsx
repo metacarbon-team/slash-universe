@@ -10,7 +10,7 @@
 // and keeps it, so the links refreshing never reloads a frame.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { cn } from "@slash-universe/internal-app";
+import { cn, Skeleton } from "@slash-universe/internal-app";
 import { newNonce, prototypeDocument, type BootConfig, type FrameLinks } from "./frame-document";
 
 export const VIEWPORT = { width: 1280, height: 800 };
@@ -174,7 +174,8 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
           {cover}
         </div>
       )}
-      {ready ? null : <div className="absolute inset-0 animate-pulse bg-secondary" aria-hidden />}
+      {/* Booting: the same placeholder as a frame waiting its turn (FrameScreen's loading). */}
+      {ready ? null : <Skeleton className="absolute inset-0 size-full" />}
     </div>
   );
 }

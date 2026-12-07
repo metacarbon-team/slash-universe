@@ -1,0 +1,200 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: frame
+    name: Frame
+    description: One page of a prototype on a canvas's board, drawn small, with a label above it and a caption under it. Asleep it's a still picture; awake it runs and takes the pointer and the keys.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Taken out of the canvas board's own nodes (the Prototype and step frames, their chips and captions), after frames in Paper and Figma. Reviewers already pin comments to frames, so it keeps that name.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/frame.tsx
+    imports:
+      - platform: react
+        code: import { Frame, FrameCaption, FrameLabel, FrameScreen } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: state
+        id: state
+        name: State
+        description: How the screen looks while it's a still picture, once it's picked, and while it runs.
+        values:
+          - id: asleep
+            description: The default. A white page with a ring (`material-small`). A click on it is the board's.
+          - id: selected
+            description: Picked with the select tool. A blue ring, raised (`material-medium material-info`).
+          - id: awake
+            description: Running, and taking the pointer and the keys. The same blue ring as selected. One frame on a board at a time.
+      - kind: boolean
+        traitType: state
+        id: loading
+        name: Loading
+        description: The page isn't there yet. A pulsing Skeleton fills the screen, and the screen is `aria-busy`.
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: A small tag above the screen, or on its own above a flow's row of frames. An icon for the kind of section, its title and a quiet count.
+      - kind: boolean
+        traitType: variant
+        id: overlay
+        name: Overlay
+        description: Content over the page that isn't clipped to it, like comment pins and their popups.
+      - kind: boolean
+        traitType: variant
+        id: index
+        name: Step number
+        description: The step's place in its flow, from 1, at the start of the caption in a column that keeps titles lined up.
+      - kind: boolean
+        traitType: state
+        id: current
+        name: Current step
+        description: The step the prototype is on. A play mark in place of its number, and its title in medium, primary.
+      - kind: boolean
+        traitType: state
+        id: live
+        name: Playing
+        description: The prototype is running. A green dot before a medium title, like "Playing", then where it's got to.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: Small icon buttons at the end of the caption, like Restart and Stop.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a frame has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Parts
+            items:
+              - { label: Label, example: prototype }
+              - { label: "A label on its own, above a flow's row of frames", example: steps }
+              - { label: "The screen, 8 by 5, as wide as the frame", example: states }
+              - { label: Overlay, example: overlay }
+          - label: States
+            items:
+              - { label: asleep, example: states }
+              - { label: selected, example: states }
+              - { label: awake, example: states }
+              - { label: Loading, example: states }
+              - { label: "Hover: the frame's own action shows on the screen", example: steps }
+          - label: Caption
+            items:
+              - { label: Step number, example: captions }
+              - { label: Current step, example: steps }
+              - { label: Playing, example: prototype }
+              - { label: Actions, example: captions }
+              - { label: "Quiet words only, like the build it shows", example: captions }
+          - label: Content
+            items:
+              - { label: "Label: icon, title and a count", example: labels }
+              - { label: "Long titles truncate, in the label and the caption", example: labels }
+          - label: Keyboard
+            items:
+              - { label: "Tab reaches the buttons on the screen and in the caption, in reading order", example: prototype }
+              - { label: "Enter or Space presses them, like Play", example: prototype }
+              - { label: "The page inside stays out of the tab order until it's awake; the page that runs it does this", none: true }
+          - label: Errors
+            items:
+              - { label: "A page that can't load stays a placeholder; the canvas says why in its panel", example: states }
+              - { label: "An error inside the page shows inside the frame, as the prototype draws it", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: Frame
+            definition: "Part. The column: label, screen and caption, 8px apart (`gap-2`). The board sets its width; 256px draws a 1280 by 800 page at a fifth."
+          - term: FrameLabel
+            definition: "Part. 24px high, `rounded-sm`, `bg-primary`, `material-small`, 8px side padding, as wide as its content. A 12px icon in secondary, the title in `text-label-12-medium`, primary, and the count in `text-label-12`, tertiary, 6px apart."
+          - term: FrameScreen
+            definition: "Part. 8 by 5, `rounded-sm`, `bg-primary`. Asleep, `material-small`; selected or awake, `material-medium material-info`."
+          - term: page
+            definition: "Rendered. The screen's children, clipped to its corners. A Skeleton fills it while loading."
+          - term: overlay
+            definition: "Slot on FrameScreen. Over the page and not clipped, so a comment's popup can open past the edge. It lets the pointer through; what's in it takes the pointer back."
+          - term: FrameCaption
+            definition: "Part. A row under the screen, 6px gaps. The board sets its height: 16px for a step, 24px for a prototype with buttons."
+          - term: index
+            definition: "Prop on FrameCaption. The step's number in `text-label-12-medium`, tertiary, tabular figures, in a 10px column. A filled 8px play mark in primary when the step is current."
+          - term: dot
+            definition: "Rendered when the caption is live. 6px, `bg-success-solid`."
+          - term: title
+            definition: "FrameCaption's children. `text-label-12`, secondary; medium and primary when current or live. Truncates."
+          - term: meta
+            definition: "Slot on FrameCaption. `text-label-12`, tertiary. Takes the rest of the row and truncates."
+          - term: actions
+            definition: "Slot on FrameCaption. IconButtons at `size=\"xs\"`, 24px, at the end."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-awake
+            level: must
+            statement: Keep one frame awake at a time. Waking another puts the first back to sleep, and it starts from its own step again when it wakes.
+          - id: ring
+            level: should
+            statement: Use the blue ring only for the frame people are looking at, the awake one or the ones they picked. Not for hover.
+          - id: labels
+            level: should
+            statement: Label a prototype's frame, and each flow once, above its row. Steps in a flow have a caption only, numbered from 1.
+          - id: hover-action
+            level: should
+            statement: Show a frame's own main action, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.
+          - level: should
+            statement: Keep a caption's buttons to the frame itself, like Restart, Zoom to it and Stop, and show them while it's awake.
+          - level: should
+            statement: Show loading until the page says it's ready, not an empty white screen.
+          - level: should-not
+            statement: Put the frame's title inside its screen. The page is the prototype's own; what it is goes in the label and the caption.
+          - id: names
+            level: must
+            statement: "Give the page inside a title that says where it is, like \"Submit a receipt, step 2: Add a photo\", and give every button in the caption a label."
+            tags: [accessibility]
+          - level: must-not
+            statement: Show the current step or a playing prototype with color alone. The play mark, the dot and the words "Playing" say it too.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Set the width on `Frame`, with `className` or `style`. `FrameScreen` fills it at 8 by 5; don't give it a height."
+          - level: must
+            statement: "Put the page, like an iframe, in `FrameScreen`'s children, and comment pins and their popups in `overlay`. Children are clipped to the corners; the overlay isn't, and lets the pointer through, so give what's in it `pointer-events-auto`."
+          - level: must
+            refines:
+              - to: frame#one-awake
+            statement: "Pass `awake` to the frame that runs and `selected` to the ones the select tool picked. Pass `loading` until the page is ready; the screen shows a Skeleton in place of its children."
+          - level: must
+            statement: "Pass `index` from 1 to a step's `FrameCaption`, and `current` while the prototype is on it. A playing prototype's caption is `live`, with \"Playing\" as its children and the step it's on as `meta`."
+          - level: must
+            refines:
+              - to: frame#names
+            statement: "Pass `currentLabel` when \"The prototype is on this step\" doesn't fit, and `label` to each IconButton in `actions`."
+          - level: should
+            statement: "On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them."
+          - level: should
+            refines:
+              - to: frame#labels
+            statement: "Use `FrameLabel` on its own for a flow's label, with a `FlowArrow` icon and the step count as `meta`, like \"4 steps\"."
+    uses:
+      - to: skeleton
+      - to: icon-button
+      - to: comments
+      - to: material.small
+      - to: material.medium
+      - to: radius.sm
+      - to: color.bg.primary
+      - to: color.bg.success-solid

@@ -8,7 +8,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { getSmoothStepPath, Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
 import { ArrowCounterClockwise, ArrowsOut, FlowArrow, MonitorPlay, Play, Stop } from "@phosphor-icons/react";
-import { Button, cn, IconButton } from "@slash-universe/internal-app";
+import { Button, cn, Frame, FrameCaption, FrameLabel, FrameScreen, IconButton } from "@slash-universe/internal-app";
 import type { FrameKey } from "@/lib/frame-keys";
 import { PrototypeFrame, type FrameMessage, type FrameSource } from "@/components/frames/prototype-frame";
 import { FRAME, HANDLE_TOP, SIZES, type ConnectorEdge, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
@@ -49,17 +49,6 @@ function useBoard() {
 }
 
 // ---- Pieces --------------------------------------------------------------------------------
-
-/** A section's label: what kind of section, its title, and a quiet count. */
-function Chip({ icon, title, meta }: { icon: ReactNode; title: string; meta?: ReactNode }) {
-  return (
-    <div className="flex h-6 max-w-full items-center gap-1.5 self-start rounded-sm bg-primary px-2 material-small">
-      <span className="flex shrink-0 text-secondary [&>svg]:size-icon-sm">{icon}</span>
-      <span className="truncate text-label-12-medium text-primary">{title}</span>
-      {meta ? <span className="shrink-0 text-label-12 text-tertiary">{meta}</span> : null}
-    </div>
-  );
-}
 
 /**
  * Frames boot a few at a time. Each is its own document that parses and starts React, the system's
@@ -113,12 +102,23 @@ export class BootQueue {
 
 const FAR_AWAY_FOR = 20_000;
 
+type FrameSlotProps = {
+  id: string;
+  awake: boolean;
+  selected: boolean;
+  first?: boolean;
+  onWake: () => void;
+  /** Over the screen and not clipped to it: the frame's comments. */
+  overlay: ReactNode;
+  children: ReactNode;
+};
+
 /**
- * Where a frame goes: it mounts when it comes near the screen and its turn comes, and unmounts
- * after a while far away, so a big canvas doesn't keep every app it has shown running. An awake
- * frame stays.
+ * Where a frame's page goes, as the frame's screen: it mounts when it comes near the screen and its
+ * turn comes, and unmounts after a while far away, so a big canvas doesn't keep every app it has
+ * shown running. An awake frame stays.
  */
-function FrameSlot({ id, awake, first, onWake, children }: { id: string; awake: boolean; first?: boolean; onWake: () => void; children: ReactNode }) {
+function FrameSlot({ id, awake, selected, first, onWake, overlay, children }: FrameSlotProps) {
   const { queue, source } = useBoard();
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -162,14 +162,19 @@ function FrameSlot({ id, awake, first, onWake, children }: { id: string; awake: 
   useEffect(() => () => queue.cancel(id), [id, queue]);
 
   return (
-    <div ref={ref} className="rounded-sm bg-primary material-small" style={{ width: FRAME.width, height: FRAME.height }}>
-      {mounted ? (
-        children
-      ) : (
-        // Waiting its turn: a click wakes it, and a woken frame goes straight in.
-        <div className="size-full animate-pulse rounded-sm bg-secondary" onClick={onWake} aria-hidden />
-      )}
-    </div>
+    <FrameScreen
+      ref={ref}
+      awake={awake}
+      selected={selected}
+      // Waiting its turn: a click wakes it, and a woken frame goes straight in.
+      loading={!mounted}
+      onClick={mounted ? undefined : onWake}
+      overlay={overlay}
+      // Awake, it takes the pointer and the wheel: the board doesn't pan or zoom under it.
+      className={cn(awake && "nodrag nopan nowheel")}
+    >
+      {children}
+    </FrameScreen>
   );
 }
 
@@ -207,52 +212,55 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
 
   return (
     // React Flow lets pointers through nodes that can't be selected or dragged; frames take them back.
-    <div className="pointer-events-auto flex flex-col gap-2" style={{ width: FRAME.width }}>
-      <Chip icon={<MonitorPlay />} title={prototype.title} />
-      <div className="relative">
-      <div className={cn(playing && "nodrag nopan nowheel")}>
-        <FrameSlot id={id} awake={playing} first onWake={() => board.play(prototype)}>
-          {board.source ? (
-            <PrototypeFrame
-              source={board.source}
-              boot={{ mode: "prototype", flow: start.flow, ...(start.step ? { step: start.step } : {}) }}
-              interactive={playing}
-              resetKey={(board.resets[id] ?? 0) + start.at}
-              title={`${prototype.title}, the prototype`}
-              onMessage={handle}
-              onWake={() => board.play(prototype)}
-              cover={
-                // The cover plays it when clicked; the button is there to see and to reach by keyboard.
-                <Button size="sm" variant="cta" icon={<Play weight="fill" />} className="nodrag nopan">
-                  Play
-                </Button>
-              }
-              className={cn("rounded-sm", playing || selected ? "material-medium material-info" : "material-small")}
-            />
-          ) : null}
-        </FrameSlot>
-      </div>
-      {/* Pins go on the Prototype only while it's asleep, showing its first step. */}
-      <FrameComments frameKey={prototype.frameKey} takesPins={!playing} hidden={playing} />
-      </div>
-      <div className="flex h-6 items-center gap-1.5">
-        {playing ? (
-          <>
-            <span className="size-1.5 shrink-0 rounded-full bg-success-solid" aria-hidden />
-            <span className="shrink-0 text-label-12-medium text-primary">Playing</span>
-            <span className="min-w-0 flex-1 truncate text-label-12 text-tertiary">{here ? board.stepTitle(here.flow, here.step) : null}</span>
-            <span className="nodrag nopan flex shrink-0 items-center">
+    <Frame className="pointer-events-auto" style={{ width: FRAME.width }}>
+      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.prototype }} />
+      <FrameLabel icon={<MonitorPlay />} title={prototype.title} />
+      <FrameSlot
+        id={id}
+        awake={playing}
+        selected={selected}
+        first
+        onWake={() => board.play(prototype)}
+        // Pins go on the Prototype only while it's asleep, showing its first step.
+        overlay={<FrameComments frameKey={prototype.frameKey} takesPins={!playing} hidden={playing} />}
+      >
+        {board.source ? (
+          <PrototypeFrame
+            source={board.source}
+            boot={{ mode: "prototype", flow: start.flow, ...(start.step ? { step: start.step } : {}) }}
+            interactive={playing}
+            resetKey={(board.resets[id] ?? 0) + start.at}
+            title={`${prototype.title}, the prototype`}
+            onMessage={handle}
+            onWake={() => board.play(prototype)}
+            cover={
+              // The cover plays it when clicked; the button is there to see and to reach by keyboard.
+              <Button size="sm" variant="cta" icon={<Play weight="fill" />} className="nodrag nopan">
+                Play
+              </Button>
+            }
+          />
+        ) : null}
+      </FrameSlot>
+      {playing ? (
+        <FrameCaption
+          live
+          meta={here ? board.stepTitle(here.flow, here.step) : null}
+          className="h-6"
+          actions={
+            <span className="nodrag nopan contents">
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => board.restart(id)} />
               <IconButton size="xs" icon={<ArrowsOut />} label="Zoom to the prototype" onClick={() => board.zoomTo([id])} />
               <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" onClick={board.sleep} />
             </span>
-          </>
-        ) : (
-          <span className="truncate text-label-12 text-tertiary">Live build · {board.versionLabel}</span>
-        )}
-      </div>
-      <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.prototype }} />
-    </div>
+          }
+        >
+          Playing
+        </FrameCaption>
+      ) : (
+        <FrameCaption meta={`Live build · ${board.versionLabel}`} className="h-6" />
+      )}
+    </Frame>
   );
 }
 
@@ -261,7 +269,7 @@ export function SectionNodeView({ data }: NodeProps<SectionNode>) {
   const count = section.flow ? `${section.flow.steps.length} ${section.flow.steps.length === 1 ? "step" : "steps"}` : section.file;
   return (
     <div className="flex items-center gap-2">
-      <Chip icon={<FlowArrow />} title={section.title} meta={count} />
+      <FrameLabel icon={<FlowArrow />} title={section.title} meta={count} />
       {section.note ? <span className="min-w-0 truncate text-label-12 text-tertiary">{section.note}</span> : null}
     </div>
   );
@@ -293,7 +301,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
   );
 
   return (
-    <div className="group pointer-events-auto relative flex flex-col" style={{ width: FRAME.width, gap: SIZES.captionGap }}>
+    <Frame className="group pointer-events-auto relative" style={{ width: FRAME.width, gap: SIZES.captionGap }}>
       {step.index > 0 ? (
         <span aria-hidden className="absolute top-0 flex items-center justify-center text-disabled" style={{ left: -SIZES.stepGap, width: SIZES.stepGap, height: FRAME.height }}>
           <svg width="12" height="8" viewBox="0 0 12 8" fill="none" className="stroke-current">
@@ -302,57 +310,53 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         </span>
       ) : null}
       <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.step }} />
-      <div className="relative">
-      <div className={cn(awake && "nodrag nopan nowheel")}>
-        <FrameSlot id={id} awake={awake} onWake={() => board.wake(id)}>
-          {board.source ? (
-            <PrototypeFrame
-              source={board.source}
-              boot={{ mode: "step", flow: section.file, step: step.key }}
-              interactive={awake}
-              resetKey={board.resets[id] ?? 0}
-              title={`${section.title}, step ${step.index + 1}: ${step.title}`}
-              onWake={() => board.wake(id)}
-              onMessage={handle}
-              cover={
-                prototype ? (
-                  <span className="absolute right-2 bottom-2 opacity-0 transition group-hover:opacity-100 has-focus-visible:opacity-100">
-                    <Button
-                      size="sm"
-                      variant="cta"
-                      icon={<Play weight="fill" />}
-                      className="nodrag nopan"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        board.play(prototype, { flow: section.file, step: step.key });
-                      }}
-                    >
-                      Play from here
-                    </Button>
-                  </span>
-                ) : null
-              }
-              className={cn("rounded-sm", awake || selected ? "material-medium material-info" : "material-small")}
-            />
-          ) : null}
-        </FrameSlot>
-      </div>
-      <FrameComments frameKey={step.frameKey} takesPins />
-      </div>
-      <div className="flex items-center gap-1.5" style={{ height: SIZES.caption }} title={step.route}>
-        <span className="flex w-2.5 shrink-0 items-center justify-center text-label-12-medium text-tertiary tabular-nums">
-          {marked ? <Play weight="fill" className="size-2 text-primary" aria-label="The Prototype is here" /> : step.index + 1}
-        </span>
-        <span className={cn("min-w-0 flex-1 truncate", marked ? "text-label-12-medium text-primary" : "text-label-12 text-secondary")}>
-          {blocked ? "Leaving the screen is blocked here; Play from here goes on" : step.title}
-        </span>
-        {awake ? (
-          <span className="nodrag nopan flex shrink-0">
-            <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" onClick={() => board.restart(id)} />
-          </span>
+      <FrameSlot id={id} awake={awake} selected={selected} onWake={() => board.wake(id)} overlay={<FrameComments frameKey={step.frameKey} takesPins />}>
+        {board.source ? (
+          <PrototypeFrame
+            source={board.source}
+            boot={{ mode: "step", flow: section.file, step: step.key }}
+            interactive={awake}
+            resetKey={board.resets[id] ?? 0}
+            title={`${section.title}, step ${step.index + 1}: ${step.title}`}
+            onWake={() => board.wake(id)}
+            onMessage={handle}
+            cover={
+              prototype ? (
+                <span className="absolute right-2 bottom-2 opacity-0 transition group-hover:opacity-100 has-focus-visible:opacity-100">
+                  <Button
+                    size="sm"
+                    variant="cta"
+                    icon={<Play weight="fill" />}
+                    className="nodrag nopan"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      board.play(prototype, { flow: section.file, step: step.key });
+                    }}
+                  >
+                    Play from here
+                  </Button>
+                </span>
+              ) : null
+            }
+          />
         ) : null}
-      </div>
-    </div>
+      </FrameSlot>
+      <FrameCaption
+        index={step.index + 1}
+        current={marked}
+        title={step.route}
+        style={{ height: SIZES.caption }}
+        actions={
+          awake ? (
+            <span className="nodrag nopan contents">
+              <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" onClick={() => board.restart(id)} />
+            </span>
+          ) : null
+        }
+      >
+        {blocked ? "Leaving the screen is blocked here; Play from here goes on" : step.title}
+      </FrameCaption>
+    </Frame>
   );
 }
 

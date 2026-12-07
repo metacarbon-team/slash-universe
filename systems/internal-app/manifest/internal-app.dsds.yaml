@@ -131,6 +131,9 @@ refs:
   - href: ./components/form.dsds.yaml
     rel: file
     role: component
+  - href: ./components/frame.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/hover-card.dsds.yaml
     rel: file
     role: component

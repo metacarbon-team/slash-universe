@@ -84,6 +84,10 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              amount in its units, "7.2 of 10 GB"; tone warning when nearly full, danger when full)
              CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
              EmptyState (icon, title, description, actions)
+             Frame + FrameLabel, FrameScreen, FrameCaption (one page of a prototype on a canvas's board;
+             Frame sets the width; FrameLabel icon, title, meta, also alone above a flow; FrameScreen 8 by 5,
+             awake or selected for the blue ring, loading, the page in children, pins in overlay;
+             FrameCaption index from 1, current, live with meta, actions as xs IconButtons)
              CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, description
              a line under the title (no caption above the canvas), code a footer; as many plain canvases
              per page as needed, one per trait; at most one with controls

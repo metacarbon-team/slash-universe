@@ -164,6 +164,9 @@ import {
   type SortDescriptor,
   type SpecTreeNode,
 } from "@slash-universe/internal-app";
+// The canvas's components, kept apart so they merge cleanly with other work on this file.
+import { ArrowCounterClockwise, ArrowsOut, FlowArrow, MonitorPlay, Play, Stop } from "@phosphor-icons/react";
+import { cn, Frame, FrameCaption, FrameLabel, FrameScreen } from "@slash-universe/internal-app";
 
 // ---- Mock data ------------------------------------------------------------------------
 
@@ -4158,6 +4161,310 @@ function CommentsSpecimen() {
   );
 }
 
+// ---- Frame ----------------------------------------------------------------------------
+
+/** A page of a mock prototype, drawn small: a top bar, a title, a few lines and a button. */
+function FramePage({ title, lines = 3 }: { title: string; lines?: number }) {
+  return (
+    <div className="flex size-full flex-col gap-2 bg-primary p-3" aria-hidden>
+      <span className="flex items-center gap-1.5">
+        <span className="size-2 rounded-full bg-muted" />
+        <span className="h-1.5 w-1/4 rounded-xs bg-muted" />
+      </span>
+      <span className="text-label-10-medium text-primary">{title}</span>
+      {["w-4/5", "w-3/5", "w-2/3", "w-1/2"].slice(0, lines).map((w) => (
+        <span key={w} className={cn("h-1.5 rounded-xs bg-tertiary", w)} />
+      ))}
+      <span className="mt-auto h-4 w-1/4 self-end rounded-xs bg-inverse-primary" />
+    </div>
+  );
+}
+
+/** A prototype's cover while it's asleep: a click plays it. */
+function FramePlay() {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center">
+      <Button size="sm" variant="cta" icon={<Play weight="fill" />}>
+        Play
+      </Button>
+    </span>
+  );
+}
+
+/** A step's hover action, at the screen's bottom right. Shown on hover and keyboard focus, or always. */
+function FramePlayFromHere({ shown = false }: { shown?: boolean }) {
+  return (
+    <span className={cn("absolute right-2 bottom-2 transition", shown ? "opacity-100" : "opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100")}>
+      <Button size="sm" variant="cta" icon={<Play weight="fill" />}>
+        Play from here
+      </Button>
+    </span>
+  );
+}
+
+const PLAYING_ACTIONS = (
+  <>
+    <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" />
+    <IconButton size="xs" icon={<ArrowsOut />} label="Zoom to the prototype" />
+    <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" />
+  </>
+);
+
+const RECEIPT_STEPS = ["Start", "Add a photo", "Review", "Submitted"];
+
+function FrameSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-prototype"
+        title="Prototype"
+        description="A topic's prototype, labelled above. Asleep it shows its first step with Play over it, and says which build it is. Playing, it runs in place with a blue ring, and its caption says where it's got to, with Restart, Zoom and Stop."
+        code={[
+          `<Frame className="w-64">`,
+          `  <FrameLabel icon={<MonitorPlay />} title="Prototype" />`,
+          `  <FrameScreen awake={playing}>{page}</FrameScreen>`,
+          `  {playing ? (`,
+          `    <FrameCaption live meta="Add a photo" actions={…}>Playing</FrameCaption>`,
+          `  ) : (`,
+          `    <FrameCaption meta="Live build · draft v2" />`,
+          `  )}`,
+          `</Frame>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="asleep">
+          <Frame className="w-64">
+            <FrameLabel icon={<MonitorPlay />} title="Prototype" />
+            <FrameScreen>
+              <FramePage title="Expenses" />
+              <FramePlay />
+            </FrameScreen>
+            <FrameCaption meta="Live build · draft v2" className="h-6" />
+          </Frame>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="playing">
+          <Frame className="w-64">
+            <FrameLabel icon={<MonitorPlay />} title="Prototype" />
+            <FrameScreen awake>
+              <FramePage title="Add a photo" lines={2} />
+            </FrameScreen>
+            <FrameCaption live meta="Add a photo" actions={PLAYING_ACTIONS} className="h-6">
+              Playing
+            </FrameCaption>
+          </Frame>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-steps"
+        title="Steps"
+        description="A flow's label on its own, then a frame per step, numbered from 1. While the prototype plays, the step it's on swaps its number for a play mark. A step's own action shows at the bottom right on hover."
+        code={[
+          `<FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />`,
+          `<Frame className="group w-64">`,
+          `  <FrameScreen>`,
+          `    {page}`,
+          `    <span className="absolute right-2 bottom-2 opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100">`,
+          `      <Button size="sm" variant="cta" icon={<Play weight="fill" />}>Play from here</Button>`,
+          `    </span>`,
+          `  </FrameScreen>`,
+          `  <FrameCaption index={2} current>Add a photo</FrameCaption>`,
+          `</Frame>`,
+        ].join("\n")}
+      >
+        <div className="flex flex-col gap-2">
+          <FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
+          <div className="flex flex-wrap gap-8">
+            {RECEIPT_STEPS.slice(0, 3).map((step, i) => (
+              <CanvasPlayground.Item key={step} caption={i === 1 ? "current" : i === 2 ? "hover" : "step"}>
+                <Frame className="group w-64">
+                  <FrameScreen>
+                    <FramePage title={step} lines={3 - i} />
+                    <FramePlayFromHere shown={i === 2} />
+                  </FrameScreen>
+                  <FrameCaption index={i + 1} current={i === 1} className="h-4">
+                    {step}
+                  </FrameCaption>
+                </Frame>
+              </CanvasPlayground.Item>
+            ))}
+          </div>
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="Asleep, a still picture. Selected with the select tool, or awake and running: a blue ring. Loading: a pulsing placeholder until the page says it's ready, which is also what a page that can't load keeps showing while the canvas says why."
+        code={[`<FrameScreen>{page}</FrameScreen>`, `<FrameScreen selected>{page}</FrameScreen>`, `<FrameScreen awake>{page}</FrameScreen>`, `<FrameScreen loading />`].join("\n")}
+      >
+        {(["asleep", "selected", "awake", "loading"] as const).map((state) => (
+          <CanvasPlayground.Item key={state} caption={state}>
+            <Frame className="w-64">
+              <FrameScreen selected={state === "selected"} awake={state === "awake"} loading={state === "loading"}>
+                <FramePage title="Review" />
+              </FrameScreen>
+              <FrameCaption index={3} className="h-4">
+                Review
+              </FrameCaption>
+            </Frame>
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-captions"
+        title="Captions"
+        description="A step's number and title, with Reset at the end while it's awake. A playing prototype's dot, the word Playing and where it's got to. Or quiet words alone, like the build a sleeping prototype shows."
+        code={[
+          `<FrameCaption index={3}>Review</FrameCaption>`,
+          `<FrameCaption index={3} actions={<IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />}>Review</FrameCaption>`,
+          `<FrameCaption live meta="Review" actions={…}>Playing</FrameCaption>`,
+          `<FrameCaption meta="Live build · v1" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="step number" className="w-64">
+          <FrameCaption index={3} className="h-6 w-full">
+            Review
+          </FrameCaption>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="actions" className="w-64">
+          <FrameCaption index={3} actions={<IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />} className="h-6 w-full">
+            Review
+          </FrameCaption>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="playing" className="w-64">
+          <FrameCaption live meta="Review" actions={PLAYING_ACTIONS} className="h-6 w-full">
+            Playing
+          </FrameCaption>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="quiet words only" className="w-64">
+          <FrameCaption meta="Live build · v1" className="h-6 w-full" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-labels"
+        title="Labels"
+        description="An icon for the kind of section, its title and a quiet count. A prototype's label sits on its frame; a flow's sits on its own above the row. A long title truncates, in a label and in a caption."
+        code={[
+          `<FrameLabel icon={<MonitorPlay />} title="Prototype" />`,
+          `<FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="prototype">
+          <FrameLabel icon={<MonitorPlay />} title="Prototype" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="flow, with a count">
+          <FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="long titles" className="w-48">
+          <div className="flex w-full flex-col gap-2">
+            <FrameLabel icon={<FlowArrow />} title="Submit a receipt from a forwarded email" meta="6 steps" />
+            <FrameCaption index={4} className="h-4">
+              Match the receipt to an expense from last month
+            </FrameCaption>
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-overlay"
+        title="Comment pins"
+        description="Pins go in the screen's overlay, at their spot on the page. The page is clipped to the screen's corners; the overlay isn't, so an open thread's popup can reach past the edge."
+        code={[
+          `<FrameScreen`,
+          `  overlay={`,
+          `    <span className="absolute size-0" style={{ left: "62%", top: "40%" }}>`,
+          `      <CommentPin name="Jonah Park" label="Jonah Park's comment" className="pointer-events-auto absolute bottom-0 left-0" />`,
+          `    </span>`,
+          `  }`,
+          `>`,
+          `  {page}`,
+          `</FrameScreen>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="pins · open thread" className="w-160 max-w-full">
+          <Frame className="w-64">
+            <FrameScreen
+              overlay={
+                <>
+                  <span className="absolute size-0" style={{ left: "30%", top: "62%" }}>
+                    <CommentPin name="Maya Chen" label="Maya Chen's comment" className="pointer-events-auto absolute bottom-0 left-0" />
+                  </span>
+                  <span className="absolute size-0" style={{ left: "62%", top: "40%" }}>
+                    <CommentPin name="Jonah Park" label="Jonah Park's comment, open" state="open" className="pointer-events-auto absolute bottom-0 left-0" />
+                    <span className="pointer-events-auto absolute -top-6 left-8">
+                      <CommentPopup aria-label="Jonah Park's thread on Review" title="Review">
+                        <Comment name="Jonah Park" time="2h" lead>
+                          The total reads small here.
+                        </Comment>
+                      </CommentPopup>
+                    </span>
+                  </span>
+                </>
+              }
+            >
+              <FramePage title="Review" />
+            </FrameScreen>
+            <FrameCaption index={3} className="h-4">
+              Review
+            </FrameCaption>
+          </Frame>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const FRAME_CONTROLS = {
+  state: control.enum(["asleep", "selected", "awake"]),
+  loading: control.boolean(),
+  label: control.boolean({ default: true }),
+  caption: control.enum(["step", "current", "playing", "build"], { default: "step" }),
+  actions: control.boolean(),
+  title: control.text("Add a photo", { label: "Title" }),
+};
+
+function FramePlayground() {
+  return (
+    <CanvasPlayground
+      title="Frame"
+      controls={FRAME_CONTROLS}
+      code={(p) => {
+        const screen = `<FrameScreen${p.state === "asleep" ? "" : ` ${p.state}`}${p.loading ? " loading" : ""}>{page}</FrameScreen>`;
+        const actions = p.actions ? " actions={…}" : "";
+        const caption =
+          p.caption === "playing"
+            ? `<FrameCaption live meta="${p.title}"${actions}>Playing</FrameCaption>`
+            : p.caption === "build"
+              ? `<FrameCaption meta="Live build · draft v2"${actions} />`
+              : `<FrameCaption index={2}${p.caption === "current" ? " current" : ""}${actions}>${p.title}</FrameCaption>`;
+        return [`<Frame className="w-64">`, ...(p.label ? [`  <FrameLabel icon={<MonitorPlay />} title="Prototype" />`] : []), `  ${screen}`, `  ${caption}`, `</Frame>`].join("\n");
+      }}
+    >
+      {(p) => (
+        <Frame className="w-64">
+          {p.label ? <FrameLabel icon={<MonitorPlay />} title="Prototype" /> : null}
+          <FrameScreen selected={p.state === "selected"} awake={p.state === "awake"} loading={p.loading}>
+            <FramePage title={p.title || "Untitled"} />
+          </FrameScreen>
+          {p.caption === "playing" ? (
+            <FrameCaption live meta={p.title} actions={p.actions ? PLAYING_ACTIONS : undefined} className="h-6">
+              Playing
+            </FrameCaption>
+          ) : p.caption === "build" ? (
+            <FrameCaption meta="Live build · draft v2" actions={p.actions ? PLAYING_ACTIONS : undefined} className="h-6" />
+          ) : (
+            <FrameCaption
+              index={2}
+              current={p.caption === "current"}
+              actions={p.actions ? <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" /> : undefined}
+              className="h-6"
+            >
+              {p.title}
+            </FrameCaption>
+          )}
+        </Frame>
+      )}
+    </CanvasPlayground>
+  );
+}
+
 function SegmentedSpecimen() {
   return (
     <div className="flex flex-col gap-6">
@@ -7931,6 +8238,8 @@ function TablesOfRecordsSpecimen() {
 /** The playground for a component's page, if it has one. Add one here as each component gets its turn. */
 export function Playground({ id }: { id: string }) {
   switch (id) {
+    case "frame":
+      return <FramePlayground />;
     case "button":
       return <ButtonPlayground />;
     case "icon-button":
@@ -8077,6 +8386,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <ToolbarSpecimen />;
     case "comments":
       return <CommentsSpecimen />;
+    case "frame":
+      return <FrameSpecimen />;
     case "table":
       return <TableSpecimen />;
     case "pagination":
