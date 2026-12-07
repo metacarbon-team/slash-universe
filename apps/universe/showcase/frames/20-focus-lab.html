@@ -188,7 +188,7 @@
   const ROW = Object.fromEntries(ROWS.map((r) => [r.id, r]));
   const FOCUS = new Set(['x', 'y', 'w', 'h', 'angle', 'sharp']);                       // drawn by the handles
   const LAST = new Set(['fringe', 'vig', 'vigSize', 'vigSoft', 'grain', 'grainSize', 'grainColor']);     // last pass only
-  const SCENES = [['page', 'Page'], ['dark', 'Dark page'], ['photo', 'Photo'], ['card', 'Card'], ['black', 'Black card'], ['lights', 'Lights'], ['stack', 'Stack']];
+  const SCENES = [['page', 'Page'], ['dark', 'Dark page'], ['card', 'Card'], ['black', 'Black card'], ['lights', 'Lights'], ['stack', 'Stack']];
   // Each scene keeps its own focus (state.focus: the handles' settings it was left with); these scenes start elsewhere
   // (the stack: a band across it at its middle card, so the cards nearer and farther blur, as past a focal plane)
   const SCENE_FOCUS = { stack: { x: .469, y: .588, w: 1.5, h: .462, angle: 3, sharp: .15 } };
@@ -315,15 +315,6 @@
       g.beginPath(); g.arc(x, y, r * .55, 0, Math.PI * 2); g.fillStyle = `rgba(255,250,240,${a * .85})`; g.fill();
     }
   }
-  // The MacBook on a desk by a lamp (assets/mockups/scenes.js), filling the view
-  function drawPhoto(g, W, H, im) {
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    if (!im) return;
-    const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
-    g.drawImage(im, (W - w) * .42, (H - h) * .5, w, h);
-  }
-
   // Tones' colours, read from stage.css
   const cv = document.createElement('canvas').getContext('2d');
   const parse = (c) => { cv.fillStyle = '#000'; cv.fillStyle = (c || '').trim() || '#000'; const s = cv.fillStyle;
@@ -440,7 +431,6 @@
     const a = art, id = state.scene;
     if (id === 'stack') drawStack(g, W, H);
     else if (id === 'page' || id === 'dark') drawPage(g, W, H, INK[id === 'page' ? 'light' : 'dark'], a.page[id === 'page' ? 'light' : 'dark']);
-    else if (id === 'photo') drawPhoto(g, W, H, a.photo);
     else if (id === 'lights') { drawPool(g, W, H, TONE.gold, 1); drawLights(g, W, H, TONE.gold); drawCard(g, W, H, a.cards[0], a.chips[0], .46); }
     else {
       const k = id === 'card' ? 0 : 1;
@@ -1017,14 +1007,13 @@ fn ign(q: vec2f) -> f32 { return fract(52.9829189 * fract(dot(q, vec2f(0.0671105
     fetch('../assets/ds/slash-wordmark.svg').then((r) => r.text()).catch(() => ''),
     ...TX.map(([id]) => img(M + id + '.png')), img(M + 'amazon-dark.png'),
     img('../assets/cards/platinum-gold.jpg'), img('../assets/cards/platinum-black.jpg'), chipOf('gold'), chipOf('black'),
-    img('../assets/mockups/macbook-desk.jpg'),
     document.fonts.load('600 42px Inter'), document.fonts.load('450 13px Inter'),
   ]).then(async ([svg, ...rest]) => {
     const logos = {}; TX.forEach(([id], i) => (logos[id] = rest[i]));
-    const [darkAmazon, cg, cb, chg, chb, photo] = rest.slice(TX.length);
+    const [darkAmazon, cg, cb, chg, chb] = rest.slice(TX.length);
     const [wl, wd] = svg ? await Promise.all([svgImg(recolor(svg, INK.light.text)), svgImg(recolor(svg, INK.dark.text))]) : [null, null];
     art.page = { light: { wordmark: wl, logos }, dark: { wordmark: wd, logos: { ...logos, amazon: darkAmazon || logos.amazon } } };
-    art.cards = [cg, cb]; art.chips = [chg, chb]; art.photo = photo;
+    art.cards = [cg, cb]; art.chips = [chg, chb];
   });
 
   refresh();
