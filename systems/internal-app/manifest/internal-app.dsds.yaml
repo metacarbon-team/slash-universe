@@ -176,6 +176,9 @@ refs:
   - href: ./components/separator.dsds.yaml
     rel: file
     role: component
+  - href: ./components/sidebar.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/skeleton.dsds.yaml
     rel: file
     role: component

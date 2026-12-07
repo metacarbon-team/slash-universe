@@ -24,6 +24,7 @@ import {
   Cursor,
   DotsThree,
   Flag,
+  Folder,
   Funnel,
   GearSix,
   Hand,
@@ -5824,6 +5825,99 @@ function AppShellSpecimen() {
       >
         <ShellSpecimen />
       </CanvasPlayground>
+    </div>
+  );
+}
+
+// ---- Sidebar ------------------------------------------------------------------------------
+
+const SIDEBAR_AREAS = [
+  { name: "Expenses", count: 9 },
+  { name: "Cards", count: 5 },
+  { name: "Onboarding", count: 4 },
+  { name: "Accounting", count: 3 },
+  { name: "Payments", count: 6 },
+  { name: "Travel", count: 2 },
+  { name: "Bill pay", count: 1 },
+];
+
+type SidebarOptions = { icons: boolean; counts: boolean; sectionLabel: boolean; headerButton: boolean; claudeStatus: boolean };
+
+/** A space's whole sidebar, with switches for its options, like the playground's. */
+function SpaceSidebar({ icons, counts, sectionLabel, headerButton, claudeStatus, className }: SidebarOptions & { className?: string }) {
+  const [page, setPage] = useState("All canvases");
+  const item = (name: string, icon: ReactNode, count?: number) => (
+    <NavItem
+      key={name}
+      href="#sidebar"
+      icon={icons ? icon : undefined}
+      count={counts ? count : undefined}
+      active={page === name}
+      onClick={(e) => {
+        e.preventDefault();
+        setPage(name);
+      }}
+    >
+      {name}
+    </NavItem>
+  );
+  return (
+    <Sidebar
+      className={className}
+      header={
+        <>
+          <SpaceSwitcher spaces={SPACES} defaultValue="app" />
+          {headerButton ? <IconButton icon={<MagnifyingGlass />} label="Search" /> : null}
+        </>
+      }
+      footer={
+        <AccountBox name="Maya Chen" detail="maya@slash.com · via Google" status={claudeStatus ? { label: "Claude", on: true } : undefined}>
+          <MenuItem icon={<Sparkle />} meta="2 sessions">
+            Connect Claude
+          </MenuItem>
+          <MenuItem icon={<GearSix />} meta="Settings">
+            Members
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={<SignOut />}>Sign out</MenuItem>
+        </AccountBox>
+      }
+    >
+      <NavSection>
+        {item("All canvases", <ListBullets />, 18)}
+        {item("Needs my review", <CheckCircle />, 3)}
+        {item("Assigned to me", <User />, 6)}
+        {item("Recently viewed", <Clock />)}
+      </NavSection>
+      <NavSection label={sectionLabel ? "Areas" : undefined}>{SIDEBAR_AREAS.map((a) => item(a.name, <Folder />, a.count))}</NavSection>
+    </Sidebar>
+  );
+}
+
+function SidebarSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-sidebar"
+        title="Sidebar"
+        description="A space's whole sidebar: the space switcher and a search button, the nav, and the account box. Its nav is longer than the panel, so it scrolls between the switcher and the account box, which stay put. Pick an item: it becomes the active one."
+        code={[
+          `<Sidebar`,
+          `  header={<><SpaceSwitcher spaces={spaces} value={space} onValueChange={go} /><IconButton icon={<MagnifyingGlass />} label="Search" /></>}`,
+          `  footer={<AccountBox name="Maya Chen" status={{ label: "Claude", on: true }}>…</AccountBox>}`,
+          `>`,
+          `  <NavSection>`,
+          `    <NavItem render={<Link href="/canvases" />} icon={<ListBullets />} count={18} active>All canvases</NavItem>`,
+          `    …`,
+          `  </NavSection>`,
+          `  <NavSection label="Areas">…</NavSection>`,
+          `</Sidebar>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="long nav">
+          <SpaceSidebar icons counts sectionLabel headerButton claudeStatus className="h-104" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
       <CanvasPlayground
         id="example-space-switcher"
         title="Space switcher"
@@ -5862,21 +5956,21 @@ function AppShellSpecimen() {
         <CanvasPlayground.Item caption="active · count · label" className="w-sidebar">
           <nav aria-label="Example" className="flex w-full flex-col gap-3 rounded-sm bg-primary p-2.5 material-small">
             <NavSection>
-              <NavItem href="#app-shell" icon={<ListBullets />} count={18} active>
+              <NavItem href="#sidebar" icon={<ListBullets />} count={18} active>
                 All canvases
               </NavItem>
-              <NavItem href="#app-shell" icon={<CheckCircle />} count={3}>
+              <NavItem href="#sidebar" icon={<CheckCircle />} count={3}>
                 Needs my review
               </NavItem>
-              <NavItem href="#app-shell" icon={<Clock />}>
+              <NavItem href="#sidebar" icon={<Clock />}>
                 Recently viewed
               </NavItem>
             </NavSection>
             <NavSection label="Areas">
-              <NavItem href="#app-shell" count={9}>
+              <NavItem href="#sidebar" count={9}>
                 Expenses
               </NavItem>
-              <NavItem href="#app-shell" count={5}>
+              <NavItem href="#sidebar" count={5}>
                 Cards
               </NavItem>
             </NavSection>
@@ -5906,6 +6000,46 @@ function AppShellSpecimen() {
         </CanvasPlayground.Item>
       </CanvasPlayground>
     </div>
+  );
+}
+
+const SIDEBAR_CONTROLS = {
+  icons: control.boolean({ default: true, label: "Item icons" }),
+  counts: control.boolean({ default: true, label: "Counts" }),
+  sectionLabel: control.boolean({ default: true, label: "Section label" }),
+  headerButton: control.boolean({ default: true, label: "Header button" }),
+  claudeStatus: control.boolean({ default: true, label: "Claude status" }),
+};
+
+function SidebarPlayground() {
+  return (
+    <CanvasPlayground
+      title="Sidebar"
+      name="Sidebar"
+      controls={SIDEBAR_CONTROLS}
+      code={(p) =>
+        [
+          `<Sidebar`,
+          p.headerButton
+            ? `  header={<><SpaceSwitcher spaces={spaces} /><IconButton icon={<MagnifyingGlass />} label="Search" /></>}`
+            : `  header={<SpaceSwitcher spaces={spaces} />}`,
+          `  footer={<AccountBox name="Maya Chen"${p.claudeStatus ? ` status={{ label: "Claude", on: true }}` : ""}>…</AccountBox>}`,
+          `>`,
+          `  <NavSection>`,
+          `    <NavItem href="/canvases"${p.icons ? ` icon={<ListBullets />}` : ""}${p.counts ? ` count={18}` : ""} active>All canvases</NavItem>`,
+          `    …`,
+          `  </NavSection>`,
+          `  <NavSection${p.sectionLabel ? ` label="Areas"` : ""}>…</NavSection>`,
+          `</Sidebar>`,
+        ].join("\n")
+      }
+    >
+      {(p) => (
+        <CanvasPlayground.Item caption="sidebar">
+          <SpaceSidebar {...p} className="h-104" />
+        </CanvasPlayground.Item>
+      )}
+    </CanvasPlayground>
   );
 }
 
@@ -7995,6 +8129,8 @@ export function Playground({ id }: { id: string }) {
       return <TablePlayground />;
     case "pagination":
       return <PaginationPlayground />;
+    case "sidebar":
+      return <SidebarPlayground />;
     default:
       return null;
   }
@@ -8105,6 +8241,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <FormSpecimen />;
     case "app-shell":
       return <AppShellSpecimen />;
+    case "sidebar":
+      return <SidebarSpecimen />;
     case "page-header":
       return <PageHeaderSpecimen />;
     default:

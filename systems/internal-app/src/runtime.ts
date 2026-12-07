@@ -6,20 +6,7 @@
 // ---- Components -------------------------------------------------------------------
 export { Accordion, AccordionItem, type AccordionItemProps, type AccordionProps } from "./components/accordion";
 export { Alert, alertStyles, type AlertProps } from "./components/alert";
-export {
-  AccountBox,
-  AppShell,
-  NavItem,
-  NavSection,
-  Sidebar,
-  SpaceSwitcher,
-  type AccountBoxProps,
-  type AppShellProps,
-  type NavItemProps,
-  type SidebarProps,
-  type Space,
-  type SpaceSwitcherProps,
-} from "./components/app-shell";
+export { AppShell, type AppShellProps } from "./components/app-shell";
 export { Avatar, avatarStyles, initials, type AvatarProps } from "./components/avatar";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Breadcrumb, Breadcrumbs, type BreadcrumbProps, type BreadcrumbsProps, type BreadcrumbSwitcher } from "./components/breadcrumbs";
@@ -127,6 +114,18 @@ export { SegmentedControl, segmentedStyles, type SegmentedControlProps, type Seg
 export { ScrollArea, type ScrollAreaProps } from "./components/scroll-area";
 export { Select, type SelectAvatar, type SelectItem, type SelectProps } from "./components/select";
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
+export {
+  AccountBox,
+  NavItem,
+  NavSection,
+  Sidebar,
+  SpaceSwitcher,
+  type AccountBoxProps,
+  type NavItemProps,
+  type SidebarProps,
+  type Space,
+  type SpaceSwitcherProps,
+} from "./components/sidebar";
 export { Skeleton, skeletonStyles, type SkeletonProps } from "./components/skeleton";
 export { Slider, type SliderProps } from "./components/slider";
 export { SpecTree, type SpecTreeNode, type SpecTreeProps } from "./components/spec-tree";

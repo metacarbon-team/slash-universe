@@ -118,8 +118,12 @@ form         Field (label, description, error, invalid, name) around one Input, 
              exported; toString() gives the ISO string
              Form (validationMode; errors={{ name: "…" }} from a server; onFormSubmit gets the values by
              name; checks on submit and focuses the first error; each field shows its own)
-navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox (the frame every screen
-             sits in; SpaceSwitcher is a ghost Select of spaces, label="System" to switch systems)
+navigation   AppShell (the frame every screen sits in: sidebar={<Sidebar>}, then the page; put it in
+             the space's layout.tsx)
+             Sidebar + SpaceSwitcher, NavSection, NavItem, AccountBox (a space's own panel: the switcher
+             in header, the account box in footer, NavSections as children; NavItem
+             render={<Link href />} with active from the route; SpaceSwitcher is a ghost Select of
+             spaces, label="System" to switch systems)
              PageHeader (title, count, breadcrumbs as Breadcrumbs above the page, meta, actions;
              the title becomes the last crumb; children are the toolbar)
              Breadcrumbs + Breadcrumb (a trail back up, top first; the last crumb is the current page;
