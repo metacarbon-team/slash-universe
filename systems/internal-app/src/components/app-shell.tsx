@@ -26,7 +26,8 @@ import { useState, type ReactNode } from "react";
 import { listIcon } from "../lib/styles";
 import { cn } from "../lib/tv";
 import { Avatar } from "./avatar";
-import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from "./menu";
+import { Menu, MenuPopup, MenuSeparator, MenuTrigger } from "./menu";
+import { Select } from "./select";
 
 // ---- Frame ----------------------------------------------------------------------
 
@@ -134,48 +135,37 @@ export type SpaceSwitcherProps = {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /** Its accessible name: what it switches between. */
+  label?: string;
   className?: string;
 };
 
-export function SpaceSwitcher({ spaces, value, defaultValue, onValueChange, className }: SpaceSwitcherProps) {
+/** A ghost Select of spaces: the current one's dark tile and name; the others' tiles are gray in the list. */
+export function SpaceSwitcher({ spaces, value, defaultValue, onValueChange, label = "Space", className }: SpaceSwitcherProps) {
   const [inner, setInner] = useState(defaultValue ?? spaces[0]?.value);
   const current = value ?? inner;
-  const space = spaces.find((s) => s.value === current) ?? spaces[0];
-  if (!space) return null;
+  if (!spaces.length) return null;
   return (
-    <Menu>
-      <MenuTrigger
-        className={cn(
-          "flex h-control-md min-w-0 flex-1 items-center gap-2 rounded-sm px-1.5 text-label-14-semibold text-primary transition hover:bg-tertiary data-popup-open:bg-muted",
-          className,
-        )}
-      >
-        <Avatar icon={space.icon} inverse shape="square" size="sm" />
-        <span className="min-w-0 flex-1 truncate text-left">{space.name}</span>
-        <CaretUpDown aria-hidden className="size-icon-sm shrink-0 text-tertiary" />
-      </MenuTrigger>
-      <MenuPopup className="w-popover">
-        <MenuRadioGroup
-          value={current}
-          onValueChange={(v: string) => {
-            setInner(v);
-            onValueChange?.(v);
-          }}
-        >
-          {spaces.map((s) => (
-            <MenuRadioItem
-              key={s.value}
-              value={s.value}
-              disabled={s.disabled}
-              icon={<Avatar icon={s.icon} inverse={s.value === current} shape="square" size="sm" />}
-              meta={s.meta}
-            >
-              {s.name}
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
-      </MenuPopup>
-    </Menu>
+    <Select
+      variant="ghost"
+      aria-label={label}
+      items={spaces.map((s) => ({
+        value: s.value,
+        label: s.name,
+        avatar: { icon: s.icon, shape: "square", inverse: s.value === current },
+        meta: s.meta,
+        disabled: s.disabled,
+      }))}
+      value={current}
+      onValueChange={(v) => {
+        if (v === null) return;
+        setInner(v);
+        onValueChange?.(v);
+      }}
+      // Full width already; min-w-0 lets it shrink beside a button in the header. Not flex-1: in
+      // the nav's column, that would take its height.
+      className={cn("min-w-0", className)}
+    />
   );
 }
 

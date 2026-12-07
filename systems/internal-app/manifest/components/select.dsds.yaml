@@ -43,6 +43,11 @@ entries:
         id: avatar
         name: Avatar
         description: A 20px Avatar before each option and the value, for people or spaces. Round with initials or a photo for a person, a square tile for a space.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Quiet text at the end of an option in the list, like a count or "Later". Not on the trigger.
       - kind: enum
         traitType: variant
         id: size
@@ -93,7 +98,7 @@ entries:
           - term: popup
             definition: "`bg-primary`, `rounded-md`, `material-popover`, 4px padding."
           - term: option
-            definition: A row, `text-label-14`, with the option's icon or avatar first and a check on the current one.
+            definition: A row, `text-label-14`, with the option's icon or avatar first, its meta in `text-label-12`, tertiary, and a check on the current one.
       - kind: guidelines
         for: all
         title: How to use

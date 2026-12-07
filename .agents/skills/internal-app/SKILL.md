@@ -80,7 +80,7 @@ display      Avatar (round person or square tile; default · outlined; tone neut
 form         Field (label, description, error, invalid, name) around one Input, Select or Textarea;
              Fieldset (legend, description, disabled) around a few Fields, in a long form
              Input (sm md lg; icon, end)
-             Select (items, each { value, label, icon or avatar }, avatar as Avatar's props, 20px;
+             Select (items, each { value, label, icon or avatar, meta }, avatar as Avatar's props, 20px;
              placeholder; default · ghost, no frame until hovered, for a switcher or a toolbar; sm md lg;
              icon for a fixed one, like a funnel)
              Switch (on or off, takes effect at once; label)
@@ -94,7 +94,7 @@ form         Field (label, description, error, invalid, name) around one Input, 
              Form (validationMode; errors={{ name: "…" }} from a server; onFormSubmit gets the values by
              name; checks on submit and focuses the first error; each field shows its own)
 navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox (the frame every screen
-             sits in)
+             sits in; SpaceSwitcher is a ghost Select of spaces, label="System" to switch systems)
              PageHeader (title, count, breadcrumbs as Breadcrumbs above the page, meta, actions;
              the title becomes the last crumb; children are the toolbar)
              Breadcrumbs + Breadcrumb (a trail back up, top first; the last crumb is the current page;

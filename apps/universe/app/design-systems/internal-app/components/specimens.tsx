@@ -3890,7 +3890,7 @@ function AppShellSpecimen() {
       <CanvasPlayground
         id="example-space-switcher"
         title="Space switcher"
-        description="The current space's dark tile and name. Open it: each space shows its tile, name and a version or page count, and one that isn't built yet shows but can't be picked."
+        description="A ghost Select of spaces, with the current space's dark tile and name. Open it: each space shows its tile, name and a version or page count, and one that isn't built yet shows but can't be picked. With label=&quot;System&quot;, it switches systems."
         code={[
           `<SpaceSwitcher`,
           `  defaultValue="app"`,

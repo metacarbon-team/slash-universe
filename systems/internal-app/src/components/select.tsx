@@ -55,6 +55,8 @@ export type SelectItem<V extends string = string> = {
   icon?: ReactNode;
   /** A 20px avatar before the label, for a person or a space. Takes the place of the icon. */
   avatar?: SelectAvatar;
+  /** Quiet text at the end of the option in the list, like a count. Not on the trigger. */
+  meta?: ReactNode;
   disabled?: boolean;
 };
 
@@ -152,6 +154,7 @@ export function Select<V extends string = string>({
                 <Base.Item key={item.value} value={item.value} disabled={item.disabled} className={listItem}>
                   <Lead item={item} />
                   <Base.ItemText className="min-w-0 flex-1 truncate">{item.label}</Base.ItemText>
+                  {item.meta ? <span className="shrink-0 text-label-12 text-tertiary">{item.meta}</span> : null}
                   <Base.ItemIndicator className="flex text-primary">
                     <Check className="size-icon-md" />
                   </Base.ItemIndicator>

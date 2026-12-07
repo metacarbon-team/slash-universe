@@ -66,9 +66,9 @@ entries:
               - to: size.sidebar
           - id: space-switcher
             term: space switcher
-            definition: A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked.
+            definition: A ghost Select of spaces. The current space's dark tile and name; in the list, each space shows its tile, gray unless it's the current one, its name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked. The same switcher picks a system in the design system space, named "System".
             uses:
-              - to: menu
+              - to: select
               - to: avatar
           - id: nav-item
             term: nav item
@@ -113,10 +113,14 @@ entries:
           - level: must
             statement: Pass Next links as `<NavItem render={<Link href="…" />} active={…}>`, so the nav keeps client-side navigation.
           - level: should
+            statement: "Give `SpaceSwitcher` a `label` when it switches something other than spaces, like `label=\"System\"`; it's the switcher's accessible name, \"Space\" by default."
+            tags: [accessibility]
+          - level: should
             statement: Take nav items and counts from the space's routes and data, not hand-written lists.
     uses:
       - to: avatar
       - to: menu
+      - to: select
       - to: badge
       - to: icon-button
       - to: page-header

@@ -26,7 +26,7 @@
         "names": [
           "Select"
         ],
-        "text": "A ghost variant with no frame until it's hovered, and an icon or an avatar before each option and the value."
+        "text": "A ghost variant with no frame until it's hovered, an icon or an avatar before each option and the value, and quiet meta text at the end of an option."
       },
       {
         "bump": "minor",
@@ -113,6 +113,13 @@
           "Toast"
         ],
         "text": "A new component on Base UI's toast. ToastProvider renders a stack in the corner of the window; useToast() adds toasts by type, with an action, or from a promise."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "App shell"
+        ],
+        "text": "SpaceSwitcher is a ghost Select of spaces now, with a label for its name, like \"System\"."
       },
       {
         "bump": "minor",

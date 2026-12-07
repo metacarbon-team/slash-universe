@@ -19,5 +19,5 @@ export function SystemSwitcher() {
   const pathname = usePathname();
   const router = useRouter();
   const current = SYSTEMS.find((s) => pathname.startsWith(`/design-systems/${s.value}`))?.value ?? SYSTEMS[0].value;
-  return <SpaceSwitcher spaces={SYSTEMS} value={current} onValueChange={(v) => router.push(`/design-systems/${v}`)} />;
+  return <SpaceSwitcher label="System" spaces={SYSTEMS} value={current} onValueChange={(v) => router.push(`/design-systems/${v}`)} />;
 }
