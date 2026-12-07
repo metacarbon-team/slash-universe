@@ -41,7 +41,7 @@ entries:
         description: Terms used throughout this guide.
         items:
           - term: Component
-            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Menu or Toast, however big it is. A component can be made of several parts.
+            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Menu or Toast. A component can be made of several parts.
           - term: Pattern
             definition: "The documented way to handle a recurring situation with the system's existing components, like confirming a delete or validating a form. It says when it applies, the flow and the rules, and lists the components it uses. A pattern has no code, variants or states of its own."
           - term: Primitive
@@ -131,7 +131,7 @@ entries:
             statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.
           - id: component
             level: should
-            statement: Create a component for anything with its own behavior, states or API, like a checkbox, a combobox or a data table, however big it is. Pieces that always appear together, like a dialog's trigger and popup, belong to one component.
+            statement: Create a component for anything with its own behavior, states or API, like a checkbox, a combobox or a data table. Pieces that always appear together, like a dialog's trigger and popup, belong to one component.
           - id: pattern
             level: should
             statement: "Write a pattern for a recurring situation the system's components already handle together, like confirming a delete, validating a form, or choosing a table's columns, sorting and filters. A pattern says when it applies, the flow as steps, and the rules, and lists the components it `uses`. A component that follows it points back to it with `uses`."

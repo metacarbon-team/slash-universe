@@ -1,9 +1,23 @@
-// Internal app's runtime: every component, pattern and helper, and nothing else. It's what a
-// published version's runtime.js bundles (pnpm ds:publish), and what src/index.ts re-exports for
-// the app. Every component and pattern exported here has a DSDS entry in manifest/ whose
-// sourceFiles (or rel: source ref) points at its file; pnpm ds:check enforces it.
+// Internal app's runtime: every component and helper, and nothing else. It's what a published
+// version's runtime.js bundles (pnpm ds:publish), and what src/index.ts re-exports for the app.
+// Every component exported here has a DSDS entry in manifest/ whose sourceFiles points at its
+// file; pnpm ds:check enforces it. Patterns are documentation only and have no code here.
 
 // ---- Components -------------------------------------------------------------------
+export {
+  AccountBox,
+  AppShell,
+  NavItem,
+  NavSection,
+  Sidebar,
+  SpaceSwitcher,
+  type AccountBoxProps,
+  type AppShellProps,
+  type NavItemProps,
+  type SidebarProps,
+  type Space,
+  type SpaceSwitcherProps,
+} from "./components/app-shell";
 export { Avatar, avatarStyles, initials, type AvatarProps } from "./components/avatar";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Breadcrumb, Breadcrumbs, type BreadcrumbProps, type BreadcrumbsProps, type BreadcrumbSwitcher } from "./components/breadcrumbs";
@@ -16,6 +30,17 @@ export {
   type PlaygroundValues,
 } from "./components/canvas-playground";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
+export {
+  Comment,
+  CommentPin,
+  commentPinStyles,
+  CommentPopup,
+  CommentRow,
+  type CommentPinProps,
+  type CommentPopupProps,
+  type CommentProps,
+  type CommentRowProps,
+} from "./components/comments";
 export {
   Dialog,
   DialogActions,
@@ -46,6 +71,7 @@ export {
   type MenuPopupProps,
   type MenuRadioItemProps,
 } from "./components/menu";
+export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
 export { SegmentedControl, segmentedStyles, type SegmentedControlProps, type SegmentedOption } from "./components/segmented-control";
 export { Select, type SelectItem, type SelectProps } from "./components/select";
@@ -80,34 +106,6 @@ export {
   type TableRowProps,
 } from "./components/table";
 export { Tooltip, TooltipProvider, type TooltipProps } from "./components/tooltip";
-
-// ---- Patterns ---------------------------------------------------------------------
-export {
-  AccountBox,
-  AppShell,
-  NavItem,
-  NavSection,
-  Sidebar,
-  SpaceSwitcher,
-  type AccountBoxProps,
-  type AppShellProps,
-  type NavItemProps,
-  type SidebarProps,
-  type Space,
-  type SpaceSwitcherProps,
-} from "./patterns/app-shell";
-export {
-  Comment,
-  CommentPin,
-  commentPinStyles,
-  CommentPopup,
-  CommentRow,
-  type CommentPinProps,
-  type CommentPopupProps,
-  type CommentProps,
-  type CommentRowProps,
-} from "./patterns/comments";
-export { PageHeader, type PageHeaderProps } from "./patterns/page-header";
 
 // ---- Helpers ----------------------------------------------------------------------
 export { cn, tv, type VariantProps } from "./lib/tv";

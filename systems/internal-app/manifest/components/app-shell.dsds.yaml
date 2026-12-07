@@ -2,18 +2,52 @@
 schemaVersion: 0.23.1
 name: Internal app
 entries:
-  - kind: entry
+  - kind: component
     id: app-shell
     name: App shell
     description: The frame every Slash Universe screen sits in. A sidebar with the space switcher, the space's nav and the account box, and the main panel beside it.
     metadata:
       status: { status: experimental }
       since: 0.1.0
-      tags: [pattern]
+      group: navigation
+      tags: [component]
       origin:
         method: generated
         author: generated
         note: From App tickets and its switcher and account menus in Paper (artboards 1, 1b, 1c), and Settings › Members (artboard 14).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/app-shell.tsx
+    imports:
+      - platform: react
+        code: import { AccountBox, AppShell, NavItem, NavSection, Sidebar, SpaceSwitcher } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: state
+        id: active
+        name: Active nav item
+        description: The nav item for the page that's showing, with a muted fill and a medium label.
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: A number at the end of a nav item, like how many canvases.
+      - kind: boolean
+        traitType: variant
+        id: section-label
+        name: Section label
+        description: A label over a nav section, in tertiary text.
+      - kind: boolean
+        traitType: state
+        id: disabled-space
+        name: Disabled space
+        description: A space in the switcher that shows but can't be picked, like one that isn't built yet.
+      - kind: boolean
+        traitType: variant
+        id: claude-status
+        name: Claude status
+        description: Whether Claude is connected, shown on the account box.
     sections:
       - kind: definitions
         context: anatomy
@@ -86,7 +120,3 @@ entries:
       - to: badge
       - to: icon-button
       - to: page-header
-    refs:
-      - href: ../../src/patterns/app-shell.tsx
-        rel: source
-        role: react

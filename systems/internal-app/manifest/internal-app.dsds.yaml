@@ -65,6 +65,9 @@ refs:
   - href: ./foundations/icons.dsds.yaml
     rel: file
     role: foundation
+  - href: ./components/app-shell.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/avatar.dsds.yaml
     rel: file
     role: component
@@ -83,6 +86,9 @@ refs:
   - href: ./components/code-block.dsds.yaml
     rel: file
     role: component
+  - href: ./components/comments.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/dialog.dsds.yaml
     rel: file
     role: component
@@ -99,6 +105,9 @@ refs:
     rel: file
     role: component
   - href: ./components/menu.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/page-header.dsds.yaml
     rel: file
     role: component
   - href: ./components/popover.dsds.yaml
@@ -131,15 +140,6 @@ refs:
   - href: ./components/tooltip.dsds.yaml
     rel: file
     role: component
-  - href: ./patterns/app-shell.dsds.yaml
-    rel: file
-    role: pattern
-  - href: ./patterns/comments.dsds.yaml
-    rel: file
-    role: pattern
   - href: ./patterns/new-component.dsds.yaml
-    rel: file
-    role: pattern
-  - href: ./patterns/page-header.dsds.yaml
     rel: file
     role: pattern

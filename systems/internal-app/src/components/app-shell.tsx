@@ -25,8 +25,8 @@ import { CaretUpDown } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 import { listIcon } from "../lib/styles";
 import { cn } from "../lib/tv";
-import { Avatar } from "../components/avatar";
-import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from "../components/menu";
+import { Avatar } from "./avatar";
+import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from "./menu";
 
 // ---- Frame ----------------------------------------------------------------------
 

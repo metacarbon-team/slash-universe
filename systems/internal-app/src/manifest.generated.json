@@ -1,6 +1,233 @@
 {
   "files": [
     {
+      "path": "manifest/components/app-shell.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: app-shell\n    name: App shell\n    description: The frame every Slash Universe screen sits in. A sidebar with the space switcher, the space's nav and the account box, and the main panel beside it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From App tickets and its switcher and account menus in Paper (artboards 1, 1b, 1c), and Settings › Members (artboard 14).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/app-shell.tsx\n    imports:\n      - platform: react\n        code: import { AccountBox, AppShell, NavItem, NavSection, Sidebar, SpaceSwitcher } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Active nav item\n        description: The nav item for the page that's showing, with a muted fill and a medium label.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A number at the end of a nav item, like how many canvases.\n      - kind: boolean\n        traitType: variant\n        id: section-label\n        name: Section label\n        description: A label over a nav section, in tertiary text.\n      - kind: boolean\n        traitType: state\n        id: disabled-space\n        name: Disabled space\n        description: A space in the switcher that shows but can't be picked, like one that isn't built yet.\n      - kind: boolean\n        traitType: variant\n        id: claude-status\n        name: Claude status\n        description: Whether Claude is connected, shown on the account box.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - id: frame\n            term: frame\n            definition: \"`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`.\"\n            uses:\n              - to: material.small\n          - id: sidebar\n            term: sidebar\n            definition: \"`w-sidebar`. The space switcher at the top, the nav in the middle, the account box at the bottom.\"\n            uses:\n              - to: size.sidebar\n          - id: space-switcher\n            term: space switcher\n            definition: A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked.\n            uses:\n              - to: menu\n              - to: avatar\n          - id: nav-item\n            term: nav item\n            definition: \"`h-control-sm`, an icon, a label and an optional count. The current page has a muted fill and a medium label.\"\n            uses:\n              - to: size.control.sm\n          - id: nav-section\n            term: nav section\n            definition: Nav items under an optional label in `text-label-12-medium`, tertiary, like Foundations and Components in the design system space. 12px between sections.\n          - id: account-box\n            term: account box\n            definition: \"`h-control-lg`, bordered. The person, whether Claude is connected, and a menu with their role, Connect Claude, Members and Sign out.\"\n            uses:\n              - to: avatar\n              - to: menu\n          - id: main\n            term: main panel\n            definition: The page. A PageHeader, then its content, scrolling inside the panel.\n            uses:\n              - to: page-header\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: start-from-shell\n            level: must\n            statement: Start every screen from the app shell. Pages fill the main panel; they don't build their own frame.\n          - level: should\n            statement: Keep a space's nav to seven items or fewer.\n          - level: must-not\n            statement: Add a second top bar inside the page. Page actions go in the page header.\n          - level: should\n            statement: Show Settings with a back arrow and its own nav in the same sidebar, not a separate layout.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: app-shell#start-from-shell\n            statement: Compose `AppShell` with `sidebar={<Sidebar header={<SpaceSwitcher …/>} footer={<AccountBox …/>}>…</Sidebar>}`. Nav items are `NavItem`s inside `NavSection`s.\n          - level: must\n            statement: Pass Next links as `<NavItem render={<Link href=\"…\" />} active={…}>`, so the nav keeps client-side navigation.\n          - level: should\n            statement: Take nav items and counts from the space's routes and data, not hand-written lists.\n    uses:\n      - to: avatar\n      - to: menu\n      - to: badge\n      - to: icon-button\n      - to: page-header\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "app-shell",
+            "name": "App shell",
+            "description": "The frame every Slash Universe screen sits in. A sidebar with the space switcher, the space's nav and the account box, and the main panel beside it.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "group": "navigation",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "From App tickets and its switcher and account menus in Paper (artboards 1, 1b, 1c), and Settings › Members (artboard 14)."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/app-shell.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { AccountBox, AppShell, NavItem, NavSection, Sidebar, SpaceSwitcher } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "active",
+                "name": "Active nav item",
+                "description": "The nav item for the page that's showing, with a muted fill and a medium label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "count",
+                "name": "Count",
+                "description": "A number at the end of a nav item, like how many canvases."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "section-label",
+                "name": "Section label",
+                "description": "A label over a nav section, in tertiary text."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled-space",
+                "name": "Disabled space",
+                "description": "A space in the switcher that shows but can't be picked, like one that isn't built yet."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "claude-status",
+                "name": "Claude status",
+                "description": "Whether Claude is connected, shown on the account box."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "id": "frame",
+                    "term": "frame",
+                    "definition": "`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`.",
+                    "uses": [
+                      {
+                        "to": "material.small"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "sidebar",
+                    "term": "sidebar",
+                    "definition": "`w-sidebar`. The space switcher at the top, the nav in the middle, the account box at the bottom.",
+                    "uses": [
+                      {
+                        "to": "size.sidebar"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "space-switcher",
+                    "term": "space switcher",
+                    "definition": "A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked.",
+                    "uses": [
+                      {
+                        "to": "menu"
+                      },
+                      {
+                        "to": "avatar"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nav-item",
+                    "term": "nav item",
+                    "definition": "`h-control-sm`, an icon, a label and an optional count. The current page has a muted fill and a medium label.",
+                    "uses": [
+                      {
+                        "to": "size.control.sm"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nav-section",
+                    "term": "nav section",
+                    "definition": "Nav items under an optional label in `text-label-12-medium`, tertiary, like Foundations and Components in the design system space. 12px between sections."
+                  },
+                  {
+                    "id": "account-box",
+                    "term": "account box",
+                    "definition": "`h-control-lg`, bordered. The person, whether Claude is connected, and a menu with their role, Connect Claude, Members and Sign out.",
+                    "uses": [
+                      {
+                        "to": "avatar"
+                      },
+                      {
+                        "to": "menu"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "main",
+                    "term": "main panel",
+                    "definition": "The page. A PageHeader, then its content, scrolling inside the panel.",
+                    "uses": [
+                      {
+                        "to": "page-header"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "start-from-shell",
+                    "level": "must",
+                    "statement": "Start every screen from the app shell. Pages fill the main panel; they don't build their own frame."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep a space's nav to seven items or fewer."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Add a second top bar inside the page. Page actions go in the page header."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show Settings with a back arrow and its own nav in the same sidebar, not a separate layout."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "app-shell#start-from-shell"
+                      }
+                    ],
+                    "statement": "Compose `AppShell` with `sidebar={<Sidebar header={<SpaceSwitcher …/>} footer={<AccountBox …/>}>…</Sidebar>}`. Nav items are `NavItem`s inside `NavSection`s."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Pass Next links as `<NavItem render={<Link href=\"…\" />} active={…}>`, so the nav keeps client-side navigation."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Take nav items and counts from the space's routes and data, not hand-written lists."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "avatar"
+              },
+              {
+                "to": "menu"
+              },
+              {
+                "to": "badge"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "page-header"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/avatar.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: avatar\n    name: Avatar\n    description: A person, shown by initials or a photo, or a thing, shown as an icon tile, like a space or a canvas. Quiet by default, outlined for emphasis. Gray, unless a tone marks a state.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the people and canvas tiles in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/avatar.tsx\n    imports:\n      - platform: react\n        code: import { Avatar } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Quiet for product UI, or outlined to stand out.\n        values:\n          - id: default\n            description: The default. A muted fill, no edge; an icon tile adds a ring. People in tables, menus and rows, and the tiles that start a canvas row.\n          - id: outlined\n            description: A fill plus a material, a ring and a soft shadow. For emphasis, like the icon in an alert or a feature announcement.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: Gray, or a status color that marks a state. Never a person or a space.\n        values:\n          - id: neutral\n            description: The default. Gray.\n          - id: info\n            description: Blue. News and work in progress, like a feature announcement.\n          - id: success\n            description: Green. Done, approved or live.\n          - id: warning\n            description: Orange. Flags and pending work, like off-system checks.\n          - id: danger\n            description: Red. Errors and failed checks.\n      - kind: enum\n        traitType: variant\n        id: shape\n        name: Shape\n        description: Round for people, square for things.\n        values:\n          - id: round\n            description: The default. A person.\n          - id: square\n            description: A space, a canvas, an app. Radius grows with size.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        values:\n          - id: md\n            description: 32px. The default; the tile that starts a canvas row.\n          - id: sm\n            description: 20px. People in tables, menus and the account box.\n          - id: lg\n            description: 40px. A person's detail panel, empty states, alerts and announcements.\n        description: The avatar sizes from the size foundation.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon tile\n        description: An icon instead of initials, on a lighter tile with a ring.\n      - kind: boolean\n        traitType: variant\n        id: inverse\n        name: Inverse\n        description: A dark tile with a light icon. The current space in the switcher. Always gray; it takes no tone.\n      - kind: boolean\n        traitType: state\n        id: image\n        name: Photo\n        description: Shows a photo when `src` loads; initials while it loads and if it fails.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: tile\n            definition: \"`size-avatar-*`, round or square. Default: `bg-muted`, or `bg-tertiary` with `material-small` for an icon tile. Outlined: `bg-primary` with `material-small`. A tone swaps the fill for its status background, and outlined swaps the ring for its status ring.\"\n          - term: content\n            definition: Two initials in `text-label-*-medium`, a photo, or a 12 or 16px icon. `text-secondary` by default, `text-primary` outlined, the status content color in a tone.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: no-color-for-identity\n            level: must-not\n            statement: Color an avatar to tell people or spaces apart. Names do that.\n          - id: tone-is-state\n            level: must\n            statement: Use a tone only for a state, like the icon tile in a warning alert. Every person and every space stays neutral.\n          - level: should\n            statement: Use the default in product UI, like tables, menus, rows and the account box. Use outlined for emphasis, like the icon in an alert or a feature announcement, one per view.\n          - level: should\n            statement: Show the name next to a person's avatar, except where space is tight and a tooltip carries it.\n          - level: should\n            statement: Use square tiles for things and round avatars for people, so the two never look alike.\n          - level: should-not\n            statement: Put a tone on a person's avatar. A state belongs to a thing, like a check or a message, so put it on an icon tile or a badge.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Pass `name` for a person; the initials and the accessible name come from it. Leave `name` out only for a decorative tile.\n          - level: must\n            refines:\n              - to: avatar#tone-is-state\n            statement: Set `tone` only to mark a state, never from a person's or a space's id. Never color an avatar with `className`.\n          - level: should\n            statement: For an icon tile, pass `icon={<House />}` and `shape=\"square\"`.\n          - level: should\n            statement: \"For an alert or an announcement, pair `variant=\\\"outlined\\\"` and a `tone` with an icon that says the same thing: `<Avatar icon={<Warning />} shape=\\\"square\\\" size=\\\"lg\\\" variant=\\\"outlined\\\" tone=\\\"warning\\\" />`.\"\n          - level: should\n            statement: Pass `src` with `name` for a photo, so the initials show while it loads and if it fails. Use mock images only.\n    uses:\n      - to: size.avatar.sm\n      - to: size.avatar.md\n      - to: size.avatar.lg\n      - to: color.bg.primary\n      - to: color.bg.tertiary\n      - to: color.bg.muted\n      - to: color.bg.inverse.primary\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n      - to: color.content.primary\n      - to: color.content.secondary\n      - to: color.content.info\n      - to: color.content.success\n      - to: color.content.warning\n      - to: color.content.danger\n      - to: color.ring.info\n      - to: color.ring.success\n      - to: color.ring.warning\n      - to: color.ring.danger\n      - to: material.small\n",
       "doc": {
@@ -1730,6 +1957,193 @@
       }
     },
     {
+      "path": "manifest/components/comments.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: comments\n    name: Comments\n    description: Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/comments.tsx\n    imports:\n      - platform: react\n        code: import { Comment, CommentPin, CommentPopup, CommentRow } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: state\n        name: Pin state\n        description: How a pin looks while its thread waits, while it's open, and once it's resolved.\n        values:\n          - id: default\n            description: White with a ring, while the thread waits.\n          - id: open\n            description: Dark, while its thread is open or a new comment is being written.\n          - id: resolved\n            description: Quiet, on the secondary background. Hidden until resolved threads are shown.\n      - kind: boolean\n        traitType: variant\n        id: lead\n        name: Lead comment\n        description: The thread's first comment, with a dark avatar like its open pin.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet words after a comment's time, like \"via Claude\".\n      - kind: boolean\n        traitType: state\n        id: selected\n        name: Selected row\n        description: The row whose thread is open, with a selected fill.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: CommentPin\n            definition: \"The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved.\"\n          - term: CommentPopup\n            definition: \"A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post.\"\n          - term: Comment\n            definition: \"A 20px avatar, the name (`text-label-14-medium`), when (`text-label-12`, tertiary) and what they wrote (`text-body-14`). The thread's first comment has a dark avatar, like its open pin.\"\n          - term: CommentRow\n            definition: \"A thread in a list: avatar, name and when, the first comment cut to three lines in secondary, and where it is with its replies in tertiary. A selected fill for the open thread.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: open-first\n            level: should\n            statement: List open threads by default, newest first; keep resolved ones behind a filter, and their pins hidden until it's on.\n          - id: names\n            level: must\n            statement: Name every pin by who wrote it and where, and every popup by its thread.\n            tags: [accessibility]\n          - level: should\n            statement: Say when a comment came from someone's Claude (\"via Claude\"), and where a thread is from another version.\n          - level: should\n            statement: Let Enter post and Shift and Enter start a new line; Esc closes the popup.\n          - level: should-not\n            statement: Color pins by person. Pins stay gray; dark marks the open one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: comments#names\n            statement: Pass `name` and `label` to `CommentPin`, and `aria-label` to `CommentPopup`.\n          - level: must\n            statement: Place a pin with its bottom-left corner on the point, and the popup at `left-8 -top-6` from it. Inside something that zooms, like a canvas board, keep both in a zero-size box at the point that undoes the zoom.\n          - level: should\n            statement: Use `Textarea` for the reply (with a send `IconButton` as its `end`) and, `variant=\"bare\"`, for a new comment, with a `cta` Post button.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: textarea\n      - to: material.popover\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "comments",
+            "name": "Comments",
+            "description": "Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "group": "overlay",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply)."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/comments.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Comment, CommentPin, CommentPopup, CommentRow } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "state",
+                "name": "Pin state",
+                "description": "How a pin looks while its thread waits, while it's open, and once it's resolved.",
+                "values": [
+                  {
+                    "id": "default",
+                    "description": "White with a ring, while the thread waits."
+                  },
+                  {
+                    "id": "open",
+                    "description": "Dark, while its thread is open or a new comment is being written."
+                  },
+                  {
+                    "id": "resolved",
+                    "description": "Quiet, on the secondary background. Hidden until resolved threads are shown."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "lead",
+                "name": "Lead comment",
+                "description": "The thread's first comment, with a dark avatar like its open pin."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "Quiet words after a comment's time, like \"via Claude\"."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "selected",
+                "name": "Selected row",
+                "description": "The row whose thread is open, with a selected fill."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "CommentPin",
+                    "definition": "The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved."
+                  },
+                  {
+                    "term": "CommentPopup",
+                    "definition": "A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post."
+                  },
+                  {
+                    "term": "Comment",
+                    "definition": "A 20px avatar, the name (`text-label-14-medium`), when (`text-label-12`, tertiary) and what they wrote (`text-body-14`). The thread's first comment has a dark avatar, like its open pin."
+                  },
+                  {
+                    "term": "CommentRow",
+                    "definition": "A thread in a list: avatar, name and when, the first comment cut to three lines in secondary, and where it is with its replies in tertiary. A selected fill for the open thread."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "open-first",
+                    "level": "should",
+                    "statement": "List open threads by default, newest first; keep resolved ones behind a filter, and their pins hidden until it's on."
+                  },
+                  {
+                    "id": "names",
+                    "level": "must",
+                    "statement": "Name every pin by who wrote it and where, and every popup by its thread.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Say when a comment came from someone's Claude (\"via Claude\"), and where a thread is from another version."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Let Enter post and Shift and Enter start a new line; Esc closes the popup."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Color pins by person. Pins stay gray; dark marks the open one."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "comments#names"
+                      }
+                    ],
+                    "statement": "Pass `name` and `label` to `CommentPin`, and `aria-label` to `CommentPopup`."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Place a pin with its bottom-left corner on the point, and the popup at `left-8 -top-6` from it. Inside something that zooms, like a canvas board, keep both in a zero-size box at the point that undoes the zoom."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use `Textarea` for the reply (with a send `IconButton` as its `end`) and, `variant=\"bare\"`, for a new comment, with a `cta` Post button."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "avatar"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "button"
+              },
+              {
+                "to": "textarea"
+              },
+              {
+                "to": "material.popover"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/dialog.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: dialog\n    name: Dialog\n    description: A focused task above the page, like connecting Claude or confirming a delete. The header, body and actions sit on a white card; an optional tray under it holds one message. The page behind is dimmed until it closes.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From Connect Claude in Paper (artboard 13), then \"Dialog · actions in the card\" and the in-context screens on the Components page.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/dialog.tsx\n    imports:\n      - platform: react\n        code: import { Dialog, DialogTrigger, DialogPopup, DialogBody, DialogActions, DialogTray, DialogClose } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon tile\n        description: An icon tile before the title.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: One or two sentences under the title.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: Buttons at the end of the card, under the body, the main one last. Back goes first, on the left, in steps.\n      - kind: boolean\n        traitType: variant\n        id: tray\n        name: Tray\n        description: One message under the card, like a status, a warning or what can't be undone. It stays in view while the body scrolls. With nothing to say there's no tray, and the dialog is just the card.\n      - kind: enum\n        traitType: variant\n        id: tray-tone\n        name: Tray tone\n        description: The tray's color, like Badge's tones. A status color only when the message is a state.\n        values:\n          - id: neutral\n            description: The default. `bg-tertiary`, a primary title and secondary text. A note, a status line, key hints or steps.\n          - id: info\n            description: Blue. News, like a guest from outside slash.com.\n          - id: success\n            description: Green. Checks that passed.\n          - id: warning\n            description: Orange. Something to know before going on, like Claude still building a draft.\n          - id: danger\n            description: Red. What can't be undone.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The overlay fades in and focus moves into the dialog. Escape, the close button or a click outside closes it.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: overlay\n            definition: \"`bg-overlay` over the whole page.\"\n          - term: popup\n            definition: \"`w-dialog`, `rounded-lg`, `material-modal`, as tall as the window at most. It clips the card's ring at its edges, so only the line above the tray shows.\"\n          - term: card\n            definition: \"`bg-primary`, `rounded-lg`, `material-small`. Holds the header, the body and the actions.\"\n          - term: header\n            definition: Optional icon tile, the title in `text-heading-16-semibold`, the description in `text-body-13` `text-secondary`, and a close button. 16px around, 12px on the right.\n          - term: body\n            definition: The task. 16px at the sides and below. It scrolls when the dialog is taller than the window.\n          - term: actions\n            definition: Optional. Buttons at the end, 8px apart, 16px at the sides and below. With no body they follow the header.\n          - term: tray\n            definition: \"Optional. Under the card, tucked 12px behind its bottom corners, 12px top and bottom and 16px at the sides, in `text-body-13`. A 16px icon in a 16 by 20 slot, an optional title in `text-body-13-medium`, and the text; or a row of your own. Neutral is `bg-tertiary`; a tone takes its status background and content color.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Use a dialog for a task that has to finish or be cancelled before going on. Anything else fits in the page, a popover or a side panel.\n          - level: must\n            statement: Title it with what it does, like \"Connect Claude\" or \"Delete canvas?\".\n          - level: must-not\n            statement: Open a dialog from a dialog.\n          - level: should\n            statement: Put the main action last, and Cancel before it. In steps, Back goes first, on the left.\n          - id: one-message\n            level: should\n            statement: Put at most one message in the tray, a sentence or two that matter before the main action, like a status or a warning. Leave the tray out when there's nothing to say.\n          - id: tray-tone-is-state\n            level: must\n            statement: Give the tray a status tone only when its message is a state, and an icon that says the same thing. Everything else is neutral.\n          - level: should-not\n            statement: Put actions or form fields in the tray. A link at the end of a status line is fine.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Use `DialogPopup` with `title`, then `DialogBody`, `DialogActions` and an optional `DialogTray`, as its direct children. Use `DialogClose render={<Button variant=\"ghost\">Cancel</Button>}` for a cancel button.\n          - level: must\n            refines:\n              - to: dialog#tray-tone-is-state\n            statement: Set `tone` on `DialogTray` only for a state, and pass a matching icon, like `tone=\"warning\" icon={<Warning />}`. Never color the tray with `className`.\n          - level: should\n            statement: For a delete confirmation, leave out the body; the actions' last button is `variant=\"danger-bold\"` and says what it deletes, the button that opened the dialog is `variant=\"danger\"`, and a `tone=\"danger\"` tray says what can't be undone.\n          - level: should\n            refines:\n              - to: dialog#one-message\n            statement: For a message, pass `icon`, an optional `title` and the text as children. For a row of your own, like a status dot, its text and a link, leave out `title` and pass the row as children.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: material.modal\n      - to: material.small\n      - to: radius.lg\n      - to: size.dialog\n      - to: color.bg.overlay\n      - to: color.bg.primary\n      - to: color.bg.tertiary\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n",
       "doc": {
@@ -2954,6 +3368,185 @@
               },
               {
                 "to": "motion.duration.base"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/page-header.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: page-header\n    name: Page header\n    description: The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/page-header.tsx\n    imports:\n      - platform: react\n        code: import { PageHeader } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: breadcrumbs\n        name: Breadcrumbs\n        description: A large trail back up, with the title as its current crumb.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: How many things the page lists, after the title in tertiary text.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: A badge or two after the title, like a status and a version.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: The page's buttons at the end, with the primary one last.\n      - kind: boolean\n        traitType: variant\n        id: toolbar\n        name: Toolbar\n        description: A row under the title for search, filters and a segmented control.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: breadcrumbs\n            definition: Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb.\n          - term: title\n            definition: The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`.\n          - term: count\n            definition: Optional. How many things the page lists, `text-label-14`, tertiary.\n          - term: meta\n            definition: Optional. A badge or two, like a status and a version.\n          - term: actions\n            definition: Optional. The page's buttons at the end, the CTA last.\n          - term: toolbar\n            definition: Optional. A row under the title for search, filters and a segmented control.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-header\n            level: must\n            statement: Give every page one page header, at the top of the main panel.\n          - level: should\n            statement: Put page actions in the header, not in the sidebar or a second bar.\n          - level: should\n            statement: Show the count when the page is a list, so people know how much is there before scrolling.\n          - level: should-not\n            statement: Repeat the space's name in the title. The switcher already says it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#one-header\n            statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`.\n          - level: must\n            statement: Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb.\n    uses:\n      - to: breadcrumbs\n      - to: button\n      - to: input\n      - to: badge\n      - to: segmented-control\n      - to: type.heading.18\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "page-header",
+            "name": "Page header",
+            "description": "The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.1.0",
+              "group": "navigation",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14)."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/page-header.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { PageHeader } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "breadcrumbs",
+                "name": "Breadcrumbs",
+                "description": "A large trail back up, with the title as its current crumb."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "count",
+                "name": "Count",
+                "description": "How many things the page lists, after the title in tertiary text."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "A badge or two after the title, like a status and a version."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "actions",
+                "name": "Actions",
+                "description": "The page's buttons at the end, with the primary one last."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "toolbar",
+                "name": "Toolbar",
+                "description": "A row under the title for search, filters and a segmented control."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "breadcrumbs",
+                    "definition": "Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb."
+                  },
+                  {
+                    "term": "title",
+                    "definition": "The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`."
+                  },
+                  {
+                    "term": "count",
+                    "definition": "Optional. How many things the page lists, `text-label-14`, tertiary."
+                  },
+                  {
+                    "term": "meta",
+                    "definition": "Optional. A badge or two, like a status and a version."
+                  },
+                  {
+                    "term": "actions",
+                    "definition": "Optional. The page's buttons at the end, the CTA last."
+                  },
+                  {
+                    "term": "toolbar",
+                    "definition": "Optional. A row under the title for search, filters and a segmented control."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "one-header",
+                    "level": "must",
+                    "statement": "Give every page one page header, at the top of the main panel."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put page actions in the header, not in the sidebar or a second bar."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show the count when the page is a list, so people know how much is there before scrolling."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Repeat the space's name in the title. The switcher already says it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "page-header#one-header"
+                      }
+                    ],
+                    "statement": "Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "breadcrumbs"
+              },
+              {
+                "to": "button"
+              },
+              {
+                "to": "input"
+              },
+              {
+                "to": "badge"
+              },
+              {
+                "to": "segmented-control"
+              },
+              {
+                "to": "type.heading.18"
               }
             ]
           }
@@ -7977,7 +8570,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/app-shell.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/comments.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -8089,6 +8682,11 @@
             "role": "foundation"
           },
           {
+            "href": "./components/app-shell.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/avatar.dsds.yaml",
             "rel": "file",
             "role": "component"
@@ -8119,6 +8717,11 @@
             "role": "component"
           },
           {
+            "href": "./components/comments.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/dialog.dsds.yaml",
             "rel": "file",
             "role": "component"
@@ -8145,6 +8748,11 @@
           },
           {
             "href": "./components/menu.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/page-header.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
@@ -8199,350 +8807,16 @@
             "role": "component"
           },
           {
-            "href": "./patterns/app-shell.dsds.yaml",
-            "rel": "file",
-            "role": "pattern"
-          },
-          {
-            "href": "./patterns/comments.dsds.yaml",
-            "rel": "file",
-            "role": "pattern"
-          },
-          {
             "href": "./patterns/new-component.dsds.yaml",
             "rel": "file",
             "role": "pattern"
-          },
-          {
-            "href": "./patterns/page-header.dsds.yaml",
-            "rel": "file",
-            "role": "pattern"
-          }
-        ]
-      }
-    },
-    {
-      "path": "manifest/patterns/app-shell.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: app-shell\n    name: App shell\n    description: The frame every Slash Universe screen sits in. A sidebar with the space switcher, the space's nav and the account box, and the main panel beside it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: From App tickets and its switcher and account menus in Paper (artboards 1, 1b, 1c), and Settings › Members (artboard 14).\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - id: frame\n            term: frame\n            definition: \"`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`.\"\n            uses:\n              - to: material.small\n          - id: sidebar\n            term: sidebar\n            definition: \"`w-sidebar`. The space switcher at the top, the nav in the middle, the account box at the bottom.\"\n            uses:\n              - to: size.sidebar\n          - id: space-switcher\n            term: space switcher\n            definition: A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked.\n            uses:\n              - to: menu\n              - to: avatar\n          - id: nav-item\n            term: nav item\n            definition: \"`h-control-sm`, an icon, a label and an optional count. The current page has a muted fill and a medium label.\"\n            uses:\n              - to: size.control.sm\n          - id: nav-section\n            term: nav section\n            definition: Nav items under an optional label in `text-label-12-medium`, tertiary, like Foundations and Components in the design system space. 12px between sections.\n          - id: account-box\n            term: account box\n            definition: \"`h-control-lg`, bordered. The person, whether Claude is connected, and a menu with their role, Connect Claude, Members and Sign out.\"\n            uses:\n              - to: avatar\n              - to: menu\n          - id: main\n            term: main panel\n            definition: The page. A PageHeader, then its content, scrolling inside the panel.\n            uses:\n              - to: page-header\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: start-from-shell\n            level: must\n            statement: Start every screen from the app shell. Pages fill the main panel; they don't build their own frame.\n          - level: should\n            statement: Keep a space's nav to seven items or fewer.\n          - level: must-not\n            statement: Add a second top bar inside the page. Page actions go in the page header.\n          - level: should\n            statement: Show Settings with a back arrow and its own nav in the same sidebar, not a separate layout.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: app-shell#start-from-shell\n            statement: Compose `AppShell` with `sidebar={<Sidebar header={<SpaceSwitcher …/>} footer={<AccountBox …/>}>…</Sidebar>}`. Nav items are `NavItem`s inside `NavSection`s.\n          - level: must\n            statement: Pass Next links as `<NavItem render={<Link href=\"…\" />} active={…}>`, so the nav keeps client-side navigation.\n          - level: should\n            statement: Take nav items and counts from the space's routes and data, not hand-written lists.\n    uses:\n      - to: avatar\n      - to: menu\n      - to: badge\n      - to: icon-button\n      - to: page-header\n    refs:\n      - href: ../../src/patterns/app-shell.tsx\n        rel: source\n        role: react\n",
-      "doc": {
-        "schemaVersion": "0.23.1",
-        "name": "Internal app",
-        "entries": [
-          {
-            "kind": "entry",
-            "id": "app-shell",
-            "name": "App shell",
-            "description": "The frame every Slash Universe screen sits in. A sidebar with the space switcher, the space's nav and the account box, and the main panel beside it.",
-            "metadata": {
-              "status": {
-                "status": "experimental"
-              },
-              "since": "0.1.0",
-              "tags": [
-                "pattern"
-              ],
-              "origin": {
-                "method": "generated",
-                "author": "generated",
-                "note": "From App tickets and its switcher and account menus in Paper (artboards 1, 1b, 1c), and Settings › Members (artboard 14)."
-              }
-            },
-            "sections": [
-              {
-                "kind": "definitions",
-                "context": "anatomy",
-                "for": "all",
-                "title": "Anatomy",
-                "items": [
-                  {
-                    "id": "frame",
-                    "term": "frame",
-                    "definition": "`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`.",
-                    "uses": [
-                      {
-                        "to": "material.small"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "sidebar",
-                    "term": "sidebar",
-                    "definition": "`w-sidebar`. The space switcher at the top, the nav in the middle, the account box at the bottom.",
-                    "uses": [
-                      {
-                        "to": "size.sidebar"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "space-switcher",
-                    "term": "space switcher",
-                    "definition": "A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked.",
-                    "uses": [
-                      {
-                        "to": "menu"
-                      },
-                      {
-                        "to": "avatar"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "nav-item",
-                    "term": "nav item",
-                    "definition": "`h-control-sm`, an icon, a label and an optional count. The current page has a muted fill and a medium label.",
-                    "uses": [
-                      {
-                        "to": "size.control.sm"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "nav-section",
-                    "term": "nav section",
-                    "definition": "Nav items under an optional label in `text-label-12-medium`, tertiary, like Foundations and Components in the design system space. 12px between sections."
-                  },
-                  {
-                    "id": "account-box",
-                    "term": "account box",
-                    "definition": "`h-control-lg`, bordered. The person, whether Claude is connected, and a menu with their role, Connect Claude, Members and Sign out.",
-                    "uses": [
-                      {
-                        "to": "avatar"
-                      },
-                      {
-                        "to": "menu"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "main",
-                    "term": "main panel",
-                    "definition": "The page. A PageHeader, then its content, scrolling inside the panel.",
-                    "uses": [
-                      {
-                        "to": "page-header"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "all",
-                "title": "How to use",
-                "items": [
-                  {
-                    "id": "start-from-shell",
-                    "level": "must",
-                    "statement": "Start every screen from the app shell. Pages fill the main panel; they don't build their own frame."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Keep a space's nav to seven items or fewer."
-                  },
-                  {
-                    "level": "must-not",
-                    "statement": "Add a second top bar inside the page. Page actions go in the page header."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Show Settings with a back arrow and its own nav in the same sidebar, not a separate layout."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "agent",
-                "title": "React",
-                "items": [
-                  {
-                    "level": "must",
-                    "refines": [
-                      {
-                        "to": "app-shell#start-from-shell"
-                      }
-                    ],
-                    "statement": "Compose `AppShell` with `sidebar={<Sidebar header={<SpaceSwitcher …/>} footer={<AccountBox …/>}>…</Sidebar>}`. Nav items are `NavItem`s inside `NavSection`s."
-                  },
-                  {
-                    "level": "must",
-                    "statement": "Pass Next links as `<NavItem render={<Link href=\"…\" />} active={…}>`, so the nav keeps client-side navigation."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Take nav items and counts from the space's routes and data, not hand-written lists."
-                  }
-                ]
-              }
-            ],
-            "uses": [
-              {
-                "to": "avatar"
-              },
-              {
-                "to": "menu"
-              },
-              {
-                "to": "badge"
-              },
-              {
-                "to": "icon-button"
-              },
-              {
-                "to": "page-header"
-              }
-            ],
-            "refs": [
-              {
-                "href": "../../src/patterns/app-shell.tsx",
-                "rel": "source",
-                "role": "react"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "path": "manifest/patterns/comments.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: comments\n    name: Comments\n    description: Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply).\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: CommentPin\n            definition: \"The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved.\"\n          - term: CommentPopup\n            definition: \"A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post.\"\n          - term: Comment\n            definition: \"A 20px avatar, the name (`text-label-14-medium`), when (`text-label-12`, tertiary) and what they wrote (`text-body-14`). The thread's first comment has a dark avatar, like its open pin.\"\n          - term: CommentRow\n            definition: \"A thread in a list: avatar, name and when, the first comment cut to three lines in secondary, and where it is with its replies in tertiary. A selected fill for the open thread.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: open-first\n            level: should\n            statement: List open threads by default, newest first; keep resolved ones behind a filter, and their pins hidden until it's on.\n          - id: names\n            level: must\n            statement: Name every pin by who wrote it and where, and every popup by its thread.\n            tags: [accessibility]\n          - level: should\n            statement: Say when a comment came from someone's Claude (\"via Claude\"), and where a thread is from another version.\n          - level: should\n            statement: Let Enter post and Shift and Enter start a new line; Esc closes the popup.\n          - level: should-not\n            statement: Color pins by person. Pins stay gray; dark marks the open one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: comments#names\n            statement: Pass `name` and `label` to `CommentPin`, and `aria-label` to `CommentPopup`.\n          - level: must\n            statement: Place a pin with its bottom-left corner on the point, and the popup at `left-8 -top-6` from it. Inside something that zooms, like a canvas board, keep both in a zero-size box at the point that undoes the zoom.\n          - level: should\n            statement: Use `Textarea` for the reply (with a send `IconButton` as its `end`) and, `variant=\"bare\"`, for a new comment, with a `cta` Post button.\n    uses:\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: textarea\n      - to: material.popover\n    refs:\n      - href: ../../src/patterns/comments.tsx\n        rel: source\n        role: react\n",
-      "doc": {
-        "schemaVersion": "0.23.1",
-        "name": "Internal app",
-        "entries": [
-          {
-            "kind": "entry",
-            "id": "comments",
-            "name": "Comments",
-            "description": "Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.",
-            "metadata": {
-              "status": {
-                "status": "experimental"
-              },
-              "since": "0.1.0",
-              "tags": [
-                "pattern"
-              ],
-              "origin": {
-                "method": "generated",
-                "author": "generated",
-                "note": "From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply)."
-              }
-            },
-            "sections": [
-              {
-                "kind": "definitions",
-                "context": "anatomy",
-                "for": "all",
-                "title": "Anatomy",
-                "items": [
-                  {
-                    "term": "CommentPin",
-                    "definition": "The author's initials in a 24px speech bubble, round but for its bottom-left corner, which sits on the spot. White with a ring while it waits; dark (`bg-inverse-primary`) when its thread is open or a new comment is being written; quiet when resolved."
-                  },
-                  {
-                    "term": "CommentPopup",
-                    "definition": "A `w-popover` card, `rounded-md`, `material-popover`, beside its pin with their top edges level. A 36px top row says where it is (`text-label-12-medium`, tertiary) with its icon buttons; then the comments; then a reply field, or a new comment's composer and Post."
-                  },
-                  {
-                    "term": "Comment",
-                    "definition": "A 20px avatar, the name (`text-label-14-medium`), when (`text-label-12`, tertiary) and what they wrote (`text-body-14`). The thread's first comment has a dark avatar, like its open pin."
-                  },
-                  {
-                    "term": "CommentRow",
-                    "definition": "A thread in a list: avatar, name and when, the first comment cut to three lines in secondary, and where it is with its replies in tertiary. A selected fill for the open thread."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "all",
-                "title": "How to use",
-                "items": [
-                  {
-                    "id": "open-first",
-                    "level": "should",
-                    "statement": "List open threads by default, newest first; keep resolved ones behind a filter, and their pins hidden until it's on."
-                  },
-                  {
-                    "id": "names",
-                    "level": "must",
-                    "statement": "Name every pin by who wrote it and where, and every popup by its thread.",
-                    "tags": [
-                      "accessibility"
-                    ]
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Say when a comment came from someone's Claude (\"via Claude\"), and where a thread is from another version."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Let Enter post and Shift and Enter start a new line; Esc closes the popup."
-                  },
-                  {
-                    "level": "should-not",
-                    "statement": "Color pins by person. Pins stay gray; dark marks the open one."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "agent",
-                "title": "React",
-                "items": [
-                  {
-                    "level": "must",
-                    "refines": [
-                      {
-                        "to": "comments#names"
-                      }
-                    ],
-                    "statement": "Pass `name` and `label` to `CommentPin`, and `aria-label` to `CommentPopup`."
-                  },
-                  {
-                    "level": "must",
-                    "statement": "Place a pin with its bottom-left corner on the point, and the popup at `left-8 -top-6` from it. Inside something that zooms, like a canvas board, keep both in a zero-size box at the point that undoes the zoom."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Use `Textarea` for the reply (with a send `IconButton` as its `end`) and, `variant=\"bare\"`, for a new comment, with a `cta` Post button."
-                  }
-                ]
-              }
-            ],
-            "uses": [
-              {
-                "to": "avatar"
-              },
-              {
-                "to": "icon-button"
-              },
-              {
-                "to": "button"
-              },
-              {
-                "to": "textarea"
-              },
-              {
-                "to": "material.popover"
-              }
-            ],
-            "refs": [
-              {
-                "href": "../../src/patterns/comments.tsx",
-                "rel": "source",
-                "role": "react"
-              }
-            ]
           }
         ]
       }
     },
     {
       "path": "manifest/patterns/new-component.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: new-component\n    name: New component\n    description: A guide to adding a component to the system, from deciding whether you need one to committing it. Start with the principles and concepts. Each section after them covers one topic, with an example and its guidelines. Claude follows the same guide.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: Written from the system's own components, with Dialog, Menu, Select, Table and Button as the models, before filling the gaps shadcn/ui shows.\n    sections:\n      # ---- Principles and concepts -----------------------------------------------------\n      - kind: definitions\n        context: slash.principles\n        for: all\n        title: Principles\n        description: The ideas behind the guidelines on this page.\n        items:\n          - term: Build on primitives\n            definition: Base UI and React Aria handle keyboard interaction, focus and screen reader support, and they're well tested. We add the styling and leave their behavior as it is.\n          - term: Compose with parts\n            definition: \"A compound component is a set of named parts, like `DialogTrigger` and `DialogPopup`. Reading the JSX tells you what's on screen.\"\n          - term: Keep the common case simple\n            definition: \"Content that most uses need, like a dialog's title, goes in a prop. Parts are for content people arrange themselves.\"\n          - term: Use color for status\n            definition: \"Components are grayscale. Color is reserved for status: info, success, warning and danger. Interaction states, like hover, focus and disabled, look the same in every component.\"\n          - term: Flexible when needed\n            definition: \"Every part accepts `className` and `children`, so a screen is never blocked. Use them freely for layout. Use them to change how a component looks only as a last resort.\"\n          - term: Document as you build\n            definition: A component ships with its entry, examples and changeset in the same commit. Claude reads the entry before it builds with the component.\n      - kind: definitions\n        context: terms\n        for: all\n        title: Concepts\n        description: Terms used throughout this guide.\n        items:\n          - term: Component\n            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Menu or Toast, however big it is. A component can be made of several parts.\n          - term: Pattern\n            definition: \"The documented way to handle a recurring situation with the system's existing components, like confirming a delete or validating a form. It says when it applies, the flow and the rules, and lists the components it uses. A pattern has no code, variants or states of its own.\"\n          - term: Primitive\n            definition: \"An unstyled component from a library, like Base UI's `Menu` or React Aria's `Table`. It provides the behavior: keyboard interaction, focus management and accessibility.\"\n          - term: Part\n            definition: \"One piece of a compound component that you place in JSX, like `MenuTrigger` or `MenuItem`. Each part is exported on its own.\"\n          - term: Slot\n            definition: \"A prop that accepts content, like Button's `icon` or Page header's `actions`. A slot takes any element, not just text.\"\n          - term: Prop\n            definition: \"A setting you pass to a component or part, like `variant`, `size` or `disabled`.\"\n          - term: Variant\n            definition: \"A predefined style, set with the `variant` prop, like `ghost` or `danger`. A variant changes how a component looks, not how it behaves.\"\n          - term: Size\n            definition: \"A predefined height and spacing, set with the `size` prop: `sm`, `md` or `lg`.\"\n          - term: State\n            definition: How a component looks in response to interaction or status, like hover, focus, disabled, invalid, loading or open.\n          - term: Anatomy\n            definition: \"The elements a component is made of: its parts, its slots and the elements it renders itself, each with its tokens and sizes.\"\n          - term: Trait\n            definition: A variant, size or state as recorded in the component's entry, with a description of how it looks.\n          - term: Spec tree\n            definition: Every case a component must support, organized as a tree. Each case links to the example that shows it.\n          - term: Canvas\n            definition: A live example on a component's page, with a title, a short description and its code.\n          - term: Entry\n            definition: \"A component's documentation, stored as data in `manifest/`. The component's page is generated from it, and Claude reads it before using the component.\"\n          - term: Changeset\n            definition: A one-line changelog note, committed together with the change.\n\n      # ---- Anatomy -----------------------------------------------------------------------\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        description: A component is spread across six files in the repo, and it's complete only when all six are in place. Here they are for a checkbox.\n        freeform:\n          - title: Files in the repo\n            body: |\n              ```text\n              slash-universe/\n              ├─ systems/internal-app/\n              │  ├─ src/components/checkbox.tsx              source\n              │  ├─ src/runtime.ts                           export\n              │  ├─ manifest/components/checkbox.dsds.yaml   entry\n              │  └─ manifest/internal-app.dsds.yaml          lists the entry\n              ├─ apps/universe/app/design-systems/internal-app/\n              │  └─ components/specimens.tsx                 examples\n              ├─ .agents/skills/internal-app/SKILL.md        skill\n              └─ .changeset/<random-name>.md                 changeset\n              ```\n        items:\n          - term: source\n            definition: \"`src/components/<name>.tsx`. The component's parts and their `tv()` styles, in one file. It starts with a comment that describes the component and shows it in use.\"\n          - term: export\n            definition: \"`src/runtime.ts`. Exports every part, its styles and its prop types. The app imports them from `@slash-universe/internal-app`, and each published version bundles them in `runtime.js`.\"\n          - term: entry\n            definition: \"`manifest/components/<name>.dsds.yaml`, listed in the system file. Holds the component's traits, spec tree, anatomy, guidelines and dependencies.\"\n          - term: examples\n            definition: \"`specimens.tsx` in the app. The canvases on the component's page: one per variant, size or state, and a playground when its props are worth exploring.\"\n          - term: skill\n            definition: \"`.agents/skills/internal-app/SKILL.md`. One line under the component's group, with its parts and main props, so Claude can find it.\"\n          - term: changeset\n            definition: \"`.changeset/<random-name>.md`. A minor changeset that names the component.\"\n\n      # ---- Component or pattern --------------------------------------------------------\n      - kind: guidelines\n        framing: when-to-use\n        for: all\n        title: Component or pattern\n        description: \"Check what you need before you build. Most requests turn out to be a new variant of an existing component. The rest are a new component, or a pattern: the documented way to handle a recurring situation with components the system already has.\"\n        freeform:\n          - title: What to build\n            body: |\n              ```text\n              Does an existing component do the job?\n              ├─ Yes, but it needs a different style\n              │    → a variant of that component      Button variant=\"danger\"\n              └─ No\n                 ├─ It needs behavior, states or an API of its own\n                 │    → a component                   Checkbox, Combobox, Data table\n                 └─ Existing components cover it; it needs rules for when and how\n                      → a pattern                     Delete confirmation, Form validation\n              ```\n        items:\n          - id: variant-first\n            level: should\n            statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.\n          - id: component\n            level: should\n            statement: Create a component for anything with its own behavior, states or API, like a checkbox, a combobox or a data table, however big it is. Pieces that always appear together, like a dialog's trigger and popup, belong to one component.\n          - id: pattern\n            level: should\n            statement: \"Write a pattern for a recurring situation the system's components already handle together, like confirming a delete, validating a form, or choosing a table's columns, sorting and filters. A pattern says when it applies, the flow as steps, and the rules, and lists the components it `uses`. A component that follows it points back to it with `uses`.\"\n          - id: big-component-as-pattern\n            level: must-not\n            statement: Call something a pattern because it's large or hard to build. If it has its own behavior or API, like a data table, it's a component. How to use it, like which columns a table shows, can be a pattern that uses it.\n          - id: pattern-as-component\n            level: should-not\n            statement: \"Turn a pattern into a component that wraps the components it uses, like a `DeleteConfirmation` with a fixed dialog inside. Screens compose the components themselves and follow the pattern's rules.\"\n          - id: names\n            level: should\n            statement: Use the name shadcn/ui, Base UI and Geist use, like Checkbox, Toast or Skeleton, so people and Claude can find it. Don't give a name the system already uses a new meaning.\n      - kind: guidelines\n        for: agent\n        title: Component or pattern\n        items:\n          - level: must\n            statement: \"Put a component in `src/components/` and its entry in `manifest/components/`, with `kind: component`.\"\n          - level: must\n            refines:\n              - to: new-component#pattern\n            statement: \"If the request is for a pattern, stop and say so. This guide covers components only. A pattern is an entry with `kind: entry` and `tags: [pattern]` in `manifest/patterns/`, with no source, traits or imports, and patterns don't have a guide yet.\"\n          - level: must\n            refines:\n              - to: new-component#variant-first\n            statement: \"Read the skill and search `src/components/` before writing a component. If an existing one nearly fits, propose a variant and ask.\"\n\n      # ---- Primitive ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Primitive\n        description: \"A primitive is an unstyled component from a library. It handles keyboard interaction, focus and screen reader support. We add the styling.\"\n        freeform:\n          - title: Which primitive to use\n            body: |\n              ```text\n              Does it need behavior, like keyboard support, focus, or opening and closing?\n              ├─ No\n              │    → a plain element                  Skeleton, Kbd\n              └─ Yes\n                 ├─ Base UI has a primitive for it\n                 │    → Base UI                       Menu, Dialog, Checkbox, Toast\n                 └─ Only React Aria has one\n                      → React Aria                    Table, Calendar, Tree\n              ```\n        items:\n          - id: base-ui-first\n            level: must\n            statement: Build on Base UI first. It covers most components, including menus, dialogs, popovers, fields, checkboxes, sliders, toasts and toggles.\n            example:\n              title: A switch built on Base UI\n              description: |\n                ```tsx\n                import { Switch as Base } from \"@base-ui/react/switch\";\n\n                export function Switch(props: SwitchProps) {\n                  return (\n                    <Base.Root className=\"… data-checked:bg-inverse-primary\" {...props}>\n                      <Base.Thumb className=\"… data-checked:translate-x-3\" />\n                    </Base.Root>\n                  );\n                }\n                ```\n          - id: react-aria\n            level: should\n            statement: Use React Aria Components when Base UI has no primitive, like a table or grid with selection and sorting, a calendar, a tree, or drag and drop. Table is built this way.\n          - id: one-primitive\n            level: must-not\n            statement: Mix Base UI and React Aria in one component, or rebuild behavior a primitive already provides, like focus trapping, typeahead or arrow-key navigation.\n            example:\n              title: Arrow keys handled by hand\n              description: |\n                ```tsx\n                function onKeyDown(event: KeyboardEvent) {\n                  if (event.key === \"ArrowDown\") focusNext();\n                  if (event.key === \"ArrowUp\") focusPrevious();\n                }\n                ```\n          - level: may\n            statement: Use a plain HTML element for a component with no behavior, like a skeleton or a keyboard hint.\n      - kind: guidelines\n        for: agent\n        title: Primitive\n        items:\n          - level: must\n            refines:\n              - to: new-component#base-ui-first\n            statement: \"Import each Base UI part from its own path as `Base`, like `import { Menu as Base } from \\\"@base-ui/react/menu\\\"`. If the file uses a second primitive, keep that one's own name, like `ToggleGroup`.\"\n          - level: must\n            statement: \"Read Base UI's docs for the version pinned in the system's `package.json` before using a part's API. Keep the version pinned.\"\n          - level: should\n            refines:\n              - to: new-component#react-aria\n            statement: \"Import React Aria parts from `react-aria-components` with an `Aria` prefix, like `Table as AriaTable`, and style them with their `data-*` attributes.\"\n          - level: may\n            refines:\n              - to: new-component#one-primitive\n            statement: Use the system's other components inside yours, like a Tooltip in a table cell or an Avatar in a dialog header. This doesn't count as mixing primitives.\n\n      # ---- Parts, slots and props -------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Parts, slots and props\n        description: \"A component's API is made of parts, slots and props. Parts are pieces you place in JSX, like `DialogTrigger`; only compound components have them. Slots are props that accept content, like Button's `icon`. Other props set options, like `variant`. Put what most uses need in a slot or a prop, so the common case stays short.\"\n        freeform:\n          - title: Dialog parts\n            body: |\n              ```text\n              Dialog                  manages the open state\n              ├─ DialogTrigger        opens the dialog: render={<Button>Delete</Button>}\n              └─ DialogPopup          the card; title and description are slots\n                 ├─ DialogBody        the content\n                 ├─ DialogActions     the buttons\n                 │  └─ DialogClose    closes the dialog: render={<Button>Cancel</Button>}\n                 └─ DialogTray        an optional message below the card\n              ```\n          - title: Button slots\n            body: |\n              ```text\n              Button                  the button; accepts className\n              ├─ icon                 slot: a leading icon, replaced by a spinner while loading\n              ├─ children             the label\n              └─ iconEnd              slot: a trailing icon, like a caret or an arrow\n              ```\n        items:\n          - id: flat-parts\n            level: must\n            statement: \"Name each part with the component's name followed by the part's, and export each one: `Dialog`, `DialogTrigger`, `DialogPopup`. Don't use dot notation, like `Dialog.Popup`.\"\n          - id: part-names\n            level: should\n            statement: \"Reuse the system's part names, so every component reads the same way: `Trigger` opens, `Popup` floats, `Body` holds the content, `Actions` holds the buttons, `Close` closes, `Item` is one row, `Group` and `GroupLabel` group rows, and `Separator` divides them.\"\n          - id: slot-names\n            level: should\n            statement: \"Name a slot after its content, like `icon`, `iconEnd`, `title`, `description`, `meta` or `actions`. Accept any element, not just text.\"\n          - id: prop-for-common-case\n            level: should\n            statement: \"Use a slot or a prop for common content, not a part. A dialog's title is a slot on `DialogPopup`, a button's icon is its `icon` slot, and a menu item's shortcut is `meta`. Use a part when people arrange the content themselves, or when there can be several.\"\n            example:\n              title: Title and description as slots\n              description: |\n                ```tsx\n                <DialogPopup\n                  title=\"Delete canvas?\"\n                  description=\"Its comments are deleted too.\"\n                >\n                  <DialogActions>…</DialogActions>\n                </DialogPopup>\n                ```\n          - id: part-for-prop\n            level: should-not\n            statement: Create a part for content a slot can hold. Every use then repeats the same wrapper.\n            example:\n              title: A header part in every dialog\n              description: |\n                ```tsx\n                <DialogPopup>\n                  <DialogHeader>\n                    <DialogTitle>Delete canvas?</DialogTitle>\n                    <DialogDescription>…</DialogDescription>\n                  </DialogHeader>\n                </DialogPopup>\n                ```\n          - id: render-prop\n            level: must\n            statement: \"Let a trigger take its control through the `render` prop, so a Button or IconButton can open it and keep its own style.\"\n            example:\n              title: A button as the trigger\n              description: |\n                ```tsx\n                <MenuTrigger render={<Button>Sort</Button>} />\n                ```\n          - id: nested-trigger\n            level: must-not\n            statement: Put a control inside a trigger. It nests a button inside a button, which breaks keyboard and screen reader support.\n            example:\n              title: A button inside the trigger\n              description: |\n                ```tsx\n                <MenuTrigger>\n                  <Button>Sort</Button>\n                </MenuTrigger>\n                ```\n          - id: adjustable\n            level: must\n            statement: \"Accept `className` on every part, and `children` wherever there's content, like a button's label or a dialog's body. Use `className` for layout, like `ml-auto` or `w-64`.\"\n            example:\n              title: Layout with className\n              description: |\n                ```tsx\n                <Input\n                  aria-label=\"Search people\"\n                  className=\"w-64\"\n                />\n                ```\n          - id: restyle\n            level: should-not\n            statement: \"Change a component's style through `className` or `children`, like its color, height or text style. Use this only as a last resort, for a one-off case the system doesn't support yet. Try a variant, slot or prop first, and if the same override appears twice, make it a variant.\"\n            example:\n              title: A custom danger button\n              description: |\n                ```tsx\n                <Button className=\"h-10 bg-danger text-label-16\">\n                  Delete canvas\n                </Button>\n                ```\n      - kind: guidelines\n        for: agent\n        title: Parts, slots and props\n        items:\n          - level: must\n            refines:\n              - to: new-component#flat-parts\n            statement: \"Export a Base UI part that needs no styling as it is, like `export const DialogTrigger = Base.Trigger`. Wrap a part that needs the system's styles in a function with the system's props.\"\n          - level: must\n            refines:\n              - to: new-component#render-prop\n            statement: \"For your own part that can render as another element, like a breadcrumb rendered as a Next `Link`, use Base UI's `useRender` and `mergeProps`, as `Breadcrumb` does.\"\n          - level: must\n            refines:\n              - to: new-component#adjustable\n            statement: \"Accept `className` as a string and apply it last, `styles({ variant, size, className })` or `cn(styles(), className)`, so it overrides the part's own classes. Type `children` and every slot as `ReactNode`.\"\n          - level: should\n            statement: \"Base a part's props on its primitive's props, minus what the system controls: `Omit<Base.Item.Props, \\\"className\\\"> & { className?: string; … }`. Give each prop you add a one-line doc comment, and export the type as `<Part>Props`.\"\n          - level: should\n            statement: \"Use the system's prop names: `variant`, `size`, `tone`, `label`, `disabled`, `invalid` and `loading`, and for slots `icon`, `iconEnd`, `title`, `description`, `meta` and `actions`. Name a boolean prop as a state, like `open`, not `isOpen`.\"\n          - level: may\n            statement: \"Accept items as data when they all have the same shape, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators.\"\n          - level: should\n            statement: \"Start the file with a comment: one sentence on what the component is for, then an example of its parts in use, as `dialog.tsx` does. Add `\\\"use client\\\"` when the file uses state, effects or context.\"\n\n      # ---- Variants and sizes ------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Variants and sizes\n        description: \"Variants and sizes are predefined styles you set with props, like `variant=\\\"ghost\\\"` or `size=\\\"sm\\\"`. All of a component's variants and sizes are defined in one `tv()` call, using the system's tokens.\"\n        items:\n          - id: variant-names\n            level: should\n            statement: \"Add only the variants real uses need. Name a variant for its purpose when it has one, like `cta`, `ghost` or `danger`, and for its appearance only when it doesn't, like `outlined`. Use `default` for the most common one.\"\n          - id: sizes\n            level: should\n            statement: \"Use `sm`, `md` and `lg` for control heights of 28, 32 and 36px, with `md` as the default. Use `xs`, 24px, only for an icon button inside text.\"\n          - id: tone-is-state\n            level: must\n            statement: \"Add color only through the `tone` prop, and only to show a status: info, success, warning or danger. Everything else stays grayscale.\"\n            refs:\n              - to: color#color-means-state\n                rel: relates-to\n          - id: line-up\n            level: should\n            statement: Match the size of neighboring controls, so a row of Input, Select and Button lines up.\n      - kind: guidelines\n        for: agent\n        title: Variants and sizes\n        items:\n          - level: must\n            statement: \"Write styles with `tv()` and combine classes with `cn()`, both from `src/lib/tv.ts`. Don't import `tailwind-variants` or `clsx`, or build class strings with template literals. These helpers know the system's text styles, sizes and materials, so a later class replaces an earlier one of the same kind.\"\n          - level: should\n            statement: \"Use `tv()` slots when a component styles several elements together, as `dialogTrayStyles` does, and name them after its anatomy. They're internal style names, not slots people fill. Set `defaultVariants` in `tv()`, not as default props. Export the styles as `<name>Styles` when something else needs the same look, like `buttonStyles` on a link.\"\n          - level: must\n            statement: \"Use only the system's utilities: its colors, text styles (`text-label-14-medium`), sizes (`h-control-md`, `size-icon-md`), radii and materials, and Tailwind's 4px spacing steps. No hex values, `--palette-*` variables, `font-medium` or `text-sm`.\"\n            refs:\n              - to: color#semantic-only\n                rel: relates-to\n              - to: typography#text-style-only\n                rel: relates-to\n          - level: should\n            statement: \"Reuse the shared classes in `src/lib/styles.ts`: `floating` and `popupMotion` for popups, `listItem`, `listIcon` and `listLabel` for rows, and `fieldFrame`, `fieldSize` and `fieldFocus` for fields. Move a class there when a second component needs it.\"\n\n      # ---- States ------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: States\n        description: Every control shows hover, focus, disabled, invalid and loading the same way, so people only have to learn them once.\n        items:\n          - id: hover-press\n            level: must\n            statement: \"On hover, raise the background one step, and one more on press: `bg-tertiary` then `bg-muted` on a bordered control, and `bg-muted` then `bg-selected` on a ghost one.\"\n          - id: focus-ring\n            level: must\n            statement: Show keyboard focus with the system's focus ring, 2px in the focus color, drawn 2px outside the control or just inside a field's border. Show it for keyboard focus only, not on click.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html\n                role: WCAG 2.4.7\n          - id: disabled\n            level: must\n            statement: \"Show disabled with `text-disabled` on a lighter background, and no hover. If the reason isn't obvious, explain it nearby.\"\n          - id: invalid\n            level: must\n            statement: \"Show invalid with a `border-danger` border and an error message below it, through a Field. The message says what's wrong and how to fix it. Don't rely on red alone.\"\n            refs:\n              - to: field\n                rel: relates-to\n          - id: loading\n            level: should\n            statement: Show loading with a spinner in place of the leading icon. The control keeps its colors and ignores clicks, so the action can't run twice. Don't combine loading and disabled.\n            refs:\n              - to: button#loading\n                rel: relates-to\n          - id: open-selected\n            level: should\n            statement: Keep a trigger's pressed background while its popup is open. Show a selected or checked item with a check, a background or a mark, never with color alone.\n      - kind: guidelines\n        for: agent\n        title: States\n        items:\n          - level: must\n            statement: \"Style states with the primitive's data attributes: Base UI's `data-disabled`, `data-highlighted`, `data-checked`, `data-pressed`, `data-popup-open` and `data-invalid`, and React Aria's `data-hovered`, `data-pressed`, `data-selected` and `data-focus-visible`.\"\n          - level: must\n            refines:\n              - to: new-component#focus-ring\n            statement: \"Rely on the base `:focus-visible` ring and only adjust its offset or radius, like `focus-visible:-outline-offset-1`. Never add `outline-none` to a focusable element: in Tailwind 4 it removes the ring. React Aria parts draw the ring from `data-focus-visible` with `outline-solid`, as Table does. Fields use `fieldFocus`.\"\n          - level: must\n            refines:\n              - to: new-component#loading\n            statement: \"Mark loading with `aria-busy` and `data-loading`, and block the action in its handler instead of with `disabled`, so the control keeps focus. Spin the icon with `motion-safe:animate-spin`.\"\n          - level: should\n            refines:\n              - to: new-component#invalid\n            statement: \"Set `aria-invalid` on the control, or `invalid` on its Field, and style the invalid state from it, as `fieldFrame` does.\"\n\n      # ---- Accessibility -----------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Accessibility\n        description: Every component must work with a keyboard and a screen reader. The primitive provides most of this. The rest is mostly about names, and never relying on color alone. Each component's own accessibility guidelines build on these.\n        tags: [accessibility]\n        items:\n          - id: names\n            level: must\n            statement: \"Give every control an accessible name: a visible label through a Field, or a `label` prop on an icon-only control, which its tooltip also shows.\"\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html\n                role: WCAG 4.1.2\n            refs:\n              - to: input#visible-label\n                rel: relates-to\n              - to: textarea#visible-label\n                rel: relates-to\n              - to: select#give-it-a-visible-label-through-a-field-or-an-accessible-name-in-a-table-row\n                rel: relates-to\n              - to: switch#label-it-with-what-it-turns-on-like-email-me-when-a-canvas-needs-my-review-not-enabled\n                rel: relates-to\n              - to: icon-button#needs-label\n                rel: relates-to\n              - to: segmented-control#name-the-group-like-show-or-theme-and-every-icon-only-segment\n                rel: relates-to\n              - to: toolbar#names\n                rel: relates-to\n              - to: comments#names\n                rel: relates-to\n              - to: icons#give-an-icon-only-control-an-accessible-name\n                rel: relates-to\n            example:\n              title: An icon button with a label\n              description: |\n                ```tsx\n                <IconButton icon={<Trash />} label=\"Delete comment\" />\n                ```\n          - id: unnamed\n            level: must-not\n            statement: Leave an icon-only control without a name. Screen readers announce it only as \"button\".\n            tags: [accessibility]\n            example:\n              title: An icon with no name\n              description: |\n                ```tsx\n                <button onClick={remove}>\n                  <Trash />\n                </button>\n                ```\n          - id: keyboard\n            level: must\n            statement: \"Make every interaction work with the keyboard alone, in reading order. List the component's keys in the Keyboard branch of its spec tree.\"\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html\n                role: WCAG 2.1.1\n            refs:\n              - to: spec-tree#keyboard-and-errors\n                rel: relates-to\n          - id: focus-moves\n            level: must\n            statement: Move focus into a popup or dialog when it opens, and return it to the trigger when it closes.\n            tags: [accessibility]\n          - id: tooltips\n            level: must\n            statement: Attach a tooltip only to an element that can take focus, and don't put essential information in it.\n            tags: [accessibility]\n            refs:\n              - to: tooltip#attach-it-to-something-that-takes-keyboard-focus-so-it-opens-without-a-mouse\n                rel: relates-to\n              - to: tooltip#put-anything-people-need-to-read-or-click-in-a-tooltip-tooltips-are-for-names-and-shortcuts\n                rel: relates-to\n          - id: color-alone\n            level: must\n            statement: Show a state with text or an icon as well as color.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html\n                role: WCAG 1.4.1\n            refs:\n              - to: color#color-means-state\n                rel: relates-to\n            example:\n              title: A status dot with a label\n              description: |\n                ```tsx\n                <Badge dot=\"danger\">Changes requested</Badge>\n                ```\n          - id: contrast\n            level: should\n            statement: Use primary or secondary text for anything people need to read. Use tertiary only for metadata, like counts and timestamps, and only on primary and secondary backgrounds.\n            tags: [accessibility]\n            refs:\n              - to: color#use-tertiary-content-only-for-meta-like-counts-timestamps-and-column-headers-it-passes-aa-on-the-primary-and-secondary-backgrounds-not-on-muted-or-selected-ones\n                rel: relates-to\n          - id: target-size\n            level: should\n            statement: Make every target at least 24 by 24px, the size of the smallest control.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html\n                role: WCAG 2.5.8\n          - id: announce\n            level: should\n            statement: Announce changes that happen away from focus, like a toast or a saved status, through a live region.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html\n                role: WCAG 4.1.3\n      - kind: guidelines\n        for: agent\n        title: Accessibility\n        tags: [accessibility]\n        items:\n          - level: must\n            statement: \"Keep the roles, states and keyboard handling the primitive provides. Don't override `role` or `tabIndex`, or stop its key events.\"\n          - level: must\n            refines:\n              - to: new-component#names\n            statement: \"When there's no visible label, make the name a required prop, like `label` on `IconButton`, and pass it on as `aria-label`. Mark decorative icons `aria-hidden`.\"\n          - level: should\n            statement: \"Tag a component's accessibility guidelines with `tags: [accessibility]`, so they're listed with these.\"\n\n      # ---- Motion ------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Motion\n        description: \"Motion shows what changed, then gets out of the way. Hover and press take 120ms, and a popup fades in over 200ms. Nothing bounces or slides.\"\n        items:\n          - id: durations\n            level: should\n            statement: Use the fast duration, 120ms, for hover and press, and the base duration, 200ms, for popups opening and closing. Both use the standard easing.\n            refs:\n              - to: motion#use-fast-120ms-for-hover-and-press-feedback-base-200ms-for-menus-popovers-and-dialogs\n                rel: relates-to\n          - id: popups\n            level: should\n            statement: Fade a popup in from its origin, scaling up from 98%. Don't slide it far, bounce it or spring it.\n          - id: reduced-motion\n            level: must\n            statement: Respect the reduced motion setting. Keep fades, and remove scaling and movement.\n            tags: [accessibility]\n            refs:\n              - to: motion#respect-reduced-motion-fades-may-stay-movement-goes\n                rel: relates-to\n          - level: should-not\n            statement: Make people wait for an animation to finish. Motion follows their action and never delays it.\n      - kind: guidelines\n        for: agent\n        title: Motion\n        items:\n          - level: must\n            refines:\n              - to: new-component#popups\n            statement: \"Use `popupMotion` from `src/lib/styles.ts` on anything that floats, and `transition` for state changes. Add `duration-(--duration-base)` only for the base duration.\"\n          - level: must\n            refines:\n              - to: new-component#reduced-motion\n            statement: \"Put scaling and movement behind `motion-safe:`, like `motion-safe:active:scale-97` and `motion-safe:animate-spin`.\"\n\n      # ---- Entry -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Entry\n        description: \"An entry is a component's documentation, stored as data. The component's page is generated from it, Claude reads it before using the component, and `pnpm ds:check` validates it. Below are the start of an entry and the spec tree it would have.\"\n        freeform:\n          - title: Start of an entry\n            body: |\n              ```yaml\n              - kind: component\n                id: checkbox\n                name: Checkbox\n                description: Checkbox is a form control for selecting one or more options.\n                metadata:\n                  status: { status: experimental }\n                  since: 0.2.0\n                  group: form\n                  tags: [component]\n                traits:\n                  - kind: boolean\n                    traitType: state\n                    id: checked\n                    name: Checked\n                    description: A filled box with a check mark.\n                sections:\n                  - kind: slash.spec-tree   # every trait as cases, then Keyboard and Errors\n                  - kind: definitions       # the anatomy\n                  - kind: guidelines        # for people, then one for agents\n              ```\n        items:\n          - level: must\n            statement: \"Give the entry an `id` in kebab case that never changes after release, a `name` in sentence case, and a `description` of one or two sentences that says what the component is and what it's for.\"\n          - level: must\n            statement: \"Fill in its `metadata`: `status` set to experimental until it's reviewed, `since` set to the version it ships in, a `group` (action, display, feedback, form, navigation or overlay), `tags: [component]`, and an `origin` note on where the design came from.\"\n          - level: must\n            statement: \"List every variant, size and state as a trait: an `enum` for a choice, like variant or size, and a `boolean` for an option, like an icon, or for a state, like hover, focus, disabled or invalid. Describe how each one looks.\"\n          - level: must\n            statement: Write a spec tree that covers every trait, ending with Keyboard and Errors. Each case links to the example that shows it, or is marked as not applicable.\n            refs:\n              - to: spec-tree#keyboard-and-errors\n                rel: relates-to\n          - level: must\n            statement: Write an anatomy that lists each element with its tokens and sizes, and says whether it's a part, a slot or an element the component renders. Add guidelines for people, on when and how to use it, and for agents, with the implementation rules.\n          - level: should\n            statement: \"List what it `uses`, components and tokens, and its `alternatives`, like Select for Segmented control. Use `combos` for traits that can't be combined, like loading and disabled.\"\n      - kind: guidelines\n        for: agent\n        title: Entry\n        items:\n          - level: must\n            statement: \"Copy the header of an existing entry: the schema comment, `schemaVersion: 0.23.1` and `name: Internal app`. Point `sourceFiles` at the source file, and `imports` at a single line that imports every part.\"\n          - level: must\n            statement: \"Add the file to the system file's `refs` with `rel: file` and `role: component`, in alphabetical order.\"\n          - level: should\n            statement: \"Give a people guideline an `id` when an agent guideline builds on it, and link the agent guideline to it with `refines`, like `refines: [{ to: dialog#one-message }]`.\"\n\n      # ---- Examples ----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Examples\n        description: \"A component's page shows it live, on canvases like the one below. Each variant, size and state gets its own canvas, with a title, a short description, captions and code.\"\n        items:\n          - level: must\n            statement: Show every variant, size and state on a canvas, one canvas per trait, each with a title, a short description of when to use it, captions and code.\n          - level: should\n            statement: Add a playground when the component has props worth exploring. A page has at most one.\n          - level: must\n            statement: Use mock data about the app's own content, like canvases, versions, members and comments. Never use real customer data.\n          - level: should\n            statement: Check the examples in the light and dark themes, using the page's theme switcher, and with the keyboard alone.\n      - kind: guidelines\n        for: agent\n        title: Examples\n        items:\n          - level: must\n            statement: \"Write a `<Name>Specimen` in `apps/universe/app/design-systems/internal-app/components/specimens.tsx` and add it to `Specimen`. Give each canvas the id `example-<id>`, which the spec tree's cases link to.\"\n          - level: should\n            statement: \"For a playground, write a `<Name>Playground` with `control.enum`, `control.boolean` and `control.text`, add it to `Playground`, and add its id to `PLAYGROUNDS` in `_review/entry-page.tsx`.\"\n          - level: must\n            statement: \"Add the component's line to the skill, `.agents/skills/internal-app/SKILL.md`, under its group.\"\n\n      # ---- Changeset ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Changeset\n        description: A changeset is a one-line changelog note, committed together with the change. It appears under Unreleased until the system's next release.\n        freeform:\n          - title: Command, run from the repo root\n            body: |\n              ```shell\n              pnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: A new component for selecting options in a form.\"\n              ```\n          - title: Resulting file, like .changeset/brave-dots-sing.md\n            body: |\n              ```text\n              ---\n              \"@slash-universe/internal-app\": minor\n              ---\n\n              Checkbox: A new component for selecting options in a form.\n              ```\n        items:\n          - level: must\n            statement: \"Add a minor changeset in the same commit as a new component. Start the line with the component's name and say what it's for, like \\\"Checkbox: A new component for …\\\".\"\n          - level: must-not\n            statement: \"Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand. `pnpm ds:version` updates them at release.\"\n      - kind: guidelines\n        for: agent\n        title: Changeset\n        items:\n          - level: must\n            statement: \"Run `pnpm changeset --minor @slash-universe/internal-app -m \\\"Checkbox: …\\\"`, then `pnpm ds:build` to add it to the changelog page.\"\n\n      # ---- Checklist ---------------------------------------------------------------------\n      - kind: steps\n        for: all\n        title: Checklist\n        description: Run these from the repo root, in order, before you commit.\n        ordered: true\n        items:\n          - title: \"`pnpm ds:build`\"\n            description: Regenerates the theme and the generated JSON, including the changelog.\n          - title: \"`pnpm ds:check`\"\n            description: Must pass. It validates every entry and link, checks that the spec tree covers every trait, and checks that the source is exported and has an entry.\n          - title: \"`pnpm typecheck`\"\n            description: Must pass for the system and the app.\n          - title: \"`pnpm lint`\"\n            description: Must pass.\n          - title: Review the page\n            description: \"Open the component's page in a local run (`pnpm dev:keys`), and check it in the light and dark themes and with the keyboard alone.\"\n          - title: Commit\n            description: Commit the source, export, entry, examples, skill line, changeset and generated files together.\n    uses:\n      - to: dialog\n      - to: menu\n      - to: select\n      - to: table\n      - to: button\n      - to: breadcrumbs\n      - to: spec-tree\n      - to: canvas-playground\n      - to: motion\n      - to: color.focus\n    refs:\n      - href: ../../../../.agents/skills/internal-app/SKILL.md\n        rel: relates-to\n        note: The skill points here for anything new in the system.\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: new-component\n    name: New component\n    description: A guide to adding a component to the system, from deciding whether you need one to committing it. Start with the principles and concepts. Each section after them covers one topic, with an example and its guidelines. Claude follows the same guide.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: Written from the system's own components, with Dialog, Menu, Select, Table and Button as the models, before filling the gaps shadcn/ui shows.\n    sections:\n      # ---- Principles and concepts -----------------------------------------------------\n      - kind: definitions\n        context: slash.principles\n        for: all\n        title: Principles\n        description: The ideas behind the guidelines on this page.\n        items:\n          - term: Build on primitives\n            definition: Base UI and React Aria handle keyboard interaction, focus and screen reader support, and they're well tested. We add the styling and leave their behavior as it is.\n          - term: Compose with parts\n            definition: \"A compound component is a set of named parts, like `DialogTrigger` and `DialogPopup`. Reading the JSX tells you what's on screen.\"\n          - term: Keep the common case simple\n            definition: \"Content that most uses need, like a dialog's title, goes in a prop. Parts are for content people arrange themselves.\"\n          - term: Use color for status\n            definition: \"Components are grayscale. Color is reserved for status: info, success, warning and danger. Interaction states, like hover, focus and disabled, look the same in every component.\"\n          - term: Flexible when needed\n            definition: \"Every part accepts `className` and `children`, so a screen is never blocked. Use them freely for layout. Use them to change how a component looks only as a last resort.\"\n          - term: Document as you build\n            definition: A component ships with its entry, examples and changeset in the same commit. Claude reads the entry before it builds with the component.\n      - kind: definitions\n        context: terms\n        for: all\n        title: Concepts\n        description: Terms used throughout this guide.\n        items:\n          - term: Component\n            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Menu or Toast. A component can be made of several parts.\n          - term: Pattern\n            definition: \"The documented way to handle a recurring situation with the system's existing components, like confirming a delete or validating a form. It says when it applies, the flow and the rules, and lists the components it uses. A pattern has no code, variants or states of its own.\"\n          - term: Primitive\n            definition: \"An unstyled component from a library, like Base UI's `Menu` or React Aria's `Table`. It provides the behavior: keyboard interaction, focus management and accessibility.\"\n          - term: Part\n            definition: \"One piece of a compound component that you place in JSX, like `MenuTrigger` or `MenuItem`. Each part is exported on its own.\"\n          - term: Slot\n            definition: \"A prop that accepts content, like Button's `icon` or Page header's `actions`. A slot takes any element, not just text.\"\n          - term: Prop\n            definition: \"A setting you pass to a component or part, like `variant`, `size` or `disabled`.\"\n          - term: Variant\n            definition: \"A predefined style, set with the `variant` prop, like `ghost` or `danger`. A variant changes how a component looks, not how it behaves.\"\n          - term: Size\n            definition: \"A predefined height and spacing, set with the `size` prop: `sm`, `md` or `lg`.\"\n          - term: State\n            definition: How a component looks in response to interaction or status, like hover, focus, disabled, invalid, loading or open.\n          - term: Anatomy\n            definition: \"The elements a component is made of: its parts, its slots and the elements it renders itself, each with its tokens and sizes.\"\n          - term: Trait\n            definition: A variant, size or state as recorded in the component's entry, with a description of how it looks.\n          - term: Spec tree\n            definition: Every case a component must support, organized as a tree. Each case links to the example that shows it.\n          - term: Canvas\n            definition: A live example on a component's page, with a title, a short description and its code.\n          - term: Entry\n            definition: \"A component's documentation, stored as data in `manifest/`. The component's page is generated from it, and Claude reads it before using the component.\"\n          - term: Changeset\n            definition: A one-line changelog note, committed together with the change.\n\n      # ---- Anatomy -----------------------------------------------------------------------\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        description: A component is spread across six files in the repo, and it's complete only when all six are in place. Here they are for a checkbox.\n        freeform:\n          - title: Files in the repo\n            body: |\n              ```text\n              slash-universe/\n              ├─ systems/internal-app/\n              │  ├─ src/components/checkbox.tsx              source\n              │  ├─ src/runtime.ts                           export\n              │  ├─ manifest/components/checkbox.dsds.yaml   entry\n              │  └─ manifest/internal-app.dsds.yaml          lists the entry\n              ├─ apps/universe/app/design-systems/internal-app/\n              │  └─ components/specimens.tsx                 examples\n              ├─ .agents/skills/internal-app/SKILL.md        skill\n              └─ .changeset/<random-name>.md                 changeset\n              ```\n        items:\n          - term: source\n            definition: \"`src/components/<name>.tsx`. The component's parts and their `tv()` styles, in one file. It starts with a comment that describes the component and shows it in use.\"\n          - term: export\n            definition: \"`src/runtime.ts`. Exports every part, its styles and its prop types. The app imports them from `@slash-universe/internal-app`, and each published version bundles them in `runtime.js`.\"\n          - term: entry\n            definition: \"`manifest/components/<name>.dsds.yaml`, listed in the system file. Holds the component's traits, spec tree, anatomy, guidelines and dependencies.\"\n          - term: examples\n            definition: \"`specimens.tsx` in the app. The canvases on the component's page: one per variant, size or state, and a playground when its props are worth exploring.\"\n          - term: skill\n            definition: \"`.agents/skills/internal-app/SKILL.md`. One line under the component's group, with its parts and main props, so Claude can find it.\"\n          - term: changeset\n            definition: \"`.changeset/<random-name>.md`. A minor changeset that names the component.\"\n\n      # ---- Component or pattern --------------------------------------------------------\n      - kind: guidelines\n        framing: when-to-use\n        for: all\n        title: Component or pattern\n        description: \"Check what you need before you build. Most requests turn out to be a new variant of an existing component. The rest are a new component, or a pattern: the documented way to handle a recurring situation with components the system already has.\"\n        freeform:\n          - title: What to build\n            body: |\n              ```text\n              Does an existing component do the job?\n              ├─ Yes, but it needs a different style\n              │    → a variant of that component      Button variant=\"danger\"\n              └─ No\n                 ├─ It needs behavior, states or an API of its own\n                 │    → a component                   Checkbox, Combobox, Data table\n                 └─ Existing components cover it; it needs rules for when and how\n                      → a pattern                     Delete confirmation, Form validation\n              ```\n        items:\n          - id: variant-first\n            level: should\n            statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.\n          - id: component\n            level: should\n            statement: Create a component for anything with its own behavior, states or API, like a checkbox, a combobox or a data table. Pieces that always appear together, like a dialog's trigger and popup, belong to one component.\n          - id: pattern\n            level: should\n            statement: \"Write a pattern for a recurring situation the system's components already handle together, like confirming a delete, validating a form, or choosing a table's columns, sorting and filters. A pattern says when it applies, the flow as steps, and the rules, and lists the components it `uses`. A component that follows it points back to it with `uses`.\"\n          - id: big-component-as-pattern\n            level: must-not\n            statement: Call something a pattern because it's large or hard to build. If it has its own behavior or API, like a data table, it's a component. How to use it, like which columns a table shows, can be a pattern that uses it.\n          - id: pattern-as-component\n            level: should-not\n            statement: \"Turn a pattern into a component that wraps the components it uses, like a `DeleteConfirmation` with a fixed dialog inside. Screens compose the components themselves and follow the pattern's rules.\"\n          - id: names\n            level: should\n            statement: Use the name shadcn/ui, Base UI and Geist use, like Checkbox, Toast or Skeleton, so people and Claude can find it. Don't give a name the system already uses a new meaning.\n      - kind: guidelines\n        for: agent\n        title: Component or pattern\n        items:\n          - level: must\n            statement: \"Put a component in `src/components/` and its entry in `manifest/components/`, with `kind: component`.\"\n          - level: must\n            refines:\n              - to: new-component#pattern\n            statement: \"If the request is for a pattern, stop and say so. This guide covers components only. A pattern is an entry with `kind: entry` and `tags: [pattern]` in `manifest/patterns/`, with no source, traits or imports, and patterns don't have a guide yet.\"\n          - level: must\n            refines:\n              - to: new-component#variant-first\n            statement: \"Read the skill and search `src/components/` before writing a component. If an existing one nearly fits, propose a variant and ask.\"\n\n      # ---- Primitive ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Primitive\n        description: \"A primitive is an unstyled component from a library. It handles keyboard interaction, focus and screen reader support. We add the styling.\"\n        freeform:\n          - title: Which primitive to use\n            body: |\n              ```text\n              Does it need behavior, like keyboard support, focus, or opening and closing?\n              ├─ No\n              │    → a plain element                  Skeleton, Kbd\n              └─ Yes\n                 ├─ Base UI has a primitive for it\n                 │    → Base UI                       Menu, Dialog, Checkbox, Toast\n                 └─ Only React Aria has one\n                      → React Aria                    Table, Calendar, Tree\n              ```\n        items:\n          - id: base-ui-first\n            level: must\n            statement: Build on Base UI first. It covers most components, including menus, dialogs, popovers, fields, checkboxes, sliders, toasts and toggles.\n            example:\n              title: A switch built on Base UI\n              description: |\n                ```tsx\n                import { Switch as Base } from \"@base-ui/react/switch\";\n\n                export function Switch(props: SwitchProps) {\n                  return (\n                    <Base.Root className=\"… data-checked:bg-inverse-primary\" {...props}>\n                      <Base.Thumb className=\"… data-checked:translate-x-3\" />\n                    </Base.Root>\n                  );\n                }\n                ```\n          - id: react-aria\n            level: should\n            statement: Use React Aria Components when Base UI has no primitive, like a table or grid with selection and sorting, a calendar, a tree, or drag and drop. Table is built this way.\n          - id: one-primitive\n            level: must-not\n            statement: Mix Base UI and React Aria in one component, or rebuild behavior a primitive already provides, like focus trapping, typeahead or arrow-key navigation.\n            example:\n              title: Arrow keys handled by hand\n              description: |\n                ```tsx\n                function onKeyDown(event: KeyboardEvent) {\n                  if (event.key === \"ArrowDown\") focusNext();\n                  if (event.key === \"ArrowUp\") focusPrevious();\n                }\n                ```\n          - level: may\n            statement: Use a plain HTML element for a component with no behavior, like a skeleton or a keyboard hint.\n      - kind: guidelines\n        for: agent\n        title: Primitive\n        items:\n          - level: must\n            refines:\n              - to: new-component#base-ui-first\n            statement: \"Import each Base UI part from its own path as `Base`, like `import { Menu as Base } from \\\"@base-ui/react/menu\\\"`. If the file uses a second primitive, keep that one's own name, like `ToggleGroup`.\"\n          - level: must\n            statement: \"Read Base UI's docs for the version pinned in the system's `package.json` before using a part's API. Keep the version pinned.\"\n          - level: should\n            refines:\n              - to: new-component#react-aria\n            statement: \"Import React Aria parts from `react-aria-components` with an `Aria` prefix, like `Table as AriaTable`, and style them with their `data-*` attributes.\"\n          - level: may\n            refines:\n              - to: new-component#one-primitive\n            statement: Use the system's other components inside yours, like a Tooltip in a table cell or an Avatar in a dialog header. This doesn't count as mixing primitives.\n\n      # ---- Parts, slots and props -------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Parts, slots and props\n        description: \"A component's API is made of parts, slots and props. Parts are pieces you place in JSX, like `DialogTrigger`; only compound components have them. Slots are props that accept content, like Button's `icon`. Other props set options, like `variant`. Put what most uses need in a slot or a prop, so the common case stays short.\"\n        freeform:\n          - title: Dialog parts\n            body: |\n              ```text\n              Dialog                  manages the open state\n              ├─ DialogTrigger        opens the dialog: render={<Button>Delete</Button>}\n              └─ DialogPopup          the card; title and description are slots\n                 ├─ DialogBody        the content\n                 ├─ DialogActions     the buttons\n                 │  └─ DialogClose    closes the dialog: render={<Button>Cancel</Button>}\n                 └─ DialogTray        an optional message below the card\n              ```\n          - title: Button slots\n            body: |\n              ```text\n              Button                  the button; accepts className\n              ├─ icon                 slot: a leading icon, replaced by a spinner while loading\n              ├─ children             the label\n              └─ iconEnd              slot: a trailing icon, like a caret or an arrow\n              ```\n        items:\n          - id: flat-parts\n            level: must\n            statement: \"Name each part with the component's name followed by the part's, and export each one: `Dialog`, `DialogTrigger`, `DialogPopup`. Don't use dot notation, like `Dialog.Popup`.\"\n          - id: part-names\n            level: should\n            statement: \"Reuse the system's part names, so every component reads the same way: `Trigger` opens, `Popup` floats, `Body` holds the content, `Actions` holds the buttons, `Close` closes, `Item` is one row, `Group` and `GroupLabel` group rows, and `Separator` divides them.\"\n          - id: slot-names\n            level: should\n            statement: \"Name a slot after its content, like `icon`, `iconEnd`, `title`, `description`, `meta` or `actions`. Accept any element, not just text.\"\n          - id: prop-for-common-case\n            level: should\n            statement: \"Use a slot or a prop for common content, not a part. A dialog's title is a slot on `DialogPopup`, a button's icon is its `icon` slot, and a menu item's shortcut is `meta`. Use a part when people arrange the content themselves, or when there can be several.\"\n            example:\n              title: Title and description as slots\n              description: |\n                ```tsx\n                <DialogPopup\n                  title=\"Delete canvas?\"\n                  description=\"Its comments are deleted too.\"\n                >\n                  <DialogActions>…</DialogActions>\n                </DialogPopup>\n                ```\n          - id: part-for-prop\n            level: should-not\n            statement: Create a part for content a slot can hold. Every use then repeats the same wrapper.\n            example:\n              title: A header part in every dialog\n              description: |\n                ```tsx\n                <DialogPopup>\n                  <DialogHeader>\n                    <DialogTitle>Delete canvas?</DialogTitle>\n                    <DialogDescription>…</DialogDescription>\n                  </DialogHeader>\n                </DialogPopup>\n                ```\n          - id: render-prop\n            level: must\n            statement: \"Let a trigger take its control through the `render` prop, so a Button or IconButton can open it and keep its own style.\"\n            example:\n              title: A button as the trigger\n              description: |\n                ```tsx\n                <MenuTrigger render={<Button>Sort</Button>} />\n                ```\n          - id: nested-trigger\n            level: must-not\n            statement: Put a control inside a trigger. It nests a button inside a button, which breaks keyboard and screen reader support.\n            example:\n              title: A button inside the trigger\n              description: |\n                ```tsx\n                <MenuTrigger>\n                  <Button>Sort</Button>\n                </MenuTrigger>\n                ```\n          - id: adjustable\n            level: must\n            statement: \"Accept `className` on every part, and `children` wherever there's content, like a button's label or a dialog's body. Use `className` for layout, like `ml-auto` or `w-64`.\"\n            example:\n              title: Layout with className\n              description: |\n                ```tsx\n                <Input\n                  aria-label=\"Search people\"\n                  className=\"w-64\"\n                />\n                ```\n          - id: restyle\n            level: should-not\n            statement: \"Change a component's style through `className` or `children`, like its color, height or text style. Use this only as a last resort, for a one-off case the system doesn't support yet. Try a variant, slot or prop first, and if the same override appears twice, make it a variant.\"\n            example:\n              title: A custom danger button\n              description: |\n                ```tsx\n                <Button className=\"h-10 bg-danger text-label-16\">\n                  Delete canvas\n                </Button>\n                ```\n      - kind: guidelines\n        for: agent\n        title: Parts, slots and props\n        items:\n          - level: must\n            refines:\n              - to: new-component#flat-parts\n            statement: \"Export a Base UI part that needs no styling as it is, like `export const DialogTrigger = Base.Trigger`. Wrap a part that needs the system's styles in a function with the system's props.\"\n          - level: must\n            refines:\n              - to: new-component#render-prop\n            statement: \"For your own part that can render as another element, like a breadcrumb rendered as a Next `Link`, use Base UI's `useRender` and `mergeProps`, as `Breadcrumb` does.\"\n          - level: must\n            refines:\n              - to: new-component#adjustable\n            statement: \"Accept `className` as a string and apply it last, `styles({ variant, size, className })` or `cn(styles(), className)`, so it overrides the part's own classes. Type `children` and every slot as `ReactNode`.\"\n          - level: should\n            statement: \"Base a part's props on its primitive's props, minus what the system controls: `Omit<Base.Item.Props, \\\"className\\\"> & { className?: string; … }`. Give each prop you add a one-line doc comment, and export the type as `<Part>Props`.\"\n          - level: should\n            statement: \"Use the system's prop names: `variant`, `size`, `tone`, `label`, `disabled`, `invalid` and `loading`, and for slots `icon`, `iconEnd`, `title`, `description`, `meta` and `actions`. Name a boolean prop as a state, like `open`, not `isOpen`.\"\n          - level: may\n            statement: \"Accept items as data when they all have the same shape, like Select's `items`, and as parts when they vary, like a menu's items, groups and separators.\"\n          - level: should\n            statement: \"Start the file with a comment: one sentence on what the component is for, then an example of its parts in use, as `dialog.tsx` does. Add `\\\"use client\\\"` when the file uses state, effects or context.\"\n\n      # ---- Variants and sizes ------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Variants and sizes\n        description: \"Variants and sizes are predefined styles you set with props, like `variant=\\\"ghost\\\"` or `size=\\\"sm\\\"`. All of a component's variants and sizes are defined in one `tv()` call, using the system's tokens.\"\n        items:\n          - id: variant-names\n            level: should\n            statement: \"Add only the variants real uses need. Name a variant for its purpose when it has one, like `cta`, `ghost` or `danger`, and for its appearance only when it doesn't, like `outlined`. Use `default` for the most common one.\"\n          - id: sizes\n            level: should\n            statement: \"Use `sm`, `md` and `lg` for control heights of 28, 32 and 36px, with `md` as the default. Use `xs`, 24px, only for an icon button inside text.\"\n          - id: tone-is-state\n            level: must\n            statement: \"Add color only through the `tone` prop, and only to show a status: info, success, warning or danger. Everything else stays grayscale.\"\n            refs:\n              - to: color#color-means-state\n                rel: relates-to\n          - id: line-up\n            level: should\n            statement: Match the size of neighboring controls, so a row of Input, Select and Button lines up.\n      - kind: guidelines\n        for: agent\n        title: Variants and sizes\n        items:\n          - level: must\n            statement: \"Write styles with `tv()` and combine classes with `cn()`, both from `src/lib/tv.ts`. Don't import `tailwind-variants` or `clsx`, or build class strings with template literals. These helpers know the system's text styles, sizes and materials, so a later class replaces an earlier one of the same kind.\"\n          - level: should\n            statement: \"Use `tv()` slots when a component styles several elements together, as `dialogTrayStyles` does, and name them after its anatomy. They're internal style names, not slots people fill. Set `defaultVariants` in `tv()`, not as default props. Export the styles as `<name>Styles` when something else needs the same look, like `buttonStyles` on a link.\"\n          - level: must\n            statement: \"Use only the system's utilities: its colors, text styles (`text-label-14-medium`), sizes (`h-control-md`, `size-icon-md`), radii and materials, and Tailwind's 4px spacing steps. No hex values, `--palette-*` variables, `font-medium` or `text-sm`.\"\n            refs:\n              - to: color#semantic-only\n                rel: relates-to\n              - to: typography#text-style-only\n                rel: relates-to\n          - level: should\n            statement: \"Reuse the shared classes in `src/lib/styles.ts`: `floating` and `popupMotion` for popups, `listItem`, `listIcon` and `listLabel` for rows, and `fieldFrame`, `fieldSize` and `fieldFocus` for fields. Move a class there when a second component needs it.\"\n\n      # ---- States ------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: States\n        description: Every control shows hover, focus, disabled, invalid and loading the same way, so people only have to learn them once.\n        items:\n          - id: hover-press\n            level: must\n            statement: \"On hover, raise the background one step, and one more on press: `bg-tertiary` then `bg-muted` on a bordered control, and `bg-muted` then `bg-selected` on a ghost one.\"\n          - id: focus-ring\n            level: must\n            statement: Show keyboard focus with the system's focus ring, 2px in the focus color, drawn 2px outside the control or just inside a field's border. Show it for keyboard focus only, not on click.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html\n                role: WCAG 2.4.7\n          - id: disabled\n            level: must\n            statement: \"Show disabled with `text-disabled` on a lighter background, and no hover. If the reason isn't obvious, explain it nearby.\"\n          - id: invalid\n            level: must\n            statement: \"Show invalid with a `border-danger` border and an error message below it, through a Field. The message says what's wrong and how to fix it. Don't rely on red alone.\"\n            refs:\n              - to: field\n                rel: relates-to\n          - id: loading\n            level: should\n            statement: Show loading with a spinner in place of the leading icon. The control keeps its colors and ignores clicks, so the action can't run twice. Don't combine loading and disabled.\n            refs:\n              - to: button#loading\n                rel: relates-to\n          - id: open-selected\n            level: should\n            statement: Keep a trigger's pressed background while its popup is open. Show a selected or checked item with a check, a background or a mark, never with color alone.\n      - kind: guidelines\n        for: agent\n        title: States\n        items:\n          - level: must\n            statement: \"Style states with the primitive's data attributes: Base UI's `data-disabled`, `data-highlighted`, `data-checked`, `data-pressed`, `data-popup-open` and `data-invalid`, and React Aria's `data-hovered`, `data-pressed`, `data-selected` and `data-focus-visible`.\"\n          - level: must\n            refines:\n              - to: new-component#focus-ring\n            statement: \"Rely on the base `:focus-visible` ring and only adjust its offset or radius, like `focus-visible:-outline-offset-1`. Never add `outline-none` to a focusable element: in Tailwind 4 it removes the ring. React Aria parts draw the ring from `data-focus-visible` with `outline-solid`, as Table does. Fields use `fieldFocus`.\"\n          - level: must\n            refines:\n              - to: new-component#loading\n            statement: \"Mark loading with `aria-busy` and `data-loading`, and block the action in its handler instead of with `disabled`, so the control keeps focus. Spin the icon with `motion-safe:animate-spin`.\"\n          - level: should\n            refines:\n              - to: new-component#invalid\n            statement: \"Set `aria-invalid` on the control, or `invalid` on its Field, and style the invalid state from it, as `fieldFrame` does.\"\n\n      # ---- Accessibility -----------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Accessibility\n        description: Every component must work with a keyboard and a screen reader. The primitive provides most of this. The rest is mostly about names, and never relying on color alone. Each component's own accessibility guidelines build on these.\n        tags: [accessibility]\n        items:\n          - id: names\n            level: must\n            statement: \"Give every control an accessible name: a visible label through a Field, or a `label` prop on an icon-only control, which its tooltip also shows.\"\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html\n                role: WCAG 4.1.2\n            refs:\n              - to: input#visible-label\n                rel: relates-to\n              - to: textarea#visible-label\n                rel: relates-to\n              - to: select#give-it-a-visible-label-through-a-field-or-an-accessible-name-in-a-table-row\n                rel: relates-to\n              - to: switch#label-it-with-what-it-turns-on-like-email-me-when-a-canvas-needs-my-review-not-enabled\n                rel: relates-to\n              - to: icon-button#needs-label\n                rel: relates-to\n              - to: segmented-control#name-the-group-like-show-or-theme-and-every-icon-only-segment\n                rel: relates-to\n              - to: toolbar#names\n                rel: relates-to\n              - to: comments#names\n                rel: relates-to\n              - to: icons#give-an-icon-only-control-an-accessible-name\n                rel: relates-to\n            example:\n              title: An icon button with a label\n              description: |\n                ```tsx\n                <IconButton icon={<Trash />} label=\"Delete comment\" />\n                ```\n          - id: unnamed\n            level: must-not\n            statement: Leave an icon-only control without a name. Screen readers announce it only as \"button\".\n            tags: [accessibility]\n            example:\n              title: An icon with no name\n              description: |\n                ```tsx\n                <button onClick={remove}>\n                  <Trash />\n                </button>\n                ```\n          - id: keyboard\n            level: must\n            statement: \"Make every interaction work with the keyboard alone, in reading order. List the component's keys in the Keyboard branch of its spec tree.\"\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html\n                role: WCAG 2.1.1\n            refs:\n              - to: spec-tree#keyboard-and-errors\n                rel: relates-to\n          - id: focus-moves\n            level: must\n            statement: Move focus into a popup or dialog when it opens, and return it to the trigger when it closes.\n            tags: [accessibility]\n          - id: tooltips\n            level: must\n            statement: Attach a tooltip only to an element that can take focus, and don't put essential information in it.\n            tags: [accessibility]\n            refs:\n              - to: tooltip#attach-it-to-something-that-takes-keyboard-focus-so-it-opens-without-a-mouse\n                rel: relates-to\n              - to: tooltip#put-anything-people-need-to-read-or-click-in-a-tooltip-tooltips-are-for-names-and-shortcuts\n                rel: relates-to\n          - id: color-alone\n            level: must\n            statement: Show a state with text or an icon as well as color.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html\n                role: WCAG 1.4.1\n            refs:\n              - to: color#color-means-state\n                rel: relates-to\n            example:\n              title: A status dot with a label\n              description: |\n                ```tsx\n                <Badge dot=\"danger\">Changes requested</Badge>\n                ```\n          - id: contrast\n            level: should\n            statement: Use primary or secondary text for anything people need to read. Use tertiary only for metadata, like counts and timestamps, and only on primary and secondary backgrounds.\n            tags: [accessibility]\n            refs:\n              - to: color#use-tertiary-content-only-for-meta-like-counts-timestamps-and-column-headers-it-passes-aa-on-the-primary-and-secondary-backgrounds-not-on-muted-or-selected-ones\n                rel: relates-to\n          - id: target-size\n            level: should\n            statement: Make every target at least 24 by 24px, the size of the smallest control.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html\n                role: WCAG 2.5.8\n          - id: announce\n            level: should\n            statement: Announce changes that happen away from focus, like a toast or a saved status, through a live region.\n            tags: [accessibility]\n            evidence:\n              - href: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html\n                role: WCAG 4.1.3\n      - kind: guidelines\n        for: agent\n        title: Accessibility\n        tags: [accessibility]\n        items:\n          - level: must\n            statement: \"Keep the roles, states and keyboard handling the primitive provides. Don't override `role` or `tabIndex`, or stop its key events.\"\n          - level: must\n            refines:\n              - to: new-component#names\n            statement: \"When there's no visible label, make the name a required prop, like `label` on `IconButton`, and pass it on as `aria-label`. Mark decorative icons `aria-hidden`.\"\n          - level: should\n            statement: \"Tag a component's accessibility guidelines with `tags: [accessibility]`, so they're listed with these.\"\n\n      # ---- Motion ------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Motion\n        description: \"Motion shows what changed, then gets out of the way. Hover and press take 120ms, and a popup fades in over 200ms. Nothing bounces or slides.\"\n        items:\n          - id: durations\n            level: should\n            statement: Use the fast duration, 120ms, for hover and press, and the base duration, 200ms, for popups opening and closing. Both use the standard easing.\n            refs:\n              - to: motion#use-fast-120ms-for-hover-and-press-feedback-base-200ms-for-menus-popovers-and-dialogs\n                rel: relates-to\n          - id: popups\n            level: should\n            statement: Fade a popup in from its origin, scaling up from 98%. Don't slide it far, bounce it or spring it.\n          - id: reduced-motion\n            level: must\n            statement: Respect the reduced motion setting. Keep fades, and remove scaling and movement.\n            tags: [accessibility]\n            refs:\n              - to: motion#respect-reduced-motion-fades-may-stay-movement-goes\n                rel: relates-to\n          - level: should-not\n            statement: Make people wait for an animation to finish. Motion follows their action and never delays it.\n      - kind: guidelines\n        for: agent\n        title: Motion\n        items:\n          - level: must\n            refines:\n              - to: new-component#popups\n            statement: \"Use `popupMotion` from `src/lib/styles.ts` on anything that floats, and `transition` for state changes. Add `duration-(--duration-base)` only for the base duration.\"\n          - level: must\n            refines:\n              - to: new-component#reduced-motion\n            statement: \"Put scaling and movement behind `motion-safe:`, like `motion-safe:active:scale-97` and `motion-safe:animate-spin`.\"\n\n      # ---- Entry -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Entry\n        description: \"An entry is a component's documentation, stored as data. The component's page is generated from it, Claude reads it before using the component, and `pnpm ds:check` validates it. Below are the start of an entry and the spec tree it would have.\"\n        freeform:\n          - title: Start of an entry\n            body: |\n              ```yaml\n              - kind: component\n                id: checkbox\n                name: Checkbox\n                description: Checkbox is a form control for selecting one or more options.\n                metadata:\n                  status: { status: experimental }\n                  since: 0.2.0\n                  group: form\n                  tags: [component]\n                traits:\n                  - kind: boolean\n                    traitType: state\n                    id: checked\n                    name: Checked\n                    description: A filled box with a check mark.\n                sections:\n                  - kind: slash.spec-tree   # every trait as cases, then Keyboard and Errors\n                  - kind: definitions       # the anatomy\n                  - kind: guidelines        # for people, then one for agents\n              ```\n        items:\n          - level: must\n            statement: \"Give the entry an `id` in kebab case that never changes after release, a `name` in sentence case, and a `description` of one or two sentences that says what the component is and what it's for.\"\n          - level: must\n            statement: \"Fill in its `metadata`: `status` set to experimental until it's reviewed, `since` set to the version it ships in, a `group` (action, display, feedback, form, navigation or overlay), `tags: [component]`, and an `origin` note on where the design came from.\"\n          - level: must\n            statement: \"List every variant, size and state as a trait: an `enum` for a choice, like variant or size, and a `boolean` for an option, like an icon, or for a state, like hover, focus, disabled or invalid. Describe how each one looks.\"\n          - level: must\n            statement: Write a spec tree that covers every trait, ending with Keyboard and Errors. Each case links to the example that shows it, or is marked as not applicable.\n            refs:\n              - to: spec-tree#keyboard-and-errors\n                rel: relates-to\n          - level: must\n            statement: Write an anatomy that lists each element with its tokens and sizes, and says whether it's a part, a slot or an element the component renders. Add guidelines for people, on when and how to use it, and for agents, with the implementation rules.\n          - level: should\n            statement: \"List what it `uses`, components and tokens, and its `alternatives`, like Select for Segmented control. Use `combos` for traits that can't be combined, like loading and disabled.\"\n      - kind: guidelines\n        for: agent\n        title: Entry\n        items:\n          - level: must\n            statement: \"Copy the header of an existing entry: the schema comment, `schemaVersion: 0.23.1` and `name: Internal app`. Point `sourceFiles` at the source file, and `imports` at a single line that imports every part.\"\n          - level: must\n            statement: \"Add the file to the system file's `refs` with `rel: file` and `role: component`, in alphabetical order.\"\n          - level: should\n            statement: \"Give a people guideline an `id` when an agent guideline builds on it, and link the agent guideline to it with `refines`, like `refines: [{ to: dialog#one-message }]`.\"\n\n      # ---- Examples ----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Examples\n        description: \"A component's page shows it live, on canvases like the one below. Each variant, size and state gets its own canvas, with a title, a short description, captions and code.\"\n        items:\n          - level: must\n            statement: Show every variant, size and state on a canvas, one canvas per trait, each with a title, a short description of when to use it, captions and code.\n          - level: should\n            statement: Add a playground when the component has props worth exploring. A page has at most one.\n          - level: must\n            statement: Use mock data about the app's own content, like canvases, versions, members and comments. Never use real customer data.\n          - level: should\n            statement: Check the examples in the light and dark themes, using the page's theme switcher, and with the keyboard alone.\n      - kind: guidelines\n        for: agent\n        title: Examples\n        items:\n          - level: must\n            statement: \"Write a `<Name>Specimen` in `apps/universe/app/design-systems/internal-app/components/specimens.tsx` and add it to `Specimen`. Give each canvas the id `example-<id>`, which the spec tree's cases link to.\"\n          - level: should\n            statement: \"For a playground, write a `<Name>Playground` with `control.enum`, `control.boolean` and `control.text`, add it to `Playground`, and add its id to `PLAYGROUNDS` in `_review/entry-page.tsx`.\"\n          - level: must\n            statement: \"Add the component's line to the skill, `.agents/skills/internal-app/SKILL.md`, under its group.\"\n\n      # ---- Changeset ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Changeset\n        description: A changeset is a one-line changelog note, committed together with the change. It appears under Unreleased until the system's next release.\n        freeform:\n          - title: Command, run from the repo root\n            body: |\n              ```shell\n              pnpm changeset --minor @slash-universe/internal-app -m \"Checkbox: A new component for selecting options in a form.\"\n              ```\n          - title: Resulting file, like .changeset/brave-dots-sing.md\n            body: |\n              ```text\n              ---\n              \"@slash-universe/internal-app\": minor\n              ---\n\n              Checkbox: A new component for selecting options in a form.\n              ```\n        items:\n          - level: must\n            statement: \"Add a minor changeset in the same commit as a new component. Start the line with the component's name and say what it's for, like \\\"Checkbox: A new component for …\\\".\"\n          - level: must-not\n            statement: \"Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand. `pnpm ds:version` updates them at release.\"\n      - kind: guidelines\n        for: agent\n        title: Changeset\n        items:\n          - level: must\n            statement: \"Run `pnpm changeset --minor @slash-universe/internal-app -m \\\"Checkbox: …\\\"`, then `pnpm ds:build` to add it to the changelog page.\"\n\n      # ---- Checklist ---------------------------------------------------------------------\n      - kind: steps\n        for: all\n        title: Checklist\n        description: Run these from the repo root, in order, before you commit.\n        ordered: true\n        items:\n          - title: \"`pnpm ds:build`\"\n            description: Regenerates the theme and the generated JSON, including the changelog.\n          - title: \"`pnpm ds:check`\"\n            description: Must pass. It validates every entry and link, checks that the spec tree covers every trait, and checks that the source is exported and has an entry.\n          - title: \"`pnpm typecheck`\"\n            description: Must pass for the system and the app.\n          - title: \"`pnpm lint`\"\n            description: Must pass.\n          - title: Review the page\n            description: \"Open the component's page in a local run (`pnpm dev:keys`), and check it in the light and dark themes and with the keyboard alone.\"\n          - title: Commit\n            description: Commit the source, export, entry, examples, skill line, changeset and generated files together.\n    uses:\n      - to: dialog\n      - to: menu\n      - to: select\n      - to: table\n      - to: button\n      - to: breadcrumbs\n      - to: spec-tree\n      - to: canvas-playground\n      - to: motion\n      - to: color.focus\n    refs:\n      - href: ../../../../.agents/skills/internal-app/SKILL.md\n        rel: relates-to\n        note: The skill points here for anything new in the system.\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -8609,7 +8883,7 @@
                 "items": [
                   {
                     "term": "Component",
-                    "definition": "A reusable piece of UI with its own behavior, states and API, like Checkbox, Menu or Toast, however big it is. A component can be made of several parts."
+                    "definition": "A reusable piece of UI with its own behavior, states and API, like Checkbox, Menu or Toast. A component can be made of several parts."
                   },
                   {
                     "term": "Pattern",
@@ -8729,7 +9003,7 @@
                   {
                     "id": "component",
                     "level": "should",
-                    "statement": "Create a component for anything with its own behavior, states or API, like a checkbox, a combobox or a data table, however big it is. Pieces that always appear together, like a dialog's trigger and popup, belong to one component."
+                    "statement": "Create a component for anything with its own behavior, states or API, like a checkbox, a combobox or a data table. Pieces that always appear together, like a dialog's trigger and popup, belong to one component."
                   },
                   {
                     "id": "pattern",
@@ -9661,141 +9935,6 @@
                 "href": "../../../../.agents/skills/internal-app/SKILL.md",
                 "rel": "relates-to",
                 "note": "The skill points here for anything new in the system."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "path": "manifest/patterns/page-header.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: entry\n    id: page-header\n    name: Page header\n    description: The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14).\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: breadcrumbs\n            definition: Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb.\n          - term: title\n            definition: The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`.\n          - term: count\n            definition: Optional. How many things the page lists, `text-label-14`, tertiary.\n          - term: meta\n            definition: Optional. A badge or two, like a status and a version.\n          - term: actions\n            definition: Optional. The page's buttons at the end, the CTA last.\n          - term: toolbar\n            definition: Optional. A row under the title for search, filters and a segmented control.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-header\n            level: must\n            statement: Give every page one page header, at the top of the main panel.\n          - level: should\n            statement: Put page actions in the header, not in the sidebar or a second bar.\n          - level: should\n            statement: Show the count when the page is a list, so people know how much is there before scrolling.\n          - level: should-not\n            statement: Repeat the space's name in the title. The switcher already says it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#one-header\n            statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`.\n          - level: must\n            statement: Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb.\n    uses:\n      - to: breadcrumbs\n      - to: button\n      - to: input\n      - to: badge\n      - to: segmented-control\n      - to: type.heading.18\n    refs:\n      - href: ../../src/patterns/page-header.tsx\n        rel: source\n        role: react\n",
-      "doc": {
-        "schemaVersion": "0.23.1",
-        "name": "Internal app",
-        "entries": [
-          {
-            "kind": "entry",
-            "id": "page-header",
-            "name": "Page header",
-            "description": "The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.",
-            "metadata": {
-              "status": {
-                "status": "experimental"
-              },
-              "since": "0.1.0",
-              "tags": [
-                "pattern"
-              ],
-              "origin": {
-                "method": "generated",
-                "author": "generated",
-                "note": "From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14)."
-              }
-            },
-            "sections": [
-              {
-                "kind": "definitions",
-                "context": "anatomy",
-                "for": "all",
-                "title": "Anatomy",
-                "items": [
-                  {
-                    "term": "breadcrumbs",
-                    "definition": "Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb."
-                  },
-                  {
-                    "term": "title",
-                    "definition": "The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`."
-                  },
-                  {
-                    "term": "count",
-                    "definition": "Optional. How many things the page lists, `text-label-14`, tertiary."
-                  },
-                  {
-                    "term": "meta",
-                    "definition": "Optional. A badge or two, like a status and a version."
-                  },
-                  {
-                    "term": "actions",
-                    "definition": "Optional. The page's buttons at the end, the CTA last."
-                  },
-                  {
-                    "term": "toolbar",
-                    "definition": "Optional. A row under the title for search, filters and a segmented control."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "all",
-                "title": "How to use",
-                "items": [
-                  {
-                    "id": "one-header",
-                    "level": "must",
-                    "statement": "Give every page one page header, at the top of the main panel."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Put page actions in the header, not in the sidebar or a second bar."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Show the count when the page is a list, so people know how much is there before scrolling."
-                  },
-                  {
-                    "level": "should-not",
-                    "statement": "Repeat the space's name in the title. The switcher already says it."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "agent",
-                "title": "React",
-                "items": [
-                  {
-                    "level": "must",
-                    "refines": [
-                      {
-                        "to": "page-header#one-header"
-                      }
-                    ],
-                    "statement": "Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`."
-                  },
-                  {
-                    "level": "must",
-                    "statement": "Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb."
-                  }
-                ]
-              }
-            ],
-            "uses": [
-              {
-                "to": "breadcrumbs"
-              },
-              {
-                "to": "button"
-              },
-              {
-                "to": "input"
-              },
-              {
-                "to": "badge"
-              },
-              {
-                "to": "segmented-control"
-              },
-              {
-                "to": "type.heading.18"
-              }
-            ],
-            "refs": [
-              {
-                "href": "../../src/patterns/page-header.tsx",
-                "rel": "source",
-                "role": "react"
               }
             ]
           }

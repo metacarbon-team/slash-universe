@@ -6,6 +6,15 @@
     "bump": "minor",
     "changes": [
       {
+        "bump": "patch",
+        "names": [
+          "App shell",
+          "Comments",
+          "Page header"
+        ],
+        "text": "Components now, not patterns, with their traits listed. Their code moved to src/components/; imports don't change."
+      },
+      {
         "bump": "minor",
         "names": [
           "Internal app"

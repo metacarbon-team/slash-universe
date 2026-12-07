@@ -2,18 +2,52 @@
 schemaVersion: 0.23.1
 name: Internal app
 entries:
-  - kind: entry
+  - kind: component
     id: page-header
     name: Page header
     description: The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.
     metadata:
       status: { status: experimental }
       since: 0.1.0
-      tags: [pattern]
+      group: navigation
+      tags: [component]
       origin:
         method: generated
         author: generated
         note: From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/page-header.tsx
+    imports:
+      - platform: react
+        code: import { PageHeader } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: breadcrumbs
+        name: Breadcrumbs
+        description: A large trail back up, with the title as its current crumb.
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: How many things the page lists, after the title in tertiary text.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: A badge or two after the title, like a status and a version.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: The page's buttons at the end, with the primary one last.
+      - kind: boolean
+        traitType: variant
+        id: toolbar
+        name: Toolbar
+        description: A row under the title for search, filters and a segmented control.
     sections:
       - kind: definitions
         context: anatomy
@@ -62,7 +96,3 @@ entries:
       - to: badge
       - to: segmented-control
       - to: type.heading.18
-    refs:
-      - href: ../../src/patterns/page-header.tsx
-        rel: source
-        role: react

@@ -12,7 +12,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "../lib/tv";
-import { Breadcrumb, Breadcrumbs } from "../components/breadcrumbs";
+import { Breadcrumb, Breadcrumbs } from "./breadcrumbs";
 
 export type PageHeaderProps = {
   /** The page's name. Becomes the page's h1. */

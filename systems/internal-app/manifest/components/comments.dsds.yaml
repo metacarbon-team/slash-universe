@@ -2,18 +2,54 @@
 schemaVersion: 0.23.1
 name: Internal app
 entries:
-  - kind: entry
+  - kind: component
     id: comments
     name: Comments
     description: Threads pinned to a spot on something people review, like a frame on a canvas. A pin marks the spot, a popup by the pin holds the thread, and a panel lists them all.
     metadata:
       status: { status: experimental }
       since: 0.1.0
-      tags: [pattern]
+      group: overlay
+      tags: [component]
       origin:
         method: generated
         author: generated
         note: From Ticket · Comments in Paper (pins, the thread popup and the Comments panel) and Flow 3 on Review app · v1 (a new comment, and one posted with a reply).
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/comments.tsx
+    imports:
+      - platform: react
+        code: import { Comment, CommentPin, CommentPopup, CommentRow } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: state
+        id: state
+        name: Pin state
+        description: How a pin looks while its thread waits, while it's open, and once it's resolved.
+        values:
+          - id: default
+            description: White with a ring, while the thread waits.
+          - id: open
+            description: Dark, while its thread is open or a new comment is being written.
+          - id: resolved
+            description: Quiet, on the secondary background. Hidden until resolved threads are shown.
+      - kind: boolean
+        traitType: variant
+        id: lead
+        name: Lead comment
+        description: The thread's first comment, with a dark avatar like its open pin.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Quiet words after a comment's time, like "via Claude".
+      - kind: boolean
+        traitType: state
+        id: selected
+        name: Selected row
+        description: The row whose thread is open, with a selected fill.
     sections:
       - kind: definitions
         context: anatomy
@@ -63,7 +99,3 @@ entries:
       - to: button
       - to: textarea
       - to: material.popover
-    refs:
-      - href: ../../src/patterns/comments.tsx
-        rel: source
-        role: react

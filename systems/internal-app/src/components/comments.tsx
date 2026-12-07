@@ -16,7 +16,7 @@
 //   </CommentPopup>
 
 import type { ComponentProps, ReactNode } from "react";
-import { Avatar, initials } from "../components/avatar";
+import { Avatar, initials } from "./avatar";
 import { cn, tv, type VariantProps } from "../lib/tv";
 
 // ---- Pin ------------------------------------------------------------------------------
