@@ -63,3 +63,14 @@ export function ThemeSwitcher() {
   useEffect(() => apply(read()), []);
   return <SegmentedControl label="Theme" iconOnly options={OPTIONS} value={current} onValueChange={choose} />;
 }
+
+/**
+ * For a page with no switcher, like a canvas, that follows the theme picked here. Pair it with the
+ * inline script for a full page load; this covers client-side navigation, and the system's theme
+ * changing while "Match system" is on.
+ */
+export function FollowSavedTheme() {
+  useSyncExternalStore(subscribe, read, () => "light" as Choice);
+  useEffect(() => apply(read()), []);
+  return null;
+}

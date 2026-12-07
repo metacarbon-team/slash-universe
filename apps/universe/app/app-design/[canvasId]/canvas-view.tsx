@@ -176,7 +176,7 @@ export function CanvasView({ data }: { data: CanvasData }) {
           ) : (
             <>
               <Empty />
-              <aside data-theme="dark" className="absolute top-1.5 left-1.5 z-10 flex w-panel flex-col gap-1.5">
+              <aside className="absolute top-1.5 left-1.5 z-10 flex w-panel flex-col gap-1.5">
                 <Summary data={data} shown={null} />
               </aside>
             </>
@@ -240,7 +240,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
       ) : (
         <Empty />
       )}
-      <aside data-theme="dark" className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 z-10 flex w-panel flex-col gap-1.5">
+      <aside className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 z-10 flex w-panel flex-col gap-1.5">
         <Summary data={data} shown={shown} />
         {notice ? (
           <Panel>
@@ -692,8 +692,9 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
           onMoveStart={(event) => {
             if (event) movedRef.current = true;
           }}
-          // The board sits on the page's own background, in either theme.
-          className="[--xy-background-color:transparent]"
+          // The board sits on the page's own background, in either theme. React Flow picks its own
+          // colors from the system's theme, not the page's, so its attribution goes clear too.
+          className="[--xy-attribution-background-color:transparent] [--xy-background-color:transparent]"
           aria-label="Canvas"
         >
           <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="var(--border-color-secondary)" />

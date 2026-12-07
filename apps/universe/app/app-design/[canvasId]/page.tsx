@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import type { CanvasVersion } from "@/db/schema";
 import type { Comment } from "@/db/schema";
+import { InlineScript } from "@/components/inline-script";
 import { requireUser, type Viewer } from "@/lib/auth";
 import { getCanvas, type CanvasWithVersions } from "@/lib/canvases";
 import { listThreads, shownThreads } from "@/lib/comments";
@@ -15,6 +16,8 @@ import { getDraft, getVersion, listDraftFiles, missingImports, revisionOf } from
 import { getPeople, type Person } from "@/lib/people";
 import { latestPins, missingRuntime } from "@/lib/prototypes/runtimes";
 import { hasRole } from "@/lib/roles";
+import { applySavedTheme } from "../../design-systems/internal-app/_review/theme";
+import { FollowSavedTheme } from "../../design-systems/internal-app/_review/theme-switcher";
 import { CanvasView, type CanvasData, type CommentView, type PersonView, type ShownVersion, type ThreadView } from "./canvas-view";
 
 export async function generateMetadata({ params }: PageProps<"/app-design/[canvasId]">): Promise<Metadata> {
@@ -67,7 +70,14 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
     })),
   };
 
-  return <CanvasView data={data} />;
+  return (
+    <>
+      {/* The canvas follows the theme picked in the design system space, panels included. */}
+      <InlineScript html={applySavedTheme} />
+      <FollowSavedTheme />
+      <CanvasView data={data} />
+    </>
+  );
 }
 
 /** The threads this version shows, with names to show and what the viewer may do, and the viewer. */

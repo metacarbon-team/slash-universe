@@ -393,7 +393,7 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
   const selected = c.open?.kind === "thread" ? c.open.id : null;
 
   return (
-    <aside data-theme="dark" aria-label="Comments" className="pointer-events-none absolute top-1.5 right-1.5 bottom-1.5 z-10 flex w-panel flex-col">
+    <aside aria-label="Comments" className="pointer-events-none absolute top-1.5 right-1.5 bottom-1.5 z-10 flex w-panel flex-col">
       <section className="pointer-events-auto flex max-h-full min-h-0 flex-col rounded-md bg-primary text-primary material-medium">
         <div className="flex shrink-0 items-center justify-between px-3 pt-3">
           <h2 className="text-label-14-medium text-primary">Comments</h2>
