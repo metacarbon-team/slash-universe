@@ -1,0 +1,195 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: checkbox
+    name: Checkbox
+    description: Turns an option on or off in a form, saved when the form is. Alone, or several in a group under a legend.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Checkbox, Base UI's Checkbox and Checkbox Group, and Geist's Checkbox. The checked fill is the Switch's inverse.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/checkbox.tsx
+    imports:
+      - platform: react
+        code: import { Checkbox, CheckboxGroup } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: state
+        id: checked
+        name: Checked
+        description: Whether the option is on.
+        values:
+          - id: "off"
+            description: An empty box with a border.
+          - id: "on"
+            description: An inverse fill with a check.
+          - id: mixed
+            description: An inverse fill with a minus. A parent checkbox when some of its options are on, not all.
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: The option, after the box. The whole row toggles it. Without one, the box needs an aria-label.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: A line under the label that says more about the option.
+      - kind: boolean
+        traitType: variant
+        id: group
+        name: Group
+        description: CheckboxGroup. Checkboxes under a legend, submitted under one name, with one hint or error under them.
+      - kind: boolean
+        traitType: variant
+        id: parent
+        name: Parent
+        description: The first checkbox of a group, which turns all of its options on or off. Mixed when some are on.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The box fills `bg-tertiary` while the row is hovered.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The system's 2px focus ring around the box.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        name: Invalid
+        description: A red border on the box, and the error in place of the hint.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: A muted box and a gray label; can't be toggled.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a checkbox has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Checked
+            items:
+              - { label: "off", example: states }
+              - { label: "on", example: states }
+              - { label: mixed, example: parent }
+          - label: Content
+            items:
+              - { label: Label, example: label }
+              - { label: Description, example: label }
+              - { label: "No label, with aria-label", example: states }
+              - { label: Long label wraps, example: label }
+          - label: Groups
+            items:
+              - { label: Group, example: group }
+              - { label: Parent, example: parent }
+          - label: States
+            items:
+              - label: Hover
+              - label: Keyboard focus
+              - { label: Invalid, example: errors }
+              - { label: Disabled, example: states }
+          - label: Keyboard
+            items:
+              - label: Space toggles it
+              - label: Tab moves to the next checkbox
+              - { label: Enter submits the form, example: errors }
+          - label: Errors
+            items:
+              - { label: Required and left off, example: errors }
+              - { label: None picked in a group, example: errors }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: box
+            definition: "16px, `rounded-xs`, a `border-primary` border on `bg-primary`, the strongest border, since the box is small. It fills `bg-tertiary` on hover and its border turns `border-danger` when invalid; disabled, it's `bg-muted`. It sits 2px down, so it lines up with the label's first line."
+          - term: check
+            definition: "Checked, an inverse fill over the border with a 12px bold check, or a minus when mixed. Disabled, `bg-selected` with a gray mark."
+          - term: label
+            definition: Optional. `text-label-14`, 8px after the box. The whole row toggles it.
+          - term: description
+            definition: Optional. `text-body-13`, tertiary, under the label and lined up with it.
+          - term: error
+            definition: "A checkbox alone: `text-body-12`, danger, under the label. In a group, the group's."
+          - term: legend
+            definition: "A group's name, `text-label-13-medium`, like a field's label. The options follow 8px under it and 8px apart."
+          - term: group hint
+            definition: Optional. Under the options, `text-body-12`, tertiary. The error takes its place when the group is invalid.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: saved-with-form
+            level: should
+            statement: Use a checkbox for an option that's saved with the form. For a setting that applies as soon as it's flipped, use a switch.
+          - id: label
+            level: must
+            statement: Label each checkbox with what it turns on, said positively, like "Email me about new comments", not "Don't email me".
+            tags: [accessibility]
+          - id: group
+            level: should
+            statement: Put checkboxes that belong together in a group, under a legend that names them, one per line.
+          - id: parent
+            level: may
+            statement: Start a long group with a parent checkbox, like "All notifications", that turns every option on or off. It shows mixed when only some are on.
+          - level: should-not
+            statement: Use checkboxes to pick one of several options. Use a radio group, or a select for more than five.
+          - id: errors
+            level: must
+            statement: When a checkbox has to be on, like agreeing to terms, say so in its error, like "Agree to the terms to go on".
+          - level: should
+            statement: Say why an option is disabled, in its description.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: checkbox#label
+            statement: "Pass `label`, or `aria-label` for a box without a visible label, like a table row's. Use `checked` and `onCheckedChange`, or `defaultChecked`."
+          - level: must
+            refines:
+              - to: checkbox#group
+            statement: "Wrap related checkboxes in `CheckboxGroup` with `label` and `name`, and give each `Checkbox` a `value`. The group takes `value` and `onValueChange`, or `defaultValue`, as an array. Don't wrap a checkbox in `Field`; it carries its own label."
+          - level: should
+            refines:
+              - to: checkbox#parent
+            statement: "For a parent, control the group's `value`, pass every option's value in `allValues`, and put `<Checkbox parent label=\"All …\" />` first."
+          - level: should
+            refines:
+              - to: checkbox#errors
+            statement: "A checkbox that must be on takes `name`, `required` and `error`, inside a `Form`; the error shows when the form is submitted without it. A group takes `invalid` and `error`, or its error from the `Form`'s `errors`."
+    uses:
+      - to: field
+      - to: icons
+      - to: radius.xs
+      - to: size.icon.sm
+      - to: type.label.13
+      - to: type.label.14
+      - to: type.body.12
+      - to: type.body.13
+      - to: color.border.primary
+      - to: color.border.danger
+      - to: color.bg.primary
+      - to: color.bg.tertiary
+      - to: color.bg.muted
+      - to: color.bg.inverse.primary
+      - to: color.content.inverse.primary
+    alternatives:
+      - to: switch
+      - to: radio-group

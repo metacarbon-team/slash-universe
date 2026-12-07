@@ -5,6 +5,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import {
+  AppWindow,
   ArrowClockwise,
   ArrowUpRight,
   Bell,
@@ -16,20 +17,26 @@ import {
   CheckCircle,
   Clock,
   Copy,
+  CreditCard,
   Cursor,
   DotsThree,
   Flag,
+  Funnel,
   GearSix,
   Hand,
   Info,
   LinkSimple,
   ListBullets,
+  Lock,
   MagnifyingGlass,
+  MagnifyingGlassMinus,
+  MagnifyingGlassPlus,
   PaperPlaneRight,
   PencilSimple,
   Plus,
   Rows,
   SignOut,
+  SortAscending,
   Sparkle,
   SquaresFour,
   Trash,
@@ -50,6 +57,8 @@ import {
   Breadcrumbs,
   Button,
   CanvasPlayground,
+  Checkbox,
+  CheckboxGroup,
   CodeBlock,
   Comment,
   CommentPin,
@@ -65,6 +74,8 @@ import {
   DialogTrigger,
   EmptyState,
   Field,
+  Fieldset,
+  Form,
   IconButton,
   Input,
   Menu,
@@ -82,10 +93,14 @@ import {
   Popover,
   PopoverPopup,
   PopoverTrigger,
+  Radio,
+  RadioGroup,
   SegmentedControl,
   Select,
+  type SelectItem,
   Sidebar,
   Skeleton,
+  Slider,
   SpaceSwitcher,
   SpecTree,
   Spinner,
@@ -1128,14 +1143,84 @@ function FieldSpecimen() {
           </Field>
         </div>
       </CanvasPlayground>
+      <CanvasPlayground
+        id="example-fieldset"
+        resizable
+        title="Fieldset"
+        description="A long form's fields, a few at a time under a legend that names them, with a line under it. 32px between fieldsets."
+        code={[
+          `<Fieldset legend="Profile" description="People see these on your comments.">`,
+          `  <Field label="Name">`,
+          `    <Input defaultValue="Maya Chen" />`,
+          `  </Field>`,
+          `  <Field label="Email">`,
+          `    <Input defaultValue="maya@slash.com" />`,
+          `  </Field>`,
+          `</Fieldset>`,
+          `<Fieldset legend="Reviews">`,
+          `  <Field label="Default reviewer">`,
+          `    <Select items={members} defaultValue="jp" />`,
+          `  </Field>`,
+          `  <Checkbox label="Email me when a review is done" defaultChecked />`,
+          `</Fieldset>`,
+        ].join("\n")}
+      >
+        <div className="flex w-80 max-w-full flex-col gap-8">
+          <Fieldset legend="Profile" description="People see these on your comments.">
+            <Field label="Name">
+              <Input defaultValue="Maya Chen" />
+            </Field>
+            <Field label="Email">
+              <Input defaultValue="maya@slash.com" />
+            </Field>
+          </Fieldset>
+          <Fieldset legend="Reviews">
+            <Field label="Default reviewer">
+              <Select items={REVIEWERS} defaultValue="jp" />
+            </Field>
+            <Checkbox label="Email me when a review is done" defaultChecked />
+          </Fieldset>
+        </div>
+      </CanvasPlayground>
     </div>
   );
 }
+
+const REVIEWERS = [
+  { value: "mc", label: "Maya Chen" },
+  { value: "jp", label: "Jonah Park" },
+  { value: "tw", label: "Theo Walsh" },
+];
 
 const MEMBER_ROLES = [
   { id: "mc", name: "Maya Chen", role: "builder" },
   { id: "jp", name: "Jonah Park", role: "reviewer" },
   { id: "tw", name: "Theo Walsh", role: "admin" },
+];
+
+const ACCESS = [
+  { value: "private", label: "Only me", icon: <Lock /> },
+  { value: "team", label: "Team", icon: <Users /> },
+  { value: "link", label: "Anyone with the link", icon: <LinkSimple /> },
+];
+
+const ROLE_FILTERS = [{ value: "all", label: "All roles" }, ...ROLES];
+
+const SYSTEM_ITEMS: SelectItem[] = [
+  { value: "internal-app", label: "Internal app", avatar: { icon: <AppWindow />, shape: "square", inverse: true } },
+  { value: "slash-app", label: "Slash app", avatar: { icon: <CreditCard />, shape: "square", inverse: true } },
+];
+
+const ASSIGNEES = [
+  { value: "mc", label: "Maya Chen", avatar: { name: "Maya Chen" } },
+  { value: "jp", label: "Jonah Park", avatar: { name: "Jonah Park" } },
+  { value: "tw", label: "Theo Walsh", avatar: { name: "Theo Walsh" } },
+];
+
+const SORTS = [
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "name", label: "Name" },
 ];
 
 function SelectSpecimen() {
@@ -1174,6 +1259,74 @@ function SelectSpecimen() {
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="lg" className={FILL}>
           <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="lg" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-icons"
+        resizable
+        title="Icons"
+        description="Options with their own icons show the current one before the value. A fixed icon, like a funnel for a filter, stays the same whatever is picked."
+        code={[
+          `const access = [`,
+          `  { value: "private", label: "Only me", icon: <Lock /> },`,
+          `  { value: "team", label: "Team", icon: <Users /> },`,
+          `  { value: "link", label: "Anyone with the link", icon: <LinkSimple /> },`,
+          `];`,
+          `<Select aria-label="Who can see it" items={access} defaultValue="team" />`,
+          `<Select aria-label="Role" icon={<Funnel />} items={roleFilters} defaultValue="all" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="each option's" className={FILL}>
+          <Select aria-label="Who can see it" items={ACCESS} defaultValue="team" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="fixed" className={FILL}>
+          <Select aria-label="Role" icon={<Funnel />} items={ROLE_FILTERS} defaultValue="all" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-avatars"
+        resizable
+        title="Avatars"
+        description="For people or spaces. Each option takes Avatar's props, and Select sizes it, 20px, as far from the left edge as from the top and bottom."
+        code={[
+          `const assignees = [{ value: "mc", label: "Maya Chen", avatar: { name: "Maya Chen" } }, …];`,
+          `<Select aria-label="Assignee" items={assignees} placeholder="Assignee" />`,
+          `<Select aria-label="Assignee" items={assignees} defaultValue="mc" />`,
+          `<Select aria-label="System" items={systems} defaultValue="internal-app" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+          <Select aria-label="Assignee" items={ASSIGNEES} placeholder="Assignee" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="person" className={FILL}>
+          <Select aria-label="Assignee" items={ASSIGNEES} defaultValue="mc" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="space" className={FILL}>
+          <Select aria-label="System" items={SYSTEM_ITEMS} defaultValue="internal-app" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-ghost"
+        resizable
+        title="Ghost"
+        description="No frame until it's hovered, and a medium label, for a select that stands alone: a switcher in a sidebar, with each option's tile, or a sort in a toolbar."
+        code={[
+          `const systems = [`,
+          `  { value: "internal-app", label: "Internal app", avatar: { icon: <AppWindow />, shape: "square", inverse: true } },`,
+          `  { value: "slash-app", label: "Slash app", avatar: { icon: <CreditCard />, shape: "square", inverse: true } },`,
+          `];`,
+          `<Select variant="ghost" aria-label="System" items={systems} defaultValue="internal-app" />`,
+          `<Select variant="ghost" size="sm" aria-label="Sort" icon={<SortAscending />} items={sorts} defaultValue="newest" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="switcher" className={FILL}>
+          <Select variant="ghost" aria-label="System" items={SYSTEM_ITEMS} defaultValue="internal-app" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="sort">
+          <Select variant="ghost" size="sm" aria-label="Sort" icon={<SortAscending />} items={SORTS} defaultValue="newest" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <Select variant="ghost" aria-label="System" items={SYSTEM_ITEMS} defaultValue="slash-app" disabled />
         </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
@@ -3172,6 +3325,475 @@ function ToastSpecimen() {
   );
 }
 
+// ---- Form controls --------------------------------------------------------------------
+
+const TOPICS = [
+  { value: "comments", label: "New comments", description: "On canvases you made or review." },
+  { value: "mentions", label: "Mentions" },
+  { value: "versions", label: "Published versions" },
+];
+const TOPIC_VALUES = TOPICS.map((t) => t.value);
+
+/** A line that says a form went through, read out when it appears. */
+function Sent({ children }: { children: ReactNode }) {
+  return (
+    <span role="status" className="text-label-13 text-secondary">
+      {children}
+    </span>
+  );
+}
+
+function ParentCheckbox() {
+  const [value, setValue] = useState<string[]>(["comments"]);
+  return (
+    <CheckboxGroup label="Email me about" value={value} onValueChange={setValue} allValues={TOPIC_VALUES} className="w-72 max-w-full">
+      <Checkbox parent label="All notifications" />
+      {TOPICS.map((t) => (
+        <Checkbox key={t.value} value={t.value} label={t.label} className="pl-6" />
+      ))}
+    </CheckboxGroup>
+  );
+}
+
+function CheckboxErrors() {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(false);
+  return (
+    <Form
+      errors={errors}
+      onFormSubmit={(values) => {
+        const none = !(values.topics as string[] | undefined)?.length;
+        setErrors(none ? { topics: "Pick at least one, or turn emails off in Settings." } : {});
+        setSaved(!none);
+      }}
+      className="w-80 max-w-full"
+    >
+      <CheckboxGroup label="Email me about" name="topics">
+        {TOPICS.map((t) => (
+          <Checkbox key={t.value} value={t.value} label={t.label} />
+        ))}
+      </CheckboxGroup>
+      <Checkbox name="guidelines" required label="I agree to the review guidelines" error="Agree to the guidelines to go on." />
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="cta" onClick={() => setSaved(false)}>
+          Save
+        </Button>
+        {saved ? <Sent>Saved.</Sent> : null}
+      </div>
+    </Form>
+  );
+}
+
+function CheckboxSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="Off, on, and mixed for a parent with only some of its options on. Disabled mutes the box. Without a label beside it, as in a table row, pass aria-label."
+        code={[
+          `<Checkbox aria-label="Select Checkout redesign" />`,
+          `<Checkbox aria-label="Select Checkout redesign" defaultChecked />`,
+          `<Checkbox aria-label="Select all canvases" indeterminate />`,
+          `<Checkbox aria-label="Select Checkout redesign" disabled />`,
+          `<Checkbox aria-label="Select Checkout redesign" defaultChecked disabled />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="off">
+          <Checkbox aria-label="Select Checkout redesign" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="on">
+          <Checkbox aria-label="Select Checkout redesign" defaultChecked />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="mixed">
+          <Checkbox aria-label="Select all canvases" indeterminate />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled">
+          <Checkbox aria-label="Select Checkout redesign" disabled />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="on · disabled">
+          <Checkbox aria-label="Select Checkout redesign" defaultChecked disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-label"
+        resizable
+        title="Label and description"
+        description="The label after the box says what it turns on, and the whole row toggles it. A description under it says more. Long labels wrap under themselves, not under the box."
+        code={[
+          `<Checkbox label="Email me when a canvas I made gets its first review" defaultChecked />`,
+          `<Checkbox label="Show resolved comments" description="They stay in the thread, dimmed." />`,
+          `<Checkbox label="Off-system checks" description="An admin turns these on for the workspace." disabled />`,
+        ].join("\n")}
+      >
+        <div className="flex w-80 max-w-full flex-col gap-3">
+          <Checkbox label="Email me when a canvas I made gets its first review" defaultChecked />
+          <Checkbox label="Show resolved comments" description="They stay in the thread, dimmed." />
+          <Checkbox label="Off-system checks" description="An admin turns these on for the workspace." disabled />
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-group"
+        resizable
+        title="Group"
+        description="Checkboxes that belong together, under a legend that names them, one per line. They submit under the group's name, and its hint or error goes under them."
+        code={[
+          `<CheckboxGroup label="Email me about" name="topics" defaultValue={["comments", "mentions"]} description="One email a day at most.">`,
+          `  <Checkbox value="comments" label="New comments" description="On canvases you made or review." />`,
+          `  <Checkbox value="mentions" label="Mentions" />`,
+          `  <Checkbox value="versions" label="Published versions" />`,
+          `</CheckboxGroup>`,
+        ].join("\n")}
+      >
+        <CheckboxGroup label="Email me about" name="topics" defaultValue={["comments", "mentions"]} description="One email a day at most." className="w-72 max-w-full">
+          {TOPICS.map((t) => (
+            <Checkbox key={t.value} value={t.value} label={t.label} description={t.description} />
+          ))}
+        </CheckboxGroup>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-parent"
+        resizable
+        title="Parent"
+        description="A first checkbox that turns every option on or off. It's mixed while only some are on. Its options sit under it, indented."
+        code={[
+          `const [value, setValue] = useState(["comments"]);`,
+          ``,
+          `<CheckboxGroup label="Email me about" value={value} onValueChange={setValue} allValues={["comments", "mentions", "versions"]}>`,
+          `  <Checkbox parent label="All notifications" />`,
+          `  <Checkbox value="comments" label="New comments" className="pl-6" />`,
+          `  <Checkbox value="mentions" label="Mentions" className="pl-6" />`,
+          `  <Checkbox value="versions" label="Published versions" className="pl-6" />`,
+          `</CheckboxGroup>`,
+        ].join("\n")}
+      >
+        <ParentCheckbox />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-errors"
+        resizable
+        title="Errors"
+        description="Submit to see them. A checkbox that has to be on says so under its label; a group's error goes under its options. Each clears once it's fixed."
+        code={[
+          `<Form errors={errors} onFormSubmit={save}>`,
+          `  <CheckboxGroup label="Email me about" name="topics">…</CheckboxGroup>`,
+          `  <Checkbox name="guidelines" required label="I agree to the review guidelines" error="Agree to the guidelines to go on." />`,
+          `  <Button type="submit" variant="cta">Save</Button>`,
+          `</Form>`,
+        ].join("\n")}
+      >
+        <CheckboxErrors />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const COMMENTERS = [
+  { value: "members", label: "Members", description: "Anyone in the workspace." },
+  { value: "reviewers", label: "Reviewers only", description: "People asked to review this canvas." },
+  { value: "nobody", label: "Nobody", description: "Comments are off. Threads already there stay." },
+];
+
+const LEADS = [
+  { value: "design", label: "Design lead" },
+  { value: "engineering", label: "Engineering lead" },
+  { value: "product", label: "Product lead" },
+];
+
+function RadioErrors() {
+  const [sent, setSent] = useState<string | null>(null);
+  return (
+    <Form onFormSubmit={(values) => setSent(LEADS.find((l) => l.value === values.lead)?.label ?? null)} className="w-72 max-w-full">
+      <RadioGroup label="Who reviews it first" name="lead" required error="Choose who reviews it first.">
+        {LEADS.map((l) => (
+          <Radio key={l.value} value={l.value} label={l.label} />
+        ))}
+      </RadioGroup>
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="cta" onClick={() => setSent(null)}>
+          Request review
+        </Button>
+        {sent ? <Sent>Sent to the {sent.toLowerCase()}.</Sent> : null}
+      </div>
+    </Form>
+  );
+}
+
+function RadioGroupSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-options"
+        resizable
+        title="Options"
+        description="Two to five options, all in view, under a legend that names the choice. One is selected to start, the safest or most common. A description says what an option means; the hint goes under them all."
+        code={[
+          `<RadioGroup label="Who can comment" name="commenters" defaultValue="members" description="Change it any time in the canvas's settings.">`,
+          `  <Radio value="members" label="Members" description="Anyone in the workspace." />`,
+          `  <Radio value="reviewers" label="Reviewers only" description="People asked to review this canvas." />`,
+          `  <Radio value="nobody" label="Nobody" description="Comments are off. Threads already there stay." />`,
+          `</RadioGroup>`,
+        ].join("\n")}
+      >
+        <RadioGroup
+          label="Who can comment"
+          name="commenters"
+          defaultValue="members"
+          description="Change it any time in the canvas's settings."
+          className="w-72 max-w-full"
+        >
+          {COMMENTERS.map((c) => (
+            <Radio key={c.value} value={c.value} label={c.label} description={c.description} />
+          ))}
+        </RadioGroup>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-disabled"
+        resizable
+        title="Disabled"
+        description="The whole group, when it can't be changed here; say why in its hint. Or one option, with the reason in its description."
+        code={[
+          `<RadioGroup label="Who can comment" defaultValue="members" description="Set by your admin." disabled>…</RadioGroup>`,
+          ``,
+          `<RadioGroup label="Who can see it" defaultValue="workspace">`,
+          `  <Radio value="workspace" label="Everyone in the workspace" />`,
+          `  <Radio value="reviewers" label="Reviewers only" />`,
+          `  <Radio value="link" label="Anyone with the link" description="Turned off for this workspace." disabled />`,
+          `</RadioGroup>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="group" className="w-60 max-w-full">
+          <RadioGroup label="Who can comment" defaultValue="members" description="Set by your admin." disabled>
+            {COMMENTERS.map((c) => (
+              <Radio key={c.value} value={c.value} label={c.label} />
+            ))}
+          </RadioGroup>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="one option" className="w-60 max-w-full">
+          <RadioGroup label="Who can see it" defaultValue="workspace">
+            <Radio value="workspace" label="Everyone in the workspace" />
+            <Radio value="reviewers" label="Reviewers only" />
+            <Radio value="link" label="Anyone with the link" description="Turned off for this workspace." disabled />
+          </RadioGroup>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-errors"
+        resizable
+        title="Errors"
+        description="A choice people have to make starts with nothing selected and is required. Submit without picking: the error goes under the options and focus moves to them."
+        code={[
+          `<Form onFormSubmit={send}>`,
+          `  <RadioGroup label="Who reviews it first" name="lead" required error="Choose who reviews it first.">`,
+          `    <Radio value="design" label="Design lead" />`,
+          `    <Radio value="engineering" label="Engineering lead" />`,
+          `    <Radio value="product" label="Product lead" />`,
+          `  </RadioGroup>`,
+          `  <Button type="submit" variant="cta">Request review</Button>`,
+          `</Form>`,
+        ].join("\n")}
+      >
+        <RadioErrors />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const ZOOM = { min: 25, max: 400, step: 25, format: { style: "unit", unit: "percent" } } as const;
+const DAYS = { style: "unit", unit: "day", unitDisplay: "long" } as const;
+
+function SliderSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-label"
+        resizable
+        title="Label and value"
+        description="The label at the start and the value at the end, above the track. Drag the thumb, or press the track. Without a visible label, as between two icons, pass aria-label."
+        code={[
+          `<Slider label="Zoom" defaultValue={100} min={25} max={400} step={25} format={{ style: "unit", unit: "percent" }} />`,
+          ``,
+          `<MagnifyingGlassMinus />`,
+          `<Slider aria-label="Zoom" defaultValue={100} min={25} max={400} step={25} />`,
+          `<MagnifyingGlassPlus />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="label · value" className={FILL_WIDE}>
+          <Slider label="Zoom" defaultValue={100} {...ZOOM} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="aria-label" className={FILL_WIDE}>
+          <div className="flex items-center gap-3 text-tertiary [&>svg]:size-icon-md [&>svg]:shrink-0">
+            <MagnifyingGlassMinus aria-hidden />
+            <Slider aria-label="Zoom" defaultValue={100} {...ZOOM} className="flex-1" />
+            <MagnifyingGlassPlus aria-hidden />
+          </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-range"
+        resizable
+        title="Range"
+        description="Two thumbs for a minimum and a maximum, with the fill between them. Name each thumb for screen readers."
+        code={`<Slider label="Comments" defaultValue={[5, 30]} max={50} thumbLabels={["Fewest comments", "Most comments"]} />`}
+      >
+        <CanvasPlayground.Item caption="range" className={FILL_WIDE}>
+          <Slider label="Comments" defaultValue={[5, 30]} max={50} thumbLabels={["Fewest comments", "Most comments"]} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-steps"
+        resizable
+        title="Steps"
+        description="A step that suits the unit keeps the values round: 25% for zoom, a day for a reminder. Format the value with its unit."
+        code={[
+          `<Slider label="Zoom" defaultValue={100} min={25} max={400} step={25} format={{ style: "unit", unit: "percent" }} />`,
+          `<Slider label="Remind reviewers after" defaultValue={3} min={1} max={14} format={{ style: "unit", unit: "day", unitDisplay: "long" }} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="step 25" className={FILL_WIDE}>
+          <Slider label="Zoom" defaultValue={100} {...ZOOM} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="step 1 · days" className={FILL_WIDE}>
+          <Slider label="Remind reviewers after" defaultValue={3} min={1} max={14} format={DAYS} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-disabled"
+        resizable
+        title="Disabled"
+        description="A lighter track and a gray thumb and label. Say why nearby."
+        code={`<Slider label="Zoom" defaultValue={100} min={25} max={400} step={25} format={{ style: "unit", unit: "percent" }} disabled />`}
+      >
+        <CanvasPlayground.Item caption="disabled" className={FILL_WIDE}>
+          <Slider label="Zoom" defaultValue={100} {...ZOOM} disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+type CheckMode = "onSubmit" | "onBlur" | "onChange";
+const CHECK_MODES: Array<{ value: CheckMode; label: string }> = [
+  { value: "onSubmit", label: "On submit" },
+  { value: "onBlur", label: "On blur" },
+  { value: "onChange", label: "On change" },
+];
+
+function InviteForm() {
+  const [mode, setMode] = useState<CheckMode>("onSubmit");
+  const [sent, setSent] = useState<string | null>(null);
+  return (
+    <div className="flex w-80 max-w-full flex-col gap-5">
+      <SegmentedControl
+        label="When it checks"
+        size="sm"
+        options={CHECK_MODES}
+        value={mode}
+        onValueChange={(m) => {
+          setMode(m);
+          setSent(null);
+        }}
+        className="self-start"
+      />
+      {/* A new mode starts the form over. */}
+      <Form key={mode} validationMode={mode} onFormSubmit={(values) => setSent(String(values.email))}>
+        <Field label="Name" name="name" error="Enter their name.">
+          <Input required placeholder="Maya Chen" />
+        </Field>
+        <Field label="Email" name="email" description="The invite goes here." error="Enter an email like name@slash.com.">
+          <Input type="email" required placeholder="name@slash.com" />
+        </Field>
+        <div className="flex items-center gap-3">
+          <Button type="submit" variant="cta" onClick={() => setSent(null)}>
+            Send invite
+          </Button>
+          {sent ? <Sent>Invite sent to {sent}.</Sent> : null}
+        </div>
+      </Form>
+    </div>
+  );
+}
+
+// Names the server already has, so the form can fail like a real one.
+const TAKEN = ["checkout redesign", "card form"];
+
+function RenameForm() {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  return (
+    <Form
+      errors={errors}
+      onFormSubmit={(values) => {
+        const name = String(values.name).trim();
+        setSaving(true);
+        setSaved(null);
+        setTimeout(() => {
+          setSaving(false);
+          const taken = TAKEN.includes(name.toLowerCase());
+          setErrors(taken ? { name: `There's already a canvas called “${name}”. Pick another name.` } : {});
+          setSaved(taken ? null : name);
+        }, 800);
+      }}
+      className="w-80 max-w-full"
+    >
+      <Field label="Canvas name" name="name" description="People see it in the canvases table." error="Enter a name.">
+        <Input required defaultValue="Checkout redesign" />
+      </Field>
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="cta" loading={saving}>
+          Save
+        </Button>
+        {saved ? <Sent>Renamed to {saved}.</Sent> : null}
+      </div>
+    </Form>
+  );
+}
+
+function FormSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-validation"
+        resizable
+        title="Checks and errors"
+        description="Submit empty, or with a broken email. Each error goes under its field, focus moves to the first, and an error clears once it's fixed. Pick when the fields are checked; on submit is the default."
+        code={[
+          `<Form validationMode="onSubmit" onFormSubmit={(values) => invite(values.email)}>`,
+          `  <Field label="Name" name="name" error="Enter their name.">`,
+          `    <Input required placeholder="Maya Chen" />`,
+          `  </Field>`,
+          `  <Field label="Email" name="email" description="The invite goes here." error="Enter an email like name@slash.com.">`,
+          `    <Input type="email" required placeholder="name@slash.com" />`,
+          `  </Field>`,
+          `  <Button type="submit" variant="cta">Send invite</Button>`,
+          `</Form>`,
+        ].join("\n")}
+      >
+        <InviteForm />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-server-errors"
+        resizable
+        title="Server errors"
+        description="Save as it is: the name is taken. The button shows its spinner while the form saves, then the server's message goes under the field and replaces the field's own. Change the name to save it."
+        code={[
+          `const [errors, setErrors] = useState({});`,
+          ``,
+          `<Form errors={errors} onFormSubmit={async (values) => setErrors(await rename(values.name))}>`,
+          `  <Field label="Canvas name" name="name" description="People see it in the canvases table." error="Enter a name.">`,
+          `    <Input required defaultValue="Checkout redesign" />`,
+          `  </Field>`,
+          `  <Button type="submit" variant="cta" loading={saving}>Save</Button>`,
+          `</Form>`,
+        ].join("\n")}
+      >
+        <RenameForm />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
 // ---- Patterns -------------------------------------------------------------------------
 
 function ShellAccountBox() {
@@ -3696,7 +4318,9 @@ function FieldPlayground() {
 const SELECT_CONTROLS = {
   placeholder: control.text("Role", { code: (v) => `aria-label="Role" items={roles}${v ? ` placeholder="${v}"` : ""}` }),
   defaultValue: control.enum(["none", "reviewer", "builder", "admin"], { label: "Value", code: (v) => (v === "none" ? null : `defaultValue="${v}"`) }),
+  variant: control.enum(["default", "ghost"], { as: "segmented" }),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  icon: control.boolean({ code: (v) => (v ? "icon={<Funnel />}" : null) }),
   invalid: control.boolean(),
   disabled: control.boolean(),
 };
@@ -3712,7 +4336,9 @@ function SelectPlayground() {
           items={ROLES}
           placeholder={p.placeholder || undefined}
           defaultValue={p.defaultValue === "none" ? null : p.defaultValue}
+          variant={p.variant}
           size={p.size}
+          icon={p.icon ? <Funnel /> : undefined}
           invalid={p.invalid}
           disabled={p.disabled}
           className="w-60 max-w-full"
@@ -4173,6 +4799,95 @@ function AlertPlayground() {
   );
 }
 
+const CHECKBOX_CONTROLS = {
+  label: control.text("I agree to the review guidelines"),
+  description: control.text("Reviewers follow them on every canvas."),
+  checked: control.enum(["off", "on", "mixed"], { label: "Checked" }),
+  invalid: control.boolean(),
+  disabled: control.boolean(),
+};
+const CHECKBOX_ERROR = "Agree to the guidelines to go on.";
+
+function checkboxCode(p: PlaygroundValues<typeof CHECKBOX_CONTROLS>) {
+  const props = [
+    p.label ? `label="${p.label}"` : `aria-label="Agree to the review guidelines"`,
+    p.label && p.description && `description="${p.description}"`,
+    p.checked === "on" && "defaultChecked",
+    p.checked === "mixed" && "indeterminate",
+    p.invalid && "invalid",
+    // The error only shows with a label, when invalid.
+    p.label && p.invalid && `error="${CHECKBOX_ERROR}"`,
+    p.disabled && "disabled",
+  ].filter(Boolean) as string[];
+  return props.join(" ").length > 72 ? [`<Checkbox`, ...props.map((s) => `  ${s}`), `/>`].join("\n") : `<Checkbox ${props.join(" ")} />`;
+}
+
+function CheckboxPlayground() {
+  return (
+    <CanvasPlayground title="Checkbox" resizable controls={CHECKBOX_CONTROLS} code={checkboxCode}>
+      {(p) => (
+        // A new starting value from the properties starts it over; a click on the canvas stays until then.
+        <Checkbox
+          key={p.checked}
+          label={p.label || undefined}
+          aria-label={p.label ? undefined : "Agree to the review guidelines"}
+          description={p.description || undefined}
+          defaultChecked={p.checked === "on"}
+          indeterminate={p.checked === "mixed"}
+          invalid={p.invalid}
+          error={CHECKBOX_ERROR}
+          disabled={p.disabled}
+          className={p.label ? "w-80 max-w-full" : undefined}
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const SLIDER_CONTROLS = {
+  label: control.text("Zoom"),
+  showValue: control.boolean({ default: true, label: "Value" }),
+  range: control.boolean(),
+  step: control.enum(["25", "5", "1"], { label: "Step" }),
+  disabled: control.boolean(),
+};
+
+function sliderCode(p: PlaygroundValues<typeof SLIDER_CONTROLS>) {
+  const props = [
+    p.label ? `label="${p.label}"` : `aria-label="Zoom"`,
+    p.range ? `defaultValue={[100, 200]}` : `defaultValue={100}`,
+    `min={25} max={400} step={${p.step}}`,
+    `format={{ style: "unit", unit: "percent" }}`,
+    p.range && `thumbLabels={["Minimum zoom", "Maximum zoom"]}`,
+    p.label && !p.showValue && "showValue={false}",
+    p.disabled && "disabled",
+  ].filter(Boolean) as string[];
+  return [`<Slider`, ...props.map((s) => `  ${s}`), `/>`].join("\n");
+}
+
+function SliderPlayground() {
+  return (
+    <CanvasPlayground title="Slider" resizable controls={SLIDER_CONTROLS} code={sliderCode}>
+      {(p) => (
+        <Slider
+          key={`${p.range}-${p.step}`}
+          label={p.label || undefined}
+          aria-label={p.label ? undefined : "Zoom"}
+          defaultValue={p.range ? [100, 200] : 100}
+          min={25}
+          max={400}
+          step={Number(p.step)}
+          format={ZOOM.format}
+          thumbLabels={["Minimum zoom", "Maximum zoom"]}
+          showValue={p.showValue}
+          disabled={p.disabled}
+          className="w-80 max-w-full"
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
 const PAGE_HEADER_CONTROLS = {
   title: control.text("Members"),
   count: control.boolean(),
@@ -4606,6 +5321,10 @@ export function Playground({ id }: { id: string }) {
       return <EmptyStatePlayground />;
     case "alert":
       return <AlertPlayground />;
+    case "checkbox":
+      return <CheckboxPlayground />;
+    case "slider":
+      return <SliderPlayground />;
     case "page-header":
       return <PageHeaderPlayground />;
     case "table":
@@ -4678,6 +5397,14 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <AlertSpecimen />;
     case "toast":
       return <ToastSpecimen />;
+    case "checkbox":
+      return <CheckboxSpecimen />;
+    case "radio-group":
+      return <RadioGroupSpecimen />;
+    case "slider":
+      return <SliderSpecimen />;
+    case "form":
+      return <FormSpecimen />;
     case "app-shell":
       return <AppShellSpecimen />;
     case "page-header":

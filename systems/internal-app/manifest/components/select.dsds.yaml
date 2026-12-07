@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: select
     name: Select
-    description: Pick one option from a short list, like a role or an area. Looks like an Input at rest; the list opens below it.
+    description: Pick one option from a short list, like a role or an area. Looks like an Input at rest, or has no frame until it's hovered; the list opens below it.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -23,6 +23,26 @@ entries:
         code: import { Select } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        values:
+          - id: default
+            description: The Input frame. In a form, a table row or a side panel.
+          - id: ghost
+            description: No border or fill at rest, a `bg-tertiary` fill on hover and `bg-muted` while open, and a medium label, like a button's. A red border when invalid. For a select that stands alone, like a switcher in a sidebar or a sort in a toolbar.
+        description: How much frame the trigger has.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A 16px icon before each option and the value, like a lock for "Only me". Each option's own, which follows the value, or one fixed icon for the Select, like a funnel for a filter.
+      - kind: boolean
+        traitType: variant
+        id: avatar
+        name: Avatar
+        description: A 20px Avatar before each option and the value, for people or spaces. Round with initials or a photo for a person, a square tile for a space.
       - kind: enum
         traitType: variant
         id: size
@@ -57,7 +77,7 @@ entries:
       - kind: boolean
         traitType: state
         id: disabled
-        description: A secondary fill and gray text; doesn't open.
+        description: Gray text and icon, a muted avatar, and a secondary fill unless it's ghost; doesn't open. One option can be disabled too.
     sections:
       - kind: definitions
         context: anatomy
@@ -65,11 +85,15 @@ entries:
         title: Anatomy
         items:
           - term: trigger
-            definition: The Input frame, with the value and a caret.
+            definition: The Input frame, or none for ghost, with the value and a caret.
+          - term: icon
+            definition: Optional. 16px, 8px before the value; a fixed one tertiary, an option's own secondary. The trigger keeps its padding, like Input with an icon, so the two line up in a form.
+          - term: avatar
+            definition: "Optional, in place of the icon. A small Avatar, 20px, 8px before the value, hidden from screen readers since the label names it. It sits as far from the left edge as from the top and bottom: 6px at md, 4px at sm, 8px at lg."
           - term: popup
             definition: "`bg-primary`, `rounded-md`, `material-popover`, 4px padding."
           - term: option
-            definition: A row, `text-label-14`, with a check on the current one.
+            definition: A row, `text-label-14`, with the option's icon or avatar first and a check on the current one.
       - kind: guidelines
         for: all
         title: How to use
@@ -78,8 +102,15 @@ entries:
             statement: Use a select when the options don't fit side by side, or in a table row or a side panel. Two or three short options in a toolbar fit a segmented control; more than fifteen need search.
           - level: should
             statement: Order options the way people think about them, like roles from least to most access, not alphabetically.
-          - level: must
-            statement: Give it a visible label through a Field, or an accessible name in a table row.
+          - id: ghost
+            level: should
+            statement: Use ghost for a select that stands alone, like a switcher between spaces or a sort in a toolbar. In a form or a table row, use the default, so it reads as a field.
+          - id: icons
+            level: may
+            statement: Give options icons when they help people tell them apart, like a lock for "Only me". For people or spaces, use avatars. Give all of them one, or none.
+          - id: label
+            level: must
+            statement: Give it a visible label through a Field, or an accessible name in a table row, a toolbar or a sidebar.
             tags: [accessibility]
       - kind: guidelines
         for: agent
@@ -89,8 +120,21 @@ entries:
             statement: Pass options as `items={[{ value, label }]}`. Values are ids, labels are what people read.
           - level: should
             statement: In a table row use `size="sm"` and `aria-label`, like "Role for Maya Chen".
+          - level: should
+            refines:
+              - to: select#ghost
+            statement: "For a switcher, `variant=\"ghost\"` with `aria-label`, like \"System\", and an `avatar` on each item, like `{ icon: <AppWindow />, shape: \"square\", inverse: true }`; the trigger shows the current one's."
+          - level: should
+            refines:
+              - to: select#icons
+            statement: "Put an option's icon on its item, `{ value, label, icon }`, or its avatar as Avatar's props, `avatar: { name, src }`; Select sizes the avatar. Pass `icon` on the Select only for one that stays the same whatever is picked; it takes the place of the options' own on the trigger."
     uses:
       - to: input
       - to: field
+      - to: avatar
       - to: material.popover
       - to: radius.md
+      - to: color.bg.tertiary
+      - to: color.bg.muted
+      - to: type.label.14
+      - to: type.label.13

@@ -77,9 +77,22 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              SpecTree (everything a component supports, as a tree of { label, children }; each leaf is
              a case; lanes like Example and Check with coverage per leaf, a string links the mark;
              none: true for a case that doesn't apply; no lanes until coverage is known)
-form         Field (label, description, error, invalid) around one Input or Select
-             Input (sm md lg; icon, end)   Select (items, placeholder; sm md lg)
+form         Field (label, description, error, invalid, name) around one Input, Select or Textarea;
+             Fieldset (legend, description, disabled) around a few Fields, in a long form
+             Input (sm md lg; icon, end)
+             Select (items, each { value, label, icon or avatar }, avatar as Avatar's props, 20px;
+             placeholder; default · ghost, no frame until hovered, for a switcher or a toolbar; sm md lg;
+             icon for a fixed one, like a funnel)
              Switch (on or off, takes effect at once; label)
+             Checkbox (on or off, saved with the form; label, description, or aria-label alone; indeterminate;
+             alone takes name, required, error) and CheckboxGroup (label is the legend, name, value as an
+             array, description, error; allValues and <Checkbox parent /> for an "All" checkbox)
+             RadioGroup + Radio (one of two to five, all in view; label is the legend, name, value,
+             required, description, error; each Radio a value and a label)
+             Slider (label, or aria-label; value shown at the end; min, max, step, format; two numbers
+             for a range, with thumbLabels)
+             Form (validationMode; errors={{ name: "…" }} from a server; onFormSubmit gets the values by
+             name; checks on submit and focuses the first error; each field shows its own)
 navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox (the frame every screen
              sits in)
              PageHeader (title, count, breadcrumbs as Breadcrumbs above the page, meta, actions;

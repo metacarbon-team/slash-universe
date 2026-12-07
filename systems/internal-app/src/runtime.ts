@@ -30,6 +30,7 @@ export {
   type PlaygroundControl,
   type PlaygroundValues,
 } from "./components/canvas-playground";
+export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from "./components/checkbox";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
 export {
   Comment,
@@ -55,7 +56,8 @@ export {
   type DialogTrayProps,
 } from "./components/dialog";
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
-export { Field, type FieldProps } from "./components/field";
+export { Field, Fieldset, type FieldProps, type FieldsetProps } from "./components/field";
+export { Form, type FormProps, type FormValues } from "./components/form";
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { Input, type InputProps } from "./components/input";
 export {
@@ -74,9 +76,11 @@ export {
 } from "./components/menu";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
+export { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from "./components/radio-group";
 export { SegmentedControl, segmentedStyles, type SegmentedControlProps, type SegmentedOption } from "./components/segmented-control";
-export { Select, type SelectItem, type SelectProps } from "./components/select";
+export { Select, type SelectAvatar, type SelectItem, type SelectProps } from "./components/select";
 export { Skeleton, skeletonStyles, type SkeletonProps } from "./components/skeleton";
+export { Slider, type SliderProps } from "./components/slider";
 export { SpecTree, type SpecTreeNode, type SpecTreeProps } from "./components/spec-tree";
 export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
 export { Switch, type SwitchProps } from "./components/switch";

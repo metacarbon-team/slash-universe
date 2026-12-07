@@ -31,3 +31,26 @@ export const fieldSize = {
 
 /** Keyboard focus on a field: a 2px ring over its border. */
 export const fieldFocus = "focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-focus";
+
+/** A field's label, a group of options' legend, a slider's label. */
+export const fieldLabel = "text-label-13-medium text-primary data-disabled:text-disabled";
+
+/** The hint under a field or a group of options. */
+export const fieldHint = "text-body-12 text-tertiary";
+
+/** The error under a field or a group of options, in place of the hint. */
+export const fieldError = "text-body-12 text-danger";
+
+/** A checkbox or radio with its label: the whole row clicks, and the box lines up with the first line. */
+export const choiceRow = "group/choice flex cursor-default items-start gap-2 text-label-14 text-primary data-disabled:text-disabled";
+
+/** The 16px box of a checkbox or radio, unchecked: the strongest border, a light fill on hover, red when invalid. */
+export const choiceBox =
+  "relative mt-0.5 flex size-4 shrink-0 items-center justify-center border border-primary bg-primary transition not-data-disabled:hover:bg-tertiary not-data-disabled:group-hover/choice:bg-tertiary data-invalid:border-danger data-disabled:border-tertiary data-disabled:bg-muted";
+
+/** The inverse fill of a checked box, over its border. Its mark takes the text color. */
+export const choiceFill =
+  "absolute -inset-px flex items-center justify-center bg-inverse-primary text-inverse-primary data-disabled:bg-selected data-disabled:text-disabled";
+
+/** The hint under an option, lined up with its label. */
+export const choiceHint = "pl-6 text-body-13 text-tertiary";

@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: form
+    name: Form
+    description: A form whose fields show their own errors. On submit it checks each field, shows what's wrong under it and moves focus to the first one; a server's errors come back the same way, by field name.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After Base UI's Form and shadcn/ui's Form. Errors sit where Field already put them.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/form.tsx
+    imports:
+      - platform: react
+        code: import { Form } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: validationMode
+        name: When it checks
+        description: When a field's value is checked. Whatever the mode, a field checks again as it's fixed.
+        values:
+          - id: onSubmit
+            description: The default. Every field when the form is submitted.
+          - id: onBlur
+            description: A field when focus leaves it.
+          - id: onChange
+            description: A field on every change.
+      - kind: boolean
+        traitType: variant
+        id: errors
+        name: Server errors
+        description: Errors that come back from a server, keyed by field name. Each shows under its field until its value changes.
+      - kind: boolean
+        traitType: state
+        id: submitting
+        name: Submitting
+        description: The submit button shows its spinner while the form saves.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a form has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: When it checks
+            items:
+              - { label: onSubmit, example: validation }
+              - { label: onBlur, example: validation }
+              - { label: onChange, example: validation }
+          - label: States
+            items:
+              - { label: Submitting, example: server-errors }
+              - { label: Saved, example: server-errors }
+          - label: Keyboard
+            items:
+              - { label: Enter in a field submits the form, example: validation }
+              - label: Tab moves through the fields in order
+          - label: Errors
+            items:
+              - { label: A required field left empty, example: validation }
+              - { label: A value in the wrong format, example: validation }
+              - { label: Focus moves to the first error, example: validation }
+              - { label: An error clears once it's fixed, example: validation }
+              - { label: Server errors, example: server-errors }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: form
+            definition: A column of fields, 16px apart.
+          - term: fields
+            definition: Field around an Input, Select or Textarea, and Checkbox, CheckboxGroup, RadioGroup and Slider, each with a `name`.
+          - term: error
+            definition: Under each field, in place of its hint, `text-body-12`, danger. The server's message for the field, else the field's own, else the browser's.
+          - term: submit
+            definition: A Button with `type="submit"` at the end, named for what it does, with `loading` while it saves.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when-to-check
+            level: should
+            statement: Check fields when the form is submitted, then again as people fix them. Check a field as focus leaves it only for a format people often get wrong, like an email, and never on each key while they're still typing.
+          - id: errors
+            level: must
+            statement: Show each error under its field, saying what to do, like "Enter an email like name@slash.com", and move focus to the first one.
+            tags: [accessibility]
+          - level: must
+            statement: Keep what people entered when the form fails. Never clear a field because its value is wrong.
+          - id: server
+            level: should
+            statement: Show an error from the server under the field it's about. For one about the whole form, like a lost connection, show an alert above the form.
+          - level: should
+            statement: Mark the few optional fields "Optional" in their label, rather than every required one with an asterisk.
+          - id: submit
+            level: should
+            statement: End the form with one submit button named for what it does, like "Save changes", and show its loading state while it saves. Don't disable it while the form has errors; let it show them.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: form#errors
+            statement: "Give every field a `name`. Check with native constraints, like `required`, `type=\"email\"` or `pattern`, and put the message in the field's `error`; it shows when the check fails, and the form focuses the first field that failed."
+          - level: should
+            refines:
+              - to: form#server
+            statement: "Pass a server's errors as `errors={{ email: \"That email is already a member\" }}`, keyed by field name. The field shows the server's message in place of its own, and clears it when the value changes."
+          - level: should
+            refines:
+              - to: form#when-to-check
+            statement: "Leave `validationMode` at onSubmit. Use `onFormSubmit` for the values as an object, keyed by name; it only runs when every field passes."
+          - level: must
+            refines:
+              - to: form#submit
+            statement: "Put a `Button type=\"submit\"` inside the form, with `loading` while it saves."
+    uses:
+      - to: field
+      - to: checkbox
+      - to: radio-group
+      - to: slider
+      - to: button
+      - to: alert

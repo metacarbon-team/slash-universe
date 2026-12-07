@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: field
     name: Field
-    description: A label, one control, and a hint or an error under it. Ties them together for screen readers.
+    description: A label, one control, and a hint or an error under it. Ties them together for screen readers. Fieldset groups fields under a legend.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -14,13 +14,13 @@ entries:
       origin:
         method: generated
         author: generated
-        note: Added with Input and Select, from the Forms pattern draft in Paper (artboard 11).
+        note: Added with Input and Select, from the Forms pattern draft in Paper (artboard 11). Fieldset after Base UI's Fieldset.
     sourceFiles:
       - platform: react
         file: ../../src/components/field.tsx
     imports:
       - platform: react
-        code: import { Field } from "@slash-universe/internal-app";
+        code: import { Field, Fieldset } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: boolean
@@ -29,14 +29,19 @@ entries:
         name: Hint
         description: A short hint under the control.
       - kind: boolean
+        traitType: variant
+        id: fieldset
+        name: Fieldset
+        description: Fieldset. Several fields under a legend that names them, like "Notifications", with a line under it.
+      - kind: boolean
         traitType: state
         id: invalid
         name: Invalid
-        description: The control turns red and the error replaces the hint.
+        description: The control turns red and the error replaces the hint. Set by `invalid`, a Form's errors or a failed check like `required`.
       - kind: boolean
         traitType: state
         id: disabled
-        description: The label and the control turn gray.
+        description: The label and the control turn gray. A disabled Fieldset turns off every field in it.
     sections:
       - kind: definitions
         context: anatomy
@@ -46,11 +51,13 @@ entries:
           - term: label
             definition: "`text-label-13-medium`. Says what goes in."
           - term: control
-            definition: One Input or Select.
+            definition: One Input, Select or Textarea.
           - term: hint
             definition: Optional. `text-body-12`, tertiary.
           - term: error
-            definition: Shown when invalid, in place of the hint. `text-body-12`, danger.
+            definition: Shown when invalid, in place of the hint. `text-body-12`, danger. The Form's message for the field, else the field's own, else the browser's.
+          - term: legend
+            definition: "A Fieldset's name, `text-label-14-medium`, with an optional line under it in `text-body-13`, tertiary. Its fields follow 16px below and 16px apart."
       - kind: guidelines
         for: all
         title: How to use
@@ -61,13 +68,24 @@ entries:
             statement: Keep hints to one line. If it needs more, it belongs in the page.
           - level: should
             statement: Stack fields in one column, 6px between label and control, 16px between fields.
+          - id: fieldset
+            level: should
+            statement: Group a long form's fields under legends, a few fields each, like "Profile" and "Notifications". A short form doesn't need one.
       - kind: guidelines
         for: agent
         title: React
         items:
           - level: must
             statement: One control per Field. Pass `invalid` and `error` together; the error only shows when invalid.
+          - level: should
+            statement: "In a `Form`, give the Field a `name`. Its `error` then shows when a check like `required` fails, and a message the Form's `errors` holds for that name shows in its place."
+          - level: should
+            refines:
+              - to: field#fieldset
+            statement: "Wrap related fields in `<Fieldset legend=\"…\">`. A checkbox group or radio group has its own legend; don't put one alone in a Fieldset."
     uses:
       - to: type.label.13
+      - to: type.label.14
       - to: type.body.12
+      - to: type.body.13
       - to: color.content.danger

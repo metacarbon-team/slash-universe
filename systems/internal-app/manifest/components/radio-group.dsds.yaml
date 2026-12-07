@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: radio-group
+    name: Radio group
+    description: Picks one of two to five options in a form, all of them in view, under a legend that names the choice. Saved when the form is.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Radio Group, Base UI's Radio Group and Geist's Radio. The box, row and legend match Checkbox.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/radio-group.tsx
+    imports:
+      - platform: react
+        code: import { Radio, RadioGroup } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: state
+        id: checked
+        name: Selected
+        description: An inverse circle with a dot in the middle. One option at a time.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: A line under an option's label that says more about it.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The circle fills `bg-tertiary` while the row is hovered.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The system's 2px focus ring around the circle.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        name: Invalid
+        description: Red borders on the circles, and the error in place of the hint.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: A muted circle and a gray label. The whole group, or one option.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a radio group has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Options
+            items:
+              - { label: Selected, example: options }
+              - { label: None selected yet, example: errors }
+              - { label: Description, example: options }
+              - { label: Long label wraps, example: options }
+          - label: Group
+            items:
+              - { label: Legend, example: options }
+              - { label: Hint, example: options }
+          - label: States
+            items:
+              - label: Hover
+              - label: Keyboard focus
+              - { label: Invalid, example: errors }
+              - { label: Disabled, example: disabled }
+              - { label: One option disabled, example: disabled }
+          - label: Keyboard
+            items:
+              - label: Tab moves into the group, to the selected option
+              - label: Arrow keys move to the next option and select it
+              - label: Space selects the focused option
+          - label: Errors
+            items:
+              - { label: Required and none picked, example: errors }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: legend
+            definition: "`text-label-13-medium`, like a field's label. Names the choice."
+          - term: circle
+            definition: "16px, `rounded-full`, a `border-primary` border on `bg-primary`, like a checkbox's box. Selected, an inverse fill over the border with a 6px dot. It sits 2px down, so it lines up with the label's first line."
+          - term: label
+            definition: "`text-label-14`, 8px after the circle. The whole row selects it."
+          - term: description
+            definition: Optional. `text-body-13`, tertiary, under the label and lined up with it.
+          - term: hint
+            definition: Optional. Under the options, `text-body-12`, tertiary. The error takes its place when the group is invalid.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a radio group for two to five options that people should compare before they pick. For more, use a select; to change what a view shows, a segmented control.
+          - id: legend
+            level: must
+            statement: Name the choice in the legend, like "Who can comment", and each option with what it means.
+            tags: [accessibility]
+          - id: default
+            level: should
+            statement: Select the safest or most common option to start with. Leave all of them off only when people must decide, and mark the group required.
+          - level: should
+            statement: Keep options short and parallel, in a logical order, one per line. Put details in a description.
+          - level: should-not
+            statement: Use a radio group for an on or off option. Use a checkbox or a switch.
+          - id: errors
+            level: must
+            statement: When an option has to be picked, say what to pick in the error, like "Choose who can comment".
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: radio-group#legend
+            statement: "Pass `label` for the legend and `name`, and give each `Radio` a `value` and a `label`. Don't wrap the group in `Field`; it carries its own legend, hint and error."
+          - level: must
+            refines:
+              - to: radio-group#default
+            statement: "Use `value` and `onValueChange`, or `defaultValue`. For a choice people must make, leave it unset and pass `required`."
+          - level: should
+            refines:
+              - to: radio-group#errors
+            statement: "Inside a `Form`, a required group with `error` shows it when the form is submitted with none picked. Otherwise pass `invalid` with `error`."
+    uses:
+      - to: field
+      - to: checkbox
+      - to: radius.full
+      - to: type.label.13
+      - to: type.label.14
+      - to: type.body.12
+      - to: type.body.13
+      - to: color.border.primary
+      - to: color.border.danger
+      - to: color.bg.primary
+      - to: color.bg.tertiary
+      - to: color.bg.muted
+      - to: color.bg.inverse.primary
+    alternatives:
+      - to: select
+      - to: segmented-control
+      - to: checkbox

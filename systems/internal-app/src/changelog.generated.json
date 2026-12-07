@@ -24,6 +24,13 @@
       {
         "bump": "minor",
         "names": [
+          "Select"
+        ],
+        "text": "A ghost variant with no frame until it's hovered, and an icon or an avatar before each option and the value."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Internal app"
         ],
         "text": "The package exports its changelog as `changelog`, built by ds:build from CHANGELOG.md and the pending changesets: each release with its date and bump, and each line with the entries it names."
@@ -35,6 +42,13 @@
           "Icon button"
         ],
         "text": "A tone for a button on a surface in a status tone, like an alert. Default and ghost buttons, and ghost and secondary icon buttons, take the tone's color; buttons in an alert's actions get it on their own."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Form"
+        ],
+        "text": "A new component that checks its fields on submit, shows each error under its field, focuses the first, and takes a server's errors by field name."
       },
       {
         "bump": "minor",
@@ -53,11 +67,32 @@
       {
         "bump": "minor",
         "names": [
+          "Radio group"
+        ],
+        "text": "A new component that picks one of a few options in a form, all in view, under a legend."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Slider"
+        ],
+        "text": "A new component that sets a number or a range by dragging, with its label and value above the track."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Icon button",
           "Sizes",
           "Breadcrumbs"
         ],
         "text": "Icon button gets a muted variant and an extra small size, 24px, a new control size; its icon is 16px at every size. Breadcrumbs' fold and caret are muted extra small icon buttons, 24px squares at both sizes."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Field"
+        ],
+        "text": "Fieldset groups fields under a legend. A Field shows the error a Form holds for its name, or its own when a check like required fails, and its hint steps aside."
       },
       {
         "bump": "patch",
@@ -109,6 +144,13 @@
           "Alert"
         ],
         "text": "A new component, a message in the page about the page or a part of it, neutral or in a status tone, with an icon, title, actions and dismiss. Its buttons take its tone."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Checkbox"
+        ],
+        "text": "A new component that turns an option on or off in a form, alone or in a CheckboxGroup under a legend, with a parent checkbox for all of them."
       }
     ]
   },

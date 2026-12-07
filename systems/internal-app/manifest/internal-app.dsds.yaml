@@ -86,6 +86,9 @@ refs:
   - href: ./components/canvas-playground.dsds.yaml
     rel: file
     role: component
+  - href: ./components/checkbox.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/code-block.dsds.yaml
     rel: file
     role: component
@@ -99,6 +102,9 @@ refs:
     rel: file
     role: component
   - href: ./components/field.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/form.dsds.yaml
     rel: file
     role: component
   - href: ./components/icon-button.dsds.yaml
@@ -116,6 +122,9 @@ refs:
   - href: ./components/popover.dsds.yaml
     rel: file
     role: component
+  - href: ./components/radio-group.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/segmented-control.dsds.yaml
     rel: file
     role: component
@@ -123,6 +132,9 @@ refs:
     rel: file
     role: component
   - href: ./components/skeleton.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/slider.dsds.yaml
     rel: file
     role: component
   - href: ./components/spec-tree.dsds.yaml

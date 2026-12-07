@@ -473,7 +473,7 @@ entries:
                 rel: relates-to
               - to: textarea#visible-label
                 rel: relates-to
-              - to: select#give-it-a-visible-label-through-a-field-or-an-accessible-name-in-a-table-row
+              - to: select#label
                 rel: relates-to
               - to: switch#label-it-with-what-it-turns-on-like-email-me-when-a-canvas-needs-my-review-not-enabled
                 rel: relates-to

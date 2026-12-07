@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: slider
+    name: Slider
+    description: Sets a number, or a range of numbers, between a minimum and a maximum by dragging, when where it sits matters more than the exact value. Its label and value sit above the track.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Slider, Base UI's Slider and Geist's Slider. The track and thumb take the Switch's colors.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/slider.tsx
+    imports:
+      - platform: react
+        code: import { Slider } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: What it sets, above the track at the start. Without one, the thumb needs an aria-label.
+      - kind: boolean
+        traitType: variant
+        id: value
+        name: Value
+        description: The value, above the track at the end, formatted by `format`. On with a label.
+      - kind: boolean
+        traitType: variant
+        id: range
+        name: Range
+        description: Two thumbs for a minimum and a maximum, with the fill between them.
+      - kind: boolean
+        traitType: variant
+        id: steps
+        name: Steps
+        description: The value snaps to multiples of `step`, like 25% for zoom.
+      - kind: boolean
+        traitType: state
+        id: dragging
+        name: Dragging
+        description: The thumb follows the pointer, and the value updates as it moves.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The system's 2px focus ring around the thumb.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: A lighter track and fill, a gray thumb and label; can't be moved.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a slider has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Content
+            items:
+              - { label: Label, example: label }
+              - { label: Value, example: label }
+              - { label: "No label, with aria-label", example: label }
+          - label: Values
+            items:
+              - { label: Range, example: range }
+              - { label: Steps, example: steps }
+              - { label: Formatted value, example: steps }
+          - label: States
+            items:
+              - { label: Dragging, example: label }
+              - label: Keyboard focus
+              - { label: Disabled, example: disabled }
+          - label: Keyboard
+            items:
+              - label: Arrow keys move one step
+              - label: Shift and an arrow, or Page Up and Page Down, move ten steps
+              - label: Home and End go to the minimum and maximum
+          - label: Errors
+            items:
+              - { label: None; the value is always in range, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: label
+            definition: Optional. `text-label-13-medium`, like a field's label, at the start of the row above the track.
+          - term: value
+            definition: "Optional. `text-label-13`, secondary, tabular figures, at the end of the same row."
+          - term: track
+            definition: "4px tall, `rounded-full`, `bg-selected`, in a 24px row that takes the pointer."
+          - term: fill
+            definition: "`bg-inverse-primary`, from the start to the thumb, or between the two thumbs of a range."
+          - term: thumb
+            definition: "16px, `rounded-full`, `bg-primary` with `material-small`. It stays inside the track at either end."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a slider when the rough value matters more than the exact one, like zoom or a volume, and the range is small. For an exact number, use an input.
+          - id: label
+            level: must
+            statement: Label it with what it sets, and name each thumb of a range, like "Minimum" and "Maximum".
+            tags: [accessibility]
+          - id: value
+            level: should
+            statement: Show the value, formatted with its unit, like 125% or 3 days.
+          - level: should
+            statement: Pick a step that makes sense for the unit, like 25% for zoom or 1 for days, so the values people land on are round.
+          - level: should-not
+            statement: Use a slider for a choice between named options. Use a radio group or a segmented control.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: slider#label
+            statement: "Pass `label`, or `aria-label` when the label sits elsewhere. For a range, pass two numbers as `value` or `defaultValue` and `thumbLabels={[\"Minimum\", \"Maximum\"]}`."
+          - level: should
+            refines:
+              - to: slider#value
+            statement: "Format the value with `format`, like `{ style: \"unit\", unit: \"percent\" }` or `{ style: \"unit\", unit: \"day\", unitDisplay: \"long\" }`, with `min`, `max` and `step` in the same units. Use `onValueCommitted` to save when a drag ends."
+          - level: should
+            statement: "Inside a `Form`, give it a `name`. Don't wrap it in `Field`; it carries its own label."
+    uses:
+      - to: material.small
+      - to: radius.full
+      - to: type.label.13
+      - to: color.bg.selected
+      - to: color.bg.inverse.primary
+      - to: color.bg.primary
+    alternatives:
+      - to: input
+      - to: segmented-control
