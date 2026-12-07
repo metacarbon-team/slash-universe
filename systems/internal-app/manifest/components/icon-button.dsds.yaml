@@ -51,6 +51,22 @@ entries:
             description: 28px. Inside code blocks, dialog headers and dense rows.
           - id: lg
             description: 36px.
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: For a button on a surface in a status tone, like an alert's dismiss, so it matches. Ghost and secondary take it, the same way Button's default and ghost do. Inside an alert's actions it's set for you.
+        values:
+          - id: neutral
+            description: The default. The variant's own colors.
+          - id: info
+            description: "Ghost: `text-info`, a white fill on hover. Secondary: `border-info` and `text-info` on a white fill, `bg-info` on hover."
+          - id: success
+            description: The same, in success.
+          - id: warning
+            description: The same, in warning.
+          - id: danger
+            description: The same, in danger.
       - kind: boolean
         traitType: variant
         id: tooltip
@@ -89,6 +105,14 @@ entries:
               - { label: sm, example: sizes }
               - { label: md, example: sizes }
               - { label: lg, example: sizes }
+          - label: Tones
+            items:
+              - { label: neutral, example: variants }
+              - { label: info, example: tones }
+              - { label: success, example: tones }
+              - { label: warning, example: tones }
+              - { label: danger, example: tones }
+              - { label: Set by an alert, example: tones }
           - label: Content
             items:
               - { label: Icon, example: variants }
@@ -133,6 +157,9 @@ entries:
             statement: Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else.
           - level: should-not
             statement: Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret.
+          - id: tone-on-surface
+            level: should
+            statement: Give an icon button a tone only when it sits on a surface in that tone, like an alert, so it matches.
       - kind: guidelines
         for: agent
         title: React
@@ -143,6 +170,10 @@ entries:
             statement: "`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set."
           - level: should
             statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button.
+          - level: should
+            refines:
+              - to: icon-button#tone-on-surface
+            statement: Icon buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there.
     uses:
       - to: tooltip
       - to: size.control.xs

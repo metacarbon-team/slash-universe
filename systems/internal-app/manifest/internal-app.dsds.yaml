@@ -65,6 +65,9 @@ refs:
   - href: ./foundations/icons.dsds.yaml
     rel: file
     role: foundation
+  - href: ./components/alert.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/app-shell.dsds.yaml
     rel: file
     role: component
@@ -119,7 +122,13 @@ refs:
   - href: ./components/select.dsds.yaml
     rel: file
     role: component
+  - href: ./components/skeleton.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/spec-tree.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/spinner.dsds.yaml
     rel: file
     role: component
   - href: ./components/switch.dsds.yaml
@@ -132,6 +141,9 @@ refs:
     rel: file
     role: component
   - href: ./components/textarea.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/toast.dsds.yaml
     rel: file
     role: component
   - href: ./components/toolbar.dsds.yaml

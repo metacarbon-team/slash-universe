@@ -1,6 +1,384 @@
 {
   "files": [
     {
+      "path": "manifest/components/alert.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: alert\n    name: Alert\n    description: A message in the page about the page or a part of it, like a draft still building or a sync that failed. It stays until what it's about changes. Neutral, or a status tone when the message is a state.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Alert, Primer's Banner and Atlassian's Section message. Tones, icon slot and title match DialogTray.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/alert.tsx\n    imports:\n      - platform: react\n        code: import { Alert } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: The fill, text and ring color. Neutral unless the message is a state.\n        values:\n          - id: neutral\n            description: \"`bg-tertiary`, secondary text with a primary title. A note, with no state.\"\n          - id: info\n            description: \"`bg-info`, `text-info`, `material-info`. Something to know before going on.\"\n          - id: success\n            description: \"`bg-success`, `text-success`, `material-success`. Something is done.\"\n          - id: warning\n            description: \"`bg-warning`, `text-warning`, `material-warning`. Something may go wrong.\"\n          - id: danger\n            description: \"`bg-danger`, `text-danger`, `material-danger`. Something went wrong.\"\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon before the message that says the same as its tone.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: A few words in medium, with the message under it. The icon lines up with the title.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: One or two small buttons at the end, like Retry or View draft.\n      - kind: boolean\n        traitType: variant\n        id: dismissible\n        name: Dismissible\n        description: A close button at the end, for a message the person can put away.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything an alert has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Tones\n            items:\n              - { label: neutral, example: tones }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n          - label: Content\n            items:\n              - { label: Icon, example: tones }\n              - { label: Title, example: title }\n              - { label: Actions, example: actions }\n              - { label: Dismissible, example: dismissible }\n              - { label: Long text wraps, example: title }\n          - label: Announced\n            items:\n              - { label: After an action, example: after-an-action }\n              - { label: On load, example: tones }\n          - label: Keyboard\n            items:\n              - label: Tab moves through its buttons\n              - label: Enter or Space presses a button\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"`rounded-md` with `material-small`; a status tone recolors its fill, text and ring. Padded 10px down, 12px at the start and 10px at the end.\"\n          - term: icon\n            definition: Optional. 16px, in a slot as tall as a line of text, so it lines up with the first line.\n          - term: title\n            definition: Optional. `text-body-13-medium`, primary in neutral, the tone's color otherwise.\n          - term: message\n            definition: \"`text-body-13`. One or two sentences; it wraps.\"\n          - term: actions\n            definition: Optional. Small buttons at the end, centred down the side, 6px apart. They take the alert's tone, a white fill with the tone's border and label.\n          - term: dismiss\n            definition: Optional. A 28px ghost icon button with an X, named \"Dismiss\", after the actions, in the alert's tone.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: tone-is-state\n            level: should\n            statement: Use neutral unless the message is a state. Info is something to know, success is done, warning may go wrong, danger went wrong.\n          - level: must\n            statement: Say what happened and what to do about it, in one or two sentences, the point first.\n          - level: should\n            statement: Put it at the top of what it's about, a page, a panel or a form, not far from it.\n          - level: should-not\n            statement: Show more than one alert in the same place. Combine them, or show the one that matters most.\n          - level: should\n            statement: For a short confirmation after an action, like \"Link copied\", use a toast. For a message in a dialog, use its tray.\n          - id: dismiss\n            level: should-not\n            statement: Let people dismiss an alert that has to stay until its cause is fixed, like a failed sync.\n          - id: announce\n            level: must\n            statement: Announce an alert that appears after something the person did. One that's there when the page loads isn't announced.\n          - level: may\n            statement: Add one or two actions that fix or explain it, like Retry or View draft.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: alert#tone-is-state\n            statement: \"Pass `tone` for the state and an icon that says the same: `Info` for info, `CheckCircle` for success, `Warning` for warning, `WarningCircle` for danger.\"\n          - level: must\n            refines:\n              - to: alert#announce\n            statement: \"When the alert appears after an action, give it `role=\\\"alert\\\"` for warning or danger and `role=\\\"status\\\"` otherwise. Leave the role off for one that's there on load.\"\n          - level: should\n            statement: \"Pass small default buttons through `actions`: `actions={<Button size=\\\"sm\\\">Retry</Button>}`. They take the alert's tone on their own; don't pass `tone` or a color.\"\n          - level: should\n            refines:\n              - to: alert#dismiss\n            statement: \"`onDismiss` adds the close button; hide the alert in state when it's called.\"\n    uses:\n      - to: button\n      - to: icon-button\n      - to: icons\n      - to: material.small\n      - to: radius.md\n      - to: type.body.13\n      - to: color.bg.tertiary\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n      - to: color.content.info\n      - to: color.content.success\n      - to: color.content.warning\n      - to: color.content.danger\n      - to: color.ring.info\n      - to: color.ring.success\n      - to: color.ring.warning\n      - to: color.ring.danger\n    alternatives:\n      - to: toast\n      - to: dialog\n      - to: badge\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "alert",
+            "name": "Alert",
+            "description": "A message in the page about the page or a part of it, like a draft still building or a sync that failed. It stays until what it's about changes. Neutral, or a status tone when the message is a state.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Alert, Primer's Banner and Atlassian's Section message. Tones, icon slot and title match DialogTray."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/alert.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Alert } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tone",
+                "name": "Tone",
+                "description": "The fill, text and ring color. Neutral unless the message is a state.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "`bg-tertiary`, secondary text with a primary title. A note, with no state."
+                  },
+                  {
+                    "id": "info",
+                    "description": "`bg-info`, `text-info`, `material-info`. Something to know before going on."
+                  },
+                  {
+                    "id": "success",
+                    "description": "`bg-success`, `text-success`, `material-success`. Something is done."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "`bg-warning`, `text-warning`, `material-warning`. Something may go wrong."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "`bg-danger`, `text-danger`, `material-danger`. Something went wrong."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "A 16px icon before the message that says the same as its tone."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "title",
+                "name": "Title",
+                "description": "A few words in medium, with the message under it. The icon lines up with the title."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "actions",
+                "name": "Actions",
+                "description": "One or two small buttons at the end, like Retry or View draft."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "dismissible",
+                "name": "Dismissible",
+                "description": "A close button at the end, for a message the person can put away."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything an alert has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Tones",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "info",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "success",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "tones"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Icon",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "Title",
+                        "example": "title"
+                      },
+                      {
+                        "label": "Actions",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Dismissible",
+                        "example": "dismissible"
+                      },
+                      {
+                        "label": "Long text wraps",
+                        "example": "title"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Announced",
+                    "items": [
+                      {
+                        "label": "After an action",
+                        "example": "after-an-action"
+                      },
+                      {
+                        "label": "On load",
+                        "example": "tones"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves through its buttons"
+                      },
+                      {
+                        "label": "Enter or Space presses a button"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "container",
+                    "definition": "`rounded-md` with `material-small`; a status tone recolors its fill, text and ring. Padded 10px down, 12px at the start and 10px at the end."
+                  },
+                  {
+                    "term": "icon",
+                    "definition": "Optional. 16px, in a slot as tall as a line of text, so it lines up with the first line."
+                  },
+                  {
+                    "term": "title",
+                    "definition": "Optional. `text-body-13-medium`, primary in neutral, the tone's color otherwise."
+                  },
+                  {
+                    "term": "message",
+                    "definition": "`text-body-13`. One or two sentences; it wraps."
+                  },
+                  {
+                    "term": "actions",
+                    "definition": "Optional. Small buttons at the end, centred down the side, 6px apart. They take the alert's tone, a white fill with the tone's border and label."
+                  },
+                  {
+                    "term": "dismiss",
+                    "definition": "Optional. A 28px ghost icon button with an X, named \"Dismiss\", after the actions, in the alert's tone."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "tone-is-state",
+                    "level": "should",
+                    "statement": "Use neutral unless the message is a state. Info is something to know, success is done, warning may go wrong, danger went wrong."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Say what happened and what to do about it, in one or two sentences, the point first."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put it at the top of what it's about, a page, a panel or a form, not far from it."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show more than one alert in the same place. Combine them, or show the one that matters most."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a short confirmation after an action, like \"Link copied\", use a toast. For a message in a dialog, use its tray."
+                  },
+                  {
+                    "id": "dismiss",
+                    "level": "should-not",
+                    "statement": "Let people dismiss an alert that has to stay until its cause is fixed, like a failed sync."
+                  },
+                  {
+                    "id": "announce",
+                    "level": "must",
+                    "statement": "Announce an alert that appears after something the person did. One that's there when the page loads isn't announced."
+                  },
+                  {
+                    "level": "may",
+                    "statement": "Add one or two actions that fix or explain it, like Retry or View draft."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "alert#tone-is-state"
+                      }
+                    ],
+                    "statement": "Pass `tone` for the state and an icon that says the same: `Info` for info, `CheckCircle` for success, `Warning` for warning, `WarningCircle` for danger."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "alert#announce"
+                      }
+                    ],
+                    "statement": "When the alert appears after an action, give it `role=\"alert\"` for warning or danger and `role=\"status\"` otherwise. Leave the role off for one that's there on load."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Pass small default buttons through `actions`: `actions={<Button size=\"sm\">Retry</Button>}`. They take the alert's tone on their own; don't pass `tone` or a color."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "alert#dismiss"
+                      }
+                    ],
+                    "statement": "`onDismiss` adds the close button; hide the alert in state when it's called."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "button"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "icons"
+              },
+              {
+                "to": "material.small"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "type.body.13"
+              },
+              {
+                "to": "color.bg.tertiary"
+              },
+              {
+                "to": "color.bg.info"
+              },
+              {
+                "to": "color.bg.success"
+              },
+              {
+                "to": "color.bg.warning"
+              },
+              {
+                "to": "color.bg.danger"
+              },
+              {
+                "to": "color.content.info"
+              },
+              {
+                "to": "color.content.success"
+              },
+              {
+                "to": "color.content.warning"
+              },
+              {
+                "to": "color.content.danger"
+              },
+              {
+                "to": "color.ring.info"
+              },
+              {
+                "to": "color.ring.success"
+              },
+              {
+                "to": "color.ring.warning"
+              },
+              {
+                "to": "color.ring.danger"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "toast"
+              },
+              {
+                "to": "dialog"
+              },
+              {
+                "to": "badge"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/app-shell.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: app-shell\n    name: App shell\n    description: The frame every Slash Universe screen sits in. A sidebar with the space switcher, the space's nav and the account box, and the main panel beside it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From App tickets and its switcher and account menus in Paper (artboards 1, 1b, 1c), and Settings › Members (artboard 14).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/app-shell.tsx\n    imports:\n      - platform: react\n        code: import { AccountBox, AppShell, NavItem, NavSection, Sidebar, SpaceSwitcher } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Active nav item\n        description: The nav item for the page that's showing, with a muted fill and a medium label.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A number at the end of a nav item, like how many canvases.\n      - kind: boolean\n        traitType: variant\n        id: section-label\n        name: Section label\n        description: A label over a nav section, in tertiary text.\n      - kind: boolean\n        traitType: state\n        id: disabled-space\n        name: Disabled space\n        description: A space in the switcher that shows but can't be picked, like one that isn't built yet.\n      - kind: boolean\n        traitType: variant\n        id: claude-status\n        name: Claude status\n        description: Whether Claude is connected, shown on the account box.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - id: frame\n            term: frame\n            definition: \"`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`.\"\n            uses:\n              - to: material.small\n          - id: sidebar\n            term: sidebar\n            definition: \"`w-sidebar`. The space switcher at the top, the nav in the middle, the account box at the bottom.\"\n            uses:\n              - to: size.sidebar\n          - id: space-switcher\n            term: space switcher\n            definition: A menu of spaces. The current space's dark tile and name; each option shows its tile, name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked.\n            uses:\n              - to: menu\n              - to: avatar\n          - id: nav-item\n            term: nav item\n            definition: \"`h-control-sm`, an icon, a label and an optional count. The current page has a muted fill and a medium label.\"\n            uses:\n              - to: size.control.sm\n          - id: nav-section\n            term: nav section\n            definition: Nav items under an optional label in `text-label-12-medium`, tertiary, like Foundations and Components in the design system space. 12px between sections.\n          - id: account-box\n            term: account box\n            definition: \"`h-control-lg`, bordered. The person, whether Claude is connected, and a menu with their role, Connect Claude, Members and Sign out.\"\n            uses:\n              - to: avatar\n              - to: menu\n          - id: main\n            term: main panel\n            definition: The page. A PageHeader, then its content, scrolling inside the panel.\n            uses:\n              - to: page-header\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: start-from-shell\n            level: must\n            statement: Start every screen from the app shell. Pages fill the main panel; they don't build their own frame.\n          - level: should\n            statement: Keep a space's nav to seven items or fewer.\n          - level: must-not\n            statement: Add a second top bar inside the page. Page actions go in the page header.\n          - level: should\n            statement: Show Settings with a back arrow and its own nav in the same sidebar, not a separate layout.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: app-shell#start-from-shell\n            statement: Compose `AppShell` with `sidebar={<Sidebar header={<SpaceSwitcher …/>} footer={<AccountBox …/>}>…</Sidebar>}`. Nav items are `NavItem`s inside `NavSection`s.\n          - level: must\n            statement: Pass Next links as `<NavItem render={<Link href=\"…\" />} active={…}>`, so the nav keeps client-side navigation.\n          - level: should\n            statement: Take nav items and counts from the space's routes and data, not hand-written lists.\n    uses:\n      - to: avatar\n      - to: menu\n      - to: badge\n      - to: icon-button\n      - to: page-header\n",
       "doc": {
@@ -1100,7 +1478,7 @@
     },
     {
       "path": "manifest/components/button.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. One CTA per view, labelled with what it does.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the Button draft in Paper (Review app · Screens, artboard 8), mapped onto the system's tokens.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button, buttonStyles } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much the button stands out.\n        values:\n          - id: default\n            description: The default. A bordered button for most actions.\n          - id: cta\n            description: Solid, inverse. The call to action, the one main action of a view, like Invite or Publish.\n          - id: ghost\n            description: No border or fill until hovered. Cancel, and quiet actions in toolbars.\n          - id: danger\n            description: Red label on a neutral button, red tint on hover. Deletes or revokes something, where it sits among other actions.\n          - id: danger-bold\n            description: Solid red with white text. The final step of a delete or revoke, like the confirm button in a dialog.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control height.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Table rows, toolbars and dense panels.\n          - id: lg\n            description: 36px. Next to a large select in a side panel.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Leading icon\n        description: An icon before the label. Replaced by the spinner while loading.\n      - kind: boolean\n        traitType: variant\n        id: iconEnd\n        name: Trailing icon\n        description: An icon after the label, like a caret that opens a menu or an arrow that leaves the page.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The fill steps up one level.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The fill steps up another level and the button scales to 97% while held. No scaling when disabled, loading, or when reduced motion is on.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring, outside the button.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray label and fill, no hover. Prefer explaining why an action isn't available.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner in place of the leading icon. Keeps its colors and blocks clicks, so the action can't run twice.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button has to support. Each case links to the example that shows it and the test that checks it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: variants }\n              - { label: cta, example: variants }\n              - { label: ghost, example: variants }\n              - { label: danger, example: variants }\n              - { label: danger-bold, example: variants }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Disabled, example: states }\n              - { label: Loading, example: states }\n          - label: Content\n            items:\n              - { label: Label, example: variants }\n              - { label: Leading icon, example: icons }\n              - { label: Trailing icon, example: icons }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The control. `h-control-*`, `rounded-sm`, and the variant's fill or border.\n          - term: leading icon\n            definition: Optional. 16px, in the label's color.\n          - term: label\n            definition: A verb, in sentence case. `text-label-14-medium`, or `-13-` at small.\n          - term: trailing icon\n            definition: Optional. A caret or an arrow.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one CTA per view.\n          - level: should\n            statement: Label with the result, like \"Invite member\" or \"Revoke session\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of the row.\n          - level: must-not\n            statement: Use danger or danger bold for an action that can be undone. They're for deleting and revoking.\n          - level: should\n            statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.\n          - level: may\n            statement: Use small in table rows, toolbars and dense side panels.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: Import `Button` from `@slash-universe/internal-app`. Pass `variant` and `size`, never colors or heights in `className`; `className` is for layout only, like `ml-auto`.\n          - level: must\n            statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.\n          - level: should\n            statement: Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them.\n    uses:\n      - to: size.control.md\n      - to: radius.sm\n      - to: type.label.14\n      - to: color.bg.inverse.primary\n      - to: color.border.tertiary\n      - to: color.content.danger\n      - to: color.bg.danger-bold\n      - to: color.bg.danger-bold-hover\n      - to: color.content.on-solid\n      - to: color.focus\n      - to: icons\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. One CTA per view, labelled with what it does.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the Button draft in Paper (Review app · Screens, artboard 8), mapped onto the system's tokens.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button, buttonStyles } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much the button stands out.\n        values:\n          - id: default\n            description: The default. A bordered button for most actions.\n          - id: cta\n            description: Solid, inverse. The call to action, the one main action of a view, like Invite or Publish.\n          - id: ghost\n            description: No border or fill until hovered. Cancel, and quiet actions in toolbars.\n          - id: danger\n            description: Red label on a neutral button, red tint on hover. Deletes or revokes something, where it sits among other actions.\n          - id: danger-bold\n            description: Solid red with white text. The final step of a delete or revoke, like the confirm button in a dialog.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control height.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. Table rows, toolbars and dense panels.\n          - id: lg\n            description: 36px. Next to a large select in a side panel.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: For a button on a surface in a status tone, like an alert, so it matches. Default and ghost take it; the other variants keep their colors. Inside an alert's actions it's set for you.\n        values:\n          - id: neutral\n            description: The default. The variant's own colors.\n          - id: info\n            description: \"Default: `border-info` and `text-info` on a white fill, `bg-info` on hover. Ghost: `text-info`, a white fill on hover.\"\n          - id: success\n            description: The same, in success.\n          - id: warning\n            description: The same, in warning.\n          - id: danger\n            description: The same, in danger. Unlike the danger variant, it's for a danger surface, not for deleting.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Leading icon\n        description: An icon before the label. Replaced by the spinner while loading.\n      - kind: boolean\n        traitType: variant\n        id: iconEnd\n        name: Trailing icon\n        description: An icon after the label, like a caret that opens a menu or an arrow that leaves the page.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The fill steps up one level.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The fill steps up another level and the button scales to 97% while held. No scaling when disabled, loading, or when reduced motion is on.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring, outside the button.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray label and fill, no hover. Prefer explaining why an action isn't available.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner in place of the leading icon. Keeps its colors and blocks clicks, so the action can't run twice.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button has to support. Each case links to the example that shows it and the test that checks it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: variants }\n              - { label: cta, example: variants }\n              - { label: ghost, example: variants }\n              - { label: danger, example: variants }\n              - { label: danger-bold, example: variants }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Tones\n            items:\n              - { label: neutral, example: variants }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n              - { label: Set by an alert, example: tones }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Disabled, example: states }\n              - { label: Loading, example: states }\n          - label: Content\n            items:\n              - { label: Label, example: variants }\n              - { label: Leading icon, example: icons }\n              - { label: Trailing icon, example: icons }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The control. `h-control-*`, `rounded-sm`, and the variant's fill or border.\n          - term: leading icon\n            definition: Optional. 16px, in the label's color.\n          - term: label\n            definition: A verb, in sentence case. `text-label-14-medium`, or `-13-` at small.\n          - term: trailing icon\n            definition: Optional. A caret or an arrow.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one CTA per view.\n          - level: should\n            statement: Label with the result, like \"Invite member\" or \"Revoke session\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of the row.\n          - level: must-not\n            statement: Use danger or danger bold for an action that can be undone. They're for deleting and revoking.\n          - level: should\n            statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.\n          - level: may\n            statement: Use small in table rows, toolbars and dense side panels.\n          - id: tone-on-surface\n            level: should\n            statement: Give a button a tone only when it sits on a surface in that tone, like an alert, so it matches. On the page, use the variants.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: Import `Button` from `@slash-universe/internal-app`. Pass `variant` and `size`, never colors or heights in `className`; `className` is for layout only, like `ml-auto`.\n          - level: must\n            statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.\n          - level: should\n            statement: Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them.\n          - level: should\n            refines:\n              - to: button#tone-on-surface\n            statement: Buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there. Pass it yourself only for a surface of your own in a tone, and `tone=\"neutral\"` to keep a button gray inside one.\n    uses:\n      - to: size.control.md\n      - to: radius.sm\n      - to: type.label.14\n      - to: color.bg.inverse.primary\n      - to: color.border.tertiary\n      - to: color.content.info\n      - to: color.content.success\n      - to: color.content.warning\n      - to: color.content.danger\n      - to: color.border.info\n      - to: color.border.success\n      - to: color.border.warning\n      - to: color.border.danger\n      - to: color.bg.info\n      - to: color.bg.success\n      - to: color.bg.warning\n      - to: color.bg.danger\n      - to: color.bg.danger-bold\n      - to: color.bg.danger-bold-hover\n      - to: color.content.on-solid\n      - to: color.focus\n      - to: icons\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -1186,6 +1564,35 @@
                   {
                     "id": "lg",
                     "description": "36px. Next to a large select in a side panel."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tone",
+                "name": "Tone",
+                "description": "For a button on a surface in a status tone, like an alert, so it matches. Default and ghost take it; the other variants keep their colors. Inside an alert's actions it's set for you.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "The default. The variant's own colors."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Default: `border-info` and `text-info` on a white fill, `bg-info` on hover. Ghost: `text-info`, a white fill on hover."
+                  },
+                  {
+                    "id": "success",
+                    "description": "The same, in success."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "The same, in warning."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "The same, in danger. Unlike the danger variant, it's for a danger surface, not for deleting."
                   }
                 ]
               },
@@ -1295,6 +1702,35 @@
                       {
                         "label": "lg",
                         "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Tones",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "info",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "success",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "Set by an alert",
+                        "example": "tones"
                       }
                     ]
                   },
@@ -1412,6 +1848,11 @@
                   {
                     "level": "may",
                     "statement": "Use small in table rows, toolbars and dense side panels."
+                  },
+                  {
+                    "id": "tone-on-surface",
+                    "level": "should",
+                    "statement": "Give a button a tone only when it sits on a surface in that tone, like an alert, so it matches. On the page, use the variants."
                   }
                 ]
               },
@@ -1436,6 +1877,15 @@
                   {
                     "level": "should",
                     "statement": "Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "button#tone-on-surface"
+                      }
+                    ],
+                    "statement": "Buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there. Pass it yourself only for a surface of your own in a tone, and `tone=\"neutral\"` to keep a button gray inside one."
                   }
                 ]
               }
@@ -1457,7 +1907,40 @@
                 "to": "color.border.tertiary"
               },
               {
+                "to": "color.content.info"
+              },
+              {
+                "to": "color.content.success"
+              },
+              {
+                "to": "color.content.warning"
+              },
+              {
                 "to": "color.content.danger"
+              },
+              {
+                "to": "color.border.info"
+              },
+              {
+                "to": "color.border.success"
+              },
+              {
+                "to": "color.border.warning"
+              },
+              {
+                "to": "color.border.danger"
+              },
+              {
+                "to": "color.bg.info"
+              },
+              {
+                "to": "color.bg.success"
+              },
+              {
+                "to": "color.bg.warning"
+              },
+              {
+                "to": "color.bg.danger"
               },
               {
                 "to": "color.bg.danger-bold"
@@ -2671,7 +3154,7 @@
     },
     {
       "path": "manifest/components/icon-button.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action shown as an icon alone, like search, close or copy. Its label shows in a tooltip.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the search, close and copy buttons in the Paper drafts. The muted variant and the xs size from the breadcrumbs' fold and caret.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much it stands out.\n        values:\n          - id: ghost\n            description: The default. Gray icon, no fill until hovered.\n          - id: muted\n            description: Quieter than ghost. A tertiary icon, for a button among tertiary text, like a breadcrumb's fold and caret. The same fill on hover.\n          - id: secondary\n            description: Bordered, like a default button.\n          - id: primary\n            description: Solid, inverse. Rare; for a main action that has no room for a label.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square control, as wide as it is tall. The icon is 16px at every size.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: xs\n            description: 24px. In a line of text, like a breadcrumb's fold and caret.\n          - id: sm\n            description: 28px. Inside code blocks, dialog headers and dense rows.\n          - id: lg\n            description: 36px.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: Shows the label on hover and focus. On by default.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The icon darkens and a fill appears.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Menu open\n        description: Stays filled while the menu or popover it opens is open.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray icon, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything an icon button has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: ghost, example: variants }\n              - { label: muted, example: variants }\n              - { label: secondary, example: variants }\n              - { label: primary, example: variants }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Content\n            items:\n              - { label: Icon, example: variants }\n              - { label: Tooltip, example: tooltip }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Menu open, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n              - { label: Enter or Space opens the menu it triggers, example: states }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square `size-control-*`, 24 to 36px, `rounded-sm`. One fixed width and height per size, never padding.\n          - term: icon\n            definition: 16px Phosphor, regular weight, at every size.\n          - term: tooltip\n            definition: The label, on hover and keyboard focus.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: needs-label\n            level: must\n            statement: Give every icon button a label that says what it does, like \"Search\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon button only when the icon is well known. Otherwise use a button with a label.\n          - level: should\n            statement: Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else.\n          - level: should-not\n            statement: Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#needs-label\n            statement: \"`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set.\"\n          - level: should\n            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button.\n    uses:\n      - to: tooltip\n      - to: size.control.xs\n      - to: size.control.md\n      - to: size.icon.md\n      - to: radius.sm\n      - to: icons\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action shown as an icon alone, like search, close or copy. Its label shows in a tooltip.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the search, close and copy buttons in the Paper drafts. The muted variant and the xs size from the breadcrumbs' fold and caret.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How much it stands out.\n        values:\n          - id: ghost\n            description: The default. Gray icon, no fill until hovered.\n          - id: muted\n            description: Quieter than ghost. A tertiary icon, for a button among tertiary text, like a breadcrumb's fold and caret. The same fill on hover.\n          - id: secondary\n            description: Bordered, like a default button.\n          - id: primary\n            description: Solid, inverse. Rare; for a main action that has no room for a label.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square control, as wide as it is tall. The icon is 16px at every size.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: xs\n            description: 24px. In a line of text, like a breadcrumb's fold and caret.\n          - id: sm\n            description: 28px. Inside code blocks, dialog headers and dense rows.\n          - id: lg\n            description: 36px.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: For a button on a surface in a status tone, like an alert's dismiss, so it matches. Ghost and secondary take it, the same way Button's default and ghost do. Inside an alert's actions it's set for you.\n        values:\n          - id: neutral\n            description: The default. The variant's own colors.\n          - id: info\n            description: \"Ghost: `text-info`, a white fill on hover. Secondary: `border-info` and `text-info` on a white fill, `bg-info` on hover.\"\n          - id: success\n            description: The same, in success.\n          - id: warning\n            description: The same, in warning.\n          - id: danger\n            description: The same, in danger.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: Shows the label on hover and focus. On by default.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The icon darkens and a fill appears.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Menu open\n        description: Stays filled while the menu or popover it opens is open.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray icon, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything an icon button has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: ghost, example: variants }\n              - { label: muted, example: variants }\n              - { label: secondary, example: variants }\n              - { label: primary, example: variants }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Tones\n            items:\n              - { label: neutral, example: variants }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n              - { label: Set by an alert, example: tones }\n          - label: Content\n            items:\n              - { label: Icon, example: variants }\n              - { label: Tooltip, example: tooltip }\n          - label: States\n            items:\n              - label: Hover\n              - label: Pressed\n              - label: Keyboard focus\n              - { label: Menu open, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - label: Enter\n              - label: Space\n              - { label: Enter or Space opens the menu it triggers, example: states }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square `size-control-*`, 24 to 36px, `rounded-sm`. One fixed width and height per size, never padding.\n          - term: icon\n            definition: 16px Phosphor, regular weight, at every size.\n          - term: tooltip\n            definition: The label, on hover and keyboard focus.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: needs-label\n            level: must\n            statement: Give every icon button a label that says what it does, like \"Search\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon button only when the icon is well known. Otherwise use a button with a label.\n          - level: should\n            statement: Use muted among tertiary text, like a trail of crumbs, so the button is no louder than the text around it. Use ghost everywhere else.\n          - level: should-not\n            statement: Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret.\n          - id: tone-on-surface\n            level: should\n            statement: Give an icon button a tone only when it sits on a surface in that tone, like an alert, so it matches.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#needs-label\n            statement: \"`label` is required; it's the `aria-label` and the tooltip. Pass the icon as `icon={<X />}`, unsized; `size` is the only size to set.\"\n          - level: should\n            statement: To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button.\n          - level: should\n            refines:\n              - to: icon-button#tone-on-surface\n            statement: Icon buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there.\n    uses:\n      - to: tooltip\n      - to: size.control.xs\n      - to: size.control.md\n      - to: size.icon.md\n      - to: radius.sm\n      - to: icons\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -2761,6 +3244,35 @@
                 ]
               },
               {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tone",
+                "name": "Tone",
+                "description": "For a button on a surface in a status tone, like an alert's dismiss, so it matches. Ghost and secondary take it, the same way Button's default and ghost do. Inside an alert's actions it's set for you.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "The default. The variant's own colors."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Ghost: `text-info`, a white fill on hover. Secondary: `border-info` and `text-info` on a white fill, `bg-info` on hover."
+                  },
+                  {
+                    "id": "success",
+                    "description": "The same, in success."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "The same, in warning."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "The same, in danger."
+                  }
+                ]
+              },
+              {
                 "kind": "boolean",
                 "traitType": "variant",
                 "id": "tooltip",
@@ -2835,6 +3347,35 @@
                       {
                         "label": "lg",
                         "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Tones",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "info",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "success",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "Set by an alert",
+                        "example": "tones"
                       }
                     ]
                   },
@@ -2943,6 +3484,11 @@
                   {
                     "level": "should-not",
                     "statement": "Turn the tooltip off, unless the label is already visible next to it, or the button sits in a line of text the tooltip would cover, like a breadcrumb's fold and caret."
+                  },
+                  {
+                    "id": "tone-on-surface",
+                    "level": "should",
+                    "statement": "Give an icon button a tone only when it sits on a surface in that tone, like an alert, so it matches."
                   }
                 ]
               },
@@ -2963,6 +3509,15 @@
                   {
                     "level": "should",
                     "statement": "To open a menu or popover, render it as the trigger, like `<MenuTrigger render={<IconButton icon={<DotsThree />} label=\"More\" />} />`. The trigger's ref and props reach the button, through the tooltip when it's on, and the tooltip closes when the menu opens. Never put an icon button inside a trigger as its child; that nests a button in a button."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "icon-button#tone-on-surface"
+                      }
+                    ],
+                    "statement": "Icon buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there."
                   }
                 ]
               }
@@ -4056,6 +4611,239 @@
       }
     },
     {
+      "path": "manifest/components/skeleton.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: skeleton\n    name: Skeleton\n    description: A placeholder in the shape of content that's on its way, so the layout doesn't jump when it arrives. A muted block that pulses slowly.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Skeleton and Primer's SkeletonBox, as one plain element sized with className.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/skeleton.tsx\n    imports:\n      - platform: react\n        code: import { Skeleton } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: shape\n        name: Shape\n        description: The corners of the block. Its size comes from className.\n        values:\n          - id: rect\n            description: \"`rounded-sm`. The default, for lines of text, thumbnails and controls.\"\n          - id: circle\n            description: \"`rounded-full`. For avatars.\"\n      - kind: boolean\n        traitType: state\n        id: reduced-motion\n        name: Reduced motion\n        description: With reduced motion on, the fill stays still instead of pulsing.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a skeleton has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Shapes\n            items:\n              - { label: rect, example: shapes }\n              - { label: circle, example: shapes }\n          - label: Uses\n            items:\n              - { label: Lines of text, example: list }\n              - { label: A row with an avatar, example: list }\n              - { label: Table rows, example: table }\n          - label: States\n            items:\n              - label: Reduced motion\n          - label: Keyboard\n            items:\n              - { label: Not focusable, none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: block\n            definition: A `span` shown as a block, `bg-muted`, hidden from screen readers. It has no size of its own.\n          - term: pulse\n            definition: Its opacity eases to half and back every two seconds.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: match-shape\n            level: should\n            statement: Match the shape and size of what's coming, a bar for each line of text, a circle for an avatar, a box for a thumbnail, so nothing moves when it arrives.\n          - level: should\n            statement: Use skeletons for the first load of a page or a panel. For a short wait after an action, like saving, use a spinner.\n          - level: should-not\n            statement: Turn everything into skeletons. Titles, labels and buttons that don't depend on the data show as they are.\n          - id: busy-region\n            level: must\n            statement: Mark the region that's loading as busy, so screen readers wait for its content.\n          - level: must-not\n            statement: Leave skeletons up when loading fails. Replace them with what went wrong and a way to try again.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: skeleton#busy-region\n            statement: Put `aria-busy` on the element around the skeletons, and drop it when the content arrives. Each `Skeleton` is already `aria-hidden`.\n          - level: must\n            refines:\n              - to: skeleton#match-shape\n            statement: \"Size it with className, like the content it stands for. A line of text is a bar a little shorter than the text, with margin to fill the line's height: `my-1 h-3` for a 20px line, like label-14 or body-13, and `my-1 h-2` for a 16px line, like label-12. An avatar is `shape=\\\"circle\\\"` with its avatar size, like `size-avatar-md`.\"\n          - level: should\n            statement: Vary the widths of lines that stand for text, like `w-40`, `w-32` and `w-24`, so they read as text, not as bars.\n          - level: should\n            statement: In a table, keep the real header and render a few rows of skeleton cells, about as many as fit.\n    uses:\n      - to: color.bg.muted\n      - to: radius.sm\n      - to: radius.full\n    alternatives:\n      - to: spinner\n      - to: empty-state\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "skeleton",
+            "name": "Skeleton",
+            "description": "A placeholder in the shape of content that's on its way, so the layout doesn't jump when it arrives. A muted block that pulses slowly.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Skeleton and Primer's SkeletonBox, as one plain element sized with className."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/skeleton.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Skeleton } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "shape",
+                "name": "Shape",
+                "description": "The corners of the block. Its size comes from className.",
+                "values": [
+                  {
+                    "id": "rect",
+                    "description": "`rounded-sm`. The default, for lines of text, thumbnails and controls."
+                  },
+                  {
+                    "id": "circle",
+                    "description": "`rounded-full`. For avatars."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "reduced-motion",
+                "name": "Reduced motion",
+                "description": "With reduced motion on, the fill stays still instead of pulsing."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a skeleton has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Shapes",
+                    "items": [
+                      {
+                        "label": "rect",
+                        "example": "shapes"
+                      },
+                      {
+                        "label": "circle",
+                        "example": "shapes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Uses",
+                    "items": [
+                      {
+                        "label": "Lines of text",
+                        "example": "list"
+                      },
+                      {
+                        "label": "A row with an avatar",
+                        "example": "list"
+                      },
+                      {
+                        "label": "Table rows",
+                        "example": "table"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Reduced motion"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Not focusable",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "block",
+                    "definition": "A `span` shown as a block, `bg-muted`, hidden from screen readers. It has no size of its own."
+                  },
+                  {
+                    "term": "pulse",
+                    "definition": "Its opacity eases to half and back every two seconds."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "match-shape",
+                    "level": "should",
+                    "statement": "Match the shape and size of what's coming, a bar for each line of text, a circle for an avatar, a box for a thumbnail, so nothing moves when it arrives."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use skeletons for the first load of a page or a panel. For a short wait after an action, like saving, use a spinner."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Turn everything into skeletons. Titles, labels and buttons that don't depend on the data show as they are."
+                  },
+                  {
+                    "id": "busy-region",
+                    "level": "must",
+                    "statement": "Mark the region that's loading as busy, so screen readers wait for its content."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Leave skeletons up when loading fails. Replace them with what went wrong and a way to try again."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "skeleton#busy-region"
+                      }
+                    ],
+                    "statement": "Put `aria-busy` on the element around the skeletons, and drop it when the content arrives. Each `Skeleton` is already `aria-hidden`."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "skeleton#match-shape"
+                      }
+                    ],
+                    "statement": "Size it with className, like the content it stands for. A line of text is a bar a little shorter than the text, with margin to fill the line's height: `my-1 h-3` for a 20px line, like label-14 or body-13, and `my-1 h-2` for a 16px line, like label-12. An avatar is `shape=\"circle\"` with its avatar size, like `size-avatar-md`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Vary the widths of lines that stand for text, like `w-40`, `w-32` and `w-24`, so they read as text, not as bars."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "In a table, keep the real header and render a few rows of skeleton cells, about as many as fit."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.muted"
+              },
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "radius.full"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "spinner"
+              },
+              {
+                "to": "empty-state"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/spec-tree.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: spec-tree\n    name: Spec tree\n    description: Everything a component has to support, as a tree. Branches group the cases and each leaf is one case, something Claude builds or flags. Lanes on the right, like Example and Check, show which cases are covered, and the footer counts them.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the spec tree on the Table and Button pages in Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/spec-tree.tsx\n    imports:\n      - platform: react\n        code: import { SpecTree, type SpecTreeNode } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: mark\n        name: Lane mark\n        description: What a leaf shows in each lane.\n        values:\n          - id: covered\n            description: A filled dot. The case has it.\n          - id: missing\n            description: A ring. The case is missing it, a gap to fill or flag.\n          - id: none\n            description: A dash, on a case that doesn't apply, like None under errors. Not counted.\n      - kind: enum\n        traitType: variant\n        id: label\n        name: Label\n        description: How a label reads, from where it sits.\n        values:\n          - id: root\n            description: The component. Semibold.\n          - id: group\n            description: A first-level branch, like Variants or States. Medium.\n          - id: subgroup\n            description: A deeper branch. Regular, secondary.\n          - id: case\n            description: A leaf. Regular, primary; tertiary when it doesn't apply.\n      - kind: boolean\n        traitType: variant\n        id: lanes\n        name: Lanes\n        description: Columns on the right, one per lane, like Example and Check, with a header over them and each lane's count in the footer. A covered mark can link somewhere, like an Example dot to its canvas on the page. Without lanes it's the tree and the number of cases.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: Wider than its space\n        description: The whole block scrolls sideways, so the header, the lanes and the counts stay lined up.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"`rounded-md`, `bg-primary` and `material-small`, the same surface as the canvas playground.\"\n          - term: header\n            definition: Optional, with lanes. \"Part\", then one 56px column per lane, in `text-label-12-medium` `text-tertiary` on `bg-secondary`, over a `divider-primary` rule. 8px top and bottom, 16px at the sides.\n          - term: tree\n            definition: \"`text-mono-body-13`, one 20px row per leaf; 20px top and bottom, 16px at the sides. Each level of branches has a column of its own, as wide as its longest label plus 8px and a 16px line, so the levels line up.\"\n          - term: connector\n            definition: 1px `border-primary` lines from a branch to each of its children, 12px wide and 8px before the child's label.\n          - term: leaf\n            definition: The case, a dotted `border-secondary` leader out to the lanes, and a 6px mark centred in each 56px lane. A linked mark fills its lane with `bg-tertiary` on hover and takes the focus ring.\n          - term: footer\n            definition: The number of cases and, with lanes, how many are fully covered, in `text-label-12` `text-secondary`; each lane's count under it in `text-label-12-medium` `text-primary`. Under a `divider-secondary` rule; 10px top and bottom, 16px at the sides.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: leaf-is-a-case\n            level: must\n            statement: Make every leaf a case someone can see or test, like a size, a state or a key. Branches only group.\n          - id: keyboard-and-errors\n            level: must\n            statement: Start with parts or variants and end with Keyboard and Errors. Write None instead of dropping a branch, so people can see it was thought about.\n          - id: link-each-case\n            level: must\n            statement: Link each case to the example that shows it and the test that checks it. A missing link is a gap; Claude builds it or flags it.\n          - level: must-not\n            statement: Show lanes when you don't know what's covered. Leave them off until the entry says.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: spec-tree#leaf-is-a-case\n            statement: Pass `tree` as nested `{ label, children }`; a node without children is a leaf. For lanes, pass `lanes` and give each leaf `coverage` in the same order, true for covered.\n          - level: should\n            statement: \"Mark a case that doesn't apply with `none: true`. It gets dashes and stays out of the counts. A string in `coverage` is covered and makes the mark a link.\"\n          - level: must\n            refines:\n              - to: spec-tree#link-each-case\n              - to: spec-tree#keyboard-and-errors\n            statement: \"In an entry, write the tree as a `slash.spec-tree` section: a branch is `label` and `items`; a case takes `example`, the id of its canvas on the page (the canvas's `id` is `example-` plus it), and `check`, a test file as `{ href, role: test }`, or `none: true`. ds:check checks the shape, the Keyboard and Errors branches, and that every trait has its cases.\"\n    uses:\n      - to: color\n      - to: radius.md\n      - to: material.small\n      - to: type.body.13\n      - to: type.label.12\n",
       "doc": {
@@ -4264,6 +5052,247 @@
               },
               {
                 "to": "type.label.12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/spinner.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: spinner\n    name: Spinner\n    description: Shows that something is running when the wait is short or unknown, like saving a setting. It takes the color of the text around it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Taken out of Button's loading state. API after Primer's Spinner and Geist's Spinner; the icon is Phosphor's CircleNotch.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/spinner.tsx\n    imports:\n      - platform: react\n        code: import { Spinner } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The size of the ring.\n        values:\n          - id: sm\n            description: \"12px, `size-icon-sm`. Beside 12px and 13px text.\"\n          - id: md\n            description: \"16px, `size-icon-md`. The default, beside 14px text and in buttons.\"\n      - kind: boolean\n        traitType: variant\n        id: hidden\n        name: Hidden\n        description: \"`aria-hidden`. Only a picture, for when the text beside it already says what's running. Button's loading state uses it.\"\n      - kind: boolean\n        traitType: state\n        id: reduced-motion\n        name: Reduced motion\n        description: With reduced motion on, the ring stops turning and stays still.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a spinner has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n          - label: Uses\n            items:\n              - { label: On its own, example: sizes }\n              - { label: Beside text, example: beside-text }\n              - { label: Hidden, example: beside-text }\n              - { label: In a button, example: in-a-button }\n          - label: States\n            items:\n              - label: Reduced motion\n          - label: Keyboard\n            items:\n              - { label: Not focusable, none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: ring\n            definition: Phosphor's CircleNotch, a ring with a gap, turning once a second. It has no color of its own and takes the text color around it.\n          - term: label\n            definition: Text only screen readers get, \"Loading\" by default, in a `role=\"status\"` region so it's announced politely. Left out when the spinner is hidden.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: short-waits\n            level: should\n            statement: Use a spinner for a wait that's short or unknown, like saving a setting or loading a menu's items.\n          - level: should\n            statement: For a page or a panel whose content is on its way, show skeletons in its shape instead, so the layout holds when it arrives.\n          - id: say-what\n            level: must\n            statement: Say what's running, in text beside the spinner or in its label.\n          - id: in-buttons\n            level: should\n            statement: For an action that's running, show the spinner in its button, with Button's loading state.\n          - level: should-not\n            statement: Show more than one spinner for the same wait.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: spinner#in-buttons\n            statement: In a button, set `loading` on `Button`. Never put a `Spinner` in a button yourself.\n          - level: must\n            refines:\n              - to: spinner#say-what\n            statement: \"`<Spinner />` is announced as \\\"Loading\\\"; pass `label` when you can say more, like \\\"Saving changes\\\". When visible text beside it says what's running, pass `aria-hidden` so it isn't announced twice.\"\n          - level: should\n            statement: \"Don't give it a color: put it in text of the right color, like `text-secondary`, and it follows.\"\n    uses:\n      - to: icons\n      - to: size.icon.sm\n      - to: size.icon.md\n    alternatives:\n      - to: skeleton\n      - to: button\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "spinner",
+            "name": "Spinner",
+            "description": "Shows that something is running when the wait is short or unknown, like saving a setting. It takes the color of the text around it.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Taken out of Button's loading state. API after Primer's Spinner and Geist's Spinner; the icon is Phosphor's CircleNotch."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/spinner.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Spinner } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The size of the ring.",
+                "values": [
+                  {
+                    "id": "sm",
+                    "description": "12px, `size-icon-sm`. Beside 12px and 13px text."
+                  },
+                  {
+                    "id": "md",
+                    "description": "16px, `size-icon-md`. The default, beside 14px text and in buttons."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "hidden",
+                "name": "Hidden",
+                "description": "`aria-hidden`. Only a picture, for when the text beside it already says what's running. Button's loading state uses it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "reduced-motion",
+                "name": "Reduced motion",
+                "description": "With reduced motion on, the ring stops turning and stays still."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a spinner has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Uses",
+                    "items": [
+                      {
+                        "label": "On its own",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "Beside text",
+                        "example": "beside-text"
+                      },
+                      {
+                        "label": "Hidden",
+                        "example": "beside-text"
+                      },
+                      {
+                        "label": "In a button",
+                        "example": "in-a-button"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Reduced motion"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Not focusable",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "ring",
+                    "definition": "Phosphor's CircleNotch, a ring with a gap, turning once a second. It has no color of its own and takes the text color around it."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Text only screen readers get, \"Loading\" by default, in a `role=\"status\"` region so it's announced politely. Left out when the spinner is hidden."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "short-waits",
+                    "level": "should",
+                    "statement": "Use a spinner for a wait that's short or unknown, like saving a setting or loading a menu's items."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a page or a panel whose content is on its way, show skeletons in its shape instead, so the layout holds when it arrives."
+                  },
+                  {
+                    "id": "say-what",
+                    "level": "must",
+                    "statement": "Say what's running, in text beside the spinner or in its label."
+                  },
+                  {
+                    "id": "in-buttons",
+                    "level": "should",
+                    "statement": "For an action that's running, show the spinner in its button, with Button's loading state."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show more than one spinner for the same wait."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "spinner#in-buttons"
+                      }
+                    ],
+                    "statement": "In a button, set `loading` on `Button`. Never put a `Spinner` in a button yourself."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "spinner#say-what"
+                      }
+                    ],
+                    "statement": "`<Spinner />` is announced as \"Loading\"; pass `label` when you can say more, like \"Saving changes\". When visible text beside it says what's running, pass `aria-hidden` so it isn't announced twice."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Don't give it a color: put it in text of the right color, like `text-secondary`, and it follows."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "icons"
+              },
+              {
+                "to": "size.icon.sm"
+              },
+              {
+                "to": "size.icon.md"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "skeleton"
+              },
+              {
+                "to": "button"
               }
             ]
           }
@@ -5139,6 +6168,406 @@
             "alternatives": [
               {
                 "to": "input"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/toast.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: toast\n    name: Toast\n    description: A short message about something that just happened, like \"Link copied\", in the corner of the window. It closes by itself after five seconds, or when it's swiped or dismissed. Several stack, newest in front.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Built on Base UI's Toast, with its stacking from Base UI's own example. Types after Geist's and Sonner's toasts; the surface is the system's floating material.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/toast.tsx\n    imports:\n      - platform: react\n        code: import { ToastProvider, useToast } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: The icon before the message and its color. The toast itself stays white.\n        values:\n          - id: neutral\n            description: No icon. The default.\n          - id: info\n            description: \"`Info` in `text-info`.\"\n          - id: success\n            description: \"`CheckCircle` in `text-success`.\"\n          - id: warning\n            description: \"`Warning` in `text-warning`.\"\n          - id: danger\n            description: \"`WarningCircle` in `text-danger`. `error`, from `promise()`, looks the same.\"\n          - id: loading\n            description: A spinner, from `promise()` while it runs. It doesn't close by itself.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: A sentence under the title. The icon lines up with the title.\n      - kind: boolean\n        traitType: variant\n        id: action\n        name: Action\n        description: A small button before the close button, like Undo or Retry.\n      - kind: boolean\n        traitType: state\n        id: stacked\n        name: Stacked\n        description: Behind the newest toast. It peeks out 8px above it, 5% smaller for each step back, with its content hidden.\n      - kind: boolean\n        traitType: state\n        id: expanded\n        name: Expanded\n        description: While the pointer is over the stack or focus is in it, the toasts fan out in full, 8px apart, and their timers pause.\n      - kind: boolean\n        traitType: state\n        id: swiping\n        name: Swiping\n        description: A toast follows the finger or pointer down or to the right, and closes past a threshold.\n      - kind: boolean\n        traitType: state\n        id: reduced-motion\n        name: Reduced motion\n        description: With reduced motion on, toasts fade in and out without sliding.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a toast has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Types\n            items:\n              - { label: neutral, example: types }\n              - { label: info, example: types }\n              - { label: success, example: types }\n              - { label: warning, example: types }\n              - { label: danger, example: types }\n              - { label: loading, example: promise }\n          - label: Content\n            items:\n              - { label: Title, example: types }\n              - { label: Description, example: description }\n              - { label: Action, example: action }\n              - { label: Long text wraps, example: description }\n          - label: Stack\n            items:\n              - { label: Stacked, example: stack }\n              - { label: Expanded, example: stack }\n              - { label: Past the limit, example: stack }\n          - label: States\n            items:\n              - { label: Swiping, example: stack }\n              - label: Keyboard focus\n              - label: Reduced motion\n          - label: Keyboard\n            items:\n              - label: F6 moves focus to the toasts\n              - label: Tab moves through a toast's buttons\n              - label: Escape closes the focused toast\n          - label: Errors\n            items:\n              - { label: The promise fails, example: promise }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: viewport\n            definition: The region the toasts stack in, 16px from the bottom right corner, as wide as a panel (320px), and full width on a narrow window. A landmark that F6 moves focus to.\n          - term: toast\n            definition: \"`rounded-md`, `bg-primary`, `material-popover`: a floating surface, like a menu. Padded 10px down, 12px at the start and 10px at the end.\"\n          - term: icon\n            definition: Optional, by type. 16px, in the type's color, in a slot as tall as a line of text.\n          - term: title\n            definition: \"`text-body-13-medium`, primary.\"\n          - term: description\n            definition: Optional. `text-body-13`, secondary, under the title.\n          - term: action\n            definition: Optional. A small default button.\n          - term: dismiss\n            definition: A 28px ghost icon button with an X, named \"Dismiss\". Always there.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: just-happened\n            level: should\n            statement: Use a toast to confirm something the person just did, like \"Link copied\", or that something they started has finished.\n          - id: nothing-required\n            level: must-not\n            statement: Put anything in a toast that people must read or act on. It closes by itself; use an alert in the page, or a dialog.\n          - level: should\n            statement: Keep it short, a title alone or a title and one sentence.\n          - id: type-is-state\n            level: should\n            statement: Leave it neutral unless the message is a state, like success when something finished or danger when it failed.\n          - id: one-action\n            level: may\n            statement: Add one action that undoes or follows up, like Undo or View. Make sure it can be done another way too, since the toast may close first.\n          - level: should\n            statement: Keep a failure on screen until it's dismissed, and offer to try again.\n          - level: should-not\n            statement: Show a toast for what the screen already shows, like a new row in the table the person is looking at.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Wrap the app once in `ToastProvider`, never a page. In a component, add toasts with `const toast = useToast()`; outside React, pass `createToastManager()` to the provider's `toastManager` and call it.\n          - level: must\n            refines:\n              - to: toast#type-is-state\n            statement: \"Pass the state as `type`: `toast.add({ type: \\\"success\\\", title: \\\"v4 is published\\\" })`. Types are info, success, warning and danger; leave it out for neutral.\"\n          - level: should\n            statement: \"For an action that takes a while, use `toast.promise(promise, { loading, success, error })`. It shows a spinner until the promise settles, then the result.\"\n          - level: must\n            refines:\n              - to: toast#one-action\n            statement: \"Add the action with `actionProps: { children: \\\"Undo\\\", onClick }`. Never put buttons in the title or description.\"\n          - level: should\n            statement: \"For a failure, pass `timeout: 0` so it stays, and `priority: \\\"high\\\"` so it's announced at once. Everything else stays polite.\"\n    uses:\n      - to: button\n      - to: icon-button\n      - to: spinner\n      - to: icons\n      - to: material.popover\n      - to: radius.md\n      - to: size.panel\n      - to: type.body.13\n      - to: color.bg.primary\n      - to: color.content.info\n      - to: color.content.success\n      - to: color.content.warning\n      - to: color.content.danger\n      - to: motion.duration.base\n    alternatives:\n      - to: alert\n      - to: dialog\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "toast",
+            "name": "Toast",
+            "description": "A short message about something that just happened, like \"Link copied\", in the corner of the window. It closes by itself after five seconds, or when it's swiped or dismissed. Several stack, newest in front.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Built on Base UI's Toast, with its stacking from Base UI's own example. Types after Geist's and Sonner's toasts; the surface is the system's floating material."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/toast.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { ToastProvider, useToast } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "type",
+                "name": "Type",
+                "description": "The icon before the message and its color. The toast itself stays white.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "No icon. The default."
+                  },
+                  {
+                    "id": "info",
+                    "description": "`Info` in `text-info`."
+                  },
+                  {
+                    "id": "success",
+                    "description": "`CheckCircle` in `text-success`."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "`Warning` in `text-warning`."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "`WarningCircle` in `text-danger`. `error`, from `promise()`, looks the same."
+                  },
+                  {
+                    "id": "loading",
+                    "description": "A spinner, from `promise()` while it runs. It doesn't close by itself."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "description",
+                "name": "Description",
+                "description": "A sentence under the title. The icon lines up with the title."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "action",
+                "name": "Action",
+                "description": "A small button before the close button, like Undo or Retry."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "stacked",
+                "name": "Stacked",
+                "description": "Behind the newest toast. It peeks out 8px above it, 5% smaller for each step back, with its content hidden."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "expanded",
+                "name": "Expanded",
+                "description": "While the pointer is over the stack or focus is in it, the toasts fan out in full, 8px apart, and their timers pause."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "swiping",
+                "name": "Swiping",
+                "description": "A toast follows the finger or pointer down or to the right, and closes past a threshold."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "reduced-motion",
+                "name": "Reduced motion",
+                "description": "With reduced motion on, toasts fade in and out without sliding."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a toast has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Types",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "types"
+                      },
+                      {
+                        "label": "info",
+                        "example": "types"
+                      },
+                      {
+                        "label": "success",
+                        "example": "types"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "types"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "types"
+                      },
+                      {
+                        "label": "loading",
+                        "example": "promise"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Title",
+                        "example": "types"
+                      },
+                      {
+                        "label": "Description",
+                        "example": "description"
+                      },
+                      {
+                        "label": "Action",
+                        "example": "action"
+                      },
+                      {
+                        "label": "Long text wraps",
+                        "example": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Stack",
+                    "items": [
+                      {
+                        "label": "Stacked",
+                        "example": "stack"
+                      },
+                      {
+                        "label": "Expanded",
+                        "example": "stack"
+                      },
+                      {
+                        "label": "Past the limit",
+                        "example": "stack"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Swiping",
+                        "example": "stack"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "Reduced motion"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "F6 moves focus to the toasts"
+                      },
+                      {
+                        "label": "Tab moves through a toast's buttons"
+                      },
+                      {
+                        "label": "Escape closes the focused toast"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "The promise fails",
+                        "example": "promise"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "viewport",
+                    "definition": "The region the toasts stack in, 16px from the bottom right corner, as wide as a panel (320px), and full width on a narrow window. A landmark that F6 moves focus to."
+                  },
+                  {
+                    "term": "toast",
+                    "definition": "`rounded-md`, `bg-primary`, `material-popover`: a floating surface, like a menu. Padded 10px down, 12px at the start and 10px at the end."
+                  },
+                  {
+                    "term": "icon",
+                    "definition": "Optional, by type. 16px, in the type's color, in a slot as tall as a line of text."
+                  },
+                  {
+                    "term": "title",
+                    "definition": "`text-body-13-medium`, primary."
+                  },
+                  {
+                    "term": "description",
+                    "definition": "Optional. `text-body-13`, secondary, under the title."
+                  },
+                  {
+                    "term": "action",
+                    "definition": "Optional. A small default button."
+                  },
+                  {
+                    "term": "dismiss",
+                    "definition": "A 28px ghost icon button with an X, named \"Dismiss\". Always there."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "just-happened",
+                    "level": "should",
+                    "statement": "Use a toast to confirm something the person just did, like \"Link copied\", or that something they started has finished."
+                  },
+                  {
+                    "id": "nothing-required",
+                    "level": "must-not",
+                    "statement": "Put anything in a toast that people must read or act on. It closes by itself; use an alert in the page, or a dialog."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it short, a title alone or a title and one sentence."
+                  },
+                  {
+                    "id": "type-is-state",
+                    "level": "should",
+                    "statement": "Leave it neutral unless the message is a state, like success when something finished or danger when it failed."
+                  },
+                  {
+                    "id": "one-action",
+                    "level": "may",
+                    "statement": "Add one action that undoes or follows up, like Undo or View. Make sure it can be done another way too, since the toast may close first."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep a failure on screen until it's dismissed, and offer to try again."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show a toast for what the screen already shows, like a new row in the table the person is looking at."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Wrap the app once in `ToastProvider`, never a page. In a component, add toasts with `const toast = useToast()`; outside React, pass `createToastManager()` to the provider's `toastManager` and call it."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "toast#type-is-state"
+                      }
+                    ],
+                    "statement": "Pass the state as `type`: `toast.add({ type: \"success\", title: \"v4 is published\" })`. Types are info, success, warning and danger; leave it out for neutral."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For an action that takes a while, use `toast.promise(promise, { loading, success, error })`. It shows a spinner until the promise settles, then the result."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "toast#one-action"
+                      }
+                    ],
+                    "statement": "Add the action with `actionProps: { children: \"Undo\", onClick }`. Never put buttons in the title or description."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a failure, pass `timeout: 0` so it stays, and `priority: \"high\"` so it's announced at once. Everything else stays polite."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "button"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "spinner"
+              },
+              {
+                "to": "icons"
+              },
+              {
+                "to": "material.popover"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "size.panel"
+              },
+              {
+                "to": "type.body.13"
+              },
+              {
+                "to": "color.bg.primary"
+              },
+              {
+                "to": "color.content.info"
+              },
+              {
+                "to": "color.content.success"
+              },
+              {
+                "to": "color.content.warning"
+              },
+              {
+                "to": "color.content.danger"
+              },
+              {
+                "to": "motion.duration.base"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "alert"
+              },
+              {
+                "to": "dialog"
               }
             ]
           }
@@ -8570,7 +9999,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -8682,6 +10111,11 @@
             "role": "foundation"
           },
           {
+            "href": "./components/alert.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/app-shell.dsds.yaml",
             "rel": "file",
             "role": "component"
@@ -8772,7 +10206,17 @@
             "role": "component"
           },
           {
+            "href": "./components/skeleton.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/spec-tree.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/spinner.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
@@ -8793,6 +10237,11 @@
           },
           {
             "href": "./components/textarea.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/toast.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

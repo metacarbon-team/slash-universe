@@ -51,6 +51,22 @@ entries:
             description: 28px. Table rows, toolbars and dense panels.
           - id: lg
             description: 36px. Next to a large select in a side panel.
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: For a button on a surface in a status tone, like an alert, so it matches. Default and ghost take it; the other variants keep their colors. Inside an alert's actions it's set for you.
+        values:
+          - id: neutral
+            description: The default. The variant's own colors.
+          - id: info
+            description: "Default: `border-info` and `text-info` on a white fill, `bg-info` on hover. Ghost: `text-info`, a white fill on hover."
+          - id: success
+            description: The same, in success.
+          - id: warning
+            description: The same, in warning.
+          - id: danger
+            description: The same, in danger. Unlike the danger variant, it's for a danger surface, not for deleting.
       - kind: boolean
         traitType: variant
         id: icon
@@ -109,6 +125,14 @@ entries:
               - { label: sm, example: sizes }
               - { label: md, example: sizes }
               - { label: lg, example: sizes }
+          - label: Tones
+            items:
+              - { label: neutral, example: variants }
+              - { label: info, example: tones }
+              - { label: success, example: tones }
+              - { label: warning, example: tones }
+              - { label: danger, example: tones }
+              - { label: Set by an alert, example: tones }
           - label: States
             items:
               - label: Hover
@@ -158,6 +182,9 @@ entries:
             statement: Keep danger bold for the last step, after people have seen what goes. Elsewhere, use danger.
           - level: may
             statement: Use small in table rows, toolbars and dense side panels.
+          - id: tone-on-surface
+            level: should
+            statement: Give a button a tone only when it sits on a surface in that tone, like an alert, so it matches. On the page, use the variants.
       - kind: guidelines
         for: agent
         title: React
@@ -170,13 +197,28 @@ entries:
             statement: For a link that looks like a button, put `buttonStyles({ variant, size })` on the `<a>` or Next `Link`. Don't wrap a `<button>` in a link.
           - level: should
             statement: Pass icons as `icon` or `iconEnd` from `@phosphor-icons/react`, unsized; the button sizes them.
+          - level: should
+            refines:
+              - to: button#tone-on-surface
+            statement: Buttons in an `Alert`'s `actions` take its tone on their own; don't pass `tone` there. Pass it yourself only for a surface of your own in a tone, and `tone="neutral"` to keep a button gray inside one.
     uses:
       - to: size.control.md
       - to: radius.sm
       - to: type.label.14
       - to: color.bg.inverse.primary
       - to: color.border.tertiary
+      - to: color.content.info
+      - to: color.content.success
+      - to: color.content.warning
       - to: color.content.danger
+      - to: color.border.info
+      - to: color.border.success
+      - to: color.border.warning
+      - to: color.border.danger
+      - to: color.bg.info
+      - to: color.bg.success
+      - to: color.bg.warning
+      - to: color.bg.danger
       - to: color.bg.danger-bold
       - to: color.bg.danger-bold-hover
       - to: color.content.on-solid

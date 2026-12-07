@@ -4,6 +4,7 @@
 // file; pnpm ds:check enforces it. Patterns are documentation only and have no code here.
 
 // ---- Components -------------------------------------------------------------------
+export { Alert, alertStyles, type AlertProps } from "./components/alert";
 export {
   AccountBox,
   AppShell,
@@ -75,10 +76,21 @@ export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
 export { SegmentedControl, segmentedStyles, type SegmentedControlProps, type SegmentedOption } from "./components/segmented-control";
 export { Select, type SelectItem, type SelectProps } from "./components/select";
+export { Skeleton, skeletonStyles, type SkeletonProps } from "./components/skeleton";
 export { SpecTree, type SpecTreeNode, type SpecTreeProps } from "./components/spec-tree";
+export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
 export { Switch, type SwitchProps } from "./components/switch";
 export { Tab, TabList, TabPanel, Tabs, type TabProps } from "./components/tabs";
 export { Textarea, textareaStyles, type TextareaProps } from "./components/textarea";
+export {
+  createToastManager,
+  ToastProvider,
+  toastStyles,
+  useToast,
+  type ToastManager,
+  type ToastProviderProps,
+  type ToastType,
+} from "./components/toast";
 export {
   Toolbar,
   ToolbarSeparator,

@@ -98,6 +98,12 @@ overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioI
              Tooltip (wrap one focusable element); TooltipProvider once around the app
              Comments: CommentPin (default · open · resolved), CommentPopup (title, actions, footer),
              Comment (lead, meta), CommentRow (selected); threads pinned to a spot, like a frame
+feedback     Alert (neutral · info · success · warning · danger; icon, title, actions, onDismiss; a message
+             in the page that stays until its cause changes; role="alert" or "status" when it follows an action)
+             ToastProvider once around the app, then useToast(): add({ type, title, description, actionProps }),
+             promise(p, { loading, success, error }) (a short message after an action; closes by itself)
+             Spinner (sm md; label, or aria-hidden beside text; takes the text color; in a button, Button's loading)
+             Skeleton (rect · circle; sized with className, my-1 h-3 for a 20px line; aria-busy on the region)
 ```
 
 - Triggers take the control through `render`: `<MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />`.

@@ -1,0 +1,188 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: toast
+    name: Toast
+    description: A short message about something that just happened, like "Link copied", in the corner of the window. It closes by itself after five seconds, or when it's swiped or dismissed. Several stack, newest in front.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Built on Base UI's Toast, with its stacking from Base UI's own example. Types after Geist's and Sonner's toasts; the surface is the system's floating material.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/toast.tsx
+    imports:
+      - platform: react
+        code: import { ToastProvider, useToast } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: type
+        name: Type
+        description: The icon before the message and its color. The toast itself stays white.
+        values:
+          - id: neutral
+            description: No icon. The default.
+          - id: info
+            description: "`Info` in `text-info`."
+          - id: success
+            description: "`CheckCircle` in `text-success`."
+          - id: warning
+            description: "`Warning` in `text-warning`."
+          - id: danger
+            description: "`WarningCircle` in `text-danger`. `error`, from `promise()`, looks the same."
+          - id: loading
+            description: A spinner, from `promise()` while it runs. It doesn't close by itself.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: A sentence under the title. The icon lines up with the title.
+      - kind: boolean
+        traitType: variant
+        id: action
+        name: Action
+        description: A small button before the close button, like Undo or Retry.
+      - kind: boolean
+        traitType: state
+        id: stacked
+        name: Stacked
+        description: Behind the newest toast. It peeks out 8px above it, 5% smaller for each step back, with its content hidden.
+      - kind: boolean
+        traitType: state
+        id: expanded
+        name: Expanded
+        description: While the pointer is over the stack or focus is in it, the toasts fan out in full, 8px apart, and their timers pause.
+      - kind: boolean
+        traitType: state
+        id: swiping
+        name: Swiping
+        description: A toast follows the finger or pointer down or to the right, and closes past a threshold.
+      - kind: boolean
+        traitType: state
+        id: reduced-motion
+        name: Reduced motion
+        description: With reduced motion on, toasts fade in and out without sliding.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a toast has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Types
+            items:
+              - { label: neutral, example: types }
+              - { label: info, example: types }
+              - { label: success, example: types }
+              - { label: warning, example: types }
+              - { label: danger, example: types }
+              - { label: loading, example: promise }
+          - label: Content
+            items:
+              - { label: Title, example: types }
+              - { label: Description, example: description }
+              - { label: Action, example: action }
+              - { label: Long text wraps, example: description }
+          - label: Stack
+            items:
+              - { label: Stacked, example: stack }
+              - { label: Expanded, example: stack }
+              - { label: Past the limit, example: stack }
+          - label: States
+            items:
+              - { label: Swiping, example: stack }
+              - label: Keyboard focus
+              - label: Reduced motion
+          - label: Keyboard
+            items:
+              - label: F6 moves focus to the toasts
+              - label: Tab moves through a toast's buttons
+              - label: Escape closes the focused toast
+          - label: Errors
+            items:
+              - { label: The promise fails, example: promise }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: viewport
+            definition: The region the toasts stack in, 16px from the bottom right corner, as wide as a panel (320px), and full width on a narrow window. A landmark that F6 moves focus to.
+          - term: toast
+            definition: "`rounded-md`, `bg-primary`, `material-popover`: a floating surface, like a menu. Padded 10px down, 12px at the start and 10px at the end."
+          - term: icon
+            definition: Optional, by type. 16px, in the type's color, in a slot as tall as a line of text.
+          - term: title
+            definition: "`text-body-13-medium`, primary."
+          - term: description
+            definition: Optional. `text-body-13`, secondary, under the title.
+          - term: action
+            definition: Optional. A small default button.
+          - term: dismiss
+            definition: A 28px ghost icon button with an X, named "Dismiss". Always there.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: just-happened
+            level: should
+            statement: Use a toast to confirm something the person just did, like "Link copied", or that something they started has finished.
+          - id: nothing-required
+            level: must-not
+            statement: Put anything in a toast that people must read or act on. It closes by itself; use an alert in the page, or a dialog.
+          - level: should
+            statement: Keep it short, a title alone or a title and one sentence.
+          - id: type-is-state
+            level: should
+            statement: Leave it neutral unless the message is a state, like success when something finished or danger when it failed.
+          - id: one-action
+            level: may
+            statement: Add one action that undoes or follows up, like Undo or View. Make sure it can be done another way too, since the toast may close first.
+          - level: should
+            statement: Keep a failure on screen until it's dismissed, and offer to try again.
+          - level: should-not
+            statement: Show a toast for what the screen already shows, like a new row in the table the person is looking at.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: Wrap the app once in `ToastProvider`, never a page. In a component, add toasts with `const toast = useToast()`; outside React, pass `createToastManager()` to the provider's `toastManager` and call it.
+          - level: must
+            refines:
+              - to: toast#type-is-state
+            statement: "Pass the state as `type`: `toast.add({ type: \"success\", title: \"v4 is published\" })`. Types are info, success, warning and danger; leave it out for neutral."
+          - level: should
+            statement: "For an action that takes a while, use `toast.promise(promise, { loading, success, error })`. It shows a spinner until the promise settles, then the result."
+          - level: must
+            refines:
+              - to: toast#one-action
+            statement: "Add the action with `actionProps: { children: \"Undo\", onClick }`. Never put buttons in the title or description."
+          - level: should
+            statement: "For a failure, pass `timeout: 0` so it stays, and `priority: \"high\"` so it's announced at once. Everything else stays polite."
+    uses:
+      - to: button
+      - to: icon-button
+      - to: spinner
+      - to: icons
+      - to: material.popover
+      - to: radius.md
+      - to: size.panel
+      - to: type.body.13
+      - to: color.bg.primary
+      - to: color.content.info
+      - to: color.content.success
+      - to: color.content.warning
+      - to: color.content.danger
+      - to: motion.duration.base
+    alternatives:
+      - to: alert
+      - to: dialog

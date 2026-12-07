@@ -3,8 +3,9 @@
 // Live examples for the components page: each component in its variants and
 // states, built only from the Internal app system. Mock data only.
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
+  ArrowClockwise,
   ArrowUpRight,
   Bell,
   BookOpen,
@@ -41,6 +42,7 @@ import {
 } from "@phosphor-icons/react";
 import {
   AccountBox,
+  Alert,
   AppShell,
   Avatar,
   Badge,
@@ -83,8 +85,10 @@ import {
   SegmentedControl,
   Select,
   Sidebar,
+  Skeleton,
   SpaceSwitcher,
   SpecTree,
+  Spinner,
   Switch,
   Tab,
   Table,
@@ -97,11 +101,13 @@ import {
   TabPanel,
   Tabs,
   Textarea,
+  ToastProvider,
   Toolbar,
   ToolbarSeparator,
   ToolbarTool,
   ToolbarTools,
   Tooltip,
+  useToast,
   type PlaygroundValues,
   type SortDescriptor,
   type SpecTreeNode,
@@ -234,9 +240,49 @@ function ButtonSpecimen() {
           </Button>
         </CanvasPlayground.Item>
       </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tones"
+        title="Tones"
+        description="On a surface in a status tone, default and ghost take the tone, so they match it. In an alert's actions the tone is set for you."
+        code={[
+          `<Button size="sm" tone="danger">Retry</Button>`,
+          `<Button size="sm" variant="ghost" tone="danger">Details</Button>`,
+          ``,
+          `// In an alert, they take its tone`,
+          `<Alert tone="danger" icon={<WarningCircle />} actions={<Button size="sm">Retry</Button>}>…</Alert>`,
+        ].join("\n")}
+      >
+        {STATUS_TONES.map((tone) => (
+          <CanvasPlayground.Item key={tone} caption={tone}>
+            <div className={`flex items-center gap-1.5 rounded-md p-2 material-small ${TONE_SURFACE[tone]}`}>
+              <Button size="sm" tone={tone}>
+                Retry
+              </Button>
+              <Button size="sm" variant="ghost" tone={tone}>
+                Details
+              </Button>
+            </div>
+          </CanvasPlayground.Item>
+        ))}
+        <CanvasPlayground.Item caption="set by an alert">
+          <Alert tone="danger" icon={<WarningCircle />} actions={<Button size="sm">Retry</Button>} className="w-96">
+            Couldn&apos;t sync with the Payments repo.
+          </Alert>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
     </div>
   );
 }
+
+const STATUS_TONES = ["info", "success", "warning", "danger"] as const;
+
+/** A surface in each status tone, for the buttons that sit on one. */
+const TONE_SURFACE = {
+  info: "bg-info material-info",
+  success: "bg-success material-success",
+  warning: "bg-warning material-warning",
+  danger: "bg-danger material-danger",
+} as const;
 
 function IconButtonSpecimen() {
   return (
@@ -334,6 +380,32 @@ function IconButtonSpecimen() {
               <MenuItem icon={<LinkSimple />}>Copy link</MenuItem>
             </MenuPopup>
           </Menu>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tones"
+        title="Tones"
+        description="On a surface in a status tone, ghost and secondary take the tone, so they match it. In an alert's actions the tone is set for you."
+        code={[
+          `<IconButton icon={<X />} label="Dismiss" tone="danger" />`,
+          `<IconButton icon={<ArrowClockwise />} label="Retry" variant="secondary" tone="danger" />`,
+          ``,
+          `// In an alert, they take its tone`,
+          `<Alert tone="danger" icon={<WarningCircle />} onDismiss={dismiss}>…</Alert>`,
+        ].join("\n")}
+      >
+        {STATUS_TONES.map((tone) => (
+          <CanvasPlayground.Item key={tone} caption={tone}>
+            <div className={`flex items-center gap-2 rounded-md p-2 material-small ${TONE_SURFACE[tone]}`}>
+              <IconButton icon={<X />} label="Dismiss" size="sm" tone={tone} />
+              <IconButton icon={<ArrowClockwise />} label="Retry" size="sm" variant="secondary" tone={tone} />
+            </div>
+          </CanvasPlayground.Item>
+        ))}
+        <CanvasPlayground.Item caption="set by an alert">
+          <Alert tone="danger" icon={<WarningCircle />} onDismiss={() => {}} className="w-80">
+            Couldn&apos;t sync with the Payments repo.
+          </Alert>
         </CanvasPlayground.Item>
       </CanvasPlayground>
     </div>
@@ -2647,6 +2719,459 @@ function EmptyStateSpecimen() {
   );
 }
 
+// ---- Feedback -------------------------------------------------------------------------
+
+function SpinnerSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Medium, 16px, is the default. Small sits beside 12px and 13px text. It has no color of its own and takes the text color around it."
+        code={[`<Spinner size="sm" />`, `<Spinner />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm">
+          <span className="flex text-secondary">
+            <Spinner size="sm" />
+          </span>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md">
+          <span className="flex text-secondary">
+            <Spinner />
+          </span>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-beside-text"
+        title="Beside text"
+        description="When the text beside it says what's running, hide the spinner from screen readers so it isn't announced twice."
+        code={[`<p className="flex items-center gap-1.5 text-label-13 text-secondary">`, `  <Spinner size="sm" aria-hidden />`, `  Saving changes…`, `</p>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="sm · label-13">
+          <p className="flex items-center gap-1.5 text-label-13 text-secondary">
+            <Spinner size="sm" aria-hidden />
+            Saving changes…
+          </p>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="md · label-14">
+          <p className="flex items-center gap-2 text-label-14 text-secondary">
+            <Spinner aria-hidden />
+            Loading members…
+          </p>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-in-a-button"
+        title="In a button"
+        description="Use Button's loading, not a spinner of your own. It takes the leading icon's place and blocks clicks, so the action can't run twice."
+        code={[`<Button loading>Saving</Button>`, `<Button variant="cta" loading>Publishing</Button>`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="loading">
+          <Button loading>Saving</Button>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="cta · loading">
+          <Button variant="cta" loading>
+            Publishing
+          </Button>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const SKELETON_SURFACE = "w-80 max-w-full rounded-md bg-primary p-1 material-small";
+const SKELETON_NAMES = ["w-28", "w-36", "w-24"];
+
+function MemberRows({ loading }: { loading: boolean }) {
+  return (
+    <div aria-busy={loading || undefined} className="flex flex-col">
+      {MEMBERS.slice(0, 3).map((m, i) => (
+        <div key={m.id} className="flex items-center gap-2.5 px-2 py-2">
+          {loading ? <Skeleton shape="circle" className="size-avatar-md" /> : <Avatar name={m.name} size="md" />}
+          {loading ? (
+            <div className="flex flex-col">
+              <Skeleton className={`my-1 h-3 ${SKELETON_NAMES[i]}`} />
+              <Skeleton className="my-1 h-2 w-32" />
+            </div>
+          ) : (
+            <div className="flex flex-col">
+              <span className="text-label-14-medium">{m.name}</span>
+              <span className="text-label-12 text-tertiary">{m.email}</span>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SkeletonSpecimen() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-shapes"
+        title="Shapes"
+        description="Rect, the default, for lines of text, thumbnails and controls; circle for avatars. Size it with className, like what it stands for."
+        code={[`<Skeleton className="h-3 w-40" />`, `<Skeleton className="h-16 w-24" />`, `<Skeleton shape="circle" className="size-avatar-md" />`].join("\n")}
+      >
+        <CanvasPlayground.Item caption="rect · a line">
+          <Skeleton className="h-3 w-40" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="rect · a thumbnail">
+          <Skeleton className="h-16 w-24" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="circle">
+          <Skeleton shape="circle" className="size-avatar-md" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-list"
+        title="In a list"
+        description="Rows in the shape of the members list: a circle for each avatar, a bar for the name and one for the email, each as tall as its line. Switch to the content: nothing moves."
+        actions={
+          <Button size="sm" onClick={() => setLoading((l) => !l)}>
+            {loading ? "Show content" : "Show skeletons"}
+          </Button>
+        }
+        code={[
+          `<div aria-busy className="flex items-center gap-2.5">`,
+          `  <Skeleton shape="circle" className="size-avatar-md" />`,
+          `  <div className="flex flex-col">`,
+          `    <Skeleton className="my-1 h-3 w-28" /> {/* a 20px line, label-14 */}`,
+          `    <Skeleton className="my-1 h-2 w-32" /> {/* a 16px line, label-12 */}`,
+          `  </div>`,
+          `</div>`,
+        ].join("\n")}
+      >
+        <div className={SKELETON_SURFACE}>
+          <MemberRows loading={loading} />
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-table"
+        resizable
+        title="In a table"
+        description="The real header, and a few rows of skeleton cells. Each column keeps its alignment."
+        code={[
+          `<Table aria-label="Members" aria-busy>`,
+          `  <TableHeader>…</TableHeader>`,
+          `  <TableBody>`,
+          `    <TableRow>`,
+          `      <TableCell><Skeleton className="my-1 h-3 w-16" /></TableCell>`,
+          `      …`,
+          `    </TableRow>`,
+          `  </TableBody>`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <div aria-busy className="w-full">
+          <Table aria-label="Members" frame className="w-full">
+            <TableHeader>
+              <TableColumn isRowHeader>Member</TableColumn>
+              <TableColumn>Role</TableColumn>
+              <TableColumn align="end">Last active</TableColumn>
+            </TableHeader>
+            <TableBody>
+              {SKELETON_NAMES.map((w) => (
+                <TableRow key={w} id={w}>
+                  <TableCell>
+                    <span className="flex items-center gap-2.5">
+                      <Skeleton shape="circle" className="size-avatar-md" />
+                      <span className="flex flex-col">
+                        <Skeleton className={`my-1 h-3 ${w}`} />
+                        <Skeleton className="my-1 h-2 w-32" />
+                      </span>
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="my-1 h-3 w-16" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="my-1 ml-auto h-3 w-12" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const ALERT_WIDTH = "w-120 max-w-full";
+
+const ALERT_TONES = [
+  { tone: "neutral", icon: <Clock />, text: "Drafts are kept for 30 days after their last change." },
+  { tone: "info", icon: <Info />, text: "Claude is building a draft. It shows up here when it's ready." },
+  { tone: "success", icon: <CheckCircle />, text: "v4 is published. Reviewers were told." },
+  { tone: "warning", icon: <Warning />, text: "No one has reviewed this canvas in 30 days." },
+  { tone: "danger", icon: <WarningCircle />, text: "Couldn't sync with the Payments repo." },
+] as const;
+
+function DismissibleAlert() {
+  const [open, setOpen] = useState(true);
+  return open ? (
+    <Alert icon={<Clock />} className={ALERT_WIDTH} onDismiss={() => setOpen(false)}>
+      Drafts are kept for 30 days after their last change.
+    </Alert>
+  ) : (
+    <Button size="sm" onClick={() => setOpen(true)}>
+      Show it again
+    </Button>
+  );
+}
+
+function AlertAfterAction() {
+  const [state, setState] = useState<"idle" | "syncing" | "failed">("idle");
+  const sync = () => {
+    setState("syncing");
+    setTimeout(() => setState("failed"), 800);
+  };
+  return (
+    <div className={`${ALERT_WIDTH} flex flex-col items-start gap-3`}>
+      <Button size="sm" loading={state === "syncing"} onClick={sync}>
+        Sync now
+      </Button>
+      {state === "failed" ? (
+        <Alert
+          role="alert"
+          tone="danger"
+          icon={<WarningCircle />}
+          className="self-stretch"
+          actions={
+            <Button size="sm" onClick={sync}>
+              Retry
+            </Button>
+          }
+        >
+          Couldn&apos;t sync with the Payments repo.
+        </Alert>
+      ) : null}
+    </div>
+  );
+}
+
+function AlertSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-tones"
+        title="Tones"
+        description="Neutral for a note. A status tone when the message is a state, with an icon that says the same."
+        code={ALERT_TONES.map(({ tone }) => `<Alert${tone === "neutral" ? "" : ` tone="${tone}"`} icon={<…/>}>…</Alert>`).join("\n")}
+      >
+        <div className={`${ALERT_WIDTH} flex flex-col gap-3`}>
+          {ALERT_TONES.map(({ tone, icon, text }) => (
+            <Alert key={tone} tone={tone} icon={icon}>
+              {text}
+            </Alert>
+          ))}
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-title"
+        resizable
+        title="With a title"
+        description="A few words in medium, with the message under it. The icon lines up with the title, and the message wraps."
+        code={[
+          `<Alert tone="warning" icon={<Warning />} title="Claude is still building a draft">`,
+          `  Reviews start when it's published. Until then, comments go on v3.`,
+          `</Alert>`,
+        ].join("\n")}
+      >
+        <Alert tone="warning" icon={<Warning />} title="Claude is still building a draft" className={ALERT_WIDTH}>
+          Reviews start when it&apos;s published. Until then, comments go on v3.
+        </Alert>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-actions"
+        resizable
+        title="Actions"
+        description="One or two small buttons at the end that fix or explain it. They take the alert's tone on their own."
+        code={[
+          `<Alert tone="danger" icon={<WarningCircle />} actions={<Button size="sm">Retry</Button>}>`,
+          `  Couldn't sync with the Payments repo.`,
+          `</Alert>`,
+        ].join("\n")}
+      >
+        <div className={`${ALERT_WIDTH} flex flex-col gap-3`}>
+          <Alert tone="danger" icon={<WarningCircle />} actions={<Button size="sm">Retry</Button>}>
+            Couldn&apos;t sync with the Payments repo.
+          </Alert>
+          <Alert tone="info" icon={<Info />} title="v5 is building" actions={<Button size="sm">View draft</Button>}>
+            Claude started it 2 minutes ago.
+          </Alert>
+        </div>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-dismissible"
+        title="Dismissible"
+        description="A close button for a message the person can put away. Leave it out when the alert has to stay until its cause is fixed."
+        code={[`<Alert icon={<Clock />} onDismiss={() => setOpen(false)}>`, `  Drafts are kept for 30 days after their last change.`, `</Alert>`].join("\n")}
+      >
+        <DismissibleAlert />
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-after-an-action"
+        title="After an action"
+        description="When it appears after something the person did, it's announced: role alert for warning or danger, status otherwise."
+        code={[
+          `{failed ? (`,
+          `  <Alert role="alert" tone="danger" icon={<WarningCircle />} actions={<Button size="sm" onClick={sync}>Retry</Button>}>`,
+          `    Couldn't sync with the Payments repo.`,
+          `  </Alert>`,
+          `) : null}`,
+        ].join("\n")}
+      >
+        <AlertAfterAction />
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+type ToastOptions = Parameters<ReturnType<typeof useToast>["add"]>[0];
+
+function ToastButton({ options, children }: { options: ToastOptions; children: ReactNode }) {
+  const toast = useToast();
+  return (
+    <Button size="sm" onClick={() => toast.add(options)}>
+      {children}
+    </Button>
+  );
+}
+
+function ArchiveWithUndo() {
+  const toast = useToast();
+  const archive = () => {
+    const id = toast.add({
+      title: "Canvas archived",
+      actionProps: {
+        children: "Undo",
+        onClick: () => {
+          toast.close(id);
+          toast.add({ title: "Canvas restored" });
+        },
+      },
+    });
+  };
+  return (
+    <Button size="sm" onClick={archive}>
+      Archive canvas
+    </Button>
+  );
+}
+
+function PublishWithPromise({ fail = false }: { fail?: boolean }) {
+  const toast = useToast();
+  const publish = () => {
+    const run = new Promise<void>((resolve, reject) => setTimeout(() => (fail ? reject(new Error("Card form has a render error.")) : resolve()), 1500));
+    toast
+      .promise(run, {
+        loading: "Publishing v4…",
+        success: { title: "v4 is published", description: "Reviewers were told." },
+        error: (e: Error) => ({ title: "Couldn't publish v4", description: e.message, timeout: 0, priority: "high" }),
+      })
+      .catch(() => {});
+  };
+  return (
+    <Button size="sm" onClick={publish}>
+      {fail ? "Publish with an error" : "Publish v4"}
+    </Button>
+  );
+}
+
+function ShowThree() {
+  const toast = useToast();
+  const show = () =>
+    ["Link copied", "Comment resolved", "Priya Rao joined the canvas"].forEach((title, i) => setTimeout(() => toast.add({ title }), i * 200));
+  return (
+    <Button size="sm" onClick={show}>
+      Show three
+    </Button>
+  );
+}
+
+const TOAST_TYPES = [
+  { type: "neutral", title: "Link copied" },
+  { type: "info", title: "Review requested from Priya Rao" },
+  { type: "success", title: "v4 is published" },
+  { type: "warning", title: "Claude lost its connection. Trying again…" },
+  { type: "danger", title: "Couldn't publish v4" },
+] as const;
+
+function ToastSpecimen() {
+  return (
+    <ToastProvider>
+      <div className="flex flex-col gap-6">
+        <CanvasPlayground
+          id="example-types"
+          title="Types"
+          description="Neutral, the default, has no icon. A status type adds its icon in its color; the toast stays white. Toasts show in the bottom right corner of the window."
+          code={[`const toast = useToast();`, ``, ...TOAST_TYPES.map(({ type, title }) => `toast.add({ ${type === "neutral" ? "" : `type: "${type}", `}title: "${title}" });`)].join("\n")}
+        >
+          {TOAST_TYPES.map(({ type, title }) => (
+            <CanvasPlayground.Item key={type} caption={type}>
+              <ToastButton options={type === "neutral" ? { title } : { type, title }}>Show toast</ToastButton>
+            </CanvasPlayground.Item>
+          ))}
+        </CanvasPlayground>
+        <CanvasPlayground
+          id="example-description"
+          title="With a description"
+          description="One sentence under the title, in secondary. The icon lines up with the title, and long text wraps."
+          code={[`toast.add({`, `  type: "success",`, `  title: "Comment resolved",`, `  description: "Maya Chen's comment on Card form moved to the resolved list.",`, `});`].join("\n")}
+        >
+          <ToastButton options={{ type: "success", title: "Comment resolved", description: "Maya Chen's comment on Card form moved to the resolved list." }}>
+            Resolve comment
+          </ToastButton>
+        </CanvasPlayground>
+        <CanvasPlayground
+          id="example-action"
+          title="Action"
+          description="One small button that undoes or follows up. It has to be possible another way too, since the toast may close first."
+          code={[
+            `const id = toast.add({`,
+            `  title: "Canvas archived",`,
+            `  actionProps: { children: "Undo", onClick: () => { toast.close(id); restore(); } },`,
+            `});`,
+          ].join("\n")}
+        >
+          <ArchiveWithUndo />
+        </CanvasPlayground>
+        <CanvasPlayground
+          id="example-promise"
+          title="Something that takes a while"
+          description="promise() shows a spinner until the promise settles, then the result. A failure stays until it's dismissed and is announced at once."
+          code={[
+            `toast.promise(publish(), {`,
+            `  loading: "Publishing v4…",`,
+            `  success: { title: "v4 is published", description: "Reviewers were told." },`,
+            `  error: (e) => ({ title: "Couldn't publish v4", description: e.message, timeout: 0, priority: "high" }),`,
+            `});`,
+          ].join("\n")}
+        >
+          <CanvasPlayground.Item caption="resolves">
+            <PublishWithPromise />
+          </CanvasPlayground.Item>
+          <CanvasPlayground.Item caption="fails">
+            <PublishWithPromise fail />
+          </CanvasPlayground.Item>
+        </CanvasPlayground>
+        <CanvasPlayground
+          id="example-stack"
+          title="Stack"
+          description="Newest in front; the ones behind peek out above it. Hover or focus the stack to fan it out, which pauses their timers. Past three, the oldest leaves. Swipe one down or right to dismiss it."
+          code={[`<ToastProvider limit={3}>`, `  <App />`, `</ToastProvider>`].join("\n")}
+        >
+          <ShowThree />
+        </CanvasPlayground>
+      </div>
+    </ToastProvider>
+  );
+}
+
 // ---- Patterns -------------------------------------------------------------------------
 
 function ShellAccountBox() {
@@ -3604,6 +4129,50 @@ function EmptyStatePlayground() {
   );
 }
 
+const ALERT_CONTROLS = {
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"], { default: "warning" }),
+  icon: control.boolean({ default: true }),
+  title: control.boolean({ default: true }),
+  actions: control.boolean(),
+  dismissible: control.boolean(),
+};
+
+const ALERT_ICONS = { neutral: <Clock />, info: <Info />, success: <CheckCircle />, warning: <Warning />, danger: <WarningCircle /> };
+const ALERT_ICON_NAMES = { neutral: "Clock", info: "Info", success: "CheckCircle", warning: "Warning", danger: "WarningCircle" };
+const ALERT_TITLE = "Claude is still building a draft";
+const ALERT_MESSAGE = "Reviews start when it's published. Until then, comments go on v3.";
+
+function alertCode(p: PlaygroundValues<typeof ALERT_CONTROLS>) {
+  const props = [
+    p.tone !== "neutral" && `tone="${p.tone}"`,
+    p.icon && `icon={<${ALERT_ICON_NAMES[p.tone]} />}`,
+    p.title && `title="${ALERT_TITLE}"`,
+    p.actions && `actions={<Button size="sm">View draft</Button>}`,
+    p.dismissible && `onDismiss={() => setOpen(false)}`,
+  ].filter(Boolean) as string[];
+  const open = props.length ? [`<Alert`, ...props.map((s) => `  ${s}`), `>`] : [`<Alert>`];
+  return [...open, `  ${ALERT_MESSAGE}`, `</Alert>`].join("\n");
+}
+
+function AlertPlayground() {
+  return (
+    <CanvasPlayground title="Alert" resizable controls={ALERT_CONTROLS} code={alertCode}>
+      {(p) => (
+        <Alert
+          tone={p.tone}
+          icon={p.icon ? ALERT_ICONS[p.tone] : undefined}
+          title={p.title ? ALERT_TITLE : undefined}
+          actions={p.actions ? <Button size="sm">View draft</Button> : undefined}
+          onDismiss={p.dismissible ? () => {} : undefined}
+          className={ALERT_WIDTH}
+        >
+          {ALERT_MESSAGE}
+        </Alert>
+      )}
+    </CanvasPlayground>
+  );
+}
+
 const PAGE_HEADER_CONTROLS = {
   title: control.text("Members"),
   count: control.boolean(),
@@ -4035,6 +4604,8 @@ export function Playground({ id }: { id: string }) {
       return <CodeBlockPlayground />;
     case "empty-state":
       return <EmptyStatePlayground />;
+    case "alert":
+      return <AlertPlayground />;
     case "page-header":
       return <PageHeaderPlayground />;
     case "table":
@@ -4099,6 +4670,14 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <CodeBlockSpecimen yaml={yaml} />;
     case "empty-state":
       return <EmptyStateSpecimen />;
+    case "spinner":
+      return <SpinnerSpecimen />;
+    case "skeleton":
+      return <SkeletonSpecimen />;
+    case "alert":
+      return <AlertSpecimen />;
+    case "toast":
+      return <ToastSpecimen />;
     case "app-shell":
       return <AppShellSpecimen />;
     case "page-header":

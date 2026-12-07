@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: alert
+    name: Alert
+    description: A message in the page about the page or a part of it, like a draft still building or a sync that failed. It stays until what it's about changes. Neutral, or a status tone when the message is a state.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Alert, Primer's Banner and Atlassian's Section message. Tones, icon slot and title match DialogTray.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/alert.tsx
+    imports:
+      - platform: react
+        code: import { Alert } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: The fill, text and ring color. Neutral unless the message is a state.
+        values:
+          - id: neutral
+            description: "`bg-tertiary`, secondary text with a primary title. A note, with no state."
+          - id: info
+            description: "`bg-info`, `text-info`, `material-info`. Something to know before going on."
+          - id: success
+            description: "`bg-success`, `text-success`, `material-success`. Something is done."
+          - id: warning
+            description: "`bg-warning`, `text-warning`, `material-warning`. Something may go wrong."
+          - id: danger
+            description: "`bg-danger`, `text-danger`, `material-danger`. Something went wrong."
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A 16px icon before the message that says the same as its tone.
+      - kind: boolean
+        traitType: variant
+        id: title
+        name: Title
+        description: A few words in medium, with the message under it. The icon lines up with the title.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: One or two small buttons at the end, like Retry or View draft.
+      - kind: boolean
+        traitType: variant
+        id: dismissible
+        name: Dismissible
+        description: A close button at the end, for a message the person can put away.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything an alert has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Tones
+            items:
+              - { label: neutral, example: tones }
+              - { label: info, example: tones }
+              - { label: success, example: tones }
+              - { label: warning, example: tones }
+              - { label: danger, example: tones }
+          - label: Content
+            items:
+              - { label: Icon, example: tones }
+              - { label: Title, example: title }
+              - { label: Actions, example: actions }
+              - { label: Dismissible, example: dismissible }
+              - { label: Long text wraps, example: title }
+          - label: Announced
+            items:
+              - { label: After an action, example: after-an-action }
+              - { label: On load, example: tones }
+          - label: Keyboard
+            items:
+              - label: Tab moves through its buttons
+              - label: Enter or Space presses a button
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: container
+            definition: "`rounded-md` with `material-small`; a status tone recolors its fill, text and ring. Padded 10px down, 12px at the start and 10px at the end."
+          - term: icon
+            definition: Optional. 16px, in a slot as tall as a line of text, so it lines up with the first line.
+          - term: title
+            definition: Optional. `text-body-13-medium`, primary in neutral, the tone's color otherwise.
+          - term: message
+            definition: "`text-body-13`. One or two sentences; it wraps."
+          - term: actions
+            definition: Optional. Small buttons at the end, centred down the side, 6px apart. They take the alert's tone, a white fill with the tone's border and label.
+          - term: dismiss
+            definition: Optional. A 28px ghost icon button with an X, named "Dismiss", after the actions, in the alert's tone.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: tone-is-state
+            level: should
+            statement: Use neutral unless the message is a state. Info is something to know, success is done, warning may go wrong, danger went wrong.
+          - level: must
+            statement: Say what happened and what to do about it, in one or two sentences, the point first.
+          - level: should
+            statement: Put it at the top of what it's about, a page, a panel or a form, not far from it.
+          - level: should-not
+            statement: Show more than one alert in the same place. Combine them, or show the one that matters most.
+          - level: should
+            statement: For a short confirmation after an action, like "Link copied", use a toast. For a message in a dialog, use its tray.
+          - id: dismiss
+            level: should-not
+            statement: Let people dismiss an alert that has to stay until its cause is fixed, like a failed sync.
+          - id: announce
+            level: must
+            statement: Announce an alert that appears after something the person did. One that's there when the page loads isn't announced.
+          - level: may
+            statement: Add one or two actions that fix or explain it, like Retry or View draft.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: alert#tone-is-state
+            statement: "Pass `tone` for the state and an icon that says the same: `Info` for info, `CheckCircle` for success, `Warning` for warning, `WarningCircle` for danger."
+          - level: must
+            refines:
+              - to: alert#announce
+            statement: "When the alert appears after an action, give it `role=\"alert\"` for warning or danger and `role=\"status\"` otherwise. Leave the role off for one that's there on load."
+          - level: should
+            statement: "Pass small default buttons through `actions`: `actions={<Button size=\"sm\">Retry</Button>}`. They take the alert's tone on their own; don't pass `tone` or a color."
+          - level: should
+            refines:
+              - to: alert#dismiss
+            statement: "`onDismiss` adds the close button; hide the alert in state when it's called."
+    uses:
+      - to: button
+      - to: icon-button
+      - to: icons
+      - to: material.small
+      - to: radius.md
+      - to: type.body.13
+      - to: color.bg.tertiary
+      - to: color.bg.info
+      - to: color.bg.success
+      - to: color.bg.warning
+      - to: color.bg.danger
+      - to: color.content.info
+      - to: color.content.success
+      - to: color.content.warning
+      - to: color.content.danger
+      - to: color.ring.info
+      - to: color.ring.success
+      - to: color.ring.warning
+      - to: color.ring.danger
+    alternatives:
+      - to: toast
+      - to: dialog
+      - to: badge

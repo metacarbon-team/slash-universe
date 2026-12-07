@@ -3,9 +3,10 @@
 // Button: starts an action. For a link that looks like a button, put
 // buttonStyles() on the <a> instead.
 
-import { CircleNotch } from "@phosphor-icons/react";
 import type { ComponentProps, ReactNode } from "react";
+import { useSurfaceTone } from "../lib/tone";
 import { tv, type VariantProps } from "../lib/tv";
+import { Spinner } from "./spinner";
 
 export const buttonStyles = tv({
   // Pressing scales it to 97%: not while disabled or loading, and not when reduced motion is on.
@@ -25,8 +26,28 @@ export const buttonStyles = tv({
       md: "h-control-md px-3 text-label-14-medium",
       lg: "h-control-lg px-4 text-label-14-medium",
     },
+    // For a button on a surface in a status tone, like an alert. Only default and ghost take it.
+    tone: {
+      neutral: "",
+      info: "",
+      success: "",
+      warning: "",
+      danger: "",
+    },
   },
-  defaultVariants: { variant: "default", size: "md" },
+  compoundVariants: [
+    // Default: the tone's border and label on a white fill; the tone's tint on hover.
+    { variant: "default", tone: "info", class: "border-info text-info hover:bg-info active:bg-info" },
+    { variant: "default", tone: "success", class: "border-success text-success hover:bg-success active:bg-success" },
+    { variant: "default", tone: "warning", class: "border-warning text-warning hover:bg-warning active:bg-warning" },
+    { variant: "default", tone: "danger", class: "border-danger text-danger hover:bg-danger active:bg-danger" },
+    // Ghost: the tone's label on the surface; a white fill on hover, like a default button at rest.
+    { variant: "ghost", tone: "info", class: "text-info hover:bg-primary active:bg-primary" },
+    { variant: "ghost", tone: "success", class: "text-success hover:bg-primary active:bg-primary" },
+    { variant: "ghost", tone: "warning", class: "text-warning hover:bg-primary active:bg-primary" },
+    { variant: "ghost", tone: "danger", class: "text-danger hover:bg-primary active:bg-primary" },
+  ],
+  defaultVariants: { variant: "default", size: "md", tone: "neutral" },
 });
 
 export type ButtonProps = Omit<ComponentProps<"button">, "children"> &
@@ -40,7 +61,9 @@ export type ButtonProps = Omit<ComponentProps<"button">, "children"> &
     loading?: boolean;
   };
 
-export function Button({ variant, size, icon, iconEnd, loading = false, className, children, type = "button", onClick, ...props }: ButtonProps) {
+export function Button({ variant, size, tone, icon, iconEnd, loading = false, className, children, type = "button", onClick, ...props }: ButtonProps) {
+  // Inside a surface in a tone, like an alert, the button takes its tone unless one is given.
+  const surface = useSurfaceTone();
   return (
     <button
       type={type}
@@ -48,10 +71,10 @@ export function Button({ variant, size, icon, iconEnd, loading = false, classNam
       aria-disabled={loading || undefined}
       data-loading={loading || undefined}
       onClick={loading ? (e) => e.preventDefault() : onClick}
-      className={buttonStyles({ variant, size, className })}
+      className={buttonStyles({ variant, size, tone: tone ?? surface, className })}
       {...props}
     >
-      {loading ? <CircleNotch aria-hidden className="motion-safe:animate-spin" /> : icon}
+      {loading ? <Spinner aria-hidden /> : icon}
       {children}
       {iconEnd}
     </button>

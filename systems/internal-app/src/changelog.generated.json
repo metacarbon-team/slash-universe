@@ -8,6 +8,13 @@
       {
         "bump": "patch",
         "names": [
+          "Button"
+        ],
+        "text": "Loading shows the Spinner component in place of its own icon; it looks the same."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "App shell",
           "Comments",
           "Page header"
@@ -20,6 +27,28 @@
           "Internal app"
         ],
         "text": "The package exports its changelog as `changelog`, built by ds:build from CHANGELOG.md and the pending changesets: each release with its date and bump, and each line with the entries it names."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Button",
+          "Icon button"
+        ],
+        "text": "A tone for a button on a surface in a status tone, like an alert. Default and ghost buttons, and ghost and secondary icon buttons, take the tone's color; buttons in an alert's actions get it on their own."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Spinner"
+        ],
+        "text": "A new component for a short or unknown wait. It takes the text color around it, is announced as a status, and comes in sm and md."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Skeleton"
+        ],
+        "text": "A new component, a placeholder in the shape of content that's on its way, rect or circle, sized with className."
       },
       {
         "bump": "minor",
@@ -46,6 +75,13 @@
       {
         "bump": "minor",
         "names": [
+          "Toast"
+        ],
+        "text": "A new component on Base UI's toast. ToastProvider renders a stack in the corner of the window; useToast() adds toasts by type, with an action, or from a promise."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "New component"
         ],
         "text": "A new guide to adding a component to the system. It covers the principles and terms, where a component's files go, and, topic by topic, examples and guidelines: when to create a component, a variant or a pattern; building on Base UI first, and on React Aria where Base UI has no primitive; parts, slots and props, with `className` and `children` on every part as a last resort for restyling; variants and sizes with `tv()`; states; accessibility; motion; the entry, examples and changeset; and a checklist."
@@ -66,6 +102,13 @@
           "Page header"
         ],
         "text": "Breadcrumbs is a new component, a trail back up whose last crumb is the current page, with a caret on a crumb to switch to its siblings and a fold for the middle of a long trail. Page header builds its trail with it and makes the title the last crumb."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Alert"
+        ],
+        "text": "A new component, a message in the page about the page or a part of it, neutral or in a status tone, with an icon, title, actions and dismiss. Its buttons take its tone."
       }
     ]
   },

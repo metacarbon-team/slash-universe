@@ -9,6 +9,7 @@
 //   <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />
 
 import type { ComponentProps, ReactElement } from "react";
+import { useSurfaceTone } from "../lib/tone";
 import { tv, type VariantProps } from "../lib/tv";
 import { Tooltip } from "./tooltip";
 
@@ -31,8 +32,28 @@ export const iconButtonStyles = tv({
       md: "size-control-md",
       lg: "size-control-lg",
     },
+    // For a button on a surface in a status tone, like an alert's dismiss. Only ghost and secondary take it.
+    tone: {
+      neutral: "",
+      info: "",
+      success: "",
+      warning: "",
+      danger: "",
+    },
   },
-  defaultVariants: { variant: "ghost", size: "md" },
+  compoundVariants: [
+    // Ghost: the tone's icon on the surface; a white fill on hover, like a toned button at rest.
+    { variant: "ghost", tone: "info", class: "text-info hover:bg-primary hover:text-info active:bg-primary data-popup-open:bg-primary data-popup-open:text-info" },
+    { variant: "ghost", tone: "success", class: "text-success hover:bg-primary hover:text-success active:bg-primary data-popup-open:bg-primary data-popup-open:text-success" },
+    { variant: "ghost", tone: "warning", class: "text-warning hover:bg-primary hover:text-warning active:bg-primary data-popup-open:bg-primary data-popup-open:text-warning" },
+    { variant: "ghost", tone: "danger", class: "text-danger hover:bg-primary hover:text-danger active:bg-primary data-popup-open:bg-primary data-popup-open:text-danger" },
+    // Secondary: the tone's border and icon on a white fill; the tone's tint on hover, like a toned button.
+    { variant: "secondary", tone: "info", class: "border-info text-info hover:bg-info active:bg-info data-popup-open:bg-info" },
+    { variant: "secondary", tone: "success", class: "border-success text-success hover:bg-success active:bg-success data-popup-open:bg-success" },
+    { variant: "secondary", tone: "warning", class: "border-warning text-warning hover:bg-warning active:bg-warning data-popup-open:bg-warning" },
+    { variant: "secondary", tone: "danger", class: "border-danger text-danger hover:bg-danger active:bg-danger data-popup-open:bg-danger" },
+  ],
+  defaultVariants: { variant: "ghost", size: "md", tone: "neutral" },
 });
 
 export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-label"> &
@@ -45,9 +66,11 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-
     tooltip?: boolean;
   };
 
-export function IconButton({ icon, label, tooltip = true, variant, size, className, type = "button", ...props }: IconButtonProps) {
+export function IconButton({ icon, label, tooltip = true, variant, size, tone, className, type = "button", ...props }: IconButtonProps) {
+  // Inside a surface in a tone, like an alert, the button takes its tone unless one is given.
+  const surface = useSurfaceTone();
   const button = (
-    <button type={type} aria-label={label} className={iconButtonStyles({ variant, size, className })} {...props}>
+    <button type={type} aria-label={label} className={iconButtonStyles({ variant, size, tone: tone ?? surface, className })} {...props}>
       {icon}
     </button>
   );

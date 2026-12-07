@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: spinner
+    name: Spinner
+    description: Shows that something is running when the wait is short or unknown, like saving a setting. It takes the color of the text around it.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Taken out of Button's loading state. API after Primer's Spinner and Geist's Spinner; the icon is Phosphor's CircleNotch.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/spinner.tsx
+    imports:
+      - platform: react
+        code: import { Spinner } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The size of the ring.
+        values:
+          - id: sm
+            description: "12px, `size-icon-sm`. Beside 12px and 13px text."
+          - id: md
+            description: "16px, `size-icon-md`. The default, beside 14px text and in buttons."
+      - kind: boolean
+        traitType: variant
+        id: hidden
+        name: Hidden
+        description: "`aria-hidden`. Only a picture, for when the text beside it already says what's running. Button's loading state uses it."
+      - kind: boolean
+        traitType: state
+        id: reduced-motion
+        name: Reduced motion
+        description: With reduced motion on, the ring stops turning and stays still.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a spinner has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+          - label: Uses
+            items:
+              - { label: On its own, example: sizes }
+              - { label: Beside text, example: beside-text }
+              - { label: Hidden, example: beside-text }
+              - { label: In a button, example: in-a-button }
+          - label: States
+            items:
+              - label: Reduced motion
+          - label: Keyboard
+            items:
+              - { label: Not focusable, none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: ring
+            definition: Phosphor's CircleNotch, a ring with a gap, turning once a second. It has no color of its own and takes the text color around it.
+          - term: label
+            definition: Text only screen readers get, "Loading" by default, in a `role="status"` region so it's announced politely. Left out when the spinner is hidden.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: short-waits
+            level: should
+            statement: Use a spinner for a wait that's short or unknown, like saving a setting or loading a menu's items.
+          - level: should
+            statement: For a page or a panel whose content is on its way, show skeletons in its shape instead, so the layout holds when it arrives.
+          - id: say-what
+            level: must
+            statement: Say what's running, in text beside the spinner or in its label.
+          - id: in-buttons
+            level: should
+            statement: For an action that's running, show the spinner in its button, with Button's loading state.
+          - level: should-not
+            statement: Show more than one spinner for the same wait.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: spinner#in-buttons
+            statement: In a button, set `loading` on `Button`. Never put a `Spinner` in a button yourself.
+          - level: must
+            refines:
+              - to: spinner#say-what
+            statement: "`<Spinner />` is announced as \"Loading\"; pass `label` when you can say more, like \"Saving changes\". When visible text beside it says what's running, pass `aria-hidden` so it isn't announced twice."
+          - level: should
+            statement: "Don't give it a color: put it in text of the right color, like `text-secondary`, and it follows."
+    uses:
+      - to: icons
+      - to: size.icon.sm
+      - to: size.icon.md
+    alternatives:
+      - to: skeleton
+      - to: button
