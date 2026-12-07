@@ -1,0 +1,14 @@
+/* Added in Slash Universe, not in the showcase. The labs run in a frame in the brand kit's main panel, under the
+   app's page header and beside its sidebar, so their own two panels sit flush instead of floating on black: the piece
+   fills the frame, and the settings take the right side, away from the app's sidebar, divided by a line. Load after
+   lab.css. */
+:root { --pad: 0px; --radius: 0px; }
+.lab-view { top: 0; right: var(--side); bottom: 0; left: 0; }
+.lab-view::after { box-shadow: none; }
+.side { top: 0; right: 0; bottom: 0; left: auto; border: 0; border-left: 1px solid var(--line); }
+
+/* Portrait: the piece on top, the settings under it */
+@media (max-aspect-ratio: 1/1) {
+  .lab-view { right: 0; bottom: 50%; }
+  .side { top: 50%; left: 0; width: auto; border-left: 0; border-top: 1px solid var(--line); }
+}

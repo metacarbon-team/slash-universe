@@ -1,0 +1,79 @@
+/* The labs' sidebar (frames 15, 19, 20, 21, 22): pickers, settings rows of name, slider and value, and the actions at
+   the bottom. The sidebar and the piece being tuned (.lab-view) each sit in a panel of their own, a gap apart on the
+   tile's black, rather than butting up against each other. Load after stage.css. */
+:root { --side: 288px; --pad: 8px; --radius: 10px; --line: rgba(255, 255, 255, .08); --text: rgba(255, 255, 255, .9);
+  --dim: rgba(255, 255, 255, .5); --field: rgba(255, 255, 255, .05); }
+html, body { background: #000; }
+.lab-view { position: fixed; top: var(--pad); right: var(--pad); bottom: var(--pad); left: calc(var(--side) + 2 * var(--pad));
+  border-radius: var(--radius); overflow: hidden; isolation: isolate; }
+.lab-view::after { content: ""; position: absolute; inset: 0; z-index: 200; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--line); }                 /* the panel's edge, over whatever the piece draws */
+
+.side { position: fixed; left: var(--pad); top: var(--pad); bottom: var(--pad); width: var(--side); display: flex; flex-direction: column;
+  background: #0b0b0a; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  color: var(--text); font: 500 12px/1.2 "Inter", system-ui, sans-serif; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 14px 14px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .14) transparent; }
+.side section { padding: 12px 0 10px; border-bottom: 1px solid var(--line); }
+.side section:last-child { border-bottom: 0; }
+.side section[hidden], .row[hidden] { display: none; }
+.side h2 { margin: 0 0 8px; font: 500 11px/1 "Inter", system-ui, sans-serif; color: var(--dim); }
+
+/* Pickers: 2 columns by default; .tones fits five, .three fits three */
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.pick.tones { grid-template-columns: repeat(5, 1fr); }
+.pick.three { grid-template-columns: repeat(3, 1fr); }
+.pick + .pick { margin-top: 4px; }
+.row + .pick { margin-top: 8px; }
+.pick button { appearance: none; border: 1px solid transparent; background: var(--field); color: var(--dim); font: inherit; cursor: pointer;
+  height: 28px; padding: 0 8px; border-radius: 6px; text-align: left; transition: background-color .15s ease-out, color .15s ease-out; }
+.pick.tones button, .pick.three button { text-align: center; padding: 0; font-size: 11px; }
+.pick button:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.pick button[aria-checked="true"] { color: #fff; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .1); }
+
+/* A setting: name, slider, value. Changed ones show their name in white; double-click the name to reset it */
+.row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 50px; align-items: center; gap: 8px; height: 26px; }
+.row > span { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; user-select: none; }
+.row.set > span { color: #fff; }
+.row.color { grid-template-columns: 76px 22px minmax(0, 1fr); }
+.row.text { grid-template-columns: 76px minmax(0, 1fr); }
+/* An on/off setting: the name, and a switch at the row's end */
+.row.switch { grid-template-columns: 76px minmax(0, 1fr); }
+.row.switch button { justify-self: end; appearance: none; position: relative; width: 30px; height: 18px; padding: 0; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--field); cursor: pointer; transition: background-color .15s ease-out; }
+.row.switch button::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: rgba(255, 255, 255, .6); transition: transform .15s ease-out, background-color .15s ease-out; }
+.row.switch button[aria-checked="true"] { background: rgba(255, 255, 255, .85); }
+.row.switch button[aria-checked="true"]::after { transform: translateX(12px); background: #0a0a09; }
+.row.switch button:focus-visible { outline: 1.5px solid rgba(255, 255, 255, .5); outline-offset: 1px; }
+.row input[type="text"] { width: 100%; height: 22px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line);
+  background: var(--field); color: var(--text); font: 400 11px/1 "IBM Plex Mono", ui-monospace, monospace; outline: none; }
+.row input.val { text-align: right; }
+.row input:focus { border-color: rgba(255, 255, 255, .3); }
+.row input[type="color"] { width: 22px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: none; cursor: pointer; }
+.row input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.row input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 3px; }
+.row input[type="color"]::-moz-color-swatch { border: 0; border-radius: 3px; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; background: none; cursor: pointer; --p: 50%; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 2px;
+  background: linear-gradient(to right, rgba(255, 255, 255, .7) var(--p), rgba(255, 255, 255, .14) var(--p)); }
+input[type="range"]::-moz-range-track { height: 2px; border-radius: 2px;
+  background: linear-gradient(to right, rgba(255, 255, 255, .7) var(--p), rgba(255, 255, 255, .14) var(--p)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); }
+
+.actions { display: flex; gap: 6px; padding: 10px 14px 12px; border-top: 1px solid var(--line); }
+.actions button { flex: 1; appearance: none; height: 30px; border-radius: 7px; border: 1px solid var(--line); background: var(--field);
+  color: var(--text); font: inherit; cursor: pointer; transition: background-color .15s ease-out; }
+.actions button:hover { background: rgba(255, 255, 255, .1); }
+.actions button.primary { background: #f3f1ec; color: #0a0a09; border-color: transparent; }
+.actions button.primary:hover { background: #fff; }
+
+/* Portrait: the piece's panel on top, the settings' panel under it */
+@media (max-aspect-ratio: 1/1) {
+  .lab-view { left: var(--pad); bottom: calc(50% + var(--pad) / 2); }
+  .side { top: calc(50% + var(--pad) / 2); right: var(--pad); width: auto; }
+}

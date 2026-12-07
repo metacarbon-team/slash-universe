@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 · Focus lab</title>
+<link rel="stylesheet" href="../assets/stage.css">
+<link rel="stylesheet" href="../assets/lab.css">
+<link rel="stylesheet" href="../assets/universe.css">
+<style>
+  /* Focus lab: a camera lens over a showcase scene, with every setting in the sidebar. A sharp area around the focus
+     point, blur growing out to the ring (bokeh-like, with highlights that bloom into discs), lens distortion and colour
+     fringing growing towards the sides, colour shifts in the falloff, vignette, bloom, halation and grain. The Stack and
+     Card scenes take a background: their own, a showcase ground in a tone, or the liquid metal; a moving one redraws
+     the scene as it moves.
+     Drag the dot to move the focus, the ring to scale it, the end handles to size, turn and stretch it, the dashed ring
+     to size the sharp area; click anywhere else to focus there. Shift snaps the angle to 15°.
+     Renders with vgpu (WebGPU) only when something changes. Changed settings keep across reloads; Copy gives them as JSON. */
+  html, body { background: #0a0a09; }
+  #gpu, #flat { position: absolute; inset: 0; display: block; width: 100%; height: 100%; z-index: 1; }
+  /* The background sources, behind the preview: a showcase ground (assets/bg.js, read through Ground.backdrop) and the
+     liquid metal (assets/liquid-metal.js, copied in after each of its frames). Hidden unless picked, which also stops
+     them; when picked they sit under the opaque preview, so they still count as in view and keep moving */
+  .lab-view > .stage.ground { position: absolute; inset: 0; z-index: 0; }
+  #metalbg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; pointer-events: none; }
+  .focus-ui { z-index: 2; }
+  .side .note { margin: 0; color: var(--dim); line-height: 1.45; }
+  .row.switch > span { overflow: visible; }                       /* a switch's name can run past the name column */
+  /* A setting with a few choices: segments (up to three) or a menu, the height of the value fields */
+  .row.seg, .row.choice { grid-template-columns: 76px minmax(0, 1fr); }
+  .row .segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+  .row .segs button { appearance: none; height: 22px; padding: 0; border-radius: 5px; border: 1px solid transparent; background: var(--field);
+    color: var(--dim); font: 500 11px/1 "Inter", system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease-out, color .15s ease-out; }
+  .row .segs button:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+  .row .segs button[aria-checked="true"] { color: #fff; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .1); }
+  .row select { appearance: none; width: 100%; height: 22px; padding: 0 22px 0 6px; border-radius: 5px; border: 1px solid var(--line);
+    background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M.5.5 4 4 7.5.5' fill='none' stroke='%23fff' stroke-opacity='.5'/%3E%3C/svg%3E") no-repeat right 8px center;
+    color: var(--text); font: 500 11px/1 "Inter", system-ui, sans-serif; color-scheme: dark; outline: none; cursor: pointer; }
+  .row select:focus { border-color: rgba(255, 255, 255, .3); }
+
+  /* The handles over the preview, like Figma's radial gradient: crisp 1px lines with a dark edge so they read on light
+     and dark scenes, and generous hit areas */
+  .focus-ui { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; cursor: crosshair;
+    user-select: none; -webkit-user-select: none; }
+  .focus-ui .bg { fill: transparent; }
+  .focus-ui.bare #ring { display: none; }
+  .focus-ui .shade { fill: none; stroke: rgba(0, 0, 0, .38); stroke-width: 3; }
+  .focus-ui .line { fill: none; stroke: #fff; stroke-width: 1.25; }
+  .focus-ui .dash { stroke-dasharray: 3 4; }
+  .focus-ui .hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+  .focus-ui .shade, .focus-ui .line { pointer-events: none; transition: stroke-width .12s ease-out; }
+  #ring:has(.ring-hit:hover) .outer.line, .focus-ui.drag-r .outer.line { stroke-width: 2; }
+  #ring:has(.inner-hit:hover) .inner.line, .focus-ui.drag-i .inner.line { stroke-width: 2; }
+  .focus-ui .handle .grab { fill: transparent; }
+  .focus-ui .knob, .focus-ui .halo { transform-box: fill-box; transform-origin: center; transition: transform .12s ease-out; }
+  .focus-ui .halo { fill: rgba(0, 0, 0, .3); pointer-events: none; }
+  .focus-ui .knob { fill: #fff; stroke: rgba(10, 10, 9, .5); stroke-width: 1; pointer-events: none; }
+  .focus-ui .pip { fill: #0a0a09; pointer-events: none; }
+  .focus-ui .handle:hover .knob, .focus-ui .handle:hover .halo, .focus-ui .handle.on .knob, .focus-ui .handle.on .halo { transform: scale(1.25); }
+  .focus-ui.dragging, .focus-ui.dragging * { cursor: inherit !important; }
+</style>
+</head>
+<body>
+<div class="lab-view" id="view">
+  <!-- The first .stage on the page, so it's the one assets/bg.js runs (loaded only when a ground is picked). data-bg in
+       the markup keeps the page's Background switcher out of it. No vignette or grain: the lens adds its own -->
+  <div class="stage backdrop ground" id="ground" data-bg="glow" data-tone="silver" aria-hidden="true" hidden><div class="waves"></div></div>
+  <canvas id="metalbg" aria-hidden="true" hidden></canvas>
+  <canvas id="gpu"></canvas>
+  <svg class="focus-ui" id="ui" aria-label="Focus handles">
+    <rect class="bg" width="100%" height="100%"/>
+    <g id="ring">
+      <ellipse class="hit ring-hit" data-h="r"/>
+      <ellipse class="hit inner-hit" data-h="i"/>
+      <ellipse class="outer shade"/><ellipse class="outer line"/>
+      <ellipse class="inner shade dash"/><ellipse class="inner line dash"/>
+      <line class="axis-a shade"/><line class="axis-a line"/>
+      <line class="axis-b shade"/><line class="axis-b line"/>
+      <g class="handle" data-h="b" id="hb"><circle class="grab" r="14"/><circle class="halo" r="6.5"/><circle class="knob" r="4.5"/></g>
+      <g class="handle" data-h="a" id="ha"><circle class="grab" r="14"/><circle class="halo" r="6.5"/><circle class="knob" r="4.5"/></g>
+      <g class="handle" data-h="c" id="hc" style="cursor: move"><circle class="grab" r="16"/><circle class="halo" r="8"/><circle class="knob" r="6"/><circle class="pip" r="1.75"/></g>
+    </g>
+  </svg>
+</div>
+<!-- Reads the tones' colours for the card scenes -->
+<div class="stage" id="tone" data-tone="gold" hidden></div>
+
+<aside class="side" aria-label="Focus settings">
+  <div class="scroll" id="controls"></div>
+  <div class="actions"><button type="button" id="reset">Reset</button><button type="button" id="copy">Copy</button></div>
+</aside>
+
+<script src="../assets/card.js"></script>
+<script type="module">
+  import { start as startMetal, STACK_LAYOUT } from '../assets/metal.js';   // the stack's defaults; its renderer
+  // vgpu (https://vgpu.sh), pinned. No bundler here, so the shaders are prepared at runtime with prepareShader().
+  const VGPU = 'https://cdn.jsdelivr.net/npm/vgpu@0.6.0/+esm';
+  const PREPARE = 'https://cdn.jsdelivr.net/npm/@vgpu/wgsl@0.6.0/prepare/+esm';
+
+  const view = document.getElementById('view'), canvas = document.getElementById('gpu'), ui = document.getElementById('ui');
+  const probe = document.getElementById('tone'), box = document.getElementById('controls');
+  const KEY = 'slash-showcase-focus-lab';
+
+  // ── Settings ──
+  const num = (id, label, min, max, step, def) => ({ kind: 'num', id, label, min, max, step, def });
+  const GROUPS = [
+    ['Focus', [
+      num('x', 'X', 0, 1, .001, .369), num('y', 'Y', 0, 1, .001, .344),
+      num('w', 'Width', .02, 1.5, .001, 1.114), num('h', 'Height', .02, 1.5, .001, .553), num('angle', 'Angle', -180, 180, 1, -12),
+    ]],
+    ['Blur', [
+      num('blur', 'Blur', 0, 2, .01, 1.14), num('sharp', 'Sharp area', 0, .95, .01, .51), num('curve', 'Curve', .3, 3, .05, 1.8),
+      num('boost', 'Highlights', 0, 2, .01, 1.4), num('blades', 'Blades', 0, 9, 1, 7),
+      num('swirl', 'Swirl', 0, 1, .01, .74), num('cateye', 'Cat’s eye', 0, 1, .01, 1),
+    ]],
+    ['Lens', [num('distort', 'Distortion', -1, 1, .01, -.11), num('fringe', 'Fringing', 0, 2, .01, 2), num('axial', 'Bokeh rim', -1, 1, .01, -.72)]],
+    ['Colour', [
+      { kind: 'color', id: 'tintColor', label: 'Tint colour', def: '#ffae6b' }, num('tint', 'Tint', 0, 1, .01, .45),
+      num('hue', 'Hue shift', -180, 180, 1, 0), num('sat', 'Saturation', 0, 2, .01, .6),
+    ]],
+    ['Vignette', [num('vig', 'Amount', 0, 1, .01, 1), num('vigSize', 'Size', .2, 1.5, .01, 1.5), num('vigSoft', 'Softness', .05, 1.5, .01, .93)]],
+    ['Bloom', [
+      num('bloom', 'Bloom', 0, 2, .01, .6), num('thresh', 'Threshold', 0, 4, .01, .55), num('radius', 'Radius', .1, 2, .01, .92),
+      num('halation', 'Halation', 0, 2, .01, .89), num('streak', 'Streak', 0, 1, .01, .31),
+    ]],
+    ['Grain', [num('grain', 'Amount', 0, 1, .01, .67), num('grainSize', 'Size', .5, 4, .05, 1.2), num('grainColor', 'Colour', 0, 1, .01, .25)]],
+  ];
+  // The Stack scene's own settings (assets/metal.js STACK_LAYOUT), shown with it: how the stack is turned, how close
+  // the camera is, how big and where it sits in the view; its shape (how long, how much of each card shows past the
+  // next, how far apart they float, how much the path sways, bends and twists); and card to card (how far each leans,
+  // turns and moves from the one before)
+  // The showcase tones (assets/stage.css): the grounds' and the trails' colours
+  const BG_TONES = [['gold', 'Gold'], ['silver', 'Silver'], ['black', 'Black'], ['virtual', 'Virtual'], ['grey', 'Grey']];
+  const SL = STACK_LAYOUT, TL = SL.trails;
+  // A trails row: id 'trail' + its key in STACK_LAYOUT.trails, which holds its default; a choice of [value, label]
+  const tn = (key, label, min, max, step) => ({ ...num('trail' + key[0].toUpperCase() + key.slice(1), label, min, max, step, TL[key]), key });
+  const pick = (key, label, options) => ({ kind: 'pick', id: 'trail' + key[0].toUpperCase() + key.slice(1), label, options, def: TL[key], key });
+  const trailsOn = () => !!L.trails;
+  const STACK_GROUPS = [
+    ['Stack', [
+      num('stackTurn', 'Turn', -90, 90, 1, SL.turn[0]), num('stackTilt', 'Tilt', -60, 60, 1, SL.turn[1]), num('stackRoll', 'Roll', -90, 90, 1, SL.turn[2]),
+      num('stackDist', 'Distance', 400, 30000, 10, SL.persp), num('stackSize', 'Size', .2, 6, .01, SL.fit),
+      num('stackX', 'X', -2, 2, .005, SL.shift[0]), num('stackY', 'Y', -2, 2, .005, SL.shift[1]),
+    ]],
+    ['Shape', [
+      num('stackLength', 'Length', 120, 1200, 1, SL.length), num('stackSpread', 'Reveal', 3, 30, .05, SL.step),
+      num('stackGap', 'Gap', 0, 10, .05, SL.gap),
+      // The S's sway and bend, or the L: a stack that fell over and lies along the ground, then bends up and stands
+      { kind: 'bool', id: 'stackL', label: 'L shape', def: SL.shape === 'l' },
+      { ...num('stackSway', 'Sway', 0, 2, .01, SL.sway), when: () => !L.stackL }, { ...num('stackBend', 'Bend', 0, 2, .01, SL.bend), when: () => !L.stackL },
+      { ...num('stackCorner', 'Corner', 0, 1, .005, SL.corner), when: () => L.stackL }, { ...num('stackRadius', 'Radius', 1, 400, 1, SL.radius), when: () => L.stackL },
+      { ...num('stackAngle', 'Angle', 0, 180, 1, SL.angle), when: () => L.stackL },
+      num('stackTwist', 'Twist', -180, 180, 1, SL.twist),
+    ]],
+    ['Cards', [
+      { kind: 'bool', id: 'stackFirst', label: 'First on top', def: SL.first },
+      num('stackLean', 'Tilt', 0, 60, 1, SL.lean), num('stackSpin', 'Rotation', -90, 90, 1, SL.spin),
+      num('stackOffset', 'Offset', -3, 3, .05, SL.offset), num('stackFan', 'Fan', -180, 180, 1, SL.fan),
+      num('stackDrift', 'Drift', 0, 1, .01, SL.drift), num('stackScatter', 'Scatter', 0, 10, .1, SL.scatter),
+    ]],
+    // The mix: how much of each kind of card (%, of the six together)
+    ['Slash', [num('mixLinesGold', 'Gold', 0, 100, 1, SL.mix[0]), num('mixLinesSilver', 'Silver', 0, 100, 1, SL.mix[1]), num('mixLinesBlack', 'Black', 0, 100, 1, SL.mix[2])]],
+    ['Global', [num('mixPlatGold', 'Gold', 0, 100, 1, SL.mix[3]), num('mixPlatSilver', 'Silver', 0, 100, 1, SL.mix[4]), num('mixPlatBlack', 'Black', 0, 100, 1, SL.mix[5])]],
+    // Light trails beside the stack (STACK_LAYOUT.trails; each row's `key` is its option there): where the lines run,
+    // how they're lit, their colours. With them off, only the switch shows
+    ['Trails', [
+      { kind: 'bool', id: 'trails', label: 'Light trails', def: TL.on, key: 'on' },
+      { ...pick('sides', 'Sides', [['left', 'Left'], ['both', 'Both'], ['right', 'Right']]), when: trailsOn },
+      ...[tn('count', 'Lines', 1, 96, 1), tn('width', 'Width', 0, 600, 1), tn('distance', 'Distance', -40, 400, .5),
+        tn('height', 'Height', -200, 200, .5), tn('bank', 'Bank', -90, 90, 1), tn('before', 'Before', 0, 3000, 10), tn('after', 'After', 0, 3000, 10),
+        tn('wave', 'Wave', 0, 100, .5), tn('wavelength', 'Wavelength', 20, 2000, 10), tn('jitter', 'Jitter', 0, 1, .01)].map((r) => ({ ...r, when: trailsOn })),
+    ]],
+    ['Trail light', [
+      tn('thickness', 'Thickness', .2, 8, .05), tn('dash', 'Dash', 0, 100, .1), tn('gap', 'Gap', 0, 100, .1), tn('variety', 'Variety', 0, 1, .01),
+      tn('brightness', 'Brightness', 0, 6, .01), tn('glow', 'Glow', 0, 2, .01), tn('glowSize', 'Glow size', .5, 40, .5),
+      tn('flicker', 'Flicker', 0, 1, .01), tn('fadeIn', 'Fade in', 0, 3000, 10), tn('fadeOut', 'Fade out', 0, 3000, 10), tn('seed', 'Seed', 0, 99, 1),
+    ], trailsOn],
+    ['Trail colour', [
+      pick('palette', 'Palette', [...BG_TONES, ['slash', 'All tones'], ['custom', 'Custom']]),
+      ...TL.custom.map((c, i) => ({ kind: 'color', id: 'trailColor' + (i + 1), label: 'Colour ' + (i + 1), def: c, when: () => L.trailPalette === 'custom' })),
+      tn('bands', 'Bands', 1, 12, 1), tn('blend', 'Blend', 0, 1, .01), tn('core', 'Core', 0, 1, .01), tn('random', 'Random', 0, 1, .01),
+    ], trailsOn],
+  ];
+  const MIX_IDS = ['mixLinesGold', 'mixLinesSilver', 'mixLinesBlack', 'mixPlatGold', 'mixPlatSilver', 'mixPlatBlack'];   // STACK_KINDS' order
+  const STACK_ROWS = STACK_GROUPS.flatMap(([, rows]) => rows);
+  const STACK_IDS = new Set(STACK_ROWS.map((r) => r.id));
+  const ROWS = [...GROUPS.flatMap(([, rows]) => rows), ...STACK_ROWS];
+  const ROW = Object.fromEntries(ROWS.map((r) => [r.id, r]));
+  const FOCUS = new Set(['x', 'y', 'w', 'h', 'angle', 'sharp']);                       // drawn by the handles
+  const LAST = new Set(['fringe', 'vig', 'vigSize', 'vigSoft', 'grain', 'grainSize', 'grainColor']);     // last pass only
+  const SCENES = [['page', 'Page'], ['dark', 'Dark page'], ['photo', 'Photo'], ['card', 'Card'], ['black', 'Black card'], ['lights', 'Lights'], ['stack', 'Stack']];
+  // Each scene keeps its own focus (state.focus: the handles' settings it was left with); these scenes start elsewhere
+  // (the stack: a band across it at its middle card, so the cards nearer and farther blur, as past a focal plane)
+  const SCENE_FOCUS = { stack: { x: .469, y: .588, w: 1.5, h: .462, angle: 3, sharp: .15 } };
+
+  // What's behind the cards in the Stack and Card scenes: the scene's own (Plain), a showcase ground in a tone, or the
+  // liquid metal as tuned in its lab
+  const BGS = [['plain', 'Plain'], ['glow', 'Glow'], ['spot', 'Spotlight'], ['lines', 'Engraved'], ['particles', 'Particles'], ['metal', 'Liquid metal']];
+  const BG_SCENES = new Set(['stack', 'card', 'black']);
+  const isGround = (v) => v !== 'plain' && v !== 'metal';
+
+  let state = { scene: 'stack', bg: 'spot', tone: 'gold', handles: true, animate: false, set: {}, focus: {} };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.set) state = { ...state, ...s }; } catch (e) {}
+  if (!SCENES.some(([id]) => id === state.scene)) state.scene = 'stack';
+  if (!BGS.some(([id]) => id === state.bg)) state.bg = 'plain';
+  if (!BG_TONES.some(([id]) => id === state.tone)) state.tone = 'silver';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const defOf = (r) => (FOCUS.has(r.id) && SCENE_FOCUS[state.scene] && r.id in SCENE_FOCUS[state.scene] ? SCENE_FOCUS[state.scene][r.id] : r.def);
+  const look = () => Object.fromEntries(ROWS.map((r) => [r.id, r.id in state.set ? (r.kind === 'num' ? +state.set[r.id] : state.set[r.id]) : defOf(r)]));
+  // To another scene: this one's focus put away, that one's back (or its default)
+  function pickScene(id) {
+    if (id === state.scene) return;
+    const keep = {};
+    for (const k of FOCUS) if (k in state.set) { keep[k] = state.set[k]; delete state.set[k]; }
+    state.focus = { ...state.focus, [state.scene]: keep };
+    Object.assign(state.set, state.focus[id] || {});
+    state.scene = id;
+  }
+  let L = look();
+
+  // ── Scenes, drawn into a 2D canvas at the preview's size ──
+  // Slash tokens (src/vendor/design-system-v2), light and dark
+  const INK = {
+    light: { bg: '#f9f8f7', card: '#ffffff', line: '#e4e2dc', text: '#32312c', dim: '#6d685f', faint: '#958f82', gold: '#ad8c0c', green: '#24a632' },
+    dark: { bg: '#0f0f0e', card: '#181816', line: '#2c2b27', text: '#f3f1ec', dim: '#a29d92', faint: '#6d685f', gold: '#d4b53b', green: '#4cc35a' },
+  };
+  const ACCOUNTS = [['Operating', '$1,204,880.21'], ['Treasury', '$980,000.00'], ['Card spend', '$297,039.93']];
+  const TX = [
+    ['figma', 'Figma', 'Software · Nov 21', '−$1,240.00'],
+    ['amazon', 'Amazon Web Services', 'Cloud · Nov 20', '−$18,402.17'],
+    ['uber-eats', 'Uber Eats', 'Team lunch · Nov 20', '−$286.40'],
+    ['upwork', 'Upwork', 'Contractors · Nov 19', '−$4,950.00'],
+    ['adobe', 'Adobe', 'Software · Nov 18', '−$659.88'],
+  ];
+  const img = (src) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = src; return i.decode().then(() => i, () => null); };
+  const svgImg = (svg) => img('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+
+  // The balance page, as in frames/19-transition.html
+  function drawPage(g, W, H, ink, art) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = ink.bg; g.fillRect(0, 0, W, H);
+    const BW = 520, BH = 588;
+    const s = Math.min(W * .86 / BW, H * .88 / BH);
+    g.setTransform(s, 0, 0, s, (W - BW * s) / 2, (H - BH * s) / 2);
+    g.textBaseline = 'alphabetic';
+    const text = (t, x, y, font, c, align = 'left') => { g.font = font; g.fillStyle = c; g.textAlign = align; g.fillText(t, x, y); };
+    const box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = ink.card; g.fill(); g.strokeStyle = ink.line; g.lineWidth = 1; g.stroke(); };
+
+    if (art.wordmark) g.drawImage(art.wordmark, 0, 0, 72, 24);
+    text('Nov 23', BW, 17, '400 12px Inter', ink.faint, 'right');
+    text('Total balance', 0, 76, '450 13px Inter', ink.dim);
+    g.letterSpacing = '-1px';
+    text('$2,481,920.14', -1, 124, '600 42px Inter', ink.text);
+    g.letterSpacing = '0px';
+    text('+$184,203.50', 0, 150, '500 13px Inter', ink.green);
+    g.font = '500 13px Inter';
+    text('this month', g.measureText('+$184,203.50 ').width, 150, '450 13px Inter', ink.faint);
+
+    const cw = (BW - 2 * 12) / 3;
+    ACCOUNTS.forEach(([name, amount], i) => {
+      const x = i * (cw + 12);
+      box(x, 176, cw, 66, 10);
+      if (i === 1) { g.beginPath(); g.arc(x + 18, 199, 3, 0, Math.PI * 2); g.fillStyle = ink.gold; g.fill(); }
+      text(name, x + (i === 1 ? 28 : 14), 203, '450 12px Inter', ink.dim);
+      text(amount, x + 14, 227, '600 15px Inter', ink.text);
+    });
+
+    text('Recent activity', 0, 284, '600 14px Inter', ink.text);
+    text('View all', BW, 284, '500 12px Inter', ink.gold, 'right');
+    box(0, 300, BW, TX.length * 56, 12);
+    TX.forEach(([logo, name, sub, amount], i) => {
+      const y = 300 + i * 56;
+      if (i) { g.fillStyle = ink.line; g.fillRect(16, y, BW - 32, 1); }
+      const l = art.logos[logo];
+      g.save(); g.beginPath(); g.roundRect(16, y + 12, 32, 32, 8); g.clip();
+      if (l) g.drawImage(l, 16, y + 12, 32, 32); else { g.fillStyle = ink.line; g.fill(); }
+      g.restore();
+      text(name, 60, y + 25, '500 13.5px Inter', ink.text);
+      text(sub, 60, y + 43, '400 12px Inter', ink.faint);
+      text(amount, BW - 16, y + 33, '500 13.5px Inter', ink.text, 'right');
+    });
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  // The Platinum card on a soft pool of its tone's light, as in frames/19-transition.html (size: its width, of the view)
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function drawPool(g, W, H, tone, dim) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#0a0a09'; g.fillRect(0, 0, W, H);
+    const r = Math.max(W, H) * .62, pool = g.createRadialGradient(W * .5, H * .46, 0, W * .5, H * .46, r);
+    pool.addColorStop(0, rgba(tone.mid, .34 * dim)); pool.addColorStop(.4, rgba(tone.lo, .16 * dim)); pool.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = pool; g.fillRect(0, 0, W, H);
+  }
+  function drawCard(g, W, H, card, chip, size = .6) {
+    const cw = Math.min(W * size, H * size * 1018 / 642), ch = cw * 642 / 1018, x = (W - cw) / 2, y = (H - ch) / 2, rad = cw * .0354;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = cw * .09; g.shadowOffsetY = cw * .045;
+    g.beginPath(); g.roundRect(x, y, cw, ch, rad); g.fillStyle = '#111'; g.fill();
+    g.restore();
+    g.save(); g.beginPath(); g.roundRect(x, y, cw, ch, rad); g.clip();
+    if (card) g.drawImage(card, x, y, cw, ch);
+    if (chip) g.drawImage(chip, x + .112 * cw, y + .3458 * ch, .1248 * cw, .1527 * ch);
+    g.restore();
+    g.beginPath(); g.roundRect(x + .5, y + .5, cw - 1, ch - 1, rad); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; g.stroke();
+  }
+  // Small lights scattered behind the card: what turns into bokeh out of focus
+  function drawLights(g, W, H, tone) {
+    let s = 7;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const u = Math.min(W, H) / 900, cols = [tone.hi, tone.a1, tone.mid, tone.a2, [255, 244, 226]];
+    for (let i = 0; i < 150; i++) {
+      const x = rnd() * W, y = rnd() * H, r = (1.4 + Math.pow(rnd(), 5) * 7) * u * 1.5;
+      const c = cols[(rnd() * cols.length) | 0], a = .3 + rnd() * .7;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = rgba(c, a); g.fill();
+      g.beginPath(); g.arc(x, y, r * .55, 0, Math.PI * 2); g.fillStyle = `rgba(255,250,240,${a * .85})`; g.fill();
+    }
+  }
+  // The MacBook on a desk by a lamp (assets/mockups/scenes.js), filling the view
+  function drawPhoto(g, W, H, im) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    if (!im) return;
+    const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    g.drawImage(im, (W - w) * .42, (H - h) * .5, w, h);
+  }
+
+  // Tones' colours, read from stage.css
+  const cv = document.createElement('canvas').getContext('2d');
+  const parse = (c) => { cv.fillStyle = '#000'; cv.fillStyle = (c || '').trim() || '#000'; const s = cv.fillStyle;
+    return s[0] === '#' ? [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)) : (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); };
+  function readTone(t) {
+    probe.dataset.tone = t;
+    const cs = getComputedStyle(probe), v = (n) => parse(cs.getPropertyValue(n));
+    return { hi: v('--wv-hi'), mid: v('--wv-mid'), lo: v('--wv-lo'), a1: v('--wv-a1'), a2: v('--wv-a2') };
+  }
+  const TONE = Object.fromEntries(BG_TONES.map(([id]) => [id, readTone(id)]));
+  // The trails' palettes: a tone's colours, palest to deepest, or 'slash': warm to cool across the tones
+  const SLASH_PALETTE = [['gold', 'hi'], ['gold', 'a1'], ['gold', 'a2'], ['black', 'a2'], ['black', 'a1'], ['silver', 'a2'], ['silver', 'hi']];
+  const paletteOf = (p) => (p === 'custom' ? null : p === 'slash' ? SLASH_PALETTE.map(([t, k]) => TONE[t][k])
+    : ['hi', 'a1', 'mid', 'a2', 'lo'].map((k) => (TONE[p] || TONE.silver)[k]));
+
+  // A bent stack of silver Lines cards, rendered in 3D by assets/metal.js. That runs on its own GPU device, and textures
+  // don't cross devices, so it draws into a canvas of its own, copied in here right after it's drawn (in the same task,
+  // while the canvas still holds the frame). Started the first time the scene is picked; drawn only with the scene.
+  const stackCanvas = document.createElement('canvas');
+  let stackR = null, stackIn = null;
+  // The stack as last drawn, kept in a 2D canvas: a moving background repaints the scene often, and the stack only needs
+  // drawing again when it or the size changes
+  const stackCache = document.createElement('canvas');
+  let stackKey = '';
+  const stackLayout = () => ({ turn: [L.stackTurn, L.stackTilt, L.stackRoll], persp: L.stackDist, fit: L.stackSize,
+    shift: [L.stackX, L.stackY], length: L.stackLength, step: L.stackSpread, gap: L.stackGap, sway: L.stackSway, bend: L.stackBend, twist: L.stackTwist,
+    shape: L.stackL ? 'l' : 's', corner: L.stackCorner, radius: L.stackRadius, angle: L.stackAngle,
+    lean: L.stackLean, spin: L.stackSpin, offset: L.stackOffset, fan: L.stackFan, drift: L.stackDrift, scatter: L.stackScatter,
+    first: !!L.stackFirst, mix: MIX_IDS.map((id) => L[id]), trails: trailsLayout() });
+  // The trails rows into STACK_LAYOUT.trails, the palette resolved into colours (just the switch when they're off)
+  const TRAIL_ROWS = STACK_GROUPS.filter(([title]) => title.startsWith('Trail')).flatMap(([, rows]) => rows).filter((r) => r.key);
+  function trailsLayout() {
+    if (!L.trails) return { on: false };
+    return { ...Object.fromEntries(TRAIL_ROWS.map((r) => [r.key, r.kind === 'bool' ? !!L[r.id] : L[r.id]])),
+      custom: TL.custom.map((_, i) => L['trailColor' + (i + 1)]), colors: paletteOf(L.trailPalette) };
+  }
+  function drawStack(g, W, H) {
+    if (!paintBack(g, W, H)) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
+    if (!stackR) {
+      stackIn = stackIn || startMetal().then((r) => {
+        stackR = r.stack(stackCanvas, { layout: stackLayout() });
+        stackR.onready = () => { stackKey = ''; if (state.scene === 'stack') repaint(); };
+      }).catch((e) => console.warn('[focus lab] stack:', e && e.message ? e.message : e));
+      return;
+    }
+    const lay = stackLayout(), key = JSON.stringify(lay) + '|' + W + 'x' + H;
+    if (key !== stackKey) {
+      stackR.resize(W, H, { maxDpr: 1, maxPx: Infinity }).set({ view: [W, H], layout: lay });
+      if (stackR.draw()) {
+        if (stackCache.width !== W || stackCache.height !== H) { stackCache.width = W; stackCache.height = H; }
+        const c = stackCache.getContext('2d');
+        c.clearRect(0, 0, W, H); c.drawImage(stackCanvas, 0, 0, W, H);
+        stackKey = key;
+      }
+    }
+    if (stackKey) g.drawImage(stackCache, 0, 0, W, H);
+  }
+
+  // ── The background behind the cards ──
+  // A showcase ground: assets/bg.js runs the stage above (loaded the first time one is picked) and hands over a
+  // snapshot of it after each of its frames (up to 30 a second)
+  const groundEl = document.getElementById('ground'), metalCanvas = document.getElementById('metalbg');
+  let groundIn = null, back = null, groundSnap = null;
+  const script = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+  function useGround(on) {
+    groundEl.hidden = !on;                                          // hidden: bg.js sees it out of view and stops
+    if (!on) { if (back) { back.release(); back = null; } groundSnap = null; return; }
+    groundEl.dataset.bg = state.bg; groundEl.dataset.tone = state.tone;
+    groundIn = groundIn || script('../assets/fx.js').then(() => script('../assets/bg.js'));
+    groundIn.then(() => {
+      if (back || groundEl.hidden || !window.Ground) return;
+      back = Ground.backdrop({ scale: .75, onsnap(c) { groundSnap = c; repaintSoon(); } });
+    }, (e) => console.warn('[focus lab] ground:', e));
+  }
+  // The liquid metal as tuned in its lab (assets/liquid-metal.js), without its own grain and vignette (the lens has
+  // them). It runs on its own GPU device, so each frame is copied into a 2D canvas right after it's drawn
+  const metalCache = document.createElement('canvas');
+  let metal = null, metalIn = null, metalReady = false;
+  const metalLook = (m) => ({ ...m.readLook(), grain: 0, vignette: 0 });
+  function useMetal(on) {
+    metalCanvas.hidden = !on;                                       // hidden: it sees itself out of view and stops
+    if (!on) { if (metal) metal.play(false); return; }
+    metalIn = metalIn || import('../assets/liquid-metal.js').then((m) => {
+      metal = m.liquidMetal(metalCanvas, { look: metalLook(m), outDpr: 1.5, onframe(c) {
+        if (metalCache.width !== c.width || metalCache.height !== c.height) { metalCache.width = c.width; metalCache.height = c.height; }
+        metalCache.getContext('2d').drawImage(c, 0, 0);
+        metalReady = true; repaintSoon();
+      } });
+      metal.ready.catch((e) => console.warn('[focus lab] liquid metal:', e && e.message ? e.message : e));
+      return m;
+    });
+    metalIn.then((m) => { if (!metalCanvas.hidden) metal.set(metalLook(m)).play(true); });
+  }
+  function applyBg() {
+    const v = BG_SCENES.has(state.scene) ? state.bg : 'plain';
+    useGround(isGround(v));
+    useMetal(v === 'metal');
+  }
+  // Paints the picked background (for the scenes that take one); false when the scene keeps its own
+  function paintBack(g, W, H) {
+    if (!BG_SCENES.has(state.scene) || state.bg === 'plain') return false;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#0a0a09'; g.fillRect(0, 0, W, H);
+    const src = state.bg === 'metal' ? (metalReady ? metalCache : null) : groundSnap;
+    if (src) { g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, W, H); }
+    return true;
+  }
+
+  const scene = document.createElement('canvas');
+  const art = {};
+  function paintScene(W, H) {
+    if (scene.width !== W || scene.height !== H) { scene.width = W; scene.height = H; }
+    const g = scene.getContext('2d');
+    const a = art, id = state.scene;
+    if (id === 'stack') drawStack(g, W, H);
+    else if (id === 'page' || id === 'dark') drawPage(g, W, H, INK[id === 'page' ? 'light' : 'dark'], a.page[id === 'page' ? 'light' : 'dark']);
+    else if (id === 'photo') drawPhoto(g, W, H, a.photo);
+    else if (id === 'lights') { drawPool(g, W, H, TONE.gold, 1); drawLights(g, W, H, TONE.gold); drawCard(g, W, H, a.cards[0], a.chips[0], .46); }
+    else {
+      const k = id === 'card' ? 0 : 1;
+      if (!paintBack(g, W, H)) drawPool(g, W, H, k ? TONE.black : TONE.gold, k ? .7 : 1);
+      drawCard(g, W, H, a.cards[k], a.chips[k]);
+    }
+  }
+
+  // ── Shaders (WGSL). uv is top-left origin; @builtin(position) is in device px ──
+  const LENS = /* wgsl */`
+struct P {
+  res: vec2f,
+  center: vec2f,
+  radii: vec2f,
+  rot: vec2f,
+  blur: f32,
+  sharp: f32,
+  curve: f32,
+  boost: f32,
+  blades: f32,
+  swirl: f32,
+  cateye: f32,
+  distort: f32,
+  fit: f32,
+  axial: f32,
+  tint: f32,
+  hue: f32,
+  sat: f32,
+  tintColor: vec3f,
+}
+@group(0) @binding(0) var<uniform> p: P;
+@group(0) @binding(1) var scene: texture_2d<f32>;
+@group(0) @binding(2) var samp: sampler;
+
+const LW = vec3f(0.2126, 0.7152, 0.0722);
+
+// 8-bit scenes clip at white, so highlights get back some of the light they'd really carry (g: how much)
+fn expand(c: vec3f, g: f32) -> vec3f {
+  let s = smoothstep(0.6, 1.0, dot(c, LW));
+  return c * (1.0 + g * s * s);
+}
+fn ign(q: vec2f) -> f32 { return fract(52.9829189 * fract(dot(q, vec2f(0.06711056, 0.00583715)))); }
+fn hueRot(c: vec3f, a: f32) -> vec3f {
+  let k = vec3f(0.57735027);
+  let ca = cos(a);
+  return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
+}
+// Whether a tap counts for a colour whose disc is f of the full one (soft-edged)
+fn keep(rho: f32, f: f32) -> f32 { return select(1.0 - smoothstep(f - 0.12, f, rho), 1.0, f >= 0.999); }
+
+@fragment fn fs_main(@builtin(position) pos: vec4f, @location(0) uv: vec2f) -> @location(0) vec4f {
+  let asp = p.res.x / p.res.y;
+  // Distortion: barrel (positive) or pincushion (negative), growing towards the sides; fit keeps the corners filled
+  var c = uv - 0.5;
+  c.x *= asp;
+  let r2 = dot(c, c) / (0.25 * (asp * asp + 1.0));
+  var cd = c * (1.0 + p.distort * 0.3 * r2) * p.fit;
+  cd.x /= asp;
+  let suv = cd + 0.5;
+
+  // How far out of focus: 0 in the sharp area, 1 at the ring and beyond
+  let d = pos.xy - p.center;
+  let q = vec2f(dot(d, p.rot), dot(d, vec2f(-p.rot.y, p.rot.x)));
+  let e = length(q / p.radii);
+  let t = pow(clamp((e - p.sharp) / max(1.0 - p.sharp, 0.001), 0.0, 1.0), p.curve);
+  let rpx = p.blur * t;
+
+  // Only light brighter than what's around it counts as a light source (a lamp, not a white page)
+  let around = dot(textureSampleLevel(scene, samp, suv, 5.5).rgb, LW);
+  let gain = p.boost * 4.0 * (1.0 - smoothstep(0.25, 0.7, around));
+
+  var col: vec3f;
+  if (rpx < 0.5) {
+    col = expand(textureSampleLevel(scene, samp, suv, 0.0).rgb, gain);
+  } else {
+    // A disc of taps on a golden-angle spiral, turned per pixel so the pattern becomes fine noise; each tap reads a
+    // mip level wide enough to cover the gap to its neighbours
+    let n = u32(clamp(rpx * rpx * 0.35, 8.0, 64.0));
+    let nf = f32(n);
+    let lod = max(0.0, log2(rpx * 1.7725 / sqrt(nf)) - 0.35);
+    let rr = sqrt(r2);
+    let rd = select(vec2f(1.0, 0.0), normalize(c), r2 > 1e-6);
+    let td = vec2f(-rd.y, rd.x);
+    let squash = 1.0 - p.cateye * 0.55 * smoothstep(0.15, 1.0, rr);   // cat's eye: discs clipped along the radius
+    let stretch = 1.0 + p.swirl * 0.9 * smoothstep(0.1, 1.0, rr);     // swirl: discs drawn out around the centre
+    let fg = 1.0 - max(p.axial, 0.0) * 0.3;                          // bokeh rim: magenta around green, or the reverse
+    let fm = 1.0 - max(-p.axial, 0.0) * 0.3;
+    let seg = 6.2831853 / max(p.blades, 3.0);
+    let spin = ign(pos.xy) * 6.2831853;
+    var acc = vec3f(0.0);
+    var ws = vec3f(0.0);
+    for (var i = 0u; i < n; i++) {
+      let fi = f32(i) + 0.5;
+      let rho = sqrt(fi / nf);
+      let th = fi * 2.3999632 + spin;
+      var rad = rho;
+      if (p.blades >= 3.0) {                                        // aperture blades: a polygon instead of a circle
+        let a = th - floor(th / seg) * seg - 0.5 * seg;
+        rad = rho * cos(0.5 * seg) / cos(a);
+      }
+      let o = vec2f(cos(th), sin(th)) * rad;
+      let s = rd * dot(o, rd) * squash + td * dot(o, td) * stretch;
+      let v = expand(textureSampleLevel(scene, samp, suv + s * rpx / p.res, lod).rgb, gain);
+      let w = vec3f(keep(rho, fm), keep(rho, fg), keep(rho, fm));
+      acc += v * w;
+      ws += w;
+    }
+    col = acc / max(ws, vec3f(1e-4));
+  }
+
+  // Colour in the falloff: the hue turns, saturation changes and a tint comes in as focus falls away
+  col = max(hueRot(col, p.hue * t), vec3f(0.0));
+  let y = dot(col, LW);
+  col = max(mix(vec3f(y), col, mix(1.0, p.sat, t)), vec3f(0.0));
+  col *= mix(vec3f(1.0), p.tintColor, p.tint * t);
+  return vec4f(col, 1.0);
+}`;
+
+  // Bloom, step 1: the light over the threshold, at a quarter of the size (4 taps cover each 4 × 4 block)
+  const BRIGHT = /* wgsl */`
+struct P { texel: vec2f, thresh: f32, knee: f32 }
+@group(0) @binding(0) var<uniform> p: P;
+@group(0) @binding(1) var src: texture_2d<f32>;
+@group(0) @binding(2) var samp: sampler;
+
+@fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
+  let o = p.texel;
+  var c = textureSampleLevel(src, samp, uv + vec2f(-o.x, -o.y), 0.0).rgb
+        + textureSampleLevel(src, samp, uv + vec2f(o.x, -o.y), 0.0).rgb
+        + textureSampleLevel(src, samp, uv + vec2f(-o.x, o.y), 0.0).rgb
+        + textureSampleLevel(src, samp, uv + vec2f(o.x, o.y), 0.0).rgb;
+  c *= 0.25;
+  let y = dot(c, vec3f(0.2126, 0.7152, 0.0722));
+  var s = clamp(y - p.thresh + p.knee, 0.0, 2.0 * p.knee);
+  s = s * s / (4.0 * p.knee + 1e-5);
+  return vec4f(c * (max(s, y - p.thresh) / max(y, 1e-5)), 1.0);
+}`;
+
+  // Bloom, step 2: a gaussian along one direction (run across, then down)
+  const BLUR = /* wgsl */`
+struct P { dir: vec2f, sigma: f32, gap: f32 }
+@group(0) @binding(0) var<uniform> p: P;
+@group(0) @binding(1) var src: texture_2d<f32>;
+@group(0) @binding(2) var samp: sampler;
+
+@fragment fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
+  var acc = textureSampleLevel(src, samp, uv, 0.0).rgb;
+  var ws = 1.0;
+  for (var i = 1; i <= 16; i++) {
+    let x = f32(i) * p.gap;
+    let w = exp(-0.5 * x * x / (p.sigma * p.sigma));
+    acc += (textureSampleLevel(src, samp, uv + p.dir * x, 0.0).rgb + textureSampleLevel(src, samp, uv - p.dir * x, 0.0).rgb) * w;
+    ws += 2.0 * w;
+  }
+  return vec4f(acc / ws, 1.0);
+}`;
+
+  // Last pass: colour fringing, bloom and halation, vignette, highlights back into range, grain
+  const FINISH = /* wgsl */`
+struct P {
+  res: vec2f,
+  fringe: f32,
+  bloom: f32,
+  halation: f32,
+  vig: f32,
+  vigSize: f32,
+  vigSoft: f32,
+  grain: f32,
+  grainSize: f32,
+  grainColor: f32,
+  seed: f32,
+}
+@group(0) @binding(0) var<uniform> p: P;
+@group(0) @binding(1) var src: texture_2d<f32>;
+@group(0) @binding(2) var glow: texture_2d<f32>;
+@group(0) @binding(3) var samp: sampler;
+
+const LW = vec3f(0.2126, 0.7152, 0.0722);
+
+// Highlights back into range: unchanged below 0.9, a soft shoulder above it, and light far past white goes white
+fn shoulder(c: vec3f) -> vec3f {
+  let y = dot(c, LW);
+  if (y <= 0.9) { return c; }
+  let t = 0.9 + 0.1 * (1.0 - exp((0.9 - y) / 0.1));
+  return mix(c * (t / y), vec3f(t), clamp((y - 1.0) / 3.0, 0.0, 1.0));
+}
+fn srgb(c: vec3f) -> vec3f {
+  return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308));
+}
+fn hash(q: vec2i, s: u32) -> f32 {
+  var h = (u32(q.x) * 1597334677u) ^ (u32(q.y) * 3812015801u) ^ (s * 2654435769u);
+  h = h ^ (h >> 16u); h = h * 2246822519u; h = h ^ (h >> 13u); h = h * 3266489917u; h = h ^ (h >> 16u);
+  return f32(h) / 4294967295.0;
+}
+fn vnoise(x: vec2f, s: u32) -> f32 {
+  let i = vec2i(floor(x));
+  let f = fract(x);
+  let u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i, s), hash(i + vec2i(1, 0), s), u.x), mix(hash(i + vec2i(0, 1), s), hash(i + vec2i(1, 1), s), u.x), u.y);
+}
+fn ign(q: vec2f) -> f32 { return fract(52.9829189 * fract(dot(q, vec2f(0.06711056, 0.00583715)))); }
+
+@fragment fn fs_main(@builtin(position) pos: vec4f, @location(0) uv: vec2f) -> @location(0) vec4f {
+  let asp = p.res.x / p.res.y;
+  var c = uv - 0.5;
+  c.x *= asp;
+  let r2 = dot(c, c) / (0.25 * (asp * asp + 1.0));
+
+  // Colour fringing: each colour comes through the lens at a slightly different size, more so towards the edges
+  let f = p.fringe * 0.008 * r2;
+  var col = vec3f(
+    textureSampleLevel(src, samp, 0.5 + (uv - 0.5) * (1.0 - f), 0.0).r,
+    textureSampleLevel(src, samp, uv, 0.0).g,
+    textureSampleLevel(src, samp, 0.5 + (uv - 0.5) * (1.0 + f), 0.0).b);
+
+  // Bloom, and halation: a warm red glow around bright light, showing where it's darker around it
+  let b = textureSampleLevel(glow, samp, uv, 0.0).rgb;
+  let dark = 1.0 - smoothstep(0.05, 0.9, dot(col, LW));
+  col += b * p.bloom + dot(b, LW) * vec3f(1.0, 0.32, 0.12) * (p.halation * dark);
+
+  col *= 1.0 - p.vig * smoothstep(p.vigSize, p.vigSize + p.vigSoft, sqrt(r2));
+
+  var s = srgb(clamp(shoulder(col), vec3f(0.0), vec3f(1.0)));
+
+  // Grain: finest in the midtones, mono or coloured, at its own size
+  if (p.grain > 0.0) {
+    let g = pos.xy / p.grainSize;
+    let sd = u32(p.seed);
+    let mono = vnoise(g, sd) + vnoise(g * 1.93 + 17.0, sd + 7u) - 1.0;
+    let chroma = vec3f(vnoise(g, sd + 31u), vnoise(g, sd + 57u), vnoise(g, sd + 83u)) * 2.0 - 1.0;
+    let ys = dot(s, LW);
+    s += mix(vec3f(mono), chroma, p.grainColor) * (p.grain * 0.14 * (0.3 + 2.8 * ys * (1.0 - ys)));
+  }
+  s += (ign(pos.xy) - 0.5) / 255.0;                                 // dither, so gradients don't band
+  return vec4f(s, 1.0);
+}`;
+
+  // ── GPU ──
+  let V = null, gpu = null, surf = null, lensT, bloomA, bloomB, sceneTex = null, fx = {}, lin;
+  let W = 0, H = 0, qW = 1, qH = 1, ready = false, seed = 1;
+  const toLin = (v) => (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+  function tintLin() {
+    const c = parse(L.tintColor).map((v) => toLin(v / 255)), y = Math.max(.05, .2126 * c[0] + .7152 * c[1] + .0722 * c[2]);
+    return c.map((v) => v / y);                                     // the tint keeps brightness
+  }
+  // The settings into the shaders
+  function applyLook() {
+    if (!ready) return;
+    const m = Math.min(W, H), a = L.angle * Math.PI / 180, k = L.distort * .3;
+    fx.lens.set({ p: {
+      res: [W, H], center: [L.x * W, L.y * H], radii: [Math.max(1, L.w * m), Math.max(1, L.h * m)], rot: [Math.cos(a), Math.sin(a)],
+      blur: L.blur * .03 * m, sharp: L.sharp, curve: L.curve, boost: L.boost, blades: L.blades, swirl: L.swirl, cateye: L.cateye,
+      distort: L.distort, fit: 1 / (1 + Math.max(k, 0)), axial: L.axial, tint: L.tint, hue: L.hue * Math.PI / 180, sat: L.sat,
+      tintColor: tintLin(),
+    } });
+    fx.bright.set({ p: { texel: [1 / W, 1 / H], thresh: L.thresh, knee: Math.max(.05, L.thresh * .5) } });
+    fx.finish.set({ p: {
+      res: [W, H], fringe: L.fringe, bloom: L.bloom, halation: L.halation,
+      vig: L.vig, vigSize: L.vigSize, vigSoft: L.vigSoft, grain: L.grain, grainSize: L.grainSize, grainColor: L.grainColor, seed,
+    } });
+  }
+  // The scene into a mipmapped texture (each level drawn from the last), so wide blur can read wide texels
+  const mips = [];
+  function upload() {
+    const levels = Math.min(8, Math.floor(Math.log2(Math.max(W, H))) + 1);
+    if (!sceneTex || sceneTex.size[0] !== W || sceneTex.size[1] !== H) {
+      const old = sceneTex;
+      sceneTex = V.texture(gpu, { kind: '2d', size: [W, H], format: 'rgba8unorm-srgb', mipLevelCount: levels,
+        usage: ['texture_binding', 'copy_dst', 'render_attachment'], label: 'scene' });
+      fx.lens.set({ scene: sceneTex });
+      if (old) old.destroy();
+    }
+    let src = scene;
+    for (let l = 0; l < levels; l++) {
+      const w = Math.max(1, W >> l), h = Math.max(1, H >> l);
+      if (l) {
+        const c = mips[l] || (mips[l] = document.createElement('canvas'));
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h);
+        src = c;
+      }
+      gpu.gpu.queue.copyExternalImageToTexture({ source: src }, { texture: sceneTex.gpu, mipLevel: l }, [w, h]);
+    }
+  }
+  // level 2: every pass; 1: the last pass only (vignette, fringing, grain)
+  function render(level) {
+    if (!ready) return;
+    const bloomOn = L.bloom > 0 || L.halation > 0;
+    const m = Math.min(qW, qH), sigma = Math.max(.6, L.radius * m * .05);
+    const sx = sigma * (1 + L.streak * 5), sy = sigma * (1 - L.streak * .65);
+    V.frame(gpu, (f) => {
+      if (level > 1) {
+        f.pass(lensT, fx.lens);
+        if (bloomOn) {
+          f.pass(bloomA, fx.bright);
+          fx.blur.set({ src: bloomA, p: { dir: [1 / qW, 0], sigma: sx, gap: Math.max(.75, sx * 3 / 16) } });
+          f.pass(bloomB, fx.blur);
+          fx.blur.set({ src: bloomB, p: { dir: [0, 1 / qH], sigma: sy, gap: Math.max(.75, sy * 3 / 16) } });
+          f.pass(bloomA, fx.blur);
+        }
+      }
+      f.pass(surf, fx.finish);
+    });
+  }
+
+  async function startGpu() {
+    if (!navigator.gpu) throw new Error('WebGPU is not available');
+    const [lib, { prepareShader }] = await Promise.all([import(VGPU), import(PREPARE)]);
+    V = lib;
+    gpu = await V.init();
+    gpu.onError((e) => console.error('[focus lab]', e));
+    lin = V.sampler(gpu, { magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
+    surf = V.surface(gpu, canvas, { size: [Math.max(1, W), Math.max(1, H)], alphaMode: 'opaque', label: 'focus' });
+    lensT = V.target(gpu, { size: [Math.max(1, W), Math.max(1, H)], format: 'rgba16float', label: 'lens' });
+    bloomA = V.target(gpu, { size: [qW, qH], format: 'rgba16float', label: 'bloom-a' });
+    bloomB = V.target(gpu, { size: [qW, qH], format: 'rgba16float', label: 'bloom-b' });
+    fx.lens = V.effect(gpu, prepareShader(LENS), { label: 'lens', set: { samp: lin } });
+    fx.bright = V.effect(gpu, prepareShader(BRIGHT), { label: 'bright', set: { src: lensT, samp: lin } });
+    fx.blur = V.effect(gpu, prepareShader(BLUR), { label: 'blur', set: { src: bloomA, samp: lin } });
+    fx.finish = V.effect(gpu, prepareShader(FINISH), { label: 'finish', set: { src: lensT, glow: bloomA, samp: lin } });
+  }
+
+  // Device px: the screen's, at most 1.5, and less on big views (about 2.6 MP at most; the blur reads a lot)
+  function size() {
+    const w = view.clientWidth || 1, h = view.clientHeight || 1;
+    const px = Math.min(1.5, devicePixelRatio || 1, Math.sqrt(2.6e6 / (w * h)));
+    const nw = Math.max(2, Math.round(w * px)), nh = Math.max(2, Math.round(h * px));
+    if (nw === W && nh === H) return false;
+    W = nw; H = nh; qW = Math.max(1, Math.ceil(W / 4)); qH = Math.max(1, Math.ceil(H / 4));
+    if (ready) { surf.resize([W, H]); lensT.resize([W, H]); bloomA.resize([qW, qH]); bloomB.resize([qW, qH]); }
+    return true;
+  }
+
+  // ── When to draw: on a change, or for moving grain; never while the tab is hidden or the frame offscreen ──
+  let dirty = 0, raf = 0, visible = !document.hidden, onscreen = true, ticker = 0;
+  function tick() {
+    raf = 0;
+    if (!visible || !dirty) return;
+    const level = dirty; dirty = 0;
+    render(level);
+  }
+  function invalidate(level = 2) {
+    dirty = Math.max(dirty, level);
+    if (!raf && visible) raf = requestAnimationFrame(tick);
+  }
+  function grainClock() {
+    const on = ready && visible && state.animate && L.grain > 0;
+    if (on && !ticker) ticker = setInterval(() => { seed = (seed % 9973) + 1; fx.finish.set({ p: { seed } }); invalidate(1); }, 1000 / 24);
+    if (!on && ticker) { clearInterval(ticker); ticker = 0; }
+  }
+  function setVisible() {
+    visible = onscreen && !document.hidden;
+    if (visible && dirty && !raf) raf = requestAnimationFrame(tick);
+    grainClock();
+  }
+  document.addEventListener('visibilitychange', setVisible);
+  new IntersectionObserver(([e]) => { onscreen = e.isIntersecting; setVisible(); }).observe(document.documentElement);
+
+  // ── Handles ──
+  const $ = (s) => ui.querySelector(s), all = (s) => ui.querySelectorAll(s);
+  const ringG = $('#ring'), ha = $('#ha'), hb = $('#hb'), hc = $('#hc');
+  const deg = (r) => r * 180 / Math.PI;
+  // A resize cursor along a direction (degrees, y down)
+  function along(d) {
+    const a = ((d % 180) + 180) % 180;
+    return a < 22.5 || a >= 157.5 ? 'ew-resize' : a < 67.5 ? 'nwse-resize' : a < 112.5 ? 'ns-resize' : 'nesw-resize';
+  }
+  const geo = () => { const w = view.clientWidth, h = view.clientHeight; return { w, h, m: Math.min(w, h), cx: L.x * w, cy: L.y * h }; };
+  function drawUI() {
+    const { m, cx, cy } = geo(), rx = Math.max(3, L.w * m), ry = Math.max(3, L.h * m);
+    ringG.setAttribute('transform', `translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${L.angle})`);
+    all('.outer, .ring-hit').forEach((el) => { el.setAttribute('rx', rx); el.setAttribute('ry', ry); });
+    const sharp = L.sharp > .015;
+    all('.inner, .inner-hit').forEach((el) => { el.setAttribute('rx', rx * L.sharp); el.setAttribute('ry', ry * L.sharp); el.style.display = sharp ? '' : 'none'; });
+    all('.axis-a').forEach((el) => { el.setAttribute('x2', rx); });
+    all('.axis-b').forEach((el) => { el.setAttribute('y2', ry); });
+    ha.setAttribute('transform', `translate(${rx} 0)`);
+    hb.setAttribute('transform', `translate(0 ${ry})`);
+    ha.style.cursor = along(L.angle);
+    hb.style.cursor = along(L.angle + 90);
+    ui.classList.toggle('bare', !state.handles);
+  }
+  const local = (e) => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const clampTo = (r, v) => Math.min(r.max, Math.max(r.min, v));
+  function put(vals) {                                              // from a drag: set the values, keep the rows in step
+    for (const [id, v] of Object.entries(vals)) { const r = ROW[id]; state.set[id] = fmt(r, clampTo(r, v)); }
+    L = look();
+    Object.keys(vals).forEach((id) => show(ROW[id]));
+    drawUI(); applyLook(); invalidate(2);
+  }
+  let drag = null;
+  ui.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const el = e.target.closest('[data-h]'), kind = el && state.handles ? el.dataset.h : 'bg';
+    const [px, py] = local(e), { w, h, cx, cy } = geo();
+    drag = { kind, id: e.pointerId, from: { ...L }, start: Math.hypot(px - cx, py - cy) || 1, dx: px - cx, dy: py - cy };
+    if (kind === 'bg') { drag.kind = 'c'; drag.dx = drag.dy = 0; put({ x: px / w, y: py / h }); }   // click to focus there
+    ui.setPointerCapture(e.pointerId);
+    ui.classList.add('dragging', 'drag-' + drag.kind);
+    ui.style.cursor = drag.kind === 'c' ? 'move' : el ? getComputedStyle(el).cursor : 'move';
+    if (el && el.classList.contains('handle')) el.classList.add('on');
+    e.preventDefault();
+  });
+  ui.addEventListener('pointermove', (e) => {
+    const [px, py] = local(e), { w, h, m, cx, cy } = geo(), vx = px - cx, vy = py - cy;
+    if (!drag) {                                                    // the ring's cursor follows where on it you are
+      const el = e.target.closest('.ring-hit, .inner-hit');
+      if (el) el.style.cursor = along(deg(Math.atan2(vy, vx)));
+      return;
+    }
+    if (e.pointerId !== drag.id) return;
+    const snap = (a) => (e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a));
+    if (drag.kind === 'c') put({ x: (px - drag.dx) / w, y: (py - drag.dy) / h });
+    else if (drag.kind === 'a') put({ w: Math.hypot(vx, vy) / m, angle: snap(deg(Math.atan2(vy, vx))) });
+    else if (drag.kind === 'b') { const a = L.angle * Math.PI / 180; put({ h: Math.abs(-vx * Math.sin(a) + vy * Math.cos(a)) / m }); }
+    else if (drag.kind === 'r') { const k = Math.hypot(vx, vy) / drag.start; put({ w: drag.from.w * k, h: drag.from.h * k }); }
+    else if (drag.kind === 'i') {
+      const a = L.angle * Math.PI / 180, qx = vx * Math.cos(a) + vy * Math.sin(a), qy = -vx * Math.sin(a) + vy * Math.cos(a);
+      put({ sharp: Math.hypot(qx / (L.w * m), qy / (L.h * m)) });
+    }
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    ui.classList.remove('dragging', 'drag-' + drag.kind); ui.style.cursor = '';
+    all('.handle.on').forEach((el) => el.classList.remove('on'));
+    drag = null; save();
+  }
+  ui.addEventListener('pointerup', endDrag);
+  ui.addEventListener('pointercancel', endDrag);
+  ui.addEventListener('lostpointercapture', endDrag);
+
+  // ── Sidebar ──
+  const dec = (step) => (String(step).split('.')[1] || '').length;
+  const fmt = (r, v) => String(+(+v).toFixed(dec(r.step)));
+  function rowHTML(r) {
+    const head = `<span title="Double-click to reset">${r.label}</span>`;
+    if (r.kind === 'color') return `<div class="row color" data-id="${r.id}">${head}<input type="color" aria-label="${r.label}"><input type="text" aria-label="${r.label} hex" spellcheck="false"></div>`;
+    if (r.kind === 'bool') return `<div class="row switch" data-id="${r.id}">${head}<button type="button" role="switch" aria-label="${r.label}"></button></div>`;
+    if (r.kind === 'pick') return r.options.length <= 3                // a few choices: segments; more: a menu
+      ? `<div class="row seg" data-id="${r.id}">${head}<div class="segs" role="radiogroup" aria-label="${r.label}">` +
+        r.options.map(([v, l]) => `<button type="button" role="radio" data-v="${v}">${l}</button>`).join('') + '</div></div>'
+      : `<div class="row choice" data-id="${r.id}">${head}<select aria-label="${r.label}">` +
+        r.options.map(([v, l]) => `<option value="${v}">${l}</option>`).join('') + '</select></div>';
+    const a = `min="${r.min}" max="${r.max}" step="${r.step}"`;
+    return `<div class="row" data-id="${r.id}">${head}<input type="range" ${a} aria-label="${r.label}"><input type="text" class="val" inputmode="decimal" spellcheck="false" aria-label="${r.label} value"></div>`;
+  }
+  const toggle = (id, label) => `<div class="row switch"><span>${label}</span><button type="button" role="switch" id="${id}" aria-label="${label}"></button></div>`;
+  box.innerHTML = '<section id="note" hidden><p class="note"></p></section>' +
+    `<section><h2>Scene</h2><div class="pick three" role="radiogroup" aria-label="Scene" data-pick="scene">` +
+    SCENES.map(([id, label]) => `<button type="button" role="radio" data-v="${id}">${label}</button>`).join('') + '</div></section>' +
+    `<section id="bgsec"><h2>Background</h2><div class="pick three" role="radiogroup" aria-label="Background" data-pick="bg">` +
+    BGS.map(([id, label]) => `<button type="button" role="radio" data-v="${id}">${label}</button>`).join('') + '</div>' +
+    `<div class="pick tones" role="radiogroup" aria-label="Tone" data-pick="tone" id="bgtone">` +
+    BG_TONES.map(([id, label]) => `<button type="button" role="radio" data-v="${id}">${label}</button>`).join('') + '</div></section>' +
+    STACK_GROUPS.map(([title, rows], i) => `<section data-scene="stack" data-group="${i}"><h2>${title}</h2>${rows.map(rowHTML).join('')}</section>`).join('') +
+    GROUPS.map(([title, rows]) => `<section><h2>${title}</h2>` +
+      (title === 'Focus' ? toggle('handles', 'Handles') : title === 'Grain' ? toggle('animate', 'Animate') : '') +
+      rows.map(rowHTML).join('') + '</section>').join('');
+  const rowEl = new Map(ROWS.map((r) => [r, box.querySelector(`.row[data-id="${r.id}"]`)]));
+  const switches = { handles: document.getElementById('handles'), animate: document.getElementById('animate') };
+
+  function show(r) {
+    const el = rowEl.get(r), v = L[r.id];
+    if (r.when) el.hidden = !r.when();                              // rows that only count with another setting
+    el.classList.toggle('set', r.id in state.set);
+    if (r.kind === 'color') { el.children[1].value = v; if (document.activeElement !== el.children[2]) el.children[2].value = v; return; }
+    if (r.kind === 'bool') { el.children[1].setAttribute('aria-checked', String(!!v)); return; }
+    if (r.kind === 'pick') {
+      el.querySelectorAll('.segs button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === v)));
+      const s = el.querySelector('select'); if (s) s.value = v;
+      return;
+    }
+    const range = el.children[1], val = el.children[2];
+    range.value = v; range.style.setProperty('--p', ((v - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
+    if (document.activeElement !== val) val.value = fmt(r, v);
+  }
+  function refresh() {
+    for (const k of ['scene', 'bg', 'tone']) box.querySelectorAll(`[data-pick="${k}"] button`).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === state[k])));
+    showGroups();
+    document.getElementById('bgsec').hidden = !BG_SCENES.has(state.scene);
+    document.getElementById('bgtone').style.display = isGround(state.bg) ? '' : 'none';   // a .pick is a grid: [hidden] won't do
+    for (const [k, b] of Object.entries(switches)) b.setAttribute('aria-checked', String(!!state[k]));
+    ROWS.forEach(show);
+  }
+  // A scene's own groups show with it, unless the group only counts with another setting (STACK_GROUPS' third item)
+  function showGroups() {
+    box.querySelectorAll('section[data-scene]').forEach((s) => {
+      const g = STACK_GROUPS[+s.dataset.group];
+      s.hidden = s.dataset.scene !== state.scene || !!(g && g[2] && !g[2]());
+    });
+  }
+  function change(r, v) {                                           // v undefined: back to the default
+    if (v === undefined) delete state.set[r.id]; else state.set[r.id] = v;
+    save(); L = look(); show(r);
+    ROWS.forEach((x) => x.when && show(x));
+    showGroups();
+    if (STACK_IDS.has(r.id)) { repaintSoon(); return; }
+    if (FOCUS.has(r.id)) drawUI();
+    applyLook(); invalidate(LAST.has(r.id) ? 1 : 2);
+    if (r.id === 'grain') grainClock();
+  }
+
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.pick button');
+    if (b) {
+      const k = b.parentElement.dataset.pick;
+      if (k === 'scene') pickScene(b.dataset.v); else state[k] = b.dataset.v;
+      save(); L = look(); refresh(); drawUI(); applyLook(); applyBg(); repaint(); return;
+    }
+    const seg = e.target.closest('.segs button');                    // a setting's choice
+    if (seg) { const r = rowOf(seg), v = seg.dataset.v; change(r, v === r.def ? undefined : v); return; }
+    const s = e.target.closest('[role="switch"]');
+    const r = s && rowOf(s);                                         // a setting's switch, or the view's own
+    if (r) { const v = !L[r.id]; change(r, v === r.def ? undefined : v); return; }
+    if (s) { state[s.id] = !state[s.id]; save(); refresh(); drawUI(); grainClock(); }
+  });
+  const rowOf = (el) => { const row = el.closest('.row'); return row && ROWS.find((r) => r.id === row.dataset.id); };
+  box.addEventListener('input', (e) => {
+    const t = e.target, r = rowOf(t); if (!r) return;
+    if (r.kind === 'pick') { if (t.tagName === 'SELECT') change(r, t.value === r.def ? undefined : t.value); return; }
+    if (r.kind === 'color') {
+      const v = t.type === 'color' ? t.value : t.value.trim();
+      if (/^#?[0-9a-f]{6}$/i.test(v)) change(r, (v[0] === '#' ? v : '#' + v).toLowerCase());
+      return;
+    }
+    const v = parseFloat(t.value.replace(',', '.'));
+    if (Number.isFinite(v)) change(r, fmt(r, clampTo(r, v)));      // typed values keep to the slider's range
+  });
+  box.addEventListener('change', (e) => { const r = rowOf(e.target); if (r) show(r); });
+  box.addEventListener('dblclick', (e) => { if (e.target.matches('.row > span')) { const r = rowOf(e.target); if (r) change(r, undefined); } });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    state.set = {}; state.focus = {}; save(); L = look(); refresh(); drawUI(); applyLook(); invalidate(2); grainClock();
+    if (state.scene === 'stack') repaint();
+  });
+  document.getElementById('copy').addEventListener('click', (e) => {
+    const out = JSON.stringify({ scene: state.scene, bg: state.bg, tone: state.tone, ...L }, null, 2);
+    const btn = e.currentTarget, done = () => { btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1400); };
+    const fallbackCopy = () => { const t = document.createElement('textarea'); t.value = out; document.body.append(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (err) {} t.remove(); };
+    if (navigator.clipboard) navigator.clipboard.writeText(out).then(done, fallbackCopy); else fallbackCopy();
+  });
+
+  // ── The scene: drawn, then uploaded (or shown as it is, without WebGPU) ──
+  let flat = false, artReady = false;
+  function repaint() {
+    if (!artReady || !W) return;
+    paintScene(W, H);
+    if (ready) { upload(); invalidate(2); }
+  }
+  let repaintRaf = 0;                                               // at most once a frame, while a slider moves
+  const repaintSoon = () => { if (!repaintRaf) repaintRaf = requestAnimationFrame(() => { repaintRaf = 0; repaint(); }); };
+  function useFlat(err) {                                           // no WebGPU: the scene, unfiltered
+    flat = true;
+    console.warn('[focus lab] filter off:', err && err.message ? err.message : err);
+    scene.id = 'flat'; canvas.replaceWith(scene);
+    const note = document.getElementById('note');
+    note.hidden = false; note.firstChild.textContent = 'The filter needs WebGPU, which this browser doesn’t have, so the scene shows without it.';
+  }
+  let pending = 0;
+  new ResizeObserver(() => {
+    if (pending) return;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      drawUI();
+      if (size()) { applyLook(); repaint(); }
+    });
+  }).observe(view);
+
+  // ── Start once the fonts, images and GPU are in ──
+  const M = '../assets/merchants/', recolor = (svg, c) => svg.replace(/fill="(?!none)[^"]*"/g, `fill="${c}"`);
+  const chipOf = (m) => { const x = window.SlashCard && SlashCard.platinum(m).match(/<svg class="pchip"[\s\S]*?<\/svg>/); return x ? svgImg(x[0]) : Promise.resolve(null); };
+  const artIn = Promise.all([
+    fetch('../assets/ds/slash-wordmark.svg').then((r) => r.text()).catch(() => ''),
+    ...TX.map(([id]) => img(M + id + '.png')), img(M + 'amazon-dark.png'),
+    img('../assets/cards/platinum-gold.jpg'), img('../assets/cards/platinum-black.jpg'), chipOf('gold'), chipOf('black'),
+    img('../assets/mockups/macbook-desk.jpg'),
+    document.fonts.load('600 42px Inter'), document.fonts.load('450 13px Inter'),
+  ]).then(async ([svg, ...rest]) => {
+    const logos = {}; TX.forEach(([id], i) => (logos[id] = rest[i]));
+    const [darkAmazon, cg, cb, chg, chb, photo] = rest.slice(TX.length);
+    const [wl, wd] = svg ? await Promise.all([svgImg(recolor(svg, INK.light.text)), svgImg(recolor(svg, INK.dark.text))]) : [null, null];
+    art.page = { light: { wordmark: wl, logos }, dark: { wordmark: wd, logos: { ...logos, amazon: darkAmazon || logos.amazon } } };
+    art.cards = [cg, cb]; art.chips = [chg, chb]; art.photo = photo;
+  });
+
+  refresh();
+  size();
+  drawUI();
+  Promise.all([artIn, startGpu().then(() => { ready = true; }, useFlat)]).then(() => {
+    artReady = true;
+    if (ready) { size(); surf.resize([W, H]); lensT.resize([W, H]); bloomA.resize([qW, qH]); bloomB.resize([qW, qH]); applyLook(); }
+    applyBg();
+    repaint();
+    if (flat) return;
+    grainClock();
+  });
+</script>
+</body>
+</html>

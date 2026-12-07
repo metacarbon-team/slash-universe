@@ -1,0 +1,237 @@
+@font-face { font-family: "Inter"; src: url("fonts/Inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+
+:root {
+  --ink: #0a0a09;
+  --gold: #d4b53b;
+  --gold-soft: #e9d78c;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swing: cubic-bezier(0.34, 1.56, 0.64, 1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; }
+body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+.stage { position: fixed; inset: 0; overflow: hidden; isolation: isolate; background: var(--ink); }
+
+/* Warm ambient light, like the Slash marketing backdrops */
+.glow { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; mix-blend-mode: screen; }
+
+/* Film grain over everything. The layer is only a little larger than the tile (it jitters by up to 3% of its size, and
+   every pixel of it is blended over the tile at full resolution), so 4% each side is enough. In frames with assets/bg.js
+   the jitter runs on the background's clock instead (.js-grain, at the end of this file) */
+.grain {
+  position: absolute; inset: -4%; pointer-events: none; z-index: 50; opacity: .14; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
+}
+
+.vignette { position: absolute; inset: 0; pointer-events: none; z-index: 40; background: radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(0,0,0,.85) 100%); }
+
+/* Dust: small round specks (crisp) and large out-of-focus bokeh, drifting slowly.
+   Colours range from warm gold to neutral grey, like light catching particles. */
+.dust { position: absolute; border-radius: 50%; pointer-events: none; z-index: 30; opacity: 0;
+  width: var(--s); height: var(--s); background: var(--c);
+  animation: dust-drift var(--d) var(--delay) infinite linear, dust-breathe var(--b) var(--delay) infinite ease-in-out; }
+.dust.bokeh { background: radial-gradient(closest-side, var(--c), transparent); filter: blur(var(--blur, 6px)); z-index: 20; }
+@keyframes dust-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--dx), var(--dy), 0); }
+}
+@keyframes dust-breathe {
+  0%, 100% { opacity: 0; }
+  20%, 70% { opacity: var(--o); }
+  45% { opacity: calc(var(--o) * .55); }
+}
+
+.card { position: relative; aspect-ratio: 280 / 178; container-type: inline-size; }
+.card-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* A tile scrolled out of view (bg.js sets .offscreen) pauses its CSS animations, the film grain among them */
+.stage.offscreen, .stage.offscreen * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .grain, .dust { animation: none !important; }
+  .dust { opacity: var(--o) !important; }
+}
+
+/* ───────────────────────────────────────────────────────────────
+   Light recipe from Figma "Blog Thumbnails" → Workpage / Action Center (node 7:27)
+   ─────────────────────────────────────────────────────────────── */
+
+/* Faded, tinted grainy light-wave ground, rebuilt from Figma "Blog Thumbnails" frame 2.2 (node 2084:2190):
+   soft grey light bands over black at 58%, heavy film grain. Bands drift very slowly. */
+.backdrop { background: #000; }
+/* Background colours follow the card: set data-tone="gold|silver|black|virtual|grey" on .stage. The backgrounds
+   (assets/bg.js) read these variables and cross-fade a tone change themselves, over 1.4s. */
+/* Each tone mixes a few related hues so the ground isn't one flat colour, plus two accent colours (--wv-a1/a2):
+   gold   = lemon champagne / peach / copper, accents lemon + coppery peach
+   silver = shades of blue: pale ice / steel / cornflower / denim, shifting gently between them
+   black  = purple and periwinkle over deep violet-graphite (main light dimmer) */
+.stage, .stage[data-tone="gold"] { --lw-c: #d1ae7f; --wv-hi: rgb(250 232 150); --wv-mid: rgb(236 166 112); --wv-lo: rgb(168 94 50); --wv-deep: rgb(96 54 32); --wv-k: 1;
+  --wv-a1: rgb(255 228 92); --wv-a2: rgb(222 118 70); --wv-ak: 1; }
+.stage[data-tone="silver"]  { --lw-c: #a9bedb; --wv-hi: rgb(226 236 250); --wv-mid: rgb(112 152 204); --wv-lo: rgb(70 100 146); --wv-deep: rgb(48 72 116); --wv-k: 1;
+  --wv-a1: rgb(160 196 236); --wv-a2: rgb(92 132 196); --wv-ak: .85; }
+.stage[data-tone="black"]   { --lw-c: #a7a2dd; --wv-hi: rgb(156 153 201); --wv-mid: rgb(107 96 153); --wv-lo: rgb(61 52 94); --wv-deep: rgb(42 35 66); --wv-k: .62;
+  --wv-a1: rgb(152 160 228); --wv-a2: rgb(136 97 190); --wv-ak: 1.5; }
+.stage[data-tone="virtual"] { --lw-c: #d8cfbd; --wv-hi: rgb(244 238 224); --wv-mid: rgb(214 206 188); --wv-lo: rgb(142 134 118); --wv-deep: rgb(116 110 98); }
+/* grey = greyed-out ground: warm neutral greys (the DS neutral family), dimmer than the coloured tones */
+.stage[data-tone="grey"]    { --lw-c: #c4c0b6; --wv-hi: rgb(214 212 206); --wv-mid: rgb(146 143 136); --wv-lo: rgb(90 88 84); --wv-deep: rgb(58 57 54); --wv-k: .78;
+  --wv-a1: rgb(190 188 182); --wv-a2: rgb(122 120 114); --wv-ak: .6; }
+
+/* The glow ground: a faint diagonal wash, soft blobs of light in the tone's colours drifting very slowly, and dark
+   pockets that let parts of it fall to near black. Painted by assets/bg.js into a small canvas inside this layer (the
+   shapes and their motion are listed there); the layer's opacity sets how strong the whole ground is. */
+.waves { position: absolute; inset: 0; z-index: 0; opacity: .4; pointer-events: none; overflow: hidden; }
+.waves canvas.soft, .bgv canvas.soft { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Grain is part of this look, so it is stronger here */
+/* Background noise sits under the cards (z 1) and uses screen so it shows on black too */
+.backdrop .grain { z-index: 1; opacity: .2; mix-blend-mode: screen; }
+/* A lighter film grain over everything, so the cards sit in the same image */
+.backdrop .grain.fine { z-index: 50; opacity: .16; mix-blend-mode: overlay; background-size: 140px 140px; animation-duration: .8s; }
+
+/* Warm golden glow behind the hero object */
+.goldglow { position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: var(--w, 70vmin); height: var(--h, 46vmin); z-index: 2;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; mix-blend-mode: screen; filter: blur(4vmin);
+  background: radial-gradient(closest-side, rgba(255, 214, 120, .6), rgba(230, 180, 80, .34) 42%, rgba(170, 115, 40, .12) 68%, transparent);
+  animation: gold-breathe 10s ease-in-out infinite; }
+@keyframes gold-breathe { 0%, 100% { opacity: .8; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+
+/* God-ray shaft: long blurred ellipses anchored at --x/--y, pointing up-left */
+.shaft { position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: 0; height: 0; z-index: 4; pointer-events: none;
+  transform: rotate(var(--a, -41deg)); animation: shaft-breathe 9s ease-in-out infinite; }
+.shaft i { position: absolute; left: 0; bottom: 0; border-radius: 50%; transform: translateX(-50%); }
+.shaft .s1 { width: calc(var(--k, 1) * 20vw); height: calc(var(--k, 1) * 100vw); background: #ebba90; opacity: .34; filter: blur(calc(var(--k, 1) * 10vw)); mix-blend-mode: screen; }
+.shaft .s2 { width: calc(var(--k, 1) * 7vw); height: calc(var(--k, 1) * 100vw); background: #ebda90; opacity: .42; filter: blur(calc(var(--k, 1) * 5vw)); mix-blend-mode: screen; }
+.shaft .s3 { width: calc(var(--k, 1) * 4.4vw); height: calc(var(--k, 1) * 52vw); background: #ede0c0; opacity: .55; filter: blur(calc(var(--k, 1) * 3.5vw)); mix-blend-mode: screen; }
+@keyframes shaft-breathe { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+
+/* Edge flare where the shaft meets a surface: stacked blurred ellipses + a specular line */
+.flare { position: absolute; width: 0; height: 0; z-index: 25; pointer-events: none; mix-blend-mode: screen; }
+.flare i { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); }
+.flare .f1 { width: calc(var(--k, 1) * 34vw); height: calc(var(--k, 1) * 9.7vw); background: radial-gradient(closest-side, #ffd764, rgba(46, 47, 50, 0)); filter: blur(calc(var(--k, 1) * .9vw)); opacity: .55; }
+.flare .f2 { width: calc(var(--k, 1) * 19vw); height: calc(var(--k, 1) * 5.4vw); background: radial-gradient(closest-side, #fff, rgba(255, 215, 100, 0)); filter: blur(calc(var(--k, 1) * 1.3vw)); opacity: .4; }
+.flare .f3 { width: calc(var(--k, 1) * 16vw); height: calc(var(--k, 1) * 2.6vw); background: radial-gradient(closest-side, #fff, rgba(255, 215, 100, 0)); filter: blur(calc(var(--k, 1) * .17vw)); opacity: .6; }
+.flare .f4 { width: calc(var(--k, 1) * 9.3vw); height: calc(var(--k, 1) * 3vw); background: radial-gradient(closest-side, #fff, rgba(255, 215, 100, 0)); filter: blur(calc(var(--k, 1) * 2.2vw)); opacity: .6; mix-blend-mode: plus-lighter; }
+.flare .line { width: calc(var(--k, 1) * 26vw); height: 1.5px; box-shadow: 0 0 6px rgba(255, 230, 160, .8); border-radius: 0; background: linear-gradient(90deg, transparent, rgba(255, 246, 220, .95) 50%, transparent); }
+
+/* Bevel + stacked drop shadows, as on the Figma device frame */
+.bevel { box-shadow: 0 1.2vh 2.5vh rgba(0,0,0,.34), 0 2.2vh 4.4vh rgba(0,0,0,.3), 0 3vh 6vh rgba(0,0,0,.18), 0 3.5vh 7vh rgba(0,0,0,.05); }
+.bevel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.25), inset 0 -1.5px 1.5px rgba(0,0,0,.25), inset 1px 0 1px rgba(255,255,255,.1), inset -1px 0 1.5px rgba(0,0,0,.15); }
+
+/* Platinum raster cards (1018 × 642, corner radius 36) */
+.pcard { position: relative; width: 100%; aspect-ratio: 1018 / 642; border-radius: 3.54% / 5.61%; overflow: hidden; background: #111; }
+.pcard img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; user-select: none; }
+.pcard .pchip { position: absolute; left: 11.2%; top: 34.58%; width: 12.48%; height: 15.27%; filter: drop-shadow(0 .6px .6px rgba(0,0,0,.35)); }
+/* The chip where the modelled metal card has it (SlashCard.platinum(m, { model: true })) */
+.pcard .pchip.model { left: 13.82%; top: 37.46%; width: 11.67%; height: 13.85%; }
+
+/* Card backs. Positions are % of the card, read from the Figma frames (1259:291 / :392 / :442).
+   --spec and --pos are set per face by the frame's lighting, so the gloss and hologram move with the turn. */
+.pback i { position: absolute; pointer-events: none; }
+.pback-gold img   { filter: brightness(.7) contrast(1.24) saturate(1.38); }
+.pback-silver img { filter: brightness(.7) contrast(1.22) saturate(1.05); }
+.pback-black img  { filter: brightness(.72) contrast(1.2) saturate(1.15); }
+/* Magnetic stripe, darkened toward real magnetic tape (multiply), per material */
+.pback .pmag { left: 0; right: 0; top: 8.77%; height: 15.49%; mix-blend-mode: multiply; background: var(--mag); }
+.pback-gold   { --mag: rgb(96 84 66); }
+.pback-silver { --mag: rgb(86 86 90); }
+.pback-black  { --mag: rgb(120 120 124); }
+/* Magnetic stripe: rolled-tape texture, a lit top lip and a shadowed bottom edge */
+.pback .pstripe { left: 0; right: 0; top: 8.77%; height: 15.49%; mix-blend-mode: overlay;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,.3)),
+    repeating-linear-gradient(180deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.4); }
+/* The stripe is glossier than the metal: its own specular streak */
+.pback .pgloss { left: 0; right: 0; top: 8.77%; height: 15.49%; mix-blend-mode: screen; opacity: calc(.2 + var(--spec, 0) * .8);
+  background: linear-gradient(100deg, transparent 32%, rgba(255,255,255,.1) 45%, rgba(255,255,255,.2) 50%, rgba(255,255,255,.1) 55%, transparent 68%);
+  background-size: 220% 100%; background-position: calc(50% + var(--pos, 0) * 2.4%) 0; }
+/* Holographic dove: an iridescent band masked to the dove, drifting through hues as the card turns */
+.pback .pholo { left: 4.92%; top: 56.1%; width: 9.31%; height: 20.35%; mix-blend-mode: overlay; opacity: calc(.4 + var(--spec, 0) * .35);
+  -webkit-mask: url("cards/dove.png") center / 100% 100% no-repeat; mask: url("cards/dove.png") center / 100% 100% no-repeat;
+  background: linear-gradient(125deg, #ff7bd8, #ffd56e, #8dffbe, #6fd3ff, #b996ff, #ff7bd8, #ffd56e, #8dffbe);
+  background-size: 320% 320%; background-position: calc(50% + var(--pos, 0) * 3.5%) calc(50% - var(--pos, 0) * 2%); }
+/* Print grain and a little metallic depth so the flat vector export sits with the fronts */
+.pback .ptex { inset: 0; mix-blend-mode: soft-light;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>"),
+    linear-gradient(118deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,0) 38%, rgba(0,0,0,0) 62%, rgba(0,0,0,.28) 100%); }
+
+/* ───────────── Background variants (assets/bg.js adds the layers; the grid page's switcher picks one) ─────────────
+   glow  = the .waves ground above (default)
+   spot  = studio light: a soft beam from above, a light pool on the floor
+   lines = line waves: fine lines flowing in silky curves with a band of light drifting through them (WebGL)
+   banknote = engraved rings whose line weight carries winding ribbons of light, as on a banknote (WebGPU, below)
+   All colours come from the tone variables, and --wv-k dims them for the black card as with the glow. The soft light
+   (spotlight, the glow behind the engraving) is painted by bg.js into a small canvas in its layer, like the glow. */
+.bgv { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; display: none; }
+.stage[data-bg="spot"] .bgv.spot, .stage[data-bg="lines"] .bgv.lines { display: block; }
+/* Engraved Tint draws its lines in every frame, like Engraved (it used to need data-engrave on the stage; that attribute
+   now does nothing) */
+.stage[data-bg="lines-tint"] .bgv.lines { display: block; }
+.stage[data-bg]:not([data-bg="glow"]):not([data-bg="lines-tint"]):not([data-bg="particles-tint"]) .waves { display: none; }
+
+/* Engraved lines: the line-waves canvas (assets/bg.js) over a soft glow (canvas.soft, at half strength). The shader
+   takes the line colour from --lw-c, dims it by --wv-k and fades it out towards the tile's edges. Without WebGL 2 a
+   static engraving (.base) stands in, faded with a mask. */
+.lines canvas.soft { opacity: .5; }
+.lines .lw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lines .base { position: absolute; inset: -6%; color: var(--wv-hi); opacity: calc(.13 * var(--wv-k, 1));
+  -webkit-mask: radial-gradient(85% 80% at 50% 45%, #000 35%, transparent 100%); mask: radial-gradient(85% 80% at 50% 45%, #000 35%, transparent 100%); }
+.lines svg { display: block; width: 100%; height: 100%; }
+
+/* Engraved, tinted: just a shade darker than plain Engraved, with the tone's colour showing through. The glow ground
+   comes back faintly (its dark pockets keep parts of it near black), the soft glow behind the lines and the line
+   waves (where a frame shows them) sit a little under Engraved, the film grain is eased slightly, and the vignette is
+   a touch deeper. Engraved Tint's own values were tuned in the Background Lab (its line settings are in bg.js):
+   a slightly stronger ground and light, a light coarse grain under a stronger fine one, and a soft vignette. */
+.stage[data-bg="particles-tint"] .waves { opacity: .16; }
+.stage[data-bg="lines-tint"] .waves { opacity: .21; }
+.stage[data-bg="lines-tint"][data-tone="gold"], .stage[data-bg="lines-tint"]:not([data-tone]) { --wv-k: 1.05; --wv-ak: 1.18; }
+.stage[data-bg="lines-tint"] .lines canvas.soft { opacity: .38; }
+.stage[data-bg="lines-tint"] .lines .lw { opacity: .88; }
+.stage[data-bg="lines-tint"] .lines .base { opacity: calc(.1 * var(--wv-k, 1)); }
+.stage[data-bg="particles-tint"] .grain { opacity: .17; }
+.stage[data-bg="particles-tint"] .grain.fine { opacity: .13; }
+.stage[data-bg="lines-tint"] .grain { opacity: .13; }
+.stage[data-bg="lines-tint"] .grain.fine { opacity: .33; }
+.stage[data-bg="lines-tint"] .vignette, .stage[data-bg="particles-tint"] .vignette { background: radial-gradient(120% 90% at 50% 45%, transparent 36%, rgba(0,0,0,.9) 100%); }
+.stage[data-bg="lines-tint"] .vignette { opacity: .32; }
+
+/* Particles: a drifting field of soft dots (assets/bg.js) on a plain ground as dark as Engraved Tint's (the stage ink), with
+   the vignette and film grain off so the ground stays flat. Three colours per tone (bright, mid, dim); gold is the
+   React Bits setup it was matched to (#fff7b4, #b8a488, #9e9682). A tile can override them with data-pt-colors. */
+.stage, .stage[data-tone="gold"] { --pt-1: #fff7b4; --pt-2: #b8a488; --pt-3: #9e9682; }
+.stage[data-tone="silver"]  { --pt-1: #eef4ff; --pt-2: #a9bedb; --pt-3: #8792a6; }
+.stage[data-tone="black"]   { --pt-1: #e6e2ff; --pt-2: #a7a2dd; --pt-3: #858099; }
+.stage[data-tone="virtual"] { --pt-1: #fff6e2; --pt-2: #d8cfbd; --pt-3: #a39b8b; }
+.stage[data-tone="grey"]    { --pt-1: #f4f1ea; --pt-2: #b9b4aa; --pt-3: #8e8a82; }
+.stage[data-bg="particles"] { background: var(--ink); }
+.stage[data-bg="particles"] .bgv.particles, .stage[data-bg="particles-tint"] .bgv.particles { display: block; }
+.stage[data-bg="particles"] .vignette, .stage[data-bg="particles"] .grain { display: none; }
+/* Particles Tint: the particles over Engraved Tint's ground instead of the flat one: the glow blobs come back faintly
+   in the tone's colour, with the same eased grain and deeper vignette */
+.particles .pt { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Banknote: fine engraved rings whose weight follows a winding tone field, light ink on a dark ground (assets/bg.js,
+   WebGPU). The canvas is opaque (it draws its own paper) and fades in once vgpu is ready; without WebGPU, static rings
+   (.base) stand in. Grain and vignette stay as on the other grounds. */
+.stage[data-bg="banknote"] .bgv.banknote { display: block; }
+.banknote .bn { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s ease-out; }
+.banknote .bn.on { opacity: 1; }
+.banknote .base { position: absolute; inset: 0; color: var(--wv-mid); opacity: calc(.3 * var(--wv-k, 1)); }
+.banknote svg { display: block; width: 100%; height: 100%; }
+/* the ink has its own texture: less of the coarse grain, so the gaps stay dark (the fine grain stays as it is) */
+.stage[data-bg="banknote"] .grain:not(.fine) { opacity: .1; }
+
+/* assets/bg.js moves the grain itself, on the frames the background draws anyway (see "Film grain" there) */
+.stage.js-grain .grain { animation: none; }

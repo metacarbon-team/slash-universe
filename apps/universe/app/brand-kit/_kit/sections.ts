@@ -1,9 +1,22 @@
 // The brand kit's sections, in sidebar order. Overview is the space's first
 // page, at /brand-kit; every other section has its own page at
-// /brand-kit/<slug>. All of them are placeholders for now.
+// /brand-kit/<slug>. All of them are placeholders for now. Under them, the
+// showcase's labs, each at /brand-kit/showcase/<slug>, running in a frame.
 
 import type { Icon } from "@phosphor-icons/react";
-import { ChartBar, Hexagon, House, Palette, Presentation, Shapes, ShareNetwork, Smiley, TextAa } from "@phosphor-icons/react/dist/ssr";
+import {
+  Aperture,
+  ChartBar,
+  CreditCard,
+  Hexagon,
+  House,
+  Palette,
+  Presentation,
+  Shapes,
+  ShareNetwork,
+  Smiley,
+  TextAa,
+} from "@phosphor-icons/react/dist/ssr";
 
 export const BASE = "/brand-kit";
 
@@ -23,4 +36,14 @@ export const SECTIONS: Section[] = [
   section("icons", "Icons", Smiley),
   section("data", "Data", ChartBar),
   section("pitch-deck", "Pitch deck", Presentation),
+];
+
+/** A showcase lab: `file` is its page in apps/universe/showcase. */
+export type Lab = Section & { file: string };
+
+const lab = (slug: string, name: string, icon: Icon, file: string): Lab => ({ slug, name, icon, href: `${BASE}/showcase/${slug}`, file });
+
+export const LABS: Lab[] = [
+  lab("focus-lab", "Focus lab", Aperture, "frames/20-focus-lab.html"),
+  lab("card-lab", "Card lab", CreditCard, "frames/21-card-lab.html"),
 ];

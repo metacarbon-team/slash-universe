@@ -8,19 +8,19 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { NavItem, NavSection, Sidebar } from "@slash-universe/internal-app";
 import { SpaceMenu } from "@/components/space-menu";
-import { SECTIONS } from "./sections";
+import { LABS, SECTIONS, type Section } from "./sections";
 
 export function BrandKitSidebar({ account }: { account: ReactNode }) {
   const pathname = usePathname();
+  const item = ({ slug, name, icon: Icon, href }: Section) => (
+    <NavItem key={slug} icon={<Icon />} render={<Link href={href} />} active={pathname === href}>
+      {name}
+    </NavItem>
+  );
   return (
     <Sidebar label="Brand kit" header={<SpaceMenu value="brand-kit" />} footer={account}>
-      <NavSection>
-        {SECTIONS.map(({ slug, name, icon: Icon, href }) => (
-          <NavItem key={slug} icon={<Icon />} render={<Link href={href} />} active={pathname === href}>
-            {name}
-          </NavItem>
-        ))}
-      </NavSection>
+      <NavSection>{SECTIONS.map(item)}</NavSection>
+      <NavSection label="Showcase">{LABS.map(item)}</NavSection>
     </Sidebar>
   );
 }
