@@ -15,9 +15,11 @@ files they load, in the same folders, so their relative links work. Changed here
 - The two card designs are named Global (id `platinum`) and Slash (id `lines`): the labels in
   `DESIGNS` in `assets/metal.js`, and the stack's mix groups in `frames/20-focus-lab.html`. The ids
   and file names stay, so saved settings and the card art still match.
+- The Focus lab has no Photo scene, and `assets/mockups/macbook-desk.jpg` isn't copied: the photo's
+  license is unknown, so it can't go in a public repo. A saved Photo scene opens the Stack.
 
 Both labs render with vgpu (WebGPU), which they load from jsDelivr, pinned at 0.6.0. A browser
 without WebGPU shows the lab's own note. In the sandbox the labs can't keep their settings across a
 reload; Copy still gives them as JSON.
 
-To update, copy the changed files from the showcase branch again and keep the two changes above.
+To update, copy the changed files from the showcase branch again and keep the changes above.
