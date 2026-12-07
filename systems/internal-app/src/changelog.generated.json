@@ -137,6 +137,14 @@
         "text": "A new component that picks one of a few options in a form, all in view, under a legend."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Table",
+          "Menu"
+        ],
+        "text": "A spec tree, each case linked to the example that shows it, and a Rows that open example for Table."
+      },
+      {
         "bump": "minor",
         "names": [
           "Slider"

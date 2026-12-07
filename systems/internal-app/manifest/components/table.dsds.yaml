@@ -151,6 +151,63 @@ entries:
         name: Wider than its frame
         description: A framed table scrolls sideways inside its frame, so no column is cut off and the header stays over its cells.
     sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a table has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Surface
+            items:
+              - { label: Frame, example: reference }
+              - { label: Bare, example: bare }
+          - label: Rows
+            items:
+              - { label: Static rows, example: reference }
+              - { label: Selectable rows, example: records }
+              - { label: Several rows at once, example: checkboxes }
+              - { label: Rows that open, example: opens }
+              - { label: Highlighted rows, example: bare }
+              - { label: Muted rows, example: reference }
+              - { label: Dashed divider, example: reference }
+          - label: Columns
+            items:
+              - { label: Sortable columns, example: records }
+              - { label: Column dividers, example: column-dividers }
+              - { label: One line per cell, example: column-dividers }
+              - { label: Truncated cells, example: truncate }
+          - label: Alignment
+            items:
+              - { label: start, example: records }
+              - { label: end, example: records }
+          - label: Header
+            items:
+              - { label: default, example: records }
+              - { label: muted, example: reference }
+              - { label: visuallyHidden, example: hidden-header }
+          - label: Vertical alignment
+            items:
+              - { label: middle, example: records }
+              - { label: baseline, example: reference }
+          - label: States
+            items:
+              - { label: Row hover, example: records }
+              - { label: Selected row, example: records }
+              - { label: Sorted column, example: records }
+              - { label: Keyboard focus, example: records }
+              - { label: Empty, example: empty }
+              - { label: Wider than its frame, example: records }
+          - label: Keyboard
+            items:
+              - { label: "A static table has no tab stop of its own; Tab reaches the controls in its cells", example: empty }
+              - { label: "A table that picks, sorts or opens rows is one tab stop", example: records }
+              - { label: Arrow keys move between rows and cells, example: records }
+              - { label: "Enter on a column's name sorts by it", example: records }
+              - { label: Space picks a row, example: records }
+              - { label: Enter opens a row, example: opens }
+              - { label: "⌘A picks every row, and Escape clears the picks", example: checkboxes }
+          - label: Errors
+            items:
+              - { label: "None; a table that fails to load shows an alert in its place", none: true }
       - kind: definitions
         context: anatomy
         for: all

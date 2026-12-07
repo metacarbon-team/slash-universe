@@ -7855,7 +7855,7 @@
     },
     {
       "path": "manifest/components/menu.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: menu\n    name: Menu\n    description: A list of actions or choices that opens from a button. The space switcher and the account box are menus too.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the switcher and account menus in Paper (artboards 1b and 1c).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/menu.tsx\n    imports:\n      - platform: react\n        code: import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Item icon\n        description: An icon or a small tile before an item's label.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Item meta\n        description: Quiet text at the end of an item, like a count, a version or a shortcut.\n      - kind: boolean\n        traitType: variant\n        id: destructive\n        name: Destructive item\n        description: A red item, for deleting or revoking. Last in its menu.\n      - kind: boolean\n        traitType: variant\n        id: radio\n        name: Choice items\n        description: Items in a radio group, with a check on the current one. Picks close the menu.\n      - kind: boolean\n        traitType: variant\n        id: checkbox\n        name: On and off items\n        description: Items that each turn on and off, with a check while on, like the columns a table shows. The menu stays open, so several can change.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Groups\n        description: Items under a small label, split by separators.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted item\n        description: The item under the pointer or the arrow keys gets a muted fill.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled item\n        description: Gray, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: Any Button or IconButton. Stays pressed while the menu is open.\n          - term: popup\n            definition: \"`bg-primary`, `rounded-md`, `material-popover`, 4px padding, at least as wide as the trigger.\"\n          - term: item\n            definition: A row with an optional icon, a label and optional meta. Grows from its padding. A choice item or an on and off item ends with a 16px check while it's on.\n          - term: group label\n            definition: Optional. `text-label-12-medium`, tertiary.\n          - term: separator\n            definition: A divider between groups.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Keep a menu under ten items. Group related ones and split groups with a separator.\n          - level: should\n            statement: Put destructive items last, after a separator.\n          - level: should-not\n            statement: Put content people need to read in a menu. Use a Popover for that.\n          - level: must\n            statement: Every item does something or picks something. No plain text rows except a header, like the account box's.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Render the trigger through `MenuTrigger`'s `render` prop, like `render={<Button iconEnd={<CaretDown />}>Sort</Button>}`.\n          - level: should\n            statement: For a pick-one menu, use `MenuRadioGroup` with `MenuRadioItem`s; it shows the check and closes on pick.\n          - level: should\n            statement: \"For settings that each turn on and off, like a table's columns, use a `MenuCheckboxItem` for each, with `checked` and `onCheckedChange`. Pass `disabled` to one that has to stay on, like the row header's column.\"\n    uses:\n      - to: button\n      - to: icon-button\n      - to: material.popover\n      - to: radius.md\n      - to: color.bg.muted\n      - to: motion.duration.base\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: menu\n    name: Menu\n    description: A list of actions or choices that opens from a button. The space switcher and the account box are menus too.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the switcher and account menus in Paper (artboards 1b and 1c).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/menu.tsx\n    imports:\n      - platform: react\n        code: import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Item icon\n        description: An icon or a small tile before an item's label.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Item meta\n        description: Quiet text at the end of an item, like a count, a version or a shortcut.\n      - kind: boolean\n        traitType: variant\n        id: destructive\n        name: Destructive item\n        description: A red item, for deleting or revoking. Last in its menu.\n      - kind: boolean\n        traitType: variant\n        id: radio\n        name: Choice items\n        description: Items in a radio group, with a check on the current one. Picks close the menu.\n      - kind: boolean\n        traitType: variant\n        id: checkbox\n        name: On and off items\n        description: Items that each turn on and off, with a check while on, like the columns a table shows. The menu stays open, so several can change.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Groups\n        description: Items under a small label, split by separators.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted item\n        description: The item under the pointer or the arrow keys gets a muted fill.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled item\n        description: Gray, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a menu has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Items\n            items:\n              - { label: Item icon, example: actions }\n              - { label: Item meta, example: actions }\n              - { label: Destructive item, example: actions }\n              - { label: Choice items, example: choices }\n              - { label: On and off items, example: checkbox }\n          - label: Structure\n            items:\n              - { label: Groups, example: groups }\n              - { label: \"A trigger with a caret, for a menu of choices\", example: choices }\n          - label: States\n            items:\n              - { label: Highlighted item, example: actions }\n              - { label: Disabled item, example: actions }\n              - { label: \"An open menu's trigger stays pressed\", example: actions }\n          - label: Keyboard\n            items:\n              - { label: \"Enter, Space or Down on the trigger opens the menu on its first item that isn't disabled\", example: actions }\n              - { label: \"Up and Down move between items, disabled ones included\", example: actions }\n              - { label: Home and End go to the first and last item, example: actions }\n              - { label: \"Typing a letter goes to the next item that starts with it\", example: groups }\n              - { label: \"Enter or Space picks the item; a choice closes the menu, an on and off item keeps it open\", example: checkbox }\n              - { label: \"Escape closes the menu and puts focus back on the trigger\", example: actions }\n          - label: Errors\n            items:\n              - { label: \"None; an action that fails says so in a toast\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: Any Button or IconButton. Stays pressed while the menu is open.\n          - term: popup\n            definition: \"`bg-primary`, `rounded-md`, `material-popover`, 4px padding, at least as wide as the trigger.\"\n          - term: item\n            definition: A row with an optional icon, a label and optional meta. Grows from its padding. A choice item or an on and off item ends with a 16px check while it's on.\n          - term: group label\n            definition: Optional. `text-label-12-medium`, tertiary.\n          - term: separator\n            definition: A divider between groups.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Keep a menu under ten items. Group related ones and split groups with a separator.\n          - level: should\n            statement: Put destructive items last, after a separator.\n          - level: should-not\n            statement: Put content people need to read in a menu. Use a Popover for that.\n          - level: must\n            statement: Every item does something or picks something. No plain text rows except a header, like the account box's.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: Render the trigger through `MenuTrigger`'s `render` prop, like `render={<Button iconEnd={<CaretDown />}>Sort</Button>}`.\n          - level: should\n            statement: For a pick-one menu, use `MenuRadioGroup` with `MenuRadioItem`s; it shows the check and closes on pick.\n          - level: should\n            statement: \"For settings that each turn on and off, like a table's columns, use a `MenuCheckboxItem` for each, with `checked` and `onCheckedChange`. Pass `disabled` to one that has to stay on, like the row header's column.\"\n    uses:\n      - to: button\n      - to: icon-button\n      - to: material.popover\n      - to: radius.md\n      - to: color.bg.muted\n      - to: motion.duration.base\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -7952,6 +7952,107 @@
               }
             ],
             "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a menu has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Items",
+                    "items": [
+                      {
+                        "label": "Item icon",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Item meta",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Destructive item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Choice items",
+                        "example": "choices"
+                      },
+                      {
+                        "label": "On and off items",
+                        "example": "checkbox"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Structure",
+                    "items": [
+                      {
+                        "label": "Groups",
+                        "example": "groups"
+                      },
+                      {
+                        "label": "A trigger with a caret, for a menu of choices",
+                        "example": "choices"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Highlighted item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Disabled item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "An open menu's trigger stays pressed",
+                        "example": "actions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Enter, Space or Down on the trigger opens the menu on its first item that isn't disabled",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Up and Down move between items, disabled ones included",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Home and End go to the first and last item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Typing a letter goes to the next item that starts with it",
+                        "example": "groups"
+                      },
+                      {
+                        "label": "Enter or Space picks the item; a choice closes the menu, an on and off item keeps it open",
+                        "example": "checkbox"
+                      },
+                      {
+                        "label": "Escape closes the menu and puts focus back on the trigger",
+                        "example": "actions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; an action that fails says so in a toast",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
               {
                 "kind": "definitions",
                 "context": "anatomy",
@@ -11681,7 +11782,7 @@
     },
     {
       "path": "manifest/components/table.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Rows of records people scan, sort and open, like canvases or members, and reference tables people read, like guidelines or an anatomy. Works with the keyboard; screen readers hear sorting and selection. Without them it's a plain table, so controls in it keep their own tab stops.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From App tickets and Settings › Members in Paper (artboards 1 and 14), on React Aria's Table.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Alignment\n        description: Set on a column; its cells follow, unless one sets its own.\n        values:\n          - id: start\n            description: The default. Text.\n          - id: end\n            description: Numbers and dates, with tabular figures, each on one line.\n      - kind: boolean\n        traitType: variant\n        id: nowrap\n        name: One line per cell\n        description: Set on a column, its cells never wrap, for values that read badly broken, like ids, emails or token names. On for end-aligned columns; `nowrap={false}` turns it off. A cell can set its own.\n      - kind: boolean\n        traitType: variant\n        id: truncate\n        name: Truncated cells\n        description: Set on a column, its cells cut their text to one line with an ellipsis, and hovering a cut one shows the whole text in a tooltip. The column still takes its text's full width when there's room, and gives way, down to its name's width, when there isn't. For plain text people scan, like a summary. A cell can set its own.\n      - kind: enum\n        traitType: variant\n        id: header\n        name: Header\n        description: How the column names show. A table always has them, for screen readers.\n        values:\n          - id: default\n            description: The default. Tertiary names on the panel's fill, sticking to the top when the panel scrolls. For records.\n          - id: muted\n            description: A secondary fill and medium names, for a framed reference table, like guidelines.\n          - id: visuallyHidden\n            description: Heard but not shown, when the cells speak for themselves, like an anatomy's parts.\n      - kind: enum\n        traitType: variant\n        id: verticalAlign\n        name: Vertical alignment\n        description: How cells in a row line up.\n        values:\n          - id: middle\n            description: The default. For one-line rows, and rows with avatars.\n          - id: baseline\n            description: On their first line of text, for rows that wrap, like a rule beside its level.\n      - kind: boolean\n        traitType: variant\n        id: frame\n        name: Frame\n        description: A frame around the table, the same surface as the canvas playground, for a reference table among other content. Its header doesn't stick, and its last row has no divider of its own.\n      - kind: boolean\n        traitType: variant\n        id: bare\n        name: Bare\n        description: No frame, no header fill, and no padding at the table's left and right edges, so it lines up with the text around it. Rows keep their padding and dividers, columns their gap, and the last row has no line under it. For a short reference list among other content, like tokens beside their samples. Instead of a frame.\n      - kind: boolean\n        traitType: variant\n        id: highlightRows\n        name: Highlighted rows\n        description: A static table's rows take a secondary fill on hover, so the eye can follow a long row across its columns, like a color token's sample, value and use. Only a highlight; nothing opens and the rows stay static.\n      - kind: boolean\n        traitType: variant\n        id: columnDividers\n        name: Column dividers\n        description: A line between columns, for values people compare across them, like a token in each theme. Not for a two-column reference table like an anatomy.\n      - kind: boolean\n        traitType: variant\n        id: sortable\n        name: Sortable columns\n        description: Pressing a column header sorts by it; a caret shows the direction.\n      - kind: boolean\n        traitType: variant\n        id: static\n        name: Static rows\n        description: The default, with no selection, no row actions and no sorting. It's a plain table rather than a grid, though it looks the same. Rows don't hover, press or get picked, and their text can be selected and copied, like guidelines. Arrow keys don't move between cells, so controls in it, like the live examples on a component's page, each keep their own tab stop. Screen readers hear a table, with its row headers.\n      - kind: boolean\n        traitType: variant\n        id: selectable\n        name: Selectable rows\n        description: Rows can be picked, like the member whose details show in the side panel.\n      - kind: boolean\n        traitType: variant\n        id: checkboxes\n        name: Several rows at once\n        description: A checkbox starts each row, for an action on several rows, like archiving canvases. Clicking a row or its checkbox picks it. The header's checkbox picks every row, and shows a dash while only some are picked.\n      - kind: boolean\n        traitType: variant\n        id: actionable\n        name: Rows that open\n        description: Pressing a row opens what it shows, like a canvas.\n      - kind: boolean\n        traitType: variant\n        id: muted\n        name: Muted rows\n        description: A quieter row, secondary fill and text, like an agent's rule below people's.\n      - kind: boolean\n        traitType: variant\n        id: dashed\n        name: Dashed divider\n        description: The divider above the row is dashed, marking a group that reads apart from the rows above, like the agent rules below people's.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Row hover\n        description: Rows that open or can be picked get a secondary fill, and so do a static table's rows when it highlights them.\n      - kind: boolean\n        traitType: state\n        id: selected\n        name: Selected row\n        description: A tertiary fill, one step under avatars so they stay visible.\n      - kind: boolean\n        traitType: state\n        id: sorted\n        name: Sorted column\n        description: Primary header text and a caret.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: A 2px ring inside the focused row or cell.\n      - kind: boolean\n        traitType: state\n        id: empty\n        name: Empty\n        description: The body shows an EmptyState across all columns.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: Wider than its frame\n        description: A framed table scrolls sideways inside its frame, so no column is cut off and the header stays over its cells.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table. Scrolls sideways when the table is wider than it.\n          - term: header\n            definition: Column names in `text-label-12` `text-tertiary` on `bg-primary`, each on one line, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom.\n          - term: row\n            definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.\n          - term: cell\n            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but a cell in an end-aligned or `nowrap` column stays on one line, and one in a `truncate` column is cut to one line with an ellipsis, its whole text in a tooltip.\n          - term: checkbox column\n            definition: With several rows to pick, the first column. As narrow as its 16px checkbox, with the table's 16px edge on its left and 16px to the next column. Not in `columns` and never a row header.\n          - term: column divider\n            definition: Optional. A `divider-secondary` line on the start of every column but the first.\n          - term: empty state\n            definition: Optional. What the table shows with no rows.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Right-align numbers and dates, and their column headers.\n          - level: should\n            statement: Truncate text people scan, like a summary, and let text people read wrap, like a guideline. Never truncate the row header, the thing a row is about.\n          - level: should\n            statement: Put the thing a row is about first, as the row header, like a canvas's name.\n          - level: must-not\n            statement: Open a dialog to edit a single cell. Edit in place, or in a side panel.\n          - level: should\n            statement: Show an empty state that says what's missing and how to add it, not a blank table.\n          - level: should\n            statement: Sit a table of records straight on the main panel, with no frame. Frame a reference table, like guidelines or an anatomy, that sits among other content.\n          - level: should\n            statement: Make a short reference list that sits under its own heading, like tokens, bare rather than framed, so it lines up with the heading and the text around it.\n          - id: rule-order\n            level: must\n            statement: Show rules by level, must first, then must-not, should, should-not and may, keeping the written order within a level. Every agent rule comes after people's rules, muted, with dashed dividers, even when it refines one of them. People read the strictest rules first, without agent rules in between.\n          - level: should\n            statement: Line up rows that wrap on their first line of text, so a level or a term sits beside the start of what it labels.\n          - id: checkboxes\n            level: should\n            statement: Add checkboxes only when there's an action for several rows at once, like archiving canvases. To show one row's details, pick one row; to go to a row's page, open it.\n          - level: should\n            statement: Say how many rows are picked, and put the actions for them beside the count. See Tables of records.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: should\n            refines:\n              - to: table#rule-order\n            statement: For a reference table, pass `frame` and `verticalAlign=\"baseline\"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Sort people's rules by level (`must`, `must-not`, `should`, `should-not`, `may`), then render the agent rules after them, each `muted` and `dashed`. Leave out selection, row actions and sorting, so it stays static, a plain table where controls in its cells keep their own tab stops.\n          - level: must\n            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align=\"end\"` on the column, not its cells; they follow it and stay on one line. For other values that mustn't break, like ids or emails, pass `nowrap` to the column; for text that can be cut, pass `truncate`, which brings its own tooltip. Never add `whitespace-nowrap` or `truncate` classes to cells.\n          - level: must\n            statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.\n          - level: should\n            statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.\n          - level: should\n            refines:\n              - to: table#checkboxes\n            statement: \"For several rows at once, pass `selectionMode=\\\"multiple\\\"` with `selectedKeys` and `onSelectionChange`, and keep the picks in state as a `Selection`. The table adds the checkbox column itself; don't add a `TableColumn` or `TableCell` for it. `onSelectionChange` gets `\\\"all\\\"` when the header's checkbox picks every row.\"\n          - level: should\n            statement: For a list of tokens or other samples, pass `bare` to `Table` instead of `frame`, and keep it static. Put the sample and the token's name in the row header's cell, side by side. When rows are long and many, add `highlightRows` rather than `onRowAction`; a row action tells screen readers the row does something.\n    uses:\n      - to: empty-state\n      - to: tooltip\n      - to: checkbox\n      - to: type.label.12\n      - to: type.label.14\n      - to: color.divider.primary\n      - to: color.divider.secondary\n      - to: color.bg.secondary\n      - to: color.bg.muted\n      - to: color.border.secondary\n      - to: radius.md\n      - to: material.small\n    refs:\n      - href: https://react-spectrum.adobe.com/react-aria/Table.html\n        rel: relates-to\n        note: React Aria's Table, which this builds on.\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Rows of records people scan, sort and open, like canvases or members, and reference tables people read, like guidelines or an anatomy. Works with the keyboard; screen readers hear sorting and selection. Without them it's a plain table, so controls in it keep their own tab stops.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From App tickets and Settings › Members in Paper (artboards 1 and 14), on React Aria's Table.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Alignment\n        description: Set on a column; its cells follow, unless one sets its own.\n        values:\n          - id: start\n            description: The default. Text.\n          - id: end\n            description: Numbers and dates, with tabular figures, each on one line.\n      - kind: boolean\n        traitType: variant\n        id: nowrap\n        name: One line per cell\n        description: Set on a column, its cells never wrap, for values that read badly broken, like ids, emails or token names. On for end-aligned columns; `nowrap={false}` turns it off. A cell can set its own.\n      - kind: boolean\n        traitType: variant\n        id: truncate\n        name: Truncated cells\n        description: Set on a column, its cells cut their text to one line with an ellipsis, and hovering a cut one shows the whole text in a tooltip. The column still takes its text's full width when there's room, and gives way, down to its name's width, when there isn't. For plain text people scan, like a summary. A cell can set its own.\n      - kind: enum\n        traitType: variant\n        id: header\n        name: Header\n        description: How the column names show. A table always has them, for screen readers.\n        values:\n          - id: default\n            description: The default. Tertiary names on the panel's fill, sticking to the top when the panel scrolls. For records.\n          - id: muted\n            description: A secondary fill and medium names, for a framed reference table, like guidelines.\n          - id: visuallyHidden\n            description: Heard but not shown, when the cells speak for themselves, like an anatomy's parts.\n      - kind: enum\n        traitType: variant\n        id: verticalAlign\n        name: Vertical alignment\n        description: How cells in a row line up.\n        values:\n          - id: middle\n            description: The default. For one-line rows, and rows with avatars.\n          - id: baseline\n            description: On their first line of text, for rows that wrap, like a rule beside its level.\n      - kind: boolean\n        traitType: variant\n        id: frame\n        name: Frame\n        description: A frame around the table, the same surface as the canvas playground, for a reference table among other content. Its header doesn't stick, and its last row has no divider of its own.\n      - kind: boolean\n        traitType: variant\n        id: bare\n        name: Bare\n        description: No frame, no header fill, and no padding at the table's left and right edges, so it lines up with the text around it. Rows keep their padding and dividers, columns their gap, and the last row has no line under it. For a short reference list among other content, like tokens beside their samples. Instead of a frame.\n      - kind: boolean\n        traitType: variant\n        id: highlightRows\n        name: Highlighted rows\n        description: A static table's rows take a secondary fill on hover, so the eye can follow a long row across its columns, like a color token's sample, value and use. Only a highlight; nothing opens and the rows stay static.\n      - kind: boolean\n        traitType: variant\n        id: columnDividers\n        name: Column dividers\n        description: A line between columns, for values people compare across them, like a token in each theme. Not for a two-column reference table like an anatomy.\n      - kind: boolean\n        traitType: variant\n        id: sortable\n        name: Sortable columns\n        description: Pressing a column header sorts by it; a caret shows the direction.\n      - kind: boolean\n        traitType: variant\n        id: static\n        name: Static rows\n        description: The default, with no selection, no row actions and no sorting. It's a plain table rather than a grid, though it looks the same. Rows don't hover, press or get picked, and their text can be selected and copied, like guidelines. Arrow keys don't move between cells, so controls in it, like the live examples on a component's page, each keep their own tab stop. Screen readers hear a table, with its row headers.\n      - kind: boolean\n        traitType: variant\n        id: selectable\n        name: Selectable rows\n        description: Rows can be picked, like the member whose details show in the side panel.\n      - kind: boolean\n        traitType: variant\n        id: checkboxes\n        name: Several rows at once\n        description: A checkbox starts each row, for an action on several rows, like archiving canvases. Clicking a row or its checkbox picks it. The header's checkbox picks every row, and shows a dash while only some are picked.\n      - kind: boolean\n        traitType: variant\n        id: actionable\n        name: Rows that open\n        description: Pressing a row opens what it shows, like a canvas.\n      - kind: boolean\n        traitType: variant\n        id: muted\n        name: Muted rows\n        description: A quieter row, secondary fill and text, like an agent's rule below people's.\n      - kind: boolean\n        traitType: variant\n        id: dashed\n        name: Dashed divider\n        description: The divider above the row is dashed, marking a group that reads apart from the rows above, like the agent rules below people's.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Row hover\n        description: Rows that open or can be picked get a secondary fill, and so do a static table's rows when it highlights them.\n      - kind: boolean\n        traitType: state\n        id: selected\n        name: Selected row\n        description: A tertiary fill, one step under avatars so they stay visible.\n      - kind: boolean\n        traitType: state\n        id: sorted\n        name: Sorted column\n        description: Primary header text and a caret.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: A 2px ring inside the focused row or cell.\n      - kind: boolean\n        traitType: state\n        id: empty\n        name: Empty\n        description: The body shows an EmptyState across all columns.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: Wider than its frame\n        description: A framed table scrolls sideways inside its frame, so no column is cut off and the header stays over its cells.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a table has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Surface\n            items:\n              - { label: Frame, example: reference }\n              - { label: Bare, example: bare }\n          - label: Rows\n            items:\n              - { label: Static rows, example: reference }\n              - { label: Selectable rows, example: records }\n              - { label: Several rows at once, example: checkboxes }\n              - { label: Rows that open, example: opens }\n              - { label: Highlighted rows, example: bare }\n              - { label: Muted rows, example: reference }\n              - { label: Dashed divider, example: reference }\n          - label: Columns\n            items:\n              - { label: Sortable columns, example: records }\n              - { label: Column dividers, example: column-dividers }\n              - { label: One line per cell, example: column-dividers }\n              - { label: Truncated cells, example: truncate }\n          - label: Alignment\n            items:\n              - { label: start, example: records }\n              - { label: end, example: records }\n          - label: Header\n            items:\n              - { label: default, example: records }\n              - { label: muted, example: reference }\n              - { label: visuallyHidden, example: hidden-header }\n          - label: Vertical alignment\n            items:\n              - { label: middle, example: records }\n              - { label: baseline, example: reference }\n          - label: States\n            items:\n              - { label: Row hover, example: records }\n              - { label: Selected row, example: records }\n              - { label: Sorted column, example: records }\n              - { label: Keyboard focus, example: records }\n              - { label: Empty, example: empty }\n              - { label: Wider than its frame, example: records }\n          - label: Keyboard\n            items:\n              - { label: \"A static table has no tab stop of its own; Tab reaches the controls in its cells\", example: empty }\n              - { label: \"A table that picks, sorts or opens rows is one tab stop\", example: records }\n              - { label: Arrow keys move between rows and cells, example: records }\n              - { label: \"Enter on a column's name sorts by it\", example: records }\n              - { label: Space picks a row, example: records }\n              - { label: Enter opens a row, example: opens }\n              - { label: \"⌘A picks every row, and Escape clears the picks\", example: checkboxes }\n          - label: Errors\n            items:\n              - { label: \"None; a table that fails to load shows an alert in its place\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: Optional. `rounded-md`, `bg-primary` and `material-small`, around the whole table. Scrolls sideways when the table is wider than it.\n          - term: header\n            definition: Column names in `text-label-12` `text-tertiary` on `bg-primary`, each on one line, over a `divider-primary` rule; sticks to the top when the panel scrolls. Muted, they're `text-label-12-medium` on `bg-secondary`. Visually hidden, only screen readers get them. 8px top and bottom.\n          - term: row\n            definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.\n          - term: cell\n            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but a cell in an end-aligned or `nowrap` column stays on one line, and one in a `truncate` column is cut to one line with an ellipsis, its whole text in a tooltip.\n          - term: checkbox column\n            definition: With several rows to pick, the first column. As narrow as its 16px checkbox, with the table's 16px edge on its left and 16px to the next column. Not in `columns` and never a row header.\n          - term: column divider\n            definition: Optional. A `divider-secondary` line on the start of every column but the first.\n          - term: empty state\n            definition: Optional. What the table shows with no rows.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Right-align numbers and dates, and their column headers.\n          - level: should\n            statement: Truncate text people scan, like a summary, and let text people read wrap, like a guideline. Never truncate the row header, the thing a row is about.\n          - level: should\n            statement: Put the thing a row is about first, as the row header, like a canvas's name.\n          - level: must-not\n            statement: Open a dialog to edit a single cell. Edit in place, or in a side panel.\n          - level: should\n            statement: Show an empty state that says what's missing and how to add it, not a blank table.\n          - level: should\n            statement: Sit a table of records straight on the main panel, with no frame. Frame a reference table, like guidelines or an anatomy, that sits among other content.\n          - level: should\n            statement: Make a short reference list that sits under its own heading, like tokens, bare rather than framed, so it lines up with the heading and the text around it.\n          - id: rule-order\n            level: must\n            statement: Show rules by level, must first, then must-not, should, should-not and may, keeping the written order within a level. Every agent rule comes after people's rules, muted, with dashed dividers, even when it refines one of them. People read the strictest rules first, without agent rules in between.\n          - level: should\n            statement: Line up rows that wrap on their first line of text, so a level or a term sits beside the start of what it labels.\n          - id: checkboxes\n            level: should\n            statement: Add checkboxes only when there's an action for several rows at once, like archiving canvases. To show one row's details, pick one row; to go to a row's page, open it.\n          - level: should\n            statement: Say how many rows are picked, and put the actions for them beside the count. See Tables of records.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: should\n            refines:\n              - to: table#rule-order\n            statement: For a reference table, pass `frame` and `verticalAlign=\"baseline\"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Sort people's rules by level (`must`, `must-not`, `should`, `should-not`, `may`), then render the agent rules after them, each `muted` and `dashed`. Leave out selection, row actions and sorting, so it stays static, a plain table where controls in its cells keep their own tab stops.\n          - level: must\n            statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align=\"end\"` on the column, not its cells; they follow it and stay on one line. For other values that mustn't break, like ids or emails, pass `nowrap` to the column; for text that can be cut, pass `truncate`, which brings its own tooltip. Never add `whitespace-nowrap` or `truncate` classes to cells.\n          - level: must\n            statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.\n          - level: should\n            statement: For rows that open a page, pass `href` on `TableRow` or `onRowAction` on the `Table`.\n          - level: should\n            refines:\n              - to: table#checkboxes\n            statement: \"For several rows at once, pass `selectionMode=\\\"multiple\\\"` with `selectedKeys` and `onSelectionChange`, and keep the picks in state as a `Selection`. The table adds the checkbox column itself; don't add a `TableColumn` or `TableCell` for it. `onSelectionChange` gets `\\\"all\\\"` when the header's checkbox picks every row.\"\n          - level: should\n            statement: For a list of tokens or other samples, pass `bare` to `Table` instead of `frame`, and keep it static. Put the sample and the token's name in the row header's cell, side by side. When rows are long and many, add `highlightRows` rather than `onRowAction`; a row action tells screen readers the row does something.\n    uses:\n      - to: empty-state\n      - to: tooltip\n      - to: checkbox\n      - to: type.label.12\n      - to: type.label.14\n      - to: color.divider.primary\n      - to: color.divider.secondary\n      - to: color.bg.secondary\n      - to: color.bg.muted\n      - to: color.border.secondary\n      - to: radius.md\n      - to: material.small\n    refs:\n      - href: https://react-spectrum.adobe.com/react-aria/Table.html\n        rel: relates-to\n        note: React Aria's Table, which this builds on.\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -11910,6 +12011,195 @@
               }
             ],
             "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a table has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Surface",
+                    "items": [
+                      {
+                        "label": "Frame",
+                        "example": "reference"
+                      },
+                      {
+                        "label": "Bare",
+                        "example": "bare"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Rows",
+                    "items": [
+                      {
+                        "label": "Static rows",
+                        "example": "reference"
+                      },
+                      {
+                        "label": "Selectable rows",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Several rows at once",
+                        "example": "checkboxes"
+                      },
+                      {
+                        "label": "Rows that open",
+                        "example": "opens"
+                      },
+                      {
+                        "label": "Highlighted rows",
+                        "example": "bare"
+                      },
+                      {
+                        "label": "Muted rows",
+                        "example": "reference"
+                      },
+                      {
+                        "label": "Dashed divider",
+                        "example": "reference"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Columns",
+                    "items": [
+                      {
+                        "label": "Sortable columns",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Column dividers",
+                        "example": "column-dividers"
+                      },
+                      {
+                        "label": "One line per cell",
+                        "example": "column-dividers"
+                      },
+                      {
+                        "label": "Truncated cells",
+                        "example": "truncate"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Alignment",
+                    "items": [
+                      {
+                        "label": "start",
+                        "example": "records"
+                      },
+                      {
+                        "label": "end",
+                        "example": "records"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Header",
+                    "items": [
+                      {
+                        "label": "default",
+                        "example": "records"
+                      },
+                      {
+                        "label": "muted",
+                        "example": "reference"
+                      },
+                      {
+                        "label": "visuallyHidden",
+                        "example": "hidden-header"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Vertical alignment",
+                    "items": [
+                      {
+                        "label": "middle",
+                        "example": "records"
+                      },
+                      {
+                        "label": "baseline",
+                        "example": "reference"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Row hover",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Selected row",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Sorted column",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Keyboard focus",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Empty",
+                        "example": "empty"
+                      },
+                      {
+                        "label": "Wider than its frame",
+                        "example": "records"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "A static table has no tab stop of its own; Tab reaches the controls in its cells",
+                        "example": "empty"
+                      },
+                      {
+                        "label": "A table that picks, sorts or opens rows is one tab stop",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Arrow keys move between rows and cells",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Enter on a column's name sorts by it",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Space picks a row",
+                        "example": "records"
+                      },
+                      {
+                        "label": "Enter opens a row",
+                        "example": "opens"
+                      },
+                      {
+                        "label": "⌘A picks every row, and Escape clears the picks",
+                        "example": "checkboxes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; a table that fails to load shows an alert in its place",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
               {
                 "kind": "definitions",
                 "context": "anatomy",

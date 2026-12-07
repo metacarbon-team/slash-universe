@@ -4271,6 +4271,7 @@ function TableSpecimen() {
   const [sort, setSort] = useState<SortDescriptor>({ column: "name", direction: "ascending" });
   const [picked, setPicked] = useState<Selection>(new Set(["jp", "pr"]));
   const pickedCount = picked === "all" ? MEMBERS.length : picked.size;
+  const [opened, setOpened] = useState<string | null>(null);
   const rows = useMemo(() => {
     const key = sort.column === "active" ? "order" : "name";
     const sorted = [...MEMBERS].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));
@@ -4345,6 +4346,43 @@ function TableSpecimen() {
             )}
           </TableBody>
         </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-opens"
+        resizable
+        title="Rows that open"
+        description="Pressing a row opens what it shows, like a canvas: a click, or Enter from the keyboard. Here the line below says which one would open."
+        code={[
+          `<Table aria-label="Canvases" onRowAction={(id) => router.push(\`/canvases/\${id}\`)}>`,
+          `  …`,
+          `</Table>`,
+        ].join("\n")}
+      >
+        <div className="flex w-full flex-col gap-3">
+          <Table aria-label="Canvases" frame className="w-full" onRowAction={(key) => setOpened(String(key))}>
+            <TableHeader>
+              <TableColumn isRowHeader>Canvas</TableColumn>
+              <TableColumn>Owner</TableColumn>
+              <TableColumn align="end">Updated</TableColumn>
+            </TableHeader>
+            <TableBody>
+              {[
+                ["Expense approvals", "Theo Walsh", "1h ago"],
+                ["Card limits", "Maya Chen", "Yesterday"],
+                ["Claude's notes", "Theo Walsh", "Dec 4"],
+              ].map(([name, owner, updated]) => (
+                <TableRow key={name} id={name}>
+                  <TableCell className="text-label-14-medium">{name}</TableCell>
+                  <TableCell>{owner}</TableCell>
+                  <TableCell className="text-secondary">{updated}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <p className="text-label-13 text-secondary" aria-live="polite">
+            {opened ? `Opens ${opened}` : "Press a row to open it"}
+          </p>
+        </div>
       </CanvasPlayground>
       <CanvasPlayground
         id="example-checkboxes"

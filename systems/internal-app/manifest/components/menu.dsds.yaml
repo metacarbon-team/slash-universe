@@ -64,6 +64,38 @@ entries:
         name: Disabled item
         description: Gray, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.
     sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a menu has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Items
+            items:
+              - { label: Item icon, example: actions }
+              - { label: Item meta, example: actions }
+              - { label: Destructive item, example: actions }
+              - { label: Choice items, example: choices }
+              - { label: On and off items, example: checkbox }
+          - label: Structure
+            items:
+              - { label: Groups, example: groups }
+              - { label: "A trigger with a caret, for a menu of choices", example: choices }
+          - label: States
+            items:
+              - { label: Highlighted item, example: actions }
+              - { label: Disabled item, example: actions }
+              - { label: "An open menu's trigger stays pressed", example: actions }
+          - label: Keyboard
+            items:
+              - { label: "Enter, Space or Down on the trigger opens the menu on its first item that isn't disabled", example: actions }
+              - { label: "Up and Down move between items, disabled ones included", example: actions }
+              - { label: Home and End go to the first and last item, example: actions }
+              - { label: "Typing a letter goes to the next item that starts with it", example: groups }
+              - { label: "Enter or Space picks the item; a choice closes the menu, an on and off item keeps it open", example: checkbox }
+              - { label: "Escape closes the menu and puts focus back on the trigger", example: actions }
+          - label: Errors
+            items:
+              - { label: "None; an action that fails says so in a toast", none: true }
       - kind: definitions
         context: anatomy
         for: all
