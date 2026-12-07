@@ -1,0 +1,178 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: date-picker
+    name: Date picker
+    description: A field for a date, like a canvas's due date. People type it a part at a time, or pick it from a calendar that opens under the field. With range, a start and an end.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Date picker, on React Aria's DatePicker and DateRangePicker. The field is Input's, the calendar is Calendar, and the label, hint and error are Field's.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/date-picker.tsx
+    imports:
+      - platform: react
+        code: import { DatePicker, parseDate, today, getLocalTimeZone } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: range
+        name: Range
+        description: Two dates in one field, start and end, with a dash between them. The calendar shows two months.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Same heights as Input.
+        values:
+          - id: md
+            description: 32px. The default.
+          - id: sm
+            description: 28px. In a filter bar or a table row.
+          - id: lg
+            description: 36px. In a side panel.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Hint
+        description: A line under the field, like Field's. Hidden while an error shows.
+      - kind: boolean
+        traitType: state
+        id: placeholder
+        name: Placeholder
+        description: Each empty part shows its format, like mm/dd/yyyy, in tertiary text.
+      - kind: boolean
+        traitType: state
+        id: typing
+        name: Typing
+        description: The part being typed in takes the inverse fill, like selected text, and the field takes the focus ring.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The calendar floats under the field, on the picked date's month.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        name: Invalid
+        description: A red border and the error under the field. A date before min, after max or on an unavailable day turns it invalid when people leave the field.
+      - kind: boolean
+        traitType: state
+        id: read-only
+        name: Read only
+        description: The date shows and can be selected, but it can't be changed, and the calendar doesn't open.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Gray text on a secondary fill, a gray label, and a calendar button that doesn't open.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a date picker has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Variants
+            items:
+              - { label: A single date, example: date }
+              - { label: Range, example: range }
+              - { label: Hint, example: date }
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: States
+            items:
+              - { label: Placeholder, example: date }
+              - { label: Typing, example: date }
+              - { label: Open, example: date }
+              - { label: Invalid, example: states }
+              - { label: Read only, example: states }
+              - { label: Disabled, example: states }
+          - label: Keyboard
+            items:
+              - { label: Tab moves between the parts and the calendar button, example: date }
+              - { label: Digits type a part and move to the next, example: date }
+              - { label: Up and Down change the part by one, example: date }
+              - { label: Backspace clears the part, example: date }
+              - { label: "Alt and Down, or Enter on the button, opens the calendar", example: date }
+              - { label: Esc closes the calendar and returns focus to the field, example: date }
+          - label: Errors
+            items:
+              - { label: "Required, nothing picked", example: form }
+              - { label: Before min or after max, example: limits }
+              - { label: On an unavailable day, example: limits }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: label
+            definition: "Field's label: `text-label-13-medium`, 6px above the field."
+          - term: field
+            definition: "The Input frame, with the date's parts in tabular figures. The slashes between them are tertiary, and so are the empty parts' formats."
+          - term: part
+            definition: "A month, day or year, `rounded-xs`, 2px either side. The one being typed in takes `bg-inverse-primary`."
+          - term: calendar button
+            definition: "24px, quiet until hovered, with a 16px calendar icon, 4px in from the field's right edge. 20px at small."
+          - term: popup
+            definition: "Select's surface: `bg-primary`, `rounded-md`, `material-popover`, 12px padding, 4px under the field, holding a Calendar."
+          - term: hint and error
+            definition: "Field's: `text-body-12`, tertiary for the hint and `text-danger` for the error, 6px under the field."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a date picker for a date in a form or a filter, like a due date. People who know the date type it; people who don't open the calendar.
+          - id: label
+            level: must
+            statement: Give it a visible label that says what the date is for, like "Due date", or an accessible name in a filter bar.
+            tags: [accessibility]
+          - id: limits
+            level: should
+            statement: Set the earliest and latest dates that make sense, and mark days that can't be picked. Say the limits in the hint, like "Not on a day the office is closed".
+          - level: should
+            statement: Use range for a start and an end, like a review window, rather than two date pickers.
+          - level: should-not
+            statement: Write the date's format in the hint. The empty parts show it, in the locale's order.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: date-picker#label
+            statement: "Pass `label`, or `aria-label` in a filter bar. Don't wrap it in `Field`; its label, `description` and `error` are its own, like a checkbox group's."
+          - level: must
+            statement: "Dates are `@internationalized/date` values. Make one with `parseDate(\"2026-12-18\")` or `today(getLocalTimeZone())`, both from the system. `onValueChange` gives one back, or `null` when the field is cleared; `toString()` makes it an ISO string."
+          - level: must
+            statement: "In a `Form`, check it in `onFormSubmit` and set `invalid` and `error` yourself: the Form checks Base UI fields only. `name`, or `startName` and `endName` for a range, submits the dates as ISO strings."
+          - level: should
+            refines:
+              - to: date-picker#limits
+            statement: "Pass `min`, `max` and `isDateUnavailable`. A date outside them shows React Aria's own message under the field, so don't repeat it in `error`."
+    uses:
+      - to: calendar
+      - to: input
+      - to: field
+      - to: material.popover
+      - to: radius.md
+      - to: radius.xs
+      - to: type.label.14
+      - to: type.label.13
+      - to: color.bg.inverse.primary
+    alternatives:
+      - to: calendar
+      - to: input

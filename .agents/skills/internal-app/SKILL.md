@@ -78,6 +78,8 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              both; fade for the edges; contentClassName lays out the content)
              Kbd (a key or a shortcut; meta, shift, alt, ctrl as props, shown in the Mac's order; sm md;
              a menu's or a tooltip's shortcut stays plain text)
+             Meter (an amount out of a limit, like storage; label, or aria-label; value, max; meta for the
+             amount in its units, "7.2 of 10 GB"; tone warning when nearly full, danger when full)
              CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
              EmptyState (icon, title, description, actions)
              CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, description
@@ -106,6 +108,12 @@ form         Field (label, description, error, invalid, name) around one Input, 
              required, description, error; each Radio a value and a label)
              Slider (label, or aria-label; value shown at the end; min, max, step, format; two numbers
              for a range, with thumbLabels)
+             DatePicker (React Aria; typed a part at a time, or picked from a calendar; its own label,
+             description, error, so no Field; range for { start, end }; min, max, isDateUnavailable;
+             sm md lg; a Form doesn't check it, so check it on submit and set invalid)
+             Calendar (React Aria; a month that stays on screen; aria-label; range, months={2}; min, max,
+             isDateUnavailable). Dates are parseDate("2026-12-18") or today(getLocalTimeZone()), both
+             exported; toString() gives the ISO string
              Form (validationMode; errors={{ name: "…" }} from a server; onFormSubmit gets the values by
              name; checks on submit and focuses the first error; each field shows its own)
 navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox (the frame every screen
@@ -140,6 +148,8 @@ feedback     Alert (neutral · info · success · warning · danger; icon, title
              ToastProvider once around the app, then useToast(): add({ type, title, description, actionProps }),
              promise(p, { loading, success, error }) (a short message after an action; closes by itself)
              Spinner (sm md; label, or aria-hidden beside text; takes the text color; in a button, Button's loading)
+             Progress (a task that finishes, like an upload; label, or aria-label; value, max; meta, "2 of 5";
+             value={null} while its length isn't known; swap in the result when it's done)
              Skeleton (rect · circle; sized with className, my-1 h-3 for a 20px line; aria-busy on the region)
 ```
 

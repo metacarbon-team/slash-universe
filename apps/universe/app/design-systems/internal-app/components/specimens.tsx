@@ -3,7 +3,7 @@
 // Live examples for the components page: each component in its variants and
 // states, built only from the Internal app system. Mock data only.
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import {
   AppWindow,
@@ -59,6 +59,7 @@ import {
   Breadcrumb,
   Breadcrumbs,
   Button,
+  Calendar,
   CanvasPlayground,
   Checkbox,
   CheckboxGroup,
@@ -79,6 +80,8 @@ import {
   ContextMenu,
   ContextMenuPopup,
   ContextMenuTrigger,
+  DatePicker,
+  type DateValue,
   Dialog,
   DialogActions,
   DialogBody,
@@ -111,12 +114,15 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
+  Meter,
   NavItem,
   NavSection,
   PageHeader,
+  parseDate,
   Popover,
   PopoverPopup,
   PopoverTrigger,
+  Progress,
   Radio,
   RadioGroup,
   ScrollArea,
@@ -3516,6 +3522,398 @@ function CommandMenuSpecimen() {
   );
 }
 
+// ---- Calendar, Date picker, Progress, Meter --------------------------------------------
+
+// The team's December: a canvas due date, a review window, publishing from early December to the
+// end of January, and the days the office is closed.
+const DUE = parseDate("2026-12-18");
+const REVIEW_WINDOW = { start: parseDate("2026-12-14"), end: parseDate("2026-12-23") };
+const OPENS = parseDate("2026-12-07");
+const CLOSES = parseDate("2027-01-29");
+const CLOSED_DAYS = ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"];
+const isClosed = (date: DateValue) => CLOSED_DAYS.includes(date.toString());
+const CLOSED_CODE = `const closed = ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"];`;
+const WINDOW_CODE = `{ start: parseDate("2026-12-14"), end: parseDate("2026-12-23") }`;
+
+function CalendarSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-date"
+        title="A date"
+        description="Click a day, or use the keyboard: Left and Right move a day, Up and Down a week, Page Up and Page Down a month. Enter picks. Today has a dot under it."
+        code={`<Calendar aria-label="Due date" defaultValue={parseDate("2026-12-18")} />`}
+      >
+        <CanvasPlayground.Item caption="single">
+          <Calendar aria-label="Due date" defaultValue={DUE} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-range"
+        title="Range"
+        description="The first pick starts the range and the second ends it; until then the band follows the pointer. The band rounds where a week starts or ends."
+        code={`<Calendar range aria-label="Review window" defaultValue={${WINDOW_CODE}} />`}
+      >
+        <CanvasPlayground.Item caption="range">
+          <Calendar range aria-label="Review window" defaultValue={REVIEW_WINDOW} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-two-months"
+        title="Two months"
+        description="Two months side by side, for a range that often runs into the next month. Previous sits over the first and Next over the last."
+        code={`<Calendar range months={2} aria-label="Review window" defaultValue={${WINDOW_CODE}} />`}
+      >
+        <CanvasPlayground.Item caption="months={2}">
+          <Calendar range months={2} aria-label="Review window" defaultValue={REVIEW_WINDOW} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-limits"
+        title="Min, max and unavailable days"
+        description="Days before min and after max are gray, and Previous and Next stop at their months. Days the office is closed are struck through: the arrow keys still reach them, but they can't be picked."
+        code={[
+          CLOSED_CODE,
+          ``,
+          `<Calendar`,
+          `  aria-label="Publish on"`,
+          `  min={parseDate("2026-12-07")}`,
+          `  max={parseDate("2027-01-29")}`,
+          `  isDateUnavailable={(date) => closed.includes(date.toString())}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="min · max · unavailable">
+          <Calendar aria-label="Publish on" min={OPENS} max={CLOSES} isDateUnavailable={isClosed} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-invalid"
+        title="Invalid"
+        description="A pick on a day that can't be picked, like one set before the office closed, turns red. Say why nearby."
+        code={[
+          CLOSED_CODE,
+          ``,
+          `<Calendar`,
+          `  aria-label="Publish on"`,
+          `  isDateUnavailable={(date) => closed.includes(date.toString())}`,
+          `  defaultValue={parseDate("2026-12-25")}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="a closed day">
+          <Calendar aria-label="Publish on" isDateUnavailable={isClosed} defaultValue={parseDate("2026-12-25")} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        title="Read only and disabled"
+        description="Read only shows the pick and still moves between months, but the pick won't change. Disabled turns off every day; say why nearby."
+        code={[
+          `<Calendar aria-label="Due date" defaultValue={parseDate("2026-12-18")} readOnly />`,
+          `<Calendar aria-label="Due date" defaultValue={parseDate("2026-12-18")} disabled />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="read only">
+          <Calendar aria-label="Due date" defaultValue={DUE} readOnly />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled">
+          <Calendar aria-label="Due date" defaultValue={DUE} disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+/** Asks for a review by a date. The Form doesn't check a date picker, so the submit does. */
+function RequestReviewByForm() {
+  const [due, setDue] = useState<DateValue | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
+  return (
+    <Form
+      onFormSubmit={() => {
+        setMissing(!due);
+        setSent(due ? due.toString() : null);
+      }}
+      className="w-60 max-w-full"
+    >
+      <DatePicker
+        label="Due date"
+        name="due"
+        required
+        value={due}
+        onValueChange={(date) => {
+          setDue(date);
+          setMissing(false);
+        }}
+        invalid={missing}
+        error="Pick the day the review is due."
+      />
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="cta">
+          Request review
+        </Button>
+        {sent ? <Sent>Due {sent}.</Sent> : null}
+      </div>
+    </Form>
+  );
+}
+
+function DatePickerSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-date"
+        title="A date"
+        description="Type the date a part at a time: digits fill a part and move on, Up and Down change it, Tab moves to the next. Or open the calendar with its button, or Alt and Down; Esc closes it. Empty parts show the locale's format."
+        code={[
+          `<DatePicker label="Due date" description="Reviewers see it on the canvas." />`,
+          `<DatePicker label="Due date" defaultValue={parseDate("2026-12-18")} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="placeholder · hint" className={FILL}>
+          <DatePicker label="Due date" description="Reviewers see it on the canvas." />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="filled" className={FILL}>
+          <DatePicker label="Due date" defaultValue={DUE} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-range"
+        title="Range"
+        description="A start and an end in one field, picked from two months side by side."
+        code={`<DatePicker range label="Review window" defaultValue={${WINDOW_CODE}} />`}
+      >
+        <CanvasPlayground.Item caption="range" className={FILL_WIDE}>
+          <DatePicker range label="Review window" defaultValue={REVIEW_WINDOW} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-sizes"
+        title="Sizes"
+        description="Input's heights, so it lines up with the fields beside it. Small in a filter bar, large in a side panel."
+        code={[`sm`, `md`, `lg`].map((s) => `<DatePicker label="Due date" size="${s}" defaultValue={parseDate("2026-12-18")} />`).join("\n")}
+      >
+        {(["sm", "md", "lg"] as const).map((s) => (
+          <CanvasPlayground.Item key={s} caption={s} className={FILL}>
+            <DatePicker label="Due date" size={s} defaultValue={DUE} />
+          </CanvasPlayground.Item>
+        ))}
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-limits"
+        title="Min, max and unavailable days"
+        description="Type 12/1/2026 or 12/25/2026, then leave the field: React Aria's own message says what's wrong. In the calendar, days outside the limits are gray and closed days struck through."
+        code={[
+          CLOSED_CODE,
+          ``,
+          `<DatePicker`,
+          `  label="Publish on"`,
+          `  description="Not on a day the office is closed."`,
+          `  min={parseDate("2026-12-07")}`,
+          `  max={parseDate("2027-01-29")}`,
+          `  isDateUnavailable={(date) => closed.includes(date.toString())}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="min · max · unavailable" className={FILL_WIDE}>
+          <DatePicker label="Publish on" description="Not on a day the office is closed." min={OPENS} max={CLOSES} isDateUnavailable={isClosed} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-states"
+        title="States"
+        description="Invalid takes a red border and the error in place of the hint. Read only shows the date but won't change it. Disabled grays it all out; say why nearby."
+        code={[
+          `<DatePicker label="Due date" defaultValue={parseDate("2026-12-18")} invalid error="Pick a day after the version is published." />`,
+          `<DatePicker label="Due date" defaultValue={parseDate("2026-12-18")} readOnly />`,
+          `<DatePicker label="Due date" defaultValue={parseDate("2026-12-18")} disabled />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="invalid" className={FILL}>
+          <DatePicker label="Due date" defaultValue={DUE} invalid error="Pick a day after the version is published." />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="read only" className={FILL}>
+          <DatePicker label="Due date" defaultValue={DUE} readOnly />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="disabled" className={FILL}>
+          <DatePicker label="Due date" defaultValue={DUE} disabled />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-form"
+        title="In a form"
+        description="Submit without a date. The Form checks only Base UI fields, so its submit checks the date and sets invalid; the error clears as soon as there's a date."
+        code={[
+          `const [due, setDue] = useState<DateValue | null>(null);`,
+          `const [missing, setMissing] = useState(false);`,
+          ``,
+          `<Form onFormSubmit={() => (due ? send(due.toString()) : setMissing(true))}>`,
+          `  <DatePicker`,
+          `    label="Due date"`,
+          `    name="due"`,
+          `    required`,
+          `    value={due}`,
+          `    onValueChange={(date) => { setDue(date); setMissing(false); }}`,
+          `    invalid={missing}`,
+          `    error="Pick the day the review is due."`,
+          `  />`,
+          `  <Button type="submit" variant="cta">Request review</Button>`,
+          `</Form>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="required">
+          <RequestReviewByForm />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const SCREENSHOTS = 5;
+
+/** A mock upload of five screenshots: the bar fills a step at a time, then gives way to the result. */
+function UploadDemo() {
+  const [count, setCount] = useState(2);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => () => clearInterval(timer.current ?? undefined), []);
+  const start = () => {
+    clearInterval(timer.current ?? undefined);
+    let n = 0;
+    setCount(0);
+    // One more tick after the last screenshot, so the full bar shows before the result replaces it.
+    timer.current = setInterval(() => {
+      n += 1;
+      setCount(n);
+      if (n > SCREENSHOTS) clearInterval(timer.current ?? undefined);
+    }, 700);
+  };
+  const done = count > SCREENSHOTS;
+  return (
+    <div className="flex w-72 max-w-full flex-col items-start gap-3">
+      <div className="flex h-9 w-full items-center">
+        {done ? (
+          <Sent>Uploaded {SCREENSHOTS} screenshots.</Sent>
+        ) : (
+          <Progress label={`Uploading ${SCREENSHOTS} screenshots`} value={count} max={SCREENSHOTS} meta={`${count} of ${SCREENSHOTS}`} />
+        )}
+      </div>
+      <Button size="sm" icon={<ArrowClockwise />} onClick={start}>
+        Upload again
+      </Button>
+    </div>
+  );
+}
+
+function ProgressSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-value"
+        title="Label and value"
+        description="What's running at the start, and how far it's got at the end. Count in the task's own units when they mean more, like screenshots. Without a label row, pass aria-label."
+        code={[
+          `<Progress label="Uploading 3 screenshots" value={40} />`,
+          `<Progress label="Screenshots" value={2} max={5} meta="2 of 5" />`,
+          `<Progress aria-label="Uploading 3 screenshots" value={40} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="label · value" className={FILL_WIDE}>
+          <Progress label="Uploading 3 screenshots" value={40} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="meta" className={FILL_WIDE}>
+          <Progress label="Screenshots" value={2} max={5} meta="2 of 5" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="aria-label" className={FILL_WIDE}>
+          <Progress aria-label="Uploading 3 screenshots" value={40} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-upload"
+        title="Progressing and complete"
+        description="The fill moves a step at a time as the value rises. When it's done, the result takes its place."
+        code={[
+          `{done ? (`,
+          `  <p role="status">Uploaded 5 screenshots.</p>`,
+          `) : (`,
+          `  <Progress label="Uploading 5 screenshots" value={count} max={5} meta={\`\${count} of 5\`} />`,
+          `)}`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="progressing · complete">
+          <UploadDemo />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-indeterminate"
+        title="Indeterminate"
+        description="While the length isn't known, a shorter bar slides across. With reduced motion it fills the track and fades instead. Switch to a value as soon as there is one."
+        code={`<Progress label="Publishing version 4" value={null} />`}
+      >
+        <CanvasPlayground.Item caption="value={null}" className={FILL_WIDE}>
+          <Progress label="Publishing version 4" value={null} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+function MeterSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-value"
+        title="Label and value"
+        description="What's measured at the start, and the amount at the end, in its own units when they mean more than a percentage. Without a label row, pass aria-label."
+        code={[
+          `<Meter label="Storage" value={7.2} max={10} meta="7.2 of 10 GB" />`,
+          `<Meter label="Storage" value={72} />`,
+          `<Meter aria-label="Storage" value={72} />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="meta" className={FILL_WIDE}>
+          <Meter label="Storage" value={7.2} max={10} meta="7.2 of 10 GB" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="value" className={FILL_WIDE}>
+          <Meter label="Storage" value={72} />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="aria-label" className={FILL_WIDE}>
+          <Meter aria-label="Storage" value={72} />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-tones"
+        title="Tones"
+        description="Gray until the amount needs action. Warning when it's nearly full, danger when it's full; say what to do next to it. Info and success are rarer: a figure worth knowing, a target reached."
+        code={[
+          `<Meter label="Storage" value={4.8} max={10} meta="4.8 of 10 GB" />`,
+          `<Meter label="Comments this month" value={340} max={1000} meta="340 of 1,000" tone="info" />`,
+          `<Meter label="Reviews this week" value={12} max={12} meta="12 of 12" tone="success" />`,
+          `<Meter label="Seats" value={9} max={10} meta="9 of 10" tone="warning" />`,
+          `<Meter label="Storage" value={10} max={10} meta="Full" tone="danger" />`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="neutral" className={FILL_WIDE}>
+          <Meter label="Storage" value={4.8} max={10} meta="4.8 of 10 GB" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="info" className={FILL_WIDE}>
+          <Meter label="Comments this month" value={340} max={1000} meta="340 of 1,000" tone="info" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="success" className={FILL_WIDE}>
+          <Meter label="Reviews this week" value={12} max={12} meta="12 of 12" tone="success" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="warning" className={FILL_WIDE}>
+          <Meter label="Seats" value={9} max={10} meta="9 of 10" tone="warning" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="danger" className={FILL_WIDE}>
+          <Meter label="Storage" value={10} max={10} meta="Full" tone="danger" />
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
 // ---- Textarea, Toolbar, Comments ------------------------------------------------------
 
 function TextareaSpecimen() {
@@ -5799,6 +6197,124 @@ function ComboboxPlayground() {
   );
 }
 
+const CALENDAR_CONTROLS = {
+  range: control.boolean({ code: (v) => (v ? `range aria-label="Review window"` : `aria-label="Due date"`) }),
+  months: control.enum(["1", "2"], { code: (v) => (v === "2" ? "months={2}" : null) }),
+  limits: control.boolean({ label: "Min, max and closed days", code: (v) => (v ? "min={opens} max={closes} isDateUnavailable={isClosed}" : null) }),
+  readOnly: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function CalendarPlayground() {
+  return (
+    <CanvasPlayground title="Calendar" name="Calendar" resizable controls={CALENDAR_CONTROLS}>
+      {(p) => {
+        const shared = {
+          months: p.months === "2" ? 2 : 1,
+          min: p.limits ? OPENS : undefined,
+          max: p.limits ? CLOSES : undefined,
+          isDateUnavailable: p.limits ? isClosed : undefined,
+          readOnly: p.readOnly,
+          disabled: p.disabled,
+        } as const;
+        return p.range ? (
+          <Calendar key="range" range aria-label="Review window" defaultValue={REVIEW_WINDOW} {...shared} />
+        ) : (
+          <Calendar key="single" aria-label="Due date" defaultValue={DUE} {...shared} />
+        );
+      }}
+    </CanvasPlayground>
+  );
+}
+
+const DATE_PICKER_CONTROLS = {
+  label: control.text("Due date", { code: (v) => (v ? `label="${v}"` : `aria-label="Due date"`) }),
+  range: control.boolean(),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  description: control.boolean({ label: "Hint", code: (v) => (v ? `description="Reviewers see it on the canvas."` : null) }),
+  invalid: control.boolean({ code: (v) => (v ? `invalid error="Pick a day after the version is published."` : null) }),
+  readOnly: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function DatePickerPlayground() {
+  return (
+    <CanvasPlayground title="Date picker" name="DatePicker" resizable controls={DATE_PICKER_CONTROLS}>
+      {(p) => {
+        const shared = {
+          label: p.label || undefined,
+          "aria-label": p.label ? undefined : "Due date",
+          size: p.size,
+          description: p.description ? "Reviewers see it on the canvas." : undefined,
+          invalid: p.invalid,
+          error: "Pick a day after the version is published.",
+          readOnly: p.readOnly,
+          disabled: p.disabled,
+          className: "w-72 max-w-full",
+        };
+        return p.range ? <DatePicker key="range" range {...shared} /> : <DatePicker key="single" {...shared} />;
+      }}
+    </CanvasPlayground>
+  );
+}
+
+const PROGRESS_CONTROLS = {
+  label: control.text("Uploading 3 screenshots", { code: (v) => (v ? `label="${v}"` : `aria-label="Uploading 3 screenshots"`) }),
+  value: control.enum(["40", "0", "100", "unknown"], { code: (v) => (v === "unknown" ? "value={null}" : `value={${v}}`) }),
+  showValue: control.boolean({ default: true, label: "Show value" }),
+};
+
+function ProgressPlayground() {
+  return (
+    <CanvasPlayground title="Progress" name="Progress" resizable controls={PROGRESS_CONTROLS}>
+      {(p) => (
+        <Progress
+          label={p.label || undefined}
+          aria-label={p.label ? undefined : "Uploading 3 screenshots"}
+          value={p.value === "unknown" ? null : Number(p.value)}
+          showValue={p.showValue}
+          className="w-72 max-w-full"
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
+const METER_CONTROLS = {
+  label: control.text("Storage"),
+  used: control.enum(["7.2", "4.8", "9.1", "10"], { label: "Used, in GB" }),
+  meta: control.boolean({ default: true }),
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"], { as: "select" }),
+};
+
+function meterCode(p: PlaygroundValues<typeof METER_CONTROLS>) {
+  const props = [
+    p.label ? `label="${p.label}"` : `aria-label="Storage"`,
+    `value={${p.used}} max={10}`,
+    p.meta && `meta="${p.used} of 10 GB"`,
+    p.tone !== "neutral" && `tone="${p.tone}"`,
+  ].filter(Boolean);
+  return `<Meter ${props.join(" ")} />`;
+}
+
+function MeterPlayground() {
+  return (
+    <CanvasPlayground title="Meter" resizable controls={METER_CONTROLS} code={meterCode}>
+      {(p) => (
+        <Meter
+          label={p.label || undefined}
+          aria-label={p.label ? undefined : "Storage"}
+          value={Number(p.used)}
+          max={10}
+          meta={p.meta ? `${p.used} of 10 GB` : undefined}
+          tone={p.tone === "neutral" ? undefined : p.tone}
+          className="w-72 max-w-full"
+        />
+      )}
+    </CanvasPlayground>
+  );
+}
+
 // Overlay playgrounds: change a property, then open the popup again to see it.
 
 const PLACEMENT = {
@@ -6905,6 +7421,14 @@ export function Playground({ id }: { id: string }) {
       return <SelectPlayground />;
     case "combobox":
       return <ComboboxPlayground />;
+    case "calendar":
+      return <CalendarPlayground />;
+    case "date-picker":
+      return <DatePickerPlayground />;
+    case "progress":
+      return <ProgressPlayground />;
+    case "meter":
+      return <MeterPlayground />;
     case "menu":
       return <MenuPlayground />;
     case "popover":
@@ -7003,6 +7527,14 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <ComboboxSpecimen />;
     case "command-menu":
       return <CommandMenuSpecimen />;
+    case "calendar":
+      return <CalendarSpecimen />;
+    case "date-picker":
+      return <DatePickerSpecimen />;
+    case "progress":
+      return <ProgressSpecimen />;
+    case "meter":
+      return <MeterSpecimen />;
     case "tooltip":
       return <TooltipSpecimen />;
     case "tabs":

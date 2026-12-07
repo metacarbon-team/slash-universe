@@ -62,6 +62,7 @@ import {
   type TableProps as AriaTableProps,
 } from "react-aria-components";
 import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { ariaFocusRing as focusRing } from "../lib/styles";
 import { cn } from "../lib/tv";
 import { Tooltip } from "./tooltip";
 
@@ -69,11 +70,6 @@ export type { Key, Selection, SortDescriptor } from "react-aria-components";
 
 type Align = "start" | "end";
 type Styled<P> = Omit<P, "className"> & { className?: string };
-
-// React Aria knows when focus came from the keyboard, so its data-focus-visible draws the ring, not :focus-visible.
-// outline-none also turns off the style that outline-2 reads, so the ring sets outline-solid again.
-const focusRing =
-  "outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-solid data-focus-visible:outline-focus";
 
 type ColumnOptions = { align?: Align; nowrap?: boolean; truncate?: boolean; isRowHeader?: boolean };
 

@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: meter
+    name: Meter
+    description: Shows an amount within a known range, like storage used or seats taken out of a plan's. It isn't a task that finishes; a tone marks an amount people should act on.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After Base UI's Meter and Geist's Capacity. It shares Progress's label row, track and fill.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/meter.tsx
+    imports:
+      - platform: react
+        code: import { Meter } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: What's measured, above the bar at the start. Without one, the bar needs an aria-label.
+      - kind: boolean
+        traitType: variant
+        id: value
+        name: Value
+        description: The percentage at the end of the label row, in tabular figures. On with a label.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Text in place of the percentage, like "7.2 of 10 GB". Screen readers hear it as the value.
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: The fill's color. Gray unless the amount needs action.
+        values:
+          - id: neutral
+            description: "`bg-inverse-primary`. The default."
+          - id: info
+            description: "`bg-info-solid`. Worth knowing, nothing to do yet."
+          - id: success
+            description: "`bg-success-solid`. A target that's been reached."
+          - id: warning
+            description: "`bg-warning-solid`. Nearly full, like 9 of 10 seats."
+          - id: danger
+            description: "`bg-danger-solid`. Full or over, so something stops working."
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a meter has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Content
+            items:
+              - { label: Label, example: value }
+              - { label: Value, example: value }
+              - { label: Meta, example: value }
+              - { label: "No label, with aria-label", example: value }
+          - label: Tones
+            items:
+              - { label: neutral, example: tones }
+              - { label: info, example: tones }
+              - { label: success, example: tones }
+              - { label: warning, example: tones }
+              - { label: danger, example: tones }
+          - label: Keyboard
+            items:
+              - { label: "None; it doesn't take focus", none: true }
+          - label: Errors
+            items:
+              - { label: "None; a value outside min and max fills the bar or empties it", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: label
+            definition: Optional. `text-label-13-medium`, like a field's label, at the start of the row above the bar.
+          - term: value
+            definition: "Optional. `text-label-13`, secondary, tabular figures, at the end of the same row: the percentage, or `meta`."
+          - term: track
+            definition: "4px tall, `rounded-full`, `bg-selected`, 6px under the label row. Progress's track."
+          - term: fill
+            definition: "`rounded-full`, from the start, in the tone's solid color, or `bg-inverse-primary`."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a meter for an amount out of a limit, like storage, seats or comments left on a plan. For a task that finishes, use a progress bar.
+          - id: label
+            level: must
+            statement: Label it with what's measured, like "Storage", or give it an accessible name.
+            tags: [accessibility]
+          - id: units
+            level: should
+            statement: Give the amount in its own units when they mean more than a percentage, like "7.2 of 10 GB".
+          - id: tone
+            level: should
+            statement: Leave it gray until the amount needs action. Use warning when it's nearly full and danger when it's full or over, and say what to do next to it, like "Upgrade for more seats".
+            tags: [accessibility]
+          - level: should-not
+            statement: Rely on the tone alone. The label row says the amount, and the text nearby says why it matters.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: meter#label
+            statement: "Pass `label`, or `aria-label` when it has no label row, and `value` from `min` to `max`, 0 to 100 by default."
+          - level: should
+            refines:
+              - to: meter#units
+            statement: "Pass `max` in the amount's units and `meta` as the text, like `value={7.2} max={10} meta=\"7.2 of 10 GB\"`. A string `meta` is also what screen readers hear."
+          - level: should
+            refines:
+              - to: meter#tone
+            statement: "Work out `tone` from the value on the screen, like `tone={used / limit >= 0.9 ? \"warning\" : undefined}`."
+    uses:
+      - to: progress
+      - to: radius.full
+      - to: type.label.13
+      - to: color.bg.selected
+      - to: color.bg.inverse.primary
+      - to: color.bg.info-solid
+      - to: color.bg.success-solid
+      - to: color.bg.warning-solid
+      - to: color.bg.danger-solid
+    alternatives:
+      - to: progress
+      - to: badge

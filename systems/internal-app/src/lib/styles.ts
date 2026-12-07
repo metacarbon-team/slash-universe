@@ -8,6 +8,10 @@ export const floating = "rounded-md bg-primary material-popover outline-none";
 export const popupMotion =
   "origin-(--transform-origin) transition-[opacity,scale] duration-(--duration-base) data-starting-style:opacity-0 data-ending-style:opacity-0 motion-safe:data-starting-style:scale-98 motion-safe:data-ending-style:scale-98";
 
+/** popupMotion for a React Aria popover: the same fade and scale, from React Aria's entering and exiting states. */
+export const ariaPopupMotion =
+  "origin-(--trigger-anchor-point) transition-[opacity,scale] duration-(--duration-base) data-entering:opacity-0 data-exiting:opacity-0 motion-safe:data-entering:scale-98 motion-safe:data-exiting:scale-98";
+
 /**
  * A panel that opens to its content's height and closes to none: Collapsible's and Accordion's. Pair it
  * with `h-(--collapsible-panel-height)` or `h-(--accordion-panel-height)`, and pad what's inside, not the panel.
@@ -22,6 +26,15 @@ export const listItem =
 
 /** The icon slot at the start of a row: sizes a bare icon, leaves a tile alone. */
 export const listIcon = "flex shrink-0 text-secondary [&>svg]:size-icon-md";
+
+/**
+ * Keyboard focus on a React Aria cell, like a table's or a calendar's: the ring just inside its edge,
+ * so it isn't hidden under the next cell. React Aria knows when focus came from the keyboard, so its
+ * data-focus-visible draws the ring, not :focus-visible; outline-none also turns off the style that
+ * outline-2 reads, so the ring sets outline-solid again.
+ */
+export const ariaFocusRing =
+  "outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-solid data-focus-visible:outline-focus";
 
 /** The small label above a group of rows. */
 export const listLabel = "px-2 pt-1.5 pb-1 text-label-12-medium text-tertiary";

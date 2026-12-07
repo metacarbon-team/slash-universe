@@ -25,6 +25,15 @@ export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Breadcrumb, Breadcrumbs, type BreadcrumbProps, type BreadcrumbsProps, type BreadcrumbSwitcher } from "./components/breadcrumbs";
 export { Button, buttonStyles, type ButtonProps } from "./components/button";
 export {
+  Calendar,
+  getLocalTimeZone,
+  parseDate,
+  today,
+  type CalendarProps,
+  type DateRange,
+  type DateValue,
+} from "./components/calendar";
+export {
   CanvasPlayground,
   control,
   type CanvasPlaygroundProps,
@@ -61,6 +70,7 @@ export {
   type CommentProps,
   type CommentRowProps,
 } from "./components/comments";
+export { DatePicker, type DatePickerProps } from "./components/date-picker";
 export {
   Dialog,
   DialogActions,
@@ -105,8 +115,10 @@ export {
   type MenuPopupProps,
   type MenuRadioItemProps,
 } from "./components/menu";
+export { Meter, type MeterProps } from "./components/meter";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
+export { Progress, progressStyles, type ProgressProps } from "./components/progress";
 export { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from "./components/radio-group";
 export { SegmentedControl, segmentedStyles, type SegmentedControlProps, type SegmentedOption } from "./components/segmented-control";
 export { ScrollArea, type ScrollAreaProps } from "./components/scroll-area";

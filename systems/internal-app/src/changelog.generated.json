@@ -68,6 +68,13 @@
       {
         "bump": "minor",
         "names": [
+          "Progress"
+        ],
+        "text": "New entry. How far a task has got, with a value or while its length isn't known."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Button",
           "Icon button"
         ],
@@ -175,6 +182,13 @@
       {
         "bump": "minor",
         "names": [
+          "Calendar"
+        ],
+        "text": "New entry. A month of days to pick a date or a range from, with the date helpers parseDate and today."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Separator"
         ],
         "text": "A new component for a line between groups of content, horizontal or vertical."
@@ -199,6 +213,13 @@
           "Kbd"
         ],
         "text": "A new component for a key or a shortcut, like ⌘K, in a hint, a list of shortcuts or a search field."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Meter"
+        ],
+        "text": "New entry. An amount within a known range, like storage used, with a tone when it needs action."
       },
       {
         "bump": "patch",
@@ -258,6 +279,13 @@
           "Scroll area"
         ],
         "text": "A new component for a box of fixed size whose content scrolls, with thin scrollbars and an optional fade."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Date picker"
+        ],
+        "text": "New entry. A field for a date or a range, typed a part at a time or picked from a calendar."
       }
     ]
   },

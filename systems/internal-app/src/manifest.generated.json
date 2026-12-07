@@ -2371,6 +2371,390 @@
       }
     },
     {
+      "path": "manifest/components/calendar.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: calendar\n    name: Calendar\n    description: A month of days to pick a date from, or a range of dates. Date picker opens one under a field; use Calendar alone when the month stays on screen, like a filter beside a list.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Calendar, on React Aria's Calendar and RangeCalendar. Its arrows are ghost icon buttons, and a pick takes a primary button's fill.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/calendar.tsx\n    imports:\n      - platform: react\n        code: import { Calendar, parseDate, today, getLocalTimeZone } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: range\n        name: Range\n        description: Pick a start and an end. The ends take the inverse fill and a `bg-muted` band runs between them, rounding where a week starts or ends.\n      - kind: boolean\n        traitType: variant\n        id: two-months\n        name: Two months\n        description: Two months side by side, with Previous over the first and Next over the last, for a range that runs into the next month.\n      - kind: boolean\n        traitType: state\n        id: today\n        name: Today\n        description: A 4px dot under the number, in the text's color, so it shows on a pick too.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A day takes `bg-muted`, and `bg-selected` while pressed. A picked day lightens a step.\n      - kind: boolean\n        traitType: state\n        id: selected\n        name: Selected\n        description: The picked day takes the inverse fill, like a primary button.\n      - kind: boolean\n        traitType: state\n        id: unavailable\n        name: Unavailable days\n        description: Gray and struck through. The arrow keys still reach them, so screen readers say they can't be picked.\n      - kind: boolean\n        traitType: state\n        id: out-of-range\n        name: Before min or after max\n        description: Gray, and the arrow keys skip them. Previous and Next stop at the months of min and max.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring, just inside the day.\n      - kind: boolean\n        traitType: state\n        id: invalid\n        name: Invalid\n        description: The pick turns red, its band a red tint.\n      - kind: boolean\n        traitType: state\n        id: read-only\n        name: Read only\n        description: Shows the pick and moves between months, but the pick can't change.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Every day is gray, the pick included, and nothing can be picked or reached.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a calendar has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: A single date, example: date }\n              - { label: Range, example: range }\n              - { label: Two months, example: two-months }\n          - label: Content\n            items:\n              - { label: \"The month's name, between Previous and Next\", example: date }\n              - { label: \"Weekday initials, starting on the locale's first day\", example: date }\n              - { label: \"Days of other months hold their place, hidden\", example: date }\n          - label: States\n            items:\n              - { label: Today, example: date }\n              - { label: Hover, example: date }\n              - { label: Selected, example: date }\n              - { label: \"A range's ends and band\", example: range }\n              - { label: \"A band across a week's end\", example: range }\n              - { label: Unavailable days, example: limits }\n              - { label: Before min or after max, example: limits }\n              - label: Keyboard focus\n              - { label: Invalid, example: invalid }\n              - { label: Read only, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - { label: \"Left and Right move a day, Up and Down a week\", example: date }\n              - { label: \"Page Up and Page Down move a month; with Shift, a year\", example: date }\n              - { label: Home and End go to the start and end of the week, example: date }\n              - { label: Enter or Space picks the day, example: date }\n              - { label: \"In a range, the first pick starts it and the second ends it\", example: range }\n          - label: Errors\n            items:\n              - { label: \"A pick on a closed day, shown with invalid\", example: invalid }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: \"The month's name, `text-label-14-medium`, between Previous and Next: ghost icon buttons, 28px, with a 16px caret. With two months, each has its name, 24px apart.\"\n          - term: weekdays\n            definition: \"`text-label-12`, tertiary, one per column, 28px tall.\"\n          - term: day\n            definition: \"32px square, `rounded-sm`, `text-label-13`, tabular figures. Weeks sit 2px apart.\"\n          - term: today\n            definition: \"A 4px dot, 4px from the day's bottom edge, in the day's text color.\"\n          - term: selected\n            definition: \"`bg-inverse-primary`, `text-inverse-primary`; `bg-inverse-tertiary` on hover.\"\n          - term: band\n            definition: \"In a range, `bg-muted` behind the days between the ends, square except where a week starts or ends.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a calendar when the month stays on screen, like a filter beside a list of versions. For a date in a form, use a date picker, which people can also type into.\n          - id: name\n            level: must\n            statement: Give it an accessible name that says what the date is for, like \"Due date\". Screen readers hear it with the month.\n            tags: [accessibility]\n          - id: limits\n            level: should\n            statement: Set the earliest and latest dates that make sense, and mark days that can't be picked, like days the office is closed. Say why nearby.\n          - level: should\n            statement: Show two months for a range that often runs into the next month, like a review window.\n          - level: should-not\n            statement: Use a calendar for a date far in the past or future, like a birthday. People would page through many months; use a date picker and type it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Dates are `@internationalized/date` values, not JavaScript Dates. Make one with `parseDate(\\\"2026-12-18\\\")` or `today(getLocalTimeZone())`, both from the system, and turn one back into an ISO string with `toString()`.\"\n          - level: must\n            refines:\n              - to: calendar#name\n            statement: \"Pass `aria-label`, like `aria-label=\\\"Due date\\\"`.\"\n          - level: should\n            statement: \"For a range, pass `range`, and `value` or `defaultValue` as `{ start, end }`. Add `months={2}` when a range often runs into the next month.\"\n          - level: should\n            refines:\n              - to: calendar#limits\n            statement: \"Pass `min` and `max` for the earliest and latest dates, and `isDateUnavailable` for days that can't be picked, like `(date) => closed.includes(date.toString())`.\"\n    uses:\n      - to: icon-button\n      - to: radius.sm\n      - to: type.label.14\n      - to: type.label.13\n      - to: type.label.12\n      - to: color.bg.muted\n      - to: color.bg.selected\n      - to: color.bg.inverse.primary\n      - to: color.bg.danger-solid\n      - to: color.focus\n    alternatives:\n      - to: date-picker\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "calendar",
+            "name": "Calendar",
+            "description": "A month of days to pick a date from, or a range of dates. Date picker opens one under a field; use Calendar alone when the month stays on screen, like a filter beside a list.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Calendar, on React Aria's Calendar and RangeCalendar. Its arrows are ghost icon buttons, and a pick takes a primary button's fill."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/calendar.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Calendar, parseDate, today, getLocalTimeZone } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "range",
+                "name": "Range",
+                "description": "Pick a start and an end. The ends take the inverse fill and a `bg-muted` band runs between them, rounding where a week starts or ends."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "two-months",
+                "name": "Two months",
+                "description": "Two months side by side, with Previous over the first and Next over the last, for a range that runs into the next month."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "today",
+                "name": "Today",
+                "description": "A 4px dot under the number, in the text's color, so it shows on a pick too."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A day takes `bg-muted`, and `bg-selected` while pressed. A picked day lightens a step."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "selected",
+                "name": "Selected",
+                "description": "The picked day takes the inverse fill, like a primary button."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "unavailable",
+                "name": "Unavailable days",
+                "description": "Gray and struck through. The arrow keys still reach them, so screen readers say they can't be picked."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "out-of-range",
+                "name": "Before min or after max",
+                "description": "Gray, and the arrow keys skip them. Previous and Next stop at the months of min and max."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The system's 2px focus ring, just inside the day."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "invalid",
+                "name": "Invalid",
+                "description": "The pick turns red, its band a red tint."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "read-only",
+                "name": "Read only",
+                "description": "Shows the pick and moves between months, but the pick can't change."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "Every day is gray, the pick included, and nothing can be picked or reached."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a calendar has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "A single date",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Range",
+                        "example": "range"
+                      },
+                      {
+                        "label": "Two months",
+                        "example": "two-months"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "The month's name, between Previous and Next",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Weekday initials, starting on the locale's first day",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Days of other months hold their place, hidden",
+                        "example": "date"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Today",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Hover",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Selected",
+                        "example": "date"
+                      },
+                      {
+                        "label": "A range's ends and band",
+                        "example": "range"
+                      },
+                      {
+                        "label": "A band across a week's end",
+                        "example": "range"
+                      },
+                      {
+                        "label": "Unavailable days",
+                        "example": "limits"
+                      },
+                      {
+                        "label": "Before min or after max",
+                        "example": "limits"
+                      },
+                      {
+                        "label": "Keyboard focus"
+                      },
+                      {
+                        "label": "Invalid",
+                        "example": "invalid"
+                      },
+                      {
+                        "label": "Read only",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Left and Right move a day, Up and Down a week",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Page Up and Page Down move a month; with Shift, a year",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Home and End go to the start and end of the week",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Enter or Space picks the day",
+                        "example": "date"
+                      },
+                      {
+                        "label": "In a range, the first pick starts it and the second ends it",
+                        "example": "range"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "A pick on a closed day, shown with invalid",
+                        "example": "invalid"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "header",
+                    "definition": "The month's name, `text-label-14-medium`, between Previous and Next: ghost icon buttons, 28px, with a 16px caret. With two months, each has its name, 24px apart."
+                  },
+                  {
+                    "term": "weekdays",
+                    "definition": "`text-label-12`, tertiary, one per column, 28px tall."
+                  },
+                  {
+                    "term": "day",
+                    "definition": "32px square, `rounded-sm`, `text-label-13`, tabular figures. Weeks sit 2px apart."
+                  },
+                  {
+                    "term": "today",
+                    "definition": "A 4px dot, 4px from the day's bottom edge, in the day's text color."
+                  },
+                  {
+                    "term": "selected",
+                    "definition": "`bg-inverse-primary`, `text-inverse-primary`; `bg-inverse-tertiary` on hover."
+                  },
+                  {
+                    "term": "band",
+                    "definition": "In a range, `bg-muted` behind the days between the ends, square except where a week starts or ends."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a calendar when the month stays on screen, like a filter beside a list of versions. For a date in a form, use a date picker, which people can also type into."
+                  },
+                  {
+                    "id": "name",
+                    "level": "must",
+                    "statement": "Give it an accessible name that says what the date is for, like \"Due date\". Screen readers hear it with the month.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "id": "limits",
+                    "level": "should",
+                    "statement": "Set the earliest and latest dates that make sense, and mark days that can't be picked, like days the office is closed. Say why nearby."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show two months for a range that often runs into the next month, like a review window."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a calendar for a date far in the past or future, like a birthday. People would page through many months; use a date picker and type it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Dates are `@internationalized/date` values, not JavaScript Dates. Make one with `parseDate(\"2026-12-18\")` or `today(getLocalTimeZone())`, both from the system, and turn one back into an ISO string with `toString()`."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "calendar#name"
+                      }
+                    ],
+                    "statement": "Pass `aria-label`, like `aria-label=\"Due date\"`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a range, pass `range`, and `value` or `defaultValue` as `{ start, end }`. Add `months={2}` when a range often runs into the next month."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "calendar#limits"
+                      }
+                    ],
+                    "statement": "Pass `min` and `max` for the earliest and latest dates, and `isDateUnavailable` for days that can't be picked, like `(date) => closed.includes(date.toString())`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "type.label.14"
+              },
+              {
+                "to": "type.label.13"
+              },
+              {
+                "to": "type.label.12"
+              },
+              {
+                "to": "color.bg.muted"
+              },
+              {
+                "to": "color.bg.selected"
+              },
+              {
+                "to": "color.bg.inverse.primary"
+              },
+              {
+                "to": "color.bg.danger-solid"
+              },
+              {
+                "to": "color.focus"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "date-picker"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/canvas-playground.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-playground\n    name: Canvas playground\n    description: Components on a canvas, for every page of the design system. The canvas is always there; a header, a properties panel and a code footer show when you give them something. As a plain canvas it shows sizes, traits or a change to the API, as many as a page needs; with properties it's the page's one playground, where a control changes the component and its code.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Asked for in design review as a Storybook-like playground built from the system itself. Not in the Paper drafts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-playground.tsx\n    imports:\n      - platform: react\n        code: import { CanvasPlayground, control } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Header\n        description: A header row with a title, shown when there's a title. Holds reset when there are properties.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: A line under the title, saying what the canvas shows or when to use it. Needs a title; it takes the place of a caption above the canvas.\n      - kind: boolean\n        traitType: variant\n        id: caption\n        name: Item captions\n        description: A small caption under each thing on the canvas, from CanvasPlayground.Item, usually the prop value it shows, like `cta` or `sm`. Captions line up along the bottom.\n      - kind: boolean\n        traitType: variant\n        id: controls\n        name: Properties\n        description: A properties panel beside the canvas, shown when there are controls. Makes it a playground; one per page.\n      - kind: enum\n        traitType: variant\n        id: control\n        name: Property controls\n        description: One per property, picked from how the property is declared.\n        values:\n          - id: segmented\n            description: A choice of up to three options, like a size.\n          - id: select\n            description: A choice of four or more, like a button's variant.\n          - id: switch\n            description: On or off, like disabled.\n          - id: text\n            description: Free text, like a label.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Code footer\n        description: Code with a copy button, shown when there's code. A plain canvas takes it as `code`; a playground makes it from its properties, defaults left out, when it has the component's `name`, or takes `code` as a function of the values, for a component made of parts, like Table.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Header actions\n        description: Extra controls in the header, before reset.\n      - kind: boolean\n        traitType: state\n        id: changed\n        name: Changed\n        description: Reset comes alive once any property is off its default.\n      - kind: boolean\n        traitType: variant\n        id: resizable\n        name: Resizable\n        description: A handle on the right edge of what's on the canvas narrows it, to see how a component wraps and truncates. For components that fill their space, like a table, not a button.\n      - kind: boolean\n        traitType: state\n        id: expanded\n        name: Expanded\n        description: A playground with properties can expand over the content pane it scrolls in, for big components like a table, so the sidebar and the page header stay where they are. It stays in place, so the values and the component's own state, like a sort or a picked row, carry over, and the page under it doesn't move. What it covers goes inert. Esc or the same button collapses it; an open select closes first.\n      - kind: boolean\n        traitType: state\n        id: overflow\n        name: More controls than fit\n        description: The content row stops at 512px tall and the properties panel scrolls. The header and the footer add to it, so long code is never cut off.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: Optional. The title in `text-label-14-medium`, the base label at medium weight, and under it an optional description in `text-body-13` `text-secondary`, which wraps if it has to. Then any actions, and, when there are properties, reset and expand icon buttons, on the title's line, not centred on the description. On a divider. 8px top and bottom, 16px at the start, 8px at the end; 36px tall with a title alone, 44px with reset, and 20px more per line of description.\n          - term: content row\n            definition: The canvas, and the properties panel beside it when there is one. At most 512px tall; the header and footer sit outside that. Expanded, it takes the height they leave.\n          - term: canvas\n            definition: \"Always there. `bg-primary` with a 16px dot grid in `divider-secondary`, at least 160px tall, or 240px beside properties. What's on it sits in the middle in a row, 24px apart, and wraps; something wider than the canvas starts at its edge instead and scrolls, so none of it is out of reach. It's live: hover, press and focus work. When resizable, it sits in a stage with a grip on its right edge (`text-tertiary`, primary on hover and focus): dragging narrows it from both sides, down to 120px, with the width shown above the grip; dragging back out, a double-click, End or Enter fills it again, and arrows step 8px (64px with Shift).\"\n          - term: item caption\n            definition: \"Optional, per thing on the canvas. `text-mono-label-12`, tertiary, 8px under it. Items stretch to the row's height so their captions line up.\"\n          - term: properties\n            definition: \"Optional. `w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit.\"\n          - term: footer\n            definition: Optional. Code, in a code block without its own frame. Same padding as the header.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-playground\n            level: must\n            statement: Give a page at most one canvas with properties, the playground, above its examples. The examples show every case at once; the playground lets people try combinations.\n          - level: should\n            statement: Show examples on plain canvases, one per trait, like Variants, Sizes, Icons and States, each with a title, a one-line description and its code. Use them for any page of the design system, including a change to an API.\n          - level: should\n            statement: Caption each thing on an example canvas with the prop value it shows, like `default` or `cta`, in CanvasPlayground.Item. Join two values with a middle dot, like `cta · loading`.\n          - level: should-not\n            statement: Leave the title off a canvas that sits among others. Without one, people can't tell what it shows.\n          - level: should-not\n            statement: Put a caption above a canvas. Say it in the description, so each canvas has one header.\n          - level: should\n            statement: Offer the properties people actually set, in the order they'd set them, starting with the label. Leave out internals.\n          - level: must\n            statement: Start every property at the component's default, so the first thing on the canvas is the component as it ships.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: canvas-playground#one-playground\n            statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code, or a `code` function of the values when the component is made of parts. Either takes a `title` and, with it, a `description`; the types reject a description without a title.\n          - level: must\n            statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text(\"…\")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.\n          - level: should\n            statement: 'For a property that isn''t a plain string or boolean, like an icon, pass `code` to say how it reads, like `code: (on) => (on ? \"icon={<Plus />}\" : null)`.'\n          - level: must\n            statement: Put the first option of an enum, or its `default`, at the component's own default; the generated code leaves defaults out.\n          - level: should\n            statement: For a component that fills its width, like an input, a select or a field, make the canvas `resizable` and give each CanvasPlayground.Item a width, like `className=\"w-64 max-w-full\"`; the component fills the item and narrows with the canvas. A Field also needs `className=\"w-full\"`.\n    uses:\n      - to: switch\n      - to: segmented-control\n      - to: select\n      - to: input\n      - to: field\n      - to: icon-button\n      - to: code-block\n      - to: size.panel\n      - to: material.small\n",
       "doc": {
@@ -4765,6 +5149,383 @@
             "alternatives": [
               {
                 "to": "menu"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/date-picker.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: date-picker\n    name: Date picker\n    description: A field for a date, like a canvas's due date. People type it a part at a time, or pick it from a calendar that opens under the field. With range, a start and an end.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Date picker, on React Aria's DatePicker and DateRangePicker. The field is Input's, the calendar is Calendar, and the label, hint and error are Field's.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/date-picker.tsx\n    imports:\n      - platform: react\n        code: import { DatePicker, parseDate, today, getLocalTimeZone } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: range\n        name: Range\n        description: Two dates in one field, start and end, with a dash between them. The calendar shows two months.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Same heights as Input.\n        values:\n          - id: md\n            description: 32px. The default.\n          - id: sm\n            description: 28px. In a filter bar or a table row.\n          - id: lg\n            description: 36px. In a side panel.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Hint\n        description: A line under the field, like Field's. Hidden while an error shows.\n      - kind: boolean\n        traitType: state\n        id: placeholder\n        name: Placeholder\n        description: Each empty part shows its format, like mm/dd/yyyy, in tertiary text.\n      - kind: boolean\n        traitType: state\n        id: typing\n        name: Typing\n        description: The part being typed in takes the inverse fill, like selected text, and the field takes the focus ring.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The calendar floats under the field, on the picked date's month.\n      - kind: boolean\n        traitType: state\n        id: invalid\n        name: Invalid\n        description: A red border and the error under the field. A date before min, after max or on an unavailable day turns it invalid when people leave the field.\n      - kind: boolean\n        traitType: state\n        id: read-only\n        name: Read only\n        description: The date shows and can be selected, but it can't be changed, and the calendar doesn't open.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Gray text on a secondary fill, a gray label, and a calendar button that doesn't open.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a date picker has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Variants\n            items:\n              - { label: A single date, example: date }\n              - { label: Range, example: range }\n              - { label: Hint, example: date }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: States\n            items:\n              - { label: Placeholder, example: date }\n              - { label: Typing, example: date }\n              - { label: Open, example: date }\n              - { label: Invalid, example: states }\n              - { label: Read only, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - { label: Tab moves between the parts and the calendar button, example: date }\n              - { label: Digits type a part and move to the next, example: date }\n              - { label: Up and Down change the part by one, example: date }\n              - { label: Backspace clears the part, example: date }\n              - { label: \"Alt and Down, or Enter on the button, opens the calendar\", example: date }\n              - { label: Esc closes the calendar and returns focus to the field, example: date }\n          - label: Errors\n            items:\n              - { label: \"Required, nothing picked\", example: form }\n              - { label: Before min or after max, example: limits }\n              - { label: On an unavailable day, example: limits }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: label\n            definition: \"Field's label: `text-label-13-medium`, 6px above the field.\"\n          - term: field\n            definition: \"The Input frame, with the date's parts in tabular figures. The slashes between them are tertiary, and so are the empty parts' formats.\"\n          - term: part\n            definition: \"A month, day or year, `rounded-xs`, 2px either side. The one being typed in takes `bg-inverse-primary`.\"\n          - term: calendar button\n            definition: \"24px, quiet until hovered, with a 16px calendar icon, 4px in from the field's right edge. 20px at small.\"\n          - term: popup\n            definition: \"Select's surface: `bg-primary`, `rounded-md`, `material-popover`, 12px padding, 4px under the field, holding a Calendar.\"\n          - term: hint and error\n            definition: \"Field's: `text-body-12`, tertiary for the hint and `text-danger` for the error, 6px under the field.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a date picker for a date in a form or a filter, like a due date. People who know the date type it; people who don't open the calendar.\n          - id: label\n            level: must\n            statement: Give it a visible label that says what the date is for, like \"Due date\", or an accessible name in a filter bar.\n            tags: [accessibility]\n          - id: limits\n            level: should\n            statement: Set the earliest and latest dates that make sense, and mark days that can't be picked. Say the limits in the hint, like \"Not on a day the office is closed\".\n          - level: should\n            statement: Use range for a start and an end, like a review window, rather than two date pickers.\n          - level: should-not\n            statement: Write the date's format in the hint. The empty parts show it, in the locale's order.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: date-picker#label\n            statement: \"Pass `label`, or `aria-label` in a filter bar. Don't wrap it in `Field`; its label, `description` and `error` are its own, like a checkbox group's.\"\n          - level: must\n            statement: \"Dates are `@internationalized/date` values. Make one with `parseDate(\\\"2026-12-18\\\")` or `today(getLocalTimeZone())`, both from the system. `onValueChange` gives one back, or `null` when the field is cleared; `toString()` makes it an ISO string.\"\n          - level: must\n            statement: \"In a `Form`, check it in `onFormSubmit` and set `invalid` and `error` yourself: the Form checks Base UI fields only. `name`, or `startName` and `endName` for a range, submits the dates as ISO strings.\"\n          - level: should\n            refines:\n              - to: date-picker#limits\n            statement: \"Pass `min`, `max` and `isDateUnavailable`. A date outside them shows React Aria's own message under the field, so don't repeat it in `error`.\"\n    uses:\n      - to: calendar\n      - to: input\n      - to: field\n      - to: material.popover\n      - to: radius.md\n      - to: radius.xs\n      - to: type.label.14\n      - to: type.label.13\n      - to: color.bg.inverse.primary\n    alternatives:\n      - to: calendar\n      - to: input\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "date-picker",
+            "name": "Date picker",
+            "description": "A field for a date, like a canvas's due date. People type it a part at a time, or pick it from a calendar that opens under the field. With range, a start and an end.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Date picker, on React Aria's DatePicker and DateRangePicker. The field is Input's, the calendar is Calendar, and the label, hint and error are Field's."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/date-picker.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { DatePicker, parseDate, today, getLocalTimeZone } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "range",
+                "name": "Range",
+                "description": "Two dates in one field, start and end, with a dash between them. The calendar shows two months."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Same heights as Input.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "32px. The default."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "28px. In a filter bar or a table row."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "36px. In a side panel."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "description",
+                "name": "Hint",
+                "description": "A line under the field, like Field's. Hidden while an error shows."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "placeholder",
+                "name": "Placeholder",
+                "description": "Each empty part shows its format, like mm/dd/yyyy, in tertiary text."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "typing",
+                "name": "Typing",
+                "description": "The part being typed in takes the inverse fill, like selected text, and the field takes the focus ring."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "The calendar floats under the field, on the picked date's month."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "invalid",
+                "name": "Invalid",
+                "description": "A red border and the error under the field. A date before min, after max or on an unavailable day turns it invalid when people leave the field."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "read-only",
+                "name": "Read only",
+                "description": "The date shows and can be selected, but it can't be changed, and the calendar doesn't open."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "Gray text on a secondary fill, a gray label, and a calendar button that doesn't open."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a date picker has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "A single date",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Range",
+                        "example": "range"
+                      },
+                      {
+                        "label": "Hint",
+                        "example": "date"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Placeholder",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Typing",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Open",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Invalid",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Read only",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves between the parts and the calendar button",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Digits type a part and move to the next",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Up and Down change the part by one",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Backspace clears the part",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Alt and Down, or Enter on the button, opens the calendar",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Esc closes the calendar and returns focus to the field",
+                        "example": "date"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "Required, nothing picked",
+                        "example": "form"
+                      },
+                      {
+                        "label": "Before min or after max",
+                        "example": "limits"
+                      },
+                      {
+                        "label": "On an unavailable day",
+                        "example": "limits"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "label",
+                    "definition": "Field's label: `text-label-13-medium`, 6px above the field."
+                  },
+                  {
+                    "term": "field",
+                    "definition": "The Input frame, with the date's parts in tabular figures. The slashes between them are tertiary, and so are the empty parts' formats."
+                  },
+                  {
+                    "term": "part",
+                    "definition": "A month, day or year, `rounded-xs`, 2px either side. The one being typed in takes `bg-inverse-primary`."
+                  },
+                  {
+                    "term": "calendar button",
+                    "definition": "24px, quiet until hovered, with a 16px calendar icon, 4px in from the field's right edge. 20px at small."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "Select's surface: `bg-primary`, `rounded-md`, `material-popover`, 12px padding, 4px under the field, holding a Calendar."
+                  },
+                  {
+                    "term": "hint and error",
+                    "definition": "Field's: `text-body-12`, tertiary for the hint and `text-danger` for the error, 6px under the field."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a date picker for a date in a form or a filter, like a due date. People who know the date type it; people who don't open the calendar."
+                  },
+                  {
+                    "id": "label",
+                    "level": "must",
+                    "statement": "Give it a visible label that says what the date is for, like \"Due date\", or an accessible name in a filter bar.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "id": "limits",
+                    "level": "should",
+                    "statement": "Set the earliest and latest dates that make sense, and mark days that can't be picked. Say the limits in the hint, like \"Not on a day the office is closed\"."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use range for a start and an end, like a review window, rather than two date pickers."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Write the date's format in the hint. The empty parts show it, in the locale's order."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "date-picker#label"
+                      }
+                    ],
+                    "statement": "Pass `label`, or `aria-label` in a filter bar. Don't wrap it in `Field`; its label, `description` and `error` are its own, like a checkbox group's."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Dates are `@internationalized/date` values. Make one with `parseDate(\"2026-12-18\")` or `today(getLocalTimeZone())`, both from the system. `onValueChange` gives one back, or `null` when the field is cleared; `toString()` makes it an ISO string."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "In a `Form`, check it in `onFormSubmit` and set `invalid` and `error` yourself: the Form checks Base UI fields only. `name`, or `startName` and `endName` for a range, submits the dates as ISO strings."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "date-picker#limits"
+                      }
+                    ],
+                    "statement": "Pass `min`, `max` and `isDateUnavailable`. A date outside them shows React Aria's own message under the field, so don't repeat it in `error`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "calendar"
+              },
+              {
+                "to": "input"
+              },
+              {
+                "to": "field"
+              },
+              {
+                "to": "material.popover"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "radius.xs"
+              },
+              {
+                "to": "type.label.14"
+              },
+              {
+                "to": "type.label.13"
+              },
+              {
+                "to": "color.bg.inverse.primary"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "calendar"
+              },
+              {
+                "to": "input"
               }
             ]
           }
@@ -7276,6 +8037,311 @@
       }
     },
     {
+      "path": "manifest/components/meter.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: meter\n    name: Meter\n    description: Shows an amount within a known range, like storage used or seats taken out of a plan's. It isn't a task that finishes; a tone marks an amount people should act on.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After Base UI's Meter and Geist's Capacity. It shares Progress's label row, track and fill.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/meter.tsx\n    imports:\n      - platform: react\n        code: import { Meter } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: What's measured, above the bar at the start. Without one, the bar needs an aria-label.\n      - kind: boolean\n        traitType: variant\n        id: value\n        name: Value\n        description: The percentage at the end of the label row, in tabular figures. On with a label.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Text in place of the percentage, like \"7.2 of 10 GB\". Screen readers hear it as the value.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: The fill's color. Gray unless the amount needs action.\n        values:\n          - id: neutral\n            description: \"`bg-inverse-primary`. The default.\"\n          - id: info\n            description: \"`bg-info-solid`. Worth knowing, nothing to do yet.\"\n          - id: success\n            description: \"`bg-success-solid`. A target that's been reached.\"\n          - id: warning\n            description: \"`bg-warning-solid`. Nearly full, like 9 of 10 seats.\"\n          - id: danger\n            description: \"`bg-danger-solid`. Full or over, so something stops working.\"\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a meter has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Content\n            items:\n              - { label: Label, example: value }\n              - { label: Value, example: value }\n              - { label: Meta, example: value }\n              - { label: \"No label, with aria-label\", example: value }\n          - label: Tones\n            items:\n              - { label: neutral, example: tones }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"None; a value outside min and max fills the bar or empties it\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: label\n            definition: Optional. `text-label-13-medium`, like a field's label, at the start of the row above the bar.\n          - term: value\n            definition: \"Optional. `text-label-13`, secondary, tabular figures, at the end of the same row: the percentage, or `meta`.\"\n          - term: track\n            definition: \"4px tall, `rounded-full`, `bg-selected`, 6px under the label row. Progress's track.\"\n          - term: fill\n            definition: \"`rounded-full`, from the start, in the tone's solid color, or `bg-inverse-primary`.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a meter for an amount out of a limit, like storage, seats or comments left on a plan. For a task that finishes, use a progress bar.\n          - id: label\n            level: must\n            statement: Label it with what's measured, like \"Storage\", or give it an accessible name.\n            tags: [accessibility]\n          - id: units\n            level: should\n            statement: Give the amount in its own units when they mean more than a percentage, like \"7.2 of 10 GB\".\n          - id: tone\n            level: should\n            statement: Leave it gray until the amount needs action. Use warning when it's nearly full and danger when it's full or over, and say what to do next to it, like \"Upgrade for more seats\".\n            tags: [accessibility]\n          - level: should-not\n            statement: Rely on the tone alone. The label row says the amount, and the text nearby says why it matters.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: meter#label\n            statement: \"Pass `label`, or `aria-label` when it has no label row, and `value` from `min` to `max`, 0 to 100 by default.\"\n          - level: should\n            refines:\n              - to: meter#units\n            statement: \"Pass `max` in the amount's units and `meta` as the text, like `value={7.2} max={10} meta=\\\"7.2 of 10 GB\\\"`. A string `meta` is also what screen readers hear.\"\n          - level: should\n            refines:\n              - to: meter#tone\n            statement: \"Work out `tone` from the value on the screen, like `tone={used / limit >= 0.9 ? \\\"warning\\\" : undefined}`.\"\n    uses:\n      - to: progress\n      - to: radius.full\n      - to: type.label.13\n      - to: color.bg.selected\n      - to: color.bg.inverse.primary\n      - to: color.bg.info-solid\n      - to: color.bg.success-solid\n      - to: color.bg.warning-solid\n      - to: color.bg.danger-solid\n    alternatives:\n      - to: progress\n      - to: badge\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "meter",
+            "name": "Meter",
+            "description": "Shows an amount within a known range, like storage used or seats taken out of a plan's. It isn't a task that finishes; a tone marks an amount people should act on.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After Base UI's Meter and Geist's Capacity. It shares Progress's label row, track and fill."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/meter.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Meter } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "What's measured, above the bar at the start. Without one, the bar needs an aria-label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "value",
+                "name": "Value",
+                "description": "The percentage at the end of the label row, in tabular figures. On with a label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "Text in place of the percentage, like \"7.2 of 10 GB\". Screen readers hear it as the value."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tone",
+                "name": "Tone",
+                "description": "The fill's color. Gray unless the amount needs action.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "`bg-inverse-primary`. The default."
+                  },
+                  {
+                    "id": "info",
+                    "description": "`bg-info-solid`. Worth knowing, nothing to do yet."
+                  },
+                  {
+                    "id": "success",
+                    "description": "`bg-success-solid`. A target that's been reached."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "`bg-warning-solid`. Nearly full, like 9 of 10 seats."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "`bg-danger-solid`. Full or over, so something stops working."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a meter has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "value"
+                      },
+                      {
+                        "label": "Value",
+                        "example": "value"
+                      },
+                      {
+                        "label": "Meta",
+                        "example": "value"
+                      },
+                      {
+                        "label": "No label, with aria-label",
+                        "example": "value"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Tones",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "info",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "success",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "tones"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; a value outside min and max fills the bar or empties it",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "label",
+                    "definition": "Optional. `text-label-13-medium`, like a field's label, at the start of the row above the bar."
+                  },
+                  {
+                    "term": "value",
+                    "definition": "Optional. `text-label-13`, secondary, tabular figures, at the end of the same row: the percentage, or `meta`."
+                  },
+                  {
+                    "term": "track",
+                    "definition": "4px tall, `rounded-full`, `bg-selected`, 6px under the label row. Progress's track."
+                  },
+                  {
+                    "term": "fill",
+                    "definition": "`rounded-full`, from the start, in the tone's solid color, or `bg-inverse-primary`."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a meter for an amount out of a limit, like storage, seats or comments left on a plan. For a task that finishes, use a progress bar."
+                  },
+                  {
+                    "id": "label",
+                    "level": "must",
+                    "statement": "Label it with what's measured, like \"Storage\", or give it an accessible name.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "id": "units",
+                    "level": "should",
+                    "statement": "Give the amount in its own units when they mean more than a percentage, like \"7.2 of 10 GB\"."
+                  },
+                  {
+                    "id": "tone",
+                    "level": "should",
+                    "statement": "Leave it gray until the amount needs action. Use warning when it's nearly full and danger when it's full or over, and say what to do next to it, like \"Upgrade for more seats\".",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Rely on the tone alone. The label row says the amount, and the text nearby says why it matters.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "meter#label"
+                      }
+                    ],
+                    "statement": "Pass `label`, or `aria-label` when it has no label row, and `value` from `min` to `max`, 0 to 100 by default."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "meter#units"
+                      }
+                    ],
+                    "statement": "Pass `max` in the amount's units and `meta` as the text, like `value={7.2} max={10} meta=\"7.2 of 10 GB\"`. A string `meta` is also what screen readers hear."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "meter#tone"
+                      }
+                    ],
+                    "statement": "Work out `tone` from the value on the screen, like `tone={used / limit >= 0.9 ? \"warning\" : undefined}`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "progress"
+              },
+              {
+                "to": "radius.full"
+              },
+              {
+                "to": "type.label.13"
+              },
+              {
+                "to": "color.bg.selected"
+              },
+              {
+                "to": "color.bg.inverse.primary"
+              },
+              {
+                "to": "color.bg.info-solid"
+              },
+              {
+                "to": "color.bg.success-solid"
+              },
+              {
+                "to": "color.bg.warning-solid"
+              },
+              {
+                "to": "color.bg.danger-solid"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "progress"
+              },
+              {
+                "to": "badge"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/page-header.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: page-header\n    name: Page header\n    description: The top of the main panel. Where you are, how many things are here, the page's own actions, and a toolbar row for search and filters.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: From the headers of App tickets and Settings › Members in Paper (artboards 1 and 14).\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/page-header.tsx\n    imports:\n      - platform: react\n        code: import { PageHeader } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: breadcrumbs\n        name: Breadcrumbs\n        description: A large trail back up, with the title as its current crumb.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: How many things the page lists, after the title in tertiary text.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: A badge or two after the title, like a status and a version.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: The page's buttons at the end, with the primary one last.\n      - kind: boolean\n        traitType: variant\n        id: toolbar\n        name: Toolbar\n        description: A row under the title for search, filters and a segmented control.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: breadcrumbs\n            definition: Optional. A large `Breadcrumbs` trail back up, with the title as its last crumb.\n          - term: title\n            definition: The page's h1, `text-heading-18-semibold`. With breadcrumbs, it's the trail's current crumb instead, `text-label-16-medium`.\n          - term: count\n            definition: Optional. How many things the page lists, `text-label-14`, tertiary.\n          - term: meta\n            definition: Optional. A badge or two, like a status and a version.\n          - term: actions\n            definition: Optional. The page's buttons at the end, the CTA last.\n          - term: toolbar\n            definition: Optional. A row under the title for search, filters and a segmented control.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-header\n            level: must\n            statement: Give every page one page header, at the top of the main panel.\n          - level: should\n            statement: Put page actions in the header, not in the sidebar or a second bar.\n          - level: should\n            statement: Show the count when the page is a list, so people know how much is there before scrolling.\n          - level: should-not\n            statement: Repeat the space's name in the title. The switcher already says it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#one-header\n            statement: Use `PageHeader` as the first child of `AppShell`'s main panel. Search and filters go in its children; the CTA in `actions`.\n          - level: must\n            statement: Pass `breadcrumbs` as `Breadcrumb`s from the top down, each with a `key`, and leave the page itself out; the header adds the title as the current crumb.\n    uses:\n      - to: breadcrumbs\n      - to: button\n      - to: input\n      - to: badge\n      - to: segmented-control\n      - to: type.heading.18\n",
       "doc": {
@@ -7604,6 +8670,279 @@
               },
               {
                 "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/progress.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: progress\n    name: Progress\n    description: Shows how far a task has got, like uploading screenshots or publishing a version. With a value, a bar fills toward the end; when the length isn't known, a shorter bar slides across the track.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Progress and Base UI's Progress. The track and fill are Slider's, so the two read as one family.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/progress.tsx\n    imports:\n      - platform: react\n        code: import { Progress } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: What's running, above the bar at the start. Without one, the bar needs an aria-label.\n      - kind: boolean\n        traitType: variant\n        id: value\n        name: Value\n        description: The percentage at the end of the label row, in tabular figures. On with a label.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Text in place of the percentage, like \"2 of 5\". Screen readers hear it as the value.\n      - kind: boolean\n        traitType: state\n        id: progressing\n        name: Progressing\n        description: The fill grows toward the end as the value rises, over 200ms each step.\n      - kind: boolean\n        traitType: state\n        id: indeterminate\n        name: Indeterminate\n        description: With `value={null}`, a bar 40% of the track wide slides across and starts again. With reduced motion it fills the track and fades in and out.\n      - kind: boolean\n        traitType: state\n        id: complete\n        name: Complete\n        description: The fill reaches the end. Replace it with what the task produced, or say it's done.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a progress bar has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Content\n            items:\n              - { label: Label, example: value }\n              - { label: Value, example: value }\n              - { label: Meta, example: value }\n              - { label: \"No label, with aria-label\", example: value }\n          - label: States\n            items:\n              - { label: Progressing, example: upload }\n              - { label: Indeterminate, example: indeterminate }\n              - { label: Complete, example: upload }\n              - { label: \"Indeterminate, with reduced motion\", example: indeterminate }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"None; a task that fails shows an Alert or a Toast in its place\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: label\n            definition: Optional. `text-label-13-medium`, like a field's label, at the start of the row above the bar.\n          - term: value\n            definition: \"Optional. `text-label-13`, secondary, tabular figures, at the end of the same row: the percentage, or `meta`.\"\n          - term: track\n            definition: \"4px tall, `rounded-full`, `bg-selected`, 6px under the label row. Slider's track.\"\n          - term: fill\n            definition: \"`bg-inverse-primary`, `rounded-full`, from the start. While the length isn't known, 40% of the track wide.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a progress bar for a task that takes more than a few seconds and finishes, like an upload. For a short wait, use a spinner; for content on its way, a skeleton in its shape.\n          - id: label\n            level: must\n            statement: Label it with what's running, like \"Uploading 3 screenshots\", or give it an accessible name.\n            tags: [accessibility]\n          - level: should\n            statement: Show a value when you know one. Use indeterminate only while the length isn't known, and switch to a value as soon as it is.\n          - level: should\n            statement: Count in the task's own units when they mean more than a percentage, like \"2 of 5\" screenshots.\n          - level: should\n            statement: When it's done, replace it with the result, or say so, like \"Uploaded 5 screenshots\". If it fails, say what happened and how to retry in an alert or a toast.\n          - level: should-not\n            statement: Use a progress bar for an amount that isn't a task, like storage used. Use a meter.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: progress#label\n            statement: \"Pass `label`, or `aria-label` when it has no label row, and `value` as a number from `min` to `max`, 0 to 100 by default. Pass `value={null}` while the length isn't known.\"\n          - level: should\n            statement: \"For a count, pass `max` and `meta`, like `value={2} max={5} meta=\\\"2 of 5\\\"`. A string `meta` is also what screen readers hear.\"\n          - level: should\n            statement: \"Keep it mounted while the value changes, so the fill moves rather than jumps, and remove it, or swap in the result, when the task is done.\"\n    uses:\n      - to: slider\n      - to: radius.full\n      - to: type.label.13\n      - to: color.bg.selected\n      - to: color.bg.inverse.primary\n      - to: motion\n    alternatives:\n      - to: meter\n      - to: spinner\n      - to: skeleton\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "progress",
+            "name": "Progress",
+            "description": "Shows how far a task has got, like uploading screenshots or publishing a version. With a value, a bar fills toward the end; when the length isn't known, a shorter bar slides across the track.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "After shadcn/ui's Progress and Base UI's Progress. The track and fill are Slider's, so the two read as one family."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/progress.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Progress } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "What's running, above the bar at the start. Without one, the bar needs an aria-label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "value",
+                "name": "Value",
+                "description": "The percentage at the end of the label row, in tabular figures. On with a label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "Text in place of the percentage, like \"2 of 5\". Screen readers hear it as the value."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "progressing",
+                "name": "Progressing",
+                "description": "The fill grows toward the end as the value rises, over 200ms each step."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "indeterminate",
+                "name": "Indeterminate",
+                "description": "With `value={null}`, a bar 40% of the track wide slides across and starts again. With reduced motion it fills the track and fades in and out."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "complete",
+                "name": "Complete",
+                "description": "The fill reaches the end. Replace it with what the task produced, or say it's done."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything a progress bar has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "value"
+                      },
+                      {
+                        "label": "Value",
+                        "example": "value"
+                      },
+                      {
+                        "label": "Meta",
+                        "example": "value"
+                      },
+                      {
+                        "label": "No label, with aria-label",
+                        "example": "value"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Progressing",
+                        "example": "upload"
+                      },
+                      {
+                        "label": "Indeterminate",
+                        "example": "indeterminate"
+                      },
+                      {
+                        "label": "Complete",
+                        "example": "upload"
+                      },
+                      {
+                        "label": "Indeterminate, with reduced motion",
+                        "example": "indeterminate"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; a task that fails shows an Alert or a Toast in its place",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "label",
+                    "definition": "Optional. `text-label-13-medium`, like a field's label, at the start of the row above the bar."
+                  },
+                  {
+                    "term": "value",
+                    "definition": "Optional. `text-label-13`, secondary, tabular figures, at the end of the same row: the percentage, or `meta`."
+                  },
+                  {
+                    "term": "track",
+                    "definition": "4px tall, `rounded-full`, `bg-selected`, 6px under the label row. Slider's track."
+                  },
+                  {
+                    "term": "fill",
+                    "definition": "`bg-inverse-primary`, `rounded-full`, from the start. While the length isn't known, 40% of the track wide."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a progress bar for a task that takes more than a few seconds and finishes, like an upload. For a short wait, use a spinner; for content on its way, a skeleton in its shape."
+                  },
+                  {
+                    "id": "label",
+                    "level": "must",
+                    "statement": "Label it with what's running, like \"Uploading 3 screenshots\", or give it an accessible name.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show a value when you know one. Use indeterminate only while the length isn't known, and switch to a value as soon as it is."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Count in the task's own units when they mean more than a percentage, like \"2 of 5\" screenshots."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "When it's done, replace it with the result, or say so, like \"Uploaded 5 screenshots\". If it fails, say what happened and how to retry in an alert or a toast."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a progress bar for an amount that isn't a task, like storage used. Use a meter."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "progress#label"
+                      }
+                    ],
+                    "statement": "Pass `label`, or `aria-label` when it has no label row, and `value` as a number from `min` to `max`, 0 to 100 by default. Pass `value={null}` while the length isn't known."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a count, pass `max` and `meta`, like `value={2} max={5} meta=\"2 of 5\"`. A string `meta` is also what screen readers hear."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it mounted while the value changes, so the fill moves rather than jumps, and remove it, or swap in the result, when the task is done."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "slider"
+              },
+              {
+                "to": "radius.full"
+              },
+              {
+                "to": "type.label.13"
+              },
+              {
+                "to": "color.bg.selected"
+              },
+              {
+                "to": "color.bg.inverse.primary"
+              },
+              {
+                "to": "motion"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "meter"
+              },
+              {
+                "to": "spinner"
+              },
+              {
+                "to": "skeleton"
               }
             ]
           }
@@ -14568,7 +15907,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/meter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -14715,6 +16054,11 @@
             "role": "component"
           },
           {
+            "href": "./components/calendar.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/canvas-playground.dsds.yaml",
             "rel": "file",
             "role": "component"
@@ -14751,6 +16095,11 @@
           },
           {
             "href": "./components/context-menu.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/date-picker.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
@@ -14805,12 +16154,22 @@
             "role": "component"
           },
           {
+            "href": "./components/meter.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/page-header.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
           {
             "href": "./components/popover.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/progress.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

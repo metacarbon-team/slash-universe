@@ -55,3 +55,14 @@
     text-align: inherit;
   }
 }
+
+/* Progress with no value: a bar that slides across its track, then starts again. It's 40% of the
+   track wide, so it starts just off the left edge and ends just off the right. */
+@keyframes progress-slide {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}

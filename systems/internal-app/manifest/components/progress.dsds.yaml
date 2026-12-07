@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: progress
+    name: Progress
+    description: Shows how far a task has got, like uploading screenshots or publishing a version. With a value, a bar fills toward the end; when the length isn't known, a shorter bar slides across the track.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Progress and Base UI's Progress. The track and fill are Slider's, so the two read as one family.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/progress.tsx
+    imports:
+      - platform: react
+        code: import { Progress } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: What's running, above the bar at the start. Without one, the bar needs an aria-label.
+      - kind: boolean
+        traitType: variant
+        id: value
+        name: Value
+        description: The percentage at the end of the label row, in tabular figures. On with a label.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Text in place of the percentage, like "2 of 5". Screen readers hear it as the value.
+      - kind: boolean
+        traitType: state
+        id: progressing
+        name: Progressing
+        description: The fill grows toward the end as the value rises, over 200ms each step.
+      - kind: boolean
+        traitType: state
+        id: indeterminate
+        name: Indeterminate
+        description: With `value={null}`, a bar 40% of the track wide slides across and starts again. With reduced motion it fills the track and fades in and out.
+      - kind: boolean
+        traitType: state
+        id: complete
+        name: Complete
+        description: The fill reaches the end. Replace it with what the task produced, or say it's done.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a progress bar has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Content
+            items:
+              - { label: Label, example: value }
+              - { label: Value, example: value }
+              - { label: Meta, example: value }
+              - { label: "No label, with aria-label", example: value }
+          - label: States
+            items:
+              - { label: Progressing, example: upload }
+              - { label: Indeterminate, example: indeterminate }
+              - { label: Complete, example: upload }
+              - { label: "Indeterminate, with reduced motion", example: indeterminate }
+          - label: Keyboard
+            items:
+              - { label: "None; it doesn't take focus", none: true }
+          - label: Errors
+            items:
+              - { label: "None; a task that fails shows an Alert or a Toast in its place", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: label
+            definition: Optional. `text-label-13-medium`, like a field's label, at the start of the row above the bar.
+          - term: value
+            definition: "Optional. `text-label-13`, secondary, tabular figures, at the end of the same row: the percentage, or `meta`."
+          - term: track
+            definition: "4px tall, `rounded-full`, `bg-selected`, 6px under the label row. Slider's track."
+          - term: fill
+            definition: "`bg-inverse-primary`, `rounded-full`, from the start. While the length isn't known, 40% of the track wide."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a progress bar for a task that takes more than a few seconds and finishes, like an upload. For a short wait, use a spinner; for content on its way, a skeleton in its shape.
+          - id: label
+            level: must
+            statement: Label it with what's running, like "Uploading 3 screenshots", or give it an accessible name.
+            tags: [accessibility]
+          - level: should
+            statement: Show a value when you know one. Use indeterminate only while the length isn't known, and switch to a value as soon as it is.
+          - level: should
+            statement: Count in the task's own units when they mean more than a percentage, like "2 of 5" screenshots.
+          - level: should
+            statement: When it's done, replace it with the result, or say so, like "Uploaded 5 screenshots". If it fails, say what happened and how to retry in an alert or a toast.
+          - level: should-not
+            statement: Use a progress bar for an amount that isn't a task, like storage used. Use a meter.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: progress#label
+            statement: "Pass `label`, or `aria-label` when it has no label row, and `value` as a number from `min` to `max`, 0 to 100 by default. Pass `value={null}` while the length isn't known."
+          - level: should
+            statement: "For a count, pass `max` and `meta`, like `value={2} max={5} meta=\"2 of 5\"`. A string `meta` is also what screen readers hear."
+          - level: should
+            statement: "Keep it mounted while the value changes, so the fill moves rather than jumps, and remove it, or swap in the result, when the task is done."
+    uses:
+      - to: slider
+      - to: radius.full
+      - to: type.label.13
+      - to: color.bg.selected
+      - to: color.bg.inverse.primary
+      - to: motion
+    alternatives:
+      - to: meter
+      - to: spinner
+      - to: skeleton

@@ -14,7 +14,7 @@ const buttonYaml = manifest.files.find((f) => f.path.endsWith("components/button
 const excerpt = buttonYaml.split("\n").slice(4, 24).join("\n");
 
 // Components with a playground (see Playground in specimens.tsx). Grows one at a time.
-const PLAYGROUNDS = new Set(["button", "icon-button", "avatar", "badge", "breadcrumbs","input", "field", "select", "combobox", "menu", "popover", "dialog", "drawer", "hover-card", "accordion", "kbd", "tooltip", "tabs", "switch", "segmented-control", "table", "code-block", "empty-state", "alert", "page-header", "checkbox", "slider"]);
+const PLAYGROUNDS = new Set(["button", "icon-button", "avatar", "badge", "breadcrumbs","input", "field", "select", "combobox", "calendar", "date-picker", "menu", "popover", "dialog", "drawer", "hover-card", "accordion", "kbd", "tooltip", "tabs", "switch", "segmented-control", "table", "code-block", "empty-state", "alert", "page-header", "checkbox", "slider", "progress", "meter"]);
 
 export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
   return (

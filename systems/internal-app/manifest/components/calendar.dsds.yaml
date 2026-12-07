@@ -1,0 +1,183 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: calendar
+    name: Calendar
+    description: A month of days to pick a date from, or a range of dates. Date picker opens one under a field; use Calendar alone when the month stays on screen, like a filter beside a list.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: After shadcn/ui's Calendar, on React Aria's Calendar and RangeCalendar. Its arrows are ghost icon buttons, and a pick takes a primary button's fill.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/calendar.tsx
+    imports:
+      - platform: react
+        code: import { Calendar, parseDate, today, getLocalTimeZone } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: range
+        name: Range
+        description: Pick a start and an end. The ends take the inverse fill and a `bg-muted` band runs between them, rounding where a week starts or ends.
+      - kind: boolean
+        traitType: variant
+        id: two-months
+        name: Two months
+        description: Two months side by side, with Previous over the first and Next over the last, for a range that runs into the next month.
+      - kind: boolean
+        traitType: state
+        id: today
+        name: Today
+        description: A 4px dot under the number, in the text's color, so it shows on a pick too.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A day takes `bg-muted`, and `bg-selected` while pressed. A picked day lightens a step.
+      - kind: boolean
+        traitType: state
+        id: selected
+        name: Selected
+        description: The picked day takes the inverse fill, like a primary button.
+      - kind: boolean
+        traitType: state
+        id: unavailable
+        name: Unavailable days
+        description: Gray and struck through. The arrow keys still reach them, so screen readers say they can't be picked.
+      - kind: boolean
+        traitType: state
+        id: out-of-range
+        name: Before min or after max
+        description: Gray, and the arrow keys skip them. Previous and Next stop at the months of min and max.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The system's 2px focus ring, just inside the day.
+      - kind: boolean
+        traitType: state
+        id: invalid
+        name: Invalid
+        description: The pick turns red, its band a red tint.
+      - kind: boolean
+        traitType: state
+        id: read-only
+        name: Read only
+        description: Shows the pick and moves between months, but the pick can't change.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Every day is gray, the pick included, and nothing can be picked or reached.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a calendar has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Variants
+            items:
+              - { label: A single date, example: date }
+              - { label: Range, example: range }
+              - { label: Two months, example: two-months }
+          - label: Content
+            items:
+              - { label: "The month's name, between Previous and Next", example: date }
+              - { label: "Weekday initials, starting on the locale's first day", example: date }
+              - { label: "Days of other months hold their place, hidden", example: date }
+          - label: States
+            items:
+              - { label: Today, example: date }
+              - { label: Hover, example: date }
+              - { label: Selected, example: date }
+              - { label: "A range's ends and band", example: range }
+              - { label: "A band across a week's end", example: range }
+              - { label: Unavailable days, example: limits }
+              - { label: Before min or after max, example: limits }
+              - label: Keyboard focus
+              - { label: Invalid, example: invalid }
+              - { label: Read only, example: states }
+              - { label: Disabled, example: states }
+          - label: Keyboard
+            items:
+              - { label: "Left and Right move a day, Up and Down a week", example: date }
+              - { label: "Page Up and Page Down move a month; with Shift, a year", example: date }
+              - { label: Home and End go to the start and end of the week, example: date }
+              - { label: Enter or Space picks the day, example: date }
+              - { label: "In a range, the first pick starts it and the second ends it", example: range }
+          - label: Errors
+            items:
+              - { label: "A pick on a closed day, shown with invalid", example: invalid }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: header
+            definition: "The month's name, `text-label-14-medium`, between Previous and Next: ghost icon buttons, 28px, with a 16px caret. With two months, each has its name, 24px apart."
+          - term: weekdays
+            definition: "`text-label-12`, tertiary, one per column, 28px tall."
+          - term: day
+            definition: "32px square, `rounded-sm`, `text-label-13`, tabular figures. Weeks sit 2px apart."
+          - term: today
+            definition: "A 4px dot, 4px from the day's bottom edge, in the day's text color."
+          - term: selected
+            definition: "`bg-inverse-primary`, `text-inverse-primary`; `bg-inverse-tertiary` on hover."
+          - term: band
+            definition: "In a range, `bg-muted` behind the days between the ends, square except where a week starts or ends."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a calendar when the month stays on screen, like a filter beside a list of versions. For a date in a form, use a date picker, which people can also type into.
+          - id: name
+            level: must
+            statement: Give it an accessible name that says what the date is for, like "Due date". Screen readers hear it with the month.
+            tags: [accessibility]
+          - id: limits
+            level: should
+            statement: Set the earliest and latest dates that make sense, and mark days that can't be picked, like days the office is closed. Say why nearby.
+          - level: should
+            statement: Show two months for a range that often runs into the next month, like a review window.
+          - level: should-not
+            statement: Use a calendar for a date far in the past or future, like a birthday. People would page through many months; use a date picker and type it.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Dates are `@internationalized/date` values, not JavaScript Dates. Make one with `parseDate(\"2026-12-18\")` or `today(getLocalTimeZone())`, both from the system, and turn one back into an ISO string with `toString()`."
+          - level: must
+            refines:
+              - to: calendar#name
+            statement: "Pass `aria-label`, like `aria-label=\"Due date\"`."
+          - level: should
+            statement: "For a range, pass `range`, and `value` or `defaultValue` as `{ start, end }`. Add `months={2}` when a range often runs into the next month."
+          - level: should
+            refines:
+              - to: calendar#limits
+            statement: "Pass `min` and `max` for the earliest and latest dates, and `isDateUnavailable` for days that can't be picked, like `(date) => closed.includes(date.toString())`."
+    uses:
+      - to: icon-button
+      - to: radius.sm
+      - to: type.label.14
+      - to: type.label.13
+      - to: type.label.12
+      - to: color.bg.muted
+      - to: color.bg.selected
+      - to: color.bg.inverse.primary
+      - to: color.bg.danger-solid
+      - to: color.focus
+    alternatives:
+      - to: date-picker
