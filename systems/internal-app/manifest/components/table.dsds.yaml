@@ -112,6 +112,11 @@ entries:
         description: Pressing a row opens what it shows, like a canvas. A row with an href is a link, so ⌘ or Ctrl and a click opens it in a new tab.
       - kind: boolean
         traitType: variant
+        id: lead
+        name: Icon or avatar
+        description: A cell starts with an icon or a small avatar, like a canvas's tile or its creator. It stays whole while the text beside it is cut or wraps.
+      - kind: boolean
+        traitType: variant
         id: muted
         name: Muted rows
         description: A quieter row, secondary fill and text, like an agent's rule below people's.
@@ -175,6 +180,7 @@ entries:
               - { label: Column dividers, example: column-dividers }
               - { label: One line per cell, example: column-dividers }
               - { label: Truncated cells, example: truncate }
+              - { label: Icon or avatar, example: lead }
           - label: Alignment
             items:
               - { label: start, example: records }
@@ -220,7 +226,7 @@ entries:
           - term: row
             definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.
           - term: cell
-            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but a cell in an end-aligned or `nowrap` column stays on one line, and one in a `truncate` column is cut to one line with an ellipsis, its whole text in a tooltip.
+            definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but a cell in an end-aligned or `nowrap` column stays on one line, and one in a `truncate` column is cut to one line with an ellipsis, its whole text in a tooltip. It can start with a 16px icon, `text-secondary`, or a 20px avatar, 8px before the text; the icon or avatar stays whole while the text is cut or wraps.
           - term: checkbox column
             definition: With several rows to pick, the first column. As narrow as its 16px checkbox, with the table's 16px edge on its left and 16px to the next column. Not in `columns` and never a row header.
           - term: column divider
@@ -265,6 +271,8 @@ entries:
             statement: For a reference table, pass `frame` and `verticalAlign="baseline"` to `Table`, and `muted` or `visuallyHidden` to `TableHeader`. Sort people's rules by level (`must`, `must-not`, `should`, `should-not`, `may`), then render the agent rules after them, each `muted` and `dashed`. Leave out selection, row actions and sorting, so it stays static, a plain table where controls in its cells keep their own tab stops.
           - level: must
             statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on the column, not its cells; they follow it and stay on one line. For other values that mustn't break, like ids or emails, pass `nowrap` to the column; for text that can be cut, pass `truncate`, which brings its own tooltip. Never add `whitespace-nowrap` or `truncate` classes to cells.
+          - level: should
+            statement: "For an icon or avatar before a cell's text, pass `icon` or `avatar` to `TableCell`, like `avatar={{ name, src }}`, rather than a row of your own. Then a `truncate` column still cuts the text, and the avatar stays out of screen readers' way."
           - level: must
             statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.
           - level: should

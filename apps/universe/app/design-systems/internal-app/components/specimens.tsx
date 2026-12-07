@@ -4552,6 +4552,46 @@ function TableSpecimen() {
         </Table>
       </CanvasPlayground>
       <CanvasPlayground
+        id="example-lead"
+        resizable
+        title="Icon or avatar"
+        description="A cell can start with a 16px icon or a 20px avatar, 8px before its text. It stays whole while the text beside it is cut or wraps. Narrow the canvas: the names are cut, their tiles aren't."
+        code={[
+          `<TableColumn isRowHeader truncate>Canvas</TableColumn>`,
+          `…`,
+          `<TableCell avatar={{ icon: <Browser />, shape: "square" }}>Expense approvals</TableCell>`,
+          `<TableCell avatar={{ name: "Maya Chen" }}>Maya Chen</TableCell>`,
+          `<TableCell icon={<Folder />}>Cards</TableCell>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Canvases" frame className="w-full">
+          <TableHeader>
+            <TableColumn isRowHeader truncate>
+              Canvas
+            </TableColumn>
+            <TableColumn nowrap>Area</TableColumn>
+            <TableColumn nowrap>Created by</TableColumn>
+            <TableColumn align="end">Updated</TableColumn>
+          </TableHeader>
+          <TableBody>
+            {[
+              ["Expense approvals with the receipt, the policy it breaks and who asked for it", "Expenses", "Maya Chen", "2h ago"],
+              ["Card limits", "Cards", "Theo Walsh", "Yesterday"],
+              ["Claude's notes", "Reviews", "Maya Chen", "Now"],
+            ].map(([name, area, person, updated]) => (
+              <TableRow key={name} id={name}>
+                <TableCell avatar={{ icon: <Browser />, shape: "square" }} className="text-label-14-medium">
+                  {name}
+                </TableCell>
+                <TableCell icon={<Folder />}>{area}</TableCell>
+                <TableCell avatar={{ name: person }}>{person}</TableCell>
+                <TableCell className="text-secondary">{updated}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CanvasPlayground>
+      <CanvasPlayground
         id="example-hidden-header"
         resizable
         title="Hidden header"

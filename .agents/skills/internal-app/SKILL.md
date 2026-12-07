@@ -66,7 +66,9 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
              on the panel; a reference table like guidelines takes frame, columnDividers,
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
-             align, nowrap and truncate go on TableColumn, and its cells follow; without selection,
+             align, nowrap and truncate go on TableColumn, and its cells follow; TableCell icon or
+             avatar={{ name, src }} leads its text and stays whole when it's cut; rows that open take
+             href, inside the app's RouterProvider; without selection,
              row actions or sorting it's a plain table, so controls in cells keep their tab stops;
              selectionMode="multiple" adds a checkbox column by itself, with selectedKeys and
              onSelectionChange, "all" from the header's checkbox)

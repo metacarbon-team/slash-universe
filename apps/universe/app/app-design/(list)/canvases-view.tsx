@@ -9,7 +9,6 @@
 
 import { Browser, MagnifyingGlass } from "@phosphor-icons/react";
 import {
-  Avatar,
   Button,
   EmptyState,
   Input,
@@ -123,7 +122,7 @@ export function CanvasesView({ rows, actions, empty }: { rows: CanvasRow[]; acti
           }}
         >
           <TableHeader>
-            <TableColumn id="title" isRowHeader allowsSorting>
+            <TableColumn id="title" isRowHeader allowsSorting truncate>
               Canvas
             </TableColumn>
             <TableColumn id="description" truncate>
@@ -155,19 +154,11 @@ export function CanvasesView({ rows, actions, empty }: { rows: CanvasRow[]; acti
           >
             {(row) => (
               <TableRow id={row.id} href={`/app-design/${row.id}`}>
-                <TableCell>
-                  <span className="flex items-center gap-2">
-                    <Avatar icon={<Browser />} shape="square" size="sm" />
-                    <span className="text-label-14-medium">{row.title}</span>
-                  </span>
+                <TableCell avatar={{ icon: <Browser />, shape: "square" }} className="text-label-14-medium">
+                  {row.title}
                 </TableCell>
                 <TableCell className="text-secondary">{row.description}</TableCell>
-                <TableCell>
-                  <span className="flex items-center gap-2">
-                    <Avatar name={row.creator.name} src={row.creator.imageUrl ?? undefined} size="sm" />
-                    {row.creator.name}
-                  </span>
-                </TableCell>
+                <TableCell avatar={{ name: row.creator.name, src: row.creator.imageUrl ?? undefined }}>{row.creator.name}</TableCell>
                 <TableCell className="text-secondary">
                   <time dateTime={row.created.iso}>{row.created.label}</time>
                 </TableCell>
