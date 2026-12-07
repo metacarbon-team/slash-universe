@@ -1,9 +1,18 @@
-import { redirect } from "next/navigation";
-import { GROUPS, hrefFor } from "../_review/entry";
+// Every Internal app component as a card: its name, what it is, and a small live preview.
+
+import type { Metadata } from "next";
+import { ComponentGrid } from "../../_review/component-grid";
+import { GROUPS, hrefFor, ReviewPage, VersionMeta } from "../_review/entry";
+import { ComponentPreview } from "./previews";
 import { requireUser } from "@/lib/auth";
 
-// Components have no page of their own yet: open the first one.
+export const metadata: Metadata = { title: "Components · Internal app" };
+
 export default async function Components() {
   await requireUser();
-  redirect(hrefFor("components", GROUPS.components[0].id));
+  return (
+    <ReviewPage title="Components" meta={<VersionMeta />}>
+      <ComponentGrid entries={GROUPS.components} hrefFor={(id) => hrefFor("components", id)} preview={(id) => <ComponentPreview id={id} />} />
+    </ReviewPage>
+  );
 }
