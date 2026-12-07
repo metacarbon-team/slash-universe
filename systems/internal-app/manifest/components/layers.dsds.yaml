@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: layers
+    name: Layers
+    description: What's on a canvas's board, as a tree. A row zooms the board to what it stands for, and a row that holds rows folds. One Tab stop; the arrow keys move through it.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Taken out of the canvas's layers panel, which was a list of buttons, after the layers panels in Figma and Paper. Built on React Aria's Tree, so it reads as a tree with levels.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/layers.tsx
+    imports:
+      - platform: react
+        code: import { Layer, Layers } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: nested
+        name: Holds rows
+        description: A row with rows under it, like a topic or a flow. A caret before its icon opens and folds it.
+      - kind: boolean
+        traitType: state
+        id: folded
+        name: Folded
+        description: A row's rows are hidden. Its caret points right; open, it points down.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A 16px icon for the kind of row, like a topic, a prototype or a flow.
+      - kind: boolean
+        traitType: variant
+        id: index
+        name: Step number
+        description: A step's place in its flow, from 1, in the icon's column.
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: A quiet number at the end, like how many steps a flow has.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Label meta
+        description: Quiet text at the end of the label row, like "2 topics".
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything Layers has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Parts
+            items:
+              - { label: "The label row, which names the tree", example: canvas }
+              - { label: Label meta, example: canvas }
+              - { label: "Rows, 28px high", example: canvas }
+              - { label: Holds rows, example: canvas }
+              - { label: Icon, example: canvas }
+              - { label: Step number, example: canvas }
+              - { label: Count, example: canvas }
+          - label: Levels
+            items:
+              - { label: "Top-level rows are the groups: medium, primary", example: levels }
+              - { label: "Each level sits 16px further in", example: levels }
+              - { label: "A row without a caret keeps its space, so icons line up", example: levels }
+          - label: States
+            items:
+              - { label: "Hover: a fill, and the text turns primary", example: canvas }
+              - { label: "Pressed: a darker fill", example: canvas }
+              - { label: Folded, example: folded }
+              - { label: "Keyboard focus: the ring just inside the row", example: canvas }
+          - label: Content
+            items:
+              - { label: "Long titles truncate; the count stays", example: long }
+          - label: Keyboard
+            items:
+              - { label: "Tab moves into the tree at the row last focused, and out again: one stop", example: canvas }
+              - { label: "Up and Down move between rows that show", example: canvas }
+              - { label: "Right opens a folded row, or moves to its first row", example: folded }
+              - { label: "Left folds an open row, or moves to the row that holds it", example: folded }
+              - { label: "Enter runs the row's action, like zooming the board, and doesn't fold it; nor does a click", example: canvas }
+              - { label: "Home and End move to the first and last row", example: canvas }
+              - { label: "Typing the start of a title moves to the first row from here that starts with it", example: canvas }
+          - label: Errors
+            items:
+              - { label: "A flow with no steps yet has no caret and no count", example: levels }
+              - { label: "Nothing on the board: leave Layers out, and let the board say so", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: Layers
+            definition: "Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width and scrolls it."
+          - term: label
+            definition: "Prop on Layers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \"Layers\"."
+          - term: meta
+            definition: "Prop on Layers. At the end of the label row, tabular figures."
+          - term: Layer
+            definition: "Part. One row, 28px high (`h-control-sm`), `rounded-sm`. `text-label-14`, secondary; at the top level, `text-label-14-medium`, primary. 4px in at the top level, 16px more for each level under it. Hover is `bg-tertiary`, pressed `bg-muted`."
+          - term: caret
+            definition: "Rendered when a row holds rows. A 16px button with a 12px bold caret in tertiary, turned down while the row is open. A row without one keeps the space."
+          - term: icon
+            definition: "Prop on Layer. 16px, in the row's text color, 8px before the title."
+          - term: index
+            definition: "Prop on Layer. A step's number in `text-label-12-medium`, tabular figures, centered in the icon's 16px column."
+          - term: title
+            definition: "Prop on Layer. Takes the rest of the row and truncates. Typing its first letters moves to the row."
+          - term: count
+            definition: "Prop on Layer. `text-label-12-medium`, tertiary, tabular figures, at the end."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: mirror
+            level: must
+            statement: Show the board as it's laid out, in the same order. A row stands for something on the board, and its action takes people to it.
+          - id: open
+            level: should
+            statement: Start with every row open, so the whole board shows. Keep what people fold folded while they're on the page.
+          - level: should
+            statement: Use the top level for the groups, like topics, the next for what's in them, like a prototype and its flows, and the last for steps. Keep it to three levels.
+          - level: should
+            statement: Give each kind of row its own icon, and number steps from 1 in place of an icon.
+          - level: should
+            statement: Count what a row holds when it helps, like a flow's steps. Leave the count out for a single thing.
+          - level: should-not
+            statement: Put buttons in a row. A row does one thing, and its caret folds it.
+          - id: names
+            level: must
+            statement: Name the tree with its label, and give every row a title in plain words. Screen readers hear it as a tree, with each row's level and whether it's open.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Nest `Layer` rows in the rows that hold them. Give each an `id` that's unique in the whole tree, like the node id it stands for on the board."
+          - level: must
+            refines:
+              - to: layers#mirror
+            statement: "Pass `onAction` to each `Layer` for what a click or Enter does, like zooming the board to it. Leave `selectionMode` off; rows aren't picked."
+          - level: should
+            refines:
+              - to: layers#open
+            statement: "Keep the open rows in state with `expandedKeys` and `onExpandedChange`, as every row that holds rows minus the ones folded, so a flow that shows up later starts open. For a fixed tree, `defaultExpandedKeys` is enough."
+          - level: should
+            statement: "Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `meta` to Layers for the count of top-level rows, like \"2 topics\"."
+          - level: must-not
+            refines:
+              - to: layers#names
+            statement: "Pass `aria-label` to Layers. The label row names the tree; pass `label` when \"Layers\" isn't right."
+    uses:
+      - to: radius.sm
+      - to: color.bg.tertiary
+      - to: color.bg.muted
+      - to: color.content.secondary
+      - to: color.content.tertiary

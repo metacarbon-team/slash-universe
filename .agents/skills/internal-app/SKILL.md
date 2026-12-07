@@ -137,6 +137,8 @@ navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox 
              Pagination (page from 1, pageCount, onPageChange; under a table of records; first, last and
              the pages around the current one, seven slots; compact for "3 of 12"; md sm; label when a
              page has two)
+             Layers + Layer (a canvas board as a tree, one Tab stop; nest Layer rows, id unique in the tree,
+             onAction zooms, icon or index from 1, count; open rows in expandedKeys, all to start; meta)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuCheckboxItem
              (on and off, checked and onCheckedChange, stays open, like a table's columns), MenuGroupLabel,
              MenuSeparator

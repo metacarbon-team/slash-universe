@@ -166,7 +166,7 @@ import {
 } from "@slash-universe/internal-app";
 // The canvas's components, kept apart so they merge cleanly with other work on this file.
 import { ArrowCounterClockwise, ArrowsOut, FlowArrow, MonitorPlay, Play, Stop } from "@phosphor-icons/react";
-import { cn, Frame, FrameCaption, FrameLabel, FrameScreen } from "@slash-universe/internal-app";
+import { cn, Frame, FrameCaption, FrameLabel, FrameScreen, Layer, Layers } from "@slash-universe/internal-app";
 
 // ---- Mock data ------------------------------------------------------------------------
 
@@ -4465,6 +4465,193 @@ function FramePlayground() {
   );
 }
 
+// ---- Layers ---------------------------------------------------------------------------
+
+/** A canvas's left panel, for Layers to sit in. */
+function LayersPanel({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn("flex w-72 flex-col rounded-md bg-primary p-3 text-primary material-medium", className)}>{children}</div>;
+}
+
+const LAYER_FLOWS = [
+  { id: "submit", title: "Submit a receipt", steps: ["Start", "Add a photo", "Review", "Submitted"] },
+  { id: "rejected", title: "A rejected receipt", steps: ["Notice", "Fix and resend"] },
+];
+const LAYERS_OPEN = ["receipts", "submit", "rejected", "review", "queue"];
+
+/** The receipts canvas's layers: two topics, a prototype each, three flows. `short` leaves out Review's flow. */
+function ReceiptLayers({
+  onAction,
+  flowTitle = "Submit a receipt",
+  counts = true,
+  icons = true,
+  short = false,
+}: {
+  onAction?: (title: string) => void;
+  flowTitle?: string;
+  counts?: boolean;
+  icons?: boolean;
+  short?: boolean;
+}) {
+  const act = (title: string) => (onAction ? () => onAction(title) : undefined);
+  return (
+    <>
+      <Layer id="receipts" title="Receipts" icon={icons ? <Rows /> : undefined} onAction={act("Receipts")}>
+        <Layer id="prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Prototype")} />
+        {LAYER_FLOWS.map((flow) => {
+          const title = flow.id === "submit" ? flowTitle || "Untitled" : flow.title;
+          return (
+            <Layer key={flow.id} id={flow.id} title={title} icon={icons ? <FlowArrow /> : undefined} count={counts ? flow.steps.length : undefined} onAction={act(title)}>
+              {flow.steps.map((step, i) => (
+                <Layer key={step} id={`${flow.id}/${step}`} index={i + 1} title={step} onAction={act(step)} />
+              ))}
+            </Layer>
+          );
+        })}
+      </Layer>
+      <Layer id="review" title="Review" icon={icons ? <Rows /> : undefined} onAction={act("Review")}>
+        {short ? (
+          <Layer id="review/prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Review's prototype")} />
+        ) : (
+          <Layer id="queue" title="Review queue" icon={icons ? <FlowArrow /> : undefined} count={counts ? 2 : undefined} onAction={act("Review queue")}>
+            <Layer id="queue/Queue" index={1} title="Queue" onAction={act("Queue")} />
+            <Layer id="queue/Receipt" index={2} title="Receipt" onAction={act("Receipt")} />
+          </Layer>
+        )}
+      </Layer>
+    </>
+  );
+}
+
+function LayersSpecimen() {
+  const [zoomed, setZoomed] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-canvas"
+        title="Canvas"
+        description="A canvas's layers: its topics, each topic's prototype and flows, and each flow's steps. A click or Enter zooms the board to the row. Tab into it once, then use the arrow keys."
+        code={[
+          `<Layers meta="2 topics" expandedKeys={open} onExpandedChange={setOpen}>`,
+          `  <Layer id="receipts" icon={<Rows />} title="Receipts" onAction={() => zoom("receipts")}>`,
+          `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />`,
+          `    <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>`,
+          `      <Layer id="submit/start" index={1} title="Start" onAction={…} />`,
+          `      …`,
+          `    </Layer>`,
+          `  </Layer>`,
+          `</Layers>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption={zoomed ? `zoomed to ${zoomed}` : "click a row, or Tab in"}>
+          <LayersPanel>
+            <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+              <ReceiptLayers onAction={setZoomed} short />
+            </Layers>
+          </LayersPanel>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-levels"
+        title="Levels"
+        description="Topics at the top, in medium. Each level sits 16px further in, and a row without a caret keeps its space, so icons line up. A flow whose steps haven't shown up yet has no caret and no count."
+        code={[
+          `<Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>`,
+          `  <Layer id="approvals" icon={<Rows />} title="Approvals">`,
+          `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />`,
+          `    <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>`,
+          `      <Layer id="approve/open" index={1} title="Open it" />`,
+          `      <Layer id="approve/approve" index={2} title="Approve" />`,
+          `    </Layer>`,
+          `    <Layer id="reject" icon={<FlowArrow />} title="Reject a receipt" />`,
+          `  </Layer>`,
+          `</Layers>`,
+        ].join("\n")}
+      >
+        <LayersPanel>
+          <Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>
+            <Layer id="approvals" icon={<Rows />} title="Approvals">
+              <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />
+              <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>
+                <Layer id="approve/open" index={1} title="Open it" />
+                <Layer id="approve/approve" index={2} title="Approve" />
+              </Layer>
+              <Layer id="reject" icon={<FlowArrow />} title="Reject a receipt" />
+            </Layer>
+          </Layers>
+        </LayersPanel>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-folded"
+        title="Folded"
+        description="Rows that hold rows fold with their caret, or with Left; Right opens them again. Here Review and one flow start folded."
+        code={[`<Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</Layers>`].join("\n")}
+      >
+        <LayersPanel>
+          <Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
+            <ReceiptLayers />
+          </Layers>
+        </LayersPanel>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-long"
+        title="Long titles"
+        description="A title takes the rest of the row and truncates; the count stays."
+        code={[`<Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />`].join("\n")}
+      >
+        <LayersPanel className="w-56">
+          <Layers meta="1 topic" defaultExpandedKeys={["receipts"]}>
+            <Layer id="receipts" icon={<Rows />} title="Receipts and the expenses they belong to">
+              <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />
+              <Layer id="rejected" icon={<FlowArrow />} title="A receipt finance sends back" count={12} />
+            </Layer>
+          </Layers>
+        </LayersPanel>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const LAYERS_CONTROLS = {
+  folded: control.boolean(),
+  icons: control.boolean({ default: true }),
+  counts: control.boolean({ default: true }),
+  meta: control.boolean({ default: true }),
+  title: control.text("Submit a receipt", { label: "Flow title" }),
+};
+
+function LayersPlayground() {
+  return (
+    <CanvasPlayground
+      title="Layers"
+      controls={LAYERS_CONTROLS}
+      code={(p) => {
+        const open = p.folded ? `["receipts"]` : `["receipts", "submit", "rejected", "review", "queue"]`;
+        const icon = (name: string) => (p.icons ? ` icon={<${name} />}` : "");
+        return [
+          `<Layers${p.meta ? ` meta="2 topics"` : ""} defaultExpandedKeys={${open}}>`,
+          `  <Layer id="receipts"${icon("Rows")} title="Receipts">`,
+          `    <Layer id="prototype"${icon("MonitorPlay")} title="Prototype" />`,
+          `    <Layer id="submit"${icon("FlowArrow")} title="${p.title}"${p.counts ? " count={4}" : ""}>`,
+          `      <Layer id="submit/start" index={1} title="Start" />`,
+          `      …`,
+          `    </Layer>`,
+          `  </Layer>`,
+          `</Layers>`,
+        ].join("\n");
+      }}
+    >
+      {(p) => (
+        <LayersPanel>
+          {/* Keyed, so turning Folded on and off starts the tree over from it. */}
+          <Layers key={String(p.folded)} meta={p.meta ? "2 topics" : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
+            <ReceiptLayers flowTitle={p.title} counts={p.counts} icons={p.icons} />
+          </Layers>
+        </LayersPanel>
+      )}
+    </CanvasPlayground>
+  );
+}
+
 function SegmentedSpecimen() {
   return (
     <div className="flex flex-col gap-6">
@@ -8240,6 +8427,8 @@ export function Playground({ id }: { id: string }) {
   switch (id) {
     case "frame":
       return <FramePlayground />;
+    case "layers":
+      return <LayersPlayground />;
     case "button":
       return <ButtonPlayground />;
     case "icon-button":
@@ -8388,6 +8577,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <CommentsSpecimen />;
     case "frame":
       return <FrameSpecimen />;
+    case "layers":
+      return <LayersSpecimen />;
     case "table":
       return <TableSpecimen />;
     case "pagination":

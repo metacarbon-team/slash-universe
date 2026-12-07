@@ -112,6 +112,7 @@ export { HoverCard, HoverCardPopup, HoverCardTrigger, type HoverCardPopupProps }
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { Input, type InputProps } from "./components/input";
 export { Kbd, kbdStyles, type KbdProps } from "./components/kbd";
+export { Layer, Layers, layersStyles, type LayerProps, type LayersProps } from "./components/layers";
 export {
   Menu,
   MenuCheckboxItem,

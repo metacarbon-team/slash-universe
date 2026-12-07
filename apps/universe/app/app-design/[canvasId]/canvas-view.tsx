@@ -43,8 +43,10 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
-  NavItem,
+  Layer,
+  Layers,
   TooltipProvider,
+  type Key,
 } from "@slash-universe/internal-app";
 import type { RenderReport, Structure } from "@/db/schema";
 import { boardFrames } from "@/lib/board-model";
@@ -249,7 +251,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
           </Panel>
         ) : null}
         <Problems problems={problems} missing={shown.missingImports} />
-        {shown.files.length ? <Layers model={model} movedRef={movedRef} /> : null}
+        {shown.files.length ? <BoardLayers model={model} movedRef={movedRef} /> : null}
       </aside>
       <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
       {shown.files.length ? <CanvasToolbar tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
@@ -791,58 +793,52 @@ function Problems({ problems, missing }: { problems: Problem[]; missing: Record<
   );
 }
 
-/** One row of the layers: a NavItem as a button that zooms the board to what it stands for. */
-function Layer({ onClick, icon, count, depth = 0, children }: { onClick: () => void; icon: ReactNode; count?: number; depth?: 0 | 1 | 2; children: ReactNode }) {
-  return (
-    <NavItem render={<button type="button" onClick={onClick} />} icon={icon} count={count} className={cn("w-full text-left", depth === 1 && "pl-6", depth === 2 && "pl-10")}>
-      {children}
-    </NavItem>
-  );
-}
-
-function Layers({ model, movedRef }: { model: BoardModel; movedRef: RefObject<boolean> }) {
+/**
+ * The board as a tree: topics, each topic's prototype and flows, each flow's steps. A row zooms the
+ * board to what it stands for. Rows are keyed by their node on the board. Everything starts open,
+ * and a flow that shows up later does too: the tree is open but for what people fold.
+ */
+function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObject<boolean> }) {
   const focus = useFocus(movedRef);
-  const zoom = (layer: { topic: string; section?: string; step?: string }) => focus(layerNodes(model, layer));
+  const zoom = (layer: { topic: string; section?: string; step?: string }) => () => focus(layerNodes(model, layer));
+  const [folded, setFolded] = useState<ReadonlySet<Key>>(() => new Set());
+  const parents = useMemo(() => model.topics.flatMap((t) => [t.nodeId, ...t.sections.filter((s) => s.steps.length).map((s) => s.nodeId)]), [model]);
   if (!model.topics.length) return null;
   return (
-    <Panel className="min-h-0 shrink gap-0.5 overflow-y-auto">
-      <p className="flex items-center justify-between px-2 pb-1 text-label-12-medium text-tertiary">
-        <span>Layers</span>
-        <span className="tabular-nums">
-          {model.topics.length} {model.topics.length === 1 ? "topic" : "topics"}
-        </span>
-      </p>
-      <nav aria-label="Layers" className="flex flex-col gap-0.5">
+    <Panel className="min-h-0 shrink overflow-y-auto">
+      <Layers
+        meta={`${model.topics.length} ${model.topics.length === 1 ? "topic" : "topics"}`}
+        expandedKeys={parents.filter((key) => !folded.has(key))}
+        onExpandedChange={(open) => setFolded(new Set(parents.filter((key) => !open.has(key))))}
+      >
         {model.topics.map((topic) => (
-          <div key={topic.key} className="flex flex-col gap-0.5">
-            <Layer onClick={() => zoom({ topic: topic.key })} icon={<Rows />}>
-              <span className="text-label-14-medium text-primary">{topic.title}</span>
-            </Layer>
+          <Layer key={topic.nodeId} id={topic.nodeId} icon={<Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
             {topic.prototype ? (
-              <Layer onClick={() => zoom({ topic: topic.key, section: topic.prototype!.key })} icon={<MonitorPlay />} depth={1}>
-                {topic.prototype.title}
-              </Layer>
+              <Layer id={topic.prototype.nodeId} icon={<MonitorPlay />} title={topic.prototype.title} onAction={zoom({ topic: topic.key, section: topic.prototype.key })} />
             ) : null}
             {topic.sections.map((section) => (
-              <div key={section.key} className="flex flex-col gap-0.5">
-                <Layer onClick={() => zoom({ topic: topic.key, section: section.key })} icon={<FlowArrow />} count={section.steps.length || undefined} depth={1}>
-                  {section.title}
-                </Layer>
+              <Layer
+                key={section.nodeId}
+                id={section.nodeId}
+                icon={<FlowArrow />}
+                title={section.title}
+                count={section.steps.length || undefined}
+                onAction={zoom({ topic: topic.key, section: section.key })}
+              >
                 {section.steps.map((step) => (
                   <Layer
-                    key={step.key}
-                    onClick={() => zoom({ topic: topic.key, section: section.key, step: step.key })}
-                    icon={<span className="text-label-12-medium tabular-nums">{step.index + 1}</span>}
-                    depth={2}
-                  >
-                    {step.title}
-                  </Layer>
+                    key={step.nodeId}
+                    id={step.nodeId}
+                    index={step.index + 1}
+                    title={step.title}
+                    onAction={zoom({ topic: topic.key, section: section.key, step: step.key })}
+                  />
                 ))}
-              </div>
+              </Layer>
             ))}
-          </div>
+          </Layer>
         ))}
-      </nav>
+      </Layers>
     </Panel>
   );
 }

@@ -154,6 +154,13 @@
       {
         "bump": "minor",
         "names": [
+          "Layers"
+        ],
+        "text": "A new component for what's on a canvas's board, as a tree with one Tab stop: rows that zoom the board, carets that fold topics and flows, step numbers and counts."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Slider"
         ],
         "text": "A new component that sets a number or a range by dragging, with its label and value above the track."

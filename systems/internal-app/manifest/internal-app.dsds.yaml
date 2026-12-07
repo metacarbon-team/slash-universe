@@ -146,6 +146,9 @@ refs:
   - href: ./components/kbd.dsds.yaml
     rel: file
     role: component
+  - href: ./components/layers.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/menu.dsds.yaml
     rel: file
     role: component
