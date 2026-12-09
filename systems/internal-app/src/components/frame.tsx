@@ -6,16 +6,17 @@
 //
 //   Frame          the column: label, screen, caption, 8px apart. The board sets its width.
 //   FrameLabel     a small tag: what kind of section, its title, a quiet count. Also on its own,
-//                  as a flow section's label above its row of frames.
+//                  as a flow section's label above its row of frames. With `actions`, it spans the
+//                  frame: the tag on the left, the buttons in a chip of their own on the right.
 //   FrameScreen    the page, 8 by 5: asleep, awake, selected or loading. The page goes in its
 //                  children, clipped to its corners; comment pins go in `overlay`, which isn't.
 //   FrameCaption   under the screen: the step's number and title, or "Playing" and where the
 //                  prototype has got to, with small buttons at the end.
 //
 //   <Frame className="w-64">
-//     <FrameLabel icon={<MonitorPlay />} title="Prototype" />
+//     <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={<IconButton size="xs" … />} />
 //     <FrameScreen awake={playing} overlay={pins}>{page}</FrameScreen>
-//     <FrameCaption live meta="Add a photo" actions={<IconButton size="xs" … />}>Playing</FrameCaption>
+//     <FrameCaption live meta="Add a photo">Playing</FrameCaption>
 //   </Frame>
 //
 //   <FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
@@ -29,10 +30,14 @@ export const frameStyles = tv({
   slots: {
     base: "flex min-w-0 flex-col gap-2",
     // A tag that sits on the board, so it has the board's material, not a badge's fill.
-    label: "flex h-6 max-w-full items-center gap-1.5 self-start rounded-sm bg-primary px-2 material-small",
+    label: "flex h-6 max-w-full min-w-0 items-center gap-1.5 self-start rounded-sm bg-primary px-2 material-small",
     labelIcon: "flex shrink-0 text-secondary [&>svg]:size-icon-sm",
     labelTitle: "truncate text-label-12-medium text-primary",
     labelMeta: "shrink-0 text-label-12 text-tertiary",
+    // With actions: a row as wide as the frame, the tag on the left and the buttons' chip on the right.
+    labelRow: "flex h-6 min-w-0 items-center justify-between gap-2",
+    // The buttons are as tall as the chip, so their fill meets its edges.
+    labelActions: "flex h-6 shrink-0 items-center rounded-sm bg-primary material-small",
     screen: "relative aspect-8/5 w-full rounded-sm bg-primary transition",
     // The page, clipped to the screen's corners; the overlay sits over it, unclipped, so a comment's
     // popup can open past the edge.
@@ -81,12 +86,17 @@ export type FrameLabelProps = Omit<ComponentProps<"div">, "title" | "children"> 
   title: ReactNode;
   /** A quiet count after the title, like "4 steps". */
   meta?: ReactNode;
+  /**
+   * Buttons for the frame, like Restart and Stop: IconButtons and Buttons at size xs, in a chip of
+   * their own at the right end. The label then spans the frame.
+   */
+  actions?: ReactNode;
 };
 
 /** A small tag above a frame, or on its own above a flow's row of frames. */
-export function FrameLabel({ icon, title, meta, className, ...props }: FrameLabelProps) {
-  return (
-    <div className={s.label({ className })} {...props}>
+export function FrameLabel({ icon, title, meta, actions, className, ...props }: FrameLabelProps) {
+  const tag = (
+    <>
       {icon ? (
         <span className={s.labelIcon()} aria-hidden>
           {icon}
@@ -94,6 +104,19 @@ export function FrameLabel({ icon, title, meta, className, ...props }: FrameLabe
       ) : null}
       <span className={s.labelTitle()}>{title}</span>
       {meta ? <span className={s.labelMeta()}>{meta}</span> : null}
+    </>
+  );
+  if (!actions) {
+    return (
+      <div className={s.label({ className })} {...props}>
+        {tag}
+      </div>
+    );
+  }
+  return (
+    <div className={s.labelRow({ className })} {...props}>
+      <div className={s.label()}>{tag}</div>
+      <div className={s.labelActions()}>{actions}</div>
     </div>
   );
 }

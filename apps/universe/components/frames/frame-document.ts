@@ -97,13 +97,34 @@ function head(links: FrameLinks, nonce: string, css: string, config: unknown) {
 
 export type BootConfig = { files: string[]; mode: "prototype" | "step"; flow?: string; step?: string };
 
+export type FrameTheme = "light" | "dark";
+
+/**
+ * The page's theme: data-theme on <html>, which the systems' tokens follow. It starts as built and
+ * changes when the page says { source: "universe", type: "theme", theme }, so the prototype keeps
+ * its place. Only the parent page is heard.
+ */
+function themeScript(theme: FrameTheme) {
+  return `(function () {
+  var root = document.documentElement;
+  function set(theme) { root.setAttribute("data-theme", theme); root.style.colorScheme = theme; }
+  set(${scriptJson(theme)});
+  addEventListener("message", function (event) {
+    var m = event.data;
+    if (event.source !== parent || !m || m.source !== "universe" || m.type !== "theme") return;
+    if (m.theme === "light" || m.theme === "dark") set(m.theme);
+  });
+})();`;
+}
+
 /** A prototype's frame: the kit boots the draft's files. */
-export function prototypeDocument(raw: FrameLinks & { css: string; files: string[] }, start: Omit<BootConfig, "files">, nonce: string) {
+export function prototypeDocument(raw: FrameLinks & { css: string; files: string[] }, start: Omit<BootConfig, "files">, nonce: string, theme: FrameTheme = "light") {
   const links = absoluteLinks(raw);
   const boot: BootConfig = { ...start, files: raw.files };
   return `<!doctype html>
 <html><head>
 ${head(links, nonce, raw.css, { seed: 865 })}
+<script nonce="${nonce}">${themeScript(theme)}</script>
 <style>html, body { margin: 0; height: 100%; } #root { min-height: 100%; }</style>
 </head><body><div id="root"></div>
 <script type="module" nonce="${nonce}">

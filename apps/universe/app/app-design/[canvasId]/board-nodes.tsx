@@ -7,10 +7,24 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { getSmoothStepPath, Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
-import { ArrowCounterClockwise, ArrowsOut, FlowArrow, MonitorPlay, Play, Stop } from "@phosphor-icons/react";
-import { Button, cn, Frame, FrameCaption, FrameLabel, FrameScreen, IconButton } from "@slash-universe/internal-app";
+import { ArrowCounterClockwise, CaretDown, CornersOut, FlowArrow, MonitorPlay, Moon, Play, Stop } from "@phosphor-icons/react";
+import {
+  Button,
+  cn,
+  Frame,
+  FrameCaption,
+  FrameLabel,
+  FrameScreen,
+  IconButton,
+  Menu,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "@slash-universe/internal-app";
 import type { FrameKey } from "@/lib/frame-keys";
-import { PrototypeFrame, type FrameMessage, type FrameSource } from "@/components/frames/prototype-frame";
+import { PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
 import { FRAME, HANDLE_TOP, SIZES, type ConnectorEdge, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
 import { FrameComments } from "./comments";
 
@@ -180,6 +194,9 @@ function FrameSlot({ id, awake, selected, first, onWake, overlay, children }: Fr
 
 const hidden = { opacity: 0 } as const;
 
+/** What each width stands for, beside it in the menu. */
+const WIDTH_NAMES: Record<FrameWidth, string> = { 1280: "Laptop", 1440: "Desktop", 1920: "Wide screen" };
+
 // ---- Nodes ---------------------------------------------------------------------------------
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
@@ -210,11 +227,50 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
     [onMessage, onStep, queue, id, prototype.frameKey, start.flow],
   );
 
+  // How it runs while it plays: a width and a theme to test it at. Asleep, it's back at 1280 and
+  // light, like the step frames beside it and the comments pinned to it; the choice waits for the
+  // next play.
+  const [width, setWidth] = useState<FrameWidth>(1280);
+  const [dark, setDark] = useState(false);
+  const screen = useRef<HTMLDivElement>(null);
+
   return (
     // React Flow lets pointers through nodes that can't be selected or dragged; frames take them back.
     <Frame className="pointer-events-auto" style={{ width: FRAME.width }}>
       <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.prototype }} />
-      <FrameLabel icon={<MonitorPlay />} title={prototype.title} />
+      <FrameLabel
+        icon={<MonitorPlay />}
+        title={prototype.title}
+        actions={
+          playing ? (
+            <span className="nodrag nopan contents">
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button size="xs" variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${width}`} className="tabular-nums">
+                      {width}
+                    </Button>
+                  }
+                />
+                <MenuPopup>
+                  <MenuRadioGroup value={String(width)} onValueChange={(next: string) => setWidth(Number(next) as FrameWidth)}>
+                    <MenuGroupLabel>Width</MenuGroupLabel>
+                    {WIDTHS.map((w) => (
+                      <MenuRadioItem key={w} value={String(w)} meta={WIDTH_NAMES[w]}>
+                        {w}
+                      </MenuRadioItem>
+                    ))}
+                  </MenuRadioGroup>
+                </MenuPopup>
+              </Menu>
+              <IconButton size="xs" icon={<Moon />} label="Dark theme" pressed={dark} onPressedChange={setDark} />
+              <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => board.restart(id)} />
+              <IconButton size="xs" icon={<CornersOut />} label="Full screen" onClick={() => void screen.current?.requestFullscreen().catch(() => {})} />
+              <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" onClick={board.sleep} />
+            </span>
+          ) : null
+        }
+      />
       <FrameSlot
         id={id}
         awake={playing}
@@ -233,6 +289,9 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
             title={`${prototype.title}, the prototype`}
             onMessage={handle}
             onWake={() => board.play(prototype)}
+            width={playing ? width : 1280}
+            theme={playing && dark ? "dark" : "light"}
+            ref={screen}
             cover={
               // The cover plays it when clicked; the button is there to see and to reach by keyboard.
               <Button size="sm" variant="cta" icon={<Play weight="fill" />} className="nodrag nopan">
@@ -243,18 +302,7 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
         ) : null}
       </FrameSlot>
       {playing ? (
-        <FrameCaption
-          live
-          meta={here ? board.stepTitle(here.flow, here.step) : null}
-          className="h-6"
-          actions={
-            <span className="nodrag nopan contents">
-              <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => board.restart(id)} />
-              <IconButton size="xs" icon={<ArrowsOut />} label="Zoom to the prototype" onClick={() => board.zoomTo([id])} />
-              <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" onClick={board.sleep} />
-            </span>
-          }
-        >
+        <FrameCaption live meta={here ? board.stepTitle(here.flow, here.step) : null} className="h-6">
           Playing
         </FrameCaption>
       ) : (

@@ -52,7 +52,8 @@ motion       transition (120ms, standard easing)  duration-(--duration-base)
 Import every component from `@slash-universe/internal-app`. Each has an entry in `manifest/components/`; read its `for: agent` guidelines before using it. Patterns, in `manifest/patterns/`, are guidance with no code: how to handle a recurring situation with these components.
 
 ```
-action       Button (default · cta · ghost · danger · danger-bold; sm md lg; icon, iconEnd, loading;
+action       Button (default · cta · ghost · danger · danger-bold; xs sm md lg, xs only in a chip of
+             buttons like a frame's label; icon, iconEnd, loading;
              scales to 97% when pressed; pressed and onPressedChange, or defaultPressed, make default
              or ghost a toggle that stays on, its label unchanged)
              IconButton (ghost · muted · secondary · primary; square, xs 24 · sm · md · lg, the icon 16px
@@ -85,9 +86,10 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
              EmptyState (icon, title, description, actions)
              Frame + FrameLabel, FrameScreen, FrameCaption (one page of a prototype on a canvas's board;
-             Frame sets the width; FrameLabel icon, title, meta, also alone above a flow; FrameScreen 8 by 5,
-             awake or selected for the blue ring, loading, the page in children, pins in overlay;
-             FrameCaption index from 1, current, live with meta, actions as xs IconButtons)
+             Frame sets the width; FrameLabel icon, title, meta, also alone above a flow, actions in a
+             chip of their own on the right, xs Buttons and IconButtons, and the label spans the frame;
+             FrameScreen 8 by 5, awake or selected for the blue ring, loading, the page in children, pins
+             in overlay; FrameCaption index from 1, current, live with meta, actions for a step's Reset)
              CanvasPanels + CanvasPanel (cards over a canvas's board, in a column docked left or right of
              a relative board; title, meta, actions; padding md or none; scroll for the one that grows;
              a warning in a column is an Alert with material-medium and pointer-events-auto)

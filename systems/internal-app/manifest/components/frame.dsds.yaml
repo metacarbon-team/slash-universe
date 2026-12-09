@@ -47,6 +47,11 @@ entries:
         description: A small tag above the screen, or on its own above a flow's row of frames. An icon for the kind of section, its title and a quiet count.
       - kind: boolean
         traitType: variant
+        id: labelActions
+        name: Label actions
+        description: Buttons for the frame in a chip of their own at the right end of the label, which then spans the frame. Like a playing prototype's width, dark theme, Restart, Full screen and Stop.
+      - kind: boolean
+        traitType: variant
         id: overlay
         name: Overlay
         description: Content over the page that isn't clipped to it, like comment pins and their popups.
@@ -69,7 +74,7 @@ entries:
         traitType: variant
         id: actions
         name: Actions
-        description: Small icon buttons at the end of the caption, like Restart and Stop.
+        description: Small icon buttons at the end of the caption, for a frame without a label, like a step's Reset while it's awake.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -79,6 +84,7 @@ entries:
           - label: Parts
             items:
               - { label: Label, example: prototype }
+              - { label: Label actions, example: prototype }
               - { label: "A label on its own, above a flow's row of frames", example: steps }
               - { label: "The screen, 8 by 5, as wide as the frame", example: states }
               - { label: Overlay, example: overlay }
@@ -102,8 +108,9 @@ entries:
               - { label: "Long titles truncate, in the label and the caption", example: labels }
           - label: Keyboard
             items:
-              - { label: "Tab reaches the buttons on the screen and in the caption, in reading order", example: prototype }
+              - { label: "Tab reaches the buttons in the label, on the screen and in the caption, in reading order", example: prototype }
               - { label: "Enter or Space presses them, like Play", example: prototype }
+              - { label: "The width opens a menu: arrow keys move through the widths, Enter picks one, Escape closes it", example: prototype }
               - { label: "The page inside stays out of the tab order until it's awake; the page that runs it does this", none: true }
           - label: Errors
             items:
@@ -118,6 +125,8 @@ entries:
             definition: "Part. The column: label, screen and caption, 8px apart (`gap-2`). The board sets its width; 256px draws a 1280 by 800 page at a fifth."
           - term: FrameLabel
             definition: "Part. 24px high, `rounded-sm`, `bg-primary`, `material-small`, 8px side padding, as wide as its content. A 12px icon in secondary, the title in `text-label-12-medium`, primary, and the count in `text-label-12`, tertiary, 6px apart."
+          - term: label actions
+            definition: "Slot on FrameLabel. A chip of its own at the right end, 8px from the tag: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding, so xs Buttons and IconButtons fill its height. With it, the label spans the frame and the tag's title truncates first."
           - term: FrameScreen
             definition: "Part. 8 by 5, `rounded-sm`, `bg-primary`. Asleep, `material-small`; selected or awake, `material-medium material-info`."
           - term: page
@@ -152,15 +161,16 @@ entries:
           - id: hover-action
             level: should
             statement: Show a frame's own main action, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.
-          - level: should
-            statement: Keep a caption's buttons to the frame itself, like Restart, Zoom to it and Stop, and show them while it's awake.
+          - id: frame-actions
+            level: should
+            statement: Keep a frame's buttons to the frame itself, and show them while it's awake. A frame with a label puts them in the label's actions, like a playing prototype's width, dark theme, Restart, Full screen and Stop; a step, which has no label, puts Reset in its caption.
           - level: should
             statement: Show loading until the page says it's ready, not an empty white screen.
           - level: should-not
             statement: Put the frame's title inside its screen. The page is the prototype's own; what it is goes in the label and the caption.
           - id: names
             level: must
-            statement: "Give the page inside a title that says where it is, like \"Submit a receipt, step 2: Add a photo\", and give every button in the caption a label."
+            statement: "Give the page inside a title that says where it is, like \"Submit a receipt, step 2: Add a photo\", and give every button in the label and the caption a name."
             tags: [accessibility]
           - level: must-not
             statement: Show the current step or a playing prototype with color alone. The play mark, the dot and the words "Playing" say it too.
@@ -182,7 +192,11 @@ entries:
           - level: must
             refines:
               - to: frame#names
-            statement: "Pass `currentLabel` when \"The prototype is on this step\" doesn't fit, and `label` to each IconButton in `actions`."
+            statement: "Pass `currentLabel` when \"The prototype is on this step\" doesn't fit, and `label` to each IconButton in `actions`. A Button that shows a value, like a width of 1440, takes an `aria-label` that starts with what it is and keeps the value: \"Width 1440\"."
+          - level: should
+            refines:
+              - to: frame#frame-actions
+            statement: "Pass a frame's buttons to `FrameLabel`'s `actions` when it has a label: IconButtons at `size=\"xs\"`, and a Button at `size=\"xs\"`, `variant=\"ghost\"`, for a value that opens a menu. Pass `null` while there are none, and the label is a tag again."
           - level: should
             statement: "On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them."
           - level: should
@@ -192,6 +206,8 @@ entries:
     uses:
       - to: skeleton
       - to: icon-button
+      - to: button
+      - to: menu
       - to: comments
       - to: material.small
       - to: material.medium

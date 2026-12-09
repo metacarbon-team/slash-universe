@@ -1,19 +1,29 @@
 "use client";
 
 // One prototype frame: the draft (or a published version) running in a sandboxed iframe with no
-// origin of its own. It's a 1280 by 800 window, scaled to fit its box. Until it's interactive, a
-// cover takes the pointer, so the canvas around it scrolls and clicks select; the page decides when
-// it wakes, and only one is awake at a time.
+// origin of its own. It's a window 1280, 1440 or 1920 wide, 8 by 5, scaled to fit its box; full
+// screen, it fits the screen. Until it's interactive, a cover takes the pointer, so the canvas
+// around it scrolls and clicks select; the page decides when it wakes, and only one is awake at a
+// time. Its width and theme change in place: the prototype keeps its step and what was typed.
 //
 // The page gets the frame's signed links once (useFrameSource) and shares them: every frame of a
 // version loads the same files. A frame builds its document when it mounts or the draft changes,
 // and keeps it, so the links refreshing never reloads a frame.
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { cn, Skeleton } from "@slash-universe/internal-app";
-import { newNonce, prototypeDocument, type BootConfig, type FrameLinks } from "./frame-document";
+import { newNonce, prototypeDocument, type BootConfig, type FrameLinks, type FrameTheme } from "./frame-document";
 
-export const VIEWPORT = { width: 1280, height: 800 };
+export type { FrameTheme } from "./frame-document";
+
+/** The widths a prototype runs at: the app's screens, from a laptop to a wide monitor. No phones. */
+export const WIDTHS = [1280, 1440, 1920] as const;
+export type FrameWidth = (typeof WIDTHS)[number];
+
+/** The window at a width, always 8 by 5, so the frame on the board keeps its size. */
+export const viewportAt = (width: FrameWidth) => ({ width, height: (width * 5) / 8 });
+
+export const VIEWPORT = viewportAt(1280);
 
 export type FrameSource = FrameLinks & { css: string; files: string[]; revision: string };
 
@@ -78,18 +88,41 @@ export type PrototypeFrameProps = {
   /** Drawn over the frame while it's asleep, like a Play button. */
   cover?: ReactNode;
   onWake?: () => void;
+  /** The window's width; 1280 unless set. It changes in place. */
+  width?: FrameWidth;
+  /** The page's theme, for systems that have a dark one. It changes in place. */
+  theme?: FrameTheme;
+  /** The box, for full screen: call requestFullscreen() on it from a click. */
+  ref?: Ref<HTMLDivElement>;
   className?: string;
 };
 
-export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, className }: PrototypeFrameProps) {
+export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = 1280, theme = "light", ref, className }: PrototypeFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const box = useRef<HTMLDivElement | null>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const [ready, setReady] = useState(false);
   const listener = useRef(onMessage);
   useEffect(() => {
     listener.current = onMessage;
   }, [onMessage]);
+
+  const setBox = useCallback(
+    (el: HTMLDivElement | null) => {
+      box.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    },
+    [ref],
+  );
+
+  // The theme goes in by message, so the page keeps its place; again on ready, in case the page
+  // wasn't listening yet when it changed.
+  const themeNow = useRef(theme);
+  useEffect(() => {
+    themeNow.current = theme;
+    frame.current?.contentWindow?.postMessage({ source: "universe", type: "theme", theme }, "*");
+  }, [theme]);
 
   // Asleep, it gives back any focus its screen takes. The page's window blurs as the focus moves
   // into a frame; by the next task the frame is the active element.
@@ -114,11 +147,12 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
     };
   }, []);
 
-  // The document, built once per draft revision, step and reset; not when links refresh.
+  // The document, built once per draft revision, step and reset; not when links refresh, nor when
+  // the theme changes: it starts in the theme of the moment, and later changes go by message.
   const key = `${source.revision}|${JSON.stringify(boot)}|${resetKey}`;
-  const [built, setBuilt] = useState(() => ({ key, doc: prototypeDocument(source, boot, newNonce()) }));
+  const [built, setBuilt] = useState(() => ({ key, doc: prototypeDocument(source, boot, newNonce(), theme) }));
   if (built.key !== key) {
-    setBuilt({ key, doc: prototypeDocument(source, boot, newNonce()) });
+    setBuilt({ key, doc: prototypeDocument(source, boot, newNonce(), theme) });
     setReady(false);
   }
   const doc = built.doc;
@@ -126,25 +160,36 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / VIEWPORT.width));
+    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }));
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     const onWindowMessage = (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow) return;
+      const win = frame.current?.contentWindow;
+      if (!win || event.source !== win) return;
       const message = asMessage(event.data);
       if (!message) return;
-      if (message.type === "ready") setReady(true);
+      if (message.type === "ready") {
+        setReady(true);
+        win.postMessage({ source: "universe", type: "theme", theme: themeNow.current }, "*");
+      }
       listener.current?.(message);
     };
     window.addEventListener("message", onWindowMessage);
     return () => window.removeEventListener("message", onWindowMessage);
   }, []);
 
+  // The window fits the box and sits in its middle. On the board the box is 8 by 5 too, so it
+  // fills it; full screen, the screen's shape may leave a band at the sides or the ends.
+  const viewport = viewportAt(width);
+  const scale = size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height) : 0;
+  const left = (size.width - viewport.width * scale) / 2;
+  const top = (size.height - viewport.height * scale) / 2;
+
   return (
-    <div ref={box} className={cn("relative w-full overflow-hidden bg-primary", className)} style={{ aspectRatio: `${VIEWPORT.width} / ${VIEWPORT.height}` }}>
+    <div ref={setBox} className={cn("relative w-full overflow-hidden bg-primary", className)} style={{ aspectRatio: `${VIEWPORT.width} / ${VIEWPORT.height}` }}>
       {scale > 0 ? (
         <iframe
           ref={frame}
@@ -161,8 +206,8 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
           onFocus={(event) => {
             if (!awake.current) giveFocusBack(event.currentTarget);
           }}
-          className="absolute top-0 left-0 block origin-top-left border-0"
-          style={{ width: VIEWPORT.width, height: VIEWPORT.height, transform: `scale(${scale})` }}
+          className="absolute block origin-top-left border-0"
+          style={{ left, top, width: viewport.width, height: viewport.height, transform: `scale(${scale})` }}
         />
       ) : null}
       {interactive ? null : (

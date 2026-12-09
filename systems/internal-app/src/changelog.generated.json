@@ -132,6 +132,13 @@
       {
         "bump": "minor",
         "names": [
+          "Button"
+        ],
+        "text": "An xs size, 24px with a 12px icon, for a chip of buttons beside xs IconButtons, like a frame's label."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Skeleton"
         ],
         "text": "A new component, a placeholder in the shape of content that's on its way, rect or circle, sized with className."
@@ -142,6 +149,13 @@
           "Radio group"
         ],
         "text": "A new component that picks one of a few options in a form, all in view, under a legend."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Frame"
+        ],
+        "text": "The label takes buttons in a chip of their own at its right end, like a playing prototype's width, dark theme, Restart, Full screen and Stop; the label then spans the frame."
       },
       {
         "bump": "patch",

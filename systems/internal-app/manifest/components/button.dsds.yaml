@@ -51,6 +51,8 @@ entries:
             description: 28px. Table rows, toolbars and dense panels.
           - id: lg
             description: 36px. Next to a large select in a side panel.
+          - id: xs
+            description: 24px, with a 12px icon and `text-label-12-medium`. In a chip of buttons beside xs IconButtons, like a frame's label.
       - kind: enum
         traitType: variant
         id: tone
@@ -136,6 +138,7 @@ entries:
               - { label: danger-bold, example: variants }
           - label: Sizes
             items:
+              - { label: xs, example: sizes }
               - { label: sm, example: sizes }
               - { label: md, example: sizes }
               - { label: lg, example: sizes }

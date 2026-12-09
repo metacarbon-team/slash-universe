@@ -165,7 +165,7 @@ import {
   type SpecTreeNode,
 } from "@slash-universe/internal-app";
 // The canvas's components, kept apart so they merge cleanly with other work on this file.
-import { ArrowCounterClockwise, ArrowsOut, FlowArrow, MonitorPlay, Play, Stop } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CornersOut, FlowArrow, MonitorPlay, Moon, Play, Stop } from "@phosphor-icons/react";
 import { CanvasPanel, CanvasPanels, cn, Frame, FrameCaption, FrameLabel, FrameScreen, Layer, Layers } from "@slash-universe/internal-app";
 
 // ---- Mock data ------------------------------------------------------------------------
@@ -230,9 +230,14 @@ function ButtonSpecimen() {
       <CanvasPlayground
         id="example-sizes"
         title="Sizes"
-        description="Medium, 32px, is the default. Small for table rows and toolbars, large beside a large select."
-        code={[`<Button size="sm">Small</Button>`, `<Button>Medium</Button>`, `<Button size="lg">Large</Button>`].join("\n")}
+        description="Medium, 32px, is the default. Extra small, 24px, in a chip of buttons, like a frame's label. Small for table rows and toolbars, large beside a large select."
+        code={[`<Button size="xs" variant="ghost" iconEnd={<CaretDown />}>1440</Button>`, `<Button size="sm">Small</Button>`, `<Button>Medium</Button>`, `<Button size="lg">Large</Button>`].join("\n")}
       >
+        <CanvasPlayground.Item caption="xs">
+          <Button size="xs" variant="ghost" iconEnd={<CaretDown />}>
+            1440
+          </Button>
+        </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="sm">
           <Button size="sm">Small</Button>
         </CanvasPlayground.Item>
@@ -4202,13 +4207,62 @@ function FramePlayFromHere({ shown = false }: { shown?: boolean }) {
   );
 }
 
-const PLAYING_ACTIONS = (
-  <>
-    <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" />
-    <IconButton size="xs" icon={<ArrowsOut />} label="Zoom to the prototype" />
-    <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" />
-  </>
-);
+const FRAME_WIDTHS = [
+  { width: "1280", name: "Laptop" },
+  { width: "1440", name: "Desktop" },
+  { width: "1920", name: "Wide screen" },
+];
+
+/** A playing prototype's buttons, for its label: its width and theme, Restart, Full screen and Stop. */
+function PlayingActions() {
+  const [width, setWidth] = useState("1440");
+  return (
+    <>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button size="xs" variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${width}`} className="tabular-nums">
+              {width}
+            </Button>
+          }
+        />
+        <MenuPopup>
+          <MenuRadioGroup value={width} onValueChange={(next: string) => setWidth(next)}>
+            <MenuGroupLabel>Width</MenuGroupLabel>
+            {FRAME_WIDTHS.map((w) => (
+              <MenuRadioItem key={w.width} value={w.width} meta={w.name}>
+                {w.width}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuPopup>
+      </Menu>
+      <IconButton size="xs" icon={<Moon />} label="Dark theme" defaultPressed={false} />
+      <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" />
+      <IconButton size="xs" icon={<CornersOut />} label="Full screen" />
+      <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" />
+    </>
+  );
+}
+
+const PLAYING_ACTIONS_CODE = [
+  `<FrameLabel`,
+  `  icon={<MonitorPlay />}`,
+  `  title="Prototype"`,
+  `  actions={`,
+  `    <>`,
+  `      <Menu>`,
+  `        <MenuTrigger render={<Button size="xs" variant="ghost" iconEnd={<CaretDown />} aria-label="Width 1440">1440</Button>} />`,
+  `        <MenuPopup>…</MenuPopup>`,
+  `      </Menu>`,
+  `      <IconButton size="xs" icon={<Moon />} label="Dark theme" pressed={dark} onPressedChange={setDark} />`,
+  `      <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" />`,
+  `      <IconButton size="xs" icon={<CornersOut />} label="Full screen" />`,
+  `      <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" />`,
+  `    </>`,
+  `  }`,
+  `/>`,
+];
 
 const RECEIPT_STEPS = ["Start", "Add a photo", "Review", "Submitted"];
 
@@ -4218,17 +4272,19 @@ function FrameSpecimen() {
       <CanvasPlayground
         id="example-prototype"
         title="Prototype"
-        description="A topic's prototype, labelled above. Asleep it shows its first step with Play over it, and says which build it is. Playing, it runs in place with a blue ring, and its caption says where it's got to, with Restart, Zoom and Stop."
+        description="A topic's prototype, labelled above. Asleep it shows its first step with Play over it, and says which build it is. Playing, it runs in place with a blue ring; its label takes a chip of buttons on the right, for its width, a dark theme, Restart, Full screen and Stop, and its caption says where it's got to."
         code={[
           `<Frame className="w-64">`,
-          `  <FrameLabel icon={<MonitorPlay />} title="Prototype" />`,
+          `  <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={playing ? actions : null} />`,
           `  <FrameScreen awake={playing}>{page}</FrameScreen>`,
           `  {playing ? (`,
-          `    <FrameCaption live meta="Add a photo" actions={…}>Playing</FrameCaption>`,
+          `    <FrameCaption live meta="Add a photo">Playing</FrameCaption>`,
           `  ) : (`,
           `    <FrameCaption meta="Live build · draft v2" />`,
           `  )}`,
           `</Frame>`,
+          ``,
+          ...PLAYING_ACTIONS_CODE,
         ].join("\n")}
       >
         <CanvasPlayground.Item caption="asleep">
@@ -4243,11 +4299,11 @@ function FrameSpecimen() {
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="playing">
           <Frame className="w-64">
-            <FrameLabel icon={<MonitorPlay />} title="Prototype" />
+            <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={<PlayingActions />} />
             <FrameScreen awake>
               <FramePage title="Add a photo" lines={2} />
             </FrameScreen>
-            <FrameCaption live meta="Add a photo" actions={PLAYING_ACTIONS} className="h-6">
+            <FrameCaption live meta="Add a photo" className="h-6">
               Playing
             </FrameCaption>
           </Frame>
@@ -4311,11 +4367,11 @@ function FrameSpecimen() {
       <CanvasPlayground
         id="example-captions"
         title="Captions"
-        description="A step's number and title, with Reset at the end while it's awake. A playing prototype's dot, the word Playing and where it's got to. Or quiet words alone, like the build a sleeping prototype shows."
+        description="A step's number and title, with Reset at the end while it's awake: a step has no label to hold it. A playing prototype's dot, the word Playing and where it's got to. Or quiet words alone, like the build a sleeping prototype shows."
         code={[
           `<FrameCaption index={3}>Review</FrameCaption>`,
           `<FrameCaption index={3} actions={<IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />}>Review</FrameCaption>`,
-          `<FrameCaption live meta="Review" actions={…}>Playing</FrameCaption>`,
+          `<FrameCaption live meta="Review">Playing</FrameCaption>`,
           `<FrameCaption meta="Live build · v1" />`,
         ].join("\n")}
       >
@@ -4330,7 +4386,7 @@ function FrameSpecimen() {
           </FrameCaption>
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="playing" className="w-64">
-          <FrameCaption live meta="Review" actions={PLAYING_ACTIONS} className="h-6 w-full">
+          <FrameCaption live meta="Review" className="h-6 w-full">
             Playing
           </FrameCaption>
         </CanvasPlayground.Item>
@@ -4341,10 +4397,11 @@ function FrameSpecimen() {
       <CanvasPlayground
         id="example-labels"
         title="Labels"
-        description="An icon for the kind of section, its title and a quiet count. A prototype's label sits on its frame; a flow's sits on its own above the row. A long title truncates, in a label and in a caption."
+        description="An icon for the kind of section, its title and a quiet count. A prototype's label sits on its frame; a flow's sits on its own above the row. With actions, the label spans the frame, its buttons in a chip of their own on the right. A long title truncates, in a label and in a caption."
         code={[
           `<FrameLabel icon={<MonitorPlay />} title="Prototype" />`,
           `<FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />`,
+          `<FrameLabel icon={<MonitorPlay />} title="Prototype" actions={…} />`,
         ].join("\n")}
       >
         <CanvasPlayground.Item caption="prototype">
@@ -4352,6 +4409,9 @@ function FrameSpecimen() {
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="flow, with a count">
           <FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="with actions" className="w-64">
+          <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={<PlayingActions />} className="w-full" />
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="long titles" className="w-48">
           <div className="flex w-full flex-col gap-2">
@@ -4427,40 +4487,46 @@ function FramePlayground() {
       controls={FRAME_CONTROLS}
       code={(p) => {
         const screen = `<FrameScreen${p.state === "asleep" ? "" : ` ${p.state}`}${p.loading ? " loading" : ""}>{page}</FrameScreen>`;
-        const actions = p.actions ? " actions={…}" : "";
+        // Actions go in the label when there is one; a frame without one keeps Reset in its caption.
+        const labelActions = p.actions && p.label ? " actions={…}" : "";
+        const captionActions = p.actions && !p.label ? ` actions={<IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />}` : "";
         const caption =
           p.caption === "playing"
-            ? `<FrameCaption live meta="${p.title}"${actions}>Playing</FrameCaption>`
+            ? `<FrameCaption live meta="${p.title}"${captionActions}>Playing</FrameCaption>`
             : p.caption === "build"
-              ? `<FrameCaption meta="Live build · draft v2"${actions} />`
-              : `<FrameCaption index={2}${p.caption === "current" ? " current" : ""}${actions}>${p.title}</FrameCaption>`;
-        return [`<Frame className="w-64">`, ...(p.label ? [`  <FrameLabel icon={<MonitorPlay />} title="Prototype" />`] : []), `  ${screen}`, `  ${caption}`, `</Frame>`].join("\n");
+              ? `<FrameCaption meta="Live build · draft v2"${captionActions} />`
+              : `<FrameCaption index={2}${p.caption === "current" ? " current" : ""}${captionActions}>${p.title}</FrameCaption>`;
+        return [
+          `<Frame className="w-64">`,
+          ...(p.label ? [`  <FrameLabel icon={<MonitorPlay />} title="Prototype"${labelActions} />`] : []),
+          `  ${screen}`,
+          `  ${caption}`,
+          `</Frame>`,
+        ].join("\n");
       }}
     >
-      {(p) => (
-        <Frame className="w-64">
-          {p.label ? <FrameLabel icon={<MonitorPlay />} title="Prototype" /> : null}
-          <FrameScreen selected={p.state === "selected"} awake={p.state === "awake"} loading={p.loading}>
-            <FramePage title={p.title || "Untitled"} />
-          </FrameScreen>
-          {p.caption === "playing" ? (
-            <FrameCaption live meta={p.title} actions={p.actions ? PLAYING_ACTIONS : undefined} className="h-6">
-              Playing
-            </FrameCaption>
-          ) : p.caption === "build" ? (
-            <FrameCaption meta="Live build · draft v2" actions={p.actions ? PLAYING_ACTIONS : undefined} className="h-6" />
-          ) : (
-            <FrameCaption
-              index={2}
-              current={p.caption === "current"}
-              actions={p.actions ? <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" /> : undefined}
-              className="h-6"
-            >
-              {p.title}
-            </FrameCaption>
-          )}
-        </Frame>
-      )}
+      {(p) => {
+        const reset = p.actions && !p.label ? <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" /> : undefined;
+        return (
+          <Frame className="w-64">
+            {p.label ? <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={p.actions ? <PlayingActions /> : null} /> : null}
+            <FrameScreen selected={p.state === "selected"} awake={p.state === "awake"} loading={p.loading}>
+              <FramePage title={p.title || "Untitled"} />
+            </FrameScreen>
+            {p.caption === "playing" ? (
+              <FrameCaption live meta={p.title} actions={reset} className="h-6">
+                Playing
+              </FrameCaption>
+            ) : p.caption === "build" ? (
+              <FrameCaption meta="Live build · draft v2" actions={reset} className="h-6" />
+            ) : (
+              <FrameCaption index={2} current={p.caption === "current"} actions={reset} className="h-6">
+                {p.title}
+              </FrameCaption>
+            )}
+          </Frame>
+        );
+      }}
     </CanvasPlayground>
   );
 }
@@ -6767,7 +6833,7 @@ function PageHeaderSpecimen() {
 const BUTTON_CONTROLS = {
   children: control.text("Save draft", { label: "Label" }),
   variant: control.enum(["default", "cta", "ghost", "danger", "danger-bold"]),
-  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  size: control.enum(["xs", "sm", "md", "lg"], { default: "md" }),
   icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<Plus />}" : null) }),
   iconEnd: control.boolean({ label: "Trailing icon", code: (on) => (on ? "iconEnd={<CaretDown />}" : null) }),
   // A toggle that starts on; click it on the canvas to turn it off.

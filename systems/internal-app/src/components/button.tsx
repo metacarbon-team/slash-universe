@@ -27,6 +27,8 @@ export const buttonStyles = tv({
       "danger-bold": "bg-danger-bold text-on-solid hover:bg-danger-bold-hover active:bg-danger-bold-hover disabled:bg-muted",
     },
     size: {
+      // For a chip of buttons, like a frame's label: as tall as an xs IconButton, with a 12px icon.
+      xs: "h-control-xs gap-1 px-1.5 text-label-12-medium [&_svg]:size-icon-sm",
       sm: "h-control-sm px-2.5 text-label-13-medium",
       md: "h-control-md px-3 text-label-14-medium",
       lg: "h-control-lg px-4 text-label-14-medium",
