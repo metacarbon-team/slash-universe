@@ -5,7 +5,7 @@
 // board-layout.ts and everything that changes (which frame is awake, where the Prototype has got
 // to) from the board's context, so the 3-second refresh never rebuilds them.
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { getSmoothStepPath, Handle, Position, type EdgeProps, type NodeProps } from "@xyflow/react";
 import { ArrowCounterClockwise, CaretDown, CornersOut, FlowArrow, MonitorPlay, Moon, Play, Stop } from "@phosphor-icons/react";
 import {
@@ -13,6 +13,7 @@ import {
   cn,
   Frame,
   FrameCaption,
+  FrameFullScreen,
   FrameLabel,
   FrameScreen,
   IconButton,
@@ -33,6 +34,10 @@ import { FrameComments } from "./comments";
 /** Where a Prototype starts: its own flow from the top, or a step it was asked to play from. */
 export type Start = { flow: string; step?: string; at: number };
 
+/** A frame's width and theme, to test it at. */
+export type FrameView = { width: FrameWidth; dark: boolean };
+export const DEFAULT_VIEW: FrameView = { width: 1280, dark: false };
+
 export type BoardState = {
   source: FrameSource | null;
   /** "v1", or "draft v2". */
@@ -47,6 +52,11 @@ export type BoardState = {
   sleep: () => void;
   restart: (nodeId: string) => void;
   play: (prototype: PrototypeModel, from?: { flow: string; step: string }) => void;
+  /** Plays a Prototype full screen, from its start or a step. The frame awake on the canvas sleeps. */
+  present: (prototype: PrototypeModel, from?: { flow: string; step: string }) => void;
+  /** How each frame runs while it's awake or full screen, by node id. Asleep, every frame is 1280 and light. */
+  views: Record<string, FrameView>;
+  setView: (nodeId: string, view: Partial<FrameView>) => void;
   zoomTo: (nodeIds: string[]) => void;
   onMessage: (frame: FrameKey, message: FrameMessage) => void;
   onStep: (prototype: FrameKey, flow: string, step: string | null) => void;
@@ -197,6 +207,114 @@ const hidden = { opacity: 0 } as const;
 /** What each width stands for, beside it in the menu. */
 const WIDTH_NAMES: Record<FrameWidth, string> = { 1280: "Laptop", 1440: "Desktop", 1920: "Wide screen" };
 
+/**
+ * A frame's width and theme: a menu of widths and a dark theme toggle. On the board they're xs, in
+ * the frame's chip; full screen they're sm, in the bar.
+ */
+function ViewControls({ id, size }: { id: string; size: "xs" | "sm" }) {
+  const { views, setView } = useBoard();
+  const view = views[id] ?? DEFAULT_VIEW;
+  return (
+    <>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button size={size} variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${view.width}`} className="tabular-nums">
+              {view.width}
+            </Button>
+          }
+        />
+        <MenuPopup>
+          <MenuRadioGroup value={String(view.width)} onValueChange={(next: string) => setView(id, { width: Number(next) as FrameWidth })}>
+            <MenuGroupLabel>Width</MenuGroupLabel>
+            {WIDTHS.map((w) => (
+              <MenuRadioItem key={w} value={String(w)} meta={WIDTH_NAMES[w]}>
+                {w}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuPopup>
+      </Menu>
+      <IconButton size={size} icon={<Moon />} label="Dark theme" pressed={view.dark} onPressedChange={(dark) => setView(id, { dark })} />
+    </>
+  );
+}
+
+/**
+ * How to play: full screen is the main way, the canvas the quieter one. Over a Prototype asleep, in
+ * its middle; over a step, at its bottom right on hover.
+ */
+function PlayButtons({ label, onFullScreen, onCanvas, className }: { label: string; onFullScreen: () => void; onCanvas: () => void; className?: string }) {
+  // The cover under them plays on the canvas too; these keep their own clicks.
+  const press = (action: () => void) => (event: ReactMouseEvent) => {
+    event.stopPropagation();
+    action();
+  };
+  return (
+    <span className={cn("nodrag nopan flex flex-col gap-1.5", className)}>
+      <Button size="sm" variant="cta" icon={<Play weight="fill" />} onClick={press(onFullScreen)}>
+        {label}
+      </Button>
+      <Button size="sm" onClick={press(onCanvas)}>
+        Play on canvas
+      </Button>
+    </span>
+  );
+}
+
+/**
+ * A Prototype full screen: a frame of its own, over everything, from its start or a step. Its
+ * width and theme are the Prototype's on the canvas too; Restart starts it over from where it began.
+ */
+export function PrototypePlayer({ prototype, from, onClose }: { prototype: PrototypeModel; from?: { flow: string; step: string }; onClose: () => void }) {
+  const board = useBoard();
+  const view = board.views[prototype.nodeId] ?? DEFAULT_VIEW;
+  const [resets, setResets] = useState(0);
+  const [here, setHere] = useState(from ?? null);
+  const startFlow = from?.flow ?? prototype.flow;
+
+  const { onMessage } = board;
+  const handle = useCallback(
+    (m: FrameMessage) => {
+      if (m.type === "ready" && m.step) setHere({ flow: m.flow ?? startFlow, step: m.step });
+      if (m.type === "step") setHere({ flow: m.flow, step: m.step });
+      onMessage(prototype.frameKey, m);
+    },
+    [onMessage, prototype.frameKey, startFlow],
+  );
+
+  if (!board.source) return null;
+  return (
+    <FrameFullScreen
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      icon={<MonitorPlay />}
+      title={prototype.title}
+      meta={here ? board.stepTitle(here.flow, here.step) : null}
+      actions={
+        <>
+          <ViewControls id={prototype.nodeId} size="sm" />
+          <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => setResets((r) => r + 1)} />
+        </>
+      }
+    >
+      <PrototypeFrame
+        source={board.source}
+        boot={{ mode: "prototype", flow: startFlow, ...(from?.step ? { step: from.step } : {}) }}
+        interactive
+        resetKey={resets}
+        title={`${prototype.title}, the prototype, full screen`}
+        onMessage={handle}
+        width={view.width}
+        theme={view.dark ? "dark" : "light"}
+        className="h-full bg-transparent"
+      />
+    </FrameFullScreen>
+  );
+}
+
 // ---- Nodes ---------------------------------------------------------------------------------
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
@@ -227,12 +345,9 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
     [onMessage, onStep, queue, id, prototype.frameKey, start.flow],
   );
 
-  // How it runs while it plays: a width and a theme to test it at. Asleep, it's back at 1280 and
-  // light, like the step frames beside it and the comments pinned to it; the choice waits for the
-  // next play.
-  const [width, setWidth] = useState<FrameWidth>(1280);
-  const [dark, setDark] = useState(false);
-  const screen = useRef<HTMLDivElement>(null);
+  // Its width and theme while it plays. Asleep, it's back at 1280 and light, like the step frames
+  // beside it and the comments pinned to it; the choice waits for the next play.
+  const view = board.views[id] ?? DEFAULT_VIEW;
 
   return (
     // React Flow lets pointers through nodes that can't be selected or dragged; frames take them back.
@@ -244,28 +359,10 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
         actions={
           playing ? (
             <span className="nodrag nopan contents">
-              <Menu>
-                <MenuTrigger
-                  render={
-                    <Button size="xs" variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${width}`} className="tabular-nums">
-                      {width}
-                    </Button>
-                  }
-                />
-                <MenuPopup>
-                  <MenuRadioGroup value={String(width)} onValueChange={(next: string) => setWidth(Number(next) as FrameWidth)}>
-                    <MenuGroupLabel>Width</MenuGroupLabel>
-                    {WIDTHS.map((w) => (
-                      <MenuRadioItem key={w} value={String(w)} meta={WIDTH_NAMES[w]}>
-                        {w}
-                      </MenuRadioItem>
-                    ))}
-                  </MenuRadioGroup>
-                </MenuPopup>
-              </Menu>
-              <IconButton size="xs" icon={<Moon />} label="Dark theme" pressed={dark} onPressedChange={setDark} />
+              <ViewControls id={id} size="xs" />
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => board.restart(id)} />
-              <IconButton size="xs" icon={<CornersOut />} label="Full screen" onClick={() => void screen.current?.requestFullscreen().catch(() => {})} />
+              {/* Full screen goes on from the step it's on. */}
+              <IconButton size="xs" icon={<CornersOut />} label="Full screen" onClick={() => board.present(prototype, here)} />
               <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" onClick={board.sleep} />
             </span>
           ) : null
@@ -289,14 +386,11 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
             title={`${prototype.title}, the prototype`}
             onMessage={handle}
             onWake={() => board.play(prototype)}
-            width={playing ? width : 1280}
-            theme={playing && dark ? "dark" : "light"}
-            ref={screen}
+            width={playing ? view.width : 1280}
+            theme={playing && view.dark ? "dark" : "light"}
             cover={
-              // The cover plays it when clicked; the button is there to see and to reach by keyboard.
-              <Button size="sm" variant="cta" icon={<Play weight="fill" />} className="nodrag nopan">
-                Play
-              </Button>
+              // A click on the cover around the buttons plays it on the canvas, as it always has.
+              <PlayButtons label="Play" onFullScreen={() => board.present(prototype)} onCanvas={() => board.play(prototype)} className="items-stretch" />
             }
           />
         ) : null}
@@ -331,6 +425,8 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
   const here = prototype ? board.current[prototype.frameKey] : undefined;
   const marked = Boolean(prototype && board.awake === prototype.nodeId && here?.flow === section.file && here.step === step.key);
   const [blocked, setBlocked] = useState(false);
+  // Awake, at its own width and theme; asleep, 1280 and light, where its comments were pinned.
+  const view = board.views[id] ?? DEFAULT_VIEW;
 
   useEffect(() => {
     if (!blocked) return;
@@ -368,22 +464,16 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
             title={`${section.title}, step ${step.index + 1}: ${step.title}`}
             onWake={() => board.wake(id)}
             onMessage={handle}
+            width={awake ? view.width : 1280}
+            theme={awake && view.dark ? "dark" : "light"}
             cover={
               prototype ? (
-                <span className="absolute right-2 bottom-2 opacity-0 transition group-hover:opacity-100 has-focus-visible:opacity-100">
-                  <Button
-                    size="sm"
-                    variant="cta"
-                    icon={<Play weight="fill" />}
-                    className="nodrag nopan"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      board.play(prototype, { flow: section.file, step: step.key });
-                    }}
-                  >
-                    Play from here
-                  </Button>
-                </span>
+                <PlayButtons
+                  label="Play from here"
+                  onFullScreen={() => board.present(prototype, { flow: section.file, step: step.key })}
+                  onCanvas={() => board.play(prototype, { flow: section.file, step: step.key })}
+                  className="absolute right-2 bottom-2 items-stretch opacity-0 transition group-hover:opacity-100 has-focus-visible:opacity-100"
+                />
               ) : null
             }
           />
@@ -397,6 +487,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         actions={
           awake ? (
             <span className="nodrag nopan contents">
+              <ViewControls id={id} size="xs" />
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" onClick={() => board.restart(id)} />
             </span>
           ) : null

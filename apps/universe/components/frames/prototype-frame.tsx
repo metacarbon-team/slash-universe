@@ -1,8 +1,8 @@
 "use client";
 
 // One prototype frame: the draft (or a published version) running in a sandboxed iframe with no
-// origin of its own. It's a window 1280, 1440 or 1920 wide, 8 by 5, scaled to fit its box; full
-// screen, it fits the screen. Until it's interactive, a cover takes the pointer, so the canvas
+// origin of its own. It's a window 1280, 1440 or 1920 wide, 8 by 5, scaled to fit its box, never
+// above its own size. Until it's interactive, a cover takes the pointer, so the canvas
 // around it scrolls and clicks select; the page decides when it wakes, and only one is awake at a
 // time. Its width and theme change in place: the prototype keeps its step and what was typed.
 //
@@ -10,7 +10,7 @@
 // version loads the same files. A frame builds its document when it mounts or the draft changes,
 // and keeps it, so the links refreshing never reloads a frame.
 
-import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn, Skeleton } from "@slash-universe/internal-app";
 import { newNonce, prototypeDocument, type BootConfig, type FrameLinks, type FrameTheme } from "./frame-document";
 
@@ -92,29 +92,19 @@ export type PrototypeFrameProps = {
   width?: FrameWidth;
   /** The page's theme, for systems that have a dark one. It changes in place. */
   theme?: FrameTheme;
-  /** The box, for full screen: call requestFullscreen() on it from a click. */
-  ref?: Ref<HTMLDivElement>;
+  /** Sizes the box. On the board it's as wide as its frame, 8 by 5; full screen, give it h-full. */
   className?: string;
 };
 
-export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = 1280, theme = "light", ref, className }: PrototypeFrameProps) {
+export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = 1280, theme = "light", className }: PrototypeFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const box = useRef<HTMLDivElement | null>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [ready, setReady] = useState(false);
   const listener = useRef(onMessage);
   useEffect(() => {
     listener.current = onMessage;
   }, [onMessage]);
-
-  const setBox = useCallback(
-    (el: HTMLDivElement | null) => {
-      box.current = el;
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-    },
-    [ref],
-  );
 
   // The theme goes in by message, so the page keeps its place; again on ready, in case the page
   // wasn't listening yet when it changed.
@@ -181,15 +171,16 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
     return () => window.removeEventListener("message", onWindowMessage);
   }, []);
 
-  // The window fits the box and sits in its middle. On the board the box is 8 by 5 too, so it
-  // fills it; full screen, the screen's shape may leave a band at the sides or the ends.
+  // The window fits the box and sits in its middle, never larger than it is, so a page full screen
+  // is sharp. On the board the box is 8 by 5 too, so it fills it; full screen, the window's shape
+  // and size may leave bands around it.
   const viewport = viewportAt(width);
-  const scale = size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height) : 0;
+  const scale = size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height, 1) : 0;
   const left = (size.width - viewport.width * scale) / 2;
   const top = (size.height - viewport.height * scale) / 2;
 
   return (
-    <div ref={setBox} className={cn("relative w-full overflow-hidden bg-primary", className)} style={{ aspectRatio: `${VIEWPORT.width} / ${VIEWPORT.height}` }}>
+    <div ref={box} className={cn("relative w-full overflow-hidden bg-primary", className)} style={{ aspectRatio: `${VIEWPORT.width} / ${VIEWPORT.height}` }}>
       {scale > 0 ? (
         <iframe
           ref={frame}

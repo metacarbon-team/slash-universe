@@ -62,12 +62,15 @@ import {
   BoardContext,
   BootQueue,
   ConnectorEdgeView,
+  DEFAULT_VIEW,
   PrototypeNodeView,
+  PrototypePlayer,
   SectionNodeView,
   StepNodeView,
   TopicNodeView,
   WaitingNodeView,
   type BoardState,
+  type FrameView,
   type Start,
 } from "./board-nodes";
 
@@ -401,8 +404,8 @@ function useBoardKeys({ fitAll, fitSelection, escape, onTool, movedRef }: BoardK
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       // A prototype full screen hides the board: its keys aren't the board's, and Escape leaves
-      // full screen without stopping it.
-      if (document.fullscreenElement) return;
+      // full screen.
+      if (document.fullscreenElement || document.querySelector("[data-full-screen]")) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable]")) return;
       // The tools: V, H and C, as in Paper and Figma.
@@ -569,6 +572,21 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
     [awake, putToSleep, zoomIfSmall],
   );
 
+  // A Prototype full screen, over the board. It's a frame of its own: the one awake on the canvas
+  // goes to sleep, so only one runs.
+  const [presenting, setPresenting] = useState<{ prototype: PrototypeModel; from?: { flow: string; step: string } } | null>(null);
+  const present = useCallback(
+    (proto: PrototypeModel, from?: { flow: string; step: string }) => {
+      if (awake) putToSleep(awake);
+      setAwake(null);
+      setPresenting({ prototype: proto, from });
+    },
+    [awake, putToSleep],
+  );
+
+  const [views, setViews] = useState<BoardState["views"]>({});
+  const setView = useCallback((id: string, view: Partial<FrameView>) => setViews((v) => ({ ...v, [id]: { ...DEFAULT_VIEW, ...v[id], ...view } })), []);
+
   const onStep = useCallback((proto: FrameKey, flowFile: string, step: string | null) => {
     setCurrent((c) => ({ ...c, [proto]: step ? { flow: flowFile, step } : undefined }));
   }, []);
@@ -652,8 +670,8 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
   const panning = useKeyPress("Space");
 
   const state = useMemo<BoardState>(
-    () => ({ source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep, stepTitle, queue }),
-    [source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, zoomTo, onMessage, onStep, stepTitle, queue],
+    () => ({ source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue }),
+    [source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue],
   );
 
   return (
@@ -707,6 +725,7 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
           <BoardComments />
         </ReactFlow>
       </div>
+      {presenting ? <PrototypePlayer prototype={presenting.prototype} from={presenting.from} onClose={() => setPresenting(null)} /> : null}
     </BoardContext.Provider>
   );
 }

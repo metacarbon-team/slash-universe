@@ -20,7 +20,7 @@ entries:
         file: ../../src/components/frame.tsx
     imports:
       - platform: react
-        code: import { Frame, FrameCaption, FrameLabel, FrameScreen } from "@slash-universe/internal-app";
+        code: import { Frame, FrameCaption, FrameFullScreen, FrameLabel, FrameScreen } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: enum
@@ -74,7 +74,12 @@ entries:
         traitType: variant
         id: actions
         name: Actions
-        description: Small icon buttons at the end of the caption, for a frame without a label, like a step's Reset while it's awake.
+        description: Buttons in a chip at the end of the caption, like the label's, for a frame without a label. Like a step's width, dark theme and Reset while it's awake.
+      - kind: boolean
+        traitType: variant
+        id: fullScreen
+        name: Full screen
+        description: The frame's page over everything, at the window's size, with a bar for its title, where it's got to, its buttons and Exit. The main way to play a prototype.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -88,13 +93,21 @@ entries:
               - { label: "A label on its own, above a flow's row of frames", example: steps }
               - { label: "The screen, 8 by 5, as wide as the frame", example: states }
               - { label: Overlay, example: overlay }
+              - { label: "Play buttons: full screen first, the canvas under it", example: prototype }
           - label: States
             items:
               - { label: asleep, example: states }
               - { label: selected, example: states }
               - { label: awake, example: states }
               - { label: Loading, example: states }
-              - { label: "Hover: the frame's own action shows on the screen", example: steps }
+              - { label: "Hover: a step's play buttons show on the screen", example: steps }
+          - label: Full screen
+            items:
+              - { label: Full screen, example: full-screen }
+              - { label: "The bar: icon, title and where it's got to", example: full-screen }
+              - { label: "The bar's buttons, then Exit", example: full-screen }
+              - { label: "The page fits under the bar, centered, never larger than its own size", example: full-screen }
+              - { label: "The browser goes full screen too, and leaving it closes the view", example: full-screen }
           - label: Caption
             items:
               - { label: Step number, example: captions }
@@ -112,9 +125,12 @@ entries:
               - { label: "Enter or Space presses them, like Play", example: prototype }
               - { label: "The width opens a menu: arrow keys move through the widths, Enter picks one, Escape closes it", example: prototype }
               - { label: "The page inside stays out of the tab order until it's awake; the page that runs it does this", none: true }
+              - { label: "Full screen takes the focus, keeps Tab inside, and Escape leaves while the focus isn't in the page", example: full-screen }
+              - { label: "Leaving full screen gives the focus back to the button that opened it", example: full-screen }
           - label: Errors
             items:
               - { label: "A page that can't load stays a placeholder; the canvas says why in its panel", example: states }
+              - { label: "The browser refuses full screen: the view still opens over the page, in the window", example: full-screen }
               - { label: "An error inside the page shows inside the frame, as the prototype draws it", none: true }
       - kind: definitions
         context: anatomy
@@ -144,7 +160,13 @@ entries:
           - term: meta
             definition: "Slot on FrameCaption. `text-label-12`, tertiary. Takes the rest of the row and truncates."
           - term: actions
-            definition: "Slot on FrameCaption. IconButtons at `size=\"xs\"`, 24px, at the end."
+            definition: "Slot on FrameCaption. The same chip as the label's, at the end: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding. Taller than a step's 16px caption, it reaches into the space below."
+          - term: FrameFullScreen
+            definition: "Part. Fixed over everything, `z-50`, `bg-secondary`, fading in and out over `duration-base`. A modal: the page behind is inert."
+          - term: bar
+            definition: "Rendered. 48px high, `bg-primary`, a `divider-secondary` line under it, 12px side padding. A 16px icon in secondary, the title in `text-label-14-medium`, primary, and the meta in `text-label-14`, tertiary, 8px apart; the buttons at the end, 4px apart, then Exit."
+          - term: stage
+            definition: "Rendered. The rest of the window, under the bar. The page goes in it and fits itself, so the gray shows around a page of another shape."
       - kind: guidelines
         for: all
         title: How to use
@@ -158,12 +180,18 @@ entries:
           - id: labels
             level: should
             statement: Label a prototype's frame, and each flow once, above its row. Steps in a flow have a caption only, numbered from 1.
+          - id: play
+            level: should
+            statement: Offer full screen as the main way to play a prototype, as the cta, and the canvas under it as the quieter way, a default Button. Full screen is where people try it; the canvas is for seeing it beside its steps.
           - id: hover-action
             level: should
-            statement: Show a frame's own main action, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.
+            statement: Show a step's play buttons, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.
           - id: frame-actions
             level: should
-            statement: Keep a frame's buttons to the frame itself, and show them while it's awake. A frame with a label puts them in the label's actions, like a playing prototype's width, dark theme, Restart, Full screen and Stop; a step, which has no label, puts Reset in its caption.
+            statement: Keep a frame's buttons to the frame itself, and show them while it's awake. A frame with a label puts them in the label's actions, like a playing prototype's width, dark theme, Restart, Full screen and Stop; a step, which has no label, puts its width, dark theme and Reset in its caption.
+          - id: same-view
+            level: should
+            statement: Keep a frame's width and theme the same on the canvas and full screen, and back at 1280 and light while it's asleep, where its comments were pinned.
           - level: should
             statement: Show loading until the page says it's ready, not an empty white screen.
           - level: should-not
@@ -198,7 +226,13 @@ entries:
               - to: frame#frame-actions
             statement: "Pass a frame's buttons to `FrameLabel`'s `actions` when it has a label: IconButtons at `size=\"xs\"`, and a Button at `size=\"xs\"`, `variant=\"ghost\"`, for a value that opens a menu. Pass `null` while there are none, and the label is a tag again."
           - level: should
-            statement: "On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them."
+            refines:
+              - to: frame#one-awake
+            statement: "Open `FrameFullScreen` with `open` and close it from `onOpenChange`, which also hears Escape and the browser leaving full screen. Put the frame awake on the canvas to sleep as it opens, so one page runs. Give it `title`, the step as `meta`, and Buttons and IconButtons at `size=\"sm\"` in `actions`; Exit is its own."
+          - level: should
+            statement: "Let the page in `FrameFullScreen` fill its stage and fit itself, centered, never scaled above its own size, so it stays sharp on a big screen."
+          - level: should
+            statement: "On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them. Stop the click on a play button, so the cover under it doesn't take it too."
           - level: should
             refines:
               - to: frame#labels
@@ -213,4 +247,5 @@ entries:
       - to: material.medium
       - to: radius.sm
       - to: color.bg.primary
+      - to: color.bg.secondary
       - to: color.bg.success-solid

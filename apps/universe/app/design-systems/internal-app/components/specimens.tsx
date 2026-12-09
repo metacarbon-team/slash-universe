@@ -166,7 +166,7 @@ import {
 } from "@slash-universe/internal-app";
 // The canvas's components, kept apart so they merge cleanly with other work on this file.
 import { ArrowCounterClockwise, CornersOut, FlowArrow, MonitorPlay, Moon, Play, Stop } from "@phosphor-icons/react";
-import { CanvasPanel, CanvasPanels, cn, Frame, FrameCaption, FrameLabel, FrameScreen, Layer, Layers } from "@slash-universe/internal-app";
+import { CanvasPanel, CanvasPanels, cn, Frame, FrameCaption, FrameFullScreen, FrameLabel, FrameScreen, Layer, Layers } from "@slash-universe/internal-app";
 
 // ---- Mock data ------------------------------------------------------------------------
 
@@ -4185,27 +4185,43 @@ function FramePage({ title, lines = 3 }: { title: string; lines?: number }) {
   );
 }
 
-/** A prototype's cover while it's asleep: a click plays it. */
-function FramePlay() {
+/** How to play: full screen first, as the cta; the canvas under it, quieter. */
+function FramePlayButtons({ label, className }: { label: string; className?: string }) {
   return (
-    <span className="absolute inset-0 flex items-center justify-center">
+    <span className={cn("flex flex-col items-stretch gap-1.5", className)}>
       <Button size="sm" variant="cta" icon={<Play weight="fill" />}>
-        Play
+        {label}
       </Button>
+      <Button size="sm">Play on canvas</Button>
     </span>
   );
 }
 
-/** A step's hover action, at the screen's bottom right. Shown on hover and keyboard focus, or always. */
-function FramePlayFromHere({ shown = false }: { shown?: boolean }) {
+/** A prototype's cover while it's asleep, in the middle of its screen. */
+function FramePlay() {
   return (
-    <span className={cn("absolute right-2 bottom-2 transition", shown ? "opacity-100" : "opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100")}>
-      <Button size="sm" variant="cta" icon={<Play weight="fill" />}>
-        Play from here
-      </Button>
+    <span className="absolute inset-0 flex items-center justify-center">
+      <FramePlayButtons label="Play" />
     </span>
   );
 }
+
+/** A step's hover actions, at the screen's bottom right. Shown on hover and keyboard focus, or always. */
+function FramePlayFromHere({ shown = false }: { shown?: boolean }) {
+  return (
+    <FramePlayButtons
+      label="Play from here"
+      className={cn("absolute right-2 bottom-2 transition", shown ? "opacity-100" : "opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100")}
+    />
+  );
+}
+
+const PLAY_BUTTONS_CODE = [
+  `<span className="flex flex-col items-stretch gap-1.5">`,
+  `  <Button size="sm" variant="cta" icon={<Play weight="fill" />}>Play</Button>`,
+  `  <Button size="sm">Play on canvas</Button>`,
+  `</span>`,
+];
 
 const FRAME_WIDTHS = [
   { width: "1280", name: "Laptop" },
@@ -4213,15 +4229,15 @@ const FRAME_WIDTHS = [
   { width: "1920", name: "Wide screen" },
 ];
 
-/** A playing prototype's buttons, for its label: its width and theme, Restart, Full screen and Stop. */
-function PlayingActions() {
+/** A frame's width and theme: a menu of widths and a dark theme toggle. */
+function FrameViewControls({ size = "xs", dark, onDark }: { size?: "xs" | "sm"; dark?: boolean; onDark?: (dark: boolean) => void }) {
   const [width, setWidth] = useState("1440");
   return (
     <>
       <Menu>
         <MenuTrigger
           render={
-            <Button size="xs" variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${width}`} className="tabular-nums">
+            <Button size={size} variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${width}`} className="tabular-nums">
               {width}
             </Button>
           }
@@ -4237,10 +4253,80 @@ function PlayingActions() {
           </MenuRadioGroup>
         </MenuPopup>
       </Menu>
-      <IconButton size="xs" icon={<Moon />} label="Dark theme" defaultPressed={false} />
+      {onDark ? (
+        <IconButton size={size} icon={<Moon />} label="Dark theme" pressed={dark} onPressedChange={onDark} />
+      ) : (
+        <IconButton size={size} icon={<Moon />} label="Dark theme" defaultPressed={false} />
+      )}
+    </>
+  );
+}
+
+/** A playing prototype's buttons, for its label: its width and theme, Restart, Full screen and Stop. */
+function PlayingActions() {
+  return (
+    <>
+      <FrameViewControls />
       <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" />
       <IconButton size="xs" icon={<CornersOut />} label="Full screen" />
       <IconButton size="xs" icon={<Stop weight="fill" />} label="Stop" />
+    </>
+  );
+}
+
+/** An awake step's buttons, for its caption: its width and theme, and Reset. */
+function StepActions() {
+  return (
+    <>
+      <FrameViewControls />
+      <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />
+    </>
+  );
+}
+
+const STEP_ACTIONS_CODE = [
+  `<FrameCaption`,
+  `  index={3}`,
+  `  actions={`,
+  `    <>`,
+  `      <Menu>…</Menu>`,
+  `      <IconButton size="xs" icon={<Moon />} label="Dark theme" pressed={dark} onPressedChange={setDark} />`,
+  `      <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />`,
+  `    </>`,
+  `  }`,
+  `>`,
+  `  Review`,
+  `</FrameCaption>`,
+];
+
+/** A frame full screen, from a button: the bar on top, the page under it, fit to the window. */
+function FrameFullScreenDemo() {
+  const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+  return (
+    <>
+      <Button icon={<CornersOut />} onClick={() => setOpen(true)}>
+        Play full screen
+      </Button>
+      <FrameFullScreen
+        open={open}
+        onOpenChange={setOpen}
+        icon={<MonitorPlay />}
+        title="Prototype"
+        meta="Add a photo"
+        actions={
+          <>
+            <FrameViewControls size="sm" dark={dark} onDark={setDark} />
+            <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" />
+          </>
+        }
+      >
+        <div className="absolute inset-0 flex items-center justify-center p-8">
+          <div className="aspect-8/5 max-h-full w-full max-w-320 overflow-hidden">
+            <FramePage title="Add a photo" />
+          </div>
+        </div>
+      </FrameFullScreen>
     </>
   );
 }
@@ -4272,11 +4358,16 @@ function FrameSpecimen() {
       <CanvasPlayground
         id="example-prototype"
         title="Prototype"
-        description="A topic's prototype, labelled above. Asleep it shows its first step with Play over it, and says which build it is. Playing, it runs in place with a blue ring; its label takes a chip of buttons on the right, for its width, a dark theme, Restart, Full screen and Stop, and its caption says where it's got to."
+        description="A topic's prototype, labelled above. Asleep it shows its first step and says which build it is. Over it, Play opens it full screen, and Play on canvas, quieter, runs it in place. Playing on the canvas, it has a blue ring; its label takes a chip of buttons on the right, for its width, a dark theme, Restart, Full screen and Stop, and its caption says where it's got to."
         code={[
           `<Frame className="w-64">`,
           `  <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={playing ? actions : null} />`,
-          `  <FrameScreen awake={playing}>{page}</FrameScreen>`,
+          `  <FrameScreen awake={playing}>`,
+          `    {page}`,
+          `    {playing ? null : (`,
+          ...PLAY_BUTTONS_CODE.map((line) => `      ${line}`),
+          `    )}`,
+          `  </FrameScreen>`,
           `  {playing ? (`,
           `    <FrameCaption live meta="Add a photo">Playing</FrameCaption>`,
           `  ) : (`,
@@ -4312,14 +4403,15 @@ function FrameSpecimen() {
       <CanvasPlayground
         id="example-steps"
         title="Steps"
-        description="A flow's label on its own, then a frame per step, numbered from 1. While the prototype plays, the step it's on swaps its number for a play mark. A step's own action shows at the bottom right on hover."
+        description="A flow's label on its own, then a frame per step, numbered from 1. While the prototype plays, the step it's on swaps its number for a play mark. On hover, a step's buttons show at its bottom right: Play from here, full screen, and Play on canvas under it."
         code={[
           `<FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />`,
           `<Frame className="group w-64">`,
           `  <FrameScreen>`,
           `    {page}`,
-          `    <span className="absolute right-2 bottom-2 opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100">`,
+          `    <span className="absolute right-2 bottom-2 flex flex-col items-stretch gap-1.5 opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100">`,
           `      <Button size="sm" variant="cta" icon={<Play weight="fill" />}>Play from here</Button>`,
+          `      <Button size="sm">Play on canvas</Button>`,
           `    </span>`,
           `  </FrameScreen>`,
           `  <FrameCaption index={2} current>Add a photo</FrameCaption>`,
@@ -4367,10 +4459,10 @@ function FrameSpecimen() {
       <CanvasPlayground
         id="example-captions"
         title="Captions"
-        description="A step's number and title, with Reset at the end while it's awake: a step has no label to hold it. A playing prototype's dot, the word Playing and where it's got to. Or quiet words alone, like the build a sleeping prototype shows."
+        description="A step's number and title. While it's awake, its buttons in a chip at the end, like the label's: its width, a dark theme and Reset, since a step has no label to hold them. A playing prototype's dot, the word Playing and where it's got to. Or quiet words alone, like the build a sleeping prototype shows."
         code={[
           `<FrameCaption index={3}>Review</FrameCaption>`,
-          `<FrameCaption index={3} actions={<IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />}>Review</FrameCaption>`,
+          ...STEP_ACTIONS_CODE,
           `<FrameCaption live meta="Review">Playing</FrameCaption>`,
           `<FrameCaption meta="Live build · v1" />`,
         ].join("\n")}
@@ -4381,7 +4473,7 @@ function FrameSpecimen() {
           </FrameCaption>
         </CanvasPlayground.Item>
         <CanvasPlayground.Item caption="actions" className="w-64">
-          <FrameCaption index={3} actions={<IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />} className="h-6 w-full">
+          <FrameCaption index={3} actions={<StepActions />} className="h-6 w-full">
             Review
           </FrameCaption>
         </CanvasPlayground.Item>
@@ -4420,6 +4512,36 @@ function FrameSpecimen() {
               Match the receipt to an expense from last month
             </FrameCaption>
           </div>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-full-screen"
+        title="Full screen"
+        description="A prototype over everything, the main way to play it. A bar holds its title, where it's got to, its width, a dark theme, Restart and Exit; the page fills the rest, never larger than its own size. The browser goes full screen too, and Escape or Exit leaves."
+        code={[
+          `<FrameFullScreen`,
+          `  open={open}`,
+          `  onOpenChange={setOpen}`,
+          `  icon={<MonitorPlay />}`,
+          `  title="Prototype"`,
+          `  meta="Add a photo"`,
+          `  actions={`,
+          `    <>`,
+          `      <Menu>`,
+          `        <MenuTrigger render={<Button size="sm" variant="ghost" iconEnd={<CaretDown />} aria-label="Width 1440">1440</Button>} />`,
+          `        <MenuPopup>…</MenuPopup>`,
+          `      </Menu>`,
+          `      <IconButton size="sm" icon={<Moon />} label="Dark theme" pressed={dark} onPressedChange={setDark} />`,
+          `      <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" />`,
+          `    </>`,
+          `  }`,
+          `>`,
+          `  {page}`,
+          `</FrameFullScreen>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="opens from Play">
+          <FrameFullScreenDemo />
         </CanvasPlayground.Item>
       </CanvasPlayground>
       <CanvasPlayground
@@ -4487,9 +4609,9 @@ function FramePlayground() {
       controls={FRAME_CONTROLS}
       code={(p) => {
         const screen = `<FrameScreen${p.state === "asleep" ? "" : ` ${p.state}`}${p.loading ? " loading" : ""}>{page}</FrameScreen>`;
-        // Actions go in the label when there is one; a frame without one keeps Reset in its caption.
+        // Actions go in the label when there is one; a step, without one, keeps its width, theme and Reset in its caption.
         const labelActions = p.actions && p.label ? " actions={…}" : "";
-        const captionActions = p.actions && !p.label ? ` actions={<IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" />}` : "";
+        const captionActions = p.actions && !p.label ? ` actions={…}` : "";
         const caption =
           p.caption === "playing"
             ? `<FrameCaption live meta="${p.title}"${captionActions}>Playing</FrameCaption>`
@@ -4506,7 +4628,7 @@ function FramePlayground() {
       }}
     >
       {(p) => {
-        const reset = p.actions && !p.label ? <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" /> : undefined;
+        const reset = p.actions && !p.label ? <StepActions /> : undefined;
         return (
           <Frame className="w-64">
             {p.label ? <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={p.actions ? <PlayingActions /> : null} /> : null}

@@ -274,6 +274,13 @@
       {
         "bump": "minor",
         "names": [
+          "Frame"
+        ],
+        "text": "FrameFullScreen plays a frame's page over everything, with a bar for its title, its buttons and Exit. The caption's buttons sit in a chip like the label's, for a step's width, dark theme and Reset."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Meter"
         ],
         "text": "New entry. An amount within a known range, like storage used, with a tone when it needs action."

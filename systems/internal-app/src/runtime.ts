@@ -101,10 +101,12 @@ export { Form, type FormProps, type FormValues } from "./components/form";
 export {
   Frame,
   FrameCaption,
+  FrameFullScreen,
   FrameLabel,
   FrameScreen,
   frameStyles,
   type FrameCaptionProps,
+  type FrameFullScreenProps,
   type FrameLabelProps,
   type FrameProps,
   type FrameScreenProps,
