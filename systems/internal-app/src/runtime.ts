@@ -33,6 +33,7 @@ export {
   type DateRange,
   type DateValue,
 } from "./components/calendar";
+export { CanvasPanel, CanvasPanels, canvasPanelStyles, type CanvasPanelProps, type CanvasPanelsProps } from "./components/canvas-panel";
 export {
   CanvasPlayground,
   control,

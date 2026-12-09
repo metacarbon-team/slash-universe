@@ -89,6 +89,9 @@ refs:
   - href: ./components/calendar.dsds.yaml
     rel: file
     role: component
+  - href: ./components/canvas-panel.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/canvas-playground.dsds.yaml
     rel: file
     role: component

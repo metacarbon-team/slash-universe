@@ -88,6 +88,9 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              Frame sets the width; FrameLabel icon, title, meta, also alone above a flow; FrameScreen 8 by 5,
              awake or selected for the blue ring, loading, the page in children, pins in overlay;
              FrameCaption index from 1, current, live with meta, actions as xs IconButtons)
+             CanvasPanels + CanvasPanel (cards over a canvas's board, in a column docked left or right of
+             a relative board; title, meta, actions; padding md or none; scroll for the one that grows;
+             a warning in a column is an Alert with material-medium and pointer-events-auto)
              CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, description
              a line under the title (no caption above the canvas), code a footer; as many plain canvases
              per page as needed, one per trait; at most one with controls

@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: canvas-panel
+    name: Canvas panel
+    description: A card that floats over a canvas's board, in a column docked at one side. The board runs under the columns, and between panels the pointer goes through to it.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Taken out of the canvas screen's left and right panels (the summary, layers and comments), after the floating panels in Figma and Paper.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/canvas-panel.tsx
+    imports:
+      - platform: react
+        code: import { CanvasPanel, CanvasPanels } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: side
+        name: Side
+        description: The side of the board a column docks to. The page's own panels go left; comments go right.
+        values:
+          - id: left
+            description: The default. What the canvas is, and what's on it.
+          - id: right
+            description: What people say about it, like comments.
+      - kind: enum
+        traitType: variant
+        id: padding
+        name: Padding
+        description: The space inside a panel.
+        values:
+          - id: md
+            description: The default. 12px all round, with 4px between what's in it.
+          - id: none
+            description: For rows that reach the panel's edges, like a list of comments. The title row keeps 12px.
+      - kind: boolean
+        traitType: variant
+        id: title
+        name: Title
+        description: A few words at the top, in medium, which name the panel.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: A quiet count after the title, like how many comments.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: Small buttons at the end of the title row.
+      - kind: boolean
+        traitType: state
+        id: scroll
+        name: Scroll
+        description: The panel shrinks and scrolls when its column runs out of room, so the panels above it stay whole.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything a canvas panel has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Parts
+            items:
+              - { label: "The column, 320px wide, 6px in from the board's edges", example: board }
+              - { label: "A panel: primary, medium material, rounded", example: board }
+              - { label: Title, example: titles }
+              - { label: Meta, example: titles }
+              - { label: Actions, example: titles }
+          - label: Layout
+            items:
+              - { label: left, example: board }
+              - { label: right, example: board }
+              - { label: md, example: board }
+              - { label: none, example: titles }
+              - { label: "Panels 6px apart, the pointer going through to the board between them", example: board }
+          - label: States
+            items:
+              - { label: Scroll, example: scroll }
+              - { label: "A panel without scroll keeps its height; the one that scrolls gives way", example: scroll }
+          - label: Content
+            items:
+              - { label: "Long titles truncate; the count and buttons stay", example: titles }
+          - label: Keyboard
+            items:
+              - { label: "Tab moves through the panels' controls in reading order, the left column first", example: board }
+              - { label: "A panel that scrolls scrolls with the keys once something in it has focus", example: scroll }
+              - { label: "The board under the columns keeps its own keys; the panels don't take them", none: true }
+          - label: Errors
+            items:
+              - { label: "A warning about the board, like what Claude can see is broken: an Alert in the column, raised to match", example: problems }
+              - { label: "A panel that can't show what it's for says why, in its title and a sentence", example: problems }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: CanvasPanels
+            definition: "Part. An aside, absolute over the board: 6px from the top, the bottom and its side, 320px wide (`w-panel`), a column with 6px gaps. It lets the pointer through; its panels take it back."
+          - term: CanvasPanel
+            definition: "Part. A section, `rounded-md`, `bg-primary`, `material-medium`. 12px padding and 4px gaps, or none."
+          - term: title
+            definition: "Prop on CanvasPanel. An h2 in `text-label-14-medium`, primary, that names the panel. Truncates."
+          - term: meta
+            definition: "Prop on CanvasPanel. `text-label-12`, tertiary, tabular figures, after the title."
+          - term: actions
+            definition: "Prop on CanvasPanel. Buttons at `size=\"sm\"` or IconButtons at the end of the title row, 4px apart."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: sides
+            level: should
+            statement: Put what the canvas is and what's on it in the left column, and what people say about it in the right one.
+          - level: should
+            statement: Keep a column to a few panels. Put the one that grows, like layers, last, and let it scroll.
+          - level: should
+            statement: Leave the middle of the board clear. Panels go in the columns; a toolbar goes at the bottom.
+          - level: should-not
+            statement: Put a panel over the board anywhere but a column. People need to know where to look.
+          - id: warnings
+            level: should
+            statement: Show a warning about the board as an Alert in the left column, under what the canvas is, not as a panel of its own.
+          - id: names
+            level: must
+            statement: Give every panel a name, with its title or a label, so people can find it with a screen reader.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Put `CanvasPanels` inside the board's own box, which has to be `relative`. Give each side its own `CanvasPanels`."
+          - level: must
+            refines:
+              - to: canvas-panel#names
+            statement: "Pass `title` to a panel with a heading; it names the panel. Without one, pass `aria-label`."
+          - level: should
+            statement: "Pass `scroll` to the panel that grows, like one with `Layers`. For a panel whose list scrolls inside it, pass `padding=\"none\"` and `className=\"min-h-0\"`, and let the list scroll."
+          - level: should
+            refines:
+              - to: canvas-panel#warnings
+            statement: "Use `Alert` for a warning in a column, with `className=\"material-medium\"` to match the panels, `pointer-events-auto`, and a `max-h-*` with `overflow-y-auto` when it can run long."
+    uses:
+      - to: alert
+      - to: layers
+      - to: material.medium
+      - to: radius.md
+      - to: color.bg.primary

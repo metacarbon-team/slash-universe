@@ -166,7 +166,7 @@ import {
 } from "@slash-universe/internal-app";
 // The canvas's components, kept apart so they merge cleanly with other work on this file.
 import { ArrowCounterClockwise, ArrowsOut, FlowArrow, MonitorPlay, Play, Stop } from "@phosphor-icons/react";
-import { cn, Frame, FrameCaption, FrameLabel, FrameScreen, Layer, Layers } from "@slash-universe/internal-app";
+import { CanvasPanel, CanvasPanels, cn, Frame, FrameCaption, FrameLabel, FrameScreen, Layer, Layers } from "@slash-universe/internal-app";
 
 // ---- Mock data ------------------------------------------------------------------------
 
@@ -4652,6 +4652,208 @@ function LayersPlayground() {
   );
 }
 
+// ---- Canvas panel ---------------------------------------------------------------------
+
+/** A stand-in for a canvas's board: CanvasPanels dock to its edges. */
+function PanelBoard({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn("relative h-104 w-full min-w-176 rounded-md border border-divider-secondary bg-secondary", className)}>{children}</div>;
+}
+
+const PANEL_THREADS = [
+  { id: "t1", name: "Maya Chen", time: "4h", body: "Overall the flow is clear.", meta: "Canvas" },
+  { id: "t2", name: "Jonah Park", time: "3h", body: "The total reads small here.", meta: "Review" },
+  { id: "t3", name: "Maya Chen", time: "2h", body: "Should Submit stay disabled until a photo is added?", meta: "Prototype · 1 reply" },
+];
+
+function PanelThreads() {
+  return (
+    <div role="list" className="flex min-h-0 flex-col overflow-y-auto px-1.5 pb-1.5">
+      {PANEL_THREADS.map((t) => (
+        <div key={t.id} role="listitem">
+          <CommentRow name={t.name} time={t.time} body={t.body} meta={t.meta} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** What the canvas is: its name, what it's for, the version it shows. */
+function PanelSummary() {
+  return (
+    <CanvasPanel className="gap-3">
+      <Breadcrumbs>
+        <Breadcrumb href="#">App design</Breadcrumb>
+        <Breadcrumb>Receipts flow</Breadcrumb>
+      </Breadcrumbs>
+      <p className="text-body-13 text-secondary">Submitting a receipt from the phone, and the review that follows.</p>
+      <div className="flex items-center gap-2 border-t border-divider-secondary pt-3">
+        <Button size="sm" iconEnd={<CaretDown />}>
+          Draft v2
+        </Button>
+        <span className="min-w-0 flex-1 truncate text-mono-label-12 text-secondary">slash-app@0.1.0</span>
+      </div>
+    </CanvasPanel>
+  );
+}
+
+function CanvasPanelSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <CanvasPlayground
+        id="example-board"
+        title="Board"
+        description="What the canvas is and what's on it in the left column, comments in the right. The panel that grows, the layers, scrolls. Between panels, the pointer reaches the board."
+        code={[
+          `<CanvasPanels side="left">`,
+          `  <CanvasPanel className="gap-3">{breadcrumbs, description, version}</CanvasPanel>`,
+          `  <CanvasPanel scroll>`,
+          `    <Layers meta="2 topics">…</Layers>`,
+          `  </CanvasPanel>`,
+          `</CanvasPanels>`,
+          `<CanvasPanels side="right" aria-label="Comments">`,
+          `  <CanvasPanel title="Comments" meta={3} padding="none" className="min-h-0">`,
+          `    {list}`,
+          `  </CanvasPanel>`,
+          `</CanvasPanels>`,
+        ].join("\n")}
+      >
+        <PanelBoard>
+          <CanvasPanels side="left">
+            <PanelSummary />
+            <CanvasPanel scroll>
+              <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+                <ReceiptLayers short />
+              </Layers>
+            </CanvasPanel>
+          </CanvasPanels>
+          <CanvasPanels side="right" aria-label="Comments">
+            <CanvasPanel title="Comments" meta={3} padding="none" className="min-h-0">
+              <PanelThreads />
+            </CanvasPanel>
+          </CanvasPanels>
+        </PanelBoard>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-titles"
+        title="Titles"
+        description="A title names the panel, with a quiet count and small buttons after it. A long title truncates; the count and buttons stay. With no padding, rows reach the edges and the title row keeps its 12px."
+        code={[
+          `<CanvasPanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />}>…</CanvasPanel>`,
+          `<CanvasPanel title="Comments" meta={3} padding="none">{list}</CanvasPanel>`,
+        ].join("\n")}
+      >
+        <CanvasPlayground.Item caption="md">
+          <CanvasPanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />} className="w-72">
+            <p className="text-body-13 text-secondary">Three open threads on this version.</p>
+          </CanvasPanel>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="none">
+          <CanvasPanel title="Comments" meta={3} padding="none" className="w-72">
+            <PanelThreads />
+          </CanvasPanel>
+        </CanvasPlayground.Item>
+        <CanvasPlayground.Item caption="long title">
+          <CanvasPanel title="Comments on the receipts flow and its review queue" meta={12} actions={<IconButton size="sm" variant="ghost" icon={<DotsThree />} label="More" />} className="w-72">
+            <p className="text-body-13 text-secondary">Twelve open threads.</p>
+          </CanvasPanel>
+        </CanvasPlayground.Item>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-scroll"
+        title="Scroll"
+        description="When the column runs out of room, the panel that scrolls gives way and the ones above it stay whole."
+        code={[`<CanvasPanels side="left">`, `  <CanvasPanel>…</CanvasPanel>`, `  <CanvasPanel scroll>`, `    <Layers>…</Layers>`, `  </CanvasPanel>`, `</CanvasPanels>`].join("\n")}
+      >
+        <PanelBoard className="h-80">
+          <CanvasPanels side="left">
+            <PanelSummary />
+            <CanvasPanel scroll>
+              <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+                <ReceiptLayers />
+              </Layers>
+            </CanvasPanel>
+          </CanvasPanels>
+        </PanelBoard>
+      </CanvasPlayground>
+      <CanvasPlayground
+        id="example-problems"
+        title="Problems"
+        description="A warning about the board is an Alert in the left column, under what the canvas is, raised to match the panels. A panel that can't show what it's for says why."
+        code={[
+          `<CanvasPanels side="left">`,
+          `  <CanvasPanel>…</CanvasPanel>`,
+          `  <CanvasPanel title="Couldn't load the prototype">`,
+          `    <p className="text-body-13 text-secondary">The draft's files didn't come back. Try again in a minute.</p>`,
+          `  </CanvasPanel>`,
+          `  <Alert tone="warning" icon={<Warning />} title="Problems Claude can see in canvases_get" className="pointer-events-auto max-h-64 overflow-y-auto material-medium">`,
+          `    <ul>…</ul>`,
+          `  </Alert>`,
+          `</CanvasPanels>`,
+        ].join("\n")}
+      >
+        <PanelBoard>
+          <CanvasPanels side="left">
+            <PanelSummary />
+            <CanvasPanel title="Couldn't load the prototype">
+              <p className="text-body-13 text-secondary">The draft&apos;s files didn&apos;t come back. Try again in a minute.</p>
+            </CanvasPanel>
+            <Alert tone="warning" icon={<Warning />} title="Problems Claude can see in canvases_get" className="pointer-events-auto max-h-64 overflow-y-auto material-medium">
+              <ul className="mt-1.5 flex flex-col gap-1.5">
+                <li className="text-mono-label-12 break-words text-primary">flows/reject.tsx: Cannot read properties of undefined (reading &apos;amount&apos;)</li>
+              </ul>
+            </Alert>
+          </CanvasPanels>
+        </PanelBoard>
+      </CanvasPlayground>
+    </div>
+  );
+}
+
+const CANVAS_PANEL_CONTROLS = {
+  side: control.enum(["left", "right"]),
+  padding: control.enum(["md", "none"]),
+  title: control.boolean({ default: true }),
+  meta: control.boolean({ default: true }),
+  actions: control.boolean(),
+  scroll: control.boolean(),
+};
+
+function CanvasPanelPlayground() {
+  return (
+    <CanvasPlayground
+      title="Canvas panel"
+      controls={CANVAS_PANEL_CONTROLS}
+      code={(p) => {
+        const props = [
+          p.title ? ` title="Comments"` : ` aria-label="Comments"`,
+          p.title && p.meta ? " meta={3}" : "",
+          p.title && p.actions ? " actions={…}" : "",
+          p.padding === "none" ? ` padding="none"` : "",
+          p.scroll ? " scroll" : "",
+        ].join("");
+        return [`<CanvasPanels side="${p.side}">`, `  <CanvasPanel${props}>{list}</CanvasPanel>`, `</CanvasPanels>`].join("\n");
+      }}
+    >
+      {(p) => (
+        <PanelBoard className="h-88 min-w-120">
+          <CanvasPanels side={p.side}>
+            <CanvasPanel
+              title={p.title ? "Comments" : undefined}
+              aria-label={p.title ? undefined : "Comments"}
+              meta={p.meta ? 3 : undefined}
+              actions={p.actions ? <IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" /> : undefined}
+              padding={p.padding}
+              scroll={p.scroll}
+            >
+              <PanelThreads />
+            </CanvasPanel>
+          </CanvasPanels>
+        </PanelBoard>
+      )}
+    </CanvasPlayground>
+  );
+}
+
 function SegmentedSpecimen() {
   return (
     <div className="flex flex-col gap-6">
@@ -8429,6 +8631,8 @@ export function Playground({ id }: { id: string }) {
       return <FramePlayground />;
     case "layers":
       return <LayersPlayground />;
+    case "canvas-panel":
+      return <CanvasPanelPlayground />;
     case "button":
       return <ButtonPlayground />;
     case "icon-button":
@@ -8579,6 +8783,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <FrameSpecimen />;
     case "layers":
       return <LayersSpecimen />;
+    case "canvas-panel":
+      return <CanvasPanelSpecimen />;
     case "table":
       return <TableSpecimen />;
     case "pagination":

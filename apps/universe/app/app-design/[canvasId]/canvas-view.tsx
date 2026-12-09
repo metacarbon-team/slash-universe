@@ -12,7 +12,7 @@
 import "@xyflow/react/dist/base.css";
 import "./board.css";
 
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,11 +31,15 @@ import {
 } from "@xyflow/react";
 import { Browser, CaretDown, FlowArrow, MonitorPlay, Rows, Warning } from "@phosphor-icons/react";
 import {
+  Alert,
   Breadcrumb,
   Breadcrumbs,
   Button,
-  cn,
+  CanvasPanel,
+  CanvasPanels,
   EmptyState,
+  Layer,
+  Layers,
   Menu,
   MenuGroupLabel,
   MenuPopup,
@@ -43,8 +47,6 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
-  Layer,
-  Layers,
   TooltipProvider,
   type Key,
 } from "@slash-universe/internal-app";
@@ -242,17 +244,16 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
       ) : (
         <Empty />
       )}
-      <aside className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 z-10 flex w-panel flex-col gap-1.5">
+      <CanvasPanels side="left">
         <Summary data={data} shown={shown} />
         {notice ? (
-          <Panel>
-            <p className="text-label-14-medium text-primary">{shown.problem ? "Prototypes can't render here yet" : "Couldn't load the prototype"}</p>
+          <CanvasPanel title={shown.problem ? "Prototypes can't render here yet" : "Couldn't load the prototype"}>
             <p className="text-body-13 text-secondary">{notice}</p>
-          </Panel>
+          </CanvasPanel>
         ) : null}
         <Problems problems={problems} missing={shown.missingImports} />
         {shown.files.length ? <BoardLayers model={model} movedRef={movedRef} /> : null}
-      </aside>
+      </CanvasPanels>
       <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
       {shown.files.length ? <CanvasToolbar tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
     </CommentsContext.Provider>
@@ -707,17 +708,13 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
   );
 }
 
-// ---- The panel ---------------------------------------------------------------------------------
-
-function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn("pointer-events-auto flex flex-col gap-1 rounded-md bg-primary p-3 text-primary material-medium", className)}>{children}</section>;
-}
+// ---- The panels ---------------------------------------------------------------------------------
 
 const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
 function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null }) {
   return (
-    <Panel className="gap-3">
+    <CanvasPanel aria-label="Canvas" className="gap-3">
       <Breadcrumbs>
         <Breadcrumb render={<Link href="/app-design" />}>App design</Breadcrumb>
         <Breadcrumb render={<h1 />}>{data.title}</Breadcrumb>
@@ -736,7 +733,7 @@ function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null
           </span>
         </div>
       ) : null}
-    </Panel>
+    </CanvasPanel>
   );
 }
 
@@ -771,12 +768,17 @@ function VersionPicker({ canvasId, versions, shown }: { canvasId: string; versio
 function Problems({ problems, missing }: { problems: Problem[]; missing: Record<string, string[]> }) {
   const files = Object.entries(missing);
   if (!problems.length && !files.length) return null;
+  // An Alert in the column, raised to match the panels. It scrolls when the list runs long.
   return (
-    <section aria-label="Problems" className="pointer-events-auto flex max-h-64 flex-col gap-2 overflow-y-auto rounded-md bg-warning p-3 material-medium material-warning">
-      <span className="flex items-center gap-2 text-label-13-medium text-warning">
-        <Warning className="size-icon-md shrink-0" /> Problems Claude can see in canvases_get
-      </span>
-      <ul className="flex flex-col gap-1.5">
+    <Alert
+      role="region"
+      aria-label="Problems"
+      tone="warning"
+      icon={<Warning />}
+      title="Problems Claude can see in canvases_get"
+      className="pointer-events-auto max-h-64 overflow-y-auto material-medium"
+    >
+      <ul className="mt-1.5 flex flex-col gap-1.5">
         {files.map(([file, imports]) => (
           <li key={file} className="text-mono-label-12 break-words text-primary">
             {file}: imports {imports.join(", ")}, which {imports.length === 1 ? "isn't" : "aren't"} in the draft
@@ -789,7 +791,7 @@ function Problems({ problems, missing }: { problems: Problem[]; missing: Record<
           </li>
         ))}
       </ul>
-    </section>
+    </Alert>
   );
 }
 
@@ -805,7 +807,7 @@ function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObje
   const parents = useMemo(() => model.topics.flatMap((t) => [t.nodeId, ...t.sections.filter((s) => s.steps.length).map((s) => s.nodeId)]), [model]);
   if (!model.topics.length) return null;
   return (
-    <Panel className="min-h-0 shrink overflow-y-auto">
+    <CanvasPanel aria-label="Layers" scroll>
       <Layers
         meta={`${model.topics.length} ${model.topics.length === 1 ? "topic" : "topics"}`}
         expandedKeys={parents.filter((key) => !folded.has(key))}
@@ -839,7 +841,7 @@ function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObje
           </Layer>
         ))}
       </Layers>
-    </Panel>
+    </CanvasPanel>
   );
 }
 

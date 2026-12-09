@@ -18,6 +18,8 @@ import { ViewportPortal } from "@xyflow/react";
 import { ArrowCounterClockwise, CaretDown, ChatCircle, CheckCircle, Cursor, Hand, PaperPlaneRight, X } from "@phosphor-icons/react";
 import {
   Button,
+  CanvasPanel,
+  CanvasPanels,
   Comment,
   CommentPin,
   CommentPopup,
@@ -393,12 +395,8 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
   const selected = c.open?.kind === "thread" ? c.open.id : null;
 
   return (
-    <aside aria-label="Comments" className="pointer-events-none absolute top-1.5 right-1.5 bottom-1.5 z-10 flex w-panel flex-col">
-      <section className="pointer-events-auto flex max-h-full min-h-0 flex-col rounded-md bg-primary text-primary material-medium">
-        <div className="flex shrink-0 items-center justify-between px-3 pt-3">
-          <h2 className="text-label-14-medium text-primary">Comments</h2>
-          <span className="text-label-12 text-tertiary tabular-nums">{c.threads.length || null}</span>
-        </div>
+    <CanvasPanels side="right" aria-label="Comments">
+      <CanvasPanel title="Comments" meta={c.threads.length || null} padding="none" className="max-h-full min-h-0">
         <div className="flex shrink-0 items-center justify-between px-1.5 pt-1.5 pb-1">
           <Menu>
             <MenuTrigger render={<Button size="sm" variant="ghost" iconEnd={<CaretDown />}>{c.filter === "open" ? "Open" : "Resolved"}</Button>} />
@@ -445,8 +443,8 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
             </p>
           ) : null}
         </div>
-      </section>
-    </aside>
+      </CanvasPanel>
+    </CanvasPanels>
   );
 }
 

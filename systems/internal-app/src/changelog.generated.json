@@ -305,6 +305,13 @@
       {
         "bump": "minor",
         "names": [
+          "Canvas panel"
+        ],
+        "text": "A new component for the cards that float over a canvas's board, in a column docked at either side, with a title row, a count, small buttons, and a scroll for the one that grows."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Pagination"
         ],
         "text": "Moves through a table's pages, with previous and next, the pages around the current one, and a compact form."

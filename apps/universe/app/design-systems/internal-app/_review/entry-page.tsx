@@ -18,6 +18,7 @@ const PLAYGROUNDS = new Set(["button", "icon-button", "avatar", "badge", "breadc
 // The canvas's components.
 PLAYGROUNDS.add("frame");
 PLAYGROUNDS.add("layers");
+PLAYGROUNDS.add("canvas-panel");
 
 export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
   return (
