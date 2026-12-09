@@ -54,7 +54,7 @@ export type BoardState = {
   play: (prototype: PrototypeModel, from?: { flow: string; step: string }) => void;
   /** Plays a Prototype full screen, from its start or a step. The frame awake on the canvas sleeps. */
   present: (prototype: PrototypeModel, from?: { flow: string; step: string }) => void;
-  /** How each frame runs while it's awake or full screen, by node id. Asleep, every frame is 1280 and light. */
+  /** How each frame runs while it's awake, by node id: its width on the canvas, and its theme there and full screen, where the window is its width. Asleep, every frame is 1280 and light. */
   views: Record<string, FrameView>;
   setView: (nodeId: string, view: Partial<FrameView>) => void;
   zoomTo: (nodeIds: string[]) => void;
@@ -208,10 +208,9 @@ const hidden = { opacity: 0 } as const;
 const WIDTH_NAMES: Record<FrameWidth, string> = { 1280: "Laptop", 1440: "Desktop", 1920: "Wide screen" };
 
 /**
- * A frame's width and theme: a menu of widths and a dark theme toggle. On the board they're xs, in
- * the frame's chip; full screen they're sm, in the bar.
+ * A frame's width and theme on the board, in its chip: a menu of widths and a dark theme toggle.
  */
-function ViewControls({ id, size }: { id: string; size: "xs" | "sm" }) {
+function ViewControls({ id }: { id: string }) {
   const { views, setView } = useBoard();
   const view = views[id] ?? DEFAULT_VIEW;
   return (
@@ -219,7 +218,7 @@ function ViewControls({ id, size }: { id: string; size: "xs" | "sm" }) {
       <Menu>
         <MenuTrigger
           render={
-            <Button size={size} variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${view.width}`} className="tabular-nums">
+            <Button size="xs" variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${view.width}`} className="tabular-nums">
               {view.width}
             </Button>
           }
@@ -235,7 +234,7 @@ function ViewControls({ id, size }: { id: string; size: "xs" | "sm" }) {
           </MenuRadioGroup>
         </MenuPopup>
       </Menu>
-      <IconButton size={size} icon={<Moon />} label="Dark theme" pressed={view.dark} onPressedChange={(dark) => setView(id, { dark })} />
+      <IconButton size="xs" icon={<Moon />} label="Dark theme" pressed={view.dark} onPressedChange={(dark) => setView(id, { dark })} />
     </>
   );
 }
@@ -263,53 +262,42 @@ function PlayButtons({ label, onFullScreen, onCanvas, className }: { label: stri
 }
 
 /**
- * A Prototype full screen: a frame of its own, over everything, from its start or a step. Its
- * width and theme are the Prototype's on the canvas too; Restart starts it over from where it began.
+ * A Prototype full screen: a frame of its own, over everything, from its start or a step. It fills
+ * the window at its real size, as it runs in a browser, so the window is its width. Its theme is
+ * the Prototype's on the canvas too; Restart starts it over from where it began.
  */
 export function PrototypePlayer({ prototype, from, onClose }: { prototype: PrototypeModel; from?: { flow: string; step: string }; onClose: () => void }) {
-  const board = useBoard();
-  const view = board.views[prototype.nodeId] ?? DEFAULT_VIEW;
+  const { source, views, setView, onMessage } = useBoard();
+  const view = views[prototype.nodeId] ?? DEFAULT_VIEW;
   const [resets, setResets] = useState(0);
-  const [here, setHere] = useState(from ?? null);
   const startFlow = from?.flow ?? prototype.flow;
+  const handle = useCallback((m: FrameMessage) => onMessage(prototype.frameKey, m), [onMessage, prototype.frameKey]);
 
-  const { onMessage } = board;
-  const handle = useCallback(
-    (m: FrameMessage) => {
-      if (m.type === "ready" && m.step) setHere({ flow: m.flow ?? startFlow, step: m.step });
-      if (m.type === "step") setHere({ flow: m.flow, step: m.step });
-      onMessage(prototype.frameKey, m);
-    },
-    [onMessage, prototype.frameKey, startFlow],
-  );
-
-  if (!board.source) return null;
+  if (!source) return null;
   return (
     <FrameFullScreen
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      icon={<MonitorPlay />}
-      title={prototype.title}
-      meta={here ? board.stepTitle(here.flow, here.step) : null}
+      title={`${prototype.title}, full screen`}
       actions={
         <>
-          <ViewControls id={prototype.nodeId} size="sm" />
+          <IconButton size="sm" icon={<Moon />} label="Dark theme" pressed={view.dark} onPressedChange={(dark) => setView(prototype.nodeId, { dark })} />
           <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => setResets((r) => r + 1)} />
         </>
       }
     >
       <PrototypeFrame
-        source={board.source}
+        source={source}
         boot={{ mode: "prototype", flow: startFlow, ...(from?.step ? { step: from.step } : {}) }}
         interactive
         resetKey={resets}
-        title={`${prototype.title}, the prototype, full screen`}
+        title={`${prototype.title}, the prototype`}
         onMessage={handle}
-        width={view.width}
+        width="fill"
         theme={view.dark ? "dark" : "light"}
-        className="h-full bg-transparent"
+        className="h-full"
       />
     </FrameFullScreen>
   );
@@ -359,7 +347,7 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
         actions={
           playing ? (
             <span className="nodrag nopan contents">
-              <ViewControls id={id} size="xs" />
+              <ViewControls id={id} />
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => board.restart(id)} />
               {/* Full screen goes on from the step it's on. */}
               <IconButton size="xs" icon={<CornersOut />} label="Full screen" onClick={() => board.present(prototype, here)} />
@@ -487,7 +475,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         actions={
           awake ? (
             <span className="nodrag nopan contents">
-              <ViewControls id={id} size="xs" />
+              <ViewControls id={id} />
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" onClick={() => board.restart(id)} />
             </span>
           ) : null

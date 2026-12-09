@@ -4230,14 +4230,14 @@ const FRAME_WIDTHS = [
 ];
 
 /** A frame's width and theme: a menu of widths and a dark theme toggle. */
-function FrameViewControls({ size = "xs", dark, onDark }: { size?: "xs" | "sm"; dark?: boolean; onDark?: (dark: boolean) => void }) {
+function FrameViewControls() {
   const [width, setWidth] = useState("1440");
   return (
     <>
       <Menu>
         <MenuTrigger
           render={
-            <Button size={size} variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${width}`} className="tabular-nums">
+            <Button size="xs" variant="ghost" iconEnd={<CaretDown />} aria-label={`Width ${width}`} className="tabular-nums">
               {width}
             </Button>
           }
@@ -4253,11 +4253,7 @@ function FrameViewControls({ size = "xs", dark, onDark }: { size?: "xs" | "sm"; 
           </MenuRadioGroup>
         </MenuPopup>
       </Menu>
-      {onDark ? (
-        <IconButton size={size} icon={<Moon />} label="Dark theme" pressed={dark} onPressedChange={onDark} />
-      ) : (
-        <IconButton size={size} icon={<Moon />} label="Dark theme" defaultPressed={false} />
-      )}
+      <IconButton size="xs" icon={<Moon />} label="Dark theme" defaultPressed={false} />
     </>
   );
 }
@@ -4299,10 +4295,28 @@ const STEP_ACTIONS_CODE = [
   `</FrameCaption>`,
 ];
 
-/** A frame full screen, from a button: the bar on top, the page under it, fit to the window. */
+/** A mock page at a window's size, for the full screen example: a top bar, a title, a few lines and a button. */
+function FullScreenPage() {
+  return (
+    <div className="flex size-full flex-col bg-primary" aria-hidden>
+      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-divider-secondary px-6">
+        <span className="size-6 rounded-full bg-muted" />
+        <span className="h-2.5 w-32 rounded-xs bg-muted" />
+      </div>
+      <div className="flex w-full max-w-180 flex-col gap-4 self-center p-10">
+        <span className="text-heading-24-semibold text-primary">Add a photo</span>
+        {["w-4/5", "w-3/5", "w-2/3"].map((w) => (
+          <span key={w} className={cn("h-2.5 rounded-xs bg-tertiary", w)} />
+        ))}
+        <span className="mt-6 h-9 w-32 self-end rounded-sm bg-inverse-primary" />
+      </div>
+    </div>
+  );
+}
+
+/** A frame full screen, from a button: the page fills the window, its buttons in a pill at the bottom. */
 function FrameFullScreenDemo() {
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
   return (
     <>
       <Button icon={<CornersOut />} onClick={() => setOpen(true)}>
@@ -4311,21 +4325,15 @@ function FrameFullScreenDemo() {
       <FrameFullScreen
         open={open}
         onOpenChange={setOpen}
-        icon={<MonitorPlay />}
-        title="Prototype"
-        meta="Add a photo"
+        title="Prototype, full screen"
         actions={
           <>
-            <FrameViewControls size="sm" dark={dark} onDark={setDark} />
+            <IconButton size="sm" icon={<Moon />} label="Dark theme" defaultPressed={false} />
             <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" />
           </>
         }
       >
-        <div className="absolute inset-0 flex items-center justify-center p-8">
-          <div className="aspect-8/5 max-h-full w-full max-w-320 overflow-hidden">
-            <FramePage title="Add a photo" />
-          </div>
-        </div>
+        <FullScreenPage />
       </FrameFullScreen>
     </>
   );
@@ -4517,20 +4525,14 @@ function FrameSpecimen() {
       <CanvasPlayground
         id="example-full-screen"
         title="Full screen"
-        description="A prototype over everything, the main way to play it. A bar holds its title, where it's got to, its width, a dark theme, Restart and Exit; the page fills the rest, never larger than its own size. The browser goes full screen too, and Escape or Exit leaves."
+        description="The main way to play a prototype: its page fills the window at its real size, as it runs in a browser, with nothing of the canvas around it. A small pill at the bottom holds a dark theme, Restart and Exit. The window is its width. Escape or Exit leaves."
         code={[
           `<FrameFullScreen`,
           `  open={open}`,
           `  onOpenChange={setOpen}`,
-          `  icon={<MonitorPlay />}`,
-          `  title="Prototype"`,
-          `  meta="Add a photo"`,
+          `  title="Prototype, full screen"`,
           `  actions={`,
           `    <>`,
-          `      <Menu>`,
-          `        <MenuTrigger render={<Button size="sm" variant="ghost" iconEnd={<CaretDown />} aria-label="Width 1440">1440</Button>} />`,
-          `        <MenuPopup>…</MenuPopup>`,
-          `      </Menu>`,
           `      <IconButton size="sm" icon={<Moon />} label="Dark theme" pressed={dark} onPressedChange={setDark} />`,
           `      <IconButton size="sm" icon={<ArrowCounterClockwise />} label="Restart" />`,
           `    </>`,

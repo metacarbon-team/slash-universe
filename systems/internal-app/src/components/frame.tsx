@@ -12,8 +12,8 @@
 //                  children, clipped to its corners; comment pins go in `overlay`, which isn't.
 //   FrameCaption   under the screen: the step's number and title, or "Playing" and where the
 //                  prototype has got to, with small buttons at the end, in a chip like the label's.
-//   FrameFullScreen  the page over everything, at the window's size: a bar with its title, its
-//                  buttons and Exit, and the page under it. The browser goes full screen too.
+//   FrameFullScreen  the page over everything, filling the window at its real size, as in a
+//                  browser of its own; its buttons and Exit float in a small pill at the bottom.
 //
 //   <Frame className="w-64">
 //     <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={<IconButton size="xs" … />} />
@@ -23,13 +23,13 @@
 //
 //   <FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
 //
-//   <FrameFullScreen open={open} onOpenChange={setOpen} icon={<MonitorPlay />} title="Prototype" meta="Add a photo" actions={…}>
+//   <FrameFullScreen open={open} onOpenChange={setOpen} title="Prototype, Submit a receipt" actions={…}>
 //     {page}
 //   </FrameFullScreen>
 
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { CornersIn, Play } from "@phosphor-icons/react";
-import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useRef, type ComponentProps, type ReactNode } from "react";
 import { cn, tv } from "../lib/tv";
 import { IconButton } from "./icon-button";
 import { Skeleton } from "./skeleton";
@@ -59,16 +59,12 @@ export const frameStyles = tv({
     meta: "min-w-0 flex-1 truncate text-label-12 text-tertiary",
     // The same chip as the label's. Taller than a step's caption, it reaches into the space below.
     actions: "ml-auto flex h-6 shrink-0 items-center rounded-sm bg-primary material-small",
-    // Full screen: over everything, the bar on top and the page in the rest, on the page's own gray.
+    // Full screen: the page fills the window, and the buttons float over it in a small pill.
     fullScreen:
-      "fixed inset-0 z-50 flex flex-col bg-secondary outline-none transition-opacity duration-(--duration-base) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
-    bar: "flex h-12 shrink-0 items-center gap-3 border-b border-divider-secondary bg-primary px-3",
-    barTitle: "flex min-w-0 flex-1 items-center gap-2",
-    barIcon: "flex shrink-0 text-secondary [&>svg]:size-icon-md",
-    barName: "truncate text-label-14-medium text-primary",
-    barMeta: "min-w-0 truncate text-label-14 text-tertiary",
-    barActions: "flex shrink-0 items-center gap-1",
-    stage: "relative min-h-0 flex-1",
+      "fixed inset-0 z-50 bg-primary outline-none transition-opacity duration-(--duration-base) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+    stage: "absolute inset-0",
+    pill: "absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md bg-primary p-1 material-popover",
+    pillDivider: "mx-0.5 h-5 border-l border-divider-secondary",
   },
   variants: {
     // Awake and selected share the ring: it's the frame people are looking at.
@@ -203,81 +199,43 @@ export function FrameCaption({ children, index, current = false, currentLabel = 
 
 export type FrameFullScreenProps = {
   open: boolean;
-  /** Called with false on Exit, Escape, or when the browser leaves full screen. */
+  /** Called with false on Exit, and on Escape while the focus isn't in the page. */
   onOpenChange: (open: boolean) => void;
-  /** What kind of section, like a monitor for the prototype. Pass it unsized: it's 16px. */
-  icon?: ReactNode;
-  /** What's playing, like "Prototype". The view's accessible name. */
-  title: ReactNode;
-  /** Quiet words after the title, like the step it's on. */
-  meta?: ReactNode;
-  /** Buttons before Exit, like the width, the theme and Restart: Buttons and IconButtons at size sm. */
+  /** What's playing, like "Prototype, Submit a receipt". The view's accessible name; it isn't shown. */
+  title: string;
+  /** Buttons before Exit, like the theme and Restart: IconButtons at size sm. */
   actions?: ReactNode;
   /** What Exit says to a screen reader and in its tooltip. */
   exitLabel?: string;
-  /** The page. It fills what's under the bar; let it fit itself and sit in the middle. */
+  /** The page. It fills the window at its real size, as it would in a browser of its own. */
   children: ReactNode;
   className?: string;
 };
 
 /**
- * A frame's page over everything, at the window's size, with a bar for its title and buttons. It's
- * modal: the page behind is inert, and Escape leaves while the focus isn't in the page. It asks the
- * browser for full screen as it opens, and leaves when the browser does.
+ * A frame's page over everything, filling the window, so it's seen as it runs in a browser, with
+ * nothing of the canvas around it. Its buttons float in a small pill at the bottom. It's modal: the
+ * page behind is inert, and Escape leaves while the focus isn't in the page.
  */
-export function FrameFullScreen({ open, onOpenChange, icon, title, meta, actions, exitLabel = "Exit full screen", children, className }: FrameFullScreenProps) {
-  const change = useRef(onOpenChange);
-  useEffect(() => {
-    change.current = onOpenChange;
-  }, [onOpenChange]);
-
-  // The browser's own full screen, asked for while the click that opened it still counts. Leaving
-  // it, with Escape or the browser's own control, leaves this too; closing this leaves it.
-  useEffect(() => {
-    if (!open || typeof document === "undefined") return;
-    let entered = false;
-    const root = document.documentElement;
-    if (!document.fullscreenElement && root.requestFullscreen) {
-      root.requestFullscreen().then(
-        () => {
-          entered = true;
-        },
-        () => {},
-      );
-    }
-    const onChange = () => {
-      if (entered && !document.fullscreenElement) change.current(false);
-    };
-    document.addEventListener("fullscreenchange", onChange);
-    return () => {
-      document.removeEventListener("fullscreenchange", onChange);
-      if (entered && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    };
-  }, [open]);
-
+export function FrameFullScreen({ open, onOpenChange, title, actions, exitLabel = "Exit full screen", children, className }: FrameFullScreenProps) {
+  // The view itself takes the focus as it opens, not the pill's first button, so no tooltip shows
+  // over the page; Tab goes to the page first, then the pill.
+  const popup = useRef<HTMLDivElement>(null);
   return (
     <Base.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
       <Base.Portal>
-        <Base.Popup className={s.fullScreen({ className })} data-full-screen="">
-          <div className={s.bar()}>
-            <div className={s.barTitle()}>
-              {icon ? (
-                <span className={s.barIcon()} aria-hidden>
-                  {icon}
-                </span>
-              ) : null}
-              {/* The title alone names the view; where it's got to changes as it plays. */}
-              <Base.Title render={<span />} className={s.barName()}>
-                {title}
-              </Base.Title>
-              {meta ? <span className={s.barMeta()}>{meta}</span> : null}
-            </div>
-            <div className={s.barActions()}>
-              {actions}
-              <Base.Close render={<IconButton icon={<CornersIn />} label={exitLabel} size="sm" />} />
-            </div>
-          </div>
+        <Base.Popup ref={popup} initialFocus={popup} className={s.fullScreen({ className })} data-full-screen="">
+          <Base.Title className="sr-only">{title}</Base.Title>
           <div className={s.stage()}>{children}</div>
+          <div className={s.pill()}>
+            {actions ? (
+              <>
+                {actions}
+                <span aria-hidden className={s.pillDivider()} />
+              </>
+            ) : null}
+            <Base.Close render={<IconButton icon={<CornersIn />} label={exitLabel} size="sm" />} />
+          </div>
         </Base.Popup>
       </Base.Portal>
     </Base.Root>

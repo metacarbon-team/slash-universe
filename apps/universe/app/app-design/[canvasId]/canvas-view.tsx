@@ -405,7 +405,7 @@ function useBoardKeys({ fitAll, fitSelection, escape, onTool, movedRef }: BoardK
     const onKey = (event: KeyboardEvent) => {
       // A prototype full screen hides the board: its keys aren't the board's, and Escape leaves
       // full screen.
-      if (document.fullscreenElement || document.querySelector("[data-full-screen]")) return;
+      if (document.querySelector("[data-full-screen]")) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable]")) return;
       // The tools: V, H and C, as in Paper and Figma.

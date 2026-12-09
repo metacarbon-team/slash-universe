@@ -90,9 +90,9 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              actions in a chip of their own on the right, xs Buttons and IconButtons, and the label spans
              the frame; FrameScreen 8 by 5, awake or selected for the blue ring, loading, the page in
              children, pins in overlay; FrameCaption index from 1, current, live with meta, actions in the
-             same chip for a step's width, theme and Reset; FrameFullScreen open, onOpenChange, icon,
-             title, meta, sm actions, the page in children, the main way to play: Play as the cta and
-             Play on canvas, a default Button, under it)
+             same chip for a step's width, theme and Reset; FrameFullScreen open, onOpenChange, title
+             for screen readers, sm IconButtons in a pill at the bottom, the page in children filling
+             the window unscaled; the main way to play: Play as the cta, Play on canvas under it)
              CanvasPanels + CanvasPanel (cards over a canvas's board, in a column docked left or right of
              a relative board; title, meta, actions; padding md or none; scroll for the one that grows;
              a warning in a column is an Alert with material-medium and pointer-events-auto)

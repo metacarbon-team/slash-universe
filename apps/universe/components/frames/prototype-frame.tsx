@@ -1,10 +1,11 @@
 "use client";
 
 // One prototype frame: the draft (or a published version) running in a sandboxed iframe with no
-// origin of its own. It's a window 1280, 1440 or 1920 wide, 8 by 5, scaled to fit its box, never
-// above its own size. Until it's interactive, a cover takes the pointer, so the canvas
-// around it scrolls and clicks select; the page decides when it wakes, and only one is awake at a
-// time. Its width and theme change in place: the prototype keeps its step and what was typed.
+// origin of its own. On the board it's a window 1280, 1440 or 1920 wide, 8 by 5, scaled to fit its
+// box; full screen it fills its box at its real size. Until it's interactive, a cover takes the
+// pointer, so the canvas around it scrolls and clicks select; the page decides when it wakes, and
+// only one is awake at a time. Its width and theme change in place: the prototype keeps its step
+// and what was typed.
 //
 // The page gets the frame's signed links once (useFrameSource) and shares them: every frame of a
 // version loads the same files. A frame builds its document when it mounts or the draft changes,
@@ -88,11 +89,14 @@ export type PrototypeFrameProps = {
   /** Drawn over the frame while it's asleep, like a Play button. */
   cover?: ReactNode;
   onWake?: () => void;
-  /** The window's width; 1280 unless set. It changes in place. */
-  width?: FrameWidth;
+  /**
+   * The window's width, 1280 unless set, scaled to fit the box at 8 by 5. "fill": the window is the
+   * box, at its real size, like a browser's; full screen uses it. It changes in place.
+   */
+  width?: FrameWidth | "fill";
   /** The page's theme, for systems that have a dark one. It changes in place. */
   theme?: FrameTheme;
-  /** Sizes the box. On the board it's as wide as its frame, 8 by 5; full screen, give it h-full. */
+  /** Sizes the box. On the board it's as wide as its frame, 8 by 5; to fill, give it a height too. */
   className?: string;
 };
 
@@ -171,16 +175,21 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
     return () => window.removeEventListener("message", onWindowMessage);
   }, []);
 
-  // The window fits the box and sits in its middle, never larger than it is, so a page full screen
-  // is sharp. On the board the box is 8 by 5 too, so it fills it; full screen, the window's shape
-  // and size may leave bands around it.
-  const viewport = viewportAt(width);
-  const scale = size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height, 1) : 0;
+  // At a width, the window fits the box and sits in its middle; on the board the box is 8 by 5 too,
+  // so it fills it. Filling, the window is the box itself, at its real size, like a browser's.
+  const fill = width === "fill";
+  const viewport = fill ? size : viewportAt(width);
+  const scale = fill ? 1 : size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height) : 0;
   const left = (size.width - viewport.width * scale) / 2;
   const top = (size.height - viewport.height * scale) / 2;
+  const place = fill ? { inset: 0, width: "100%", height: "100%" } : { left, top, width: viewport.width, height: viewport.height, transform: `scale(${scale})` };
 
   return (
-    <div ref={box} className={cn("relative w-full overflow-hidden bg-primary", className)} style={{ aspectRatio: `${VIEWPORT.width} / ${VIEWPORT.height}` }}>
+    <div
+      ref={box}
+      className={cn("relative w-full overflow-hidden bg-primary", className)}
+      style={fill ? undefined : { aspectRatio: `${VIEWPORT.width} / ${VIEWPORT.height}` }}
+    >
       {scale > 0 ? (
         <iframe
           ref={frame}
@@ -198,7 +207,7 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
             if (!awake.current) giveFocusBack(event.currentTarget);
           }}
           className="absolute block origin-top-left border-0"
-          style={{ left, top, width: viewport.width, height: viewport.height, transform: `scale(${scale})` }}
+          style={place}
         />
       ) : null}
       {interactive ? null : (
