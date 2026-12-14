@@ -92,10 +92,7 @@ refs:
   - href: ./components/canvas-frame.dsds.yaml
     rel: file
     role: component
-  - href: ./components/canvas-layers.dsds.yaml
-    rel: file
-    role: component
-  - href: ./components/canvas-panel.dsds.yaml
+  - href: ./components/canvas-side-panel.dsds.yaml
     rel: file
     role: component
   - href: ./components/canvas-toolbar.dsds.yaml
@@ -150,6 +147,9 @@ refs:
     rel: file
     role: component
   - href: ./components/kbd.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/layers.dsds.yaml
     rel: file
     role: component
   - href: ./components/menu.dsds.yaml

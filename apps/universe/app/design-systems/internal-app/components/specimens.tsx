@@ -168,10 +168,10 @@ import {
   CanvasFrameFullScreen,
   CanvasFrameLabel,
   CanvasFrameScreen,
-  CanvasLayer,
-  CanvasLayers,
-  CanvasPanel,
-  CanvasPanels,
+  Layer,
+  Layers,
+  CanvasSidePanel,
+  CanvasSidePanels,
   CanvasToolbar,
   CanvasToolbarSeparator,
   CanvasToolbarTool,
@@ -4696,29 +4696,29 @@ function ReceiptLayers({
   const act = (title: string) => (onAction ? () => onAction(title) : undefined);
   return (
     <>
-      <CanvasLayer id="receipts" title="Receipts" icon={icons ? <Rows /> : undefined} onAction={act("Receipts")}>
-        <CanvasLayer id="prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Prototype")} />
+      <Layer id="receipts" title="Receipts" icon={icons ? <Rows /> : undefined} onAction={act("Receipts")}>
+        <Layer id="prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Prototype")} />
         {LAYER_FLOWS.map((flow) => {
           const title = flow.id === "submit" ? flowTitle || "Untitled" : flow.title;
           return (
-            <CanvasLayer key={flow.id} id={flow.id} title={title} icon={icons ? <FlowArrow /> : undefined} count={counts ? flow.steps.length : undefined} onAction={act(title)}>
+            <Layer key={flow.id} id={flow.id} title={title} icon={icons ? <FlowArrow /> : undefined} count={counts ? flow.steps.length : undefined} onAction={act(title)}>
               {flow.steps.map((step, i) => (
-                <CanvasLayer key={step} id={`${flow.id}/${step}`} index={i + 1} title={step} onAction={act(step)} />
+                <Layer key={step} id={`${flow.id}/${step}`} index={i + 1} title={step} onAction={act(step)} />
               ))}
-            </CanvasLayer>
+            </Layer>
           );
         })}
-      </CanvasLayer>
-      <CanvasLayer id="review" title="Review" icon={icons ? <Rows /> : undefined} onAction={act("Review")}>
+      </Layer>
+      <Layer id="review" title="Review" icon={icons ? <Rows /> : undefined} onAction={act("Review")}>
         {short ? (
-          <CanvasLayer id="review/prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Review's prototype")} />
+          <Layer id="review/prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Review's prototype")} />
         ) : (
-          <CanvasLayer id="queue" title="Review queue" icon={icons ? <FlowArrow /> : undefined} count={counts ? 2 : undefined} onAction={act("Review queue")}>
-            <CanvasLayer id="queue/Queue" index={1} title="Queue" onAction={act("Queue")} />
-            <CanvasLayer id="queue/Receipt" index={2} title="Receipt" onAction={act("Receipt")} />
-          </CanvasLayer>
+          <Layer id="queue" title="Review queue" icon={icons ? <FlowArrow /> : undefined} count={counts ? 2 : undefined} onAction={act("Review queue")}>
+            <Layer id="queue/Queue" index={1} title="Queue" onAction={act("Queue")} />
+            <Layer id="queue/Receipt" index={2} title="Receipt" onAction={act("Receipt")} />
+          </Layer>
         )}
-      </CanvasLayer>
+      </Layer>
     </>
   );
 }
@@ -4732,22 +4732,22 @@ function LayersSpecimen() {
         title="Canvas"
         description="A canvas's layers: its topics, each topic's prototype and flows, and each flow's steps. A click or Enter zooms the board to the row. Tab into it once, then use the arrow keys."
         code={[
-          `<CanvasLayers meta="2 topics" expandedKeys={open} onExpandedChange={setOpen}>`,
-          `  <CanvasLayer id="receipts" icon={<Rows />} title="Receipts" onAction={() => zoom("receipts")}>`,
-          `    <CanvasLayer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />`,
-          `    <CanvasLayer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>`,
-          `      <CanvasLayer id="submit/start" index={1} title="Start" onAction={…} />`,
+          `<Layers meta="2 topics" expandedKeys={open} onExpandedChange={setOpen}>`,
+          `  <Layer id="receipts" icon={<Rows />} title="Receipts" onAction={() => zoom("receipts")}>`,
+          `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />`,
+          `    <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>`,
+          `      <Layer id="submit/start" index={1} title="Start" onAction={…} />`,
           `      …`,
-          `    </CanvasLayer>`,
-          `  </CanvasLayer>`,
-          `</CanvasLayers>`,
+          `    </Layer>`,
+          `  </Layer>`,
+          `</Layers>`,
         ].join("\n")}
       >
         <Playground.Item caption={zoomed ? `zoomed to ${zoomed}` : "click a row, or Tab in"}>
           <LayersPanel>
-            <CanvasLayers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+            <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
               <ReceiptLayers onAction={setZoomed} short />
-            </CanvasLayers>
+            </Layers>
           </LayersPanel>
         </Playground.Item>
       </Playground>
@@ -4756,56 +4756,56 @@ function LayersSpecimen() {
         title="Levels"
         description="Topics at the top, in medium. Each level sits 16px further in, and a row without a caret keeps its space, so icons line up. A flow whose steps haven't shown up yet has no caret and no count."
         code={[
-          `<CanvasLayers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>`,
-          `  <CanvasLayer id="approvals" icon={<Rows />} title="Approvals">`,
-          `    <CanvasLayer id="prototype" icon={<MonitorPlay />} title="Prototype" />`,
-          `    <CanvasLayer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>`,
-          `      <CanvasLayer id="approve/open" index={1} title="Open it" />`,
-          `      <CanvasLayer id="approve/approve" index={2} title="Approve" />`,
-          `    </CanvasLayer>`,
-          `    <CanvasLayer id="reject" icon={<FlowArrow />} title="Reject a receipt" />`,
-          `  </CanvasLayer>`,
-          `</CanvasLayers>`,
+          `<Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>`,
+          `  <Layer id="approvals" icon={<Rows />} title="Approvals">`,
+          `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />`,
+          `    <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>`,
+          `      <Layer id="approve/open" index={1} title="Open it" />`,
+          `      <Layer id="approve/approve" index={2} title="Approve" />`,
+          `    </Layer>`,
+          `    <Layer id="reject" icon={<FlowArrow />} title="Reject a receipt" />`,
+          `  </Layer>`,
+          `</Layers>`,
         ].join("\n")}
       >
         <LayersPanel>
-          <CanvasLayers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>
-            <CanvasLayer id="approvals" icon={<Rows />} title="Approvals">
-              <CanvasLayer id="prototype" icon={<MonitorPlay />} title="Prototype" />
-              <CanvasLayer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>
-                <CanvasLayer id="approve/open" index={1} title="Open it" />
-                <CanvasLayer id="approve/approve" index={2} title="Approve" />
-              </CanvasLayer>
-              <CanvasLayer id="reject" icon={<FlowArrow />} title="Reject a receipt" />
-            </CanvasLayer>
-          </CanvasLayers>
+          <Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>
+            <Layer id="approvals" icon={<Rows />} title="Approvals">
+              <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />
+              <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>
+                <Layer id="approve/open" index={1} title="Open it" />
+                <Layer id="approve/approve" index={2} title="Approve" />
+              </Layer>
+              <Layer id="reject" icon={<FlowArrow />} title="Reject a receipt" />
+            </Layer>
+          </Layers>
         </LayersPanel>
       </Playground>
       <Playground
         id="example-folded"
         title="Folded"
         description="Rows that hold rows fold with their caret, or with Left; Right opens them again. Here Review and one flow start folded."
-        code={[`<CanvasLayers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</CanvasLayers>`].join("\n")}
+        code={[`<Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</Layers>`].join("\n")}
       >
         <LayersPanel>
-          <CanvasLayers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
+          <Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
             <ReceiptLayers />
-          </CanvasLayers>
+          </Layers>
         </LayersPanel>
       </Playground>
       <Playground
         id="example-long"
         title="Long titles"
         description="A title takes the rest of the row and truncates; the count stays."
-        code={[`<CanvasLayer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />`].join("\n")}
+        code={[`<Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />`].join("\n")}
       >
         <LayersPanel className="w-56">
-          <CanvasLayers meta="1 topic" defaultExpandedKeys={["receipts"]}>
-            <CanvasLayer id="receipts" icon={<Rows />} title="Receipts and the expenses they belong to">
-              <CanvasLayer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />
-              <CanvasLayer id="rejected" icon={<FlowArrow />} title="A receipt finance sends back" count={12} />
-            </CanvasLayer>
-          </CanvasLayers>
+          <Layers meta="1 topic" defaultExpandedKeys={["receipts"]}>
+            <Layer id="receipts" icon={<Rows />} title="Receipts and the expenses they belong to">
+              <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />
+              <Layer id="rejected" icon={<FlowArrow />} title="A receipt finance sends back" count={12} />
+            </Layer>
+          </Layers>
         </LayersPanel>
       </Playground>
     </div>
@@ -4823,39 +4823,39 @@ const LAYERS_CONTROLS = {
 function LayersPlayground() {
   return (
     <Playground
-      title="Canvas layers"
+      title="Layers"
       controls={LAYERS_CONTROLS}
       code={(p) => {
         const open = p.folded ? `["receipts"]` : `["receipts", "submit", "rejected", "review", "queue"]`;
         const icon = (name: string) => (p.icons ? ` icon={<${name} />}` : "");
         return [
-          `<CanvasLayers${p.meta ? ` meta="2 topics"` : ""} defaultExpandedKeys={${open}}>`,
-          `  <CanvasLayer id="receipts"${icon("Rows")} title="Receipts">`,
-          `    <CanvasLayer id="prototype"${icon("MonitorPlay")} title="Prototype" />`,
-          `    <CanvasLayer id="submit"${icon("FlowArrow")} title="${p.title}"${p.counts ? " count={4}" : ""}>`,
-          `      <CanvasLayer id="submit/start" index={1} title="Start" />`,
+          `<Layers${p.meta ? ` meta="2 topics"` : ""} defaultExpandedKeys={${open}}>`,
+          `  <Layer id="receipts"${icon("Rows")} title="Receipts">`,
+          `    <Layer id="prototype"${icon("MonitorPlay")} title="Prototype" />`,
+          `    <Layer id="submit"${icon("FlowArrow")} title="${p.title}"${p.counts ? " count={4}" : ""}>`,
+          `      <Layer id="submit/start" index={1} title="Start" />`,
           `      …`,
-          `    </CanvasLayer>`,
-          `  </CanvasLayer>`,
-          `</CanvasLayers>`,
+          `    </Layer>`,
+          `  </Layer>`,
+          `</Layers>`,
         ].join("\n");
       }}
     >
       {(p) => (
         <LayersPanel>
           {/* Keyed, so turning Folded on and off starts the tree over from it. */}
-          <CanvasLayers key={String(p.folded)} meta={p.meta ? "2 topics" : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
+          <Layers key={String(p.folded)} meta={p.meta ? "2 topics" : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
             <ReceiptLayers flowTitle={p.title} counts={p.counts} icons={p.icons} />
-          </CanvasLayers>
+          </Layers>
         </LayersPanel>
       )}
     </Playground>
   );
 }
 
-// ---- Canvas panel ---------------------------------------------------------------------
+// ---- Canvas side panel ---------------------------------------------------------------------
 
-/** A stand-in for a canvas's board: CanvasPanels dock to its edges. */
+/** A stand-in for a canvas's board: CanvasSidePanels dock to its edges. */
 function PanelBoard({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("relative h-104 w-full min-w-176 rounded-md border border-divider-secondary bg-secondary", className)}>{children}</div>;
 }
@@ -4881,7 +4881,7 @@ function PanelThreads() {
 /** What the canvas is: its name, what it's for, the version it shows. */
 function PanelSummary() {
   return (
-    <CanvasPanel className="gap-3">
+    <CanvasSidePanel className="gap-3">
       <Breadcrumbs>
         <Breadcrumb href="#">App design</Breadcrumb>
         <Breadcrumb>Receipts flow</Breadcrumb>
@@ -4893,11 +4893,11 @@ function PanelSummary() {
         </Button>
         <span className="min-w-0 flex-1 truncate text-mono-label-12 text-secondary">slash-app@0.1.0</span>
       </div>
-    </CanvasPanel>
+    </CanvasSidePanel>
   );
 }
 
-function CanvasPanelSpecimen() {
+function CanvasSidePanelSpecimen() {
   return (
     <div className="flex flex-col gap-6">
       <Playground
@@ -4905,33 +4905,33 @@ function CanvasPanelSpecimen() {
         title="Board"
         description="What the canvas is and what's on it in the left column, comments in the right. The panel that grows, the layers, scrolls. Between panels, the pointer reaches the board."
         code={[
-          `<CanvasPanels side="left">`,
-          `  <CanvasPanel className="gap-3">{breadcrumbs, description, version}</CanvasPanel>`,
-          `  <CanvasPanel scroll>`,
-          `    <CanvasLayers meta="2 topics">…</CanvasLayers>`,
-          `  </CanvasPanel>`,
-          `</CanvasPanels>`,
-          `<CanvasPanels side="right" aria-label="Comments">`,
-          `  <CanvasPanel title="Comments" meta={3} padding="none" className="min-h-0">`,
+          `<CanvasSidePanels side="left">`,
+          `  <CanvasSidePanel className="gap-3">{breadcrumbs, description, version}</CanvasSidePanel>`,
+          `  <CanvasSidePanel scroll>`,
+          `    <Layers meta="2 topics">…</Layers>`,
+          `  </CanvasSidePanel>`,
+          `</CanvasSidePanels>`,
+          `<CanvasSidePanels side="right" aria-label="Comments">`,
+          `  <CanvasSidePanel title="Comments" meta={3} padding="none" className="min-h-0">`,
           `    {list}`,
-          `  </CanvasPanel>`,
-          `</CanvasPanels>`,
+          `  </CanvasSidePanel>`,
+          `</CanvasSidePanels>`,
         ].join("\n")}
       >
         <PanelBoard>
-          <CanvasPanels side="left">
+          <CanvasSidePanels side="left">
             <PanelSummary />
-            <CanvasPanel scroll>
-              <CanvasLayers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+            <CanvasSidePanel scroll>
+              <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
                 <ReceiptLayers short />
-              </CanvasLayers>
-            </CanvasPanel>
-          </CanvasPanels>
-          <CanvasPanels side="right" aria-label="Comments">
-            <CanvasPanel title="Comments" meta={3} padding="none" className="min-h-0">
+              </Layers>
+            </CanvasSidePanel>
+          </CanvasSidePanels>
+          <CanvasSidePanels side="right" aria-label="Comments">
+            <CanvasSidePanel title="Comments" meta={3} padding="none" className="min-h-0">
               <PanelThreads />
-            </CanvasPanel>
-          </CanvasPanels>
+            </CanvasSidePanel>
+          </CanvasSidePanels>
         </PanelBoard>
       </Playground>
       <Playground
@@ -4939,41 +4939,41 @@ function CanvasPanelSpecimen() {
         title="Titles"
         description="A title names the panel, with a quiet count and small buttons after it. A long title truncates; the count and buttons stay. With no padding, rows reach the edges and the title row keeps its 12px."
         code={[
-          `<CanvasPanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />}>…</CanvasPanel>`,
-          `<CanvasPanel title="Comments" meta={3} padding="none">{list}</CanvasPanel>`,
+          `<CanvasSidePanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />}>…</CanvasSidePanel>`,
+          `<CanvasSidePanel title="Comments" meta={3} padding="none">{list}</CanvasSidePanel>`,
         ].join("\n")}
       >
         <Playground.Item caption="md">
-          <CanvasPanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />} className="w-72">
+          <CanvasSidePanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />} className="w-72">
             <p className="text-body-13 text-secondary">Three open threads on this version.</p>
-          </CanvasPanel>
+          </CanvasSidePanel>
         </Playground.Item>
         <Playground.Item caption="none">
-          <CanvasPanel title="Comments" meta={3} padding="none" className="w-72">
+          <CanvasSidePanel title="Comments" meta={3} padding="none" className="w-72">
             <PanelThreads />
-          </CanvasPanel>
+          </CanvasSidePanel>
         </Playground.Item>
         <Playground.Item caption="long title">
-          <CanvasPanel title="Comments on the receipts flow and its review queue" meta={12} actions={<IconButton size="sm" variant="ghost" icon={<DotsThree />} label="More" />} className="w-72">
+          <CanvasSidePanel title="Comments on the receipts flow and its review queue" meta={12} actions={<IconButton size="sm" variant="ghost" icon={<DotsThree />} label="More" />} className="w-72">
             <p className="text-body-13 text-secondary">Twelve open threads.</p>
-          </CanvasPanel>
+          </CanvasSidePanel>
         </Playground.Item>
       </Playground>
       <Playground
         id="example-scroll"
         title="Scroll"
         description="When the column runs out of room, the panel that scrolls gives way and the ones above it stay whole."
-        code={[`<CanvasPanels side="left">`, `  <CanvasPanel>…</CanvasPanel>`, `  <CanvasPanel scroll>`, `    <CanvasLayers>…</CanvasLayers>`, `  </CanvasPanel>`, `</CanvasPanels>`].join("\n")}
+        code={[`<CanvasSidePanels side="left">`, `  <CanvasSidePanel>…</CanvasSidePanel>`, `  <CanvasSidePanel scroll>`, `    <Layers>…</Layers>`, `  </CanvasSidePanel>`, `</CanvasSidePanels>`].join("\n")}
       >
         <PanelBoard className="h-80">
-          <CanvasPanels side="left">
+          <CanvasSidePanels side="left">
             <PanelSummary />
-            <CanvasPanel scroll>
-              <CanvasLayers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+            <CanvasSidePanel scroll>
+              <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
                 <ReceiptLayers />
-              </CanvasLayers>
-            </CanvasPanel>
-          </CanvasPanels>
+              </Layers>
+            </CanvasSidePanel>
+          </CanvasSidePanels>
         </PanelBoard>
       </Playground>
       <Playground
@@ -4981,29 +4981,29 @@ function CanvasPanelSpecimen() {
         title="Problems"
         description="A warning about the board is an Alert in the left column, under what the canvas is, raised to match the panels. A panel that can't show what it's for says why."
         code={[
-          `<CanvasPanels side="left">`,
-          `  <CanvasPanel>…</CanvasPanel>`,
-          `  <CanvasPanel title="Couldn't load the prototype">`,
+          `<CanvasSidePanels side="left">`,
+          `  <CanvasSidePanel>…</CanvasSidePanel>`,
+          `  <CanvasSidePanel title="Couldn't load the prototype">`,
           `    <p className="text-body-13 text-secondary">The draft's files didn't come back. Try again in a minute.</p>`,
-          `  </CanvasPanel>`,
+          `  </CanvasSidePanel>`,
           `  <Alert tone="warning" icon={<Warning />} title="Problems Claude can see in canvases_get" className="pointer-events-auto max-h-64 overflow-y-auto material-medium">`,
           `    <ul>…</ul>`,
           `  </Alert>`,
-          `</CanvasPanels>`,
+          `</CanvasSidePanels>`,
         ].join("\n")}
       >
         <PanelBoard>
-          <CanvasPanels side="left">
+          <CanvasSidePanels side="left">
             <PanelSummary />
-            <CanvasPanel title="Couldn't load the prototype">
+            <CanvasSidePanel title="Couldn't load the prototype">
               <p className="text-body-13 text-secondary">The draft&apos;s files didn&apos;t come back. Try again in a minute.</p>
-            </CanvasPanel>
+            </CanvasSidePanel>
             <Alert tone="warning" icon={<Warning />} title="Problems Claude can see in canvases_get" className="pointer-events-auto max-h-64 overflow-y-auto material-medium">
               <ul className="mt-1.5 flex flex-col gap-1.5">
                 <li className="text-mono-label-12 break-words text-primary">flows/reject.tsx: Cannot read properties of undefined (reading &apos;amount&apos;)</li>
               </ul>
             </Alert>
-          </CanvasPanels>
+          </CanvasSidePanels>
         </PanelBoard>
       </Playground>
     </div>
@@ -5019,10 +5019,10 @@ const CANVAS_PANEL_CONTROLS = {
   scroll: control.boolean(),
 };
 
-function CanvasPanelPlayground() {
+function CanvasSidePanelPlayground() {
   return (
     <Playground
-      title="Canvas panel"
+      title="Canvas side panel"
       controls={CANVAS_PANEL_CONTROLS}
       code={(p) => {
         const props = [
@@ -5032,13 +5032,13 @@ function CanvasPanelPlayground() {
           p.padding === "none" ? ` padding="none"` : "",
           p.scroll ? " scroll" : "",
         ].join("");
-        return [`<CanvasPanels side="${p.side}">`, `  <CanvasPanel${props}>{list}</CanvasPanel>`, `</CanvasPanels>`].join("\n");
+        return [`<CanvasSidePanels side="${p.side}">`, `  <CanvasSidePanel${props}>{list}</CanvasSidePanel>`, `</CanvasSidePanels>`].join("\n");
       }}
     >
       {(p) => (
         <PanelBoard className="h-88 min-w-120">
-          <CanvasPanels side={p.side}>
-            <CanvasPanel
+          <CanvasSidePanels side={p.side}>
+            <CanvasSidePanel
               title={p.title ? "Comments" : undefined}
               aria-label={p.title ? undefined : "Comments"}
               meta={p.meta ? 3 : undefined}
@@ -5047,8 +5047,8 @@ function CanvasPanelPlayground() {
               scroll={p.scroll}
             >
               <PanelThreads />
-            </CanvasPanel>
-          </CanvasPanels>
+            </CanvasSidePanel>
+          </CanvasSidePanels>
         </PanelBoard>
       )}
     </Playground>
@@ -8830,10 +8830,10 @@ export function EntryPlayground({ id }: { id: string }) {
   switch (id) {
     case "canvas-frame":
       return <FramePlayground />;
-    case "canvas-layers":
+    case "layers":
       return <LayersPlayground />;
-    case "canvas-panel":
-      return <CanvasPanelPlayground />;
+    case "canvas-side-panel":
+      return <CanvasSidePanelPlayground />;
     case "button":
       return <ButtonPlayground />;
     case "icon-button":
@@ -8982,10 +8982,10 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <CommentsSpecimen />;
     case "canvas-frame":
       return <FrameSpecimen />;
-    case "canvas-layers":
+    case "layers":
       return <LayersSpecimen />;
-    case "canvas-panel":
-      return <CanvasPanelSpecimen />;
+    case "canvas-side-panel":
+      return <CanvasSidePanelSpecimen />;
     case "table":
       return <TableSpecimen />;
     case "pagination":

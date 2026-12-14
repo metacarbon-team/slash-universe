@@ -1,21 +1,21 @@
 "use client";
 
-// Canvas layers: what's on a canvas's board, as a tree. A row zooms the board to what it stands
+// Layers: what's on a canvas's board, as a tree. A row zooms the board to what it stands
 // for; a row that holds rows folds. The whole tree is one Tab stop: the arrow keys move through it,
 // Right and Left open and fold, Enter zooms. Built on React Aria's Tree.
 //
-//   CanvasLayers  a quiet label row, like "Layers" and "2 topics", then the tree
-//   CanvasLayer   one row: a caret when it holds rows, an icon or a step number, the title, a
-//                 count. Nest CanvasLayers in it for the rows it holds.
+//   Layers  a quiet label row, like "Layers" and "2 topics", then the tree
+//   Layer   one row: a caret when it holds rows, an icon or a step number, the title, a
+//           count. Nest Layers in it for the rows it holds.
 //
-//   <CanvasLayers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
-//     <CanvasLayer id="receipts" icon={<Rows />} title="Receipts" onAction={…}>
-//       <CanvasLayer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />
-//       <CanvasLayer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>
-//         <CanvasLayer id="start" index={1} title="Start" onAction={…} />
-//       </CanvasLayer>
-//     </CanvasLayer>
-//   </CanvasLayers>
+//   <Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
+//     <Layer id="receipts" icon={<Rows />} title="Receipts" onAction={…}>
+//       <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />
+//       <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>
+//         <Layer id="start" index={1} title="Start" onAction={…} />
+//       </Layer>
+//     </Layer>
+//   </Layers>
 
 import { CaretRight } from "@phosphor-icons/react";
 import { useId, type ReactNode } from "react";
@@ -23,7 +23,7 @@ import { Button, Tree, TreeItem, TreeItemContent, type TreeItemProps, type TreeP
 import { ariaFocusRing } from "../lib/styles";
 import { tv } from "../lib/tv";
 
-export const canvasLayersStyles = tv({
+export const layersStyles = tv({
   slots: {
     base: "flex min-w-0 flex-col gap-0.5",
     header: "flex items-center justify-between gap-2 px-2 pb-1 text-label-12-medium text-tertiary",
@@ -44,9 +44,9 @@ export const canvasLayersStyles = tv({
     count: "ml-2 shrink-0 text-label-12-medium text-tertiary tabular-nums",
   },
 });
-const s = canvasLayersStyles();
+const s = layersStyles();
 
-export type CanvasLayersProps = Omit<TreeProps<object>, "className" | "children" | "aria-label" | "aria-labelledby"> & {
+export type LayersProps = Omit<TreeProps<object>, "className" | "children" | "aria-label" | "aria-labelledby"> & {
   /** The quiet label over the tree, which names it. */
   label?: string;
   /** Quiet text at the end of the label row, like "2 topics". */
@@ -59,7 +59,7 @@ export type CanvasLayersProps = Omit<TreeProps<object>, "className" | "children"
 /** Rows run their own onAction. Without one here, React Aria folds a row that holds rows on press too. */
 const noAction = () => {};
 
-export function CanvasLayers({ label = "Layers", meta, className, children, onAction = noAction, ...props }: CanvasLayersProps) {
+export function Layers({ label = "Layers", meta, className, children, onAction = noAction, ...props }: LayersProps) {
   const id = useId();
   return (
     <div className={s.base({ className })}>
@@ -74,7 +74,7 @@ export function CanvasLayers({ label = "Layers", meta, className, children, onAc
   );
 }
 
-export type CanvasLayerProps = Omit<TreeItemProps<object>, "className" | "children" | "textValue"> & {
+export type LayerProps = Omit<TreeItemProps<object>, "className" | "children" | "textValue"> & {
   /** What the row stands for. Also what typing a letter finds. */
   title: string;
   /** The icon for the kind of row, like a topic or a flow. */
@@ -88,7 +88,7 @@ export type CanvasLayerProps = Omit<TreeItemProps<object>, "className" | "childr
   className?: string;
 };
 
-export function CanvasLayer({ title, icon, index, count, children, className, ...props }: CanvasLayerProps) {
+export function Layer({ title, icon, index, count, children, className, ...props }: LayerProps) {
   return (
     <TreeItem textValue={title} className={s.row({ className })} {...props}>
       <TreeItemContent>

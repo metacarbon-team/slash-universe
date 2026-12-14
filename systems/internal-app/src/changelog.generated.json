@@ -176,7 +176,7 @@
       {
         "bump": "minor",
         "names": [
-          "Canvas layers"
+          "Layers"
         ],
         "text": "A new component for what's on a canvas's board, as a tree with one Tab stop: rows that zoom the board, carets that fold topics and flows, step numbers and counts."
       },
@@ -334,7 +334,7 @@
       {
         "bump": "minor",
         "names": [
-          "Canvas panel"
+          "Canvas side panel"
         ],
         "text": "A new component for the cards that float over a canvas's board, in a column docked at either side, with a title row, a count, small buttons, and a scroll for the one that grows."
       },

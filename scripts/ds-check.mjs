@@ -78,7 +78,7 @@ const checkNames = (file, where, line, names, systemName) => {
     return;
   }
   for (const name of parsed.names) {
-    if (!names.has(name)) report(file, `${where}: "${name}" isn't an entry; use an entry's name, like Table or Canvas panel, or "${systemName}"`);
+    if (!names.has(name)) report(file, `${where}: "${name}" isn't an entry; use an entry's name, like Table or Canvas side panel, or "${systemName}"`);
   }
 };
 

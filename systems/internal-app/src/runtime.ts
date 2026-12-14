@@ -46,14 +46,7 @@ export {
   type CanvasFrameProps,
   type CanvasFrameScreenProps,
 } from "./components/canvas-frame";
-export {
-  CanvasLayer,
-  CanvasLayers,
-  canvasLayersStyles,
-  type CanvasLayerProps,
-  type CanvasLayersProps,
-} from "./components/canvas-layers";
-export { CanvasPanel, CanvasPanels, canvasPanelStyles, type CanvasPanelProps, type CanvasPanelsProps } from "./components/canvas-panel";
+export { CanvasSidePanel, CanvasSidePanels, canvasSidePanelStyles, type CanvasSidePanelProps, type CanvasSidePanelsProps } from "./components/canvas-side-panel";
 export {
   CanvasToolbar,
   CanvasToolbarSeparator,
@@ -125,6 +118,7 @@ export { HoverCard, HoverCardPopup, HoverCardTrigger, type HoverCardPopupProps }
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { Input, type InputProps } from "./components/input";
 export { Kbd, kbdStyles, type KbdProps } from "./components/kbd";
+export { Layer, Layers, layersStyles, type LayerProps, type LayersProps } from "./components/layers";
 export {
   Menu,
   MenuCheckboxItem,

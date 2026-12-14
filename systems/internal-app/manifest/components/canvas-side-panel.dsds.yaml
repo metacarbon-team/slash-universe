@@ -3,8 +3,8 @@ schemaVersion: 0.23.1
 name: Internal app
 entries:
   - kind: component
-    id: canvas-panel
-    name: Canvas panel
+    id: canvas-side-panel
+    name: Canvas side panel
     description: A card that floats over a canvas's board, in a column docked at one side. The board runs under the columns, and between panels the pointer goes through to it.
     metadata:
       status: { status: experimental }
@@ -17,10 +17,10 @@ entries:
         note: Taken out of the canvas screen's left and right panels (the summary, layers and comments), after the floating panels in Figma and Paper.
     sourceFiles:
       - platform: react
-        file: ../../src/components/canvas-panel.tsx
+        file: ../../src/components/canvas-side-panel.tsx
     imports:
       - platform: react
-        code: import { CanvasPanel, CanvasPanels } from "@slash-universe/internal-app";
+        code: import { CanvasSidePanel, CanvasSidePanels } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: enum
@@ -67,7 +67,7 @@ entries:
       - kind: slash.spec-tree
         for: all
         title: Spec tree
-        description: Everything a canvas panel has to support. Each case links to the example that shows it; a case without one is a gap.
+        description: Everything a canvas side panel has to support. Each case links to the example that shows it; a case without one is a gap.
         items:
           - label: Parts
             items:
@@ -104,16 +104,16 @@ entries:
         for: all
         title: Anatomy
         items:
-          - term: CanvasPanels
+          - term: CanvasSidePanels
             definition: "Part. An aside, absolute over the board: 6px from the top, the bottom and its side, 320px wide (`w-panel`), a column with 6px gaps. It lets the pointer through; its panels take it back."
-          - term: CanvasPanel
+          - term: CanvasSidePanel
             definition: "Part. A section, `rounded-md`, `bg-primary`, `material-medium`. 12px padding and 4px gaps, or none."
           - term: title
-            definition: "Prop on CanvasPanel. An h2 in `text-label-14-medium`, primary, that names the panel. Truncates."
+            definition: "Prop on CanvasSidePanel. An h2 in `text-label-14-medium`, primary, that names the panel. Truncates."
           - term: meta
-            definition: "Prop on CanvasPanel. `text-label-12`, tertiary, tabular figures, after the title."
+            definition: "Prop on CanvasSidePanel. `text-label-12`, tertiary, tabular figures, after the title."
           - term: actions
-            definition: "Prop on CanvasPanel. Buttons at `size=\"sm\"` or IconButtons at the end of the title row, 4px apart."
+            definition: "Prop on CanvasSidePanel. Buttons at `size=\"sm\"` or IconButtons at the end of the title row, 4px apart."
       - kind: guidelines
         for: all
         title: How to use
@@ -139,20 +139,20 @@ entries:
         title: React
         items:
           - level: must
-            statement: "Put `CanvasPanels` inside the board's own box, which has to be `relative`. Give each side its own `CanvasPanels`."
+            statement: "Put `CanvasSidePanels` inside the board's own box, which has to be `relative`. Give each side its own `CanvasSidePanels`."
           - level: must
             refines:
-              - to: canvas-panel#names
+              - to: canvas-side-panel#names
             statement: "Pass `title` to a panel with a heading; it names the panel. Without one, pass `aria-label`."
           - level: should
-            statement: "Pass `scroll` to the panel that grows, like one with `CanvasLayers`. For a panel whose list scrolls inside it, pass `padding=\"none\"` and `className=\"min-h-0\"`, and let the list scroll."
+            statement: "Pass `scroll` to the panel that grows, like one with `Layers`. For a panel whose list scrolls inside it, pass `padding=\"none\"` and `className=\"min-h-0\"`, and let the list scroll."
           - level: should
             refines:
-              - to: canvas-panel#warnings
+              - to: canvas-side-panel#warnings
             statement: "Use `Alert` for a warning in a column, with `className=\"material-medium\"` to match the panels, `pointer-events-auto`, and a `max-h-*` with `overflow-y-auto` when it can run long."
     uses:
       - to: alert
-      - to: canvas-layers
+      - to: layers
       - to: material.medium
       - to: radius.md
       - to: color.bg.primary

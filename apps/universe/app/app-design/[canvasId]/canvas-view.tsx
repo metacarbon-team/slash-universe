@@ -35,11 +35,11 @@ import {
   Breadcrumb,
   Breadcrumbs,
   Button,
-  CanvasPanel,
-  CanvasPanels,
+  CanvasSidePanel,
+  CanvasSidePanels,
   EmptyState,
-  CanvasLayer,
-  CanvasLayers,
+  Layer,
+  Layers,
   Menu,
   MenuGroupLabel,
   MenuPopup,
@@ -247,16 +247,16 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
       ) : (
         <Empty />
       )}
-      <CanvasPanels side="left">
+      <CanvasSidePanels side="left">
         <Summary data={data} shown={shown} />
         {notice ? (
-          <CanvasPanel title={shown.problem ? "Prototypes can't render here yet" : "Couldn't load the prototype"}>
+          <CanvasSidePanel title={shown.problem ? "Prototypes can't render here yet" : "Couldn't load the prototype"}>
             <p className="text-body-13 text-secondary">{notice}</p>
-          </CanvasPanel>
+          </CanvasSidePanel>
         ) : null}
         <Problems problems={problems} missing={shown.missingImports} />
         {shown.files.length ? <BoardLayers model={model} movedRef={movedRef} /> : null}
-      </CanvasPanels>
+      </CanvasSidePanels>
       <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
       {shown.files.length ? <CanvasTools tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
     </CommentsContext.Provider>
@@ -736,7 +736,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }
 
 function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null }) {
   return (
-    <CanvasPanel aria-label="Canvas" className="gap-3">
+    <CanvasSidePanel aria-label="Canvas" className="gap-3">
       <Breadcrumbs>
         <Breadcrumb render={<Link href="/app-design" />}>App design</Breadcrumb>
         <Breadcrumb render={<h1 />}>{data.title}</Breadcrumb>
@@ -755,7 +755,7 @@ function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null
           </span>
         </div>
       ) : null}
-    </CanvasPanel>
+    </CanvasSidePanel>
   );
 }
 
@@ -829,19 +829,19 @@ function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObje
   const parents = useMemo(() => model.topics.flatMap((t) => [t.nodeId, ...t.sections.filter((s) => s.steps.length).map((s) => s.nodeId)]), [model]);
   if (!model.topics.length) return null;
   return (
-    <CanvasPanel aria-label="Layers" scroll>
-      <CanvasLayers
+    <CanvasSidePanel aria-label="Layers" scroll>
+      <Layers
         meta={`${model.topics.length} ${model.topics.length === 1 ? "topic" : "topics"}`}
         expandedKeys={parents.filter((key) => !folded.has(key))}
         onExpandedChange={(open) => setFolded(new Set(parents.filter((key) => !open.has(key))))}
       >
         {model.topics.map((topic) => (
-          <CanvasLayer key={topic.nodeId} id={topic.nodeId} icon={<Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
+          <Layer key={topic.nodeId} id={topic.nodeId} icon={<Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
             {topic.prototype ? (
-              <CanvasLayer id={topic.prototype.nodeId} icon={<MonitorPlay />} title={topic.prototype.title} onAction={zoom({ topic: topic.key, section: topic.prototype.key })} />
+              <Layer id={topic.prototype.nodeId} icon={<MonitorPlay />} title={topic.prototype.title} onAction={zoom({ topic: topic.key, section: topic.prototype.key })} />
             ) : null}
             {topic.sections.map((section) => (
-              <CanvasLayer
+              <Layer
                 key={section.nodeId}
                 id={section.nodeId}
                 icon={<FlowArrow />}
@@ -850,7 +850,7 @@ function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObje
                 onAction={zoom({ topic: topic.key, section: section.key })}
               >
                 {section.steps.map((step) => (
-                  <CanvasLayer
+                  <Layer
                     key={step.nodeId}
                     id={step.nodeId}
                     index={step.index + 1}
@@ -858,12 +858,12 @@ function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObje
                     onAction={zoom({ topic: topic.key, section: section.key, step: step.key })}
                   />
                 ))}
-              </CanvasLayer>
+              </Layer>
             ))}
-          </CanvasLayer>
+          </Layer>
         ))}
-      </CanvasLayers>
-    </CanvasPanel>
+      </Layers>
+    </CanvasSidePanel>
   );
 }
 

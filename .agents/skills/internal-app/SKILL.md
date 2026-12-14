@@ -94,7 +94,7 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              step's width, theme and Reset; CanvasFrameFullScreen open, onOpenChange, title
              for screen readers, sm IconButtons in a pill at the bottom, the page in children filling
              the window unscaled; the main way to play: Play as the cta, Play on canvas under it)
-             CanvasPanels + CanvasPanel (cards over a canvas's board, in a column docked left or right of
+             CanvasSidePanels + CanvasSidePanel (cards over a canvas's board, in a column docked left or right of
              a relative board; title, meta, actions; padding md or none; scroll for the one that grows;
              a warning in a column is an Alert with material-medium and pointer-events-auto)
              Playground (for the design system's pages, not a canvas's board: components, live, on a
@@ -147,7 +147,7 @@ navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox 
              Pagination (page from 1, pageCount, onPageChange; under a table of records; first, last and
              the pages around the current one, seven slots; compact for "3 of 12"; md sm; label when a
              page has two)
-             CanvasLayers + CanvasLayer (a canvas board as a tree, one Tab stop; nest CanvasLayer rows, id
+             Layers + Layer (a canvas board as a tree, one Tab stop; nest Layer rows, id
              unique in the tree,
              onAction zooms, icon or index from 1, count; open rows in expandedKeys, all to start; meta)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuCheckboxItem

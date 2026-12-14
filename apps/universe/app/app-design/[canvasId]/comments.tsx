@@ -18,8 +18,8 @@ import { ViewportPortal } from "@xyflow/react";
 import { ArrowCounterClockwise, CaretDown, ChatCircle, CheckCircle, Cursor, Hand, PaperPlaneRight, X } from "@phosphor-icons/react";
 import {
   Button,
-  CanvasPanel,
-  CanvasPanels,
+  CanvasSidePanel,
+  CanvasSidePanels,
   Comment,
   CommentPin,
   CommentPopup,
@@ -395,8 +395,8 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
   const selected = c.open?.kind === "thread" ? c.open.id : null;
 
   return (
-    <CanvasPanels side="right" aria-label="Comments">
-      <CanvasPanel title="Comments" meta={c.threads.length || null} padding="none" className="max-h-full min-h-0">
+    <CanvasSidePanels side="right" aria-label="Comments">
+      <CanvasSidePanel title="Comments" meta={c.threads.length || null} padding="none" className="max-h-full min-h-0">
         <div className="flex shrink-0 items-center justify-between px-1.5 pt-1.5 pb-1">
           <Menu>
             <MenuTrigger render={<Button size="sm" variant="ghost" iconEnd={<CaretDown />}>{c.filter === "open" ? "Open" : "Resolved"}</Button>} />
@@ -443,8 +443,8 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
             </p>
           ) : null}
         </div>
-      </CanvasPanel>
-    </CanvasPanels>
+      </CanvasSidePanel>
+    </CanvasSidePanels>
   );
 }
 

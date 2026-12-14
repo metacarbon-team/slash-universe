@@ -3319,384 +3319,16 @@
       }
     },
     {
-      "path": "manifest/components/canvas-layers.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-layers\n    name: Canvas layers\n    description: What's on a canvas's board, as a tree. A row zooms the board to what it stands for, and a row that holds rows folds. One Tab stop; the arrow keys move through it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Taken out of the canvas's layers panel, which was a list of buttons, after the layers panels in Figma and Paper. Built on React Aria's Tree, so it reads as a tree with levels.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-layers.tsx\n    imports:\n      - platform: react\n        code: import { CanvasLayer, CanvasLayers } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: nested\n        name: Holds rows\n        description: A row with rows under it, like a topic or a flow. A caret before its icon opens and folds it.\n      - kind: boolean\n        traitType: state\n        id: folded\n        name: Folded\n        description: A row's rows are hidden. Its caret points right; open, it points down.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon for the kind of row, like a topic, a prototype or a flow.\n      - kind: boolean\n        traitType: variant\n        id: index\n        name: Step number\n        description: A step's place in its flow, from 1, in the icon's column.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A quiet number at the end, like how many steps a flow has.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Label meta\n        description: Quiet text at the end of the label row, like \"2 topics\".\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything CanvasLayers has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Parts\n            items:\n              - { label: \"The label row, which names the tree\", example: canvas }\n              - { label: Label meta, example: canvas }\n              - { label: \"Rows, 28px high\", example: canvas }\n              - { label: Holds rows, example: canvas }\n              - { label: Icon, example: canvas }\n              - { label: Step number, example: canvas }\n              - { label: Count, example: canvas }\n          - label: Levels\n            items:\n              - { label: \"Top-level rows are the groups: medium, primary\", example: levels }\n              - { label: \"Each level sits 16px further in\", example: levels }\n              - { label: \"A row without a caret keeps its space, so icons line up\", example: levels }\n          - label: States\n            items:\n              - { label: \"Hover: a fill, and the text turns primary\", example: canvas }\n              - { label: \"Pressed: a darker fill\", example: canvas }\n              - { label: Folded, example: folded }\n              - { label: \"Keyboard focus: the ring just inside the row\", example: canvas }\n          - label: Content\n            items:\n              - { label: \"Long titles truncate; the count stays\", example: long }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves into the tree at the row last focused, and out again: one stop\", example: canvas }\n              - { label: \"Up and Down move between rows that show\", example: canvas }\n              - { label: \"Right opens a folded row, or moves to its first row\", example: folded }\n              - { label: \"Left folds an open row, or moves to the row that holds it\", example: folded }\n              - { label: \"Enter runs the row's action, like zooming the board, and doesn't fold it; nor does a click\", example: canvas }\n              - { label: \"Home and End move to the first and last row\", example: canvas }\n              - { label: \"Typing the start of a title moves to the first row from here that starts with it\", example: canvas }\n          - label: Errors\n            items:\n              - { label: \"A flow with no steps yet has no caret and no count\", example: levels }\n              - { label: \"Nothing on the board: leave CanvasLayers out, and let the board say so\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: CanvasLayers\n            definition: \"Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width and scrolls it.\"\n          - term: label\n            definition: \"Prop on CanvasLayers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \\\"Layers\\\".\"\n          - term: meta\n            definition: \"Prop on CanvasLayers. At the end of the label row, tabular figures.\"\n          - term: CanvasLayer\n            definition: \"Part. One row, 28px high (`h-control-sm`), `rounded-sm`. `text-label-14`, secondary; at the top level, `text-label-14-medium`, primary. 4px in at the top level, 16px more for each level under it. Hover is `bg-tertiary`, pressed `bg-muted`.\"\n          - term: caret\n            definition: \"Rendered when a row holds rows. A 16px button with a 12px bold caret in tertiary, turned down while the row is open. A row without one keeps the space.\"\n          - term: icon\n            definition: \"Prop on CanvasLayer. 16px, in the row's text color, 8px before the title.\"\n          - term: index\n            definition: \"Prop on CanvasLayer. A step's number in `text-label-12-medium`, tabular figures, centered in the icon's 16px column.\"\n          - term: title\n            definition: \"Prop on CanvasLayer. Takes the rest of the row and truncates. Typing its first letters moves to the row.\"\n          - term: count\n            definition: \"Prop on CanvasLayer. `text-label-12-medium`, tertiary, tabular figures, at the end.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: mirror\n            level: must\n            statement: Show the board as it's laid out, in the same order. A row stands for something on the board, and its action takes people to it.\n          - id: open\n            level: should\n            statement: Start with every row open, so the whole board shows. Keep what people fold folded while they're on the page.\n          - level: should\n            statement: Use the top level for the groups, like topics, the next for what's in them, like a prototype and its flows, and the last for steps. Keep it to three levels.\n          - level: should\n            statement: Give each kind of row its own icon, and number steps from 1 in place of an icon.\n          - level: should\n            statement: Count what a row holds when it helps, like a flow's steps. Leave the count out for a single thing.\n          - level: should-not\n            statement: Put buttons in a row. A row does one thing, and its caret folds it.\n          - id: names\n            level: must\n            statement: Name the tree with its label, and give every row a title in plain words. Screen readers hear it as a tree, with each row's level and whether it's open.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Nest `CanvasLayer` rows in the rows that hold them. Give each an `id` that's unique in the whole tree, like the node id it stands for on the board.\"\n          - level: must\n            refines:\n              - to: canvas-layers#mirror\n            statement: \"Pass `onAction` to each `CanvasLayer` for what a click or Enter does, like zooming the board to it. Leave `selectionMode` off; rows aren't picked.\"\n          - level: should\n            refines:\n              - to: canvas-layers#open\n            statement: \"Keep the open rows in state with `expandedKeys` and `onExpandedChange`, as every row that holds rows minus the ones folded, so a flow that shows up later starts open. For a fixed tree, `defaultExpandedKeys` is enough.\"\n          - level: should\n            statement: \"Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `meta` to CanvasLayers for the count of top-level rows, like \\\"2 topics\\\".\"\n          - level: must-not\n            refines:\n              - to: canvas-layers#names\n            statement: \"Pass `aria-label` to CanvasLayers. The label row names the tree; pass `label` when \\\"Layers\\\" isn't right.\"\n    uses:\n      - to: radius.sm\n      - to: color.bg.tertiary\n      - to: color.bg.muted\n      - to: color.content.secondary\n      - to: color.content.tertiary\n",
+      "path": "manifest/components/canvas-side-panel.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-side-panel\n    name: Canvas side panel\n    description: A card that floats over a canvas's board, in a column docked at one side. The board runs under the columns, and between panels the pointer goes through to it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Taken out of the canvas screen's left and right panels (the summary, layers and comments), after the floating panels in Figma and Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-side-panel.tsx\n    imports:\n      - platform: react\n        code: import { CanvasSidePanel, CanvasSidePanels } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: The side of the board a column docks to. The page's own panels go left; comments go right.\n        values:\n          - id: left\n            description: The default. What the canvas is, and what's on it.\n          - id: right\n            description: What people say about it, like comments.\n      - kind: enum\n        traitType: variant\n        id: padding\n        name: Padding\n        description: The space inside a panel.\n        values:\n          - id: md\n            description: The default. 12px all round, with 4px between what's in it.\n          - id: none\n            description: For rows that reach the panel's edges, like a list of comments. The title row keeps 12px.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: A few words at the top, in medium, which name the panel.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: A quiet count after the title, like how many comments.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: Small buttons at the end of the title row.\n      - kind: boolean\n        traitType: state\n        id: scroll\n        name: Scroll\n        description: The panel shrinks and scrolls when its column runs out of room, so the panels above it stay whole.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a canvas side panel has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Parts\n            items:\n              - { label: \"The column, 320px wide, 6px in from the board's edges\", example: board }\n              - { label: \"A panel: primary, medium material, rounded\", example: board }\n              - { label: Title, example: titles }\n              - { label: Meta, example: titles }\n              - { label: Actions, example: titles }\n          - label: Layout\n            items:\n              - { label: left, example: board }\n              - { label: right, example: board }\n              - { label: md, example: board }\n              - { label: none, example: titles }\n              - { label: \"Panels 6px apart, the pointer going through to the board between them\", example: board }\n          - label: States\n            items:\n              - { label: Scroll, example: scroll }\n              - { label: \"A panel without scroll keeps its height; the one that scrolls gives way\", example: scroll }\n          - label: Content\n            items:\n              - { label: \"Long titles truncate; the count and buttons stay\", example: titles }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves through the panels' controls in reading order, the left column first\", example: board }\n              - { label: \"A panel that scrolls scrolls with the keys once something in it has focus\", example: scroll }\n              - { label: \"The board under the columns keeps its own keys; the panels don't take them\", none: true }\n          - label: Errors\n            items:\n              - { label: \"A warning about the board, like what Claude can see is broken: an Alert in the column, raised to match\", example: problems }\n              - { label: \"A panel that can't show what it's for says why, in its title and a sentence\", example: problems }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: CanvasSidePanels\n            definition: \"Part. An aside, absolute over the board: 6px from the top, the bottom and its side, 320px wide (`w-panel`), a column with 6px gaps. It lets the pointer through; its panels take it back.\"\n          - term: CanvasSidePanel\n            definition: \"Part. A section, `rounded-md`, `bg-primary`, `material-medium`. 12px padding and 4px gaps, or none.\"\n          - term: title\n            definition: \"Prop on CanvasSidePanel. An h2 in `text-label-14-medium`, primary, that names the panel. Truncates.\"\n          - term: meta\n            definition: \"Prop on CanvasSidePanel. `text-label-12`, tertiary, tabular figures, after the title.\"\n          - term: actions\n            definition: \"Prop on CanvasSidePanel. Buttons at `size=\\\"sm\\\"` or IconButtons at the end of the title row, 4px apart.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: sides\n            level: should\n            statement: Put what the canvas is and what's on it in the left column, and what people say about it in the right one.\n          - level: should\n            statement: Keep a column to a few panels. Put the one that grows, like layers, last, and let it scroll.\n          - level: should\n            statement: Leave the middle of the board clear. Panels go in the columns; a toolbar goes at the bottom.\n          - level: should-not\n            statement: Put a panel over the board anywhere but a column. People need to know where to look.\n          - id: warnings\n            level: should\n            statement: Show a warning about the board as an Alert in the left column, under what the canvas is, not as a panel of its own.\n          - id: names\n            level: must\n            statement: Give every panel a name, with its title or a label, so people can find it with a screen reader.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Put `CanvasSidePanels` inside the board's own box, which has to be `relative`. Give each side its own `CanvasSidePanels`.\"\n          - level: must\n            refines:\n              - to: canvas-side-panel#names\n            statement: \"Pass `title` to a panel with a heading; it names the panel. Without one, pass `aria-label`.\"\n          - level: should\n            statement: \"Pass `scroll` to the panel that grows, like one with `Layers`. For a panel whose list scrolls inside it, pass `padding=\\\"none\\\"` and `className=\\\"min-h-0\\\"`, and let the list scroll.\"\n          - level: should\n            refines:\n              - to: canvas-side-panel#warnings\n            statement: \"Use `Alert` for a warning in a column, with `className=\\\"material-medium\\\"` to match the panels, `pointer-events-auto`, and a `max-h-*` with `overflow-y-auto` when it can run long.\"\n    uses:\n      - to: alert\n      - to: layers\n      - to: material.medium\n      - to: radius.md\n      - to: color.bg.primary\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
         "entries": [
           {
             "kind": "component",
-            "id": "canvas-layers",
-            "name": "Canvas layers",
-            "description": "What's on a canvas's board, as a tree. A row zooms the board to what it stands for, and a row that holds rows folds. One Tab stop; the arrow keys move through it.",
-            "metadata": {
-              "status": {
-                "status": "experimental"
-              },
-              "since": "0.2.0",
-              "group": "navigation",
-              "tags": [
-                "component"
-              ],
-              "origin": {
-                "method": "generated",
-                "author": "generated",
-                "note": "Taken out of the canvas's layers panel, which was a list of buttons, after the layers panels in Figma and Paper. Built on React Aria's Tree, so it reads as a tree with levels."
-              }
-            },
-            "sourceFiles": [
-              {
-                "platform": "react",
-                "file": "../../src/components/canvas-layers.tsx"
-              }
-            ],
-            "imports": [
-              {
-                "platform": "react",
-                "code": "import { CanvasLayer, CanvasLayers } from \"@slash-universe/internal-app\";",
-                "package": "@slash-universe/internal-app"
-              }
-            ],
-            "traits": [
-              {
-                "kind": "boolean",
-                "traitType": "variant",
-                "id": "nested",
-                "name": "Holds rows",
-                "description": "A row with rows under it, like a topic or a flow. A caret before its icon opens and folds it."
-              },
-              {
-                "kind": "boolean",
-                "traitType": "state",
-                "id": "folded",
-                "name": "Folded",
-                "description": "A row's rows are hidden. Its caret points right; open, it points down."
-              },
-              {
-                "kind": "boolean",
-                "traitType": "variant",
-                "id": "icon",
-                "name": "Icon",
-                "description": "A 16px icon for the kind of row, like a topic, a prototype or a flow."
-              },
-              {
-                "kind": "boolean",
-                "traitType": "variant",
-                "id": "index",
-                "name": "Step number",
-                "description": "A step's place in its flow, from 1, in the icon's column."
-              },
-              {
-                "kind": "boolean",
-                "traitType": "variant",
-                "id": "count",
-                "name": "Count",
-                "description": "A quiet number at the end, like how many steps a flow has."
-              },
-              {
-                "kind": "boolean",
-                "traitType": "variant",
-                "id": "meta",
-                "name": "Label meta",
-                "description": "Quiet text at the end of the label row, like \"2 topics\"."
-              }
-            ],
-            "sections": [
-              {
-                "kind": "slash.spec-tree",
-                "for": "all",
-                "title": "Spec tree",
-                "description": "Everything CanvasLayers has to support. Each case links to the example that shows it; a case without one is a gap.",
-                "items": [
-                  {
-                    "label": "Parts",
-                    "items": [
-                      {
-                        "label": "The label row, which names the tree",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Label meta",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Rows, 28px high",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Holds rows",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Icon",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Step number",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Count",
-                        "example": "canvas"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "Levels",
-                    "items": [
-                      {
-                        "label": "Top-level rows are the groups: medium, primary",
-                        "example": "levels"
-                      },
-                      {
-                        "label": "Each level sits 16px further in",
-                        "example": "levels"
-                      },
-                      {
-                        "label": "A row without a caret keeps its space, so icons line up",
-                        "example": "levels"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "States",
-                    "items": [
-                      {
-                        "label": "Hover: a fill, and the text turns primary",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Pressed: a darker fill",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Folded",
-                        "example": "folded"
-                      },
-                      {
-                        "label": "Keyboard focus: the ring just inside the row",
-                        "example": "canvas"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "Content",
-                    "items": [
-                      {
-                        "label": "Long titles truncate; the count stays",
-                        "example": "long"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "Keyboard",
-                    "items": [
-                      {
-                        "label": "Tab moves into the tree at the row last focused, and out again: one stop",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Up and Down move between rows that show",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Right opens a folded row, or moves to its first row",
-                        "example": "folded"
-                      },
-                      {
-                        "label": "Left folds an open row, or moves to the row that holds it",
-                        "example": "folded"
-                      },
-                      {
-                        "label": "Enter runs the row's action, like zooming the board, and doesn't fold it; nor does a click",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Home and End move to the first and last row",
-                        "example": "canvas"
-                      },
-                      {
-                        "label": "Typing the start of a title moves to the first row from here that starts with it",
-                        "example": "canvas"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "Errors",
-                    "items": [
-                      {
-                        "label": "A flow with no steps yet has no caret and no count",
-                        "example": "levels"
-                      },
-                      {
-                        "label": "Nothing on the board: leave CanvasLayers out, and let the board say so",
-                        "none": true
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "kind": "definitions",
-                "context": "anatomy",
-                "for": "all",
-                "title": "Anatomy",
-                "items": [
-                  {
-                    "term": "CanvasLayers",
-                    "definition": "Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width and scrolls it."
-                  },
-                  {
-                    "term": "label",
-                    "definition": "Prop on CanvasLayers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \"Layers\"."
-                  },
-                  {
-                    "term": "meta",
-                    "definition": "Prop on CanvasLayers. At the end of the label row, tabular figures."
-                  },
-                  {
-                    "term": "CanvasLayer",
-                    "definition": "Part. One row, 28px high (`h-control-sm`), `rounded-sm`. `text-label-14`, secondary; at the top level, `text-label-14-medium`, primary. 4px in at the top level, 16px more for each level under it. Hover is `bg-tertiary`, pressed `bg-muted`."
-                  },
-                  {
-                    "term": "caret",
-                    "definition": "Rendered when a row holds rows. A 16px button with a 12px bold caret in tertiary, turned down while the row is open. A row without one keeps the space."
-                  },
-                  {
-                    "term": "icon",
-                    "definition": "Prop on CanvasLayer. 16px, in the row's text color, 8px before the title."
-                  },
-                  {
-                    "term": "index",
-                    "definition": "Prop on CanvasLayer. A step's number in `text-label-12-medium`, tabular figures, centered in the icon's 16px column."
-                  },
-                  {
-                    "term": "title",
-                    "definition": "Prop on CanvasLayer. Takes the rest of the row and truncates. Typing its first letters moves to the row."
-                  },
-                  {
-                    "term": "count",
-                    "definition": "Prop on CanvasLayer. `text-label-12-medium`, tertiary, tabular figures, at the end."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "all",
-                "title": "How to use",
-                "items": [
-                  {
-                    "id": "mirror",
-                    "level": "must",
-                    "statement": "Show the board as it's laid out, in the same order. A row stands for something on the board, and its action takes people to it."
-                  },
-                  {
-                    "id": "open",
-                    "level": "should",
-                    "statement": "Start with every row open, so the whole board shows. Keep what people fold folded while they're on the page."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Use the top level for the groups, like topics, the next for what's in them, like a prototype and its flows, and the last for steps. Keep it to three levels."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Give each kind of row its own icon, and number steps from 1 in place of an icon."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Count what a row holds when it helps, like a flow's steps. Leave the count out for a single thing."
-                  },
-                  {
-                    "level": "should-not",
-                    "statement": "Put buttons in a row. A row does one thing, and its caret folds it."
-                  },
-                  {
-                    "id": "names",
-                    "level": "must",
-                    "statement": "Name the tree with its label, and give every row a title in plain words. Screen readers hear it as a tree, with each row's level and whether it's open.",
-                    "tags": [
-                      "accessibility"
-                    ]
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "agent",
-                "title": "React",
-                "items": [
-                  {
-                    "level": "must",
-                    "statement": "Nest `CanvasLayer` rows in the rows that hold them. Give each an `id` that's unique in the whole tree, like the node id it stands for on the board."
-                  },
-                  {
-                    "level": "must",
-                    "refines": [
-                      {
-                        "to": "canvas-layers#mirror"
-                      }
-                    ],
-                    "statement": "Pass `onAction` to each `CanvasLayer` for what a click or Enter does, like zooming the board to it. Leave `selectionMode` off; rows aren't picked."
-                  },
-                  {
-                    "level": "should",
-                    "refines": [
-                      {
-                        "to": "canvas-layers#open"
-                      }
-                    ],
-                    "statement": "Keep the open rows in state with `expandedKeys` and `onExpandedChange`, as every row that holds rows minus the ones folded, so a flow that shows up later starts open. For a fixed tree, `defaultExpandedKeys` is enough."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `meta` to CanvasLayers for the count of top-level rows, like \"2 topics\"."
-                  },
-                  {
-                    "level": "must-not",
-                    "refines": [
-                      {
-                        "to": "canvas-layers#names"
-                      }
-                    ],
-                    "statement": "Pass `aria-label` to CanvasLayers. The label row names the tree; pass `label` when \"Layers\" isn't right."
-                  }
-                ]
-              }
-            ],
-            "uses": [
-              {
-                "to": "radius.sm"
-              },
-              {
-                "to": "color.bg.tertiary"
-              },
-              {
-                "to": "color.bg.muted"
-              },
-              {
-                "to": "color.content.secondary"
-              },
-              {
-                "to": "color.content.tertiary"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "path": "manifest/components/canvas-panel.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: canvas-panel\n    name: Canvas panel\n    description: A card that floats over a canvas's board, in a column docked at one side. The board runs under the columns, and between panels the pointer goes through to it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Taken out of the canvas screen's left and right panels (the summary, layers and comments), after the floating panels in Figma and Paper.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/canvas-panel.tsx\n    imports:\n      - platform: react\n        code: import { CanvasPanel, CanvasPanels } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: The side of the board a column docks to. The page's own panels go left; comments go right.\n        values:\n          - id: left\n            description: The default. What the canvas is, and what's on it.\n          - id: right\n            description: What people say about it, like comments.\n      - kind: enum\n        traitType: variant\n        id: padding\n        name: Padding\n        description: The space inside a panel.\n        values:\n          - id: md\n            description: The default. 12px all round, with 4px between what's in it.\n          - id: none\n            description: For rows that reach the panel's edges, like a list of comments. The title row keeps 12px.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: A few words at the top, in medium, which name the panel.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: A quiet count after the title, like how many comments.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: Small buttons at the end of the title row.\n      - kind: boolean\n        traitType: state\n        id: scroll\n        name: Scroll\n        description: The panel shrinks and scrolls when its column runs out of room, so the panels above it stay whole.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a canvas panel has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Parts\n            items:\n              - { label: \"The column, 320px wide, 6px in from the board's edges\", example: board }\n              - { label: \"A panel: primary, medium material, rounded\", example: board }\n              - { label: Title, example: titles }\n              - { label: Meta, example: titles }\n              - { label: Actions, example: titles }\n          - label: Layout\n            items:\n              - { label: left, example: board }\n              - { label: right, example: board }\n              - { label: md, example: board }\n              - { label: none, example: titles }\n              - { label: \"Panels 6px apart, the pointer going through to the board between them\", example: board }\n          - label: States\n            items:\n              - { label: Scroll, example: scroll }\n              - { label: \"A panel without scroll keeps its height; the one that scrolls gives way\", example: scroll }\n          - label: Content\n            items:\n              - { label: \"Long titles truncate; the count and buttons stay\", example: titles }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves through the panels' controls in reading order, the left column first\", example: board }\n              - { label: \"A panel that scrolls scrolls with the keys once something in it has focus\", example: scroll }\n              - { label: \"The board under the columns keeps its own keys; the panels don't take them\", none: true }\n          - label: Errors\n            items:\n              - { label: \"A warning about the board, like what Claude can see is broken: an Alert in the column, raised to match\", example: problems }\n              - { label: \"A panel that can't show what it's for says why, in its title and a sentence\", example: problems }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: CanvasPanels\n            definition: \"Part. An aside, absolute over the board: 6px from the top, the bottom and its side, 320px wide (`w-panel`), a column with 6px gaps. It lets the pointer through; its panels take it back.\"\n          - term: CanvasPanel\n            definition: \"Part. A section, `rounded-md`, `bg-primary`, `material-medium`. 12px padding and 4px gaps, or none.\"\n          - term: title\n            definition: \"Prop on CanvasPanel. An h2 in `text-label-14-medium`, primary, that names the panel. Truncates.\"\n          - term: meta\n            definition: \"Prop on CanvasPanel. `text-label-12`, tertiary, tabular figures, after the title.\"\n          - term: actions\n            definition: \"Prop on CanvasPanel. Buttons at `size=\\\"sm\\\"` or IconButtons at the end of the title row, 4px apart.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: sides\n            level: should\n            statement: Put what the canvas is and what's on it in the left column, and what people say about it in the right one.\n          - level: should\n            statement: Keep a column to a few panels. Put the one that grows, like layers, last, and let it scroll.\n          - level: should\n            statement: Leave the middle of the board clear. Panels go in the columns; a toolbar goes at the bottom.\n          - level: should-not\n            statement: Put a panel over the board anywhere but a column. People need to know where to look.\n          - id: warnings\n            level: should\n            statement: Show a warning about the board as an Alert in the left column, under what the canvas is, not as a panel of its own.\n          - id: names\n            level: must\n            statement: Give every panel a name, with its title or a label, so people can find it with a screen reader.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Put `CanvasPanels` inside the board's own box, which has to be `relative`. Give each side its own `CanvasPanels`.\"\n          - level: must\n            refines:\n              - to: canvas-panel#names\n            statement: \"Pass `title` to a panel with a heading; it names the panel. Without one, pass `aria-label`.\"\n          - level: should\n            statement: \"Pass `scroll` to the panel that grows, like one with `CanvasLayers`. For a panel whose list scrolls inside it, pass `padding=\\\"none\\\"` and `className=\\\"min-h-0\\\"`, and let the list scroll.\"\n          - level: should\n            refines:\n              - to: canvas-panel#warnings\n            statement: \"Use `Alert` for a warning in a column, with `className=\\\"material-medium\\\"` to match the panels, `pointer-events-auto`, and a `max-h-*` with `overflow-y-auto` when it can run long.\"\n    uses:\n      - to: alert\n      - to: canvas-layers\n      - to: material.medium\n      - to: radius.md\n      - to: color.bg.primary\n",
-      "doc": {
-        "schemaVersion": "0.23.1",
-        "name": "Internal app",
-        "entries": [
-          {
-            "kind": "component",
-            "id": "canvas-panel",
-            "name": "Canvas panel",
+            "id": "canvas-side-panel",
+            "name": "Canvas side panel",
             "description": "A card that floats over a canvas's board, in a column docked at one side. The board runs under the columns, and between panels the pointer goes through to it.",
             "metadata": {
               "status": {
@@ -3716,13 +3348,13 @@
             "sourceFiles": [
               {
                 "platform": "react",
-                "file": "../../src/components/canvas-panel.tsx"
+                "file": "../../src/components/canvas-side-panel.tsx"
               }
             ],
             "imports": [
               {
                 "platform": "react",
-                "code": "import { CanvasPanel, CanvasPanels } from \"@slash-universe/internal-app\";",
+                "code": "import { CanvasSidePanel, CanvasSidePanels } from \"@slash-universe/internal-app\";",
                 "package": "@slash-universe/internal-app"
               }
             ],
@@ -3795,7 +3427,7 @@
                 "kind": "slash.spec-tree",
                 "for": "all",
                 "title": "Spec tree",
-                "description": "Everything a canvas panel has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "description": "Everything a canvas side panel has to support. Each case links to the example that shows it; a case without one is a gap.",
                 "items": [
                   {
                     "label": "Parts",
@@ -3908,24 +3540,24 @@
                 "title": "Anatomy",
                 "items": [
                   {
-                    "term": "CanvasPanels",
+                    "term": "CanvasSidePanels",
                     "definition": "Part. An aside, absolute over the board: 6px from the top, the bottom and its side, 320px wide (`w-panel`), a column with 6px gaps. It lets the pointer through; its panels take it back."
                   },
                   {
-                    "term": "CanvasPanel",
+                    "term": "CanvasSidePanel",
                     "definition": "Part. A section, `rounded-md`, `bg-primary`, `material-medium`. 12px padding and 4px gaps, or none."
                   },
                   {
                     "term": "title",
-                    "definition": "Prop on CanvasPanel. An h2 in `text-label-14-medium`, primary, that names the panel. Truncates."
+                    "definition": "Prop on CanvasSidePanel. An h2 in `text-label-14-medium`, primary, that names the panel. Truncates."
                   },
                   {
                     "term": "meta",
-                    "definition": "Prop on CanvasPanel. `text-label-12`, tertiary, tabular figures, after the title."
+                    "definition": "Prop on CanvasSidePanel. `text-label-12`, tertiary, tabular figures, after the title."
                   },
                   {
                     "term": "actions",
-                    "definition": "Prop on CanvasPanel. Buttons at `size=\"sm\"` or IconButtons at the end of the title row, 4px apart."
+                    "definition": "Prop on CanvasSidePanel. Buttons at `size=\"sm\"` or IconButtons at the end of the title row, 4px apart."
                   }
                 ]
               },
@@ -3973,26 +3605,26 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Put `CanvasPanels` inside the board's own box, which has to be `relative`. Give each side its own `CanvasPanels`."
+                    "statement": "Put `CanvasSidePanels` inside the board's own box, which has to be `relative`. Give each side its own `CanvasSidePanels`."
                   },
                   {
                     "level": "must",
                     "refines": [
                       {
-                        "to": "canvas-panel#names"
+                        "to": "canvas-side-panel#names"
                       }
                     ],
                     "statement": "Pass `title` to a panel with a heading; it names the panel. Without one, pass `aria-label`."
                   },
                   {
                     "level": "should",
-                    "statement": "Pass `scroll` to the panel that grows, like one with `CanvasLayers`. For a panel whose list scrolls inside it, pass `padding=\"none\"` and `className=\"min-h-0\"`, and let the list scroll."
+                    "statement": "Pass `scroll` to the panel that grows, like one with `Layers`. For a panel whose list scrolls inside it, pass `padding=\"none\"` and `className=\"min-h-0\"`, and let the list scroll."
                   },
                   {
                     "level": "should",
                     "refines": [
                       {
-                        "to": "canvas-panel#warnings"
+                        "to": "canvas-side-panel#warnings"
                       }
                     ],
                     "statement": "Use `Alert` for a warning in a column, with `className=\"material-medium\"` to match the panels, `pointer-events-auto`, and a `max-h-*` with `overflow-y-auto` when it can run long."
@@ -4005,7 +3637,7 @@
                 "to": "alert"
               },
               {
-                "to": "canvas-layers"
+                "to": "layers"
               },
               {
                 "to": "material.medium"
@@ -9015,6 +8647,374 @@
             "alternatives": [
               {
                 "to": "tooltip"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/layers.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: layers\n    name: Layers\n    description: What's on a canvas's board, as a tree. A row zooms the board to what it stands for, and a row that holds rows folds. One Tab stop; the arrow keys move through it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Taken out of the canvas's layers panel, which was a list of buttons, after the layers panels in Figma and Paper. Built on React Aria's Tree, so it reads as a tree with levels.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/layers.tsx\n    imports:\n      - platform: react\n        code: import { Layer, Layers } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: nested\n        name: Holds rows\n        description: A row with rows under it, like a topic or a flow. A caret before its icon opens and folds it.\n      - kind: boolean\n        traitType: state\n        id: folded\n        name: Folded\n        description: A row's rows are hidden. Its caret points right; open, it points down.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon for the kind of row, like a topic, a prototype or a flow.\n      - kind: boolean\n        traitType: variant\n        id: index\n        name: Step number\n        description: A step's place in its flow, from 1, in the icon's column.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A quiet number at the end, like how many steps a flow has.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Label meta\n        description: Quiet text at the end of the label row, like \"2 topics\".\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything Layers has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Parts\n            items:\n              - { label: \"The label row, which names the tree\", example: canvas }\n              - { label: Label meta, example: canvas }\n              - { label: \"Rows, 28px high\", example: canvas }\n              - { label: Holds rows, example: canvas }\n              - { label: Icon, example: canvas }\n              - { label: Step number, example: canvas }\n              - { label: Count, example: canvas }\n          - label: Levels\n            items:\n              - { label: \"Top-level rows are the groups: medium, primary\", example: levels }\n              - { label: \"Each level sits 16px further in\", example: levels }\n              - { label: \"A row without a caret keeps its space, so icons line up\", example: levels }\n          - label: States\n            items:\n              - { label: \"Hover: a fill, and the text turns primary\", example: canvas }\n              - { label: \"Pressed: a darker fill\", example: canvas }\n              - { label: Folded, example: folded }\n              - { label: \"Keyboard focus: the ring just inside the row\", example: canvas }\n          - label: Content\n            items:\n              - { label: \"Long titles truncate; the count stays\", example: long }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves into the tree at the row last focused, and out again: one stop\", example: canvas }\n              - { label: \"Up and Down move between rows that show\", example: canvas }\n              - { label: \"Right opens a folded row, or moves to its first row\", example: folded }\n              - { label: \"Left folds an open row, or moves to the row that holds it\", example: folded }\n              - { label: \"Enter runs the row's action, like zooming the board, and doesn't fold it; nor does a click\", example: canvas }\n              - { label: \"Home and End move to the first and last row\", example: canvas }\n              - { label: \"Typing the start of a title moves to the first row from here that starts with it\", example: canvas }\n          - label: Errors\n            items:\n              - { label: \"A flow with no steps yet has no caret and no count\", example: levels }\n              - { label: \"Nothing on the board: leave Layers out, and let the board say so\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: Layers\n            definition: \"Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width and scrolls it.\"\n          - term: label\n            definition: \"Prop on Layers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \\\"Layers\\\".\"\n          - term: meta\n            definition: \"Prop on Layers. At the end of the label row, tabular figures.\"\n          - term: Layer\n            definition: \"Part. One row, 28px high (`h-control-sm`), `rounded-sm`. `text-label-14`, secondary; at the top level, `text-label-14-medium`, primary. 4px in at the top level, 16px more for each level under it. Hover is `bg-tertiary`, pressed `bg-muted`.\"\n          - term: caret\n            definition: \"Rendered when a row holds rows. A 16px button with a 12px bold caret in tertiary, turned down while the row is open. A row without one keeps the space.\"\n          - term: icon\n            definition: \"Prop on Layer. 16px, in the row's text color, 8px before the title.\"\n          - term: index\n            definition: \"Prop on Layer. A step's number in `text-label-12-medium`, tabular figures, centered in the icon's 16px column.\"\n          - term: title\n            definition: \"Prop on Layer. Takes the rest of the row and truncates. Typing its first letters moves to the row.\"\n          - term: count\n            definition: \"Prop on Layer. `text-label-12-medium`, tertiary, tabular figures, at the end.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: mirror\n            level: must\n            statement: Show the board as it's laid out, in the same order. A row stands for something on the board, and its action takes people to it.\n          - id: open\n            level: should\n            statement: Start with every row open, so the whole board shows. Keep what people fold folded while they're on the page.\n          - level: should\n            statement: Use the top level for the groups, like topics, the next for what's in them, like a prototype and its flows, and the last for steps. Keep it to three levels.\n          - level: should\n            statement: Give each kind of row its own icon, and number steps from 1 in place of an icon.\n          - level: should\n            statement: Count what a row holds when it helps, like a flow's steps. Leave the count out for a single thing.\n          - level: should-not\n            statement: Put buttons in a row. A row does one thing, and its caret folds it.\n          - id: names\n            level: must\n            statement: Name the tree with its label, and give every row a title in plain words. Screen readers hear it as a tree, with each row's level and whether it's open.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Nest `Layer` rows in the rows that hold them. Give each an `id` that's unique in the whole tree, like the node id it stands for on the board.\"\n          - level: must\n            refines:\n              - to: layers#mirror\n            statement: \"Pass `onAction` to each `Layer` for what a click or Enter does, like zooming the board to it. Leave `selectionMode` off; rows aren't picked.\"\n          - level: should\n            refines:\n              - to: layers#open\n            statement: \"Keep the open rows in state with `expandedKeys` and `onExpandedChange`, as every row that holds rows minus the ones folded, so a flow that shows up later starts open. For a fixed tree, `defaultExpandedKeys` is enough.\"\n          - level: should\n            statement: \"Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `meta` to Layers for the count of top-level rows, like \\\"2 topics\\\".\"\n          - level: must-not\n            refines:\n              - to: layers#names\n            statement: \"Pass `aria-label` to Layers. The label row names the tree; pass `label` when \\\"Layers\\\" isn't right.\"\n    uses:\n      - to: radius.sm\n      - to: color.bg.tertiary\n      - to: color.bg.muted\n      - to: color.content.secondary\n      - to: color.content.tertiary\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "layers",
+            "name": "Layers",
+            "description": "What's on a canvas's board, as a tree. A row zooms the board to what it stands for, and a row that holds rows folds. One Tab stop; the arrow keys move through it.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "navigation",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Taken out of the canvas's layers panel, which was a list of buttons, after the layers panels in Figma and Paper. Built on React Aria's Tree, so it reads as a tree with levels."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/layers.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Layer, Layers } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "nested",
+                "name": "Holds rows",
+                "description": "A row with rows under it, like a topic or a flow. A caret before its icon opens and folds it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "folded",
+                "name": "Folded",
+                "description": "A row's rows are hidden. Its caret points right; open, it points down."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "A 16px icon for the kind of row, like a topic, a prototype or a flow."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "index",
+                "name": "Step number",
+                "description": "A step's place in its flow, from 1, in the icon's column."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "count",
+                "name": "Count",
+                "description": "A quiet number at the end, like how many steps a flow has."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Label meta",
+                "description": "Quiet text at the end of the label row, like \"2 topics\"."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything Layers has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "The label row, which names the tree",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Label meta",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Rows, 28px high",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Holds rows",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Icon",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Step number",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Count",
+                        "example": "canvas"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Levels",
+                    "items": [
+                      {
+                        "label": "Top-level rows are the groups: medium, primary",
+                        "example": "levels"
+                      },
+                      {
+                        "label": "Each level sits 16px further in",
+                        "example": "levels"
+                      },
+                      {
+                        "label": "A row without a caret keeps its space, so icons line up",
+                        "example": "levels"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover: a fill, and the text turns primary",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Pressed: a darker fill",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Folded",
+                        "example": "folded"
+                      },
+                      {
+                        "label": "Keyboard focus: the ring just inside the row",
+                        "example": "canvas"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Long titles truncate; the count stays",
+                        "example": "long"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves into the tree at the row last focused, and out again: one stop",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Up and Down move between rows that show",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Right opens a folded row, or moves to its first row",
+                        "example": "folded"
+                      },
+                      {
+                        "label": "Left folds an open row, or moves to the row that holds it",
+                        "example": "folded"
+                      },
+                      {
+                        "label": "Enter runs the row's action, like zooming the board, and doesn't fold it; nor does a click",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Home and End move to the first and last row",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Typing the start of a title moves to the first row from here that starts with it",
+                        "example": "canvas"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "A flow with no steps yet has no caret and no count",
+                        "example": "levels"
+                      },
+                      {
+                        "label": "Nothing on the board: leave Layers out, and let the board say so",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "Layers",
+                    "definition": "Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width and scrolls it."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Prop on Layers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \"Layers\"."
+                  },
+                  {
+                    "term": "meta",
+                    "definition": "Prop on Layers. At the end of the label row, tabular figures."
+                  },
+                  {
+                    "term": "Layer",
+                    "definition": "Part. One row, 28px high (`h-control-sm`), `rounded-sm`. `text-label-14`, secondary; at the top level, `text-label-14-medium`, primary. 4px in at the top level, 16px more for each level under it. Hover is `bg-tertiary`, pressed `bg-muted`."
+                  },
+                  {
+                    "term": "caret",
+                    "definition": "Rendered when a row holds rows. A 16px button with a 12px bold caret in tertiary, turned down while the row is open. A row without one keeps the space."
+                  },
+                  {
+                    "term": "icon",
+                    "definition": "Prop on Layer. 16px, in the row's text color, 8px before the title."
+                  },
+                  {
+                    "term": "index",
+                    "definition": "Prop on Layer. A step's number in `text-label-12-medium`, tabular figures, centered in the icon's 16px column."
+                  },
+                  {
+                    "term": "title",
+                    "definition": "Prop on Layer. Takes the rest of the row and truncates. Typing its first letters moves to the row."
+                  },
+                  {
+                    "term": "count",
+                    "definition": "Prop on Layer. `text-label-12-medium`, tertiary, tabular figures, at the end."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "mirror",
+                    "level": "must",
+                    "statement": "Show the board as it's laid out, in the same order. A row stands for something on the board, and its action takes people to it."
+                  },
+                  {
+                    "id": "open",
+                    "level": "should",
+                    "statement": "Start with every row open, so the whole board shows. Keep what people fold folded while they're on the page."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use the top level for the groups, like topics, the next for what's in them, like a prototype and its flows, and the last for steps. Keep it to three levels."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give each kind of row its own icon, and number steps from 1 in place of an icon."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Count what a row holds when it helps, like a flow's steps. Leave the count out for a single thing."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put buttons in a row. A row does one thing, and its caret folds it."
+                  },
+                  {
+                    "id": "names",
+                    "level": "must",
+                    "statement": "Name the tree with its label, and give every row a title in plain words. Screen readers hear it as a tree, with each row's level and whether it's open.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Nest `Layer` rows in the rows that hold them. Give each an `id` that's unique in the whole tree, like the node id it stands for on the board."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "layers#mirror"
+                      }
+                    ],
+                    "statement": "Pass `onAction` to each `Layer` for what a click or Enter does, like zooming the board to it. Leave `selectionMode` off; rows aren't picked."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "layers#open"
+                      }
+                    ],
+                    "statement": "Keep the open rows in state with `expandedKeys` and `onExpandedChange`, as every row that holds rows minus the ones folded, so a flow that shows up later starts open. For a fixed tree, `defaultExpandedKeys` is enough."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `meta` to Layers for the count of top-level rows, like \"2 topics\"."
+                  },
+                  {
+                    "level": "must-not",
+                    "refines": [
+                      {
+                        "to": "layers#names"
+                      }
+                    ],
+                    "statement": "Pass `aria-label` to Layers. The label row names the tree; pass `label` when \"Layers\" isn't right."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "color.bg.tertiary"
+              },
+              {
+                "to": "color.bg.muted"
+              },
+              {
+                "to": "color.content.secondary"
+              },
+              {
+                "to": "color.content.tertiary"
               }
             ]
           }
@@ -17827,7 +17827,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-frame.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-layers.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/meter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/pagination.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/tables-of-records.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-frame.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-side-panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/layers.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/meter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/pagination.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/tables-of-records.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -17984,12 +17984,7 @@
             "role": "component"
           },
           {
-            "href": "./components/canvas-layers.dsds.yaml",
-            "rel": "file",
-            "role": "component"
-          },
-          {
-            "href": "./components/canvas-panel.dsds.yaml",
+            "href": "./components/canvas-side-panel.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
@@ -18080,6 +18075,11 @@
           },
           {
             "href": "./components/kbd.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/layers.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
