@@ -2,8 +2,8 @@
   "system": "@slash-universe/internal-app",
   "version": "0.1.0",
   "unreleased": {
-    "next": "1.0.0",
-    "bump": "major",
+    "next": "0.2.0",
+    "bump": "minor",
     "changes": [
       {
         "bump": "minor",
@@ -151,7 +151,7 @@
         "text": "A new component that picks one of a few options in a form, all in view, under a legend."
       },
       {
-        "bump": "major",
+        "bump": "minor",
         "names": [
           "Canvas toolbar",
           "Playground"
