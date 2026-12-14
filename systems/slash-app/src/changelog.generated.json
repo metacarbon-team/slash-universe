@@ -43,6 +43,21 @@
       {
         "bump": "minor",
         "names": [
+          "Date picker",
+          "Input"
+        ],
+        "text": "A field for a date or a range, typed a part at a time or picked from a Calendar, with presets; Input.Label has an id for it to point at."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Filter pill"
+        ],
+        "text": "Slash's quick filters above a table, for a list, a search, a date range and the sort."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Combobox"
         ],
         "text": "Pick from a long list by typing, single or multiple with the picks as Badges, with groups and empty text."
@@ -119,6 +134,13 @@
           "Breadcrumbs"
         ],
         "text": "Where a page sits, as links back up, with an icon box on the first crumb; a page title is a trail of one."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Calendar"
+        ],
+        "text": "A month of days to pick a date or a range from, in Slash's gold."
       },
       {
         "bump": "minor",

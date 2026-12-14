@@ -1734,6 +1734,371 @@
       }
     },
     {
+      "path": "manifest/components/calendar.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: calendar\n    name: Calendar\n    description: A month of days to pick a date from, or a range of dates. Date picker opens one under a field; use Calendar alone when the month stays on screen, like a filter beside a list.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the calendar in Slash's date picker (its calendar grid and cells), built from scratch on React Aria's\n          Calendar and RangeCalendar. Drift: the month's name is plain text between Previous and Next, without Slash's\n          month and year menus; days of other months are a step quieter and can't be picked, and with two months they\n          don't show, so no day shows twice; today has a dot under its number, which Slash doesn't mark; a range's band\n          rounds where a week starts or ends; days before min, after max and unavailable days all take the disabled text\n          and a strike, with no opacity; keyboard focus is the system's ring. Dates are ISO strings in and out, not\n          date objects, and days read in US English, Sunday first.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/calendar.tsx\n    imports:\n      - platform: react\n        code: import { Calendar } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: range\n        name: Range\n        description: Pick a start and an end. The ends take the gold fill and a light gold band runs between them.\n      - kind: boolean\n        traitType: variant\n        id: two-months\n        name: Two months\n        description: Two months side by side, 24px apart, with Previous over the first and Next over the last, for a range that runs into the next month.\n      - kind: boolean\n        traitType: state\n        id: today\n        name: Today\n        description: A 4px dot under the number, in the text's color, so it shows on a pick too.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A day takes the interactive hover wash, and a lighter one while pressed. A picked day takes the gold hover fill.\n      - kind: boolean\n        traitType: state\n        id: selected\n        name: Selected\n        description: The picked day, or a range's ends, in Slash's gold fill.\n      - kind: boolean\n        traitType: state\n        id: outside-month\n        name: Days of other months\n        description: The last and next month's days that fill the first and last week, in the subtle text color. They can't be picked.\n      - kind: boolean\n        traitType: state\n        id: unavailable\n        name: Unavailable days\n        description: The disabled text, struck through. The arrow keys still reach them, so screen readers say they can't be picked.\n      - kind: boolean\n        traitType: state\n        id: out-of-range\n        name: Before min or after max\n        description: The disabled text, struck through. Previous and Next stop at the months of min and max.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's gold ring, 1px out from the day.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The whole calendar at half opacity; nothing can be picked or reached.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: A single date, example: date }\n              - { label: Range, example: range }\n              - { label: Two months, example: range }\n          - label: Content\n            items:\n              - { label: \"The month's name, between Previous and Next\", example: date }\n              - { label: \"Weekday initials, Sunday first\", example: date }\n              - { label: Days of other months, example: date }\n          - label: States\n            items:\n              - { label: Today, example: date }\n              - { label: Hover, example: date }\n              - { label: Selected, example: date }\n              - { label: \"A range's ends and band\", example: range }\n              - { label: Unavailable days, example: limits }\n              - { label: Before min or after max, example: limits }\n              - { label: Keyboard focus, example: date }\n              - { label: Disabled, example: limits }\n          - label: Keyboard\n            items:\n              - { label: \"Left and Right move a day, Up and Down a week\", example: date }\n              - { label: \"Page Up and Page Down move a month; with Shift, a year\", example: date }\n              - { label: Home and End go to the start and end of the week, example: date }\n              - { label: Enter or Space picks the day, example: date }\n              - { label: \"In a range, the first pick starts it and the second ends it\", example: range }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: header\n            definition: \"The month and year, body medium, between Previous and Next: ghost icon buttons, 32px, over the first and last columns, with a 16px caret.\"\n          - term: weekdays\n            definition: \"Body regular, neutral subtle, one per 32px column.\"\n          - term: day\n            definition: \"A 32px square, 4px corners, body regular, neutral prominent, tabular figures. Weeks sit 4px apart; days in a week touch.\"\n          - term: today\n            definition: \"A 4px dot, 4px from the day's bottom edge, in the day's text color.\"\n          - term: selected\n            definition: \"Accent prominent active fill (gold), accent prominent text; the accent prominent hover fill on hover.\"\n          - term: band\n            definition: \"In a range, the accent subtle fill behind the days between the ends and behind each end's inner half, rounded where a week starts or ends.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a calendar when the month stays on screen, like a filter beside a list of transactions. For a date in a form, use a date picker, which people can also type into.\n          - id: name\n            level: must\n            statement: Give it an accessible name that says what the date is for, like \"Due date\". Screen readers hear it with the month.\n            tags: [accessibility]\n          - id: limits\n            level: should\n            statement: Set the earliest and latest dates that make sense, like no payment date in the past, and mark days that can't be picked, like bank holidays. Say why nearby.\n          - level: should\n            statement: Show two months for a range that often runs into the next month, like a statement period.\n          - level: should-not\n            statement: Use a calendar for a date far in the past or future, like a date of birth. People would page through many months; use a date picker and type it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Pass dates as ISO strings, like `\\\"2026-12-18\\\"`, and a range as `{ start, end }`. `onValueChange` gives them back the same way.\"\n          - level: must\n            refines:\n              - to: calendar#name\n            statement: \"Pass `aria-label`, like `aria-label=\\\"Due date\\\"`.\"\n          - level: should\n            statement: \"For a range, pass `range`, and `value` or `defaultValue` as `{ start, end }`. Add `months={2}` when a range often runs into the next month.\"\n          - level: should\n            refines:\n              - to: calendar#limits\n            statement: \"Pass `min` and `max` for the earliest and latest dates, and `unavailable` for days that can't be picked: a list, like `[\\\"2026-12-25\\\"]`, or a test, like `(date) => holidays.includes(date)`.\"\n    uses:\n      - to: icon-button\n      - to: color.bg.accent.prominent.active\n      - to: color.bg.accent.subtle.default\n      - to: color.bg.interactive.neutral.normal.hover\n      - to: color.content.neutral.subtle.default\n      - to: color.content.neutral.normal.disabled\n      - to: typography.body.regular\n      - to: typography.body.medium\n      - to: radius.xs\n      - to: color.focus\n    alternatives:\n      - to: date-picker\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "calendar",
+            "name": "Calendar",
+            "description": "A month of days to pick a date from, or a range of dates. Date picker opens one under a field; use Calendar alone when the month stays on screen, like a filter beside a list.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows the calendar in Slash's date picker (its calendar grid and cells), built from scratch on React Aria's Calendar and RangeCalendar. Drift: the month's name is plain text between Previous and Next, without Slash's month and year menus; days of other months are a step quieter and can't be picked, and with two months they don't show, so no day shows twice; today has a dot under its number, which Slash doesn't mark; a range's band rounds where a week starts or ends; days before min, after max and unavailable days all take the disabled text and a strike, with no opacity; keyboard focus is the system's ring. Dates are ISO strings in and out, not date objects, and days read in US English, Sunday first."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/calendar.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Calendar } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "range",
+                "name": "Range",
+                "description": "Pick a start and an end. The ends take the gold fill and a light gold band runs between them."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "two-months",
+                "name": "Two months",
+                "description": "Two months side by side, 24px apart, with Previous over the first and Next over the last, for a range that runs into the next month."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "today",
+                "name": "Today",
+                "description": "A 4px dot under the number, in the text's color, so it shows on a pick too."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A day takes the interactive hover wash, and a lighter one while pressed. A picked day takes the gold hover fill."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "selected",
+                "name": "Selected",
+                "description": "The picked day, or a range's ends, in Slash's gold fill."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "outside-month",
+                "name": "Days of other months",
+                "description": "The last and next month's days that fill the first and last week, in the subtle text color. They can't be picked."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "unavailable",
+                "name": "Unavailable days",
+                "description": "The disabled text, struck through. The arrow keys still reach them, so screen readers say they can't be picked."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "out-of-range",
+                "name": "Before min or after max",
+                "description": "The disabled text, struck through. Previous and Next stop at the months of min and max."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The system's gold ring, 1px out from the day."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "The whole calendar at half opacity; nothing can be picked or reached."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "A single date",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Range",
+                        "example": "range"
+                      },
+                      {
+                        "label": "Two months",
+                        "example": "range"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "The month's name, between Previous and Next",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Weekday initials, Sunday first",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Days of other months",
+                        "example": "date"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Today",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Hover",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Selected",
+                        "example": "date"
+                      },
+                      {
+                        "label": "A range's ends and band",
+                        "example": "range"
+                      },
+                      {
+                        "label": "Unavailable days",
+                        "example": "limits"
+                      },
+                      {
+                        "label": "Before min or after max",
+                        "example": "limits"
+                      },
+                      {
+                        "label": "Keyboard focus",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "limits"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Left and Right move a day, Up and Down a week",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Page Up and Page Down move a month; with Shift, a year",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Home and End go to the start and end of the week",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Enter or Space picks the day",
+                        "example": "date"
+                      },
+                      {
+                        "label": "In a range, the first pick starts it and the second ends it",
+                        "example": "range"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "header",
+                    "definition": "The month and year, body medium, between Previous and Next: ghost icon buttons, 32px, over the first and last columns, with a 16px caret."
+                  },
+                  {
+                    "term": "weekdays",
+                    "definition": "Body regular, neutral subtle, one per 32px column."
+                  },
+                  {
+                    "term": "day",
+                    "definition": "A 32px square, 4px corners, body regular, neutral prominent, tabular figures. Weeks sit 4px apart; days in a week touch."
+                  },
+                  {
+                    "term": "today",
+                    "definition": "A 4px dot, 4px from the day's bottom edge, in the day's text color."
+                  },
+                  {
+                    "term": "selected",
+                    "definition": "Accent prominent active fill (gold), accent prominent text; the accent prominent hover fill on hover."
+                  },
+                  {
+                    "term": "band",
+                    "definition": "In a range, the accent subtle fill behind the days between the ends and behind each end's inner half, rounded where a week starts or ends."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a calendar when the month stays on screen, like a filter beside a list of transactions. For a date in a form, use a date picker, which people can also type into."
+                  },
+                  {
+                    "id": "name",
+                    "level": "must",
+                    "statement": "Give it an accessible name that says what the date is for, like \"Due date\". Screen readers hear it with the month.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "id": "limits",
+                    "level": "should",
+                    "statement": "Set the earliest and latest dates that make sense, like no payment date in the past, and mark days that can't be picked, like bank holidays. Say why nearby."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show two months for a range that often runs into the next month, like a statement period."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a calendar for a date far in the past or future, like a date of birth. People would page through many months; use a date picker and type it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Pass dates as ISO strings, like `\"2026-12-18\"`, and a range as `{ start, end }`. `onValueChange` gives them back the same way."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "calendar#name"
+                      }
+                    ],
+                    "statement": "Pass `aria-label`, like `aria-label=\"Due date\"`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a range, pass `range`, and `value` or `defaultValue` as `{ start, end }`. Add `months={2}` when a range often runs into the next month."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "calendar#limits"
+                      }
+                    ],
+                    "statement": "Pass `min` and `max` for the earliest and latest dates, and `unavailable` for days that can't be picked: a list, like `[\"2026-12-25\"]`, or a test, like `(date) => holidays.includes(date)`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "color.bg.accent.prominent.active"
+              },
+              {
+                "to": "color.bg.accent.subtle.default"
+              },
+              {
+                "to": "color.bg.interactive.neutral.normal.hover"
+              },
+              {
+                "to": "color.content.neutral.subtle.default"
+              },
+              {
+                "to": "color.content.neutral.normal.disabled"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.body.medium"
+              },
+              {
+                "to": "radius.xs"
+              },
+              {
+                "to": "color.focus"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "date-picker"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/checkbox.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: checkbox\n    name: Checkbox\n    description: A box to turn something on or off, like a setting or a row to act on. Checkbox.Root is the row, a label that toggles the box; Checkbox.Control is the box, which also stands alone in a table.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's checkbox and the label row around it in its UI kit, built from scratch on Base UI's Checkbox.\n          Drift: the row and its box are Checkbox.Root and Checkbox.Control, with Label and Description parts for the\n          text; hovering anywhere on the row hovers the box; a mixed state shows a minus; the check and the minus are\n          Phosphor's, in bold; focus uses the system's focus ring instead of an accent outline. A box inside a menu item\n          isn't here yet, and neither are Radio and Switch.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/checkbox.tsx\n    imports:\n      - platform: react\n        code: import { Checkbox } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: checked\n        name: Checked\n        description: Whether the box is on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.\n        values:\n          - id: unchecked\n            description: The default. A neutral box with a border.\n          - id: checked\n            description: Slash's gold, with a check.\n          - id: indeterminate\n            description: Gold, with a minus. Some of what it stands for is on, like a header box when some rows are picked.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Checkbox.Label beside the box, in a Checkbox.Root. Clicking it toggles the box.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: Checkbox.Description under the label, in the subtle text color.\n      - kind: boolean\n        traitType: variant\n        id: standalone\n        name: Standalone\n        description: Checkbox.Control on its own, with an aria-label, like in a table row.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border; hovering the row hovers the box.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The system's gold focus ring, from the keyboard only.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, no shadow, and a dimmed label. Set on Checkbox.Root or on the control.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Checked\n            items:\n              - { label: unchecked, example: states }\n              - { label: checked, example: states }\n              - { label: indeterminate, example: states }\n          - label: Parts\n            items:\n              - { label: Label, example: labels }\n              - { label: Description, example: labels }\n              - { label: Standalone, example: in-a-table }\n          - label: States\n            items:\n              - { label: Hover, example: labels }\n              - { label: Focus, example: labels }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - { label: Tab to the box, example: labels }\n              - { label: Space toggles it, example: labels }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Checkbox.Root: a label, in two columns with an 8px gap. Clicking anywhere on it toggles the box.\"\n          - term: control\n            definition: \"Checkbox.Control: a 14px box with 4px corners, a 1px border and a small shadow. Neutral normal off, accent bold on.\"\n          - term: indicator\n            definition: A bold check, or a minus when mixed, 12px.\n          - term: label\n            definition: \"Checkbox.Label: body regular, neutral prominent.\"\n          - term: description\n            definition: \"Checkbox.Description: caption regular, neutral subtle, under the label.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: always-named\n            level: must\n            statement: Give every box a name, with Checkbox.Label, or with an aria-label when it stands alone, like Select Figma invoice in a table row.\n            tags: [accessibility]\n          - level: should\n            statement: Write the label as what turns on, like Email me when a request needs approval, not as a question.\n          - level: should\n            statement: Use a checkbox for a choice that takes effect when the form is saved, and for picking rows to act on together.\n          - level: should\n            statement: Show a header box as mixed when some rows are picked; clicking it picks them all.\n          - level: should-not\n            statement: Use a checkbox to pick one of several. That's a Select, or a radio group once there is one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: checkbox#always-named\n            statement: \"Write a labelled box as `<Checkbox.Root><Checkbox.Control /><Checkbox.Label>…</Checkbox.Label></Checkbox.Root>`, and a box alone as `<Checkbox.Control aria-label=\\\"…\\\" />`.\"\n          - level: should\n            statement: \"Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. For a mixed header box, pass `indeterminate` along with `checked`.\"\n          - level: should\n            statement: \"In a clickable table row, stop the click on the box from opening the row: wrap it in `<span onClick={(e) => e.stopPropagation()}>`.\"\n    uses:\n      - to: color.bg.neutral.normal.default\n      - to: color.bg.accent.bold.default\n      - to: color.border.accent.bolder.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.xs\n      - to: shadow.sm\n",
       "doc": {
@@ -2636,6 +3001,395 @@
       }
     },
     {
+      "path": "manifest/components/date-picker.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: date-picker\n    name: Date picker\n    description: A field for a date, like a bill's due date. People type it a part at a time, or pick it from a Calendar that opens under the field. With range, a start and an end, and presets like Last 30 days beside the calendar. In an Input.Root it takes the field's label, size and state.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's date picker (Input's date field and its calendar popover), built from scratch on React Aria's\n          DatePicker and DateRangePicker, with Base UI's Popover for the calendar. Drift: it's one component that goes in\n          an Input.Root, like Select, instead of a field with its own root and label; the calendar opens from a button at\n          the field's end, as far in from the right as from the top and bottom, rather than from a click anywhere on the\n          field, so clicking a part to type in it never opens it; a date out of range shows its message under the field,\n          not in a tooltip behind a warning icon; the range's start and end share one field, and presets sit in a\n          column beside its two months. Slash's modes (is, between, on or after, on or before) aren't here yet. Dates are\n          ISO strings in and out, as Calendar's.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/date-picker.tsx\n    imports:\n      - platform: react\n        code: import { DatePicker, Input } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: range\n        name: Range\n        description: A start and an end in one field, with a dash between them. The calendar shows two months.\n      - kind: boolean\n        traitType: variant\n        id: presets\n        name: Presets\n        description: Quick picks in a column beside the calendar, like Last 30 days. The one that matches the value is filled.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Input's heights, from the Input.Root around it or the size prop.\n        values:\n          - id: regular\n            description: 40px. The default.\n          - id: sm\n            description: 32px, in a toolbar.\n          - id: xs\n            description: 24px, inline in a row, with a 20px calendar button.\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: As Input's, from the Input.Root around it or the validationState prop.\n        values:\n          - id: default\n            description: Neutral; the gold border while a part is focused.\n          - id: error\n            description: The red border, with Input.ErrorMessage under the field.\n          - id: success\n            description: The green border.\n      - kind: boolean\n        traitType: state\n        id: placeholder\n        name: Placeholder\n        description: Each empty part shows its format, mm/dd/yyyy, in the subtle color.\n      - kind: boolean\n        traitType: state\n        id: typing\n        name: Typing\n        description: The part being typed in takes the neutral prominent fill, and the field the gold border.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The calendar floats 4px under the field, on the picked date's month, fading and scaling in.\n      - kind: boolean\n        traitType: state\n        id: out-of-range\n        name: Out of range\n        description: A date before min, after max or on an unavailable day turns the field red when people leave it, with React Aria's message under it.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill and border, gray parts, and a calendar button that doesn't open.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: A single date, example: date }\n              - { label: Range, example: range }\n              - { label: Presets, example: range }\n          - label: Sizes\n            items:\n              - { label: regular, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: xs, example: sizes }\n          - label: Validation states\n            items:\n              - { label: default, example: date }\n              - { label: error, example: states }\n              - { label: success, example: states }\n          - label: States\n            items:\n              - { label: Placeholder, example: date }\n              - { label: Typing, example: date }\n              - { label: Open, example: date }\n              - { label: Out of range, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - { label: Tab moves between the parts and the calendar button, example: date }\n              - { label: Digits type a part and move to the next, example: date }\n              - { label: Up and Down change the part by one, example: date }\n              - { label: Backspace clears the part, example: date }\n              - { label: \"Alt and Down, or Enter on the button, opens the calendar\", example: date }\n              - { label: Esc closes the calendar, example: date }\n          - label: Errors\n            items:\n              - { label: \"Before min, after max or on an unavailable day\", example: states }\n              - { label: \"Error state, from Input.Root\", example: states }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: field\n            definition: \"Input's frame, holding the date's parts in tabular figures. The slashes between them are neutral subtle, and so are empty parts.\"\n          - term: part\n            definition: \"A month, day or year, 4px corners, 2px either side. The one being typed in takes the neutral prominent fill.\"\n          - term: calendar button\n            definition: \"24px, quiet until hovered, with a 16px calendar icon, as far in from the field's right edge as from its top and bottom. 20px with a 14px icon at xs.\"\n          - term: popup\n            definition: \"The floating surface: neutral border, 8px corners, the large shadow, 12px padding, 4px under the field, holding a Calendar.\"\n          - term: presets\n            definition: \"A 144px column of rows, body regular, 6px corners, with a rule between it and the calendar. The matching one takes the neutral normal fill.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a date picker for a date in a form, like a payment date. People who know the date type it; people who don't open the calendar.\n          - id: label\n            level: must\n            statement: Label it with an Input.Label in the Input.Root around it, or an aria-label in a toolbar.\n            tags: [accessibility]\n          - id: limits\n            level: should\n            statement: Set the earliest and latest dates that make sense, like no payment date in the past, and say them in Input.Caption.\n          - level: should\n            statement: Use range for a start and an end, like a statement period, rather than two date pickers. Add presets for the ranges people pick most, like Last 30 days.\n          - level: should-not\n            statement: Write the date's format in the caption. The empty parts show it.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: date-picker#label\n            statement: \"Write `<Input.Root><Input.Label>Due date</Input.Label><DatePicker defaultValue=\\\"2026-12-18\\\" /></Input.Root>`. It takes the label, size and validationState from the root, like Select's trigger.\"\n          - level: must\n            statement: \"Pass dates as ISO strings, and a range as `{ start, end }` with `range`. `onValueChange` gives them back the same way, or `null` when the field is cleared.\"\n          - level: should\n            statement: \"Give presets as `presets={[{ label: \\\"Last 30 days\\\", value: { start: \\\"2026-11-15\\\", end: \\\"2026-12-14\\\" } }]}`, from the prototype's own idea of today.\"\n          - level: should\n            refines:\n              - to: date-picker#limits\n            statement: \"Pass `min`, `max` and `unavailable`. A date outside them shows React Aria's message under the field, so don't repeat it in Input.ErrorMessage.\"\n    uses:\n      - to: calendar\n      - to: input\n      - to: color.bg.neutral.prominent.default\n      - to: color.content.neutral.subtle.default\n      - to: radius.md\n      - to: radius.xs\n      - to: shadow.lg\n    alternatives:\n      - to: calendar\n      - to: select\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "date-picker",
+            "name": "Date picker",
+            "description": "A field for a date, like a bill's due date. People type it a part at a time, or pick it from a Calendar that opens under the field. With range, a start and an end, and presets like Last 30 days beside the calendar. In an Input.Root it takes the field's label, size and state.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's date picker (Input's date field and its calendar popover), built from scratch on React Aria's DatePicker and DateRangePicker, with Base UI's Popover for the calendar. Drift: it's one component that goes in an Input.Root, like Select, instead of a field with its own root and label; the calendar opens from a button at the field's end, as far in from the right as from the top and bottom, rather than from a click anywhere on the field, so clicking a part to type in it never opens it; a date out of range shows its message under the field, not in a tooltip behind a warning icon; the range's start and end share one field, and presets sit in a column beside its two months. Slash's modes (is, between, on or after, on or before) aren't here yet. Dates are ISO strings in and out, as Calendar's."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/date-picker.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { DatePicker, Input } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "range",
+                "name": "Range",
+                "description": "A start and an end in one field, with a dash between them. The calendar shows two months."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "presets",
+                "name": "Presets",
+                "description": "Quick picks in a column beside the calendar, like Last 30 days. The one that matches the value is filled."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Input's heights, from the Input.Root around it or the size prop.",
+                "values": [
+                  {
+                    "id": "regular",
+                    "description": "40px. The default."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "32px, in a toolbar."
+                  },
+                  {
+                    "id": "xs",
+                    "description": "24px, inline in a row, with a 20px calendar button."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "validationState",
+                "name": "Validation state",
+                "description": "As Input's, from the Input.Root around it or the validationState prop.",
+                "values": [
+                  {
+                    "id": "default",
+                    "description": "Neutral; the gold border while a part is focused."
+                  },
+                  {
+                    "id": "error",
+                    "description": "The red border, with Input.ErrorMessage under the field."
+                  },
+                  {
+                    "id": "success",
+                    "description": "The green border."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "placeholder",
+                "name": "Placeholder",
+                "description": "Each empty part shows its format, mm/dd/yyyy, in the subtle color."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "typing",
+                "name": "Typing",
+                "description": "The part being typed in takes the neutral prominent fill, and the field the gold border."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "The calendar floats 4px under the field, on the picked date's month, fading and scaling in."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "out-of-range",
+                "name": "Out of range",
+                "description": "A date before min, after max or on an unavailable day turns the field red when people leave it, with React Aria's message under it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "The disabled fill and border, gray parts, and a calendar button that doesn't open."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "A single date",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Range",
+                        "example": "range"
+                      },
+                      {
+                        "label": "Presets",
+                        "example": "range"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "regular",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "xs",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Validation states",
+                    "items": [
+                      {
+                        "label": "default",
+                        "example": "date"
+                      },
+                      {
+                        "label": "error",
+                        "example": "states"
+                      },
+                      {
+                        "label": "success",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Placeholder",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Typing",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Open",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Out of range",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves between the parts and the calendar button",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Digits type a part and move to the next",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Up and Down change the part by one",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Backspace clears the part",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Alt and Down, or Enter on the button, opens the calendar",
+                        "example": "date"
+                      },
+                      {
+                        "label": "Esc closes the calendar",
+                        "example": "date"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "Before min, after max or on an unavailable day",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Error state, from Input.Root",
+                        "example": "states"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "field",
+                    "definition": "Input's frame, holding the date's parts in tabular figures. The slashes between them are neutral subtle, and so are empty parts."
+                  },
+                  {
+                    "term": "part",
+                    "definition": "A month, day or year, 4px corners, 2px either side. The one being typed in takes the neutral prominent fill."
+                  },
+                  {
+                    "term": "calendar button",
+                    "definition": "24px, quiet until hovered, with a 16px calendar icon, as far in from the field's right edge as from its top and bottom. 20px with a 14px icon at xs."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "The floating surface: neutral border, 8px corners, the large shadow, 12px padding, 4px under the field, holding a Calendar."
+                  },
+                  {
+                    "term": "presets",
+                    "definition": "A 144px column of rows, body regular, 6px corners, with a rule between it and the calendar. The matching one takes the neutral normal fill."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a date picker for a date in a form, like a payment date. People who know the date type it; people who don't open the calendar."
+                  },
+                  {
+                    "id": "label",
+                    "level": "must",
+                    "statement": "Label it with an Input.Label in the Input.Root around it, or an aria-label in a toolbar.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "id": "limits",
+                    "level": "should",
+                    "statement": "Set the earliest and latest dates that make sense, like no payment date in the past, and say them in Input.Caption."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use range for a start and an end, like a statement period, rather than two date pickers. Add presets for the ranges people pick most, like Last 30 days."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Write the date's format in the caption. The empty parts show it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "date-picker#label"
+                      }
+                    ],
+                    "statement": "Write `<Input.Root><Input.Label>Due date</Input.Label><DatePicker defaultValue=\"2026-12-18\" /></Input.Root>`. It takes the label, size and validationState from the root, like Select's trigger."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Pass dates as ISO strings, and a range as `{ start, end }` with `range`. `onValueChange` gives them back the same way, or `null` when the field is cleared."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give presets as `presets={[{ label: \"Last 30 days\", value: { start: \"2026-11-15\", end: \"2026-12-14\" } }]}`, from the prototype's own idea of today."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "date-picker#limits"
+                      }
+                    ],
+                    "statement": "Pass `min`, `max` and `unavailable`. A date outside them shows React Aria's message under the field, so don't repeat it in Input.ErrorMessage."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "calendar"
+              },
+              {
+                "to": "input"
+              },
+              {
+                "to": "color.bg.neutral.prominent.default"
+              },
+              {
+                "to": "color.content.neutral.subtle.default"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "radius.xs"
+              },
+              {
+                "to": "shadow.lg"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "calendar"
+              },
+              {
+                "to": "select"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/empty-state.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: empty-state\n    name: Empty state\n    description: What a list, table or panel shows when there's nothing in it, and what to do next. An icon in Slash's illustrated box, a title, a description and actions, centred; in a table's body, a row across every column.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's table empty state in its screens (TableView's simple empty content) and its Illustration icon,\n          built from scratch. Drift: it's one component with a table variant, where Slash wraps the table's version\n          around a separate illustration; the illustrated boxes are flat fills from the color tokens, where Slash's are\n          radial gradients with no tokens; the fading grid of dots is one SVG pattern instead of 900 dots in random\n          shades, and shows outside a table only; Actions is new; the gap between title and description is 6px, as in\n          Slash. Slash's Mask, in the same Fallback folder, is a loading shimmer, not an empty state, and isn't here;\n          the illustration's tilted pair of icons and its accent, success and danger colors aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/empty-state.tsx\n    imports:\n      - platform: react\n        code: import { EmptyState } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Where it sits, set on EmptyState.Root.\n        values:\n          - id: default\n            description: In a panel, a card or a page. 48px above and below, the icon on a fading grid of dots.\n          - id: table\n            description: A row in a Table.Body, across every column. At least 280px tall, the icon alone.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: EmptyState.Icon, an icon for what's missing in Slash's illustrated box.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: EmptyState.Description, why it's empty or what fills it.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: EmptyState.Actions, one or two buttons that fill it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: default }\n              - { label: table, example: in-a-table }\n          - label: Parts\n            items:\n              - { label: Icon, example: default }\n              - { label: Description, example: default }\n              - { label: Actions, example: default }\n              - { label: Title alone, example: in-a-table }\n          - label: Keyboard\n            items:\n              - { label: Tab to the actions, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"EmptyState.Root: centred, 24px at the sides; 48px above and below by default, at least 280px tall in a table.\"\n          - term: icon\n            definition: \"EmptyState.Icon: a 24px icon in a white box with 6px corners and 8px padding, inside a neutral prominent box with 10px corners and 6px padding, each with a small shadow. Outside a table, on a 150 by 120 grid of dots that fades from the middle. 16px above the title.\"\n          - term: title\n            definition: \"EmptyState.Title: title medium, neutral prominent.\"\n          - term: description\n            definition: \"EmptyState.Description: body regular, neutral normal, 6px under the title, at most 360px wide.\"\n          - term: actions\n            definition: \"EmptyState.Actions: Buttons 8px apart, 16px under the text.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: say-whats-empty\n            level: should\n            statement: Say what's empty plainly, like No bills yet, then how it fills up.\n          - level: should\n            statement: Offer the action that fills it when the person can take it, like Upload a bill. Leave it out when they can't.\n          - level: should\n            statement: Give filters that match nothing their own message, like No transactions match these filters, with an action that clears them.\n          - level: should\n            statement: Pick an icon for the thing that's missing, like a receipt for bills or a credit card for cards.\n          - level: should-not\n            statement: Show an empty state while the data is loading. Show it only once there's nothing to show.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"In a table, render it as the body's only child: `<Table.Body><EmptyState.Root variant=\\\"table\\\" colSpan={columns}>…</EmptyState.Root></Table.Body>`, with `colSpan` set to the number of header cells.\"\n          - level: should\n            refines:\n              - to: empty-state#say-whats-empty\n            statement: \"Write `<EmptyState.Icon icon={Receipt} />`, then EmptyState.Title and EmptyState.Description, then EmptyState.Actions with `variant=\\\"solid-cta\\\"` on the one action that fills it.\"\n          - level: should\n            statement: \"Use Table.Empty only for a line of text in a table; use EmptyState for an icon or an action.\"\n    uses:\n      - to: button\n      - to: table\n      - to: color.bg.neutral.prominent.default\n      - to: typography.title.medium\n      - to: typography.body.regular\n      - to: radius.lg\n      - to: shadow.sm\n",
       "doc": {
@@ -2877,6 +3631,358 @@
               },
               {
                 "to": "shadow.sm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/filter-pill.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: filter-pill\n    name: Filter pill\n    description: >-\n      Slash's quick filters, in a row above a table. A pill reads \"Status\" and opens a list; once something is picked\n      it reads \"Status: Settled, Pending\" with a button to clear it. FilterPill.Search opens a text field,\n      FilterPill.Date picks a range like Last 30 days, and FilterPill.Sort always has a value.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's filter pills (FilterPillSet's quick filters: the filter, search and date pills in its screens'\n          toolbars), built from scratch on Base UI's Menu and Popover. Drift: a list pill reads \"Status\" before a pick,\n          not \"Status is\"; a list over seven options gets a search field, from Base UI's filterable menu; picking\n          in a multiple list keeps it open, and a single pick closes it; clearing puts focus back on the pill; the clear\n          button's own left edge is the line between it and the pill, instead of a separate divider; the caret turns\n          while the list is open on every pill, search included; the open pill keeps its pressed border. Sort is its own\n          part, not a flag. The date pill's custom range with a calendar, and the Filters button that adds a pill, aren't\n          here yet; for a custom range, put a Date picker with presets beside the row.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/filter-pill.tsx\n    imports:\n      - platform: react\n        code: import { FilterPill } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: kind\n        name: Kind\n        description: What the pill filters by, as a part.\n        values:\n          - id: list\n            description: \"FilterPill: a list of options, one or several. Clears with its button.\"\n          - id: search\n            description: \"FilterPill.Search: a pill with a magnifying glass that opens a text field. The table filters as people type.\"\n          - id: date\n            description: \"FilterPill.Date: a calendar icon and Slash's ranges, Last 7, 30 and 90 days, or the options it's given.\"\n          - id: sort\n            description: \"FilterPill.Sort: how the table is sorted. Always has a value, so it keeps its caret and has no clear button.\"\n      - kind: boolean\n        traitType: variant\n        id: multiple\n        name: Multiple\n        description: Pick any number; the picks read in the pill, joined with commas, and the list stays open while people pick.\n      - kind: boolean\n        traitType: variant\n        id: searchable\n        name: Searchable\n        description: A search field over the list, on by default for more than seven options. Typing narrows the list; No matches shows when nothing does.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A 16px icon before the label, like the column's.\n      - kind: boolean\n        traitType: state\n        id: picked\n        name: Picked\n        description: The prominent fill and the boldest border, \"Label:\" and the picks, and the clear button joined to its right.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The list or field floats 4px under the pill, and the caret turns over.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border, as Button's solid-filter.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's gold ring, on the pill or its clear button.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill and text; it doesn't open.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Kinds\n            items:\n              - { label: list, example: list }\n              - { label: search, example: kinds }\n              - { label: date, example: kinds }\n              - { label: sort, example: kinds }\n          - label: Options\n            items:\n              - { label: Multiple, example: list }\n              - { label: Searchable, example: list }\n              - { label: Icon, example: list }\n          - label: States\n            items:\n              - { label: Picked, example: list }\n              - { label: Open, example: toolbar }\n              - { label: Hover, example: toolbar }\n              - { label: Keyboard focus, example: toolbar }\n              - { label: Disabled, example: kinds }\n          - label: Keyboard\n            items:\n              - { label: \"Enter, Space or Down opens the list\", example: toolbar }\n              - { label: Arrows move; Enter or Space picks, example: list }\n              - { label: Typing in a searchable list narrows it, example: list }\n              - { label: Enter in a search field closes it, example: kinds }\n              - { label: Esc closes, example: toolbar }\n              - { label: Tab reaches the clear button after its pill, example: list }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: pill\n            definition: \"Button's solid-filter at 28px: body regular, 8px sides, 6px corners, no shadow. An icon, the label, the picks (up to 160px, then cut) and a 16px caret, 6px apart.\"\n          - term: clear button\n            definition: \"A 28px square, joined to the pill's right side, with a 16px X. Its left border is the line between them.\"\n          - term: list\n            definition: \"The floating surface, at least 192px wide: neutral border, 8px corners, the large shadow; rows are the shared list rows, with a gold check on each pick.\"\n          - term: search\n            definition: \"Over a long list: a 16px magnifying glass and a borderless field, 36px tall, with a rule under it.\"\n          - term: field\n            definition: \"FilterPill.Search's popup: 288px wide, 8px padding, holding a small Input with a magnifying glass.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: row\n            level: should\n            statement: Put the pills in one row above the table, 8px apart, search first and sort last, at the row's far end.\n          - id: label\n            level: must\n            statement: Label a pill with what it filters, in one or two words, like Status or Card. The pill adds the colon and the picks.\n          - level: should\n            statement: Use multiple when a row can match any of several values, like Settled or Pending, and single when only one makes sense, like a card.\n          - level: should\n            statement: Give a list pill the icon its column has in the table, so people see which column it filters.\n          - level: should-not\n            statement: Use a filter pill in a form. For a value people submit, use a Select or a Date picker.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: filter-pill#row\n            statement: \"Write the row as `<div className=\\\"flex flex-wrap items-center gap-2\\\">`, with `FilterPill.Search` first and `<FilterPill.Sort className=\\\"ml-auto\\\" …>` last, and filter the rows the table shows from their values.\"\n          - level: must\n            statement: \"Pass `options` as `{ value, label }`. A single pill's value is a string, \\\"\\\" for none; with `multiple` it's an array. Control it with `value` and `onValueChange`, or use `defaultValue`.\"\n          - level: should\n            statement: \"FilterPill.Date's values are \\\"7\\\", \\\"30\\\" and \\\"90\\\", the days back from today; filter with them, or pass your own `options`.\"\n    uses:\n      - to: button\n      - to: input\n      - to: color.bg.neutral.prominent.default\n      - to: color.border.neutral.boldest.default\n      - to: typography.body.regular\n      - to: radius.sm\n      - to: radius.md\n      - to: shadow.lg\n    alternatives:\n      - to: select\n      - to: date-picker\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "filter-pill",
+            "name": "Filter pill",
+            "description": "Slash's quick filters, in a row above a table. A pill reads \"Status\" and opens a list; once something is picked it reads \"Status: Settled, Pending\" with a button to clear it. FilterPill.Search opens a text field, FilterPill.Date picks a range like Last 30 days, and FilterPill.Sort always has a value.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's filter pills (FilterPillSet's quick filters: the filter, search and date pills in its screens' toolbars), built from scratch on Base UI's Menu and Popover. Drift: a list pill reads \"Status\" before a pick, not \"Status is\"; a list over seven options gets a search field, from Base UI's filterable menu; picking in a multiple list keeps it open, and a single pick closes it; clearing puts focus back on the pill; the clear button's own left edge is the line between it and the pill, instead of a separate divider; the caret turns while the list is open on every pill, search included; the open pill keeps its pressed border. Sort is its own part, not a flag. The date pill's custom range with a calendar, and the Filters button that adds a pill, aren't here yet; for a custom range, put a Date picker with presets beside the row."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/filter-pill.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { FilterPill } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "kind",
+                "name": "Kind",
+                "description": "What the pill filters by, as a part.",
+                "values": [
+                  {
+                    "id": "list",
+                    "description": "FilterPill: a list of options, one or several. Clears with its button."
+                  },
+                  {
+                    "id": "search",
+                    "description": "FilterPill.Search: a pill with a magnifying glass that opens a text field. The table filters as people type."
+                  },
+                  {
+                    "id": "date",
+                    "description": "FilterPill.Date: a calendar icon and Slash's ranges, Last 7, 30 and 90 days, or the options it's given."
+                  },
+                  {
+                    "id": "sort",
+                    "description": "FilterPill.Sort: how the table is sorted. Always has a value, so it keeps its caret and has no clear button."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "multiple",
+                "name": "Multiple",
+                "description": "Pick any number; the picks read in the pill, joined with commas, and the list stays open while people pick."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "searchable",
+                "name": "Searchable",
+                "description": "A search field over the list, on by default for more than seven options. Typing narrows the list; No matches shows when nothing does."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "A 16px icon before the label, like the column's."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "picked",
+                "name": "Picked",
+                "description": "The prominent fill and the boldest border, \"Label:\" and the picks, and the clear button joined to its right."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "The list or field floats 4px under the pill, and the caret turns over."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A step darker fill and border, as Button's solid-filter."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The system's gold ring, on the pill or its clear button."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "The disabled fill and text; it doesn't open."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Kinds",
+                    "items": [
+                      {
+                        "label": "list",
+                        "example": "list"
+                      },
+                      {
+                        "label": "search",
+                        "example": "kinds"
+                      },
+                      {
+                        "label": "date",
+                        "example": "kinds"
+                      },
+                      {
+                        "label": "sort",
+                        "example": "kinds"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Options",
+                    "items": [
+                      {
+                        "label": "Multiple",
+                        "example": "list"
+                      },
+                      {
+                        "label": "Searchable",
+                        "example": "list"
+                      },
+                      {
+                        "label": "Icon",
+                        "example": "list"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Picked",
+                        "example": "list"
+                      },
+                      {
+                        "label": "Open",
+                        "example": "toolbar"
+                      },
+                      {
+                        "label": "Hover",
+                        "example": "toolbar"
+                      },
+                      {
+                        "label": "Keyboard focus",
+                        "example": "toolbar"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "kinds"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Enter, Space or Down opens the list",
+                        "example": "toolbar"
+                      },
+                      {
+                        "label": "Arrows move; Enter or Space picks",
+                        "example": "list"
+                      },
+                      {
+                        "label": "Typing in a searchable list narrows it",
+                        "example": "list"
+                      },
+                      {
+                        "label": "Enter in a search field closes it",
+                        "example": "kinds"
+                      },
+                      {
+                        "label": "Esc closes",
+                        "example": "toolbar"
+                      },
+                      {
+                        "label": "Tab reaches the clear button after its pill",
+                        "example": "list"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "pill",
+                    "definition": "Button's solid-filter at 28px: body regular, 8px sides, 6px corners, no shadow. An icon, the label, the picks (up to 160px, then cut) and a 16px caret, 6px apart."
+                  },
+                  {
+                    "term": "clear button",
+                    "definition": "A 28px square, joined to the pill's right side, with a 16px X. Its left border is the line between them."
+                  },
+                  {
+                    "term": "list",
+                    "definition": "The floating surface, at least 192px wide: neutral border, 8px corners, the large shadow; rows are the shared list rows, with a gold check on each pick."
+                  },
+                  {
+                    "term": "search",
+                    "definition": "Over a long list: a 16px magnifying glass and a borderless field, 36px tall, with a rule under it."
+                  },
+                  {
+                    "term": "field",
+                    "definition": "FilterPill.Search's popup: 288px wide, 8px padding, holding a small Input with a magnifying glass."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "row",
+                    "level": "should",
+                    "statement": "Put the pills in one row above the table, 8px apart, search first and sort last, at the row's far end."
+                  },
+                  {
+                    "id": "label",
+                    "level": "must",
+                    "statement": "Label a pill with what it filters, in one or two words, like Status or Card. The pill adds the colon and the picks."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use multiple when a row can match any of several values, like Settled or Pending, and single when only one makes sense, like a card."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give a list pill the icon its column has in the table, so people see which column it filters."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a filter pill in a form. For a value people submit, use a Select or a Date picker."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "filter-pill#row"
+                      }
+                    ],
+                    "statement": "Write the row as `<div className=\"flex flex-wrap items-center gap-2\">`, with `FilterPill.Search` first and `<FilterPill.Sort className=\"ml-auto\" …>` last, and filter the rows the table shows from their values."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Pass `options` as `{ value, label }`. A single pill's value is a string, \"\" for none; with `multiple` it's an array. Control it with `value` and `onValueChange`, or use `defaultValue`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "FilterPill.Date's values are \"7\", \"30\" and \"90\", the days back from today; filter with them, or pass your own `options`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "button"
+              },
+              {
+                "to": "input"
+              },
+              {
+                "to": "color.bg.neutral.prominent.default"
+              },
+              {
+                "to": "color.border.neutral.boldest.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "shadow.lg"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "select"
+              },
+              {
+                "to": "date-picker"
               }
             ]
           }
@@ -18779,7 +19885,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -18926,6 +20032,11 @@
             "role": "component"
           },
           {
+            "href": "./components/calendar.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/checkbox.dsds.yaml",
             "rel": "file",
             "role": "component"
@@ -18942,6 +20053,16 @@
           },
           {
             "href": "./components/empty-state.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/date-picker.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/filter-pill.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

@@ -102,11 +102,12 @@ function Root({ id, validationState = "default", size = "regular", className, ch
   );
 }
 
-function Label({ required, className, children, htmlFor, ...props }: ComponentPropsWithoutRef<"label"> & { required?: boolean }) {
+function Label({ required, className, children, htmlFor, id, ...props }: ComponentPropsWithoutRef<"label"> & { required?: boolean }) {
   const ctx = useInputRoot();
   const s = fieldStyles();
+  // The id names a control that isn't an input, like a date field's parts, through aria-labelledby.
   return (
-    <label htmlFor={htmlFor ?? ctx?.id} className={s.label({ className })} {...props}>
+    <label id={id ?? (ctx ? `${ctx.id}-label` : undefined)} htmlFor={htmlFor ?? ctx?.id} className={s.label({ className })} {...props}>
       {children}
       {required ? (
         <span aria-hidden className={s.required()}>

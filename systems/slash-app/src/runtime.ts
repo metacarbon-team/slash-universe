@@ -48,6 +48,9 @@ export { RadioGroup, radioGroupStyles, type RadioGroupItemProps, type RadioGroup
 export { SegmentedControl, segmentedControlStyles, type SegmentedControlItemProps, type SegmentedControlRootProps, type SegmentedControlSize } from "./components/segmented-control";
 export { Switch, switchStyles, type SwitchControlProps, type SwitchRootProps, type SwitchSize } from "./components/switch";
 export { Textarea, textareaStyles, type TextareaProps } from "./components/textarea";
+export { Calendar, calendarStyles, type CalendarProps, type DateRange, type UnavailableDates } from "./components/calendar";
+export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } from "./components/date-picker";
+export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
 
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from

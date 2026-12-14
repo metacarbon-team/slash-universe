@@ -85,6 +85,13 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Description; the item draws the radio; two to five options, more is a Select
             SegmentedControl.Root (aria-label, value or defaultValue, onValueChange, size sm · md · lg, fullWidth) /
             Item (value, icon, label for an icon alone); switches a view, never a form's choice; one is always on
+            Calendar (aria-label; value "2026-12-18" or, with range, { start, end }: ISO strings, not Dates;
+            months 1 · 2; min max unavailable disabled)
+            DatePicker (value "2026-12-18", or range with { start, end }; presets; min max unavailable disabled);
+            put it in an Input.Root for its label, size and state, like Select
+            FilterPill (label, icon, options { value, label }, multiple, value "" or [], searchable) / .Search
+            (label, value) / .Date (value "7" "30" "90") / .Sort (always set); a row above a table, gap-2,
+            Sort last with ml-auto; never in a form
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
             Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
             page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon

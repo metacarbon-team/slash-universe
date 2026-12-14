@@ -89,6 +89,9 @@ refs:
   - href: ./components/button-group.dsds.yaml
     rel: file
     role: component
+  - href: ./components/calendar.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/checkbox.dsds.yaml
     rel: file
     role: component
@@ -99,6 +102,12 @@ refs:
     rel: file
     role: component
   - href: ./components/empty-state.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/date-picker.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/filter-pill.dsds.yaml
     rel: file
     role: component
   - href: ./components/icon-button.dsds.yaml

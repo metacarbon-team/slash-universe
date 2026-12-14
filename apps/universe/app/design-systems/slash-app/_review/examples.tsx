@@ -1046,6 +1046,149 @@ const BUTTON_GROUP: Canvas[] = [
   },
 ];
 
+const CALENDAR: Canvas[] = [
+  {
+    id: "date",
+    title: "A single date",
+    description: "The pick in Slash's gold, today with a dot. Click a day, or Tab to the grid and move with the arrow keys; Page Up and Page Down change the month.",
+    items: [
+      { caption: "picked", tree: h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18" }) },
+      { caption: "nothing picked", tree: h("Calendar", { "aria-label": "Payment date" }) },
+    ],
+  },
+  {
+    id: "range",
+    title: "Range",
+    description: "Gold ends with a light band between them. Two months side by side for a range that runs into the next month.",
+    items: [
+      { caption: "range", tree: h("Calendar", { range: true, "aria-label": "Statement period", defaultValue: { start: "2026-12-08", end: "2026-12-18" } }) },
+      { caption: "range · two months", tree: h("Calendar", { range: true, months: 2, "aria-label": "Statement period", defaultValue: { start: "2026-12-21", end: "2027-01-08" } }) },
+    ],
+  },
+  {
+    id: "limits",
+    title: "Limits and disabled",
+    description: "Days before min and after max, and unavailable days like bank holidays, are struck through. A disabled calendar fades.",
+    items: [
+      { caption: "min · max · unavailable", tree: h("Calendar", { "aria-label": "Payment date", min: "2026-12-07", max: "2026-12-31", unavailable: ["2026-12-24", "2026-12-25"], defaultValue: "2026-12-18" }) },
+      { caption: "disabled", tree: h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18", disabled: true }) },
+    ],
+  },
+];
+
+const RANGE_PRESETS = [
+  { label: "Last 7 days", value: { start: "2026-12-08", end: "2026-12-14" } },
+  { label: "Last 30 days", value: { start: "2026-11-15", end: "2026-12-14" } },
+  { label: "This month", value: { start: "2026-12-01", end: "2026-12-31" } },
+  { label: "Last month", value: { start: "2026-11-01", end: "2026-11-30" } },
+];
+
+const datePicker = (label: string, pickerProps: Record<string, PropValue> = {}, extra: Tree[] = [], rootProps: Record<string, PropValue> = {}) =>
+  h("Input.Root", Object.keys(rootProps).length ? rootProps : null, h("Input.Label", null, label), h("DatePicker", Object.keys(pickerProps).length ? pickerProps : null), ...extra);
+
+const DATE_PICKER: Canvas[] = [
+  {
+    id: "date",
+    title: "A single date",
+    description: "Type a part at a time, with digits or the arrow keys, or open the calendar from the button at the end.",
+    minHeight: 400,
+    items: [
+      { caption: "picked", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18" }, [h("Input.Caption", null, "We send the payment on this day.")]) },
+      { caption: "placeholder", width: 240, tree: datePicker("Payment date") },
+    ],
+  },
+  {
+    id: "range",
+    title: "Range, with presets",
+    description: "A start and an end in one field, picked from two months, with the ranges people pick most beside them.",
+    minHeight: 400,
+    items: [{ caption: "range · presets", width: 300, tree: datePicker("Statement period", { range: true, defaultValue: RANGE_PRESETS[1].value, presets: RANGE_PRESETS }) }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Input's heights: regular in forms, small in a toolbar, extra small inline in a row.",
+    minHeight: 380,
+    items: (["regular", "sm", "xs"] as const).map((size) => ({ caption: size, width: 200, tree: h("Input.Root", { size }, h("DatePicker", { "aria-label": "Due date", defaultValue: "2026-12-18" })) })),
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "Error and success from the Input.Root, a date out of range (type one before the 14th and leave the field), and disabled.",
+    minHeight: 400,
+    items: [
+      { caption: "error", width: 240, tree: datePicker("Payment date", {}, [h("Input.ErrorMessage", null, "Pick a payment date.")], { validationState: "error" }) },
+      { caption: "success", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18" }, [h("Input.SuccessMessage", null, "Arrives by Dec 21")], { validationState: "success" }) },
+      { caption: "min", width: 240, tree: datePicker("Payment date", { min: "2026-12-14", defaultValue: "2026-12-18" }, [h("Input.Caption", null, "Today or later.")]) },
+      { caption: "disabled", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18", disabled: true }) },
+    ],
+  },
+];
+
+const STATUSES = [
+  { value: "settled", label: "Settled" },
+  { value: "pending", label: "Pending" },
+  { value: "declined", label: "Declined" },
+  { value: "refunded", label: "Refunded" },
+];
+const REQUEST_TYPES = [
+  { value: "card", label: "Card request" },
+  { value: "payment", label: "Payment approval" },
+  { value: "ach", label: "ACH authorization" },
+];
+const SORTS = [
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "amount", label: "Amount" },
+];
+const MERCHANTS = ["Figma", "Gusto", "AWS", "Notion", "Linear", "Slack", "Zoom", "Uber", "Delta", "WeWork"].map((m) => ({ value: m.toLowerCase(), label: m }));
+
+const FILTER_PILL: Canvas[] = [
+  {
+    id: "toolbar",
+    title: "In a toolbar",
+    description: "A row above a table, 8px apart: search first, sort at the far end. Open one; Esc closes it.",
+    layout: "fill",
+    minHeight: 280,
+    items: [
+      {
+        tree: h(
+          "div",
+          { className: "flex w-full flex-wrap items-center gap-2" },
+          h("FilterPill.Search", { label: "Search" }),
+          h("FilterPill.Date", null),
+          h("FilterPill", { label: "Type", icon: icon("ListBullets"), multiple: true, options: REQUEST_TYPES, defaultValue: ["card"] }),
+          h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES }),
+          h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest", className: "ml-auto" }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "list",
+    title: "List pills",
+    description: "One pick or several. Once something is picked, the pill reads it and a button clears it. Over seven options, a search field narrows the list.",
+    minHeight: 340,
+    items: [
+      { caption: "single", tree: h("FilterPill", { label: "Card", icon: icon("CreditCard"), options: [{ value: "ops", label: "Operations card" }, { value: "travel", label: "Travel card" }] }) },
+      { caption: "multiple · picked", tree: h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES, defaultValue: ["settled", "pending"] }) },
+      { caption: "searchable", tree: h("FilterPill", { label: "Merchant", icon: icon("Storefront"), multiple: true, options: MERCHANTS }) },
+    ],
+  },
+  {
+    id: "kinds",
+    title: "Search, date and sort",
+    description: "Search opens a field and filters as people type; Enter closes it. Date picks one of Slash's ranges. Sort always has a value.",
+    minHeight: 240,
+    items: [
+      { caption: "search", tree: h("FilterPill.Search", { label: "Search", defaultValue: "figma" }) },
+      { caption: "date", tree: h("FilterPill.Date", { defaultValue: "30" }) },
+      { caption: "sort", tree: h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" }) },
+      { caption: "disabled", tree: h("FilterPill", { label: "Status", options: STATUSES, disabled: true }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -1068,6 +1211,9 @@ const EXAMPLES: Record<string, Canvas[]> = {
   breadcrumbs: BREADCRUMBS,
   collapsible: COLLAPSIBLE,
   "button-group": BUTTON_GROUP,
+  calendar: CALENDAR,
+  "date-picker": DATE_PICKER,
+  "filter-pill": FILTER_PILL,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -1556,6 +1702,93 @@ function ButtonGroupPlayground({ version }: { version: string }) {
   );
 }
 
+const CALENDAR_CONTROLS = {
+  range: control.boolean(),
+  twoMonths: control.boolean({ label: "Two months" }),
+  limits: control.boolean({ label: "min · max · unavailable" }),
+  disabled: control.boolean(),
+};
+
+function CalendarPlayground({ version }: { version: string }) {
+  const tree = (p: { range: boolean; twoMonths: boolean; limits: boolean; disabled: boolean }) =>
+    h("Calendar", {
+      range: p.range || undefined,
+      months: p.twoMonths ? 2 : undefined,
+      "aria-label": p.range ? "Statement period" : "Payment date",
+      defaultValue: p.range ? { start: "2026-12-08", end: "2026-12-18" } : "2026-12-18",
+      min: p.limits ? "2026-12-07" : undefined,
+      max: p.limits ? "2027-01-29" : undefined,
+      unavailable: p.limits ? ["2026-12-24", "2026-12-25", "2027-01-01"] : undefined,
+      disabled: p.disabled || undefined,
+    });
+  return (
+    <Playground title="Calendar" controls={CALENDAR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Calendar playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const DATE_PICKER_CONTROLS = {
+  label: control.text("Payment date"),
+  range: control.boolean(),
+  presets: control.boolean({ label: "Presets (range)" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  picked: control.boolean({ default: true, label: "Picked" }),
+  disabled: control.boolean(),
+};
+
+function DatePickerPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; range: boolean; presets: boolean; size: string; validationState: string; picked: boolean; disabled: boolean }) =>
+    datePicker(
+      p.label,
+      {
+        range: p.range || undefined,
+        defaultValue: p.picked ? (p.range ? RANGE_PRESETS[1].value : "2026-12-18") : undefined,
+        presets: p.range && p.presets ? RANGE_PRESETS : undefined,
+        disabled: p.disabled || undefined,
+      },
+      [p.validationState === "error" ? h("Input.ErrorMessage", null, "Pick a payment date.") : null],
+      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+    );
+  return (
+    <Playground title="Date picker" controls={DATE_PICKER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Date picker playground" items={[{ tree: tree(p), width: p.range ? 300 : 240 }]} minHeight={400} />}
+    </Playground>
+  );
+}
+
+const FILTER_PILL_CONTROLS = {
+  kind: control.enum(["list", "search", "date", "sort"], { default: "list" }),
+  label: control.text("Status"),
+  multiple: control.boolean({ default: true, label: "Multiple (list)" }),
+  icon: control.boolean({ default: true }),
+  picked: control.boolean({ label: "Picked" }),
+  disabled: control.boolean(),
+};
+
+function FilterPillPlayground({ version }: { version: string }) {
+  const tree = (p: { kind: string; label: string; multiple: boolean; icon: boolean; picked: boolean; disabled: boolean }) => {
+    const disabled = p.disabled || undefined;
+    if (p.kind === "search") return h("FilterPill.Search", { label: p.label, defaultValue: p.picked ? "figma" : undefined, disabled });
+    if (p.kind === "date") return h("FilterPill.Date", { defaultValue: p.picked ? "30" : undefined, disabled });
+    if (p.kind === "sort") return h("FilterPill.Sort", { label: p.label, options: SORTS, defaultValue: p.picked ? "newest" : undefined, disabled });
+    return h("FilterPill", {
+      label: p.label,
+      icon: p.icon ? icon("CircleDashed") : undefined,
+      multiple: p.multiple || undefined,
+      options: STATUSES,
+      defaultValue: p.picked ? (p.multiple ? ["settled", "pending"] : "settled") : undefined,
+      disabled,
+    });
+  };
+  return (
+    <Playground title="Filter pill" controls={FILTER_PILL_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Filter pill playground" items={[{ tree: tree(p) }]} minHeight={260} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -1578,6 +1811,9 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   breadcrumbs: BreadcrumbsPlayground,
   collapsible: CollapsiblePlayground,
   "button-group": ButtonGroupPlayground,
+  calendar: CalendarPlayground,
+  "date-picker": DatePickerPlayground,
+  "filter-pill": FilterPillPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {
