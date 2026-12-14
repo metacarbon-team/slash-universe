@@ -40,7 +40,7 @@ export function PageHeader({ title, count, breadcrumbs, meta, actions, children,
             <Breadcrumb render={<h1 />}>{title}</Breadcrumb>
           </Breadcrumbs>
         ) : (
-          <h1 className="truncate text-heading-18-semibold text-primary">{title}</h1>
+          <h1 className="truncate text-heading-18-medium text-primary">{title}</h1>
         )}
         {count !== undefined ? <span className="text-label-14 text-tertiary tabular-nums">{count}</span> : null}
         {meta ? <div className="flex items-center gap-1.5">{meta}</div> : null}

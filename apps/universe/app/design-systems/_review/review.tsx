@@ -112,6 +112,8 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
 
   const hrefFor = (group: Group, id: string) => `${base}/${group}/${id}`;
   const CHANGELOG_HREF = `${base}/changelog`;
+  /** Every component as a card. Foundations and patterns have no page of their own yet. */
+  const COMPONENTS_HREF = `${base}/components`;
 
   /**
    * Where a pointer like `input#visible-label` goes: the entry's page, at its guidelines when it
@@ -138,7 +140,10 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
       .filter((g) => GROUPS[g].length)
       .map((g) => ({
         label: GROUP_NAME[g],
-        items: GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
+        items: [
+          ...(g === "components" ? [{ name: "All components", href: COMPONENTS_HREF }] : []),
+          ...GROUPS[g].map((e) => ({ name: e.name, href: hrefFor(g, e.id) })),
+        ],
       })),
   ];
 
@@ -168,7 +173,15 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
       <Breadcrumb key="system" render={<Link href={base} />}>
         {system.name}
       </Breadcrumb>,
-      ...(group ? [<Breadcrumb key="group">{GROUP_NAME[group]}</Breadcrumb>] : []),
+      ...(group === "components"
+        ? [
+            <Breadcrumb key="group" render={<Link href={COMPONENTS_HREF} />}>
+              {GROUP_NAME[group]}
+            </Breadcrumb>,
+          ]
+        : group
+          ? [<Breadcrumb key="group">{GROUP_NAME[group]}</Breadcrumb>]
+          : []),
     ];
     return (
       <>
@@ -186,7 +199,7 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
     );
   }
 
-  return { entries, byId, system, BASE: base, GROUPS, NAV, hrefFor, linkFor, CHANGELOG_HREF, VersionMeta, StatusMeta, ReviewPage };
+  return { entries, byId, system, BASE: base, GROUPS, NAV, hrefFor, linkFor, CHANGELOG_HREF, COMPONENTS_HREF, VersionMeta, StatusMeta, ReviewPage };
 }
 
 export type Review = ReturnType<typeof makeReview>;

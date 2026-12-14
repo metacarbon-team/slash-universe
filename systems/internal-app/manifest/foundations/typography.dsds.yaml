@@ -44,9 +44,9 @@ entries:
           - level: should
             statement: Use label for anything on one line, body for anything that wraps, and heading for titles.
           - level: should
-            statement: Keep text at normal weight. Use medium for names and labels that need to stand out, semibold for headings and the space name.
+            statement: Keep text at normal weight. Use medium for the page title, and for names and labels that need to stand out. Use semibold for other headings and the space name.
           - level: should
-            statement: Use label 14 for app text, label 12 for meta, heading 18 semibold for a page title, and body 14 for paragraphs.
+            statement: Use label 14 for app text, label 12 for meta, heading 18 medium for a page title, and body 14 for paragraphs.
           - level: must-not
             statement: Write labels or headings in uppercase or title case. Use sentence case.
           - level: should
@@ -88,14 +88,14 @@ entries:
   - kind: token
     id: font.weight.medium
     name: Medium
-    description: Names, labels and the current nav item. 500. Add `-medium` to a text style.
+    description: The page title, names, labels and the current nav item. 500. Add `-medium` to a text style.
     tokenType: fontWeight
     source: ../tokens/typography.tokens.json#/font/weight/medium
     metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }
   - kind: token
     id: font.weight.semibold
     name: Semibold
-    description: Headings and the space name. 600. Add `-semibold` to a text style.
+    description: Headings other than the page title, and the space name. 600. Add `-semibold` to a text style.
     tokenType: fontWeight
     source: ../tokens/typography.tokens.json#/font/weight/semibold
     metadata: { group: font.weight, since: 0.1.0, status: { status: experimental } }

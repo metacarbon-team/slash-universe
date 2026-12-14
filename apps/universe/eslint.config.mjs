@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The showcase labs: the showcase's own pages, copied as they are, run in a frame.
+    "showcase/**",
   ]),
 ]);
 

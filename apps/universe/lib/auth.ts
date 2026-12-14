@@ -47,9 +47,18 @@ export async function lookUpRole(userId: string): Promise<Role | null> {
     if ((error as { status?: number }).status === 404) return null;
     throw error;
   }
-  if (Object.hasOwn(user.publicMetadata ?? {}, "role")) return parseRole(user.publicMetadata.role);
+  const { role, saved } = roleOf(user);
+  if (role && !saved) await clerk.users.updateUserMetadata(userId, { publicMetadata: { role } });
+  return role;
+}
+
+/**
+ * The role a Clerk user has, without saving anything: the role key an Admin or an invitation set,
+ * even one that isn't a role, like "none"; or TEAM_ROLE for a verified team email with no key yet,
+ * which `saved: false` marks. lookUpRole saves that one; the Members page shows it as it is.
+ */
+export function roleOf(user: User): { role: Role | null; saved: boolean } {
+  if (Object.hasOwn(user.publicMetadata ?? {}, "role")) return { role: parseRole(user.publicMetadata.role), saved: true };
   const onTeam = user.emailAddresses.some((email) => email.verification?.status === "verified" && isTeamEmail(email.emailAddress));
-  if (!onTeam) return null;
-  await clerk.users.updateUserMetadata(userId, { publicMetadata: { role: TEAM_ROLE } });
-  return TEAM_ROLE;
+  return { role: onTeam ? TEAM_ROLE : null, saved: false };
 }

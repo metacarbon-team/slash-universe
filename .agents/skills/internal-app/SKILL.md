@@ -31,7 +31,7 @@ type         text-{heading|label|body}-{size}[-medium|-semibold]     Geist, norm
              text-mono-{label|body}-{size}[-medium|-semibold]       Geist Mono
              heading 16 18 20 24 28 32 · label 10 11 12 13 14 16 18 20 · body 12 13 14 16 18 20
              label for one line of UI, body for text that wraps, heading for titles
-             e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-semibold, text-mono-label-12
+             e.g. text-label-14 (app default), text-label-12-medium, text-heading-18-medium (page title), text-mono-label-12
 space        Tailwind's standard 4px step: p-4 is 16px, gap-1.5 is 6px
 size         size-icon-sm  size-icon-md  size-avatar-sm  size-avatar-md  size-avatar-lg
              h-control-xs  h-control-sm  h-control-md  h-control-lg     (24 28 32 36; xs for an icon button in text)
@@ -67,7 +67,9 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
              on the panel; a reference table like guidelines takes frame, columnDividers,
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;
-             align, nowrap and truncate go on TableColumn, and its cells follow; without selection,
+             align, nowrap and truncate go on TableColumn, and its cells follow; TableCell icon or
+             avatar={{ name, src }} leads its text and stays whole when it's cut; rows that open take
+             href, inside the app's RouterProvider; without selection,
              row actions or sorting it's a plain table, so controls in cells keep their tab stops;
              selectionMode="multiple" adds a checkbox column by itself, with selectedKeys and
              onSelectionChange, "all" from the header's checkbox)
@@ -132,8 +134,12 @@ form         Field (label, description, error, invalid, name) around one Input, 
              exported; toString() gives the ISO string
              Form (validationMode; errors={{ name: "…" }} from a server; onFormSubmit gets the values by
              name; checks on submit and focuses the first error; each field shows its own)
-navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox (the frame every screen
-             sits in; SpaceSwitcher is a ghost Select of spaces, label="System" to switch systems)
+navigation   AppShell (the frame every screen sits in: sidebar={<Sidebar>}, then the page; put it in
+             the space's layout.tsx)
+             Sidebar + SpaceSwitcher, NavSection, NavItem, AccountBox (a space's own panel: the switcher
+             in header, the account box in footer, NavSections as children; NavItem
+             render={<Link href />} with active from the route; SpaceSwitcher is a ghost Select of
+             spaces, label="System" to switch systems)
              PageHeader (title, count, breadcrumbs as Breadcrumbs above the page, meta, actions;
              the title becomes the last crumb; children are the toolbar)
              Breadcrumbs + Breadcrumb (a trail back up, top first; the last crumb is the current page;

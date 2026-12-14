@@ -94,7 +94,7 @@ entries:
           - level: should
             statement: "Space a separator with the layout around it, like `gap-4` on a flex column, not margins on the separator."
           - level: should
-            statement: "Use `MenuSeparator` in a menu and `ToolbarSeparator` in a toolbar. Use `Separator` everywhere else."
+            statement: "Use `MenuSeparator` in a menu and `CanvasToolbarSeparator` in a canvas toolbar. Use `Separator` everywhere else."
           - level: should-not
             statement: "Draw a line with `border-t` or an `<hr>` between groups. Use `Separator`, so screen readers announce it and the color stays the system's."
     uses:

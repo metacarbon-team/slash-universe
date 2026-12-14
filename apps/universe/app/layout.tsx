@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import { AppRouterProvider } from "@/components/app-router-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // suppressHydrationWarning: the review pages' theme script sets data-theme here before React hydrates.
     <html lang="en" suppressHydrationWarning>
       <body>
-        <ClerkProvider>{children}</ClerkProvider>
+        <ClerkProvider>
+          <AppRouterProvider>{children}</AppRouterProvider>
+        </ClerkProvider>
       </body>
     </html>
   );

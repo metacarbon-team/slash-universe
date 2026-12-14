@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: app-shell
     name: App shell
-    description: The frame every Slash Universe screen sits in. A sidebar with the space switcher, the space's nav and the account box, and the main panel beside it.
+    description: The frame every Slash Universe screen sits in. A space's sidebar, and the main panel beside it where the page goes.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -14,41 +14,45 @@ entries:
       origin:
         method: generated
         author: generated
-        note: From App tickets and its switcher and account menus in Paper (artboards 1, 1b, 1c), and Settings › Members (artboard 14).
+        note: From App tickets in Paper (artboard 1) and Settings › Members (artboard 14). The sidebar's parts have their own entry, Sidebar, since 0.2.0.
     sourceFiles:
       - platform: react
         file: ../../src/components/app-shell.tsx
     imports:
       - platform: react
-        code: import { AccountBox, AppShell, NavItem, NavSection, Sidebar, SpaceSwitcher } from "@slash-universe/internal-app";
+        code: import { AppShell } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: boolean
         traitType: state
-        id: active
-        name: Active nav item
-        description: The nav item for the page that's showing, with a muted fill and a medium label.
-      - kind: boolean
-        traitType: variant
-        id: count
-        name: Count
-        description: A number at the end of a nav item, like how many canvases.
-      - kind: boolean
-        traitType: variant
-        id: section-label
-        name: Section label
-        description: A label over a nav section, in tertiary text.
+        id: narrow
+        name: Narrow window
+        description: The main panel gives way; the sidebar keeps its width.
       - kind: boolean
         traitType: state
-        id: disabled-space
-        name: Disabled space
-        description: A space in the switcher that shows but can't be picked, like one that isn't built yet.
-      - kind: boolean
-        traitType: variant
-        id: claude-status
-        name: Claude status
-        description: Whether Claude is connected, shown on the account box.
+        id: long-page
+        name: Long page
+        description: The page scrolls inside the main panel; the sidebar, the frame and the page header stay put.
     sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything the app shell has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Parts
+            items:
+              - { label: "A sidebar, then the main panel", example: shell }
+              - { label: "A page header at the top of the main panel", example: shell }
+          - label: States
+            items:
+              - { label: Narrow window, example: shell }
+              - { label: Long page, example: shell }
+          - label: Keyboard
+            items:
+              - { label: "Tab goes through the sidebar, then the page", example: shell }
+          - label: Errors
+            items:
+              - { label: "None; a page that fails to load shows an alert in the main panel", none: true }
       - kind: definitions
         context: anatomy
         for: all
@@ -56,34 +60,14 @@ entries:
         items:
           - id: frame
             term: frame
-            definition: "`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`."
+            definition: "`bg-secondary` with 6px padding and 6px between two panels, both `bg-primary`, `rounded-sm`, `material-small`. Fills the window."
             uses:
               - to: material.small
           - id: sidebar
             term: sidebar
-            definition: "`w-sidebar`. The space switcher at the top, the nav in the middle, the account box at the bottom."
+            definition: A Sidebar, the space's own panel. See Sidebar.
             uses:
-              - to: size.sidebar
-          - id: space-switcher
-            term: space switcher
-            definition: A ghost Select of spaces. The current space's dark tile and name; in the list, each space shows its tile, gray unless it's the current one, its name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked. The same switcher picks a system in the design system space, named "System".
-            uses:
-              - to: select
-              - to: avatar
-          - id: nav-item
-            term: nav item
-            definition: "`h-control-sm`, an icon, a label and an optional count. The current page has a muted fill and a medium label."
-            uses:
-              - to: size.control.sm
-          - id: nav-section
-            term: nav section
-            definition: Nav items under an optional label in `text-label-12-medium`, tertiary, like Foundations and Components in the design system space. 12px between sections.
-          - id: account-box
-            term: account box
-            definition: "`h-control-lg`, bordered. The person, whether Claude is connected, and a menu with their role, Connect Claude, Members and Sign out."
-            uses:
-              - to: avatar
-              - to: menu
+              - to: sidebar
           - id: main
             term: main panel
             definition: The page. A PageHeader, then its content, scrolling inside the panel.
@@ -96,12 +80,10 @@ entries:
           - id: start-from-shell
             level: must
             statement: Start every screen from the app shell. Pages fill the main panel; they don't build their own frame.
-          - level: should
-            statement: Keep a space's nav to seven items or fewer.
           - level: must-not
             statement: Add a second top bar inside the page. Page actions go in the page header.
           - level: should
-            statement: Show Settings with a back arrow and its own nav in the same sidebar, not a separate layout.
+            statement: Scroll the page's content inside the main panel, under its page header, not the whole window.
       - kind: guidelines
         for: agent
         title: React
@@ -109,18 +91,10 @@ entries:
           - level: must
             refines:
               - to: app-shell#start-from-shell
-            statement: Compose `AppShell` with `sidebar={<Sidebar header={<SpaceSwitcher …/>} footer={<AccountBox …/>}>…</Sidebar>}`. Nav items are `NavItem`s inside `NavSection`s.
-          - level: must
-            statement: Pass Next links as `<NavItem render={<Link href="…" />} active={…}>`, so the nav keeps client-side navigation.
+            statement: Compose `AppShell` with `sidebar={<Sidebar …>…</Sidebar>}`, and the page as its children, a `PageHeader` first. Put the layout in the space's `layout.tsx`, so every page in the space shares it.
           - level: should
-            statement: "Give `SpaceSwitcher` a `label` when it switches something other than spaces, like `label=\"System\"`; it's the switcher's accessible name, \"Space\" by default."
-            tags: [accessibility]
-          - level: should
-            statement: Take nav items and counts from the space's routes and data, not hand-written lists.
+            statement: Wrap the content under the page header in `min-h-0 flex-1 overflow-y-auto`, so it scrolls inside the main panel.
     uses:
-      - to: avatar
-      - to: menu
-      - to: select
-      - to: badge
-      - to: icon-button
+      - to: sidebar
       - to: page-header
+      - to: material.small

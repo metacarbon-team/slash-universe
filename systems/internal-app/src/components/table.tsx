@@ -8,7 +8,8 @@
 //   │  └─ TableColumn      align, nowrap, truncate, allowsSorting
 //   └─ TableBody
 //      └─ TableRow         muted, dashed (the divider above it)
-//         └─ TableCell     follows its column's align, nowrap and truncate, or sets its own
+//         └─ TableCell     follows its column's align, nowrap and truncate, or sets its own;
+//                          icon or avatar before its text
 //
 // Two kinds, from the same parts. A table people pick from, open rows of or
 // sort is a React Aria grid: arrow keys move between rows and cells, and
@@ -49,6 +50,14 @@
 // start of each row, and one to the header that picks every row.
 //
 //   <Table aria-label="Canvases" selectionMode="multiple" selectedKeys={picked} onSelectionChange={setPicked}>…</Table>
+//
+// Rows that open a page are links: an href on each row. Pressing one goes to it, and ⌘ or Ctrl
+// with a click opens it in a new tab. Inside a RouterProvider, given the app router's navigate,
+// it goes there without reloading the page; without one, the browser loads it. A static table
+// has no links, so it ignores href: give it onRowAction instead, or sorting.
+//
+//   <RouterProvider navigate={(href) => router.push(href)}>…the app…</RouterProvider>
+//   <TableRow id={row.id} href={`/canvases/${row.id}`}>…</TableRow>
 
 import { CaretDown, CaretUp, Check, Minus } from "@phosphor-icons/react";
 import {
@@ -69,11 +78,14 @@ import {
   type TableProps as AriaTableProps,
 } from "react-aria-components";
 import { Children, createContext, Fragment, isValidElement, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ariaFocusRing as focusRing, choiceBox, choiceFill } from "../lib/styles";
+import { ariaFocusRing as focusRing, choiceBox, choiceFill, listIcon } from "../lib/styles";
 import { cn } from "../lib/tv";
+import { Avatar, type AvatarProps } from "./avatar";
 import { Tooltip } from "./tooltip";
 
 export type { Key, Selection, SortDescriptor } from "react-aria-components";
+// Row links go through the app's router inside it. See the top of this file.
+export { RouterProvider } from "react-aria-components";
 
 type Align = "start" | "end";
 type Styled<P> = Omit<P, "className"> & { className?: string };
@@ -391,9 +403,17 @@ export type TableCellProps = Styled<CellProps> & {
   nowrap?: boolean;
   /** The column's, unless set here. */
   truncate?: boolean;
+  /** A 16px icon before the text. It stays whole while the text is cut or wraps. */
+  icon?: ReactNode;
+  /**
+   * A 20px avatar before the text, like a person's or a canvas's tile. It takes the place of the
+   * icon, stays whole while the text is cut or wraps, and is hidden from screen readers: the text
+   * names it.
+   */
+  avatar?: Omit<AvatarProps, "size" | "className">;
 };
 
-export function TableCell({ align, nowrap, truncate, className, children, ...props }: TableCellProps) {
+export function TableCell({ align, nowrap, truncate, icon, avatar, className, children, ...props }: TableCellProps) {
   const { bare, columnDividers, verticalAlign, columns, isStatic, checkboxes } = useContext(TableContext);
   const staticIndex = useContext(CellIndexContext);
   // A cell follows its column's align, nowrap and truncate unless it sets its own. Numbers and
@@ -421,7 +441,26 @@ export function TableCell({ align, nowrap, truncate, className, children, ...pro
       className,
     );
   };
-  const fill = (content: ReactNode, columnIndex?: number | null) => (resolve(columnIndex).cut ? <Truncated>{content}</Truncated> : content);
+  const lead = avatar ? (
+    <span aria-hidden className="flex shrink-0">
+      <Avatar size="sm" {...avatar} />
+    </span>
+  ) : icon ? (
+    <span className={listIcon}>{icon}</span>
+  ) : null;
+  // The text, cut to a line when its column truncates. With an icon or avatar, the two sit in a
+  // row and only the text gives way, so the lead stays whole and the text can still be cut.
+  const fill = (content: ReactNode, columnIndex?: number | null) => {
+    const { cut, end } = resolve(columnIndex);
+    const text = cut ? <Truncated>{content}</Truncated> : content;
+    if (!lead) return text;
+    return (
+      <span className={cn("flex gap-2", verticalAlign === "baseline" ? "items-start" : "items-center", end && "justify-end")}>
+        {lead}
+        <span className="min-w-0">{text}</span>
+      </span>
+    );
+  };
 
   if (isStatic) {
     const content = fill(typeof children === "function" ? null : children, staticIndex);

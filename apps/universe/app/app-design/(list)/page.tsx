@@ -1,7 +1,7 @@
 // All canvases in the App design space. Claude creates them over MCP; this
 // page lists them, newest change first.
 
-import { EmptyState, PageHeader } from "@slash-universe/internal-app";
+import { EmptyState } from "@slash-universe/internal-app";
 import { Browser } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth";
 import { listCanvases } from "@/lib/canvases";
 import { getPeople } from "@/lib/people";
 import { hasRole } from "@/lib/roles";
-import { CanvasesTable, type CanvasRow } from "./canvases-table";
+import { CanvasesView, type CanvasRow } from "./canvases-view";
 import { ConnectClaude } from "./connect-claude";
 
 export const metadata: Metadata = { title: "All canvases · App design" };
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "All canvases · App design" };
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 function stamp(date: Date) {
-  return { iso: date.toISOString(), label: dateFormat.format(date) };
+  return { at: date.getTime(), iso: date.toISOString(), label: dateFormat.format(date) };
 }
 
 /** This deployment's MCP endpoint, as the person reached the page. */
@@ -39,7 +39,7 @@ export default async function CanvasesPage() {
       id: canvas.id,
       title: canvas.title,
       description: canvas.description,
-      creator: { name: creator?.name ?? "Unknown person", imageUrl: creator?.imageUrl ?? null },
+      creator: { id: canvas.createdBy, name: creator?.name ?? "Unknown person", imageUrl: creator?.imageUrl ?? null },
       created: stamp(canvas.createdAt),
       updated: stamp(canvas.updatedAt),
     };
@@ -48,26 +48,22 @@ export default async function CanvasesPage() {
   const canCreate = hasRole(viewer.role, "builder");
 
   return (
-    <>
-      <PageHeader title="All canvases" count={rows.length} actions={<ConnectClaude mcpUrl={url} canCreate={canCreate} />} />
-      <div className="min-h-0 flex-1 overflow-auto">
-        <CanvasesTable
-          rows={rows}
-          empty={
-            <EmptyState
-              icon={<Browser />}
-              title="No canvases yet"
-              description={
-                canCreate
-                  ? "Claude creates canvases over MCP. Connect Claude, then ask it to start a canvas for a piece of work."
-                  : "Builders create canvases with Claude. Each one shows up here as soon as it starts."
-              }
-            >
-              {canCreate ? <ConnectClaude mcpUrl={url} canCreate variant="cta" /> : null}
-            </EmptyState>
+    <CanvasesView
+      rows={rows}
+      actions={<ConnectClaude mcpUrl={url} canCreate={canCreate} />}
+      empty={
+        <EmptyState
+          icon={<Browser />}
+          title="No canvases yet"
+          description={
+            canCreate
+              ? "Claude creates canvases over MCP. Connect Claude, then ask it to start a canvas for a piece of work."
+              : "Builders create canvases with Claude. Each one shows up here as soon as it starts."
           }
-        />
-      </div>
-    </>
+        >
+          {canCreate ? <ConnectClaude mcpUrl={url} canCreate variant="cta" /> : null}
+        </EmptyState>
+      }
+    />
   );
 }
