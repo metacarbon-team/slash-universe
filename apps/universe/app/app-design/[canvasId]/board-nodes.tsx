@@ -44,6 +44,8 @@ export type BoardState = {
   versionLabel: string;
   /** The awake frame's node id: the playing Prototype, or one step's frame. */
   awake: string | null;
+  /** The hand tool, or Space held: a drag pans the board, over an awake frame too. */
+  panning: boolean;
   resets: Record<string, number>;
   starts: Record<FrameKey, Start>;
   /** Where each playing Prototype has got to, from its frame. */
@@ -143,7 +145,7 @@ type FrameSlotProps = {
  * shown running. An awake frame stays.
  */
 function FrameSlot({ id, awake, selected, first, onWake, overlay, children }: FrameSlotProps) {
-  const { queue, source } = useBoard();
+  const { queue, source, panning } = useBoard();
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -194,8 +196,9 @@ function FrameSlot({ id, awake, selected, first, onWake, overlay, children }: Fr
       loading={!mounted}
       onClick={mounted ? undefined : onWake}
       overlay={overlay}
-      // Awake, it takes the pointer and the wheel: the board doesn't pan or zoom under it.
-      className={cn(awake && "nodrag nopan nowheel")}
+      // Awake, it takes the pointer and the wheel: the board doesn't pan or zoom under it. While the
+      // board pans, with the hand tool or Space, a drag goes through it to the board.
+      className={cn(awake && (panning ? "[&_iframe]:pointer-events-none" : "nodrag nopan nowheel"))}
     >
       {children}
     </CanvasFrameScreen>

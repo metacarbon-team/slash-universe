@@ -53,10 +53,10 @@ import {
 import type { RenderReport, Structure } from "@/db/schema";
 import { boardFrames } from "@/lib/board-model";
 import type { FrameKey } from "@/lib/frame-keys";
-import type { FrameMessage } from "@/components/frames/prototype-frame";
+import { FRAME_PAN, isFrameZoom, type FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
-import { boardElements, boardModel, FRAME, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
+import { boardElements, boardModel, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
   BoardContext,
@@ -147,7 +147,6 @@ type Problem = RenderReport["errors"][number];
 const REFRESH = 3000;
 /** The summary panel covers the board's left edge and the comments its right; fitting the view keeps clear of both, and of the toolbar. */
 const VIEW_PADDING = { top: "40px", right: "360px", bottom: "72px", left: "360px" } as const;
-const PANEL_WIDTH = 332;
 const ZOOM = { min: 0.1, max: 6 } as const;
 /** The most one wheel event zooms with Ctrl, in powers of two: a mouse wheel notch, about 1.15x. */
 const NOTCH = 0.2;
@@ -183,9 +182,9 @@ export function CanvasView({ data }: { data: CanvasData }) {
           ) : (
             <>
               <Empty />
-              <aside className="absolute top-1.5 left-1.5 z-10 flex w-panel flex-col gap-1.5">
+              <CanvasSidePanels side="left">
                 <Summary data={data} shown={null} />
-              </aside>
+              </CanvasSidePanels>
             </>
           )}
         </div>
@@ -476,8 +475,10 @@ function useWheelZoom(box: RefObject<HTMLDivElement | null>, movedRef: RefObject
     if (!element) return;
     const mac = navigator.userAgent.includes("Mac");
     const onWheel = (event: WheelEvent) => {
-      // Frames that take the wheel keep it; React Flow stops the browser zooming the page there.
-      if (!event.ctrlKey || (event.target instanceof Element && event.target.closest(".nowheel"))) return;
+      // Frames that take the wheel keep it; React Flow stops the browser zooming the page there. A
+      // zoom gesture inside an awake frame comes back from it as its own event, and zooms the board.
+      const kept = event.target instanceof Element && event.target.closest(".nowheel");
+      if (!event.ctrlKey || (kept && !isFrameZoom(event))) return;
       event.preventDefault();
       event.stopPropagation();
       const raw = -event.deltaY * (event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002) * (mac ? 10 : 1);
@@ -492,8 +493,19 @@ function useWheelZoom(box: RefObject<HTMLDivElement | null>, movedRef: RefObject
       movedRef.current = true;
       void flow.current.setViewport({ x: px - ((px - x) * next) / zoom, y: py - ((py - y) * next) / zoom, zoom: next });
     };
+    // A middle-button drag inside an awake frame comes back from it as moves to pan by.
+    const onFramePan = (event: Event) => {
+      const { dx, dy } = (event as CustomEvent<{ dx: number; dy: number }>).detail;
+      const { x, y, zoom } = flow.current.getViewport();
+      movedRef.current = true;
+      void flow.current.setViewport({ x: x + dx, y: y + dy, zoom });
+    };
     element.addEventListener("wheel", onWheel, { capture: true, passive: false });
-    return () => element.removeEventListener("wheel", onWheel, { capture: true });
+    element.addEventListener(FRAME_PAN, onFramePan);
+    return () => {
+      element.removeEventListener("wheel", onWheel, { capture: true });
+      element.removeEventListener(FRAME_PAN, onFramePan);
+    };
   }, [box, flow, movedRef]);
 }
 
@@ -539,22 +551,13 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
     [prototypes, restart],
   );
 
-  /** A frame small on screen is hard to use: bring it up close as it wakes. */
-  const zoomIfSmall = useCallback(
-    (id: string) => {
-      const visible = (box.current?.clientWidth ?? 0) - 2 * PANEL_WIDTH;
-      if (FRAME.width * flow.current.getZoom() < visible * 0.45) zoomTo([id]);
-    },
-    [flow, zoomTo],
-  );
-
+  /** Wakes a frame where it is: the board stays at its zoom, as people left it. */
   const wake = useCallback(
     (id: string) => {
       if (awake && awake !== id) putToSleep(awake);
       setAwake(id);
-      zoomIfSmall(id);
     },
-    [awake, putToSleep, zoomIfSmall],
+    [awake, putToSleep],
   );
 
   const sleep = useCallback(() => {
@@ -567,9 +570,8 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
       if (awake && awake !== proto.nodeId) putToSleep(awake);
       if (from) setStarts((s) => ({ ...s, [proto.frameKey]: { flow: from.flow, step: from.step, at: Date.now() } }));
       setAwake(proto.nodeId);
-      zoomIfSmall(proto.nodeId);
     },
-    [awake, putToSleep, zoomIfSmall],
+    [awake, putToSleep],
   );
 
   // A Prototype full screen, over the board. It's a frame of its own: the one awake on the canvas
@@ -668,10 +670,11 @@ function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, too
   useBoardKeys({ fitAll, fitSelection, escape, onTool, movedRef });
   useWheelZoom(box, movedRef);
   const panning = useKeyPress("Space");
+  const panMode = panning || tool === "hand";
 
   const state = useMemo<BoardState>(
-    () => ({ source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue }),
-    [source, versionLabel, awake, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue],
+    () => ({ source, versionLabel, awake, panning: panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue }),
+    [source, versionLabel, awake, panMode, resets, starts, current, wake, sleep, restart, play, present, views, setView, zoomTo, onMessage, onStep, stepTitle, queue],
   );
 
   return (

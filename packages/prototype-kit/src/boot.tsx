@@ -31,7 +31,10 @@ type Message =
   | { type: "step"; flow: string; step: string }
   | { type: "route"; path: string }
   | { type: "blocked"; to: string }
-  | { type: "miss"; method: string; path: string };
+  | { type: "miss"; method: string; path: string }
+  | { type: "zoom"; deltaY: number; deltaMode: number; x: number; y: number }
+  | { type: "space"; down: boolean }
+  | { type: "pan"; dx: number; dy: number };
 
 let sent = 0;
 function report(message: Message) {
@@ -123,6 +126,66 @@ export async function boot(config: BootConfig) {
     if (href.startsWith("/") || href.startsWith("?")) session.navigate(href);
   });
   document.addEventListener("submit", (event) => event.preventDefault());
+  // A pinch, or Ctrl or Cmd with the wheel, zooms the canvas the frame sits on, not the page: the
+  // frame keeps its wheel events, so it hands these up. Plain scrolling stays the prototype's.
+  addEventListener(
+    "wheel",
+    (event) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      report({ type: "zoom", deltaY: event.deltaY, deltaMode: event.deltaMode, x: event.clientX, y: event.clientY });
+    },
+    { capture: true, passive: false },
+  );
+  // Space held pans the canvas, as it does outside the frame; a field or a button keeps its Space.
+  let spaceDown = false;
+  const onSpace = (event: KeyboardEvent) => {
+    if (event.code !== "Space") return;
+    const down = event.type === "keydown";
+    if (down && (event.target as Element | null)?.closest?.("input, textarea, select, button, [contenteditable], [role=button]")) return;
+    if (down === spaceDown) return event.preventDefault();
+    spaceDown = down;
+    event.preventDefault();
+    report({ type: "space", down });
+  };
+  addEventListener("keydown", onSpace, true);
+  addEventListener("keyup", onSpace, true);
+  addEventListener("blur", () => {
+    if (spaceDown) report({ type: "space", down: (spaceDown = false) });
+  });
+  // A middle-button drag pans the canvas too. The drag starts in the frame and stays its own, so the
+  // frame hands up how far it moved, in screen pixels.
+  let pan: { id: number; x: number; y: number } | null = null;
+  addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.button !== 1) return;
+      event.preventDefault();
+      pan = { id: event.pointerId, x: event.screenX, y: event.screenY };
+      document.documentElement.setPointerCapture?.(event.pointerId);
+    },
+    true,
+  );
+  addEventListener(
+    "pointermove",
+    (event) => {
+      if (!pan || event.pointerId !== pan.id) return;
+      const dx = event.screenX - pan.x;
+      const dy = event.screenY - pan.y;
+      if (!dx && !dy) return;
+      pan = { ...pan, x: event.screenX, y: event.screenY };
+      report({ type: "pan", dx, dy });
+    },
+    true,
+  );
+  const endPan = (event: PointerEvent) => {
+    if (pan && event.pointerId === pan.id) pan = null;
+  };
+  addEventListener("pointerup", endPan, true);
+  addEventListener("pointercancel", endPan, true);
+  // No autoscroll, and no middle click opening a link.
+  addEventListener("auxclick", (event) => event.button === 1 && event.preventDefault(), true);
+  addEventListener("mousedown", (event) => event.button === 1 && event.preventDefault(), true);
 
   const { handlers, screens, flows } = collect(await load(config.files));
   session.setRoutes(screens);

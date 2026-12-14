@@ -40,6 +40,37 @@ export type FrameMessage =
 
 const TYPES = new Set(["ready", "error", "flows", "step", "route", "blocked", "miss"]);
 
+/** The event a frame's element sends for a middle-button drag inside it; `detail` is `{ dx, dy }` in screen pixels. */
+export const FRAME_PAN = "framepan";
+
+/** A frame's zoom gesture, as a wheel event from the frame's element. */
+type ZoomMessage = { type: "zoom"; deltaY: number; deltaMode: number; x: number; y: number };
+
+/**
+ * A wheel event the page makes for a pinch, or Ctrl or Cmd with the wheel, inside a frame: the frame
+ * keeps its own wheel events, so it hands these up by message. A canvas's board zooms on it.
+ */
+export function isFrameZoom(event: WheelEvent) {
+  return (event as WheelEvent & { fromFrame?: boolean }).fromFrame === true;
+}
+
+function dispatchZoom(frame: HTMLIFrameElement, m: ZoomMessage) {
+  if (![m.deltaY, m.deltaMode, m.x, m.y].every(Number.isFinite)) return;
+  // The frame is drawn scaled, so a point in its window lands at its scale on the page.
+  const rect = frame.getBoundingClientRect();
+  const scale = frame.offsetWidth ? rect.width / frame.offsetWidth : 1;
+  const event = new WheelEvent("wheel", {
+    bubbles: true,
+    cancelable: true,
+    ctrlKey: true,
+    deltaY: m.deltaY,
+    deltaMode: m.deltaMode,
+    clientX: rect.left + m.x * scale,
+    clientY: rect.top + m.y * scale,
+  });
+  frame.dispatchEvent(Object.assign(event, { fromFrame: true }));
+}
+
 function asMessage(data: unknown): FrameMessage | null {
   if (!data || typeof data !== "object") return null;
   const m = data as { source?: unknown; type?: unknown };
@@ -163,6 +194,25 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
     const onWindowMessage = (event: MessageEvent) => {
       const win = frame.current?.contentWindow;
       if (!win || event.source !== win) return;
+      const data = event.data as { source?: unknown; type?: unknown } | null;
+      if (data?.source === "prototype" && data.type === "zoom") {
+        if (frame.current) dispatchZoom(frame.current, data as ZoomMessage);
+        return;
+      }
+      // A middle-button drag in the frame: a canvas pans by it, in screen pixels.
+      if (data?.source === "prototype" && data.type === "pan") {
+        const { dx, dy } = data as { dx?: unknown; dy?: unknown };
+        if (typeof dx === "number" && typeof dy === "number" && Number.isFinite(dx) && Number.isFinite(dy)) {
+          frame.current?.dispatchEvent(new CustomEvent(FRAME_PAN, { bubbles: true, detail: { dx, dy } }));
+        }
+        return;
+      }
+      // Space held in the frame: the page's own Space, so a canvas pans as it does outside it.
+      if (data?.source === "prototype" && data.type === "space") {
+        const down = (data as { down?: unknown }).down === true;
+        document.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { code: "Space", key: " ", bubbles: true }));
+        return;
+      }
       const message = asMessage(event.data);
       if (!message) return;
       if (message.type === "ready") {
