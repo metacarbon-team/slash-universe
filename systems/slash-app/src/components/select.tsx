@@ -126,7 +126,7 @@ function Item({ className, children, ...props }: SelectItemProps) {
     <Base.Item className={s.item({ className })} {...props}>
       <Base.ItemText className="min-w-0 truncate">{children}</Base.ItemText>
       <Base.ItemIndicator className={s.indicator()}>
-        <Check aria-hidden weight="bold" />
+        <Check aria-hidden />
       </Base.ItemIndicator>
     </Base.Item>
   );

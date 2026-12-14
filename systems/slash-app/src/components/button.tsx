@@ -190,7 +190,8 @@ const ButtonRoot = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
 export type ButtonIconProps = {
   /** A Phosphor icon, by its component: `icon={Check}`. */
   icon: PhosphorIcon;
-  weight?: "regular" | "fill" | "bold";
+  /** Regular, or fill for a selected or active state. */
+  weight?: "regular" | "fill";
   className?: string;
 };
 

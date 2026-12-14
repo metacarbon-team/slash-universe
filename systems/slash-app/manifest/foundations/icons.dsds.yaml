@@ -34,30 +34,39 @@ entries:
         for: all
         title: How to use
         items:
-          - id: phosphor-regular
+          - id: regular-weight
             level: must
-            statement: Use Phosphor's regular weight. Fill is for a selected or active state only.
+            statement: Use the regular weight. The system draws it at Slash's 1.2px line, so an icon weighs what the text beside it does.
+          - id: no-weight-for-emphasis
+            level: must-not
+            statement: Don't use thin, light or bold to make an icon quieter or louder; change its size or color. The one exception is Checkbox's check, bold so it reads at 12px.
+          - id: fill-for-selected
+            level: must
+            statement: Use fill only for a selected or active state, like the current item in a sidebar or a toggled filter, or for a status mark, like the check in an approved tag.
           - level: should
-            statement: Size icons at 16px next to body text, 14px in small controls and 20px in large ones.
+            statement: Size icons at 16px beside body text and in buttons, inputs and nav items, 14px in small buttons and menu items, and 20px in large buttons.
+          - level: should
+            statement: Let an icon take the color of the text beside it. Color it on its own only when it carries a state, like a warning.
           - level: must
             statement: Give an icon-only control an accessible name.
             tags:
               - accessibility
-          - level: should
-            statement: Let an icon take the color of the text beside it. Color it on its own only when it carries a state, like a warning.
           - id: phosphor-first
             level: must
             statement: Use a Phosphor icon whenever there is one. Add a system icon only for what Phosphor doesn't have.
           - level: must
-            statement: "Draw a system icon in one color on a 16px square grid, at the 1.2px line, with round caps and joins. Give it a fill weight only if it has a selected or active state."
+            statement: "Draw a system icon in one color on a 16px square grid, at the 1.2px line, with round caps and joins. Give it a fill weight only if it's used for a selected state or as a status mark."
       - kind: guidelines
         for: agent
         title: React
         items:
           - level: must
-            refines:
-              - to: icons#phosphor-regular
             statement: "Import icons from `@phosphor-icons/react` by Slash's names, like `MagnifyingGlass`, `CaretDown` or `X`, and size them with `size-icons-md`. Color one on its own with a content color, `text-*`, like `text-warning-normal-default`; icons have no colors of their own."
+          - level: must
+            refines:
+              - to: icons#regular-weight
+              - to: icons#fill-for-selected
+            statement: "Leave `weight` out, so it's regular. Pass `weight=\"fill\"` only for a selected or active state or a status mark; never `thin`, `light`, `bold` or `duotone`."
           - level: must
             statement: "Don't set an icon's line or pass `color`. The system's styles draw the line in the text color, so `color` would leave it a different color from the fill."
           - level: must

@@ -11825,7 +11825,7 @@
     },
     {
       "path": "manifest/foundations/icons.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: entry\n    id: icons\n    name: Icons\n    description: Phosphor icons at Slash's 1.2px line, plus the system's own for what Phosphor doesn't have, at 16px by default, in the color of the text beside them.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Slash's product icons are Phosphor's, exported as 16px fills at a 1.2px line, about 1,500 of them. Drift: this system uses @phosphor-icons/react from npm, by\n          the same names, and its styles give regular a 1.2px line instead of redrawing it. Slash's own navigation, entity and logo icons come in as SVGs in icons/,\n          as they're needed.\n    sections:\n      - kind: definitions\n        for: all\n        title: Concepts\n        items:\n          - term: Phosphor icon\n            definition: \"One of Phosphor's, from `@phosphor-icons/react`. Most icons are these.\"\n          - term: system icon\n            definition: \"One Phosphor doesn't have, like Slash's navigation, entity and logo icons: an SVG in `systems/slash-app/icons/`, imported from the system. It takes Phosphor's props.\"\n          - term: line\n            definition: \"1.2px at 16px. Phosphor's regular is 1px and bold 1.5px; the system's styles add a 0.2px stroke in the icon's color to every Phosphor icon, so its caps and joins stay round. It scales with the icon.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: phosphor-regular\n            level: must\n            statement: Use Phosphor's regular weight. Fill is for a selected or active state only.\n          - level: should\n            statement: Size icons at 16px next to body text, 14px in small controls and 20px in large ones.\n          - level: must\n            statement: Give an icon-only control an accessible name.\n            tags:\n              - accessibility\n          - level: should\n            statement: Let an icon take the color of the text beside it. Color it on its own only when it carries a state, like a warning.\n          - id: phosphor-first\n            level: must\n            statement: Use a Phosphor icon whenever there is one. Add a system icon only for what Phosphor doesn't have.\n          - level: must\n            statement: \"Draw a system icon in one color on a 16px square grid, at the 1.2px line, with round caps and joins. Give it a fill weight only if it has a selected or active state.\"\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icons#phosphor-regular\n            statement: \"Import icons from `@phosphor-icons/react` by Slash's names, like `MagnifyingGlass`, `CaretDown` or `X`, and size them with `size-icons-md`. Color one on its own with a content color, `text-*`, like `text-warning-normal-default`; icons have no colors of their own.\"\n          - level: must\n            statement: \"Don't set an icon's line or pass `color`. The system's styles draw the line in the text color, so `color` would leave it a different color from the fill.\"\n          - level: must\n            refines:\n              - to: icons#phosphor-first\n            statement: \"Import a system icon from `@slash-universe/slash-app` by name, like a Phosphor icon, and pass it the same props: `size`, `weight`, `alt`. It goes anywhere a Phosphor icon does, like Button's `icon`.\"\n          - level: must\n            statement: \"To add a system icon, save its SVG as `systems/slash-app/icons/<name>.svg` (and `<name>.fill.svg` for its fill weight), in lowercase words with dashes and not a Phosphor icon's name, run `pnpm ds:build`, and add a changeset that starts `Icons:`. The build keeps only its shapes, in currentColor; `pnpm ds:check` fails on a name Phosphor has.\"\n    uses:\n      - to: size.icons.md\n      - to: size.icons.sm\n    refs:\n      - href: https://phosphoricons.com\n        rel: source\n        note: The icon set.\n      - href: npm:@phosphor-icons/react\n        rel: source\n        role: package\n      - href: ../../icons/README.md\n        rel: source\n        note: The system's own icons, and how to add one.\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: entry\n    id: icons\n    name: Icons\n    description: Phosphor icons at Slash's 1.2px line, plus the system's own for what Phosphor doesn't have, at 16px by default, in the color of the text beside them.\n    metadata:\n      status:\n        status: experimental\n      since: 0.1.0\n      tags:\n        - foundation\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Slash's product icons are Phosphor's, exported as 16px fills at a 1.2px line, about 1,500 of them. Drift: this system uses @phosphor-icons/react from npm, by\n          the same names, and its styles give regular a 1.2px line instead of redrawing it. Slash's own navigation, entity and logo icons come in as SVGs in icons/,\n          as they're needed.\n    sections:\n      - kind: definitions\n        for: all\n        title: Concepts\n        items:\n          - term: Phosphor icon\n            definition: \"One of Phosphor's, from `@phosphor-icons/react`. Most icons are these.\"\n          - term: system icon\n            definition: \"One Phosphor doesn't have, like Slash's navigation, entity and logo icons: an SVG in `systems/slash-app/icons/`, imported from the system. It takes Phosphor's props.\"\n          - term: line\n            definition: \"1.2px at 16px. Phosphor's regular is 1px and bold 1.5px; the system's styles add a 0.2px stroke in the icon's color to every Phosphor icon, so its caps and joins stay round. It scales with the icon.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: regular-weight\n            level: must\n            statement: Use the regular weight. The system draws it at Slash's 1.2px line, so an icon weighs what the text beside it does.\n          - id: no-weight-for-emphasis\n            level: must-not\n            statement: Don't use thin, light or bold to make an icon quieter or louder; change its size or color. The one exception is Checkbox's check, bold so it reads at 12px.\n          - id: fill-for-selected\n            level: must\n            statement: Use fill only for a selected or active state, like the current item in a sidebar or a toggled filter, or for a status mark, like the check in an approved tag.\n          - level: should\n            statement: Size icons at 16px beside body text and in buttons, inputs and nav items, 14px in small buttons and menu items, and 20px in large buttons.\n          - level: should\n            statement: Let an icon take the color of the text beside it. Color it on its own only when it carries a state, like a warning.\n          - level: must\n            statement: Give an icon-only control an accessible name.\n            tags:\n              - accessibility\n          - id: phosphor-first\n            level: must\n            statement: Use a Phosphor icon whenever there is one. Add a system icon only for what Phosphor doesn't have.\n          - level: must\n            statement: \"Draw a system icon in one color on a 16px square grid, at the 1.2px line, with round caps and joins. Give it a fill weight only if it's used for a selected state or as a status mark.\"\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Import icons from `@phosphor-icons/react` by Slash's names, like `MagnifyingGlass`, `CaretDown` or `X`, and size them with `size-icons-md`. Color one on its own with a content color, `text-*`, like `text-warning-normal-default`; icons have no colors of their own.\"\n          - level: must\n            refines:\n              - to: icons#regular-weight\n              - to: icons#fill-for-selected\n            statement: \"Leave `weight` out, so it's regular. Pass `weight=\\\"fill\\\"` only for a selected or active state or a status mark; never `thin`, `light`, `bold` or `duotone`.\"\n          - level: must\n            statement: \"Don't set an icon's line or pass `color`. The system's styles draw the line in the text color, so `color` would leave it a different color from the fill.\"\n          - level: must\n            refines:\n              - to: icons#phosphor-first\n            statement: \"Import a system icon from `@slash-universe/slash-app` by name, like a Phosphor icon, and pass it the same props: `size`, `weight`, `alt`. It goes anywhere a Phosphor icon does, like Button's `icon`.\"\n          - level: must\n            statement: \"To add a system icon, save its SVG as `systems/slash-app/icons/<name>.svg` (and `<name>.fill.svg` for its fill weight), in lowercase words with dashes and not a Phosphor icon's name, run `pnpm ds:build`, and add a changeset that starts `Icons:`. The build keeps only its shapes, in currentColor; `pnpm ds:check` fails on a name Phosphor has.\"\n    uses:\n      - to: size.icons.md\n      - to: size.icons.sm\n    refs:\n      - href: https://phosphoricons.com\n        rel: source\n        note: The icon set.\n      - href: npm:@phosphor-icons/react\n        rel: source\n        role: package\n      - href: ../../icons/README.md\n        rel: source\n        note: The system's own icons, and how to add one.\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -11875,13 +11875,27 @@
                 "title": "How to use",
                 "items": [
                   {
-                    "id": "phosphor-regular",
+                    "id": "regular-weight",
                     "level": "must",
-                    "statement": "Use Phosphor's regular weight. Fill is for a selected or active state only."
+                    "statement": "Use the regular weight. The system draws it at Slash's 1.2px line, so an icon weighs what the text beside it does."
+                  },
+                  {
+                    "id": "no-weight-for-emphasis",
+                    "level": "must-not",
+                    "statement": "Don't use thin, light or bold to make an icon quieter or louder; change its size or color. The one exception is Checkbox's check, bold so it reads at 12px."
+                  },
+                  {
+                    "id": "fill-for-selected",
+                    "level": "must",
+                    "statement": "Use fill only for a selected or active state, like the current item in a sidebar or a toggled filter, or for a status mark, like the check in an approved tag."
                   },
                   {
                     "level": "should",
-                    "statement": "Size icons at 16px next to body text, 14px in small controls and 20px in large ones."
+                    "statement": "Size icons at 16px beside body text and in buttons, inputs and nav items, 14px in small buttons and menu items, and 20px in large buttons."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Let an icon take the color of the text beside it. Color it on its own only when it carries a state, like a warning."
                   },
                   {
                     "level": "must",
@@ -11891,17 +11905,13 @@
                     ]
                   },
                   {
-                    "level": "should",
-                    "statement": "Let an icon take the color of the text beside it. Color it on its own only when it carries a state, like a warning."
-                  },
-                  {
                     "id": "phosphor-first",
                     "level": "must",
                     "statement": "Use a Phosphor icon whenever there is one. Add a system icon only for what Phosphor doesn't have."
                   },
                   {
                     "level": "must",
-                    "statement": "Draw a system icon in one color on a 16px square grid, at the 1.2px line, with round caps and joins. Give it a fill weight only if it has a selected or active state."
+                    "statement": "Draw a system icon in one color on a 16px square grid, at the 1.2px line, with round caps and joins. Give it a fill weight only if it's used for a selected state or as a status mark."
                   }
                 ]
               },
@@ -11912,12 +11922,19 @@
                 "items": [
                   {
                     "level": "must",
+                    "statement": "Import icons from `@phosphor-icons/react` by Slash's names, like `MagnifyingGlass`, `CaretDown` or `X`, and size them with `size-icons-md`. Color one on its own with a content color, `text-*`, like `text-warning-normal-default`; icons have no colors of their own."
+                  },
+                  {
+                    "level": "must",
                     "refines": [
                       {
-                        "to": "icons#phosphor-regular"
+                        "to": "icons#regular-weight"
+                      },
+                      {
+                        "to": "icons#fill-for-selected"
                       }
                     ],
-                    "statement": "Import icons from `@phosphor-icons/react` by Slash's names, like `MagnifyingGlass`, `CaretDown` or `X`, and size them with `size-icons-md`. Color one on its own with a content color, `text-*`, like `text-warning-normal-default`; icons have no colors of their own."
+                    "statement": "Leave `weight` out, so it's regular. Pass `weight=\"fill\"` only for a selected or active state or a status mark; never `thin`, `light`, `bold` or `duotone`."
                   },
                   {
                     "level": "must",

@@ -58,6 +58,15 @@
           "Icons"
         ],
         "text": "Phosphor's icons get Slash's 1.2px line from the system's styles, and the system has its own icons for what Phosphor doesn't: SVGs in icons/, imported from the system by name, with Phosphor's props."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Icons",
+          "Select",
+          "Button"
+        ],
+        "text": "Icons' rules follow Slash's line: regular everywhere, fill for a selected state or a status mark, and no weight for emphasis. Select's check is regular, and ButtonIcon's weight is regular or fill."
       }
     ]
   },
