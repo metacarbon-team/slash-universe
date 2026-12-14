@@ -6778,11 +6778,23 @@ const SIDEBAR_AREAS = [
   { name: "Bill pay", count: 1 },
 ];
 
-type SidebarOptions = { icons: boolean; counts: boolean; sectionLabel: boolean; headerButton: boolean; claudeStatus: boolean };
+type SidebarOptions = { icons: boolean; counts: boolean; sectionLabel: boolean; search: boolean; headerButton: boolean; claudeStatus: boolean };
 
 /** A space's whole sidebar, with switches for its options, like the playground's. */
-function SpaceSidebar({ icons, counts, sectionLabel, headerButton, claudeStatus, className }: SidebarOptions & { className?: string }) {
+function SpaceSidebar({ icons, counts, sectionLabel, search, headerButton, claudeStatus, className }: SidebarOptions & { className?: string }) {
   const [page, setPage] = useState("All canvases");
+  const [query, setQuery] = useState("");
+  const q = search ? query.trim().toLowerCase() : "";
+  const shown = (name: string) => name.toLowerCase().includes(q);
+  const top = (
+    [
+      ["All canvases", <ListBullets key="i" />, 18],
+      ["Needs my review", <CheckCircle key="i" />, 3],
+      ["Assigned to me", <User key="i" />, 6],
+      ["Recently viewed", <Clock key="i" />, undefined],
+    ] as const
+  ).filter(([name]) => shown(name));
+  const areas = SIDEBAR_AREAS.filter((a) => shown(a.name));
   const item = (name: string, icon: ReactNode, count?: number) => (
     <NavItem
       key={name}
@@ -6807,6 +6819,21 @@ function SpaceSidebar({ icons, counts, sectionLabel, headerButton, claudeStatus,
           {headerButton ? <IconButton icon={<MagnifyingGlass />} label="Search" /> : null}
         </>
       }
+      search={
+        search ? (
+          <Input
+            size="sm"
+            role="searchbox"
+            icon={<MagnifyingGlass />}
+            placeholder="Search"
+            aria-label="Search this space"
+            end={query ? <IconButton icon={<X />} label="Clear search" size="xs" variant="ghost" tooltip={false} onClick={() => setQuery("")} /> : null}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+          />
+        ) : undefined
+      }
       footer={
         <AccountBox name="Maya Chen" detail="maya@slash.com · via Google" status={claudeStatus ? { label: "Claude", on: true } : undefined}>
           <MenuItem icon={<Sparkle />} meta="2 sessions">
@@ -6820,13 +6847,9 @@ function SpaceSidebar({ icons, counts, sectionLabel, headerButton, claudeStatus,
         </AccountBox>
       }
     >
-      <NavSection>
-        {item("All canvases", <ListBullets />, 18)}
-        {item("Needs my review", <CheckCircle />, 3)}
-        {item("Assigned to me", <User />, 6)}
-        {item("Recently viewed", <Clock />)}
-      </NavSection>
-      <NavSection label={sectionLabel ? "Areas" : undefined}>{SIDEBAR_AREAS.map((a) => item(a.name, <Folder />, a.count))}</NavSection>
+      {top.length ? <NavSection>{top.map(([name, icon, count]) => item(name, icon, count))}</NavSection> : null}
+      {areas.length ? <NavSection label={sectionLabel ? "Areas" : undefined}>{areas.map((a) => item(a.name, <Folder />, a.count))}</NavSection> : null}
+      {!top.length && !areas.length ? <p className="px-2 py-1.5 text-body-13 text-tertiary">No pages match “{query.trim()}”</p> : null}
     </Sidebar>
   );
 }
@@ -6837,10 +6860,11 @@ function SidebarSpecimen() {
       <Playground
         id="example-sidebar"
         title="Sidebar"
-        description="A space's whole sidebar: the space switcher and a search button, the nav, and the account box. Its nav is longer than the panel, so it scrolls between the switcher and the account box, which stay put. Pick an item: it becomes the active one."
+        description="A space's whole sidebar: the space switcher, a search field, the nav, and the account box. Its nav is longer than the panel, so it scrolls between the search and the account box, which stay put. Type in the search: it filters the nav. Pick an item: it becomes the active one."
         code={[
           `<Sidebar`,
-          `  header={<><SpaceSwitcher spaces={spaces} value={space} onValueChange={go} /><IconButton icon={<MagnifyingGlass />} label="Search" /></>}`,
+          `  header={<SpaceSwitcher spaces={spaces} value={space} onValueChange={go} />}`,
+          `  search={<Input size="sm" role="searchbox" icon={<MagnifyingGlass />} placeholder="Search" value={query} onChange={…} end={…clear} />}`,
           `  footer={<AccountBox name="Maya Chen" status={{ label: "Claude", on: true }}>…</AccountBox>}`,
           `>`,
           `  <NavSection>`,
@@ -6852,7 +6876,7 @@ function SidebarSpecimen() {
         ].join("\n")}
       >
         <Playground.Item caption="long nav">
-          <SpaceSidebar icons counts sectionLabel headerButton claudeStatus className="h-104" />
+          <SpaceSidebar icons counts sectionLabel search headerButton={false} claudeStatus className="h-104" />
         </Playground.Item>
       </Playground>
       <Playground
@@ -6944,7 +6968,8 @@ const SIDEBAR_CONTROLS = {
   icons: control.boolean({ default: true, label: "Item icons" }),
   counts: control.boolean({ default: true, label: "Counts" }),
   sectionLabel: control.boolean({ default: true, label: "Section label" }),
-  headerButton: control.boolean({ default: true, label: "Header button" }),
+  search: control.boolean({ default: true, label: "Search" }),
+  headerButton: control.boolean({ default: false, label: "Header button" }),
   claudeStatus: control.boolean({ default: true, label: "Claude status" }),
 };
 
@@ -6960,6 +6985,7 @@ function SidebarPlayground() {
           p.headerButton
             ? `  header={<><SpaceSwitcher spaces={spaces} /><IconButton icon={<MagnifyingGlass />} label="Search" /></>}`
             : `  header={<SpaceSwitcher spaces={spaces} />}`,
+          ...(p.search ? [`  search={<Input size="sm" role="searchbox" icon={<MagnifyingGlass />} placeholder="Search" … />}`] : []),
           `  footer={<AccountBox name="Maya Chen"${p.claudeStatus ? ` status={{ label: "Claude", on: true }}` : ""}>…</AccountBox>}`,
           `>`,
           `  <NavSection>`,

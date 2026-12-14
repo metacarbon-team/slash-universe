@@ -27,7 +27,12 @@ entries:
         traitType: variant
         id: header-button
         name: Header button
-        description: A ghost icon button beside the space switcher, like search.
+        description: A ghost icon button beside the space switcher.
+      - kind: boolean
+        traitType: variant
+        id: search
+        name: Search
+        description: A small search field under the header that filters the nav as people type. It stays put while the nav scrolls.
       - kind: boolean
         traitType: variant
         id: icon
@@ -83,6 +88,7 @@ entries:
             items:
               - { label: "The space switcher", example: space-switcher }
               - { label: Header button, example: sidebar }
+              - { label: Search, example: sidebar }
               - { label: Disabled space, example: space-switcher }
           - label: Nav
             items:
@@ -103,6 +109,7 @@ entries:
             items:
               - { label: "Tab moves through the switcher, the header button, each nav item and the account box", example: sidebar }
               - { label: Enter opens a nav item's page, example: nav }
+              - { label: "In search, Enter opens the first match and Escape clears it", example: sidebar }
               - { label: "Enter, Space or Down opens the space switcher; the arrow keys and Enter pick a space", example: space-switcher }
               - { label: "Enter, Space or Down opens the account box's menu", example: account-box }
           - label: Errors
@@ -122,6 +129,11 @@ entries:
           - id: header
             term: header
             definition: The space switcher, filling the row, and an optional ghost icon button after it.
+          - id: search
+            term: search
+            definition: An optional small Input with a magnifying glass, under the header and above the nav. It doesn't scroll with the nav. Typing hides the nav items whose names don't match and the sections left empty.
+            uses:
+              - to: input
           - id: space-switcher
             term: space switcher
             definition: A ghost Select of spaces. The current space's dark tile and name; in the list, each space shows its tile, gray unless it's the current one, its name and a version or page count. A space that isn't built yet, or isn't yours, shows but can't be picked. The same switcher picks a system in the design system space, named "System".
@@ -156,6 +168,8 @@ entries:
           - level: should-not
             statement: Put actions in the nav. A nav item opens a page; actions go in the page header.
           - level: should
+            statement: Show search as a field under the header, not behind an icon button, in a space with more nav items than fit, like the design system space.
+          - level: should
             statement: Show Settings with a back arrow and its own nav in the same sidebar, not a separate layout.
           - level: should
             statement: Name each space and nav item for what's there, in plain words and sentence case, like "Needs my review".
@@ -182,6 +196,7 @@ entries:
       - to: avatar
       - to: menu
       - to: icon-button
+      - to: input
       - to: type.label.14
       - to: type.label.12
       - to: color.bg.muted

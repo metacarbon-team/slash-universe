@@ -311,6 +311,13 @@
       {
         "bump": "minor",
         "names": [
+          "Sidebar"
+        ],
+        "text": "a search field under the header, fixed while the nav scrolls."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Meter"
         ],
         "text": "New entry. An amount within a known range, like storage used, with a tone when it needs action."

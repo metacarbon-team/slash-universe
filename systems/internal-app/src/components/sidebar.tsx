@@ -5,6 +5,7 @@
 //
 //   <Sidebar
 //     header={<SpaceSwitcher spaces={spaces} value={space} onValueChange={go} />}
+//     search={<Input size="sm" role="searchbox" icon={<MagnifyingGlass />} placeholder="Search" … />}
 //     footer={<AccountBox name="Maya Chen" … />}
 //   >
 //     <NavSection>
@@ -27,6 +28,8 @@ import { Select } from "./select";
 export type SidebarProps = {
   /** The top row: a SpaceSwitcher, and maybe a search button. */
   header?: ReactNode;
+  /** A search field under the header, fixed while the nav scrolls. Filters the nav in place. */
+  search?: ReactNode;
   /** NavSections. */
   children: ReactNode;
   /** The bottom row: an AccountBox. */
@@ -36,10 +39,11 @@ export type SidebarProps = {
   className?: string;
 };
 
-export function Sidebar({ header, children, footer, label = "Main", className }: SidebarProps) {
+export function Sidebar({ header, search, children, footer, label = "Main", className }: SidebarProps) {
   return (
     <aside className={cn("flex w-sidebar shrink-0 flex-col gap-3 rounded-sm bg-primary p-2.5 material-small", className)}>
       {header ? <div className="flex items-center gap-1">{header}</div> : null}
+      {search ? <div className="shrink-0">{search}</div> : null}
       <nav aria-label={label} className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 [scrollbar-width:none]">
         {children}
       </nav>
