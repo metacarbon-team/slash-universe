@@ -491,6 +491,60 @@ const AVATAR: Canvas[] = [
   },
 ];
 
+const progressBar = (label: string, rootProps: Record<string, PropValue>, value: Tree = h("Progress.Value")) =>
+  h("Progress.Root", rootProps, h("Progress.Label", null, label), value, h("Progress.Track"));
+
+const PROGRESS: Canvas[] = [
+  {
+    id: "bar",
+    title: "Bar",
+    description: "A label, its percentage, and the bar under them. The fill grows as the value rises, and reaches the end when it's done.",
+    items: [
+      { caption: "progressing", width: 280, tree: progressBar("Uploading 5 receipts", { value: 40 }) },
+      { caption: "complete", width: 280, tree: progressBar("Uploaded 5 receipts", { value: 100, tone: "success" }) },
+    ],
+  },
+  {
+    id: "circle",
+    title: "Circle",
+    description: "For a tight spot, like a row. Text can stand in for the percentage, and a circle alone takes an aria-label.",
+    items: [
+      { caption: "with a label", tree: h("Progress.Root", { value: 60 }, h("Progress.Circle"), h("Progress.Label", null, "Syncing transactions"), h("Progress.Value")) },
+      { caption: "2 of 5", tree: h("Progress.Root", { value: 2, max: 5, "aria-label": "Receipts matched", "aria-valuetext": "2 of 5" }, h("Progress.Circle"), h("Progress.Value", null, "2 of 5")) },
+      { caption: "alone", tree: h("Progress.Root", { value: 75, tone: "warning", "aria-label": "Limit used" }, h("Progress.Circle")) },
+    ],
+  },
+  {
+    id: "tones",
+    title: "Tones",
+    description: "Accent for most tasks; a status tone when the value means one, like danger over a limit.",
+    items: (["accent", "neutral", "info", "success", "warning", "danger"] as const).map((tone) => ({
+      caption: tone,
+      width: 200,
+      tree: h("Progress.Root", { value: 64, tone: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }, h("Progress.Circle"), h("Progress.Value"), h("Progress.Track")),
+    })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Bars of 4, 6 and 8px, and circles of 16, 20 and 24px.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({
+      caption: size,
+      width: 200,
+      tree: h("Progress.Root", { value: 48, size: size === "md" ? undefined : size, "aria-label": `Progress, ${size}` }, h("Progress.Circle"), h("Progress.Value"), h("Progress.Track")),
+    })),
+  },
+  {
+    id: "indeterminate",
+    title: "Indeterminate",
+    description: "With value null, a short bar slides across, and the circle's arc turns. With reduced motion, the bar fades and the arc stays still.",
+    items: [
+      { caption: "bar", width: 280, tree: progressBar("Preparing the export", { value: null }) },
+      { caption: "circle", tree: h("Progress.Root", { value: null }, h("Progress.Circle"), h("Progress.Label", null, "Connecting to QuickBooks")) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -504,6 +558,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   separator: SEPARATOR,
   spinner: SPINNER,
   avatar: AVATAR,
+  progress: PROGRESS,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -787,6 +842,32 @@ function AvatarPlayground({ version }: { version: string }) {
   );
 }
 
+const PROGRESS_CONTROLS = {
+  label: control.text("Uploading 5 receipts", { label: "Label" }),
+  shape: control.enum(["bar", "circle"], { default: "bar" }),
+  value: control.enum(["0", "25", "60", "100", "null"], { default: "60", label: "Value" }),
+  tone: control.enum(["accent", "neutral", "info", "success", "warning", "danger"], { default: "accent", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  showValue: control.boolean({ default: true, label: "Progress.Value" }),
+};
+
+function ProgressPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; shape: string; value: string; tone: string; size: string; showValue: boolean }) =>
+    h(
+      "Progress.Root",
+      { value: p.value === "null" ? null : Number(p.value), tone: p.tone === "accent" ? undefined : p.tone, size: p.size === "md" ? undefined : p.size },
+      p.shape === "circle" ? h("Progress.Circle") : null,
+      h("Progress.Label", null, p.label),
+      p.showValue ? h("Progress.Value") : null,
+      p.shape === "bar" ? h("Progress.Track") : null,
+    );
+  return (
+    <Playground title="Progress" controls={PROGRESS_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Progress playground" items={[{ tree: tree(p), width: 300 }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -800,6 +881,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   separator: SeparatorPlayground,
   spinner: SpinnerPlayground,
   avatar: AvatarPlayground,
+  progress: ProgressPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

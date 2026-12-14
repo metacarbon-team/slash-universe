@@ -17,6 +17,7 @@ export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
 export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
 export { Avatar, avatarGroupStyles, avatarStyles, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
+export { Progress, progressStyles, type ProgressRootProps, type ProgressValueProps } from "./components/progress";
 
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from

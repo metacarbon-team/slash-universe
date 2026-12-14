@@ -113,6 +113,9 @@ refs:
   - href: ./components/avatar.dsds.yaml
     rel: file
     role: component
+  - href: ./components/progress.dsds.yaml
+    rel: file
+    role: component
   - href: ./patterns/new-component.dsds.yaml
     rel: file
     role: pattern

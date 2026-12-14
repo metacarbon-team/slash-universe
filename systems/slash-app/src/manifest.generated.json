@@ -2411,6 +2411,392 @@
       }
     },
     {
+      "path": "manifest/components/progress.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: progress\n    name: Progress\n    description: Shows how far a task has got, like uploading receipts, as a bar or a circle, with a label and its value. When the length isn't known, a short bar slides across, or the circle's arc turns.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      aliases: [Progress bar, Progress circle]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Progress bar and Progress circle in its UI kit, built from scratch on Base UI's Progress; the\n          circle is a part of the same component. Drift: the track draws its own fill, so there are no stacked or\n          highlighted segments, and the extra large size is left out; the track is the muted fill, without Slash's 5%\n          border, so the fill keeps the bar's full height; the fill and the arc take the tone as one color, and the\n          circle's track is that color, faint, where Slash picks a separate light color per tone; the tones are\n          Slash's, with neutral at its darkest, and the violet and blue tones, raw colors, are left out; the circle's\n          sizes are the bar's, 16, 20 and 24px, and its partial arc and 200px size are left out; a value of null shows\n          a sliding bar or a turning arc instead of nothing; the label and value sit in one row above the bar, beside\n          the circle.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/progress.tsx\n    imports:\n      - platform: react\n        code: import { Progress } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: The fill's color. Accent for most tasks; a status color when the value means one.\n        values:\n          - id: accent\n            description: The default. Slash's gold.\n          - id: neutral\n            description: The darkest neutral, for a quiet task.\n          - id: info\n            description: Blue, for work in progress beside other states.\n          - id: success\n            description: Green, for a task that's done or on track.\n          - id: warning\n            description: Orange, for one near a limit.\n          - id: danger\n            description: Red, for one over a limit or failing.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The bar's height, or the circle's size.\n        values:\n          - id: md\n            description: A 6px bar, a 20px circle. The default.\n          - id: sm\n            description: A 4px bar, a 16px circle, in a table cell or a row.\n          - id: lg\n            description: An 8px bar, a 24px circle.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Progress.Label, what's running, at the start of the row. It names the progress for screen readers.\n      - kind: boolean\n        traitType: variant\n        id: value\n        name: Value\n        description: Progress.Value, the percentage at the end of the row, or text like \"2 of 5\" in its place.\n      - kind: boolean\n        traitType: variant\n        id: track\n        name: Bar\n        description: Progress.Track, the bar under the label row, with its fill.\n      - kind: boolean\n        traitType: variant\n        id: circle\n        name: Circle\n        description: Progress.Circle, a ring that fills clockwise from the top, before the label or the value.\n      - kind: boolean\n        traitType: state\n        id: progressing\n        name: Progressing\n        description: The fill grows as the value rises, over 300ms each step.\n      - kind: boolean\n        traitType: state\n        id: complete\n        name: Complete\n        description: The fill reaches the end.\n      - kind: boolean\n        traitType: state\n        id: indeterminate\n        name: Indeterminate\n        description: With `value={null}`, a bar 40% wide slides across, or a quarter arc turns. With reduced motion, the bar fills the track and fades, and the arc stays still.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Parts\n            items:\n              - { label: Label, example: bar }\n              - { label: Value, example: bar }\n              - { label: Bar, example: bar }\n              - { label: Circle, example: circle }\n              - { label: \"Text in place of the percentage\", example: circle }\n              - { label: \"No label, with aria-label\", example: circle }\n          - label: Tones\n            items:\n              - { label: accent, example: tones }\n              - { label: neutral, example: tones }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: States\n            items:\n              - { label: Progressing, example: bar }\n              - { label: Complete, example: bar }\n              - { label: Indeterminate, example: indeterminate }\n              - { label: \"Indeterminate, with reduced motion\", example: indeterminate }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"None; a task that fails says so in its place, in a danger tone or a message\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Progress.Root: a row that wraps, 8px between the label, the value and the circle, 6px above the bar. It holds the value, the tone and the size.\"\n          - term: label\n            definition: \"Progress.Label: body medium, `text-neutral-normal-default`, at the start; it takes the row's spare width.\"\n          - term: value\n            definition: \"Progress.Value: body medium, `text-neutral-subtle-default`, tabular figures, at the end of the row.\"\n          - term: track\n            definition: \"Progress.Track: the full width, 4, 6 or 8px tall, 2px corners, `bg-neutral-muted-default`, with a fill in the tone's color from the start.\"\n          - term: circle\n            definition: \"Progress.Circle: 16, 20 or 24px, a 2px ring in the tone's color at 20%, and an arc in the tone's color, from the top, clockwise, with round ends.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: named\n            level: must\n            statement: Name every progress, with Progress.Label, or with an aria-label on the root when it has none, like a circle in a table cell.\n            tags: [accessibility]\n          - id: bar-or-circle\n            level: should\n            statement: Use a bar where there's room for a label, like a panel or an upload; use a circle in a tight spot, like a row or a card's limit beside its amount.\n          - level: should\n            statement: Show a value when you know one. Use indeterminate only while the length isn't known, and switch as soon as it is.\n          - level: should\n            statement: Count in the task's own units when they say more than a percentage, like 2 of 5 receipts.\n          - level: should\n            statement: Use accent for most tasks, and a status tone only when the value means one, like danger over a limit.\n          - level: should-not\n            statement: Use a progress for a short wait. Use a spinner.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: progress#named\n            statement: \"Write `<Progress.Root value={40}><Progress.Label>Uploading 5 receipts</Progress.Label><Progress.Value /><Progress.Track /></Progress.Root>`; for a circle alone, `<Progress.Root value={60} aria-label=\\\"Limit used\\\"><Progress.Circle /></Progress.Root>`.\"\n          - level: should\n            statement: \"Pass `value` from `min` to `max`, 0 to 100 by default, or `value={null}` while the length isn't known. For a count, pass `max`, `aria-valuetext=\\\"2 of 5\\\"` on the root and the same text as Progress.Value's children.\"\n          - level: should\n            statement: \"Keep it mounted while the value changes, so the fill moves rather than jumps. Set `tone` and `size` on the root, never colors or heights with `className`.\"\n    uses:\n      - to: color.bg.neutral.muted.default\n      - to: color.content.accent.subtle.default\n      - to: color.content.neutral.subtle.default\n      - to: typography.body.medium\n      - to: radius.2xs\n    alternatives:\n      - to: spinner\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "progress",
+            "name": "Progress",
+            "description": "Shows how far a task has got, like uploading receipts, as a bar or a circle, with a label and its value. When the length isn't known, a short bar slides across, or the circle's arc turns.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "aliases": [
+                "Progress bar",
+                "Progress circle"
+              ],
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Progress bar and Progress circle in its UI kit, built from scratch on Base UI's Progress; the circle is a part of the same component. Drift: the track draws its own fill, so there are no stacked or highlighted segments, and the extra large size is left out; the track is the muted fill, without Slash's 5% border, so the fill keeps the bar's full height; the fill and the arc take the tone as one color, and the circle's track is that color, faint, where Slash picks a separate light color per tone; the tones are Slash's, with neutral at its darkest, and the violet and blue tones, raw colors, are left out; the circle's sizes are the bar's, 16, 20 and 24px, and its partial arc and 200px size are left out; a value of null shows a sliding bar or a turning arc instead of nothing; the label and value sit in one row above the bar, beside the circle."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/progress.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Progress } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tone",
+                "name": "Tone",
+                "description": "The fill's color. Accent for most tasks; a status color when the value means one.",
+                "values": [
+                  {
+                    "id": "accent",
+                    "description": "The default. Slash's gold."
+                  },
+                  {
+                    "id": "neutral",
+                    "description": "The darkest neutral, for a quiet task."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Blue, for work in progress beside other states."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Green, for a task that's done or on track."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "Orange, for one near a limit."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "Red, for one over a limit or failing."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The bar's height, or the circle's size.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "A 6px bar, a 20px circle. The default."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "A 4px bar, a 16px circle, in a table cell or a row."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "An 8px bar, a 24px circle."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "Progress.Label, what's running, at the start of the row. It names the progress for screen readers."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "value",
+                "name": "Value",
+                "description": "Progress.Value, the percentage at the end of the row, or text like \"2 of 5\" in its place."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "track",
+                "name": "Bar",
+                "description": "Progress.Track, the bar under the label row, with its fill."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "circle",
+                "name": "Circle",
+                "description": "Progress.Circle, a ring that fills clockwise from the top, before the label or the value."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "progressing",
+                "name": "Progressing",
+                "description": "The fill grows as the value rises, over 300ms each step."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "complete",
+                "name": "Complete",
+                "description": "The fill reaches the end."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "indeterminate",
+                "name": "Indeterminate",
+                "description": "With `value={null}`, a bar 40% wide slides across, or a quarter arc turns. With reduced motion, the bar fills the track and fades, and the arc stays still."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Value",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Bar",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Circle",
+                        "example": "circle"
+                      },
+                      {
+                        "label": "Text in place of the percentage",
+                        "example": "circle"
+                      },
+                      {
+                        "label": "No label, with aria-label",
+                        "example": "circle"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Tones",
+                    "items": [
+                      {
+                        "label": "accent",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "neutral",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "info",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "success",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "tones"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Progressing",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Complete",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Indeterminate",
+                        "example": "indeterminate"
+                      },
+                      {
+                        "label": "Indeterminate, with reduced motion",
+                        "example": "indeterminate"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; a task that fails says so in its place, in a danger tone or a message",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Progress.Root: a row that wraps, 8px between the label, the value and the circle, 6px above the bar. It holds the value, the tone and the size."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Progress.Label: body medium, `text-neutral-normal-default`, at the start; it takes the row's spare width."
+                  },
+                  {
+                    "term": "value",
+                    "definition": "Progress.Value: body medium, `text-neutral-subtle-default`, tabular figures, at the end of the row."
+                  },
+                  {
+                    "term": "track",
+                    "definition": "Progress.Track: the full width, 4, 6 or 8px tall, 2px corners, `bg-neutral-muted-default`, with a fill in the tone's color from the start."
+                  },
+                  {
+                    "term": "circle",
+                    "definition": "Progress.Circle: 16, 20 or 24px, a 2px ring in the tone's color at 20%, and an arc in the tone's color, from the top, clockwise, with round ends."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "named",
+                    "level": "must",
+                    "statement": "Name every progress, with Progress.Label, or with an aria-label on the root when it has none, like a circle in a table cell.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "id": "bar-or-circle",
+                    "level": "should",
+                    "statement": "Use a bar where there's room for a label, like a panel or an upload; use a circle in a tight spot, like a row or a card's limit beside its amount."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show a value when you know one. Use indeterminate only while the length isn't known, and switch as soon as it is."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Count in the task's own units when they say more than a percentage, like 2 of 5 receipts."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use accent for most tasks, and a status tone only when the value means one, like danger over a limit."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a progress for a short wait. Use a spinner."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "progress#named"
+                      }
+                    ],
+                    "statement": "Write `<Progress.Root value={40}><Progress.Label>Uploading 5 receipts</Progress.Label><Progress.Value /><Progress.Track /></Progress.Root>`; for a circle alone, `<Progress.Root value={60} aria-label=\"Limit used\"><Progress.Circle /></Progress.Root>`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Pass `value` from `min` to `max`, 0 to 100 by default, or `value={null}` while the length isn't known. For a count, pass `max`, `aria-valuetext=\"2 of 5\"` on the root and the same text as Progress.Value's children."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it mounted while the value changes, so the fill moves rather than jumps. Set `tone` and `size` on the root, never colors or heights with `className`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.neutral.muted.default"
+              },
+              {
+                "to": "color.content.accent.subtle.default"
+              },
+              {
+                "to": "color.content.neutral.subtle.default"
+              },
+              {
+                "to": "typography.body.medium"
+              },
+              {
+                "to": "radius.2xs"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "spinner"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/select.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: select\n    name: Select\n    description: Pick one from a list. The trigger looks like an Input field, and the list opens under it with a gold check on the pick. In an Input.Root it takes the field's label, size and state.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's select in its UI kit, built from scratch on Base UI. Drift: one value at a time (no\n          multi-select, loading, empty, header or footer parts yet); the trigger looks like a text field, rather than\n          Slash's bordered surface trigger; the highlighted row uses the interactive hover wash.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/select.tsx\n    imports:\n      - platform: react\n        code: import { Select } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The trigger's height, from Select.Root or the Input.Root around it.\n        values:\n          - id: regular\n            description: 40px. The default.\n          - id: sm\n            description: 32px.\n          - id: xs\n            description: 24px, with smaller rows in the list.\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: As Input's, from Select.Root or the Input.Root around it.\n        values:\n          - id: default\n            description: Neutral; gold border while open or focused.\n          - id: error\n            description: Red border.\n          - id: success\n            description: Green border.\n      - kind: boolean\n        traitType: variant\n        id: placeholder\n        name: Placeholder\n        description: Select.Value's placeholder until something is picked, in the subtle color. Says what to pick.\n      - kind: boolean\n        traitType: variant\n        id: groups\n        name: Groups\n        description: Select.Group with Select.GroupLabel, and Select.Separator between groups.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The list under the trigger, at least as wide as it, fading and scaling in.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted item\n        description: The row under the pointer or the arrow keys takes the hover wash.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring on the trigger.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The whole select, or one item, at half opacity.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: regular }\n              - { label: sm }\n              - { label: xs }\n          - label: Validation states\n            items:\n              - { label: default }\n              - { label: error }\n              - { label: success }\n          - label: Options\n            items:\n              - { label: Placeholder }\n              - { label: Groups }\n          - label: States\n            items:\n              - { label: Open }\n              - { label: Highlighted item }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: \"Enter, Space or arrows open\" }\n              - { label: Arrows move }\n              - { label: Enter picks }\n              - { label: Escape closes }\n              - { label: Typing jumps to an item }\n          - label: Errors\n            items:\n              - { label: \"Error state, from Input.Root\" }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: \"Select.Trigger: the field frame, with Select.Value and Select.Icon when it has no children.\"\n          - term: value\n            definition: The picked item's label, or the placeholder.\n          - term: icon\n            definition: A 14px up-down caret.\n          - term: list\n            definition: \"Select.Content: the floating surface, neutral border, 8px corners, the large shadow.\"\n          - term: item\n            definition: \"Select.Item: body regular, 6px corners, a gold check when picked.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: short-lists\n            level: should\n            statement: Use a select for a short list of choices people know, like a card or a role. For a long list, search.\n          - level: must\n            statement: Label it, with an Input.Label in the Input.Root around it, or an aria-label.\n            tags: [accessibility]\n          - level: should\n            statement: Pick a sensible default when there is one, and use a placeholder only when there isn't.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: select#short-lists\n            statement: \"Pass `items` (value and label) to Select.Root, so the trigger shows the label, and render each as `<Select.Item value=…>label</Select.Item>` in `<Select.Content>`. A bare `<Select.Trigger />` shows the value and the caret.\"\n          - level: should\n            statement: \"Put it in `<Input.Root>` with an `<Input.Label>`, so the label, size and state come from the field.\"\n    uses:\n      - to: input\n      - to: color.bg.interactive.neutral.normal.hover\n      - to: color.content.accent.normal.default\n      - to: shadow.lg\n      - to: radius.md\n",
       "doc": {
@@ -15827,7 +16213,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -16010,6 +16396,11 @@
           },
           {
             "href": "./components/avatar.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/progress.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
