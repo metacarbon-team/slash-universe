@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: checkbox
+    name: Checkbox
+    description: A box to turn something on or off, like a setting or a row to act on. Checkbox.Root is the row, a label that toggles the box; Checkbox.Control is the box, which also stands alone in a table.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          From Slash's CheckboxV2 and the Selector label row around it (web-components/atoms/selector-v2), written
+          fresh on Base UI's Checkbox. Drift: Selector.Root and Selector.Checkbox become Checkbox.Root and
+          Checkbox.Control, with Label and Description parts for the text; the row hovers the box by itself, so
+          groupHover is gone; isMultiSelect is Base UI's indeterminate, a minus for a mixed state; the custom check
+          icons are Phosphor's Check and Minus in bold; focus uses the system's focus ring instead of an accent outline.
+          groupDataChecked, for a box inside a menu item, isn't here yet, and neither are Radio and Switch.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/checkbox.tsx
+    imports:
+      - platform: react
+        code: import { Checkbox } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: state
+        id: checked
+        name: Checked
+        description: Whether the box is on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.
+        values:
+          - id: unchecked
+            description: The default. A neutral box with a border.
+          - id: checked
+            description: Slash's gold, with a check.
+          - id: indeterminate
+            description: Gold, with a minus. Some of what it stands for is on, like a header box when some rows are picked.
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: Checkbox.Label beside the box, in a Checkbox.Root. Clicking it toggles the box.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: Checkbox.Description under the label, in the subtle text color.
+      - kind: boolean
+        traitType: variant
+        id: standalone
+        name: Standalone
+        description: Checkbox.Control on its own, with an aria-label, like in a table row.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A step darker fill and border; hovering the row hovers the box.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The system's gold focus ring, from the keyboard only.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The disabled fill, no shadow, and a dimmed label. Set on Checkbox.Root or on the control.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Checked
+            items:
+              - { label: unchecked, example: states }
+              - { label: checked, example: states }
+              - { label: indeterminate, example: states }
+          - label: Parts
+            items:
+              - { label: Label, example: labels }
+              - { label: Description, example: labels }
+              - { label: Standalone, example: in-a-table }
+          - label: States
+            items:
+              - { label: Hover, example: labels }
+              - { label: Focus, example: labels }
+              - { label: Disabled, example: states }
+          - label: Keyboard
+            items:
+              - { label: Tab to the box, example: labels }
+              - { label: Space toggles it, example: labels }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Checkbox.Root: a label, in two columns with an 8px gap. Clicking anywhere on it toggles the box."
+          - term: control
+            definition: "Checkbox.Control: a 14px box with 4px corners, a 1px border and a small shadow. Neutral normal off, accent bold on."
+          - term: indicator
+            definition: A bold check, or a minus when mixed, 12px.
+          - term: label
+            definition: "Checkbox.Label: body regular, neutral prominent."
+          - term: description
+            definition: "Checkbox.Description: caption regular, neutral subtle, under the label."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: always-named
+            level: must
+            statement: Give every box a name, with Checkbox.Label, or with an aria-label when it stands alone, like Select Figma invoice in a table row.
+            tags: [accessibility]
+          - level: should
+            statement: Write the label as what turns on, like Email me when a request needs approval, not as a question.
+          - level: should
+            statement: Use a checkbox for a choice that takes effect when the form is saved, and for picking rows to act on together.
+          - level: should
+            statement: Show a header box as mixed when some rows are picked; clicking it picks them all.
+          - level: should-not
+            statement: Use a checkbox to pick one of several. That's a Select, or a radio group once there is one.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: checkbox#always-named
+            statement: "Write a labelled box as `<Checkbox.Root><Checkbox.Control /><Checkbox.Label>…</Checkbox.Label></Checkbox.Root>`, and a box alone as `<Checkbox.Control aria-label=\"…\" />`."
+          - level: should
+            statement: "Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. For a mixed header box, pass `indeterminate` along with `checked`."
+          - level: should
+            statement: "In a clickable table row, stop the click on the box from opening the row: wrap it in `<span onClick={(e) => e.stopPropagation()}>`."
+    uses:
+      - to: color.bg.neutral.normal.default
+      - to: color.bg.accent.bold.default
+      - to: color.border.accent.bolder.default
+      - to: typography.body.regular
+      - to: typography.caption.regular
+      - to: radius.xs
+      - to: shadow.sm

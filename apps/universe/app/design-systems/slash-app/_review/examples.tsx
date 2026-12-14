@@ -6,7 +6,7 @@
 
 import { Playground, control } from "@slash-universe/internal-app";
 import { SystemFrame } from "../../_review/frame/system-frame";
-import { h, icon, itemsJsx, noop, toJsx, wait, type FrameItem, type Tree } from "../../_review/frame/tree";
+import { h, icon, itemsJsx, noop, toJsx, wait, type FrameItem, type PropValue, type Tree } from "../../_review/frame/tree";
 
 const SYSTEM = "slash-app";
 
@@ -296,6 +296,81 @@ const PANEL: Canvas[] = [
   { id: "center", title: "In the center", description: "Like a dialog, for a task of its own.", minHeight: 480, items: [{ caption: "center", tree: panel("center", "New card for Maya Chen") }] },
 ];
 
+const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
+  h(
+    "Checkbox.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h("Checkbox.Control", Object.keys(controlProps).length ? controlProps : null),
+    h("Checkbox.Label", null, label),
+    description ? h("Checkbox.Description", null, description) : null,
+  );
+
+const PICK_ROWS = [
+  ["Figma invoice INV-2291", "$14,250.00", true],
+  ["Gusto payroll, December", "$48,912.33", true],
+  ["AWS, November usage", "$6,104.87", false],
+] as const;
+
+const CHECKBOX: Canvas[] = [
+  {
+    id: "states",
+    title: "States",
+    description: "Off, on and mixed, each also disabled. Mixed is for a box that stands for several, when some are on.",
+    items: [
+      { caption: "unchecked", tree: h("Checkbox.Control", { "aria-label": "Unchecked" }) },
+      { caption: "checked", tree: h("Checkbox.Control", { "aria-label": "Checked", defaultChecked: true }) },
+      { caption: "indeterminate", tree: h("Checkbox.Control", { "aria-label": "Mixed", indeterminate: true }) },
+      { caption: "disabled", tree: h("Checkbox.Control", { "aria-label": "Disabled", disabled: true }) },
+      { caption: "disabled · checked", tree: h("Checkbox.Control", { "aria-label": "Disabled and checked", disabled: true, defaultChecked: true }) },
+      { caption: "disabled · indeterminate", tree: h("Checkbox.Control", { "aria-label": "Disabled and mixed", disabled: true, indeterminate: true }) },
+    ],
+  },
+  {
+    id: "labels",
+    title: "With a label",
+    description: "Clicking anywhere on the row toggles the box, and hovering it hovers the box. Tab to a box and press Space.",
+    items: [
+      { caption: "Label", tree: checkbox("Email me when a request needs approval", {}, { defaultChecked: true }) },
+      { caption: "Description", tree: checkbox("Require a receipt", {}, {}, "Over $75, cardholders upload one within 7 days.") },
+      { caption: "disabled", tree: checkbox("Freeze the card", { disabled: true }, {}, "Only an admin can freeze this card.") },
+    ],
+  },
+  {
+    id: "in-a-table",
+    title: "In a table",
+    description: "Boxes alone, each named with an aria-label. The header box is mixed while some rows are picked.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "Table.Root",
+          { "aria-label": "Bills to pay", rowHeight: "compact" },
+          h(
+            "Table.Header",
+            null,
+            h("Table.HeaderCell", { style: { width: 40 } }, h("Checkbox.Control", { "aria-label": "Select all bills", indeterminate: true })),
+            h("Table.HeaderCell", null, "Bill"),
+            h("Table.HeaderCell", { align: "end" }, "Amount"),
+          ),
+          h(
+            "Table.Body",
+            null,
+            ...PICK_ROWS.map(([bill, amount, picked]) =>
+              h(
+                "Table.Row",
+                { selected: picked || undefined },
+                h("Table.Cell", null, h("Checkbox.Control", { "aria-label": `Select ${bill}`, defaultChecked: picked || undefined })),
+                h("Table.Cell", null, bill),
+                h("Table.Cell", { align: "end", numeric: true }, amount),
+              ),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const sidebar = (collapsed: boolean) =>
   h(
     "SidebarShell.Root",
@@ -339,6 +414,7 @@ const PAGE_HEADER: Canvas[] = [
 
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
+  checkbox: CHECKBOX,
   "icon-button": ICON_BUTTON,
   tag: TAG,
   input: INPUT,
@@ -555,8 +631,31 @@ function PanelPlayground({ version }: { version: string }) {
   );
 }
 
+const CHECKBOX_CONTROLS = {
+  label: control.text("Email me when a request needs approval", { label: "Label" }),
+  description: control.text("", { label: "Description" }),
+  checked: control.enum(["unchecked", "checked", "indeterminate"], { default: "checked" }),
+  disabled: control.boolean(),
+};
+
+function CheckboxPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; description: string; checked: string; disabled: boolean }) =>
+    checkbox(
+      p.label,
+      { disabled: p.disabled || undefined },
+      { defaultChecked: p.checked === "checked" || undefined, indeterminate: p.checked === "indeterminate" || undefined },
+      p.description || undefined,
+    );
+  return (
+    <Playground title="Checkbox" controls={CHECKBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Checkbox playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
+  checkbox: CheckboxPlayground,
   "icon-button": IconButtonPlayground,
   tag: TagPlayground,
   input: InputPlayground,

@@ -1,7 +1,19 @@
 {
   "system": "@slash-universe/slash-app",
   "version": "0.1.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "0.2.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Checkbox"
+        ],
+        "text": "A box to turn something on or off, with a label, a description and a mixed state."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "0.1.0",

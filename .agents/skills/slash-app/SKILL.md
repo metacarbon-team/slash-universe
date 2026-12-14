@@ -62,6 +62,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label
+            Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
+            Label / Description; a Control alone needs an aria-label, like a table row's
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Tags
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
@@ -106,6 +108,8 @@ A list with a detail panel and an approve action, in parts:
 - Sentence case everywhere.
 
 ## Changing the system
+
+To add a component or pattern from Slash's v2 code, follow `.agents/skills/slash-app/new-component.md`, step by step: reading Slash's code in slash-metacarbon, mapping its classes, compound parts with `tv()` and `cn()`, the entry with its spec tree and origin note, the runtime export, the examples, the changeset and the checks. Checkbox is its worked example. For any change:
 
 1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section: branches are `label` + `items`, cases may link an `example` and a `check`, or be `none: true`. End with Keyboard and Errors; every trait value shows up as a case. Keep each entry's origin note current: what it came from in Slash's code, and how it differs.
 2. Write a new component with `tv()` and `cn()` from `src/lib/tv.ts`, as compound parts (`Thing.Root`, `Thing.Part`) with context where parts share variants, like Slash's v2 components. Export it from `src/runtime.ts`.

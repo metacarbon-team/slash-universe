@@ -454,6 +454,303 @@
       }
     },
     {
+      "path": "manifest/components/checkbox.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: checkbox\n    name: Checkbox\n    description: A box to turn something on or off, like a setting or a row to act on. Checkbox.Root is the row, a label that toggles the box; Checkbox.Control is the box, which also stands alone in a table.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          From Slash's CheckboxV2 and the Selector label row around it (web-components/atoms/selector-v2), written\n          fresh on Base UI's Checkbox. Drift: Selector.Root and Selector.Checkbox become Checkbox.Root and\n          Checkbox.Control, with Label and Description parts for the text; the row hovers the box by itself, so\n          groupHover is gone; isMultiSelect is Base UI's indeterminate, a minus for a mixed state; the custom check\n          icons are Phosphor's Check and Minus in bold; focus uses the system's focus ring instead of an accent outline.\n          groupDataChecked, for a box inside a menu item, isn't here yet, and neither are Radio and Switch.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/checkbox.tsx\n    imports:\n      - platform: react\n        code: import { Checkbox } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: checked\n        name: Checked\n        description: Whether the box is on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.\n        values:\n          - id: unchecked\n            description: The default. A neutral box with a border.\n          - id: checked\n            description: Slash's gold, with a check.\n          - id: indeterminate\n            description: Gold, with a minus. Some of what it stands for is on, like a header box when some rows are picked.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Checkbox.Label beside the box, in a Checkbox.Root. Clicking it toggles the box.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: Checkbox.Description under the label, in the subtle text color.\n      - kind: boolean\n        traitType: variant\n        id: standalone\n        name: Standalone\n        description: Checkbox.Control on its own, with an aria-label, like in a table row.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border; hovering the row hovers the box.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The system's gold focus ring, from the keyboard only.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, no shadow, and a dimmed label. Set on Checkbox.Root or on the control.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Checked\n            items:\n              - { label: unchecked, example: states }\n              - { label: checked, example: states }\n              - { label: indeterminate, example: states }\n          - label: Parts\n            items:\n              - { label: Label, example: labels }\n              - { label: Description, example: labels }\n              - { label: Standalone, example: in-a-table }\n          - label: States\n            items:\n              - { label: Hover, example: labels }\n              - { label: Focus, example: labels }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - { label: Tab to the box, example: labels }\n              - { label: Space toggles it, example: labels }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Checkbox.Root: a label, in two columns with an 8px gap. Clicking anywhere on it toggles the box.\"\n          - term: control\n            definition: \"Checkbox.Control: a 14px box with 4px corners, a 1px border and a small shadow. Neutral normal off, accent bold on.\"\n          - term: indicator\n            definition: A bold check, or a minus when mixed, 12px.\n          - term: label\n            definition: \"Checkbox.Label: body regular, neutral prominent.\"\n          - term: description\n            definition: \"Checkbox.Description: caption regular, neutral subtle, under the label.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: always-named\n            level: must\n            statement: Give every box a name, with Checkbox.Label, or with an aria-label when it stands alone, like Select Figma invoice in a table row.\n            tags: [accessibility]\n          - level: should\n            statement: Write the label as what turns on, like Email me when a request needs approval, not as a question.\n          - level: should\n            statement: Use a checkbox for a choice that takes effect when the form is saved, and for picking rows to act on together.\n          - level: should\n            statement: Show a header box as mixed when some rows are picked; clicking it picks them all.\n          - level: should-not\n            statement: Use a checkbox to pick one of several. That's a Select, or a radio group once there is one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: checkbox#always-named\n            statement: \"Write a labelled box as `<Checkbox.Root><Checkbox.Control /><Checkbox.Label>…</Checkbox.Label></Checkbox.Root>`, and a box alone as `<Checkbox.Control aria-label=\\\"…\\\" />`.\"\n          - level: should\n            statement: \"Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. For a mixed header box, pass `indeterminate` along with `checked`.\"\n          - level: should\n            statement: \"In a clickable table row, stop the click on the box from opening the row: wrap it in `<span onClick={(e) => e.stopPropagation()}>`.\"\n    uses:\n      - to: color.bg.neutral.normal.default\n      - to: color.bg.accent.bold.default\n      - to: color.border.accent.bolder.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.xs\n      - to: shadow.sm\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "checkbox",
+            "name": "Checkbox",
+            "description": "A box to turn something on or off, like a setting or a row to act on. Checkbox.Root is the row, a label that toggles the box; Checkbox.Control is the box, which also stands alone in a table.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "From Slash's CheckboxV2 and the Selector label row around it (web-components/atoms/selector-v2), written fresh on Base UI's Checkbox. Drift: Selector.Root and Selector.Checkbox become Checkbox.Root and Checkbox.Control, with Label and Description parts for the text; the row hovers the box by itself, so groupHover is gone; isMultiSelect is Base UI's indeterminate, a minus for a mixed state; the custom check icons are Phosphor's Check and Minus in bold; focus uses the system's focus ring instead of an accent outline. groupDataChecked, for a box inside a menu item, isn't here yet, and neither are Radio and Switch."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/checkbox.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Checkbox } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "checked",
+                "name": "Checked",
+                "description": "Whether the box is on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.",
+                "values": [
+                  {
+                    "id": "unchecked",
+                    "description": "The default. A neutral box with a border."
+                  },
+                  {
+                    "id": "checked",
+                    "description": "Slash's gold, with a check."
+                  },
+                  {
+                    "id": "indeterminate",
+                    "description": "Gold, with a minus. Some of what it stands for is on, like a header box when some rows are picked."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "Checkbox.Label beside the box, in a Checkbox.Root. Clicking it toggles the box."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "description",
+                "name": "Description",
+                "description": "Checkbox.Description under the label, in the subtle text color."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "standalone",
+                "name": "Standalone",
+                "description": "Checkbox.Control on its own, with an aria-label, like in a table row."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A step darker fill and border; hovering the row hovers the box."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The system's gold focus ring, from the keyboard only."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "The disabled fill, no shadow, and a dimmed label. Set on Checkbox.Root or on the control."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Checked",
+                    "items": [
+                      {
+                        "label": "unchecked",
+                        "example": "states"
+                      },
+                      {
+                        "label": "checked",
+                        "example": "states"
+                      },
+                      {
+                        "label": "indeterminate",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Description",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Standalone",
+                        "example": "in-a-table"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Focus",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the box",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Space toggles it",
+                        "example": "labels"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Checkbox.Root: a label, in two columns with an 8px gap. Clicking anywhere on it toggles the box."
+                  },
+                  {
+                    "term": "control",
+                    "definition": "Checkbox.Control: a 14px box with 4px corners, a 1px border and a small shadow. Neutral normal off, accent bold on."
+                  },
+                  {
+                    "term": "indicator",
+                    "definition": "A bold check, or a minus when mixed, 12px."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Checkbox.Label: body regular, neutral prominent."
+                  },
+                  {
+                    "term": "description",
+                    "definition": "Checkbox.Description: caption regular, neutral subtle, under the label."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "always-named",
+                    "level": "must",
+                    "statement": "Give every box a name, with Checkbox.Label, or with an aria-label when it stands alone, like Select Figma invoice in a table row.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write the label as what turns on, like Email me when a request needs approval, not as a question."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a checkbox for a choice that takes effect when the form is saved, and for picking rows to act on together."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show a header box as mixed when some rows are picked; clicking it picks them all."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a checkbox to pick one of several. That's a Select, or a radio group once there is one."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "checkbox#always-named"
+                      }
+                    ],
+                    "statement": "Write a labelled box as `<Checkbox.Root><Checkbox.Control /><Checkbox.Label>…</Checkbox.Label></Checkbox.Root>`, and a box alone as `<Checkbox.Control aria-label=\"…\" />`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. For a mixed header box, pass `indeterminate` along with `checked`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "In a clickable table row, stop the click on the box from opening the row: wrap it in `<span onClick={(e) => e.stopPropagation()}>`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.neutral.normal.default"
+              },
+              {
+                "to": "color.bg.accent.bold.default"
+              },
+              {
+                "to": "color.border.accent.bolder.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.caption.regular"
+              },
+              {
+                "to": "radius.xs"
+              },
+              {
+                "to": "shadow.sm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/icon-button.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action as an icon alone, in any Button variant. Always square, 24, 32 or 40px with a 14, 16 or 20px icon; its label is required, and a tooltip shows it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          From Slash's IconButton (web-components/atoms/button-v2), written fresh. Drift: the label is required and\n          shows as a tooltip on hover and focus, as Internal app's does; Slash's IconButton had neither. Sizes are\n          sm, md and lg, Slash's smIcon, mdIcon and lgIcon.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Any Button variant; these are the ones that suit an icon.\n        values:\n          - id: ghost-neutral\n            description: The default. No fill until hovered, for row and toolbar actions.\n          - id: solid-neutral\n            description: Light and bordered, like the close button beside a panel.\n          - id: solid-cta\n            description: The main action, as an icon.\n          - id: solid-filter\n            description: A filter toggle in a toolbar.\n          - id: ghost-destructive\n            description: Removes or rejects, quietly.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A fixed square, never padding.\n        values:\n          - id: md\n            description: 32px with a 16px icon. The default.\n          - id: sm\n            description: 24px with a 14px icon. In rows, tags and fields.\n          - id: lg\n            description: 40px with a 20px icon.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: The label in a tooltip on hover and focus. On by default; off where it would cover what's beside it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring, and the tooltip.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: The spinner in place of the icon.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: ghost-neutral }\n              - { label: solid-neutral }\n              - { label: solid-cta }\n              - { label: solid-filter }\n              - { label: ghost-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n          - label: Options\n            items:\n              - { label: Tooltip }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square Button at its size.\n          - term: icon\n            definition: \"`icon={DotsThree}`, sized by the button.\"\n          - term: tooltip\n            definition: The label, on hover and focus, in a small floating surface.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: label-required\n            level: must\n            statement: Give every icon button a label that says what it does, like \"More actions\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon people know for the action, like an X to close or three dots for more.\n          - level: should-not\n            statement: Put the main action of a view behind an icon alone. Use a Button with a label.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#label-required\n            statement: \"Pass `icon` as the Phosphor component and `label` in words: `<IconButton icon={DotsThree} label=\\\"More actions\\\" />`.\"\n          - level: should\n            statement: \"To open something, render it as the trigger: `<Panel.Close render={<IconButton … />} />` passes the ref and props through.\"\n    uses:\n      - to: button\n      - to: size.icons.md\n",
       "doc": {
@@ -16346,7 +16643,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, rebuilt by Claude from Slash's coded design system v2 (tokens copied as data, components written\n          fresh on their structure) and checked against Slash's Styleguide (Beta) and UI Kit in Figma. Each entry\n          keeps its origin and a drift note, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Use Tailwind's 4px step inside components and Slash's named spacing (`p-general-md`, `px-panel`) for layout.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tag.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/sidebar-shell.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, rebuilt by Claude from Slash's coded design system v2 (tokens copied as data, components written\n          fresh on their structure) and checked against Slash's Styleguide (Beta) and UI Kit in Figma. Each entry\n          keeps its origin and a drift note, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Use Tailwind's 4px step inside components and Slash's named spacing (`p-general-md`, `px-panel`) for layout.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tag.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/sidebar-shell.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -16474,6 +16771,11 @@
           },
           {
             "href": "./components/button.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/checkbox.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
