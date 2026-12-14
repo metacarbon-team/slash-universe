@@ -296,6 +296,228 @@ const PANEL: Canvas[] = [
   { id: "center", title: "In the center", description: "Like a dialog, for a task of its own.", minHeight: 480, items: [{ caption: "center", tree: panel("center", "New card for Maya Chen") }] },
 ];
 
+const POPOVER_NOTE = "Cards over $1,000 need an admin's approval before they're issued.";
+const popover = (trigger: string, popupProps: Record<string, PropValue> = {}, title = "Waiting on Maya Chen", description: string | null = POPOVER_NOTE, close = true) =>
+  h(
+    "Popover.Root",
+    null,
+    h("Popover.Trigger", null, h("Button", { variant: "solid-neutral" }, trigger)),
+    h(
+      "Popover.Popup",
+      Object.keys(popupProps).length ? popupProps : null,
+      h("Popover.Title", null, title),
+      description ? h("Popover.Description", null, description) : null,
+      close ? h("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 } }, h("Popover.Close", null, h("Button", { size: "sm" }, "Got it"))) : null,
+    ),
+  );
+
+const POPOVER: Canvas[] = [
+  {
+    id: "default",
+    title: "Title, description and close",
+    description: "Open each: it lines up with the trigger's start, center or end, with an arrow pointing back. Escape or a click outside closes it.",
+    minHeight: 260,
+    items: [
+      { caption: "align start · arrow", tree: popover("Why pending?", { align: "start", arrow: true }) },
+      { caption: "align center", tree: popover("Why pending?") },
+      { caption: "align end · arrow", tree: popover("Why pending?", { align: "end", arrow: true }) },
+    ],
+  },
+  {
+    id: "sides",
+    title: "Sides",
+    description: "Under the trigger by default; over it, before it or after it where there's room. It flips when there isn't.",
+    minHeight: 200,
+    items: (["bottom", "top", "left", "right"] as const).map((side) => ({
+      caption: side,
+      tree: popover(side, { side, arrow: true, size: "content" }, "Due Dec 18", null, false),
+    })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "320, 384 and 448px wide, or as wide as the content.",
+    minHeight: 240,
+    items: (["sm", "md", "lg", "content"] as const).map((size) => ({
+      caption: size,
+      tree: size === "content" ? popover(size, { size }, "Synced 2 minutes ago", null, false) : popover(size, size === "md" ? {} : { size }),
+    })),
+  },
+];
+
+const menuActions = () => [
+  h("Menu.Item", { icon: icon("PencilSimple"), shortcut: "E" }, "Rename"),
+  h("Menu.Item", { icon: icon("Copy"), shortcut: "D" }, "Duplicate"),
+  h(
+    "Menu.Submenu",
+    null,
+    h("Menu.SubmenuTrigger", { icon: icon("FolderSimple") }, "Move to"),
+    h("Menu.Popup", null, h("Menu.Item", null, "Operations"), h("Menu.Item", null, "Travel"), h("Menu.Item", null, "Marketing")),
+  ),
+  h("Menu.Item", { icon: icon("Snowflake"), disabled: true }, "Freeze card"),
+  h("Menu.Separator"),
+  h("Menu.Item", { icon: icon("Trash"), destructive: true }, "Delete card"),
+];
+
+const MENU: Canvas[] = [
+  {
+    id: "actions",
+    title: "Actions",
+    description: "Icons and shortcuts, a submenu, a disabled item, and a destructive one last. Open it and use the arrow keys; Right opens the submenu.",
+    minHeight: 300,
+    items: [
+      { caption: "icon button", tree: h("Menu.Root", null, h("Menu.Trigger", null, h("IconButton", { icon: icon("DotsThree"), label: "More actions", variant: "solid-neutral" })), h("Menu.Popup", null, ...menuActions())) },
+      { caption: "button", tree: h("Menu.Root", null, h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))), h("Menu.Popup", null, ...menuActions())) },
+    ],
+  },
+  {
+    id: "choices",
+    title: "Checkbox and radio items",
+    description: "Columns turn on and off and the menu stays open; a sort picks one and closes it.",
+    minHeight: 240,
+    items: [
+      {
+        caption: "checkbox items",
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("Columns") }), "Columns")),
+          h(
+            "Menu.Popup",
+            null,
+            h("Menu.CheckboxItem", { defaultChecked: true, disabled: true }, "Merchant"),
+            h("Menu.CheckboxItem", { defaultChecked: true }, "Amount"),
+            h("Menu.CheckboxItem", { defaultChecked: true }, "Card"),
+            h("Menu.CheckboxItem", null, "Category"),
+            h("Menu.CheckboxItem", null, "Receipt"),
+          ),
+        ),
+      },
+      {
+        caption: "radio items",
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("SortDescending") }), "Sort")),
+          h(
+            "Menu.Popup",
+            null,
+            h(
+              "Menu.RadioGroup",
+              { defaultValue: "newest" },
+              h("Menu.RadioItem", { value: "newest" }, "Newest first"),
+              h("Menu.RadioItem", { value: "oldest" }, "Oldest first"),
+              h("Menu.RadioItem", { value: "amount" }, "Largest amount"),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "groups",
+    title: "Groups and links",
+    description: "Items under a label, a separator between groups, and links that go to another page.",
+    minHeight: 300,
+    items: [
+      {
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "ghost-neutral" }, "Acme Inc.", h("Button.Icon", { icon: icon("CaretUpDown") }))),
+          h(
+            "Menu.Popup",
+            null,
+            h("Menu.Group", null, h("Menu.GroupLabel", null, "Entities"), h("Menu.Item", null, "Acme Inc."), h("Menu.Item", null, "Acme Europe Ltd."), h("Menu.Item", null, "Acme Labs LLC")),
+            h("Menu.Separator"),
+            h(
+              "Menu.Group",
+              null,
+              h("Menu.GroupLabel", null, "Help"),
+              h("Menu.LinkItem", { href: "#docs", icon: icon("BookOpen") }, "Docs"),
+              h("Menu.LinkItem", { href: "#status", icon: icon("Pulse") }, "System status"),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const VENDORS = [
+  "Adobe", "Airtable", "Amazon Web Services", "Asana", "Atlassian", "Calendly", "Cloudflare", "Datadog", "DocuSign", "Dropbox",
+  "Figma", "GitHub", "Google Workspace", "Gusto", "HubSpot", "Linear", "Loom", "Notion", "Slack", "Vercel", "Zoom",
+].map((label) => ({ value: label.toLowerCase().replace(/[^a-z]+/g, "-"), label }));
+const CARDHOLDERS = ["Maya Chen", "Sam Ortiz", "Priya Patel", "Jordan Lee", "Alex Kim", "Riley Brooks", "Noah Fischer", "Ava Romero"].map((label) => ({
+  value: label.toLowerCase().replace(" ", "-"),
+  label,
+}));
+const GL_ACCOUNTS = [
+  { label: "Software", items: [{ value: "6100", label: "6100 · Software subscriptions" }, { value: "6110", label: "6110 · Cloud hosting" }, { value: "6120", label: "6120 · Developer tools" }] },
+  { label: "Travel", items: [{ value: "6200", label: "6200 · Airfare" }, { value: "6210", label: "6210 · Lodging" }, { value: "6220", label: "6220 · Meals" }] },
+  { label: "Office", items: [{ value: "6300", label: "6300 · Supplies" }, { value: "6310", label: "6310 · Rent" }] },
+];
+const combobox = (rootProps: Record<string, PropValue>, placeholder: string, empty: string, fieldProps: Record<string, PropValue> = {}) =>
+  h("Combobox.Root", rootProps, h("Combobox.Field", { placeholder, ...fieldProps }), h("Combobox.Content", { empty }));
+
+const COMBOBOX: Canvas[] = [
+  {
+    id: "default",
+    title: "In a field",
+    description: "Inside an Input.Root it takes the field's label and state. Type to filter the vendors; a search with no match shows the empty text.",
+    minHeight: 380,
+    items: [
+      { caption: "picked", width: 260, tree: h("Input.Root", null, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS, defaultValue: "figma" }, "Search vendors", "No vendors match")) },
+      { caption: "placeholder", width: 260, tree: h("Input.Root", null, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS }, "Search vendors", "No vendors match")) },
+      {
+        caption: "error",
+        width: 260,
+        tree: h("Input.Root", { validationState: "error" }, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS }, "Search vendors", "No vendors match"), h("Input.ErrorMessage", null, "Pick the vendor to pay.")),
+      },
+      {
+        caption: "success",
+        width: 260,
+        tree: h("Input.Root", { validationState: "success" }, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS, defaultValue: "gusto" }, "Search vendors", "No vendors match"), h("Input.SuccessMessage", null, "Matches the bill's vendor.")),
+      },
+    ],
+  },
+  {
+    id: "multiple",
+    title: "Multiple",
+    description: "Each pick is a Badge in the field, and the field grows as they wrap. Remove one with its button, or Backspace in an empty field.",
+    minHeight: 360,
+    items: [
+      {
+        caption: "multiple",
+        width: 320,
+        tree: h("Input.Root", null, h("Input.Label", null, "Cardholders"), combobox({ items: CARDHOLDERS, multiple: true, defaultValue: ["maya-chen", "sam-ortiz", "priya-patel"] }, "Search people", "No people match")),
+      },
+      { caption: "multiple · empty", width: 320, tree: h("Input.Root", null, h("Input.Label", null, "Cardholders"), combobox({ items: CARDHOLDERS, multiple: true }, "Search people", "No people match")) },
+    ],
+  },
+  {
+    id: "groups",
+    title: "Groups",
+    description: "Options under headings, with a line between groups. A group with no matches drops out as you type.",
+    minHeight: 380,
+    items: [{ caption: "groups", width: 300, tree: h("Input.Root", null, h("Input.Label", null, "GL account"), combobox({ items: GL_ACCOUNTS }, "Search accounts", "No accounts match")) }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes and disabled",
+    description: "Regular, small and extra small, like Input's; and one that can't be changed.",
+    minHeight: 320,
+    items: [
+      ...(["regular", "sm", "xs"] as const).map((size) => ({
+        caption: size,
+        width: 220,
+        tree: combobox({ items: VENDORS, size, defaultValue: "linear" }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }),
+      })),
+      { caption: "disabled", width: 220, tree: combobox({ items: VENDORS, defaultValue: "linear", disabled: true }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }) },
+    ],
+  },
+];
+
 const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
   h(
     "Checkbox.Root",
@@ -380,7 +602,7 @@ const switchRow = (label: string, rootProps: Record<string, PropValue> = {}, con
     description ? h("Switch.Description", null, description) : null,
   );
 
-const VENDORS = [
+const AUTO_PAY = [
   ["Figma", "$14,250.00", true],
   ["Gusto", "$48,912.33", true],
   ["AWS", "$6,104.87", false],
@@ -428,7 +650,7 @@ const SWITCH: Canvas[] = [
           h(
             "Table.Body",
             null,
-            ...VENDORS.map(([vendor, amount, on]) =>
+            ...AUTO_PAY.map(([vendor, amount, on]) =>
               h(
                 "Table.Row",
                 null,
@@ -616,6 +838,9 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "radio-group": RADIO_GROUP,
   textarea: TEXTAREA,
   "segmented-control": SEGMENTED_CONTROL,
+  popover: POPOVER,
+  menu: MENU,
+  combobox: COMBOBOX,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -863,6 +1088,29 @@ function SwitchPlayground({ version }: { version: string }) {
   );
 }
 
+const POPOVER_CONTROLS = {
+  title: control.text("Waiting on Maya Chen", { label: "Title" }),
+  side: control.enum(["bottom", "top", "left", "right"], { default: "bottom" }),
+  align: control.enum(["center", "start", "end"], { default: "center" }),
+  size: control.enum(["sm", "md", "lg", "content"], { default: "md" }),
+  arrow: control.boolean(),
+};
+
+function PopoverPlayground({ version }: { version: string }) {
+  const tree = (p: { title: string; side: string; align: string; size: string; arrow: boolean }) =>
+    popover("Why pending?", {
+      side: p.side === "bottom" ? undefined : p.side,
+      align: p.align === "center" ? undefined : p.align,
+      size: p.size === "md" ? undefined : p.size,
+      arrow: p.arrow || undefined,
+    }, p.title);
+  return (
+    <Playground title="Popover" controls={POPOVER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Popover playground" items={[{ tree: tree(p) }]} minHeight={260} />}
+    </Playground>
+  );
+}
+
 const RADIO_GROUP_CONTROLS = {
   label: control.text("Pay with", { label: "Group label" }),
   descriptions: control.boolean({ label: "Descriptions" }),
@@ -875,6 +1123,39 @@ function RadioGroupPlayground({ version }: { version: string }) {
   return (
     <Playground title="Radio group" controls={RADIO_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Radio group playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const MENU_CONTROLS = {
+  align: control.enum(["start", "center", "end"], { default: "start" }),
+  icons: control.boolean({ default: true, label: "Icons" }),
+  shortcuts: control.boolean({ default: true, label: "Shortcuts" }),
+  submenu: control.boolean({ default: true, label: "Submenu" }),
+  destructive: control.boolean({ default: true, label: "Destructive item" }),
+};
+
+function MenuPlayground({ version }: { version: string }) {
+  const tree = (p: { align: string; icons: boolean; shortcuts: boolean; submenu: boolean; destructive: boolean }) =>
+    h(
+      "Menu.Root",
+      null,
+      h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))),
+      h(
+        "Menu.Popup",
+        p.align === "start" ? null : { align: p.align },
+        h("Menu.Item", { icon: p.icons ? icon("PencilSimple") : undefined, shortcut: p.shortcuts ? "E" : undefined }, "Rename"),
+        h("Menu.Item", { icon: p.icons ? icon("Copy") : undefined, shortcut: p.shortcuts ? "D" : undefined }, "Duplicate"),
+        p.submenu
+          ? h("Menu.Submenu", null, h("Menu.SubmenuTrigger", { icon: p.icons ? icon("FolderSimple") : undefined }, "Move to"), h("Menu.Popup", null, h("Menu.Item", null, "Operations"), h("Menu.Item", null, "Travel")))
+          : null,
+        p.destructive ? h("Menu.Separator") : null,
+        p.destructive ? h("Menu.Item", { icon: p.icons ? icon("Trash") : undefined, destructive: true }, "Delete card") : null,
+      ),
+    );
+  return (
+    <Playground title="Menu" controls={MENU_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Menu playground" items={[{ tree: tree(p) }]} minHeight={260} />}
     </Playground>
   );
 }
@@ -924,6 +1205,36 @@ function SegmentedControlPlayground({ version }: { version: string }) {
   );
 }
 
+const COMBOBOX_CONTROLS = {
+  label: control.text("Vendor"),
+  placeholder: control.text("Search vendors"),
+  empty: control.text("No vendors match", { label: "Empty text" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  multiple: control.boolean(),
+  picked: control.boolean({ default: true, label: "Picked" }),
+};
+
+function ComboboxPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; placeholder: string; empty: string; size: string; validationState: string; multiple: boolean; picked: boolean }) =>
+    h(
+      "Input.Root",
+      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+      h("Input.Label", null, p.label),
+      combobox(
+        // A new key when multiple or picked flips, so the root starts again with that kind of value.
+        { key: `${p.multiple}-${p.picked}`, items: VENDORS, multiple: p.multiple || undefined, defaultValue: p.picked ? (p.multiple ? ["figma", "linear"] : "figma") : undefined },
+        p.placeholder,
+        p.empty,
+      ),
+    );
+  return (
+    <Playground title="Combobox" controls={COMBOBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Combobox playground" items={[{ tree: tree(p), width: 300 }]} minHeight={380} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -938,6 +1249,9 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "radio-group": RadioGroupPlayground,
   textarea: TextareaPlayground,
   "segmented-control": SegmentedControlPlayground,
+  popover: PopoverPlayground,
+  menu: MenuPlayground,
+  combobox: ComboboxPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

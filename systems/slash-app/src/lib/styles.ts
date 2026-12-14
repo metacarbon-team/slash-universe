@@ -22,6 +22,10 @@ export const listGroupLabel = "cursor-default py-1 pr-4 pl-2 typography-caption-
 /** A line between groups in a floating list. */
 export const listSeparator = "mx-2 my-1 h-px bg-neutral-muted-default";
 
+/** The gold check at the end of a picked row, like a menu's radio item or a combobox's option. A
+ *  fixed 12px slot, so labels line up whether the row is picked or not. */
+export const listIndicator = "flex size-3 shrink-0 items-center justify-center text-accent-normal-default [&_svg]:size-icons-xs";
+
 /** A floating list's popup: the surface, scrolling past the space it has. */
 export const listPopup = "flex max-h-(--available-height) flex-col overflow-y-auto p-1";
 

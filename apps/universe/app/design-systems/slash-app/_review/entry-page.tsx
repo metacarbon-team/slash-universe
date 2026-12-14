@@ -10,11 +10,25 @@ import { SlashExamples, SlashPlayground } from "./examples";
 
 // Entries with a playground and with examples (see examples.tsx). Here, not there: that's a client
 // module, and this is read on the server.
-const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "badge", "input", "select", "tabs", "table", "panel"]);
-PLAYGROUNDS.add("switch");
-PLAYGROUNDS.add("radio-group");
-PLAYGROUNDS.add("textarea");
-PLAYGROUNDS.add("segmented-control");
+// One id a line, so adding a component never touches another's line.
+const PLAYGROUNDS = new Set([
+  "badge",
+  "button",
+  "checkbox",
+  "combobox",
+  "icon-button",
+  "input",
+  "menu",
+  "panel",
+  "popover",
+  "radio-group",
+  "segmented-control",
+  "select",
+  "switch",
+  "table",
+  "tabs",
+  "textarea",
+]);
 const EXAMPLES = new Set([...PLAYGROUNDS]);
 
 /** The version the frames load: the one these entries are. */

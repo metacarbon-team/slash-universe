@@ -7,9 +7,34 @@
 // ---- Components -------------------------------------------------------------------
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
 export { Checkbox, checkboxStyles, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
+export {
+  Combobox,
+  comboboxStyles,
+  type ComboboxContentProps,
+  type ComboboxFieldProps,
+  type ComboboxItemProps,
+  type ComboboxOption,
+  type ComboboxOptionGroup,
+  type ComboboxRootProps,
+} from "./components/combobox";
 export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";
+export {
+  Menu,
+  menuStyles,
+  type MenuCheckboxItemProps,
+  type MenuItemProps,
+  type MenuLinkItemProps,
+  type MenuPopupProps,
+  type MenuRadioGroupProps,
+  type MenuRadioItemProps,
+  type MenuRootProps,
+  type MenuSubmenuProps,
+  type MenuSubmenuTriggerProps,
+  type MenuTriggerProps,
+} from "./components/menu";
 export { Panel, panelStyles, type PanelRootProps } from "./components/panel";
+export { Popover, popoverStyles, type PopoverPopupProps, type PopoverRootProps, type PopoverTriggerProps } from "./components/popover";
 export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";

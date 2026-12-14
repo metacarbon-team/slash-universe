@@ -83,10 +83,16 @@ refs:
   - href: ./components/checkbox.dsds.yaml
     rel: file
     role: component
+  - href: ./components/combobox.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/icon-button.dsds.yaml
     rel: file
     role: component
   - href: ./components/input.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/menu.dsds.yaml
     rel: file
     role: component
   - href: ./components/panel.dsds.yaml
@@ -96,6 +102,9 @@ refs:
     rel: file
     role: component
   - href: ./components/segmented-control.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/popover.dsds.yaml
     rel: file
     role: component
   - href: ./components/select.dsds.yaml

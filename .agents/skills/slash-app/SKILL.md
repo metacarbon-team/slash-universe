@@ -65,6 +65,9 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Separator; put it in an Input.Root for its label
             Textarea (rows 3, maxRows 8, maxLength shows a count); in an Input.Root in place of Input.Field, never
             a height in className
+            Combobox.Root (items { value, label } or groups { label, items }; value; multiple, picks as Badges) /
+            Field (placeholder) / Content (empty text; renders the rows itself) / Item; a long list to search, in an
+            Input.Root like Select
             Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
             Switch.Root (disabled, size md · sm) / Control (checked or defaultChecked, onCheckedChange) / Label /
@@ -76,6 +79,11 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
+            Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md
+            lg content · arrow) / Title / Description / Close; content to read, not a list of actions
+            Menu.Root / Trigger (one element child) / Popup (side · align) / Item (icon={PencilSimple} shortcut="⌘E"
+            destructive disabled) / LinkItem (href) / CheckboxItem (checked, stays open) / RadioGroup (value) /
+            RadioItem / Group / GroupLabel / Separator / Submenu (SubmenuTrigger + its own Popup); actions, not content
 helpers     cn() and tv() for a prototype's own pieces
 ```
 

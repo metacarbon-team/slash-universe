@@ -8,9 +8,23 @@
       {
         "bump": "minor",
         "names": [
+          "Popover"
+        ],
+        "text": "A small card that opens from a button, with a title, a description, a close part, sides, sizes and an arrow."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Segmented control"
         ],
         "text": "Pick one of two to five options that change a view, in three sizes, with icons or icons alone."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Combobox"
+        ],
+        "text": "Pick from a long list by typing, single or multiple with the picks as Badges, with groups and empty text."
       },
       {
         "bump": "minor",
@@ -26,6 +40,13 @@
           "Panel"
         ],
         "text": "Slash's named spacing (p-general-*, gap-list-item-*, p-content-normal, px-panel, px-page) is dropped for Tailwind's 4px step. Panels use px-3 and pages px-6, the same 12px and 24px."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Menu"
+        ],
+        "text": "A list of actions or choices from a button, with icons, shortcuts, destructive, link, checkbox and radio items, groups and a submenu."
       },
       {
         "bump": "patch",

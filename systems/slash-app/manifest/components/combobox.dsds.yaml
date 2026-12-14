@@ -1,0 +1,183 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: combobox
+    name: Combobox
+    description: Pick from a long list by typing, like a vendor out of hundreds. A Select with a text field; only its options can be picked. With multiple, each pick is a Badge in the field. In an Input.Root it takes the field's label, size and state.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's SearchableSelect (InputV2's single and multi select states, and SelectV2's list) in its UI
+          kit, built from scratch on Base UI's Combobox. Drift: you type in the field itself, where Slash's opens a
+          list with its own search bar under a trigger; one component does single and multiple, where Slash's has a
+          state hook for each; picks show as removable outlined Badges in the field, where Slash's trigger shows a
+          count; the field is Input's, so a combobox and a text field look alike in a form; rows are the shared list
+          row with Select's gold check; the list caps at 320px and scrolls. Slash's loading state, table manager
+          (lists fetched as you type), shift-click range picks, select-all and custom triggers aren't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/combobox.tsx
+    imports:
+      - platform: react
+        code: import { Combobox } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The field's height, from Combobox.Root or the Input.Root around it.
+        values:
+          - id: regular
+            description: 40px. The default.
+          - id: sm
+            description: 32px.
+          - id: xs
+            description: 24px, with extra small Badges and smaller rows in the list.
+      - kind: enum
+        traitType: variant
+        id: validationState
+        name: Validation state
+        description: As Input's, from Combobox.Root or the Input.Root around it.
+        values:
+          - id: default
+            description: Neutral; gold border while focused or open.
+          - id: error
+            description: Red border.
+          - id: success
+            description: Green border.
+      - kind: boolean
+        traitType: variant
+        id: multiple
+        name: Multiple
+        description: Pick several. Each pick is an outlined Badge with a remove button, and the field grows a line at a time as they wrap.
+      - kind: boolean
+        traitType: variant
+        id: groups
+        name: Groups
+        description: Options passed as groups, { label, items }, show under their labels with a separator between groups.
+      - kind: boolean
+        traitType: variant
+        id: empty
+        name: Empty text
+        description: Combobox.Content's empty text, shown when nothing matches what's typed.
+      - kind: boolean
+        traitType: variant
+        id: placeholder
+        name: Placeholder
+        description: Combobox.Field's placeholder until something is picked or typed. Says what to search for.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The list under the field, at least as wide as it and up to 320px tall, fading and scaling in.
+      - kind: boolean
+        traitType: state
+        id: highlighted
+        name: Highlighted item
+        description: The row under the pointer or the arrow keys takes the hover wash; picked rows take the accent wash and a gold check.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The whole combobox, or one option, at half opacity.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: regular, example: sizes }
+              - { label: sm, example: sizes }
+              - { label: xs, example: sizes }
+          - label: Validation states
+            items:
+              - { label: default, example: default }
+              - { label: error, example: default }
+              - { label: success, example: default }
+          - label: Options
+            items:
+              - { label: Multiple, example: multiple }
+              - { label: Groups, example: groups }
+              - { label: Empty text, example: default }
+              - { label: Placeholder, example: default }
+          - label: States
+            items:
+              - { label: Open, example: default }
+              - { label: Highlighted item, example: default }
+              - { label: Disabled, example: sizes }
+          - label: Keyboard
+            items:
+              - { label: Typing filters the list and opens it, example: default }
+              - { label: "Down and Up open it and move through the options", example: default }
+              - { label: Enter picks the highlighted option, example: default }
+              - { label: "Escape closes the list; again, it clears what's typed", example: default }
+              - { label: "Backspace in an empty field removes the last pick", example: multiple }
+              - { label: "Left from the start of the text moves to the picks; Backspace or Delete removes one", example: multiple }
+          - label: Errors
+            items:
+              - { label: "Error state, from Input.Root", example: default }
+              - { label: "Nothing matches: the empty text", example: default }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: field
+            definition: "Combobox.Field: Input's frame, with the text, a clear button once something is picked, and a 14px up-down caret."
+          - term: picks
+            definition: "With multiple: outlined neutral Badges, small (24px) or extra small, each with a remove button, wrapping in the field."
+          - term: list
+            definition: "Combobox.Content: the floating surface, neutral border, 8px corners, the large shadow, up to 320px tall."
+          - term: item
+            definition: "Combobox.Item: the shared list row, body regular, a gold check when picked."
+          - term: group label
+            definition: "Caption medium, normal; a muted line above every group but the first."
+          - term: empty
+            definition: "Body regular, subtle, in the list when nothing matches."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: long-lists
+            level: should
+            statement: Use a combobox for a long list people search by name, like vendors, cardholders or GL accounts. For a short list of known choices, use a Select.
+          - level: must
+            statement: Label it, with an Input.Label in the Input.Root around it, or an aria-label on Combobox.Field.
+            tags: [accessibility]
+          - level: should
+            statement: Write a placeholder that says what to search, like "Search vendors", and empty text that says what was searched, like "No vendors match".
+          - level: should
+            statement: Use multiple for a handful of picks, like the cardholders on a policy. For dozens, use a table with checkboxes.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: combobox#long-lists
+            statement: "Pass the options to Combobox.Root as `items`, `{ value, label }` or groups of `{ label, items }`, and write `<Combobox.Field placeholder=…/>` and `<Combobox.Content empty=…/>` inside it. Content renders the rows itself."
+          - level: should
+            statement: "Put it in `<Input.Root>` with an `<Input.Label>`, so the label, size and state come from the field."
+          - level: should
+            statement: "For several picks, set `multiple` and pass `value` as an array of values. `onValueChange` gets the array."
+          - level: may
+            statement: "To render rows yourself, give Combobox.Content a function of an option that returns `<Combobox.Item key={o.value} value={o.value}>…</Combobox.Item>`."
+    uses:
+      - to: input
+      - to: select
+      - to: badge
+      - to: color.bg.interactive.neutral.normal.hover
+      - to: color.content.accent.normal.default
+      - to: color.content.neutral.subtle.default
+      - to: shadow.lg
+      - to: radius.md
