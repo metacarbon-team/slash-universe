@@ -129,7 +129,7 @@ const Item = forwardRef<HTMLButtonElement, SegmentedControlItemProps>(function I
   return (
     <Tooltip.Root>
       <Tooltip.Trigger>{toggle}</Tooltip.Trigger>
-      <Tooltip.Content>{label}</Tooltip.Content>
+      <Tooltip.Popup>{label}</Tooltip.Popup>
     </Tooltip.Root>
   );
 });

@@ -19,7 +19,7 @@ entries:
           Drift: the row and its box are Checkbox.Root and Checkbox.Control, with Label and Description parts for the
           text; hovering anywhere on the row hovers the box; a mixed state shows a minus; the check and the minus are
           Phosphor's, in bold; focus uses the system's focus ring instead of an accent outline. Radio and Switch are
-          Radio group and Switch; a box inside a menu is Menu's CheckboxItem.
+          Radio group and Switch; a box inside a menu is Menu's CheckboxItem, which draws Checkbox.Box, the box for looking only.
     sourceFiles:
       - platform: react
         file: ../../src/components/checkbox.tsx
@@ -106,6 +106,8 @@ entries:
             definition: "Checkbox.Root: a label, in two columns with an 8px gap. Clicking anywhere on it toggles the box."
           - term: control
             definition: "Checkbox.Control: a 14px box with 4px corners, a 1px border and a small shadow. Neutral normal off, accent bold on."
+          - term: box
+            definition: "Checkbox.Box: the same box for looking only, inside something that is the checkbox itself, like Menu.CheckboxItem. It takes `checked` or its control's data-checked."
           - term: indicator
             definition: A bold check, or a minus when mixed, 12px.
           - term: label
@@ -138,6 +140,8 @@ entries:
             statement: "Write a labelled box as `<Checkbox.Root><Checkbox.Control /><Checkbox.Label>…</Checkbox.Label></Checkbox.Root>`, and a box alone as `<Checkbox.Control aria-label=\"…\" />`."
           - level: should
             statement: "Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. For a mixed header box, pass `indeterminate` along with `checked`."
+          - level: should
+            statement: "Use Checkbox.Box only inside a control that is the checkbox itself, like Menu.CheckboxItem; anywhere else, Checkbox.Control. A box on its own can't be picked or read by a screen reader."
           - level: should
             statement: "In a clickable table row, stop the click on the box from opening the row: wrap it in `<span onClick={(e) => e.stopPropagation()}>`."
     uses:

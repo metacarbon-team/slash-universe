@@ -5,9 +5,9 @@
 // that scrolls, and a footer of actions. For a short task in the middle of the page, use Dialog.
 //
 //   <Drawer.Root open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>
-//     <Drawer.Container>
+//     <Drawer.Popup>
 //       <Drawer.XClose />
-//       <Drawer.Content>
+//       <Drawer.Card>
 //         <Drawer.Header>
 //           <Drawer.Title>Card for Maya Chen</Drawer.Title>
 //         </Drawer.Header>
@@ -16,8 +16,8 @@
 //           <Button variant="solid-destructive-subtle">Reject</Button>
 //           <Button variant="solid-cta">Approve</Button>
 //         </Drawer.Footer>
-//       </Drawer.Content>
-//     </Drawer.Container>
+//       </Drawer.Card>
+//     </Drawer.Popup>
 //   </Drawer.Root>
 
 import { Dialog as Base } from "@base-ui/react/dialog";
@@ -77,11 +77,11 @@ function Trigger({ children }: { children: ReactElement }) {
 }
 
 /**
- * The portal, the blanket and the placement. Holds Drawer.XClose and Drawer.Content. Opening
+ * The portal, the blanket and the placement. Holds Drawer.XClose and Drawer.Card. Opening
  * focuses the drawer itself, as Slash's does, so the close button's tooltip doesn't open with it;
  * pass initialFocus to focus a field instead.
  */
-function Container({ className, children, initialFocus }: { className?: string; children: ReactNode; initialFocus?: ComponentProps<typeof Base.Popup>["initialFocus"] }) {
+function Popup({ className, children, initialFocus }: { className?: string; children: ReactNode; initialFocus?: ComponentProps<typeof Base.Popup>["initialFocus"] }) {
   const { placement } = useContext(DrawerContext);
   const s = drawerStyles({ placement });
   const popup = useRef<HTMLDivElement>(null);
@@ -96,7 +96,7 @@ function Container({ className, children, initialFocus }: { className?: string; 
 }
 
 /** The drawer's card, 400px wide and as tall as the window, 8px in from its edges. */
-function Content({ className, children }: { className?: string; children: ReactNode }) {
+function Card({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={drawerStyles().content({ className })}>{children}</div>;
 }
 
@@ -127,7 +127,7 @@ function Close({ children }: { children: ReactElement }) {
   return <Base.Close render={children} />;
 }
 
-/** The close button that floats beside the card, on the page's side. Put it before Drawer.Content. */
+/** The close button that floats beside the card, on the page's side. Put it before Drawer.Card. */
 function XClose({ className }: { className?: string }) {
   const { placement } = useContext(DrawerContext);
   return (
@@ -136,4 +136,4 @@ function XClose({ className }: { className?: string }) {
 }
 
 /** The side panel, as compound parts. */
-export const Drawer = { Root, Trigger, Container, Content, Header, Title, Description, Body, Footer, Close, XClose };
+export const Drawer = { Root, Trigger, Popup, Card, Header, Title, Description, Body, Footer, Close, XClose };

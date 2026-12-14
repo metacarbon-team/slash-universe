@@ -21,7 +21,8 @@ entries:
           Slash's rows are laid out by hand; rows are the shared list row, so menus, selects and comboboxes match
           (8px vertical padding, where Slash's menu has 6px and its select 8px); the popup opens at the trigger's
           start and is at least 160px wide; radio items show the gold check at the end, as Select does, where Slash's
-          show a radio button at the start; a destructive item is a prop, with the danger wash for its highlight in
+          show a radio button at the start; a checkbox item draws Checkbox.Box, Checkbox's own box for looking only,
+          filled from the item's state; a destructive item is a prop, with the danger wash for its highlight in
           place of Slash's raw red; a submenu lines its first item up with its trigger. Slash's menubar, header,
           footer, loading and empty parts, its size variants (all three were the same) and its gradient wrapper
           aren't here; a list to search belongs in a Combobox.

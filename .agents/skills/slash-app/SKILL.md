@@ -88,12 +88,12 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
-            Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /
+            Select.Root (items, value) / Trigger / Value / Icon / Popup / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label
             Textarea (rows 3, maxRows 8, maxLength shows a count); in an Input.Root in place of Input.Field, never
             a height in className
             Combobox.Root (items { value, label } or groups { label, items }; value; multiple, picks as Badges) /
-            Field (placeholder) / Content (empty text; renders the rows itself) / Item; a long list to search, in an
+            Field (placeholder) / Popup (empty text; renders the rows itself) / Item; a long list to search, in an
             Input.Root like Select
             Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
@@ -120,13 +120,13 @@ navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Pan
             inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root
             AppShell.Root (sidebar, collapsed, defaultCollapsed) / Page (scroll page · inside): every full
             screen; PageHeader.Root first in the Page
-overlay     Drawer.Root (placement right · left; open) / Trigger / Container / XClose / Content /
+overlay     Drawer.Root (placement right · left; open) / Trigger / Popup / XClose / Card /
             Header / Title / Description / Body / Footer / Close; a side panel for one record
             Dialog.Root (alert; open) / Trigger / Popup (size md 480 · sm 400) / Header / Title / Description /
             Body / Footer / Close; a short task in the middle; alert for what can't be undone
             Toast.Provider (limit, timeout) once around the app, then useToast().add({ type success · info ·
             warning · danger, title, description, actionProps }) or .promise(); Toast.Trigger toast={…} wraps a button
-            Tooltip.Root / Trigger (the control as its child) / Content (side top · right · bottom · left; align);
+            Tooltip.Root / Trigger (the control as its child) / Popup (side top · right · bottom · left; align);
             Tooltip.Provider around a toolbar opens the next at once; IconButton's label is already one
             Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md
             lg content · arrow) / Title / Description / Close; content to read, not a list of actions
@@ -144,14 +144,14 @@ A list with a detail drawer and an approve action, in parts:
   <Tabs.Root value={tab} onValueChange={setTab} className="px-6 border-b border-neutral-normal-default">…</Tabs.Root>
   <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
   <Drawer.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
-    <Drawer.Container><Drawer.XClose /><Drawer.Content>
+    <Drawer.Popup><Drawer.XClose /><Drawer.Card>
       <Drawer.Header><Drawer.Title>{request.title}</Drawer.Title></Drawer.Header>
       <Drawer.Body>…</Drawer.Body>
       <Drawer.Footer>
         <Drawer.Close><Button variant="solid-destructive-subtle">Reject</Button></Drawer.Close>
         <Button variant="solid-cta" onClick={approve}><Button.Icon icon={Check} />Approve</Button>
       </Drawer.Footer>
-    </Drawer.Content></Drawer.Container>
+    </Drawer.Card></Drawer.Popup>
   </Drawer.Root>
 </main>
 ```

@@ -127,7 +127,7 @@ entries:
           - term: icon
             definition: A 14px up-down caret.
           - term: list
-            definition: "Select.Content: the floating surface, neutral border, 8px corners, the large shadow."
+            definition: "Select.Popup: the floating surface, neutral border, 8px corners, the large shadow."
           - term: item
             definition: "Select.Item: body regular, 6px corners, a gold check when picked."
       - kind: guidelines
@@ -149,7 +149,7 @@ entries:
           - level: must
             refines:
               - to: select#short-lists
-            statement: "Pass `items` (value and label) to Select.Root, so the trigger shows the label, and render each as `<Select.Item value=…>label</Select.Item>` in `<Select.Content>`. A bare `<Select.Trigger />` shows the value and the caret."
+            statement: "Pass `items` (value and label) to Select.Root, so the trigger shows the label, and render each as `<Select.Item value=…>label</Select.Item>` in `<Select.Popup>`. A bare `<Select.Trigger />` shows the value and the caret."
           - level: should
             statement: "Put it in `<Input.Root>` with an `<Input.Label>`, so the label, size and state come from the field."
     uses:

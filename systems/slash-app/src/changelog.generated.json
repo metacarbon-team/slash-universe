@@ -197,6 +197,16 @@
       {
         "bump": "minor",
         "names": [
+          "Select",
+          "Combobox",
+          "Tooltip",
+          "Drawer"
+        ],
+        "text": "The floating part is Popup, as in Popover, Menu and Dialog; Drawer's Container is Popup and its Content is Card."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Dialog"
         ],
         "text": "A short task in the middle of the page, like confirming a delete, at 480 or 400px, with an alert kind for what can't be undone."
@@ -266,6 +276,14 @@
           "Page header"
         ],
         "text": "Table.Empty is Empty state's table row and takes an icon; Page header shows its Breadcrumbs example."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Checkbox",
+          "Menu"
+        ],
+        "text": "Checkbox.Box is the box for looking only; Menu's checkbox items draw it instead of a box of their own."
       },
       {
         "bump": "minor",

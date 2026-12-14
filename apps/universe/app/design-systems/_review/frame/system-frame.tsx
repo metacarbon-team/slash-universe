@@ -16,6 +16,20 @@ import type { FrameItem } from "./tree";
 
 type Theme = "light" | "dark";
 
+// One load per system and icon set while its links are fresh (they last 30 minutes at least), so a
+// page of frames that name the same icons, like the components grid, asks the server once.
+const SOURCE_TTL = 10 * 60 * 1000;
+const sources = new Map<string, { at: number; promise: ReturnType<typeof loadSystemFrame> }>();
+function frameSource(system: string, icons: string[]) {
+  const key = `${system}:${icons.join(",")}`;
+  const hit = sources.get(key);
+  if (hit && Date.now() - hit.at < SOURCE_TTL) return hit.promise;
+  const promise = loadSystemFrame(system, icons);
+  sources.set(key, { at: Date.now(), promise });
+  promise.catch(() => sources.delete(key));
+  return promise;
+}
+
 function subscribeTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -34,9 +48,11 @@ export type SystemFrameProps = {
   minHeight?: number;
   /** What the frame shows, for screen readers. */
   title: string;
+  /** Icons to list besides the ones the items name, so frames that list the same set share one load. */
+  icons?: string[];
 };
 
-export function SystemFrame({ system, items, layout = "row", minHeight = 0, title }: SystemFrameProps) {
+export function SystemFrame({ system, items, layout = "row", minHeight = 0, title, icons: extraIcons }: SystemFrameProps) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -47,7 +63,8 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, titl
 
   // The icons the frame's import map lists. It only grows: a playground that picks a new icon
   // reloads the frame once, with the new one listed.
-  const needed = useMemo(() => [...treeIcons(items)].sort(), [items]);
+  const extraKey = extraIcons?.join(",") ?? "";
+  const needed = useMemo(() => [...new Set([...treeIcons(items), ...(extraKey ? extraKey.split(",") : [])])].sort(), [items, extraKey]);
   const [icons, setIcons] = useState<string[]>(needed);
   const missing = needed.filter((n) => !icons.includes(n));
   if (missing.length) setIcons([...icons, ...missing].sort());
@@ -55,7 +72,7 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, titl
 
   useEffect(() => {
     let live = true;
-    loadSystemFrame(system, iconKey ? iconKey.split(",") : []).then(
+    frameSource(system, iconKey ? iconKey.split(",") : []).then(
       (result) => {
         if (!live) return;
         if ("problem" in result) setFailed(result.problem ?? "Not published");

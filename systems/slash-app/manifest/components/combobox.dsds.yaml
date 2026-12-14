@@ -68,7 +68,7 @@ entries:
         traitType: variant
         id: empty
         name: Empty text
-        description: Combobox.Content's empty text, shown when nothing matches what's typed.
+        description: Combobox.Popup's empty text, shown when nothing matches what's typed.
       - kind: boolean
         traitType: variant
         id: placeholder
@@ -137,7 +137,7 @@ entries:
           - term: picks
             definition: "With multiple: outlined neutral Badges, small (24px) or extra small, each with a remove button, wrapping in the field."
           - term: list
-            definition: "Combobox.Content: the floating surface, neutral border, 8px corners, the large shadow, up to 320px tall."
+            definition: "Combobox.Popup: the floating surface, neutral border, 8px corners, the large shadow, up to 320px tall."
           - term: item
             definition: "Combobox.Item: the shared list row, body regular, a gold check when picked."
           - term: group label
@@ -165,13 +165,13 @@ entries:
           - level: must
             refines:
               - to: combobox#long-lists
-            statement: "Pass the options to Combobox.Root as `items`, `{ value, label }` or groups of `{ label, items }`, and write `<Combobox.Field placeholder=…/>` and `<Combobox.Content empty=…/>` inside it. Content renders the rows itself."
+            statement: "Pass the options to Combobox.Root as `items`, `{ value, label }` or groups of `{ label, items }`, and write `<Combobox.Field placeholder=…/>` and `<Combobox.Popup empty=…/>` inside it. Popup renders the rows itself."
           - level: should
             statement: "Put it in `<Input.Root>` with an `<Input.Label>`, so the label, size and state come from the field."
           - level: should
             statement: "For several picks, set `multiple` and pass `value` as an array of values. `onValueChange` gets the array."
           - level: may
-            statement: "To render rows yourself, give Combobox.Content a function of an option that returns `<Combobox.Item key={o.value} value={o.value}>…</Combobox.Item>`."
+            statement: "To render rows yourself, give Combobox.Popup a function of an option that returns `<Combobox.Item key={o.value} value={o.value}>…</Combobox.Item>`."
     uses:
       - to: input
       - to: select

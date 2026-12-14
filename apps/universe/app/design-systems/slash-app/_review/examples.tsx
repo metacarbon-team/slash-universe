@@ -5,8 +5,10 @@
 // styles never meet the page's. Each canvas's id is "example-" plus the id its spec tree links to.
 
 import { Playground, control } from "@slash-universe/internal-app";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { treeIcons } from "../../_review/frame/frame-document";
 import { SystemFrame } from "../../_review/frame/system-frame";
-import { h, icon, itemsJsx, noop, toJsx, wait, type FrameItem, type PropValue, type Tree } from "../../_review/frame/tree";
+import { h, icon, itemsJsx, noop, toJsx, wait, type FrameItem, type PropValue, type Tree, type TreeElement } from "../../_review/frame/tree";
 
 const SYSTEM = "slash-app";
 
@@ -184,7 +186,7 @@ const select = (rootProps: Record<string, unknown> = {}, placeholder?: string) =
     "Select.Root",
     { items: CARDS, ...rootProps },
     h("Select.Trigger", null, h("Select.Value", placeholder ? { placeholder } : null), h("Select.Icon")),
-    h("Select.Content", null, ...CARDS.map((c) => h("Select.Item", { value: c.value }, c.label))),
+    h("Select.Popup", null, ...CARDS.map((c) => h("Select.Item", { value: c.value }, c.label))),
   );
 
 const SELECT: Canvas[] = [
@@ -360,11 +362,11 @@ const drawer = (placement: string, title: string) =>
     placement === "right" ? null : { placement },
     h("Drawer.Trigger", null, h("Button", { variant: "solid-neutral" }, "Open the drawer")),
     h(
-      "Drawer.Container",
+      "Drawer.Popup",
       null,
       h("Drawer.XClose"),
       h(
-        "Drawer.Content",
+        "Drawer.Card",
         null,
         h("Drawer.Header", null, h("Drawer.Title", null, title), h("Drawer.Description", null, "Card request · requested by Maya Chen")),
         h(
@@ -456,7 +458,7 @@ const TOAST: Canvas[] = [
 ];
 
 const tooltip = (trigger: Tree, content: string, contentProps: Record<string, PropValue> | null = null) =>
-  h("Tooltip.Root", null, h("Tooltip.Trigger", null, trigger), h("Tooltip.Content", contentProps, content));
+  h("Tooltip.Root", null, h("Tooltip.Trigger", null, trigger), h("Tooltip.Popup", contentProps, content));
 
 const TOOLTIP: Canvas[] = [
   {
@@ -670,7 +672,7 @@ const GL_ACCOUNTS = [
   { label: "Office", items: [{ value: "6300", label: "6300 · Supplies" }, { value: "6310", label: "6310 · Rent" }] },
 ];
 const combobox = (rootProps: Record<string, PropValue>, placeholder: string, empty: string, fieldProps: Record<string, PropValue> = {}) =>
-  h("Combobox.Root", rootProps, h("Combobox.Field", { placeholder, ...fieldProps }), h("Combobox.Content", { empty }));
+  h("Combobox.Root", rootProps, h("Combobox.Field", { placeholder, ...fieldProps }), h("Combobox.Popup", { empty }));
 
 const COMBOBOX: Canvas[] = [
   {
@@ -1913,6 +1915,112 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
           <SystemFrame system={SYSTEM} version={version} title={`${c.title}, in Slash app ${version}`} items={c.items} layout={c.layout} minHeight={c.minHeight} />
         </Playground>
       ))}
+    </div>
+  );
+}
+
+// ---- Previews, for the components page's cards ------------------------------------------------
+// A component's first example, unless it reads better another way: overlays open, and whole screens
+// drawn at full size and scaled down to the card. Every preview lists the same icons, so the grid's
+// frames share one load (see SystemFrame), and a frame mounts only once its card scrolls near.
+
+type Preview = { items: FrameItem[]; layout?: "row" | "fill"; minHeight?: number; scale?: number };
+
+const opened = (tree: TreeElement): TreeElement => ({ ...tree, p: { ...tree.p, defaultOpen: true } });
+const one = (tree: Tree, width?: number): FrameItem[] => [{ tree, width }];
+
+const inline = (...children: Tree[]) => h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 8 } }, ...children);
+const column = (...children: Tree[]) => h("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, ...children);
+
+const PREVIEW_OVERRIDES: Record<string, Preview> = {
+  "icon-button": {
+    items: one(
+      inline(
+        h("IconButton", { icon: icon("PencilSimple"), label: "Edit", variant: "solid-neutral" }),
+        h("IconButton", { icon: icon("Plus"), label: "New request", variant: "solid-cta" }),
+        h("IconButton", { icon: icon("DotsThree"), label: "More actions" }),
+      ),
+    ),
+  },
+  badge: { items: one(inline(h("Badge", { color: "success" }, "Settled"), h("Badge", { color: "warning" }, "Needs approval"), h("Badge", { color: "info" }, "Processing"))) },
+  avatar: { items: one(inline(h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }), h("Avatar", { name: "Figma" }), h("Avatar", { name: "Operating account", icon: icon("Bank") }))), scale: 1.4 },
+  "entity-icon": { items: one(inline(...CARD_ARTS.slice(0, 4).map((variant) => h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant })))), scale: 1.6 },
+  spinner: { items: one(inline(h("Spinner", { size: "sm" }), h("Spinner"), h("Spinner", { size: "lg" }))) },
+  checkbox: { items: one(column(checkbox("Email me when a request needs approval", {}, { defaultChecked: true }), checkbox("Weekly summary"))) },
+  switch: { items: one(column(switchRow("Lock cards abroad", {}, { defaultChecked: true }), switchRow("Online purchases"))) },
+  "filter-pill": {
+    items: one(
+      inline(
+        h("FilterPill.Date"),
+        h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES, defaultValue: ["settled"] }),
+        h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" }),
+      ),
+    ),
+    scale: 0.85,
+  },
+  breadcrumbs: { items: one(breadcrumbs({}, ["Cards", "Marketing"])) },
+  tabs: { items: one(tabs(), 340), scale: 0.8 },
+  alert: { items: one(alert("info"), 300), scale: 0.85 },
+  tooltip: { items: one(opened(tooltip(h("Button", { variant: "solid-neutral" }, "Available"), "What you can spend now"))), minHeight: 96 },
+  popover: { items: one(opened(popover("Waiting on Maya"))), minHeight: 220, scale: 0.75 },
+  menu: {
+    items: one(opened(h("Menu.Root", null, h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))), h("Menu.Popup", null, ...menuActions())))),
+    minHeight: 250,
+    scale: 0.7,
+  },
+  dialog: { items: one(opened(dialog({ title: "Rename card", body: true }))), minHeight: 400, scale: 0.45 },
+  drawer: { items: one(opened(drawer("right", "New card for Maya Chen"))), minHeight: 480, scale: 0.38 },
+  calendar: { items: one(h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18" })), scale: 0.65 },
+  table: { items: one(table({ rowHeight: "compact" })), layout: "fill", scale: 0.6 },
+  "page-header": { items: one(pageHeader({ actions: true, tabs: true })), layout: "fill", scale: 0.55 },
+  sidebar: { items: one(sidebarFrame()), scale: 0.4 },
+  "app-shell": { items: APP_SHELL[0].items, layout: "fill", minHeight: 720, scale: 0.26 },
+  "description-list": { items: one(transactionDetails({ align: "end", dividers: true }), 300), scale: 0.6 },
+  "empty-state": { items: one(emptyState({ description: false })), scale: 0.8 },
+  collapsible: { items: one(collapsible({ defaultOpen: true }), 280), scale: 0.8 },
+};
+
+function previewFor(id: string): Preview | null {
+  const own = PREVIEW_OVERRIDES[id];
+  if (own) return own;
+  const first = EXAMPLES[id]?.[0];
+  if (!first) return null;
+  // One thing, without its caption: a card names it already.
+  const item = first.items[0];
+  return { items: [{ tree: item.tree, width: item.width }], layout: first.layout, scale: first.layout === "fill" ? 0.45 : undefined };
+}
+
+let previewIcons: string[] | null = null;
+const allPreviewIcons = () => (previewIcons ??= [...treeIcons(Object.keys(EXAMPLES).map((id) => previewFor(id)?.items.map((i) => i.tree)))].sort());
+
+/** A component's card preview: a frame of Slash app, mounted once the card is near the screen. */
+export function SlashPreview({ id, version, fallback }: { id: string; version: string; fallback: ReactNode }) {
+  const preview = previewFor(id);
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "200px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [near]);
+  if (!preview) return fallback;
+  const scale = preview.scale ?? 1;
+  return (
+    // Drawn at 1/scale the card's width, then scaled down around its middle, so a whole screen fits.
+    <div ref={ref} className="shrink-0" style={{ width: `${100 / scale}%`, transform: scale === 1 ? undefined : `scale(${scale})` }}>
+      {near ? (
+        <SystemFrame
+          system={SYSTEM}
+          version={version}
+          title={`${id}, in Slash app ${version}`}
+          items={preview.items}
+          layout={preview.layout}
+          minHeight={preview.minHeight}
+          icons={allPreviewIcons()}
+        />
+      ) : null}
     </div>
   );
 }

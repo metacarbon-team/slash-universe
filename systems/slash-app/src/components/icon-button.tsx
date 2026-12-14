@@ -62,7 +62,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   return (
     <Tooltip.Root>
       <Tooltip.Trigger>{button}</Tooltip.Trigger>
-      <Tooltip.Content side={tooltipSide}>{label}</Tooltip.Content>
+      <Tooltip.Popup side={tooltipSide}>{label}</Tooltip.Popup>
     </Tooltip.Root>
   );
 });

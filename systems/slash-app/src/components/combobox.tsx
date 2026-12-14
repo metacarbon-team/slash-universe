@@ -9,12 +9,12 @@
 //     <Input.Label>Vendor</Input.Label>
 //     <Combobox.Root items={vendors} defaultValue="figma">
 //       <Combobox.Field placeholder="Search vendors" />
-//       <Combobox.Content empty="No vendors match" />
+//       <Combobox.Popup empty="No vendors match" />
 //     </Combobox.Root>
 //   </Input.Root>
 //
 // Options take Select's shape, { value, label }, so a list can move from one to the other when it
-// grows. Pass groups, { label, items }, for a list under headings. Combobox.Content renders the
+// grows. Pass groups, { label, items }, for a list under headings. Combobox.Popup renders the
 // options on its own; give it a function of an option to render each row yourself, with Combobox.Item.
 
 import { Combobox as Base } from "@base-ui/react/combobox";
@@ -95,7 +95,7 @@ type CommonRootProps = {
   required?: boolean;
   /** The form field name: submits the picked value, or one entry per value with `multiple`. */
   name?: string;
-  /** Combobox.Field and Combobox.Content. */
+  /** Combobox.Field and Combobox.Popup. */
   children: ReactNode;
 };
 
@@ -242,7 +242,7 @@ function Field({ placeholder, className, "aria-label": ariaLabel }: ComboboxFiel
   );
 }
 
-export type ComboboxContentProps = {
+export type ComboboxPopupProps = {
   /** Shown when nothing matches what's typed. Say what was searched: "No vendors match". */
   empty?: ReactNode;
   /** Renders one option's row, with Combobox.Item. Leave it out for the label and the check. */
@@ -251,7 +251,7 @@ export type ComboboxContentProps = {
 };
 
 /** The list: in a portal, under the field, at least as wide as it and up to 320px tall. Renders the options, under their groups' labels. */
-function Content({ empty = "No matches", children, className }: ComboboxContentProps) {
+function Popup({ empty = "No matches", children, className }: ComboboxPopupProps) {
   const { grouped } = useContext(ComboboxContext);
   const s = comboboxStyles();
   const row =
@@ -291,7 +291,7 @@ export type ComboboxItemProps = {
   children: ReactNode;
 };
 
-/** One option: its label, and a gold check when it's picked. Only for a Combobox.Content function. */
+/** One option: its label, and a gold check when it's picked. Only for a Combobox.Popup function. */
 function Item({ value, disabled, className, children }: ComboboxItemProps) {
   const { size } = useContext(ComboboxContext);
   const field = useInputRoot();
@@ -307,4 +307,4 @@ function Item({ value, disabled, className, children }: ComboboxItemProps) {
 }
 
 /** The combobox, as compound parts. */
-export const Combobox = { Root, Field, Content, Item };
+export const Combobox = { Root, Field, Popup, Item };

@@ -10,9 +10,9 @@
 //         <Select.Value placeholder="Pick a card" />
 //         <Select.Icon />
 //       </Select.Trigger>
-//       <Select.Content>
+//       <Select.Popup>
 //         {cards.map((c) => <Select.Item key={c.value} value={c.value}>{c.label}</Select.Item>)}
-//       </Select.Content>
+//       </Select.Popup>
 //     </Select.Root>
 //   </Input.Root>
 
@@ -100,7 +100,7 @@ function Icon({ className, children }: { className?: string; children?: ReactNod
 }
 
 /** The list: in a portal, under the trigger, at least as wide as it. */
-function Content({ className, children, sideOffset = 4 }: { className?: string; children: ReactNode; sideOffset?: number }) {
+function Popup({ className, children, sideOffset = 4 }: { className?: string; children: ReactNode; sideOffset?: number }) {
   return (
     <Base.Portal>
       <Base.Positioner alignItemWithTrigger={false} align="start" sideOffset={sideOffset} className="z-50 outline-none">
@@ -141,4 +141,4 @@ function Separator({ className }: { className?: string }) {
 }
 
 /** The select, as compound parts. */
-export const Select = { Root, Trigger, Value, Icon, Content, Item, Group, GroupLabel, Separator };
+export const Select = { Root, Trigger, Value, Icon, Popup, Item, Group, GroupLabel, Separator };

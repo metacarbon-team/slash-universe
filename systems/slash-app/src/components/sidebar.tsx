@@ -144,7 +144,7 @@ function CollapsedTooltip({ label, children }: { label: ReactNode; children: Rea
   return (
     <Tooltip.Root>
       <Tooltip.Trigger>{children}</Tooltip.Trigger>
-      <Tooltip.Content side="right">{label}</Tooltip.Content>
+      <Tooltip.Popup side="right">{label}</Tooltip.Popup>
     </Tooltip.Root>
   );
 }

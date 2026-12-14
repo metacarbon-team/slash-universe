@@ -24,6 +24,7 @@ import { CaretRight, Check, type Icon as PhosphorIcon } from "@phosphor-icons/re
 import { createContext, useContext, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { floating, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { tv } from "../lib/tv";
+import { Checkbox } from "./checkbox";
 
 export const menuStyles = tv({
   slots: {
@@ -35,13 +36,6 @@ export const menuStyles = tv({
     label: "min-w-0 flex-1 truncate",
     shortcut: "ml-auto shrink-0 pl-4 typography-caption-regular text-neutral-subtle-default",
     caret: "ml-auto flex shrink-0 text-neutral-subtle-default [&_svg]:size-icons-sm",
-    // Checkbox's box, drawn from the item's state: off, or gold with a check.
-    box: [
-      "flex size-3.5 shrink-0 items-center justify-center rounded-xs border shadow-sm",
-      "border-neutral-normal-default bg-neutral-normal-default",
-      "group-data-checked/menu-item:border-accent-bolder-default group-data-checked/menu-item:bg-accent-bold-default",
-    ],
-    boxCheck: "flex text-accent-bold-default dark:text-neutral-prominent-active [&_svg]:size-icons-xs",
     check: listIndicator,
     groupLabel: listGroupLabel,
     separator: listSeparator,
@@ -171,11 +165,8 @@ function CheckboxItem({ icon, shortcut, className, children, closeOnClick = fals
   const s = menuStyles();
   return (
     <Base.CheckboxItem closeOnClick={closeOnClick} className={s.item({ className })} {...props}>
-      <span className={s.box()}>
-        <Base.CheckboxItemIndicator className={s.boxCheck()}>
-          <Check aria-hidden weight="bold" />
-        </Base.CheckboxItemIndicator>
-      </span>
+      {/* Checkbox's own box, filled from the item's state: the indicator stays mounted and sets data-checked. */}
+      <Base.CheckboxItemIndicator keepMounted render={<Checkbox.Box />} />
       <Content icon={icon} shortcut={shortcut}>
         {children}
       </Content>

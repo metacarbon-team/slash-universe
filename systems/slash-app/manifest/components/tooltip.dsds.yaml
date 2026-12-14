@@ -16,7 +16,7 @@ entries:
         author: generated
         note: >-
           Follows Slash's Tooltip in its UI kit, its simple look, built from scratch on Base UI's Tooltip. Drift: one
-          Tooltip.Content for the portal, position and popup, where Slash's has those three and a gradient-wrapped
+          Tooltip.Popup for the portal, position and popup, where Slash's has those three and a gradient-wrapped
           content too; one look, the floating surface menus and selects use, with caption text, where Slash's has an
           unstyled default and a tinted gradient frame; it wraps at 320px, where Slash's has small, medium and large
           widths; following the cursor and setting the hoverable popup aren't here. Icon button's tooltip is this one.
@@ -32,7 +32,7 @@ entries:
         traitType: variant
         id: side
         name: Side
-        description: Where it opens from the control, set on Tooltip.Content. It flips when there's no room.
+        description: Where it opens from the control, set on Tooltip.Popup. It flips when there's no room.
         values:
           - id: top
             description: Above. The default.
@@ -103,8 +103,8 @@ entries:
             definition: "Tooltip.Root: one tooltip, its open state, and disabled."
           - term: trigger
             definition: "Tooltip.Trigger: the control, passed as its child; it gets the hover, focus and aria-describedby."
-          - term: content
-            definition: "Tooltip.Content: 8px off the control, the floating surface (white, a border, 8px corners, the large shadow), 4px by 8px padding, caption regular in neutral normal."
+          - term: popup
+            definition: "Tooltip.Popup: 8px off the control, the floating surface (white, a border, 8px corners, the large shadow), 4px by 8px padding, caption regular in neutral normal."
           - term: provider
             definition: "Tooltip.Provider: groups tooltips, and sets the wait."
       - kind: guidelines
@@ -128,7 +128,7 @@ entries:
           - level: must
             refines:
               - to: tooltip#few-words
-            statement: "Write `<Tooltip.Root><Tooltip.Trigger><Button …/></Tooltip.Trigger><Tooltip.Content>…</Tooltip.Content></Tooltip.Root>`. The trigger's child must be one element that takes a ref, like Button."
+            statement: "Write `<Tooltip.Root><Tooltip.Trigger><Button …/></Tooltip.Trigger><Tooltip.Popup>…</Tooltip.Popup></Tooltip.Root>`. The trigger's child must be one element that takes a ref, like Button."
           - level: should
             statement: "Don't wrap an IconButton in a Tooltip: its label is already one. Set `tooltipSide` on it instead."
     uses:

@@ -15,7 +15,7 @@ import { Checkbox as Base } from "@base-ui/react/checkbox";
 import { Check, Minus } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, useEffect, useId, useState, type ComponentPropsWithoutRef } from "react";
 import { focusRing } from "../lib/styles";
-import { tv } from "../lib/tv";
+import { cn, tv } from "../lib/tv";
 
 // Base UI renders the box as a <span>, so :disabled never matches: states key off its data attributes.
 export const checkboxStyles = tv({
@@ -100,6 +100,31 @@ const Control = forwardRef<HTMLSpanElement, CheckboxControlProps>(function Contr
   );
 });
 
+export type CheckboxBoxProps = ComponentPropsWithoutRef<"span"> & { checked?: boolean; indeterminate?: boolean };
+
+/**
+ * The box alone, for looking only, inside something that is the checkbox itself, like a menu's
+ * checkbox item. Its state comes from `checked`, or from the data-checked a control's indicator sets
+ * when the box is what it renders: `<Base.CheckboxItemIndicator keepMounted render={<Checkbox.Box />} />`.
+ */
+const Box = forwardRef<HTMLSpanElement, CheckboxBoxProps>(function Box({ checked, indeterminate, className, ...props }, ref) {
+  const s = checkboxStyles();
+  return (
+    <span
+      ref={ref}
+      aria-hidden
+      data-checked={checked ? "" : undefined}
+      data-indeterminate={indeterminate ? "" : undefined}
+      {...props}
+      className={cn(s.control(), "group/box cursor-[inherit]", className)}
+    >
+      <span className={cn(s.indicator(), "hidden group-data-checked/box:flex group-data-indeterminate/box:flex")}>
+        {indeterminate ? <Minus aria-hidden weight="bold" /> : <Check aria-hidden weight="bold" />}
+      </span>
+    </span>
+  );
+});
+
 /** What the box turns on, in sentence case. */
 function Label({ className, ...props }: ComponentPropsWithoutRef<"span">) {
   const ctx = useContext(CheckboxContext);
@@ -117,4 +142,4 @@ function Description({ className, ...props }: ComponentPropsWithoutRef<"span">) 
   return <span id={ctx?.descriptionId} className={checkboxStyles({ disabled: ctx?.disabled }).description({ className })} {...props} />;
 }
 
-export const Checkbox = { Root, Control, Label, Description };
+export const Checkbox = { Root, Control, Box, Label, Description };

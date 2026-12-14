@@ -44,7 +44,7 @@ entries:
         traitType: variant
         id: xclose
         name: Close button
-        description: Drawer.XClose, floating beside the card. Put it before Drawer.Content.
+        description: Drawer.XClose, floating beside the card. Put it before Drawer.Card.
       - kind: boolean
         traitType: variant
         id: fixed
@@ -86,10 +86,10 @@ entries:
         items:
           - term: root
             definition: "Drawer.Root: open state, and the placement. Drawer.Trigger opens it."
-          - term: container
-            definition: "Drawer.Container: the portal, the blurred blanket and the placement."
+          - term: popup
+            definition: "Drawer.Popup: the portal, the blurred blanket and the placement."
           - term: card
-            definition: "Drawer.Content: 400px, as tall as the window less 8px each side, neutral subtle, a border, 12px corners, the large shadow."
+            definition: "Drawer.Card: 400px, as tall as the window less 8px each side, neutral subtle, a border, 12px corners, the large shadow."
           - term: header
             definition: "Drawer.Header with Drawer.Title and Drawer.Description, on Slash's dotted gradient, a rule under it."
           - term: body
@@ -119,7 +119,7 @@ entries:
           - level: must
             refines:
               - to: drawer#one-record
-            statement: "Control it from the open record: `<Drawer.Root open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>`, then `<Drawer.Container><Drawer.XClose /><Drawer.Content>` with Header (and a Drawer.Title), Body and Footer."
+            statement: "Control it from the open record: `<Drawer.Root open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>`, then `<Drawer.Popup><Drawer.XClose /><Drawer.Card>` with Header (and a Drawer.Title), Body and Footer."
           - level: should
             statement: "Wrap a footer button that only closes in `<Drawer.Close>`; run the main action from its own onClick and close when it's done."
     uses:

@@ -6,7 +6,7 @@
 //
 //   <Tooltip.Root>
 //     <Tooltip.Trigger><Button variant="link-neutral">Available balance</Button></Tooltip.Trigger>
-//     <Tooltip.Content>What you can spend now: the balance less pending charges.</Tooltip.Content>
+//     <Tooltip.Popup>What you can spend now: the balance less pending charges.</Tooltip.Popup>
 //   </Tooltip.Root>
 //
 // Wrap a toolbar, or the app, in <Tooltip.Provider> so that once one tooltip is open, the next
@@ -69,7 +69,7 @@ function Trigger({ children, delay }: TooltipTriggerProps) {
   return <Base.Trigger delay={delay ?? groupDelay} render={children} />;
 }
 
-export type TooltipContentProps = {
+export type TooltipPopupProps = {
   /** Where it opens, from the control. It flips when there's no room. */
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
@@ -79,7 +79,7 @@ export type TooltipContentProps = {
 };
 
 /** The portal, the position and the popup. */
-function Content({ side = "top", align = "center", children, className }: TooltipContentProps) {
+function Popup({ side = "top", align = "center", children, className }: TooltipPopupProps) {
   const s = tooltipStyles();
   return (
     <Base.Portal>
@@ -91,4 +91,4 @@ function Content({ side = "top", align = "center", children, className }: Toolti
 }
 
 /** A tooltip, as compound parts. */
-export const Tooltip = { Provider, Root, Trigger, Content };
+export const Tooltip = { Provider, Root, Trigger, Popup };

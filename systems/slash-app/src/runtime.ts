@@ -10,11 +10,11 @@ export { Breadcrumbs, breadcrumbsStyles, type BreadcrumbsIconProps, type Breadcr
 export { AppShell, appShellStyles, type AppShellPageProps, type AppShellRootProps } from "./components/app-shell";
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
 export { ButtonGroup, buttonGroupStyles, type ButtonGroupProps } from "./components/button-group";
-export { Checkbox, checkboxStyles, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
+export { Checkbox, checkboxStyles, type CheckboxBoxProps, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
 export {
   Combobox,
   comboboxStyles,
-  type ComboboxContentProps,
+  type ComboboxPopupProps,
   type ComboboxFieldProps,
   type ComboboxItemProps,
   type ComboboxOption,
@@ -44,7 +44,7 @@ export { Popover, popoverStyles, type PopoverPopupProps, type PopoverRootProps, 
 export { Drawer, drawerStyles, type DrawerRootProps } from "./components/drawer";
 export { Dialog, dialogStyles, type DialogPopupProps, type DialogRootProps } from "./components/dialog";
 export { createToastManager, Toast, toastStyles, useToast, type ToastManager, type ToastOptions, type ToastProviderProps, type ToastType } from "./components/toast";
-export { Tooltip, tooltipStyles, type TooltipContentProps, type TooltipProviderProps, type TooltipRootProps, type TooltipTriggerProps } from "./components/tooltip";
+export { Tooltip, tooltipStyles, type TooltipPopupProps, type TooltipProviderProps, type TooltipRootProps, type TooltipTriggerProps } from "./components/tooltip";
 export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
 export { Sidebar, sidebarStyles, type SidebarAccount, type SidebarAccountSwitcherProps, type SidebarGroupProps, type SidebarItemProps, type SidebarRootProps, type SidebarSectionProps } from "./components/sidebar";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
