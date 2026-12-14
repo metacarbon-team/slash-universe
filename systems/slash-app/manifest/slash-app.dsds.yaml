@@ -89,6 +89,9 @@ refs:
   - href: ./components/checkbox.dsds.yaml
     rel: file
     role: component
+  - href: ./components/collapsible.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/empty-state.dsds.yaml
     rel: file
     role: component

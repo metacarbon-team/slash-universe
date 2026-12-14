@@ -1792,6 +1792,238 @@
       }
     },
     {
+      "path": "manifest/components/collapsible.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: collapsible\n    name: Collapsible\n    description: One section that opens and closes under its trigger, like a card's spend controls or a form's advanced settings. The trigger is a full-width ghost button with a caret at the end.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Collapsible in its UI kit and the trigger its stories build, a full-width ghost or solid\n          neutral button with the label at the start and a caret at the end, built from scratch on Base UI's\n          Collapsible. Drift: the trigger draws that button itself, with variant ghost-neutral or solid-neutral, where\n          Slash passes any button in and a separate RotatedIcon part; the caret always sits at the end, points back at\n          the label while closed and turns down open; the panel's padding lives inside it, so it closes all the way,\n          and closed it still opens for find in page; the panel opens over 200ms, where Slash's has no set duration.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/collapsible.tsx\n    imports:\n      - platform: react\n        code: import { Collapsible } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: The trigger's look, set on Collapsible.Trigger, as Button's.\n        values:\n          - id: ghost-neutral\n            description: The default. No fill until hovered, for a section in a panel or a form.\n          - id: solid-neutral\n            description: A light, bordered button, where the section needs an edge.\n      - kind: enum\n        traitType: state\n        id: open\n        name: Open\n        description: Whether the section shows. Uncontrolled with defaultOpen, or controlled with open and onOpenChange on Collapsible.Root.\n        values:\n          - id: closed\n            description: The default. The panel takes no room, and the caret points back at the label.\n          - id: open\n            description: The panel shows at its content's height, and the caret points down.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: On Collapsible.Root. The trigger dims and doesn't open or close.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: ghost-neutral, example: default }\n              - { label: solid-neutral, example: variants }\n          - label: Open\n            items:\n              - { label: closed, example: default }\n              - { label: open, example: variants }\n          - label: States\n            items:\n              - { label: Disabled, example: variants }\n          - label: Keyboard\n            items:\n              - { label: Tab to the trigger, example: default }\n              - { label: Enter or Space opens and closes it, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Collapsible.Root: a column holding the trigger and the panel.\"\n          - term: trigger\n            definition: \"Collapsible.Trigger: a 32px Button at full width, button medium; the label at the start, 8px between its parts.\"\n          - term: caret\n            definition: A 12px caret at the end. It points back at the label while closed and turns down over 100ms while open.\n          - term: panel\n            definition: \"Collapsible.Panel: opens to its content's height over 200ms, its content 8px under the trigger.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Hide what most people don't need, like advanced settings or a card's spend controls, behind one collapsible.\n          - id: label-says-what\n            level: must\n            statement: Name the trigger for what the section holds, like Spend controls, not Show more.\n          - level: should\n            statement: Start it open when the section has something to fix, like a field with an error.\n          - level: should-not\n            statement: Hide what people need to finish the task, like a required field.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: collapsible#label-says-what\n            statement: \"Write `<Collapsible.Root><Collapsible.Trigger>Spend controls</Collapsible.Trigger><Collapsible.Panel>…</Collapsible.Panel></Collapsible.Root>`. Don't add a caret or a button of your own; the trigger has both.\"\n          - level: should\n            statement: \"Lay out the panel's content with its `className`, like `className=\\\"flex flex-col gap-4\\\"`. Pass `defaultOpen` on Collapsible.Root to start it open.\"\n    uses:\n      - to: button\n      - to: typography.button.medium\n      - to: color.bg.interactive.neutral.normal.hover\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "collapsible",
+            "name": "Collapsible",
+            "description": "One section that opens and closes under its trigger, like a card's spend controls or a form's advanced settings. The trigger is a full-width ghost button with a caret at the end.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Collapsible in its UI kit and the trigger its stories build, a full-width ghost or solid neutral button with the label at the start and a caret at the end, built from scratch on Base UI's Collapsible. Drift: the trigger draws that button itself, with variant ghost-neutral or solid-neutral, where Slash passes any button in and a separate RotatedIcon part; the caret always sits at the end, points back at the label while closed and turns down open; the panel's padding lives inside it, so it closes all the way, and closed it still opens for find in page; the panel opens over 200ms, where Slash's has no set duration."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/collapsible.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Collapsible } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "variant",
+                "name": "Variant",
+                "description": "The trigger's look, set on Collapsible.Trigger, as Button's.",
+                "values": [
+                  {
+                    "id": "ghost-neutral",
+                    "description": "The default. No fill until hovered, for a section in a panel or a form."
+                  },
+                  {
+                    "id": "solid-neutral",
+                    "description": "A light, bordered button, where the section needs an edge."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "Whether the section shows. Uncontrolled with defaultOpen, or controlled with open and onOpenChange on Collapsible.Root.",
+                "values": [
+                  {
+                    "id": "closed",
+                    "description": "The default. The panel takes no room, and the caret points back at the label."
+                  },
+                  {
+                    "id": "open",
+                    "description": "The panel shows at its content's height, and the caret points down."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "On Collapsible.Root. The trigger dims and doesn't open or close."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "ghost-neutral",
+                        "example": "default"
+                      },
+                      {
+                        "label": "solid-neutral",
+                        "example": "variants"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Open",
+                    "items": [
+                      {
+                        "label": "closed",
+                        "example": "default"
+                      },
+                      {
+                        "label": "open",
+                        "example": "variants"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Disabled",
+                        "example": "variants"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the trigger",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Enter or Space opens and closes it",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Collapsible.Root: a column holding the trigger and the panel."
+                  },
+                  {
+                    "term": "trigger",
+                    "definition": "Collapsible.Trigger: a 32px Button at full width, button medium; the label at the start, 8px between its parts."
+                  },
+                  {
+                    "term": "caret",
+                    "definition": "A 12px caret at the end. It points back at the label while closed and turns down over 100ms while open."
+                  },
+                  {
+                    "term": "panel",
+                    "definition": "Collapsible.Panel: opens to its content's height over 200ms, its content 8px under the trigger."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Hide what most people don't need, like advanced settings or a card's spend controls, behind one collapsible."
+                  },
+                  {
+                    "id": "label-says-what",
+                    "level": "must",
+                    "statement": "Name the trigger for what the section holds, like Spend controls, not Show more."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Start it open when the section has something to fix, like a field with an error."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Hide what people need to finish the task, like a required field."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "collapsible#label-says-what"
+                      }
+                    ],
+                    "statement": "Write `<Collapsible.Root><Collapsible.Trigger>Spend controls</Collapsible.Trigger><Collapsible.Panel>…</Collapsible.Panel></Collapsible.Root>`. Don't add a caret or a button of your own; the trigger has both."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Lay out the panel's content with its `className`, like `className=\"flex flex-col gap-4\"`. Pass `defaultOpen` on Collapsible.Root to start it open."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "button"
+              },
+              {
+                "to": "typography.button.medium"
+              },
+              {
+                "to": "color.bg.interactive.neutral.normal.hover"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/empty-state.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: empty-state\n    name: Empty state\n    description: What a list, table or panel shows when there's nothing in it, and what to do next. An icon in Slash's illustrated box, a title, a description and actions, centred; in a table's body, a row across every column.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's table empty state in its screens (TableView's simple empty content) and its Illustration icon,\n          built from scratch. Drift: it's one component with a table variant, where Slash wraps the table's version\n          around a separate illustration; the illustrated boxes are flat fills from the color tokens, where Slash's are\n          radial gradients with no tokens; the fading grid of dots is one SVG pattern instead of 900 dots in random\n          shades, and shows outside a table only; Actions is new; the gap between title and description is 6px, as in\n          Slash. Slash's Mask, in the same Fallback folder, is a loading shimmer, not an empty state, and isn't here;\n          the illustration's tilted pair of icons and its accent, success and danger colors aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/empty-state.tsx\n    imports:\n      - platform: react\n        code: import { EmptyState } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Where it sits, set on EmptyState.Root.\n        values:\n          - id: default\n            description: In a panel, a card or a page. 48px above and below, the icon on a fading grid of dots.\n          - id: table\n            description: A row in a Table.Body, across every column. At least 280px tall, the icon alone.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: EmptyState.Icon, an icon for what's missing in Slash's illustrated box.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: EmptyState.Description, why it's empty or what fills it.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: EmptyState.Actions, one or two buttons that fill it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: default }\n              - { label: table, example: in-a-table }\n          - label: Parts\n            items:\n              - { label: Icon, example: default }\n              - { label: Description, example: default }\n              - { label: Actions, example: default }\n              - { label: Title alone, example: in-a-table }\n          - label: Keyboard\n            items:\n              - { label: Tab to the actions, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"EmptyState.Root: centred, 24px at the sides; 48px above and below by default, at least 280px tall in a table.\"\n          - term: icon\n            definition: \"EmptyState.Icon: a 24px icon in a white box with 6px corners and 8px padding, inside a neutral prominent box with 10px corners and 6px padding, each with a small shadow. Outside a table, on a 150 by 120 grid of dots that fades from the middle. 16px above the title.\"\n          - term: title\n            definition: \"EmptyState.Title: title medium, neutral prominent.\"\n          - term: description\n            definition: \"EmptyState.Description: body regular, neutral normal, 6px under the title, at most 360px wide.\"\n          - term: actions\n            definition: \"EmptyState.Actions: Buttons 8px apart, 16px under the text.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: say-whats-empty\n            level: should\n            statement: Say what's empty plainly, like No bills yet, then how it fills up.\n          - level: should\n            statement: Offer the action that fills it when the person can take it, like Upload a bill. Leave it out when they can't.\n          - level: should\n            statement: Give filters that match nothing their own message, like No transactions match these filters, with an action that clears them.\n          - level: should\n            statement: Pick an icon for the thing that's missing, like a receipt for bills or a credit card for cards.\n          - level: should-not\n            statement: Show an empty state while the data is loading. Show it only once there's nothing to show.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"In a table, render it as the body's only child: `<Table.Body><EmptyState.Root variant=\\\"table\\\" colSpan={columns}>…</EmptyState.Root></Table.Body>`, with `colSpan` set to the number of header cells.\"\n          - level: should\n            refines:\n              - to: empty-state#say-whats-empty\n            statement: \"Write `<EmptyState.Icon icon={Receipt} />`, then EmptyState.Title and EmptyState.Description, then EmptyState.Actions with `variant=\\\"solid-cta\\\"` on the one action that fills it.\"\n          - level: should\n            statement: \"Use Table.Empty only for a line of text in a table; use EmptyState for an icon or an action.\"\n    uses:\n      - to: button\n      - to: table\n      - to: color.bg.neutral.prominent.default\n      - to: typography.title.medium\n      - to: typography.body.regular\n      - to: radius.lg\n      - to: shadow.sm\n",
       "doc": {
@@ -15887,7 +16119,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -16030,6 +16262,11 @@
           },
           {
             "href": "./components/checkbox.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/collapsible.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

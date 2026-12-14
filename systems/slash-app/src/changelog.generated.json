@@ -8,6 +8,13 @@
       {
         "bump": "minor",
         "names": [
+          "Collapsible"
+        ],
+        "text": "A section that opens and closes under a full-width trigger with a caret, on Base UI's Collapsible."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Spacing",
           "Panel"
         ],

@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: collapsible
+    name: Collapsible
+    description: One section that opens and closes under its trigger, like a card's spend controls or a form's advanced settings. The trigger is a full-width ghost button with a caret at the end.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Collapsible in its UI kit and the trigger its stories build, a full-width ghost or solid
+          neutral button with the label at the start and a caret at the end, built from scratch on Base UI's
+          Collapsible. Drift: the trigger draws that button itself, with variant ghost-neutral or solid-neutral, where
+          Slash passes any button in and a separate RotatedIcon part; the caret always sits at the end, points back at
+          the label while closed and turns down open; the panel's padding lives inside it, so it closes all the way,
+          and closed it still opens for find in page; the panel opens over 200ms, where Slash's has no set duration.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/collapsible.tsx
+    imports:
+      - platform: react
+        code: import { Collapsible } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: The trigger's look, set on Collapsible.Trigger, as Button's.
+        values:
+          - id: ghost-neutral
+            description: The default. No fill until hovered, for a section in a panel or a form.
+          - id: solid-neutral
+            description: A light, bordered button, where the section needs an edge.
+      - kind: enum
+        traitType: state
+        id: open
+        name: Open
+        description: Whether the section shows. Uncontrolled with defaultOpen, or controlled with open and onOpenChange on Collapsible.Root.
+        values:
+          - id: closed
+            description: The default. The panel takes no room, and the caret points back at the label.
+          - id: open
+            description: The panel shows at its content's height, and the caret points down.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: On Collapsible.Root. The trigger dims and doesn't open or close.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Variants
+            items:
+              - { label: ghost-neutral, example: default }
+              - { label: solid-neutral, example: variants }
+          - label: Open
+            items:
+              - { label: closed, example: default }
+              - { label: open, example: variants }
+          - label: States
+            items:
+              - { label: Disabled, example: variants }
+          - label: Keyboard
+            items:
+              - { label: Tab to the trigger, example: default }
+              - { label: Enter or Space opens and closes it, example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Collapsible.Root: a column holding the trigger and the panel."
+          - term: trigger
+            definition: "Collapsible.Trigger: a 32px Button at full width, button medium; the label at the start, 8px between its parts."
+          - term: caret
+            definition: A 12px caret at the end. It points back at the label while closed and turns down over 100ms while open.
+          - term: panel
+            definition: "Collapsible.Panel: opens to its content's height over 200ms, its content 8px under the trigger."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Hide what most people don't need, like advanced settings or a card's spend controls, behind one collapsible.
+          - id: label-says-what
+            level: must
+            statement: Name the trigger for what the section holds, like Spend controls, not Show more.
+          - level: should
+            statement: Start it open when the section has something to fix, like a field with an error.
+          - level: should-not
+            statement: Hide what people need to finish the task, like a required field.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: collapsible#label-says-what
+            statement: "Write `<Collapsible.Root><Collapsible.Trigger>Spend controls</Collapsible.Trigger><Collapsible.Panel>…</Collapsible.Panel></Collapsible.Root>`. Don't add a caret or a button of your own; the trigger has both."
+          - level: should
+            statement: "Lay out the panel's content with its `className`, like `className=\"flex flex-col gap-4\"`. Pass `defaultOpen` on Collapsible.Root to start it open."
+    uses:
+      - to: button
+      - to: typography.button.medium
+      - to: color.bg.interactive.neutral.normal.hover

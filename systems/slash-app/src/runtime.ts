@@ -9,6 +9,7 @@ export { Alert, alertStyles, type AlertDismissProps, type AlertIconProps, type A
 export { Breadcrumbs, breadcrumbsStyles, type BreadcrumbsIconProps, type BreadcrumbsItemProps, type BreadcrumbsRootProps } from "./components/breadcrumbs";
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
 export { Checkbox, checkboxStyles, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
+export { Collapsible, collapsibleStyles, type CollapsiblePanelProps, type CollapsibleRootProps, type CollapsibleTriggerProps } from "./components/collapsible";
 export { EmptyState, emptyStateStyles, type EmptyStateIconProps, type EmptyStateRootProps } from "./components/empty-state";
 export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";

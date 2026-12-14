@@ -14,6 +14,7 @@ const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "badge", "inpu
 PLAYGROUNDS.add("alert");
 PLAYGROUNDS.add("empty-state");
 PLAYGROUNDS.add("breadcrumbs");
+PLAYGROUNDS.add("collapsible");
 const EXAMPLES = new Set([...PLAYGROUNDS]);
 
 /** The version the frames load: the one these entries are. */

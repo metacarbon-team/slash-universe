@@ -506,6 +506,47 @@ const BREADCRUMBS: Canvas[] = [
   },
 ];
 
+const SPEND_CONTROLS = [
+  ["Monthly limit", "$10,000.00"],
+  ["Per transaction", "$2,500.00"],
+  ["Merchant categories", "Software, Advertising"],
+] as const;
+
+const collapsible = (rootProps: Record<string, PropValue> = {}, triggerProps: Record<string, PropValue> = {}) =>
+  h(
+    "Collapsible.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h("Collapsible.Trigger", Object.keys(triggerProps).length ? triggerProps : null, "Spend controls"),
+    h(
+      "Collapsible.Panel",
+      { className: "flex flex-col gap-2 px-2" },
+      ...SPEND_CONTROLS.map(([label, value]) =>
+        h("div", { className: "flex justify-between gap-4" }, h("span", { className: "typography-body-regular text-neutral-subtle-default" }, label), h("span", { className: "typography-body-regular text-neutral-prominent-default" }, value)),
+      ),
+    ),
+  );
+
+const COLLAPSIBLE: Canvas[] = [
+  {
+    id: "default",
+    title: "Closed",
+    description: "A ghost trigger at full width, the caret pointing back at its label. Click it, or Tab to it and press Enter or Space.",
+    minHeight: 200,
+    items: [{ caption: "ghost-neutral", width: 320, tree: collapsible() }],
+  },
+  {
+    id: "variants",
+    title: "Open, solid and disabled",
+    description: "Open, the caret turns down and the panel shows; a solid trigger where it needs an edge; disabled, it can't open.",
+    minHeight: 200,
+    items: [
+      { caption: "open", width: 320, tree: collapsible({ defaultOpen: true }) },
+      { caption: "solid-neutral", width: 320, tree: collapsible({}, { variant: "solid-neutral" }) },
+      { caption: "disabled", width: 320, tree: collapsible({ disabled: true }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -519,6 +560,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   alert: ALERT,
   "empty-state": EMPTY_STATE,
   breadcrumbs: BREADCRUMBS,
+  collapsible: COLLAPSIBLE,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -803,6 +845,21 @@ function BreadcrumbsPlayground({ version }: { version: string }) {
   );
 }
 
+const COLLAPSIBLE_CONTROLS = {
+  variant: control.enum(["ghost-neutral", "solid-neutral"], { default: "ghost-neutral" }),
+  disabled: control.boolean(),
+};
+
+function CollapsiblePlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; disabled: boolean }) =>
+    collapsible({ disabled: p.disabled || undefined },{ variant: p.variant === "ghost-neutral" ? undefined : p.variant });
+  return (
+    <Playground title="Collapsible" controls={COLLAPSIBLE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Collapsible playground" items={[{ tree: tree(p), width: 320 }]} minHeight={200} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -816,6 +873,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   alert: AlertPlayground,
   "empty-state": EmptyStatePlayground,
   breadcrumbs: BreadcrumbsPlayground,
+  collapsible: CollapsiblePlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

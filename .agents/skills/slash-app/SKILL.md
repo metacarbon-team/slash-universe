@@ -59,6 +59,8 @@ display     Badge (type filled · outlined · counter; color neutral accent info
             counter; size xs small md counter; radius; leftSlot rightSlot removable)
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
             Row onClick + selected; Cell align="end" numeric for amounts)
+            Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
+            its own caret) / Panel (className lays out the content)
 feedback    Alert.Root (tone neutral · info · success · warning · danger; layout row · column) / Icon (the tone's
             icon unless icon=) / Title / Description / Actions (small Buttons) / Dismiss (hides it); role="alert"
             only when it appears after an action
