@@ -15,6 +15,13 @@
       {
         "bump": "minor",
         "names": [
+          "Sidebar"
+        ],
+        "text": "Slash's nav, with the entity switcher, sections of items with icons, counts and the current page, groups, a footer, and a collapsed column of icons with tooltips."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Segmented control"
         ],
         "text": "Pick one of two to five options that change a view, in three sizes, with icons or icons alone."
@@ -68,6 +75,13 @@
           "Textarea"
         ],
         "text": "A multi-line field for an Input.Root that grows to a few lines and counts characters against a limit."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "App shell"
+        ],
+        "text": "The frame of a Slash screen, with the sidebar fixed at the left and the page in a card beside it, holding whether the sidebar is collapsed."
       },
       {
         "bump": "minor",
@@ -215,6 +229,20 @@
           "Icons"
         ],
         "text": "Phosphor's icons get Slash's 1.2px line from the system's styles, and the system has its own icons for what Phosphor doesn't: SVGs in icons/, imported from the system by name, with Phosphor's props."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Page header"
+        ],
+        "text": "The top of a page card, with the title in Slash's icon box, actions, stats, tabs and a toolbar."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table"
+        ],
+        "text": "Sortable header cells with useSort, a box column to pick rows, row actions, a name cell with an icon and a subtitle, and a section header."
       },
       {
         "bump": "minor",

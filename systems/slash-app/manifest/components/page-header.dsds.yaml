@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: page-header
+    name: Page header
+    description: The top of a page card, in rows. The bar holds the title, with Slash's icon box, and the page's actions; under it go a row of stats, the page's tabs and a toolbar for filters and search.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the page header bar, page title, tab counts, aggregation row and toolbar row of Slash's screens, like
+          the Action Center and Payments, built from scratch. Drift: one component with a part per row, where Slash
+          spreads them over several; each row draws its own rule and knows what follows it, so the bar tucks in over
+          tabs and stats and the header ends on one line, where Slash sets each screen's padding by hand; the title is
+          an h1 with the icon box, not a one-item breadcrumb; the tabs row's sides are 16px, so a tab's label lines up
+          with the title, where Slash's are 24px and the labels sit 8px in; the stats' dots are drawn by the row, not
+          written between them. Breadcrumbs, filter pills and search are their own components and go in the bar and
+          the toolbar; a sticky header isn't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/page-header.tsx
+    imports:
+      - platform: react
+        code: import { PageHeader } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: The page's icon on Slash's 24px tile, before the title. The same icon its sidebar item has.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: PageHeader.Actions at the end of the bar, the main one last; in the toolbar, controls at its end, like a sort.
+      - kind: boolean
+        traitType: variant
+        id: stats
+        name: Stats
+        description: PageHeader.Stats under the bar, Slash's aggregation row. Figures and what they count, a dot between each.
+      - kind: boolean
+        traitType: variant
+        id: tabs
+        name: Tabs
+        description: PageHeader.Tabs, a row for a Tabs.List, with counts as counter Badges.
+      - kind: boolean
+        traitType: variant
+        id: toolbar
+        name: Toolbar
+        description: PageHeader.Toolbar, a row for filter pills and search. It wraps when it runs out of room.
+      - kind: boolean
+        traitType: variant
+        id: breadcrumbs
+        name: Breadcrumbs
+        description: Breadcrumbs in the bar in place of the title, for a page under another.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Bar
+            items:
+              - { label: Icon, example: title }
+              - { label: Actions, example: title }
+              - { label: Breadcrumbs, none: true }
+          - label: Rows
+            items:
+              - { label: Stats, example: stats }
+              - { label: Tabs, example: default }
+              - { label: Toolbar, example: default }
+          - label: Keyboard
+            items:
+              - { label: "Tab moves through the actions, the tabs and the toolbar, in order", example: default }
+              - { label: Arrow keys move between tabs, example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "PageHeader.Root: a header on the surface, its rows in a column."
+          - term: bar
+            definition: "PageHeader.Bar: 24px sides and 16px top and bottom, a rule under it when it's the last row. Over stats it keeps 8px under it; over tabs, none."
+          - term: title
+            definition: "PageHeader.Title: the page's h1, title medium in neutral prominent, 6px after its icon box."
+          - term: icon box
+            definition: "A 24px tile with 6px corners in neutral prominent hover, a 16px icon in neutral prominent."
+          - term: actions
+            definition: "PageHeader.Actions: at the end of its row, 8px apart."
+          - term: stats
+            definition: "PageHeader.Stats of PageHeader.Stat: body medium, the figure in neutral prominent and its label in neutral subtle, a subtle dot between each, 8px apart."
+          - term: tabs
+            definition: "PageHeader.Tabs: 16px sides, a rule under it. A medium Tabs.List inside, 48px tall."
+          - term: toolbar
+            definition: "PageHeader.Toolbar: 24px sides, 12px top and bottom, controls 8px apart, a rule under it."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-header
+            level: must
+            statement: Give every page one page header, at the top of its page card.
+          - level: should
+            statement: Name the page as its sidebar item does, with the same icon.
+          - level: should
+            statement: Put the page's actions in the bar, the main one last, and no more than two or three.
+          - level: should
+            statement: Use stats for a few figures about everything the page lists, like a total and a count. Keep the label to a word or two.
+          - level: should
+            statement: Use tabs for views of the same list, like Action required, Pending and Completed, with counts in accent where something needs attention.
+          - level: should
+            statement: Put filters and search in the toolbar, starting with search, and a sort at its end.
+          - level: should-not
+            statement: Stack a second bar of actions under the header. Row actions go in the table.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: page-header#one-header
+            statement: "Make `<PageHeader.Root>` the first child of `<AppShell.Page>`. Put its rows in order: `PageHeader.Bar`, then `PageHeader.Stats`, `PageHeader.Tabs`, `PageHeader.Toolbar`, leaving out what the page doesn't need."
+          - level: must
+            statement: "Write the bar as `<PageHeader.Bar><PageHeader.Title icon={Tray}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Bar>`. Pass the icon by its component."
+          - level: should
+            statement: "Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is `<Badge size=\"counter\" type=\"counter\" color=\"accent\">3</Badge>` after the label, color counter when nothing needs attention."
+          - level: should
+            statement: "Write a figure as `<PageHeader.Stat value=\"$65,162.33\" label=\"to approve\" />`. Don't write the dots between them."
+          - level: should
+            statement: "Put Breadcrumbs, filter pills and search inside the bar and the toolbar as children; don't set padding or rules on them."
+    uses:
+      - to: tabs
+      - to: badge
+      - to: button
+      - to: typography.title.medium
+      - to: typography.body.medium
+      - to: color.bg.surface.neutral
+      - to: color.border.neutral.normal.default

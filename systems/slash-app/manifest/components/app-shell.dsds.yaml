@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: app-shell
+    name: App shell
+    description: The frame every Slash screen sits in. The subtle surface, the Sidebar fixed at the left, and the page beside it in a card with an 8px gutter. It holds whether the sidebar is collapsed, so the page moves with it.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's app layout in its screens (the app shell and its page styles), built from scratch. Drift:
+          the sidebar goes in a slot, and the shell holds its collapsed state and gives it to the Sidebar, where
+          Slash's shell renders its own sidebar from a nav config; the page card is a part of the shell, with a
+          scroll option in place of Slash's non-scrollable flag; the page's margin eases over 200ms along with the
+          sidebar's width. The layout is the desktop one at every width: Slash's mobile top bar and menu aren't here
+          yet, and neither is the transaction panel the shell hosts.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/app-shell.tsx
+    imports:
+      - platform: react
+        code: import { AppShell } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: collapsed
+        name: Collapsed sidebar
+        description: The sidebar at 57px, and the page offset by that much. Set with collapsed or defaultCollapsed on AppShell.Root, or the sidebar's collapse button.
+      - kind: enum
+        traitType: variant
+        id: scroll
+        name: Scroll
+        description: Set on AppShell.Page.
+        values:
+          - id: page
+            description: The default. The card is at least the window's height, less the gutters, and the window scrolls.
+          - id: inside
+            description: The card is the window's height, and what's in it scrolls on its own, like a list beside a detail pane.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sidebar
+            items:
+              - { label: Collapsed sidebar, example: collapsed }
+          - label: Scroll
+            items:
+              - { label: page, example: default }
+              - { label: inside, example: collapsed }
+          - label: Keyboard
+            items:
+              - { label: "Tab goes through the sidebar, then the page", example: default }
+              - { label: Enter on the collapse button collapses the sidebar and moves the page, example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "AppShell.Root: the subtle surface, at least the window's height."
+          - term: sidebar
+            definition: "The sidebar slot: fixed at the left, full height, as wide as the Sidebar."
+          - term: content
+            definition: "The page's column: a main, offset by the sidebar's width, 8px from the top and right."
+          - term: page
+            definition: "AppShell.Page: the surface, a neutral normal border, 10px corners, 8px from the bottom."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: every-screen
+            level: must
+            statement: Put every full screen of a prototype in an app shell, with the sidebar showing where it is.
+          - level: should
+            statement: Start the page with a page header, and put the page's content under it in the same card.
+          - level: should
+            statement: Let the window scroll a page of one list. Scroll inside the card when the page has panes that scroll on their own.
+          - level: should-not
+            statement: Put two page cards side by side. A detail goes in a pane of the page, or in a Panel.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: app-shell#every-screen
+            statement: "Write a screen as `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}><AppShell.Page><PageHeader.Root>…</PageHeader.Root>…</AppShell.Page></AppShell.Root>`."
+          - level: should
+            statement: "For panes that scroll on their own, write `<AppShell.Page scroll=\"inside\">` and give the panes `min-h-0 flex-1 overflow-y-auto`."
+          - level: should
+            statement: "Control the sidebar with `collapsed` and `onCollapsedChange` on AppShell.Root, not on Sidebar.Root."
+    uses:
+      - to: sidebar
+      - to: page-header
+      - to: color.bg.surface.subtle
+      - to: color.bg.surface.neutral
+      - to: color.border.neutral.normal.default
+      - to: radius.lg

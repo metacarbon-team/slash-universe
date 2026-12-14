@@ -7,6 +7,7 @@
 // ---- Components -------------------------------------------------------------------
 export { Alert, alertStyles, type AlertDismissProps, type AlertIconProps, type AlertRootProps } from "./components/alert";
 export { Breadcrumbs, breadcrumbsStyles, type BreadcrumbsIconProps, type BreadcrumbsItemProps, type BreadcrumbsRootProps } from "./components/breadcrumbs";
+export { AppShell, appShellStyles, type AppShellPageProps, type AppShellRootProps } from "./components/app-shell";
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
 export { ButtonGroup, buttonGroupStyles, type ButtonGroupProps } from "./components/button-group";
 export { Checkbox, checkboxStyles, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
@@ -38,10 +39,13 @@ export {
   type MenuSubmenuTriggerProps,
   type MenuTriggerProps,
 } from "./components/menu";
+export { PageHeader, pageHeaderStyles, type PageHeaderStatProps, type PageHeaderTitleProps } from "./components/page-header";
 export { Panel, panelStyles, type PanelRootProps } from "./components/panel";
 export { Popover, popoverStyles, type PopoverPopupProps, type PopoverRootProps, type PopoverTriggerProps } from "./components/popover";
 export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
+export { Sidebar, sidebarStyles, type SidebarAccount, type SidebarAccountSwitcherProps, type SidebarGroupProps, type SidebarItemProps, type SidebarRootProps, type SidebarSectionProps } from "./components/sidebar";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
+export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSectionHeaderProps, type TableSort } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { RadioGroup, radioGroupStyles, type RadioGroupItemProps, type RadioGroupRootProps } from "./components/radio-group";

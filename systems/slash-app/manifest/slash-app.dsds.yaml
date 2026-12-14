@@ -83,6 +83,9 @@ refs:
   - href: ./components/breadcrumbs.dsds.yaml
     rel: file
     role: component
+  - href: ./components/app-shell.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/button.dsds.yaml
     rel: file
     role: component
@@ -119,6 +122,9 @@ refs:
   - href: ./components/menu.dsds.yaml
     rel: file
     role: component
+  - href: ./components/page-header.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/panel.dsds.yaml
     rel: file
     role: component
@@ -135,6 +141,9 @@ refs:
     rel: file
     role: component
   - href: ./components/switch.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/sidebar.dsds.yaml
     rel: file
     role: component
   - href: ./components/table.dsds.yaml

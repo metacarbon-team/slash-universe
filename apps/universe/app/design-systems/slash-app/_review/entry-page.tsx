@@ -30,6 +30,7 @@ const PLAYGROUNDS = new Set([
   "icon-button",
   "input",
   "menu",
+  "page-header",
   "panel",
   "popover",
   "progress",
@@ -43,7 +44,8 @@ const PLAYGROUNDS = new Set([
   "tabs",
   "textarea",
 ]);
-const EXAMPLES = new Set([...PLAYGROUNDS]);
+// Sidebar and App shell are whole frames: examples, no playground.
+const EXAMPLES = new Set([...PLAYGROUNDS, "app-shell", "sidebar"]);
 
 /** The version the frames load: the one these entries are. */
 const VERSION = system.metadata?.version ?? "0.1.0";

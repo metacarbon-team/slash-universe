@@ -257,11 +257,101 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
     ),
   );
 
+const BILLS = [
+  { vendor: "Figma", category: "Software", icon: "Storefront", due: "Dec 18", amount: "$14,250.00", picked: true },
+  { vendor: "Gusto", category: "Payroll", icon: "Users", due: "Dec 20", amount: "$48,912.33", picked: true },
+  { vendor: "Amazon Web Services", category: "Cloud hosting", icon: "Cloud", due: "Dec 28", amount: "$6,104.87", picked: false },
+] as const;
+
+/** Bills, highest amount first: the order a table sorted by amount, descending, shows. */
+const billsByAmount = [BILLS[1], BILLS[0], BILLS[2]];
+
+const billsTable = (opts: { sortable?: boolean; selection?: boolean; actions?: boolean; clickable?: boolean } = {}) =>
+  h(
+    "Table.Root",
+    { "aria-label": "Bills", ...(opts.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}) },
+    h(
+      "Table.Header",
+      null,
+      opts.selection ? h("Table.SelectHeaderCell", { "aria-label": "Select all bills", indeterminate: true }) : null,
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "vendor" } : null, "Vendor"),
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "due" } : null, "Due"),
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "amount", align: "end" } : { align: "end" }, "Amount"),
+      opts.actions ? h("Table.HeaderCell", null, h("span", { className: "sr-only" }, "Actions")) : null,
+    ),
+    h(
+      "Table.Body",
+      null,
+      ...billsByAmount.map((b) =>
+        h(
+          "Table.Row",
+          { ...(opts.clickable ? { onClick: noop() } : {}), ...(opts.selection && b.picked ? { selected: true } : {}) },
+          opts.selection ? h("Table.SelectCell", { "aria-label": `Select ${b.vendor}`, defaultChecked: b.picked || undefined }) : null,
+          h("Table.Cell", { icon: icon(b.icon), subtitle: b.category }, b.vendor),
+          h("Table.Cell", null, b.due),
+          h("Table.Cell", { align: "end", numeric: true }, b.amount),
+          opts.actions
+            ? h(
+                "Table.ActionsCell",
+                null,
+                h("IconButton", { size: "sm", icon: icon("PencilSimple"), label: `Edit ${b.vendor} bill` }),
+                h("IconButton", { size: "sm", icon: icon("Trash"), label: `Delete ${b.vendor} bill`, variant: "ghost-destructive" }),
+              )
+            : null,
+        ),
+      ),
+    ),
+  );
+
 const TABLE: Canvas[] = [
   { id: "default", title: "Clickable rows", description: "56px rows; a click opens the record, and the open one stays selected.", layout: "fill", items: [{ tree: table({}, { clickable: true, selected: 1 }) }] },
   { id: "compact", title: "Compact", description: "40px rows, one line each.", layout: "fill", items: [{ tree: table({ rowHeight: "compact" }) }] },
   { id: "bordered", title: "Bordered", description: "Rules between rows and columns, like an accounting table.", layout: "fill", items: [{ tree: table({ bordered: true, rowHeight: "compact" }) }] },
   { id: "empty", title: "Empty", description: "Why it's empty, and what shows up here.", layout: "fill", items: [{ tree: table({}, { empty: true }) }] },
+  {
+    id: "sorting",
+    title: "Sortable columns",
+    description: "Sorted by amount, highest first. Click a header: ascending, descending, then off. In a prototype, useSort reorders the rows; here they stay put.",
+    layout: "fill",
+    items: [{ tree: billsTable({ sortable: true }) }],
+  },
+  {
+    id: "selection",
+    title: "Row selection",
+    description: "A box per row, each named after it, and a header box that's mixed while some are picked. Picked rows are selected.",
+    layout: "fill",
+    items: [{ tree: billsTable({ selection: true }) }],
+  },
+  {
+    id: "row-actions",
+    title: "Row actions",
+    description: "Small icon buttons at the row's end. The rows open on click; the buttons never do.",
+    layout: "fill",
+    items: [{ tree: billsTable({ actions: true, clickable: true }) }],
+  },
+  {
+    id: "name-cells",
+    title: "Name cells",
+    description: "An icon in Slash's small box, the name, and a subtitle under it.",
+    layout: "fill",
+    items: [{ tree: billsTable() }],
+  },
+  {
+    id: "section-header",
+    title: "Section header",
+    description: "What the table lists, a line under it, and actions at the end, in line with the cells.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "div",
+          null,
+          h("Table.SectionHeader", { title: "Bills", description: "Due this month, from every account." }, h("Button", { variant: "solid-neutral" }, "Export"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New bill")),
+          billsTable({ sortable: true }),
+        ),
+      },
+    ],
+  },
 ];
 
 const panel = (placement: string, title: string) =>
@@ -1462,6 +1552,170 @@ const ENTITY_ICON: Canvas[] = [
   },
 ];
 
+type PageHeaderParts = { title?: string; icon?: boolean; actions?: boolean; stats?: boolean; tabs?: boolean; toolbar?: boolean };
+
+const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = false, stats = false, tabs: withTabs = false, toolbar = false }: PageHeaderParts) =>
+  h(
+    "PageHeader.Root",
+    null,
+    h(
+      "PageHeader.Bar",
+      null,
+      h("PageHeader.Title", withIcon ? { icon: icon("Tray") } : null, title),
+      actions ? h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, "Export"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New request")) : null,
+    ),
+    stats ? h("PageHeader.Stats", null, h("PageHeader.Stat", { value: "$65,162.33", label: "to approve" }), h("PageHeader.Stat", { value: "3", label: "requests" }), h("PageHeader.Stat", { value: "1", label: "overdue" })) : null,
+    withTabs ? h("PageHeader.Tabs", null, tabs()) : null,
+    toolbar
+      ? h(
+          "PageHeader.Toolbar",
+          null,
+          h("Input.Root", { size: "sm", style: { width: 240 } },h("Input.Field", { placeholder: "Search", "aria-label": "Search requests" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
+          h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("CalendarBlank") }), "Created"),
+          h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("ListBullets") }), "Type"),
+          h("PageHeader.Actions", null, h("Button", { variant: "solid-filter", isSelected: true }, h("Button.Icon", { icon: icon("SortDescending") }), "Sort by: Created")),
+        )
+      : null,
+  );
+
+const PAGE_HEADER: Canvas[] = [
+  {
+    id: "default",
+    title: "Tabs and a toolbar",
+    description: "The Action center's header: the title, its tabs with counts, and a toolbar of search, filters and a sort at the end.",
+    layout: "fill",
+    items: [{ tree: pageHeader({ tabs: true, toolbar: true }) }],
+  },
+  {
+    id: "title",
+    title: "Title and actions",
+    description: "The page's icon in Slash's box, its name, and its actions at the end, the main one last. Alone, the bar draws the rule.",
+    layout: "fill",
+    items: [{ tree: pageHeader({ title: "Bills", actions: true }) }],
+  },
+  {
+    id: "stats",
+    title: "Stats",
+    description: "Slash's aggregation row under the bar: a few figures about everything the page lists.",
+    layout: "fill",
+    items: [{ tree: pageHeader({ actions: true, stats: true, tabs: true }) }],
+  },
+];
+
+const ACCOUNTS = [
+  { value: "platinum", name: "Platinum Holdings" },
+  { value: "media", name: "Platinum Media LLC" },
+  { value: "studios", name: "Platinum Studios Inc." },
+];
+
+const sidebar = (rootProps: Record<string, PropValue> | null = null) =>
+  h(
+    "Sidebar.Root",
+    rootProps,
+    h(
+      "Sidebar.Header",
+      null,
+      h("Sidebar.AccountSwitcher", { accounts: ACCOUNTS, defaultValue: "platinum", user: { name: "Maya Chen", email: "maya@platinum.co" } }),
+      h("Sidebar.CollapseButton"),
+    ),
+    h(
+      "Sidebar.Nav",
+      null,
+      h("Sidebar.Section", null, h("Sidebar.Item", { href: "#home", icon: icon("House") }, "Home")),
+      h(
+        "Sidebar.Section",
+        null,
+        h("Sidebar.Item", { href: "#action-center", icon: icon("Tray"), count: 3, active: true }, "Action center"),
+        h("Sidebar.Item", { href: "#cards", icon: icon("CreditCard") }, "Cards"),
+        h("Sidebar.Item", { href: "#transactions", icon: icon("ArrowsLeftRight") }, "Transactions"),
+        h(
+          "Sidebar.Group",
+          { icon: icon("Money"), label: "Payables", defaultOpen: true },
+          h("Sidebar.Item", { href: "#payments", count: 2 }, "Payments"),
+          h("Sidebar.Item", { href: "#bills" }, "Bills"),
+          h("Sidebar.Item", { href: "#recipients" }, "Recipients"),
+        ),
+        h(
+          "Sidebar.Group",
+          { icon: icon("UserCircle"), label: "Accounts" },
+          h("Sidebar.Item", { href: "#operating", meta: "$1,284,019.22" }, "Operating"),
+          h("Sidebar.Item", { href: "#payroll", meta: "$312,400.00" }, "Payroll"),
+        ),
+      ),
+      h(
+        "Sidebar.Section",
+        { label: "Add-ons" },
+        h("Sidebar.Item", { href: "#invoicing", icon: icon("File") }, "Invoicing"),
+        h("Sidebar.Item", { href: "#reimbursements", icon: icon("Receipt") }, "Reimbursements"),
+        h("Sidebar.Item", { href: "#capital", icon: icon("Bank"), meta: "$250,000.00" }, "Capital"),
+      ),
+    ),
+    h(
+      "Sidebar.Footer",
+      null,
+      h("Sidebar.Item", { href: "#documents", icon: icon("Files") }, "Entity documents"),
+      h("Sidebar.Item", { href: "#settings", icon: icon("Sliders") }, "Entity settings"),
+    ),
+  );
+
+/** A sidebar at a screen's height, as it sits in the shell. */
+const sidebarFrame = (rootProps: Record<string, PropValue> | null = null) => h("div", { style: { display: "flex", height: 720 } }, sidebar(rootProps));
+
+const SIDEBAR: Canvas[] = [
+  {
+    id: "default",
+    title: "Expanded",
+    description: "The entity switcher and the collapse button at the top; Action center is the current page, with a count; Payables is open; Capital shows an amount; settings sit in the footer.",
+    items: [{ caption: "expanded", tree: sidebarFrame() }],
+  },
+  {
+    id: "collapsed",
+    title: "Collapsed",
+    description: "Icons alone, 57px wide. Hover or Tab to an item for its name. A click on a group, or the button at the top, expands it again.",
+    items: [{ caption: "collapsed", tree: sidebarFrame({ defaultCollapsed: true }) }],
+  },
+];
+
+const APP_SHELL: Canvas[] = [
+  {
+    id: "default",
+    title: "A screen",
+    description: "The sidebar fixed at the left and the Action center's page in its card, 8px from the edges. Collapse the sidebar: the page moves with it.",
+    layout: "fill",
+    minHeight: 720,
+    items: [
+      {
+        tree: h(
+          "AppShell.Root",
+          { sidebar: sidebar() },
+          h("AppShell.Page", null, pageHeader({ actions: true, tabs: true, toolbar: true }), table({}, { clickable: true, selected: 0 })),
+        ),
+      },
+    ],
+  },
+  {
+    id: "collapsed",
+    title: "Collapsed, scrolling inside",
+    description: "The sidebar starts collapsed. The page card is the window's height, and its list scrolls on its own under the header.",
+    layout: "fill",
+    minHeight: 560,
+    items: [
+      {
+        tree: h(
+          "AppShell.Root",
+          { sidebar: sidebar(), defaultCollapsed: true },
+          h(
+            "AppShell.Page",
+            { scroll: "inside" },
+            pageHeader({ title: "Bills", actions: true, stats: true }),
+            h("div", { className: "min-h-0 flex-1 overflow-y-auto" }, billsTable({ selection: true, actions: true, clickable: true }), billsTable({ actions: true, clickable: true })),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -1493,6 +1747,9 @@ const EXAMPLES: Record<string, Canvas[]> = {
   progress: PROGRESS,
   "description-list": DESCRIPTION_LIST,
   "entity-icon": ENTITY_ICON,
+  "page-header": PAGE_HEADER,
+  sidebar: SIDEBAR,
+  "app-shell": APP_SHELL,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -2191,6 +2448,24 @@ function EntityIconPlayground({ version }: { version: string }) {
   );
 }
 
+const PAGE_HEADER_CONTROLS = {
+  title: control.text("Action center", { label: "Title" }),
+  icon: control.boolean({ default: true, label: "Icon" }),
+  actions: control.boolean({ default: true, label: "Actions" }),
+  stats: control.boolean({ label: "Stats" }),
+  tabs: control.boolean({ default: true, label: "Tabs" }),
+  toolbar: control.boolean({ default: true, label: "Toolbar" }),
+};
+
+function PageHeaderPlayground({ version }: { version: string }) {
+  const tree = (p: Required<PageHeaderParts>) => pageHeader(p);
+  return (
+    <Playground title="Page header" controls={PAGE_HEADER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Page header playground" items={[{ tree: tree(p) }]} layout="fill" />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -2222,6 +2497,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   progress: ProgressPlayground,
   "description-list": DescriptionListPlayground,
   "entity-icon": EntityIconPlayground,
+  "page-header": PageHeaderPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

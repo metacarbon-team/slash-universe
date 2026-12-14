@@ -83,6 +83,9 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             Progress.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;
             size sm md lg) / Label / Value (children for "2 of 5") / Track (the bar) / Circle; no label
             means an aria-label on Root
+            Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
+            SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
+            Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /
@@ -110,6 +113,13 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
             Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
             page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon
+            PageHeader.Root / Bar / Title (icon) / Actions / Stats / Stat (value, label) / Tabs / Toolbar;
+            rows in that order, each optional; a Tabs.Root goes inside PageHeader.Tabs, filters inside Toolbar
+            Sidebar.Root / Header / AccountSwitcher (accounts, user) / CollapseButton / Nav / Section (label) /
+            Item (icon, active, count, meta; a link, render for a router's) / Group (icon, label, active) / Footer;
+            inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root
+            AppShell.Root (sidebar, collapsed, defaultCollapsed) / Page (scroll page · inside): every full
+            screen; PageHeader.Root first in the Page
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
             Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md
