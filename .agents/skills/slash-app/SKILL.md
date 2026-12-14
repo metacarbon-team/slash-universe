@@ -71,6 +71,9 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
             PageHeader.Root / Bar / Title (icon) / Actions / Stats / Stat (value, label) / Tabs / Toolbar;
             rows in that order, each optional; a Tabs.Root goes inside PageHeader.Tabs, filters inside Toolbar
+            Sidebar.Root / Header / AccountSwitcher (accounts, user) / CollapseButton / Nav / Section (label) /
+            Item (icon, active, count, meta; a link, render for a router's) / Group (icon, label, active) / Footer;
+            inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
 helpers     cn() and tv() for a prototype's own pieces

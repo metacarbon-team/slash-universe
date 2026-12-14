@@ -2638,6 +2638,352 @@
       }
     },
     {
+      "path": "manifest/components/sidebar.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: sidebar\n    name: Sidebar\n    description: Slash's nav, at the left of the app shell, on its dotted gradient. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's sidebar in its screens (the app sidebar, its items, the account switcher and the sidebar\n          shell in its UI kit), built from scratch on Base UI's Menu, Collapsible and Tooltip. Drift: compound parts\n          take the place of a nav config, and an item is a link that takes a router's Link through render; the\n          current item's icon is filled; an item's padding is even on both sides, where Slash's count and amount\n          sit 8px further in; section labels are sentence case in caption medium, not uppercase; the entity menu\n          is a radio group, so the current entity is announced as checked; the logo tile is the subtle fill with a\n          border and a small shadow, without Slash's warm gradient, and shows initials when there's no logo;\n          collapsed, a group's parent expands the sidebar to it instead of opening a menu beside it, the collapse\n          button keeps its sidebar icon instead of swapping in the logo, and tooltips use the system's tooltip\n          look; a label stays for screen readers when collapsed. The mobile menu and the phantom item for a page\n          with no item of its own aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/sidebar.tsx\n    imports:\n      - platform: react\n        code: import { Sidebar } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: collapsed\n        name: Collapsed\n        description: 57px wide, icons alone. Each names itself in a tooltip at its right. Inside an AppShell.Root, the shell holds it.\n      - kind: boolean\n        traitType: variant\n        id: account-switcher\n        name: Account switcher\n        description: Sidebar.AccountSwitcher, the current entity's logo and name; a menu of who's signed in and the entities to switch to. Hidden while collapsed.\n      - kind: boolean\n        traitType: variant\n        id: section-label\n        name: Section label\n        description: A label before a section's rule, like Add-ons. Collapsed, only the rule shows.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Active item\n        description: The page that's showing. Slash's light fill and border, and a filled icon.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: How many things need attention, as an accent counter at the item's end.\n      - kind: boolean\n        traitType: variant\n        id: meta\n        name: Meta\n        description: Quiet text in the number style at the item's end, like an account's balance.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Group\n        description: Sidebar.Group, items under a parent that opens and closes them, like Payables.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Footer\n        description: Sidebar.Footer, items at the bottom, like Entity settings.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The neutral wash on an item.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's gold focus ring; collapsed, the item's tooltip too.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Width\n            items:\n              - { label: Collapsed, example: collapsed }\n          - label: Parts\n            items:\n              - { label: Account switcher, example: default }\n              - { label: Section label, example: default }\n              - { label: Group, example: default }\n              - { label: Footer, example: default }\n          - label: Items\n            items:\n              - { label: Active item, example: default }\n              - { label: Count, example: default }\n              - { label: Meta, example: default }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Keyboard focus, example: collapsed }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves through the switcher, the collapse button and the items\", example: default }\n              - { label: Enter or Space opens the entity menu; arrow keys move and Enter picks, example: default }\n              - { label: Enter or Space opens and closes a group, example: default }\n              - { label: \"Collapsed, focus on an item shows its tooltip\", example: collapsed }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-gradient-dots-subtle-left. The width eases over 200ms.\"\n          - term: header\n            definition: \"Sidebar.Header: 12px sides, 20px over and 12px under, the switcher and the collapse button apart.\"\n          - term: account switcher\n            definition: \"Sidebar.AccountSwitcher: a 32px logo tile with 6px corners, the name in title regular, neutral prominent, and an up and down caret. Its menu lists who's signed in and the entities, the current one with a filled check in success.\"\n          - term: collapse button\n            definition: \"Sidebar.CollapseButton: a 32px ghost neutral icon button with the sidebar icon.\"\n          - term: section\n            definition: \"Sidebar.Section: 12px sides, items 4px apart. From the second on, a 16px row with a neutral muted rule above; with a label, a 32px row with the label in caption medium, neutral subtle, before the rule.\"\n          - term: item\n            definition: \"Sidebar.Item: 36px tall, 8px sides, 8px corners, a 16px icon 8px from the label in body regular, neutral prominent. The neutral wash on hover; active, the neutral subtle fill with a subtle active border.\"\n          - term: trailing\n            definition: \"A count as an accent counter Badge, or meta in number small, neutral normal, at the item's end.\"\n          - term: group\n            definition: \"Sidebar.Group: a parent item with a caret that turns when open, its items 32px in and 2px apart.\"\n          - term: footer\n            definition: \"Sidebar.Footer: items at the bottom, 12px sides and 12px over.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-active\n            level: must\n            statement: Mark one item active, the page that's showing. On a page with no item of its own, mark the item it sits under.\n          - level: should\n            statement: Give every top-level item an icon; the collapsed sidebar shows nothing else.\n          - level: should\n            statement: Use a count only for things that need the person, like requests to approve. Leave totals to the page.\n          - level: should\n            statement: Group items that belong to one area under a parent, like Payments, Bills and Recipients under Payables.\n          - level: should\n            statement: Put settings and documents in the footer, and keep the sections for the product's areas.\n          - level: should-not\n            statement: Put actions in the sidebar. It navigates; the page header holds the page's actions.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: sidebar#one-active\n            statement: \"Write an item as `<Sidebar.Item href=\\\"/action-center\\\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; the item fills it.\"\n          - level: must\n            statement: \"Put the sidebar in the shell: `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}>`. Don't set collapsed on Sidebar.Root there; the shell holds it.\"\n          - level: should\n            statement: \"Write the top as `<Sidebar.Header><Sidebar.AccountSwitcher accounts={[{ value: \\\"platinum\\\", name: \\\"Platinum Holdings\\\" }]} user={{ name, email }} /><Sidebar.CollapseButton /></Sidebar.Header>`.\"\n          - level: should\n            statement: \"Write a group as `<Sidebar.Group icon={ArrowsLeftRight} label=\\\"Payables\\\" active><Sidebar.Item href=\\\"/payments\\\" active>Payments</Sidebar.Item>…</Sidebar.Group>`, its items without icons, and `active` on the group when one of them is.\"\n          - level: should\n            statement: \"Use Phosphor icons close to Slash's: House for Home, Tray for Action center, CreditCard for Cards, ArrowsLeftRight for Transactions, Receipt for Reimbursements, Sliders for settings.\"\n    uses:\n      - to: badge\n      - to: icon-button\n      - to: color.border.neutral.subtle.active\n      - to: typography.body.regular\n      - to: typography.title.regular\n      - to: typography.caption.medium\n      - to: typography.number.small\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "sidebar",
+            "name": "Sidebar",
+            "description": "Slash's nav, at the left of the app shell, on its dotted gradient. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "navigation",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's sidebar in its screens (the app sidebar, its items, the account switcher and the sidebar shell in its UI kit), built from scratch on Base UI's Menu, Collapsible and Tooltip. Drift: compound parts take the place of a nav config, and an item is a link that takes a router's Link through render; the current item's icon is filled; an item's padding is even on both sides, where Slash's count and amount sit 8px further in; section labels are sentence case in caption medium, not uppercase; the entity menu is a radio group, so the current entity is announced as checked; the logo tile is the subtle fill with a border and a small shadow, without Slash's warm gradient, and shows initials when there's no logo; collapsed, a group's parent expands the sidebar to it instead of opening a menu beside it, the collapse button keeps its sidebar icon instead of swapping in the logo, and tooltips use the system's tooltip look; a label stays for screen readers when collapsed. The mobile menu and the phantom item for a page with no item of its own aren't here yet."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/sidebar.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Sidebar } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "collapsed",
+                "name": "Collapsed",
+                "description": "57px wide, icons alone. Each names itself in a tooltip at its right. Inside an AppShell.Root, the shell holds it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "account-switcher",
+                "name": "Account switcher",
+                "description": "Sidebar.AccountSwitcher, the current entity's logo and name; a menu of who's signed in and the entities to switch to. Hidden while collapsed."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "section-label",
+                "name": "Section label",
+                "description": "A label before a section's rule, like Add-ons. Collapsed, only the rule shows."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "active",
+                "name": "Active item",
+                "description": "The page that's showing. Slash's light fill and border, and a filled icon."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "count",
+                "name": "Count",
+                "description": "How many things need attention, as an accent counter at the item's end."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "meta",
+                "name": "Meta",
+                "description": "Quiet text in the number style at the item's end, like an account's balance."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "group",
+                "name": "Group",
+                "description": "Sidebar.Group, items under a parent that opens and closes them, like Payables."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "footer",
+                "name": "Footer",
+                "description": "Sidebar.Footer, items at the bottom, like Entity settings."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "The neutral wash on an item."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The system's gold focus ring; collapsed, the item's tooltip too."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Width",
+                    "items": [
+                      {
+                        "label": "Collapsed",
+                        "example": "collapsed"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Account switcher",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Section label",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Group",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Footer",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Items",
+                    "items": [
+                      {
+                        "label": "Active item",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Count",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Meta",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Keyboard focus",
+                        "example": "collapsed"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves through the switcher, the collapse button and the items",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Enter or Space opens the entity menu; arrow keys move and Enter picks",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Enter or Space opens and closes a group",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Collapsed, focus on an item shows its tooltip",
+                        "example": "collapsed"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-gradient-dots-subtle-left. The width eases over 200ms."
+                  },
+                  {
+                    "term": "header",
+                    "definition": "Sidebar.Header: 12px sides, 20px over and 12px under, the switcher and the collapse button apart."
+                  },
+                  {
+                    "term": "account switcher",
+                    "definition": "Sidebar.AccountSwitcher: a 32px logo tile with 6px corners, the name in title regular, neutral prominent, and an up and down caret. Its menu lists who's signed in and the entities, the current one with a filled check in success."
+                  },
+                  {
+                    "term": "collapse button",
+                    "definition": "Sidebar.CollapseButton: a 32px ghost neutral icon button with the sidebar icon."
+                  },
+                  {
+                    "term": "section",
+                    "definition": "Sidebar.Section: 12px sides, items 4px apart. From the second on, a 16px row with a neutral muted rule above; with a label, a 32px row with the label in caption medium, neutral subtle, before the rule."
+                  },
+                  {
+                    "term": "item",
+                    "definition": "Sidebar.Item: 36px tall, 8px sides, 8px corners, a 16px icon 8px from the label in body regular, neutral prominent. The neutral wash on hover; active, the neutral subtle fill with a subtle active border."
+                  },
+                  {
+                    "term": "trailing",
+                    "definition": "A count as an accent counter Badge, or meta in number small, neutral normal, at the item's end."
+                  },
+                  {
+                    "term": "group",
+                    "definition": "Sidebar.Group: a parent item with a caret that turns when open, its items 32px in and 2px apart."
+                  },
+                  {
+                    "term": "footer",
+                    "definition": "Sidebar.Footer: items at the bottom, 12px sides and 12px over."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "one-active",
+                    "level": "must",
+                    "statement": "Mark one item active, the page that's showing. On a page with no item of its own, mark the item it sits under."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give every top-level item an icon; the collapsed sidebar shows nothing else."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a count only for things that need the person, like requests to approve. Leave totals to the page."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Group items that belong to one area under a parent, like Payments, Bills and Recipients under Payables."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put settings and documents in the footer, and keep the sections for the product's areas."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put actions in the sidebar. It navigates; the page header holds the page's actions."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "sidebar#one-active"
+                      }
+                    ],
+                    "statement": "Write an item as `<Sidebar.Item href=\"/action-center\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; the item fills it."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Put the sidebar in the shell: `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}>`. Don't set collapsed on Sidebar.Root there; the shell holds it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write the top as `<Sidebar.Header><Sidebar.AccountSwitcher accounts={[{ value: \"platinum\", name: \"Platinum Holdings\" }]} user={{ name, email }} /><Sidebar.CollapseButton /></Sidebar.Header>`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write a group as `<Sidebar.Group icon={ArrowsLeftRight} label=\"Payables\" active><Sidebar.Item href=\"/payments\" active>Payments</Sidebar.Item>…</Sidebar.Group>`, its items without icons, and `active` on the group when one of them is."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use Phosphor icons close to Slash's: House for Home, Tray for Action center, CreditCard for Cards, ArrowsLeftRight for Transactions, Receipt for Reimbursements, Sliders for settings."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "badge"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "color.border.neutral.subtle.active"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.title.regular"
+              },
+              {
+                "to": "typography.caption.medium"
+              },
+              {
+                "to": "typography.number.small"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/table.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel. Columns sort, rows can be picked and carry their own actions, and a section header can sit above it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the table views in Slash's screens, like the Action Center and Bills, and the sort header, cells and\n          table section header in its screens and UI kit, built from scratch. Drift: rows that open something take\n          Enter and Space and a focus ring, and only keys on the row itself open it, so Space on a box or Enter on an\n          action stays theirs; aria-sort is on the header cell, not on its button; the sort lives on Table.Root, with\n          useSort to reorder rows; the box and action columns are their own cells that stop the click from opening the\n          row; Slash's entity cell is Table.Cell's icon, leftSlot and subtitle; the section header's sides are 16px,\n          in line with the cells' text, where Slash's are wider. Sticky columns and date splitters aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: rowHeight\n        name: Row height\n        description: Set on Table.Root.\n        values:\n          - id: default\n            description: 56px, room for a title and a line under it.\n          - id: compact\n            description: 40px, one line per row.\n      - kind: boolean\n        traitType: variant\n        id: bordered\n        name: Bordered\n        description: Rules between rows and columns, like an accounting table.\n      - kind: boolean\n        traitType: variant\n        id: clickable\n        name: Clickable rows\n        description: A row with onClick opens its record. Pointer, Enter and Space, and a focus ring.\n      - kind: boolean\n        traitType: variant\n        id: selected\n        name: Selected row\n        description: The row whose record is open keeps the hover fill.\n      - kind: boolean\n        traitType: variant\n        id: numeric\n        name: Numeric cells\n        description: Amounts in Slash's number style, IBM Plex Mono, end-aligned.\n      - kind: boolean\n        traitType: variant\n        id: empty\n        name: Empty\n        description: Table.Empty, a row across every column that says there's nothing to show.\n      - kind: enum\n        traitType: state\n        id: sort\n        name: Sort\n        description: A sortable header's state, set by sortKey on Table.HeaderCell. A click cycles ascending, descending, off.\n        values:\n          - id: none\n            description: Not sorted by this column. An up and down caret, in the subtle color.\n          - id: ascending\n            description: Lowest or A first. A caret up.\n          - id: descending\n            description: Highest or Z first. A caret down.\n      - kind: boolean\n        traitType: variant\n        id: selection\n        name: Row selection\n        description: Table.SelectHeaderCell and Table.SelectCell, a box per row to act on several, and a header box that picks them all.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Row actions\n        description: Table.ActionsCell, small IconButtons at a row's end. A click on one never opens the row.\n      - kind: boolean\n        traitType: variant\n        id: identity\n        name: Name cell\n        description: Table.Cell with an icon or an avatar before the name, and a subtitle under it.\n      - kind: boolean\n        traitType: variant\n        id: section-header\n        name: Section header\n        description: Table.SectionHeader above the table, with a title, a line under it and actions.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The subtle surface on the row.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: On a clickable row, the fill and a gold ring inside it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Row heights\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Bordered }\n              - { label: Clickable rows }\n              - { label: Selected row }\n              - { label: Numeric cells }\n              - { label: Empty }\n          - label: Sort\n            items:\n              - { label: none, example: sorting }\n              - { label: ascending, example: sorting }\n              - { label: descending, example: sorting }\n          - label: Parts\n            items:\n              - { label: Row selection, example: selection }\n              - { label: Row actions, example: row-actions }\n              - { label: Name cell, example: name-cells }\n              - { label: Section header, example: section-header }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Keyboard focus }\n          - label: Keyboard\n            items:\n              - { label: Tab moves between clickable rows }\n              - { label: Enter or Space opens a row }\n              - { label: Tab to a sortable header; Enter or Space sorts by it, example: sorting }\n              - { label: Space on a row's box picks it without opening the row, example: selection }\n              - { label: Enter on a row action runs it without opening the row, example: row-actions }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Table.Root: a table that scrolls sideways when it's wider than its space.\"\n          - term: header\n            definition: \"Table.Header of Table.HeaderCell: caption medium in neutral normal, a rule under it.\"\n          - term: row\n            definition: \"Table.Row: body regular, the surface, the subtle surface on hover.\"\n          - term: cell\n            definition: \"Table.Cell: 16px side padding. `align` and `numeric` for amounts.\"\n          - term: empty\n            definition: \"Table.Empty: a title and a line, across every column.\"\n          - term: sort header\n            definition: \"Table.HeaderCell with sortKey: the label and a 14px caret in a button that takes the neutral wash on hover. aria-sort on the cell.\"\n          - term: select cells\n            definition: \"Table.SelectHeaderCell and Table.SelectCell: a Checkbox.Control in a column as narrow as the box.\"\n          - term: actions cell\n            definition: \"Table.ActionsCell: small IconButtons, 4px apart, at the row's end.\"\n          - term: name cell\n            definition: \"Table.Cell with icon, leftSlot or subtitle: a 24px box with 6px corners (neutral normal fill and border, a 14px icon in neutral subtle), the name in body regular, neutral prominent, and the subtitle in caption regular, neutral subtle.\"\n          - term: section header\n            definition: \"Table.SectionHeader: 16px padding, the title in title medium, neutral prominent, a body regular line under it, and actions 8px apart at the end.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-action-per-row\n            level: should\n            statement: Let a click on a row open its record, in a Panel beside the list, and keep the row selected while it's open.\n          - level: should\n            statement: Put the record's name in the first column, with a second line in the subtle color when it helps.\n          - level: should\n            statement: End-align amounts and dates, and set amounts in the number style.\n          - level: should\n            statement: Say why a table is empty and what to do, in its empty row.\n          - id: sort-what-people-compare\n            level: should\n            statement: Make a column sortable when people compare its values, like amounts and dates. Leave statuses and names of people unsorted unless the list is long.\n          - level: should\n            statement: Add a box column only when there's an action for several rows at once, like approving or exporting them. Mark picked rows selected.\n          - level: should\n            statement: Keep row actions to one or two quick ones, like edit and delete. Anything more goes in the record's Panel.\n          - level: must\n            statement: Name every box and every row action after its row, like Select Figma invoice or Delete Figma invoice.\n            tags: [accessibility]\n          - level: should\n            statement: Put a section header above a table that shares a page with others, to say what it lists.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: table#one-action-per-row\n            statement: \"Give Table.Root an aria-label. Write a row as `<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\\\"end\\\" numeric>` for an amount.\"\n          - level: should\n            statement: \"Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body.\"\n          - level: must\n            refines:\n              - to: table#sort-what-people-compare\n            statement: \"Sort with `const { sorted, sort, onSortChange } = useSort(rows, { amount: (r) => r.cents })`, pass `sort` and `onSortChange` to Table.Root, give the header `sortKey=\\\"amount\\\"`, and render `sorted`. Sort amounts by their number, not their formatted text.\"\n          - level: must\n            statement: \"Write the box column as `<Table.SelectHeaderCell aria-label=\\\"Select all bills\\\" checked={all} indeterminate={some} onCheckedChange={toggleAll} />` and `<Table.SelectCell aria-label=\\\"Select Figma invoice\\\" checked={picked} onCheckedChange={() => toggle(row.id)} />`. Don't wrap them in a click handler; they already stop the row's.\"\n          - level: must\n            statement: \"Write row actions as `<Table.ActionsCell><IconButton size=\\\"sm\\\" icon={PencilSimple} label=\\\"Edit Figma invoice\\\" onClick={…} /></Table.ActionsCell>`, with `<Table.HeaderCell><span className=\\\"sr-only\\\">Actions</span></Table.HeaderCell>` above.\"\n          - level: should\n            statement: \"Write a name with its icon as `<Table.Cell icon={Storefront} subtitle=\\\"Software\\\">Figma</Table.Cell>`; pass an avatar as `leftSlot` instead of icon.\"\n          - level: should\n            statement: \"Put `<Table.SectionHeader title=\\\"Bills\\\" description=\\\"Due this month.\\\">…actions…</Table.SectionHeader>` right before Table.Root.\"\n    uses:\n      - to: color.bg.surface.neutral\n      - to: color.bg.surface.subtle\n      - to: color.border.neutral.normal.default\n      - to: typography.caption.medium\n      - to: typography.body.regular\n      - to: typography.number.medium\n      - to: typography.title.medium\n      - to: typography.caption.regular\n      - to: checkbox\n      - to: icon-button\n",
       "doc": {
@@ -15474,7 +15820,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15632,6 +15978,11 @@
           },
           {
             "href": "./components/select.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/sidebar.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

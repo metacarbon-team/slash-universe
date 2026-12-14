@@ -479,7 +479,7 @@ const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = 
       ? h(
           "PageHeader.Toolbar",
           null,
-          h("Input.Root", { size: "sm", className: "w-60" }, h("Input.Field", { placeholder: "Search", "aria-label": "Search requests" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
+          h("Input.Root", { size: "sm", style: { width: 240 } },h("Input.Field", { placeholder: "Search", "aria-label": "Search requests" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
           h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("CalendarBlank") }), "Created"),
           h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("ListBullets") }), "Type"),
           h("PageHeader.Actions", null, h("Button", { variant: "solid-filter", isSelected: true }, h("Button.Icon", { icon: icon("SortDescending") }), "Sort by: Created")),
@@ -511,6 +511,80 @@ const PAGE_HEADER: Canvas[] = [
   },
 ];
 
+const ACCOUNTS = [
+  { value: "platinum", name: "Platinum Holdings" },
+  { value: "media", name: "Platinum Media LLC" },
+  { value: "studios", name: "Platinum Studios Inc." },
+];
+
+const sidebar = (rootProps: Record<string, PropValue> | null = null) =>
+  h(
+    "Sidebar.Root",
+    rootProps,
+    h(
+      "Sidebar.Header",
+      null,
+      h("Sidebar.AccountSwitcher", { accounts: ACCOUNTS, defaultValue: "platinum", user: { name: "Maya Chen", email: "maya@platinum.co" } }),
+      h("Sidebar.CollapseButton"),
+    ),
+    h(
+      "Sidebar.Nav",
+      null,
+      h("Sidebar.Section", null, h("Sidebar.Item", { href: "#home", icon: icon("House") }, "Home")),
+      h(
+        "Sidebar.Section",
+        null,
+        h("Sidebar.Item", { href: "#action-center", icon: icon("Tray"), count: 3, active: true }, "Action center"),
+        h("Sidebar.Item", { href: "#cards", icon: icon("CreditCard") }, "Cards"),
+        h("Sidebar.Item", { href: "#transactions", icon: icon("ArrowsLeftRight") }, "Transactions"),
+        h(
+          "Sidebar.Group",
+          { icon: icon("Money"), label: "Payables", defaultOpen: true },
+          h("Sidebar.Item", { href: "#payments", count: 2 }, "Payments"),
+          h("Sidebar.Item", { href: "#bills" }, "Bills"),
+          h("Sidebar.Item", { href: "#recipients" }, "Recipients"),
+        ),
+        h(
+          "Sidebar.Group",
+          { icon: icon("UserCircle"), label: "Accounts" },
+          h("Sidebar.Item", { href: "#operating", meta: "$1,284,019.22" }, "Operating"),
+          h("Sidebar.Item", { href: "#payroll", meta: "$312,400.00" }, "Payroll"),
+        ),
+      ),
+      h(
+        "Sidebar.Section",
+        { label: "Add-ons" },
+        h("Sidebar.Item", { href: "#invoicing", icon: icon("File") }, "Invoicing"),
+        h("Sidebar.Item", { href: "#reimbursements", icon: icon("Receipt") }, "Reimbursements"),
+        h("Sidebar.Item", { href: "#capital", icon: icon("Bank"), meta: "$250,000.00" }, "Capital"),
+      ),
+    ),
+    h(
+      "Sidebar.Footer",
+      null,
+      h("Sidebar.Item", { href: "#documents", icon: icon("Files") }, "Entity documents"),
+      h("Sidebar.Item", { href: "#settings", icon: icon("Sliders") }, "Entity settings"),
+    ),
+  );
+
+/** A sidebar at a screen's height, as it sits in the shell. */
+const sidebarFrame = (rootProps: Record<string, PropValue> | null = null) => h("div", { style: { display: "flex", height: 720 } }, sidebar(rootProps));
+
+const SIDEBAR: Canvas[] = [
+  {
+    id: "default",
+    title: "Expanded",
+    description: "The entity switcher and the collapse button at the top; Action center is the current page, with a count; Payables is open; Capital shows an amount; settings sit in the footer.",
+    items: [{ caption: "expanded", tree: sidebarFrame() }],
+  },
+  {
+    id: "collapsed",
+    title: "Collapsed",
+    description: "Icons alone, 57px wide. Hover or Tab to an item for its name. A click on a group, or the button at the top, expands it again.",
+    items: [{ caption: "collapsed", tree: sidebarFrame({ defaultCollapsed: true }) }],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -522,6 +596,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   table: TABLE,
   panel: PANEL,
   "page-header": PAGE_HEADER,
+  sidebar: SIDEBAR,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */

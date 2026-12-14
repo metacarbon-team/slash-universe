@@ -13,6 +13,7 @@ import { SlashExamples, SlashPlayground } from "./examples";
 const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "badge", "input", "select", "tabs", "table", "panel"]);
 PLAYGROUNDS.add("page-header");
 const EXAMPLES = new Set([...PLAYGROUNDS]);
+EXAMPLES.add("sidebar");
 
 /** The version the frames load: the one these entries are. */
 const VERSION = system.metadata?.version ?? "0.1.0";

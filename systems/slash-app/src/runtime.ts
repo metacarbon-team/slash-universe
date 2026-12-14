@@ -12,6 +12,7 @@ export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps,
 export { PageHeader, pageHeaderStyles, type PageHeaderStatProps, type PageHeaderTitleProps } from "./components/page-header";
 export { Panel, panelStyles, type PanelRootProps } from "./components/panel";
 export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
+export { Sidebar, sidebarStyles, type SidebarAccount, type SidebarAccountSwitcherProps, type SidebarGroupProps, type SidebarItemProps, type SidebarRootProps, type SidebarSectionProps } from "./components/sidebar";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSectionHeaderProps, type TableSort } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";

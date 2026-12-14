@@ -98,6 +98,9 @@ refs:
   - href: ./components/select.dsds.yaml
     rel: file
     role: component
+  - href: ./components/sidebar.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/table.dsds.yaml
     rel: file
     role: component
