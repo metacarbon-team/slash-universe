@@ -70,6 +70,13 @@
       {
         "bump": "minor",
         "names": [
+          "Table"
+        ],
+        "text": "Sortable header cells with useSort, a box column to pick rows, row actions, a name cell with an icon and a subtitle, and a section header."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Icons",
           "Select",
           "Button"

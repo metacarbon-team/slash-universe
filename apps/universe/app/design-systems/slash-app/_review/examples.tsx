@@ -257,11 +257,101 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
     ),
   );
 
+const BILLS = [
+  { vendor: "Figma", category: "Software", icon: "Storefront", due: "Dec 18", amount: "$14,250.00", picked: true },
+  { vendor: "Gusto", category: "Payroll", icon: "Users", due: "Dec 20", amount: "$48,912.33", picked: true },
+  { vendor: "Amazon Web Services", category: "Cloud hosting", icon: "Cloud", due: "Dec 28", amount: "$6,104.87", picked: false },
+] as const;
+
+/** Bills, highest amount first: the order a table sorted by amount, descending, shows. */
+const billsByAmount = [BILLS[1], BILLS[0], BILLS[2]];
+
+const billsTable = (opts: { sortable?: boolean; selection?: boolean; actions?: boolean; clickable?: boolean } = {}) =>
+  h(
+    "Table.Root",
+    { "aria-label": "Bills", ...(opts.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}) },
+    h(
+      "Table.Header",
+      null,
+      opts.selection ? h("Table.SelectHeaderCell", { "aria-label": "Select all bills", indeterminate: true }) : null,
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "vendor" } : null, "Vendor"),
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "due" } : null, "Due"),
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "amount", align: "end" } : { align: "end" }, "Amount"),
+      opts.actions ? h("Table.HeaderCell", null, h("span", { className: "sr-only" }, "Actions")) : null,
+    ),
+    h(
+      "Table.Body",
+      null,
+      ...billsByAmount.map((b) =>
+        h(
+          "Table.Row",
+          { ...(opts.clickable ? { onClick: noop() } : {}), ...(opts.selection && b.picked ? { selected: true } : {}) },
+          opts.selection ? h("Table.SelectCell", { "aria-label": `Select ${b.vendor}`, defaultChecked: b.picked || undefined }) : null,
+          h("Table.Cell", { icon: icon(b.icon), subtitle: b.category }, b.vendor),
+          h("Table.Cell", null, b.due),
+          h("Table.Cell", { align: "end", numeric: true }, b.amount),
+          opts.actions
+            ? h(
+                "Table.ActionsCell",
+                null,
+                h("IconButton", { size: "sm", icon: icon("PencilSimple"), label: `Edit ${b.vendor} bill` }),
+                h("IconButton", { size: "sm", icon: icon("Trash"), label: `Delete ${b.vendor} bill`, variant: "ghost-destructive" }),
+              )
+            : null,
+        ),
+      ),
+    ),
+  );
+
 const TABLE: Canvas[] = [
   { id: "default", title: "Clickable rows", description: "56px rows; a click opens the record, and the open one stays selected.", layout: "fill", items: [{ tree: table({}, { clickable: true, selected: 1 }) }] },
   { id: "compact", title: "Compact", description: "40px rows, one line each.", layout: "fill", items: [{ tree: table({ rowHeight: "compact" }) }] },
   { id: "bordered", title: "Bordered", description: "Rules between rows and columns, like an accounting table.", layout: "fill", items: [{ tree: table({ bordered: true, rowHeight: "compact" }) }] },
   { id: "empty", title: "Empty", description: "Why it's empty, and what shows up here.", layout: "fill", items: [{ tree: table({}, { empty: true }) }] },
+  {
+    id: "sorting",
+    title: "Sortable columns",
+    description: "Sorted by amount, highest first. Click a header: ascending, descending, then off. In a prototype, useSort reorders the rows; here they stay put.",
+    layout: "fill",
+    items: [{ tree: billsTable({ sortable: true }) }],
+  },
+  {
+    id: "selection",
+    title: "Row selection",
+    description: "A box per row, each named after it, and a header box that's mixed while some are picked. Picked rows are selected.",
+    layout: "fill",
+    items: [{ tree: billsTable({ selection: true }) }],
+  },
+  {
+    id: "row-actions",
+    title: "Row actions",
+    description: "Small icon buttons at the row's end. The rows open on click; the buttons never do.",
+    layout: "fill",
+    items: [{ tree: billsTable({ actions: true, clickable: true }) }],
+  },
+  {
+    id: "name-cells",
+    title: "Name cells",
+    description: "An icon in Slash's small box, the name, and a subtitle under it.",
+    layout: "fill",
+    items: [{ tree: billsTable() }],
+  },
+  {
+    id: "section-header",
+    title: "Section header",
+    description: "What the table lists, a line under it, and actions at the end, in line with the cells.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "div",
+          null,
+          h("Table.SectionHeader", { title: "Bills", description: "Due this month, from every account." }, h("Button", { variant: "solid-neutral" }, "Export"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New bill")),
+          billsTable({ sortable: true }),
+        ),
+      },
+    ],
+  },
 ];
 
 const panel = (placement: string, title: string) =>

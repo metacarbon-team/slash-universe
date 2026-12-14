@@ -59,6 +59,9 @@ display     Badge (type filled · outlined · counter; color neutral accent info
             counter; size xs small md counter; radius; leftSlot rightSlot removable)
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
             Row onClick + selected; Cell align="end" numeric for amounts)
+            Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
+            SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
+            Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /

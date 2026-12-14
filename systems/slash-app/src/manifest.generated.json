@@ -2355,7 +2355,7 @@
     },
     {
       "path": "manifest/components/table.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the table views in Slash's screens, like the Action Center, built from scratch. Drift: rows that open\n          something take Enter and Space and a focus ring; sticky columns and date splitters aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: rowHeight\n        name: Row height\n        description: Set on Table.Root.\n        values:\n          - id: default\n            description: 56px, room for a title and a line under it.\n          - id: compact\n            description: 40px, one line per row.\n      - kind: boolean\n        traitType: variant\n        id: bordered\n        name: Bordered\n        description: Rules between rows and columns, like an accounting table.\n      - kind: boolean\n        traitType: variant\n        id: clickable\n        name: Clickable rows\n        description: A row with onClick opens its record. Pointer, Enter and Space, and a focus ring.\n      - kind: boolean\n        traitType: variant\n        id: selected\n        name: Selected row\n        description: The row whose record is open keeps the hover fill.\n      - kind: boolean\n        traitType: variant\n        id: numeric\n        name: Numeric cells\n        description: Amounts in Slash's number style, IBM Plex Mono, end-aligned.\n      - kind: boolean\n        traitType: variant\n        id: empty\n        name: Empty\n        description: Table.Empty, a row across every column that says there's nothing to show.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The subtle surface on the row.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: On a clickable row, the fill and a gold ring inside it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Row heights\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Bordered }\n              - { label: Clickable rows }\n              - { label: Selected row }\n              - { label: Numeric cells }\n              - { label: Empty }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Keyboard focus }\n          - label: Keyboard\n            items:\n              - { label: Tab moves between clickable rows }\n              - { label: Enter or Space opens a row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Table.Root: a table that scrolls sideways when it's wider than its space.\"\n          - term: header\n            definition: \"Table.Header of Table.HeaderCell: caption medium in neutral normal, a rule under it.\"\n          - term: row\n            definition: \"Table.Row: body regular, the surface, the subtle surface on hover.\"\n          - term: cell\n            definition: \"Table.Cell: 16px side padding. `align` and `numeric` for amounts.\"\n          - term: empty\n            definition: \"Table.Empty: a title and a line, across every column.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-action-per-row\n            level: should\n            statement: Let a click on a row open its record, in a Panel beside the list, and keep the row selected while it's open.\n          - level: should\n            statement: Put the record's name in the first column, with a second line in the subtle color when it helps.\n          - level: should\n            statement: End-align amounts and dates, and set amounts in the number style.\n          - level: should\n            statement: Say why a table is empty and what to do, in its empty row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: table#one-action-per-row\n            statement: \"Give Table.Root an aria-label. Write a row as `<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\\\"end\\\" numeric>` for an amount.\"\n          - level: should\n            statement: \"Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body.\"\n    uses:\n      - to: color.bg.surface.neutral\n      - to: color.bg.surface.subtle\n      - to: color.border.neutral.normal.default\n      - to: typography.caption.medium\n      - to: typography.body.regular\n      - to: typography.number.medium\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel. Columns sort, rows can be picked and carry their own actions, and a section header can sit above it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the table views in Slash's screens, like the Action Center and Bills, and the sort header, cells and\n          table section header in its screens and UI kit, built from scratch. Drift: rows that open something take\n          Enter and Space and a focus ring, and only keys on the row itself open it, so Space on a box or Enter on an\n          action stays theirs; aria-sort is on the header cell, not on its button; the sort lives on Table.Root, with\n          useSort to reorder rows; the box and action columns are their own cells that stop the click from opening the\n          row; Slash's entity cell is Table.Cell's icon, leftSlot and subtitle; the section header's sides are 16px,\n          in line with the cells' text, where Slash's are wider. Sticky columns and date splitters aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: rowHeight\n        name: Row height\n        description: Set on Table.Root.\n        values:\n          - id: default\n            description: 56px, room for a title and a line under it.\n          - id: compact\n            description: 40px, one line per row.\n      - kind: boolean\n        traitType: variant\n        id: bordered\n        name: Bordered\n        description: Rules between rows and columns, like an accounting table.\n      - kind: boolean\n        traitType: variant\n        id: clickable\n        name: Clickable rows\n        description: A row with onClick opens its record. Pointer, Enter and Space, and a focus ring.\n      - kind: boolean\n        traitType: variant\n        id: selected\n        name: Selected row\n        description: The row whose record is open keeps the hover fill.\n      - kind: boolean\n        traitType: variant\n        id: numeric\n        name: Numeric cells\n        description: Amounts in Slash's number style, IBM Plex Mono, end-aligned.\n      - kind: boolean\n        traitType: variant\n        id: empty\n        name: Empty\n        description: Table.Empty, a row across every column that says there's nothing to show.\n      - kind: enum\n        traitType: state\n        id: sort\n        name: Sort\n        description: A sortable header's state, set by sortKey on Table.HeaderCell. A click cycles ascending, descending, off.\n        values:\n          - id: none\n            description: Not sorted by this column. An up and down caret, in the subtle color.\n          - id: ascending\n            description: Lowest or A first. A caret up.\n          - id: descending\n            description: Highest or Z first. A caret down.\n      - kind: boolean\n        traitType: variant\n        id: selection\n        name: Row selection\n        description: Table.SelectHeaderCell and Table.SelectCell, a box per row to act on several, and a header box that picks them all.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Row actions\n        description: Table.ActionsCell, small IconButtons at a row's end. A click on one never opens the row.\n      - kind: boolean\n        traitType: variant\n        id: identity\n        name: Name cell\n        description: Table.Cell with an icon or an avatar before the name, and a subtitle under it.\n      - kind: boolean\n        traitType: variant\n        id: section-header\n        name: Section header\n        description: Table.SectionHeader above the table, with a title, a line under it and actions.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The subtle surface on the row.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: On a clickable row, the fill and a gold ring inside it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Row heights\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Bordered }\n              - { label: Clickable rows }\n              - { label: Selected row }\n              - { label: Numeric cells }\n              - { label: Empty }\n          - label: Sort\n            items:\n              - { label: none, example: sorting }\n              - { label: ascending, example: sorting }\n              - { label: descending, example: sorting }\n          - label: Parts\n            items:\n              - { label: Row selection, example: selection }\n              - { label: Row actions, example: row-actions }\n              - { label: Name cell, example: name-cells }\n              - { label: Section header, example: section-header }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Keyboard focus }\n          - label: Keyboard\n            items:\n              - { label: Tab moves between clickable rows }\n              - { label: Enter or Space opens a row }\n              - { label: Tab to a sortable header; Enter or Space sorts by it, example: sorting }\n              - { label: Space on a row's box picks it without opening the row, example: selection }\n              - { label: Enter on a row action runs it without opening the row, example: row-actions }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Table.Root: a table that scrolls sideways when it's wider than its space.\"\n          - term: header\n            definition: \"Table.Header of Table.HeaderCell: caption medium in neutral normal, a rule under it.\"\n          - term: row\n            definition: \"Table.Row: body regular, the surface, the subtle surface on hover.\"\n          - term: cell\n            definition: \"Table.Cell: 16px side padding. `align` and `numeric` for amounts.\"\n          - term: empty\n            definition: \"Table.Empty: a title and a line, across every column.\"\n          - term: sort header\n            definition: \"Table.HeaderCell with sortKey: the label and a 14px caret in a button that takes the neutral wash on hover. aria-sort on the cell.\"\n          - term: select cells\n            definition: \"Table.SelectHeaderCell and Table.SelectCell: a Checkbox.Control in a column as narrow as the box.\"\n          - term: actions cell\n            definition: \"Table.ActionsCell: small IconButtons, 4px apart, at the row's end.\"\n          - term: name cell\n            definition: \"Table.Cell with icon, leftSlot or subtitle: a 24px box with 6px corners (neutral normal fill and border, a 14px icon in neutral subtle), the name in body regular, neutral prominent, and the subtitle in caption regular, neutral subtle.\"\n          - term: section header\n            definition: \"Table.SectionHeader: 16px padding, the title in title medium, neutral prominent, a body regular line under it, and actions 8px apart at the end.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-action-per-row\n            level: should\n            statement: Let a click on a row open its record, in a Panel beside the list, and keep the row selected while it's open.\n          - level: should\n            statement: Put the record's name in the first column, with a second line in the subtle color when it helps.\n          - level: should\n            statement: End-align amounts and dates, and set amounts in the number style.\n          - level: should\n            statement: Say why a table is empty and what to do, in its empty row.\n          - id: sort-what-people-compare\n            level: should\n            statement: Make a column sortable when people compare its values, like amounts and dates. Leave statuses and names of people unsorted unless the list is long.\n          - level: should\n            statement: Add a box column only when there's an action for several rows at once, like approving or exporting them. Mark picked rows selected.\n          - level: should\n            statement: Keep row actions to one or two quick ones, like edit and delete. Anything more goes in the record's Panel.\n          - level: must\n            statement: Name every box and every row action after its row, like Select Figma invoice or Delete Figma invoice.\n            tags: [accessibility]\n          - level: should\n            statement: Put a section header above a table that shares a page with others, to say what it lists.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: table#one-action-per-row\n            statement: \"Give Table.Root an aria-label. Write a row as `<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\\\"end\\\" numeric>` for an amount.\"\n          - level: should\n            statement: \"Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body.\"\n          - level: must\n            refines:\n              - to: table#sort-what-people-compare\n            statement: \"Sort with `const { sorted, sort, onSortChange } = useSort(rows, { amount: (r) => r.cents })`, pass `sort` and `onSortChange` to Table.Root, give the header `sortKey=\\\"amount\\\"`, and render `sorted`. Sort amounts by their number, not their formatted text.\"\n          - level: must\n            statement: \"Write the box column as `<Table.SelectHeaderCell aria-label=\\\"Select all bills\\\" checked={all} indeterminate={some} onCheckedChange={toggleAll} />` and `<Table.SelectCell aria-label=\\\"Select Figma invoice\\\" checked={picked} onCheckedChange={() => toggle(row.id)} />`. Don't wrap them in a click handler; they already stop the row's.\"\n          - level: must\n            statement: \"Write row actions as `<Table.ActionsCell><IconButton size=\\\"sm\\\" icon={PencilSimple} label=\\\"Edit Figma invoice\\\" onClick={…} /></Table.ActionsCell>`, with `<Table.HeaderCell><span className=\\\"sr-only\\\">Actions</span></Table.HeaderCell>` above.\"\n          - level: should\n            statement: \"Write a name with its icon as `<Table.Cell icon={Storefront} subtitle=\\\"Software\\\">Figma</Table.Cell>`; pass an avatar as `leftSlot` instead of icon.\"\n          - level: should\n            statement: \"Put `<Table.SectionHeader title=\\\"Bills\\\" description=\\\"Due this month.\\\">…actions…</Table.SectionHeader>` right before Table.Root.\"\n    uses:\n      - to: color.bg.surface.neutral\n      - to: color.bg.surface.subtle\n      - to: color.border.neutral.normal.default\n      - to: typography.caption.medium\n      - to: typography.body.regular\n      - to: typography.number.medium\n      - to: typography.title.medium\n      - to: typography.caption.regular\n      - to: checkbox\n      - to: icon-button\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -2364,7 +2364,7 @@
             "kind": "component",
             "id": "table",
             "name": "Table",
-            "description": "Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel.",
+            "description": "Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel. Columns sort, rows can be picked and carry their own actions, and a section header can sit above it.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -2377,7 +2377,7 @@
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows the table views in Slash's screens, like the Action Center, built from scratch. Drift: rows that open something take Enter and Space and a focus ring; sticky columns and date splitters aren't here yet."
+                "note": "Follows the table views in Slash's screens, like the Action Center and Bills, and the sort header, cells and table section header in its screens and UI kit, built from scratch. Drift: rows that open something take Enter and Space and a focus ring, and only keys on the row itself open it, so Space on a box or Enter on an action stays theirs; aria-sort is on the header cell, not on its button; the sort lives on Table.Root, with useSort to reorder rows; the box and action columns are their own cells that stop the click from opening the row; Slash's entity cell is Table.Cell's icon, leftSlot and subtitle; the section header's sides are 16px, in line with the cells' text, where Slash's are wider. Sticky columns and date splitters aren't here yet."
               }
             },
             "sourceFiles": [
@@ -2447,6 +2447,55 @@
                 "description": "Table.Empty, a row across every column that says there's nothing to show."
               },
               {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "sort",
+                "name": "Sort",
+                "description": "A sortable header's state, set by sortKey on Table.HeaderCell. A click cycles ascending, descending, off.",
+                "values": [
+                  {
+                    "id": "none",
+                    "description": "Not sorted by this column. An up and down caret, in the subtle color."
+                  },
+                  {
+                    "id": "ascending",
+                    "description": "Lowest or A first. A caret up."
+                  },
+                  {
+                    "id": "descending",
+                    "description": "Highest or Z first. A caret down."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "selection",
+                "name": "Row selection",
+                "description": "Table.SelectHeaderCell and Table.SelectCell, a box per row to act on several, and a header box that picks them all."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "actions",
+                "name": "Row actions",
+                "description": "Table.ActionsCell, small IconButtons at a row's end. A click on one never opens the row."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "identity",
+                "name": "Name cell",
+                "description": "Table.Cell with an icon or an avatar before the name, and a subtitle under it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "section-header",
+                "name": "Section header",
+                "description": "Table.SectionHeader above the table, with a title, a line under it and actions."
+              },
+              {
                 "kind": "boolean",
                 "traitType": "state",
                 "id": "hover",
@@ -2499,6 +2548,44 @@
                     ]
                   },
                   {
+                    "label": "Sort",
+                    "items": [
+                      {
+                        "label": "none",
+                        "example": "sorting"
+                      },
+                      {
+                        "label": "ascending",
+                        "example": "sorting"
+                      },
+                      {
+                        "label": "descending",
+                        "example": "sorting"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Row selection",
+                        "example": "selection"
+                      },
+                      {
+                        "label": "Row actions",
+                        "example": "row-actions"
+                      },
+                      {
+                        "label": "Name cell",
+                        "example": "name-cells"
+                      },
+                      {
+                        "label": "Section header",
+                        "example": "section-header"
+                      }
+                    ]
+                  },
+                  {
                     "label": "States",
                     "items": [
                       {
@@ -2517,6 +2604,18 @@
                       },
                       {
                         "label": "Enter or Space opens a row"
+                      },
+                      {
+                        "label": "Tab to a sortable header; Enter or Space sorts by it",
+                        "example": "sorting"
+                      },
+                      {
+                        "label": "Space on a row's box picks it without opening the row",
+                        "example": "selection"
+                      },
+                      {
+                        "label": "Enter on a row action runs it without opening the row",
+                        "example": "row-actions"
                       }
                     ]
                   },
@@ -2556,6 +2655,26 @@
                   {
                     "term": "empty",
                     "definition": "Table.Empty: a title and a line, across every column."
+                  },
+                  {
+                    "term": "sort header",
+                    "definition": "Table.HeaderCell with sortKey: the label and a 14px caret in a button that takes the neutral wash on hover. aria-sort on the cell."
+                  },
+                  {
+                    "term": "select cells",
+                    "definition": "Table.SelectHeaderCell and Table.SelectCell: a Checkbox.Control in a column as narrow as the box."
+                  },
+                  {
+                    "term": "actions cell",
+                    "definition": "Table.ActionsCell: small IconButtons, 4px apart, at the row's end."
+                  },
+                  {
+                    "term": "name cell",
+                    "definition": "Table.Cell with icon, leftSlot or subtitle: a 24px box with 6px corners (neutral normal fill and border, a 14px icon in neutral subtle), the name in body regular, neutral prominent, and the subtitle in caption regular, neutral subtle."
+                  },
+                  {
+                    "term": "section header",
+                    "definition": "Table.SectionHeader: 16px padding, the title in title medium, neutral prominent, a body regular line under it, and actions 8px apart at the end."
                   }
                 ]
               },
@@ -2580,6 +2699,30 @@
                   {
                     "level": "should",
                     "statement": "Say why a table is empty and what to do, in its empty row."
+                  },
+                  {
+                    "id": "sort-what-people-compare",
+                    "level": "should",
+                    "statement": "Make a column sortable when people compare its values, like amounts and dates. Leave statuses and names of people unsorted unless the list is long."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Add a box column only when there's an action for several rows at once, like approving or exporting them. Mark picked rows selected."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep row actions to one or two quick ones, like edit and delete. Anything more goes in the record's Panel."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Name every box and every row action after its row, like Select Figma invoice or Delete Figma invoice.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put a section header above a table that shares a page with others, to say what it lists."
                   }
                 ]
               },
@@ -2600,6 +2743,31 @@
                   {
                     "level": "should",
                     "statement": "Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "table#sort-what-people-compare"
+                      }
+                    ],
+                    "statement": "Sort with `const { sorted, sort, onSortChange } = useSort(rows, { amount: (r) => r.cents })`, pass `sort` and `onSortChange` to Table.Root, give the header `sortKey=\"amount\"`, and render `sorted`. Sort amounts by their number, not their formatted text."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Write the box column as `<Table.SelectHeaderCell aria-label=\"Select all bills\" checked={all} indeterminate={some} onCheckedChange={toggleAll} />` and `<Table.SelectCell aria-label=\"Select Figma invoice\" checked={picked} onCheckedChange={() => toggle(row.id)} />`. Don't wrap them in a click handler; they already stop the row's."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Write row actions as `<Table.ActionsCell><IconButton size=\"sm\" icon={PencilSimple} label=\"Edit Figma invoice\" onClick={…} /></Table.ActionsCell>`, with `<Table.HeaderCell><span className=\"sr-only\">Actions</span></Table.HeaderCell>` above."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write a name with its icon as `<Table.Cell icon={Storefront} subtitle=\"Software\">Figma</Table.Cell>`; pass an avatar as `leftSlot` instead of icon."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put `<Table.SectionHeader title=\"Bills\" description=\"Due this month.\">…actions…</Table.SectionHeader>` right before Table.Root."
                   }
                 ]
               }
@@ -2622,6 +2790,18 @@
               },
               {
                 "to": "typography.number.medium"
+              },
+              {
+                "to": "typography.title.medium"
+              },
+              {
+                "to": "typography.caption.regular"
+              },
+              {
+                "to": "checkbox"
+              },
+              {
+                "to": "icon-button"
               }
             ]
           }

@@ -12,6 +12,7 @@ export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps,
 export { Panel, panelStyles, type PanelRootProps } from "./components/panel";
 export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
+export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSectionHeaderProps, type TableSort } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 
