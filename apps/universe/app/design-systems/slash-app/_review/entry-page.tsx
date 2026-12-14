@@ -14,6 +14,7 @@ const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "badge", "inpu
 PLAYGROUNDS.add("switch");
 PLAYGROUNDS.add("radio-group");
 PLAYGROUNDS.add("textarea");
+PLAYGROUNDS.add("segmented-control");
 const EXAMPLES = new Set([...PLAYGROUNDS]);
 
 /** The version the frames load: the one these entries are. */

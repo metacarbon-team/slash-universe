@@ -71,6 +71,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Description; for a setting that takes effect at once, never a form's choice; alone needs an aria-label
             RadioGroup.Root (label, value or defaultValue, onValueChange, disabled) / Item (value, disabled) / Label /
             Description; the item draws the radio; two to five options, more is a Select
+            SegmentedControl.Root (aria-label, value or defaultValue, onValueChange, size sm · md · lg, fullWidth) /
+            Item (value, icon, label for an icon alone); switches a view, never a form's choice; one is always on
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close

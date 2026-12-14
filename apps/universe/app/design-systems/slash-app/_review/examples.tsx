@@ -535,6 +535,73 @@ const TEXTAREA: Canvas[] = [
   },
 ];
 
+const PERIODS = [
+  ["week", "Week"],
+  ["month", "Month"],
+  ["quarter", "Quarter"],
+  ["year", "Year"],
+] as const;
+
+const periods = (rootProps: Record<string, PropValue> = {}, disabledItem?: string) =>
+  h(
+    "SegmentedControl.Root",
+    { "aria-label": "Period", defaultValue: "month", ...rootProps },
+    ...PERIODS.map(([value, label]) => h("SegmentedControl.Item", { value, disabled: disabledItem === value || undefined }, label)),
+  );
+
+const VIEWS = [
+  ["list", "List", "ListBullets"],
+  ["board", "Board", "Kanban"],
+  ["calendar", "Calendar", "CalendarBlank"],
+] as const;
+
+const views = (iconOnly: boolean, rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "SegmentedControl.Root",
+    { "aria-label": "View", defaultValue: "list", ...rootProps },
+    ...VIEWS.map(([value, label, name]) => (iconOnly ? h("SegmentedControl.Item", { value, icon: icon(name), label }) : h("SegmentedControl.Item", { value, icon: icon(name) }, label))),
+  );
+
+const SEGMENTED_CONTROL: Canvas[] = [
+  {
+    id: "default",
+    title: "Pick one",
+    description: "Medium, the default, in a page's toolbar. One option is always on: clicking it again keeps it on. Tab in, then use the arrow keys and Space.",
+    items: [{ tree: periods() }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Small inside a card or a panel's header, medium in a toolbar, large beside 40px inputs.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({ caption: size, tree: periods({ size }) })),
+  },
+  {
+    id: "icons",
+    title: "Icons",
+    description: "An icon before the text, or an icon alone, named by its label. Hover an icon alone for its tooltip.",
+    items: [
+      { caption: "icon", tree: views(false) },
+      { caption: "icon only", tree: views(true) },
+      { caption: "icon only · sm", tree: views(true, { size: "sm" }) },
+    ],
+  },
+  {
+    id: "full-width",
+    title: "Full width",
+    description: "Fills its container, the options sharing it evenly, like at the top of a panel.",
+    items: [{ width: 360, tree: periods({ fullWidth: true }) }],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "One option that can't be picked, and a whole group that can't be changed.",
+    items: [
+      { caption: "an item", tree: periods({}, "year") },
+      { caption: "the group", tree: periods({ disabled: true }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -548,6 +615,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   switch: SWITCH,
   "radio-group": RADIO_GROUP,
   textarea: TEXTAREA,
+  "segmented-control": SEGMENTED_CONTROL,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -837,6 +905,25 @@ function TextareaPlayground({ version }: { version: string }) {
   );
 }
 
+const SEGMENTED_CONTROL_CONTROLS = {
+  content: control.enum(["text", "icon and text", "icon only"], { default: "text", label: "Options" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  fullWidth: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function SegmentedControlPlayground({ version }: { version: string }) {
+  const tree = (p: { content: string; size: string; fullWidth: boolean; disabled: boolean }) => {
+    const rootProps = { size: p.size === "md" ? undefined : p.size, fullWidth: p.fullWidth || undefined, disabled: p.disabled || undefined };
+    return p.content === "text" ? periods(rootProps) : views(p.content === "icon only", rootProps);
+  };
+  return (
+    <Playground title="Segmented control" controls={SEGMENTED_CONTROL_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Segmented control playground" items={[{ tree: tree(p), width: p.fullWidth ? 400 : undefined }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -850,6 +937,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   switch: SwitchPlayground,
   "radio-group": RadioGroupPlayground,
   textarea: TextareaPlayground,
+  "segmented-control": SegmentedControlPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {
