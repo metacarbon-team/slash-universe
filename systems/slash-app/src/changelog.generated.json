@@ -8,6 +8,20 @@
       {
         "bump": "minor",
         "names": [
+          "Segmented control"
+        ],
+        "text": "Pick one of two to five options that change a view, in three sizes, with icons or icons alone."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Textarea"
+        ],
+        "text": "A multi-line field for an Input.Root that grows to a few lines and counts characters against a limit."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Spacing",
           "Panel"
         ],
@@ -23,10 +37,24 @@
       {
         "bump": "minor",
         "names": [
+          "Switch"
+        ],
+        "text": "Turns one setting on or off at once, with a label row, a description and two sizes."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "New pattern",
           "New component"
         ],
         "text": "A pattern is how existing components answer a recurring situation, like a creation flow, with no code of its own. The placeholder Page header and Sidebar shell are gone."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Radio group"
+        ],
+        "text": "Pick one of a few options in a form, with a group label and a label and description per option."
       },
       {
         "bump": "minor",

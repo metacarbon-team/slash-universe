@@ -371,6 +371,237 @@ const CHECKBOX: Canvas[] = [
   },
 ];
 
+const switchRow = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
+  h(
+    "Switch.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h("Switch.Control", Object.keys(controlProps).length ? controlProps : null),
+    h("Switch.Label", null, label),
+    description ? h("Switch.Description", null, description) : null,
+  );
+
+const VENDORS = [
+  ["Figma", "$14,250.00", true],
+  ["Gusto", "$48,912.33", true],
+  ["AWS", "$6,104.87", false],
+] as const;
+
+const SWITCH: Canvas[] = [
+  {
+    id: "states",
+    title: "States",
+    description: "Off and on, each also disabled. Medium, 28 by 16, is the default.",
+    items: [
+      { caption: "off", tree: h("Switch.Control", { "aria-label": "Off" }) },
+      { caption: "on", tree: h("Switch.Control", { "aria-label": "On", defaultChecked: true }) },
+      { caption: "disabled", tree: h("Switch.Control", { "aria-label": "Disabled", disabled: true }) },
+      { caption: "disabled · on", tree: h("Switch.Control", { "aria-label": "Disabled and on", disabled: true, defaultChecked: true }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Medium beside body text; small, 22 by 14, in dense rows and tables.",
+    items: (["md", "sm"] as const).map((size) => ({ caption: size, tree: switchRow("Lock cards abroad", { size }, { defaultChecked: true }) })),
+  },
+  {
+    id: "labels",
+    title: "With a label",
+    description: "Clicking anywhere on the row flips the switch, and hovering it hovers the switch. Tab to a switch and press Space.",
+    items: [
+      { caption: "Label", tree: switchRow("Lock cards abroad", {}, { defaultChecked: true }) },
+      { caption: "Description", tree: switchRow("Require a memo", {}, {}, "Cardholders add a note to every purchase over $500.") },
+      { caption: "disabled", tree: switchRow("Allow ATM withdrawals", { disabled: true }, {}, "Your plan doesn't include cash access.") },
+    ],
+  },
+  {
+    id: "in-a-table",
+    title: "In a table",
+    description: "Small switches alone, each named with an aria-label. A flip saves at once.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "Table.Root",
+          { "aria-label": "Auto-pay by vendor", rowHeight: "compact" },
+          h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", { align: "end" }, "Last bill"), h("Table.HeaderCell", { align: "end" }, "Auto-pay")),
+          h(
+            "Table.Body",
+            null,
+            ...VENDORS.map(([vendor, amount, on]) =>
+              h(
+                "Table.Row",
+                null,
+                h("Table.Cell", null, vendor),
+                h("Table.Cell", { align: "end", numeric: true }, amount),
+                h("Table.Cell", { align: "end" }, h("Switch.Control", { "aria-label": `Auto-pay ${vendor}`, size: "sm", defaultChecked: on || undefined })),
+              ),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const PAY_WITH = [
+  ["ach", "ACH", "1 to 3 business days, no fee."],
+  ["wire", "Wire", "Same day if sent before 5pm ET, $15."],
+  ["check", "Check", "Mailed in 5 to 7 business days."],
+] as const;
+
+const radioGroup = (rootProps: Record<string, PropValue> = {}, descriptions = false, disabledItem?: string) =>
+  h(
+    "RadioGroup.Root",
+    { label: "Pay with", defaultValue: "ach", ...rootProps },
+    ...PAY_WITH.map(([value, label, description]) =>
+      h("RadioGroup.Item", { value, disabled: disabledItem === value || undefined }, h("RadioGroup.Label", null, label), descriptions ? h("RadioGroup.Description", null, description) : null),
+    ),
+  );
+
+const RADIO_GROUP: Canvas[] = [
+  {
+    id: "default",
+    title: "A group",
+    description: "The group's label names it. Click a row to pick it; Tab reaches the picked one, and the arrow keys move and pick.",
+    items: [{ tree: radioGroup() }],
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "Off and picked, each also disabled. Each radio here is a group of its own, named with an aria-label.",
+    items: [
+      { caption: "unchecked", tree: h("RadioGroup.Root", { "aria-label": "Unchecked" }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "checked", tree: h("RadioGroup.Root", { "aria-label": "Checked", defaultValue: "a" }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "disabled", tree: h("RadioGroup.Root", { "aria-label": "Disabled", disabled: true }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "disabled · checked", tree: h("RadioGroup.Root", { "aria-label": "Disabled and checked", defaultValue: "a", disabled: true }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+    ],
+  },
+  {
+    id: "descriptions",
+    title: "With descriptions",
+    description: "A line under each option says what picking it means.",
+    items: [{ tree: radioGroup({}, true) }],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "One option that can't be picked, and a whole group that can't be changed.",
+    items: [
+      { caption: "an item", tree: radioGroup({}, true, "check") },
+      { caption: "the group", tree: radioGroup({ disabled: true }, true) },
+    ],
+  },
+];
+
+const MEMO = "Team offsite in Lisbon, flights and two nights at the hotel for the design team.";
+
+const TEXTAREA: Canvas[] = [
+  {
+    id: "states",
+    title: "Validation states",
+    description: "In an Input.Root, like Input.Field: the label, the state and the message come from the root.",
+    items: [
+      { caption: "default", width: 280, tree: field("Note to Maya", h("Textarea", { placeholder: "Optional" }), [h("Input.Caption", null, "Maya sees this with the decision.")]) },
+      { caption: "error", width: 280, tree: field("Reason to reject", h("Textarea", { placeholder: "Why it can't be approved" }), [h("Input.ErrorMessage", null, "Add a reason so Maya knows what to change.")], { validationState: "error" }) },
+      { caption: "success", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO }), [h("Input.SuccessMessage", null, "Saved to the transaction.")], { validationState: "success" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Regular in forms and panels, small in dense panels, extra small inline in a row. Each starts at two rows here.",
+    items: (["regular", "sm", "xs"] as const).map((size) => ({
+      caption: size,
+      width: 240,
+      tree: h("Input.Root", { size }, h("Textarea", { placeholder: "Add a memo", "aria-label": "Memo", rows: 2 })),
+    })),
+  },
+  {
+    id: "count",
+    title: "Count, read only, disabled",
+    description: "A maxLength shows the count in the corner, and typing stops at the limit. Read only and disabled can't be changed.",
+    items: [
+      { caption: "maxLength", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, maxLength: 120 })) },
+      { caption: "readOnly", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, readOnly: true })) },
+      { caption: "disabled", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, disabled: true })) },
+    ],
+  },
+  {
+    id: "grows",
+    title: "Grows with the text",
+    description: "One row to start, up to four, then it scrolls. Type a few lines, pressing Enter between them.",
+    items: [{ width: 320, tree: field("Note to Maya", h("Textarea", { placeholder: "Write a few lines", rows: 1, maxRows: 4 })) }],
+  },
+];
+
+const PERIODS = [
+  ["week", "Week"],
+  ["month", "Month"],
+  ["quarter", "Quarter"],
+  ["year", "Year"],
+] as const;
+
+const periods = (rootProps: Record<string, PropValue> = {}, disabledItem?: string) =>
+  h(
+    "SegmentedControl.Root",
+    { "aria-label": "Period", defaultValue: "month", ...rootProps },
+    ...PERIODS.map(([value, label]) => h("SegmentedControl.Item", { value, disabled: disabledItem === value || undefined }, label)),
+  );
+
+const VIEWS = [
+  ["list", "List", "ListBullets"],
+  ["board", "Board", "Kanban"],
+  ["calendar", "Calendar", "CalendarBlank"],
+] as const;
+
+const views = (iconOnly: boolean, rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "SegmentedControl.Root",
+    { "aria-label": "View", defaultValue: "list", ...rootProps },
+    ...VIEWS.map(([value, label, name]) => (iconOnly ? h("SegmentedControl.Item", { value, icon: icon(name), label }) : h("SegmentedControl.Item", { value, icon: icon(name) }, label))),
+  );
+
+const SEGMENTED_CONTROL: Canvas[] = [
+  {
+    id: "default",
+    title: "Pick one",
+    description: "Medium, the default, in a page's toolbar. One option is always on: clicking it again keeps it on. Tab in, then use the arrow keys and Space.",
+    items: [{ tree: periods() }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Small inside a card or a panel's header, medium in a toolbar, large beside 40px inputs.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({ caption: size, tree: periods({ size }) })),
+  },
+  {
+    id: "icons",
+    title: "Icons",
+    description: "An icon before the text, or an icon alone, named by its label. Hover an icon alone for its tooltip.",
+    items: [
+      { caption: "icon", tree: views(false) },
+      { caption: "icon only", tree: views(true) },
+      { caption: "icon only · sm", tree: views(true, { size: "sm" }) },
+    ],
+  },
+  {
+    id: "full-width",
+    title: "Full width",
+    description: "Fills its container, the options sharing it evenly, like at the top of a panel.",
+    items: [{ width: 360, tree: periods({ fullWidth: true }) }],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "One option that can't be picked, and a whole group that can't be changed.",
+    items: [
+      { caption: "an item", tree: periods({}, "year") },
+      { caption: "the group", tree: periods({ disabled: true }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -381,6 +612,10 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   panel: PANEL,
+  switch: SWITCH,
+  "radio-group": RADIO_GROUP,
+  textarea: TEXTAREA,
+  "segmented-control": SEGMENTED_CONTROL,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -610,6 +845,85 @@ function CheckboxPlayground({ version }: { version: string }) {
   );
 }
 
+const SWITCH_CONTROLS = {
+  label: control.text("Lock cards abroad", { label: "Label" }),
+  description: control.text("", { label: "Description" }),
+  checked: control.boolean({ default: true, label: "On" }),
+  size: control.enum(["md", "sm"], { default: "md" }),
+  disabled: control.boolean(),
+};
+
+function SwitchPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; description: string; checked: boolean; size: string; disabled: boolean }) =>
+    switchRow(p.label, { size: p.size === "md" ? undefined : p.size, disabled: p.disabled || undefined }, { defaultChecked: p.checked || undefined }, p.description || undefined);
+  return (
+    <Playground title="Switch" controls={SWITCH_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Switch playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const RADIO_GROUP_CONTROLS = {
+  label: control.text("Pay with", { label: "Group label" }),
+  descriptions: control.boolean({ label: "Descriptions" }),
+  disabled: control.boolean(),
+};
+
+function RadioGroupPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; descriptions: boolean; disabled: boolean }) =>
+    radioGroup({ label: p.label || undefined, "aria-label": p.label ? undefined : "Pay with", disabled: p.disabled || undefined }, p.descriptions);
+  return (
+    <Playground title="Radio group" controls={RADIO_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Radio group playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const TEXTAREA_CONTROLS = {
+  label: control.text("Note to Maya"),
+  placeholder: control.text("Optional"),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  count: control.boolean({ label: "maxLength 280" }),
+  disabled: control.boolean(),
+};
+
+function TextareaPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; placeholder: string; validationState: string; size: string; count: boolean; disabled: boolean }) =>
+    h(
+      "Input.Root",
+      { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "regular" ? undefined : p.size },
+      h("Input.Label", null, p.label),
+      h("Textarea", { placeholder: p.placeholder, maxLength: p.count ? 280 : undefined, disabled: p.disabled || undefined }),
+      p.validationState === "error" ? h("Input.ErrorMessage", null, "Add a note so Maya knows what to change.") : null,
+      p.validationState === "success" ? h("Input.SuccessMessage", null, "Saved.") : null,
+    );
+  return (
+    <Playground title="Textarea" controls={TEXTAREA_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Textarea playground" items={[{ tree: tree(p), width: 320 }]} />}
+    </Playground>
+  );
+}
+
+const SEGMENTED_CONTROL_CONTROLS = {
+  content: control.enum(["text", "icon and text", "icon only"], { default: "text", label: "Options" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  fullWidth: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function SegmentedControlPlayground({ version }: { version: string }) {
+  const tree = (p: { content: string; size: string; fullWidth: boolean; disabled: boolean }) => {
+    const rootProps = { size: p.size === "md" ? undefined : p.size, fullWidth: p.fullWidth || undefined, disabled: p.disabled || undefined };
+    return p.content === "text" ? periods(rootProps) : views(p.content === "icon only", rootProps);
+  };
+  return (
+    <Playground title="Segmented control" controls={SEGMENTED_CONTROL_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Segmented control playground" items={[{ tree: tree(p), width: p.fullWidth ? 400 : undefined }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -620,6 +934,10 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   tabs: TabsPlayground,
   table: TablePlayground,
   panel: PanelPlayground,
+  switch: SwitchPlayground,
+  "radio-group": RadioGroupPlayground,
+  textarea: TextareaPlayground,
+  "segmented-control": SegmentedControlPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

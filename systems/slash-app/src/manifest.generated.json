@@ -2043,6 +2043,647 @@
       }
     },
     {
+      "path": "manifest/components/radio-group.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: radio-group\n    name: Radio group\n    description: Pick one of a few options in a form, all of them in view. RadioGroup.Root is the group, named by its label; each RadioGroup.Item is one option's row, with a Label and a Description.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Selector radio and its label row in its UI kit, built from scratch on Base UI's RadioGroup\n          and Radio. Drift: Slash has a single radio button with no group, so picking one, arrow keys and the group's\n          name are new here, from Base UI; the group is RadioGroup.Root with a label, and each option is a\n          RadioGroup.Item row with Label and Description parts, Checkbox's shape, named through aria-labelledby;\n          picked is a gold circle with a light dot, drawn with Base UI's indicator instead of a 4px border; picked and\n          disabled stays gold, dimmed, where Slash turns it neutral; hovering anywhere on the row hovers the radio;\n          focus uses the system's focus ring. Options side by side, and an error state for the group, aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/radio-group.tsx\n    imports:\n      - platform: react\n        code: import { RadioGroup } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: checked\n        name: Checked\n        description: Whether an option is the picked one. The group holds `value` and `onValueChange`, or `defaultValue`.\n        values:\n          - id: unchecked\n            description: A neutral circle with a border.\n          - id: checked\n            description: Slash's gold, with a light dot in the middle.\n      - kind: boolean\n        traitType: variant\n        id: groupLabel\n        name: Group label\n        description: The group's name above its options, from RadioGroup.Root's `label`. Without it, an aria-label.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: RadioGroup.Label beside the radio, in a RadioGroup.Item. Clicking it picks the option.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: RadioGroup.Description under the option's label, in the subtle text color.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border; hovering the row hovers the radio.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The system's gold focus ring, on the picked option, from the keyboard only.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, no shadow, and dimmed text. Set on the group, or on one item.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Checked\n            items:\n              - { label: unchecked, example: states }\n              - { label: checked, example: states }\n          - label: Parts\n            items:\n              - { label: Group label, example: default }\n              - { label: Label, example: default }\n              - { label: Description, example: descriptions }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Focus, example: default }\n              - { label: Disabled, example: disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the picked option or the first one, example: default }\n              - { label: Arrow keys move and pick, example: default }\n              - { label: Space picks the focused option, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"RadioGroup.Root: the group, a column with an 8px gap between its label and its options, 12px between options.\"\n          - term: group label\n            definition: Caption regular, neutral normal, like Input.Label. It names the group.\n          - term: item\n            definition: \"RadioGroup.Item: a label, in two columns with an 8px gap. Clicking anywhere on it picks the option.\"\n          - term: control\n            definition: A 14px circle with a 1px border and a small shadow. Neutral subtle off; accent bold on, with a 6px neutral dot.\n          - term: label\n            definition: \"RadioGroup.Label: body regular, neutral prominent.\"\n          - term: description\n            definition: \"RadioGroup.Description: caption regular, neutral subtle, under the label.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a radio group for two to five options people should see side by side before they pick, like how to pay a bill. For more, use a Select.\n          - id: named\n            level: must\n            statement: Name the group, with its label or an aria-label, and every option, with RadioGroup.Label.\n            tags: [accessibility]\n          - level: should\n            statement: Pick a sensible default with defaultValue, so the form never starts with nothing picked.\n          - level: should\n            statement: Write options as short nouns in sentence case, like ACH or Wire, with what they mean in the description.\n          - level: should-not\n            statement: Use a radio group to switch what a view shows. That's a Segmented control.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: radio-group#named\n            statement: \"Write `<RadioGroup.Root label=\\\"…\\\" defaultValue=\\\"…\\\">`, then one `<RadioGroup.Item value=\\\"…\\\"><RadioGroup.Label>…</RadioGroup.Label></RadioGroup.Item>` per option. The radio is drawn by the item.\"\n          - level: should\n            statement: \"Control it with `value` and `onValueChange={(value) => …}` on RadioGroup.Root. Pass `disabled` on the root for the whole group, or on one item.\"\n    uses:\n      - to: color.bg.neutral.subtle.default\n      - to: color.bg.accent.bold.default\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.full\n      - to: shadow.sm\n      - to: checkbox\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "radio-group",
+            "name": "Radio group",
+            "description": "Pick one of a few options in a form, all of them in view. RadioGroup.Root is the group, named by its label; each RadioGroup.Item is one option's row, with a Label and a Description.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Selector radio and its label row in its UI kit, built from scratch on Base UI's RadioGroup and Radio. Drift: Slash has a single radio button with no group, so picking one, arrow keys and the group's name are new here, from Base UI; the group is RadioGroup.Root with a label, and each option is a RadioGroup.Item row with Label and Description parts, Checkbox's shape, named through aria-labelledby; picked is a gold circle with a light dot, drawn with Base UI's indicator instead of a 4px border; picked and disabled stays gold, dimmed, where Slash turns it neutral; hovering anywhere on the row hovers the radio; focus uses the system's focus ring. Options side by side, and an error state for the group, aren't here yet."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/radio-group.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { RadioGroup } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "checked",
+                "name": "Checked",
+                "description": "Whether an option is the picked one. The group holds `value` and `onValueChange`, or `defaultValue`.",
+                "values": [
+                  {
+                    "id": "unchecked",
+                    "description": "A neutral circle with a border."
+                  },
+                  {
+                    "id": "checked",
+                    "description": "Slash's gold, with a light dot in the middle."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "groupLabel",
+                "name": "Group label",
+                "description": "The group's name above its options, from RadioGroup.Root's `label`. Without it, an aria-label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "RadioGroup.Label beside the radio, in a RadioGroup.Item. Clicking it picks the option."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "description",
+                "name": "Description",
+                "description": "RadioGroup.Description under the option's label, in the subtle text color."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A step darker fill and border; hovering the row hovers the radio."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The system's gold focus ring, on the picked option, from the keyboard only."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "The disabled fill, no shadow, and dimmed text. Set on the group, or on one item."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Checked",
+                    "items": [
+                      {
+                        "label": "unchecked",
+                        "example": "states"
+                      },
+                      {
+                        "label": "checked",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Group label",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Label",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Description",
+                        "example": "descriptions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Focus",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "disabled"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the picked option or the first one",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Arrow keys move and pick",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Space picks the focused option",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "RadioGroup.Root: the group, a column with an 8px gap between its label and its options, 12px between options."
+                  },
+                  {
+                    "term": "group label",
+                    "definition": "Caption regular, neutral normal, like Input.Label. It names the group."
+                  },
+                  {
+                    "term": "item",
+                    "definition": "RadioGroup.Item: a label, in two columns with an 8px gap. Clicking anywhere on it picks the option."
+                  },
+                  {
+                    "term": "control",
+                    "definition": "A 14px circle with a 1px border and a small shadow. Neutral subtle off; accent bold on, with a 6px neutral dot."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "RadioGroup.Label: body regular, neutral prominent."
+                  },
+                  {
+                    "term": "description",
+                    "definition": "RadioGroup.Description: caption regular, neutral subtle, under the label."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a radio group for two to five options people should see side by side before they pick, like how to pay a bill. For more, use a Select."
+                  },
+                  {
+                    "id": "named",
+                    "level": "must",
+                    "statement": "Name the group, with its label or an aria-label, and every option, with RadioGroup.Label.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Pick a sensible default with defaultValue, so the form never starts with nothing picked."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write options as short nouns in sentence case, like ACH or Wire, with what they mean in the description."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a radio group to switch what a view shows. That's a Segmented control."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "radio-group#named"
+                      }
+                    ],
+                    "statement": "Write `<RadioGroup.Root label=\"…\" defaultValue=\"…\">`, then one `<RadioGroup.Item value=\"…\"><RadioGroup.Label>…</RadioGroup.Label></RadioGroup.Item>` per option. The radio is drawn by the item."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Control it with `value` and `onValueChange={(value) => …}` on RadioGroup.Root. Pass `disabled` on the root for the whole group, or on one item."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.neutral.subtle.default"
+              },
+              {
+                "to": "color.bg.accent.bold.default"
+              },
+              {
+                "to": "color.border.neutral.normal.default"
+              },
+              {
+                "to": "color.border.accent.bold.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.caption.regular"
+              },
+              {
+                "to": "radius.full"
+              },
+              {
+                "to": "shadow.sm"
+              },
+              {
+                "to": "checkbox"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/segmented-control.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: segmented-control\n    name: Segmented control\n    description: Pick one of two to five options that change what a view shows, like a list or a board. One is always on. SegmentedControl.Root is the track; each SegmentedControl.Item is an option, with text, an icon, or an icon alone.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Toggle group, its segmented control variant, in its UI kit, built from scratch on Base UI's\n          ToggleGroup and Toggle. Drift: it's called Segmented control, Internal app's name, and has one look, Slash's\n          default color; the accent, accent soft and glass colors and the plain toggle group variant are left out;\n          small keeps the raised segment of medium and large instead of a bordered strip with rules between options,\n          so every size reads the same; icon-only options are squares named by a label that also shows as a tooltip;\n          one option staying on and arrow keys come from Base UI's group instead of index props and cloned children;\n          Slash's layout grow is `fullWidth`; a disabled option dims its text instead of the whole option at 40%; focus\n          uses the system's focus ring.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/segmented-control.tsx\n    imports:\n      - platform: react\n        code: import { SegmentedControl } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The track's height. Set on SegmentedControl.Root.\n        values:\n          - id: md\n            description: 32px, options 28px, body medium. The default, in a page's toolbar.\n          - id: sm\n            description: 24px, options 20px, caption medium. Inside a card or a panel's header.\n          - id: lg\n            description: 40px, options 32px, body medium. Beside 40px inputs.\n      - kind: enum\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: Whether an option is the one that's on. The root holds `value` and `onValueChange`, or `defaultValue`.\n        values:\n          - id: \"off\"\n            description: Text on the track, neutral normal. Hover gives it a wash.\n          - id: \"on\"\n            description: A raised neutral segment with a border and a small shadow, neutral prominent text.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A Phosphor icon before the option's text, from `icon`.\n      - kind: boolean\n        traitType: variant\n        id: iconOnly\n        name: Icon only\n        description: An icon with no text, in a square option, named by `label`, which also shows as a tooltip.\n      - kind: boolean\n        traitType: variant\n        id: fullWidth\n        name: Full width\n        description: The track fills its container, and the options share it evenly.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: An off option takes a wash and darker text; the on one, a step darker fill.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The system's gold focus ring, on the focused option, from the keyboard only.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Dimmed text and no hover. Set on the root for every option, or on one item.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: md, example: default }\n              - { label: sm, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Pressed\n            items:\n              - { label: \"off\", example: default }\n              - { label: \"on\", example: default }\n          - label: Content\n            items:\n              - { label: Icon, example: icons }\n              - { label: Icon only, example: icons }\n              - { label: Full width, example: full-width }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Focus, example: default }\n              - { label: Disabled, example: disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the group, example: default }\n              - { label: Arrow keys move between options, example: default }\n              - { label: Space or Enter turns the focused option on, example: default }\n          - label: Errors\n            items:\n              - { label: Clicking the option that's on keeps it on, example: default }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"SegmentedControl.Root: the track. Neutral prominent fill, a small inner shadow, 8px corners (6px small), 2px inside (4px large).\"\n          - term: item\n            definition: \"SegmentedControl.Item: an option with 6px sides and 6px corners (4px small). Off, neutral normal text; on, neutral subtle fill, a 1px border and a small shadow.\"\n          - term: icon\n            definition: A Phosphor icon before the text, 16px (14px small), or alone in a square option.\n          - term: tooltip\n            definition: An icon-only option's label, in a floating surface above it, on hover and focus.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a segmented control to switch what a view shows, like a list or a board, or a chart's period. The change shows at once.\n          - id: named\n            level: must\n            statement: Name the group with an aria-label, like View or Period, and every icon-only option with a label.\n            tags: [accessibility]\n          - level: should\n            statement: Keep it to two to five short options, a word or two each. For more, use a Select or Tabs.\n          - level: should\n            statement: Use icons alone only where they're familiar, like a list and a board, and keep text or icons the same for every option.\n          - level: should-not\n            statement: Use a segmented control for a choice in a form that's saved later. That's a Radio group.\n          - level: should-not\n            statement: Use it to move between sections of a page. That's Tabs.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: segmented-control#named\n            statement: \"Write `<SegmentedControl.Root aria-label=\\\"…\\\" defaultValue=\\\"…\\\">` with a `<SegmentedControl.Item value=\\\"…\\\">…</SegmentedControl.Item>` per option; an icon alone is `<SegmentedControl.Item value=\\\"board\\\" icon={Kanban} label=\\\"Board\\\" />`.\"\n          - level: must\n            statement: \"Always set `value` or `defaultValue`, so one option is on from the start.\"\n          - level: should\n            statement: \"Control it with `value` and `onValueChange={(value) => setView(value)}`; it's called with the option turned on, never with nothing.\"\n    uses:\n      - to: color.bg.neutral.prominent.default\n      - to: color.bg.neutral.subtle.default\n      - to: color.bg.interactive.neutral.prominent.hover\n      - to: color.border.neutral.normal.default\n      - to: typography.body.medium\n      - to: typography.caption.medium\n      - to: radius.md\n      - to: radius.sm\n      - to: shadow.inner.sm\n      - to: shadow.sm\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "segmented-control",
+            "name": "Segmented control",
+            "description": "Pick one of two to five options that change what a view shows, like a list or a board. One is always on. SegmentedControl.Root is the track; each SegmentedControl.Item is an option, with text, an icon, or an icon alone.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Toggle group, its segmented control variant, in its UI kit, built from scratch on Base UI's ToggleGroup and Toggle. Drift: it's called Segmented control, Internal app's name, and has one look, Slash's default color; the accent, accent soft and glass colors and the plain toggle group variant are left out; small keeps the raised segment of medium and large instead of a bordered strip with rules between options, so every size reads the same; icon-only options are squares named by a label that also shows as a tooltip; one option staying on and arrow keys come from Base UI's group instead of index props and cloned children; Slash's layout grow is `fullWidth`; a disabled option dims its text instead of the whole option at 40%; focus uses the system's focus ring."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/segmented-control.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { SegmentedControl } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The track's height. Set on SegmentedControl.Root.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "32px, options 28px, body medium. The default, in a page's toolbar."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "24px, options 20px, caption medium. Inside a card or a panel's header."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "40px, options 32px, body medium. Beside 40px inputs."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "pressed",
+                "name": "Pressed",
+                "description": "Whether an option is the one that's on. The root holds `value` and `onValueChange`, or `defaultValue`.",
+                "values": [
+                  {
+                    "id": "off",
+                    "description": "Text on the track, neutral normal. Hover gives it a wash."
+                  },
+                  {
+                    "id": "on",
+                    "description": "A raised neutral segment with a border and a small shadow, neutral prominent text."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "A Phosphor icon before the option's text, from `icon`."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "iconOnly",
+                "name": "Icon only",
+                "description": "An icon with no text, in a square option, named by `label`, which also shows as a tooltip."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "fullWidth",
+                "name": "Full width",
+                "description": "The track fills its container, and the options share it evenly."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "An off option takes a wash and darker text; the on one, a step darker fill."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The system's gold focus ring, on the focused option, from the keyboard only."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "Dimmed text and no hover. Set on the root for every option, or on one item."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "md",
+                        "example": "default"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Pressed",
+                    "items": [
+                      {
+                        "label": "off",
+                        "example": "default"
+                      },
+                      {
+                        "label": "on",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Icon",
+                        "example": "icons"
+                      },
+                      {
+                        "label": "Icon only",
+                        "example": "icons"
+                      },
+                      {
+                        "label": "Full width",
+                        "example": "full-width"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Focus",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "disabled"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the group",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Arrow keys move between options",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Space or Enter turns the focused option on",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "Clicking the option that's on keeps it on",
+                        "example": "default"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "SegmentedControl.Root: the track. Neutral prominent fill, a small inner shadow, 8px corners (6px small), 2px inside (4px large)."
+                  },
+                  {
+                    "term": "item",
+                    "definition": "SegmentedControl.Item: an option with 6px sides and 6px corners (4px small). Off, neutral normal text; on, neutral subtle fill, a 1px border and a small shadow."
+                  },
+                  {
+                    "term": "icon",
+                    "definition": "A Phosphor icon before the text, 16px (14px small), or alone in a square option."
+                  },
+                  {
+                    "term": "tooltip",
+                    "definition": "An icon-only option's label, in a floating surface above it, on hover and focus."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a segmented control to switch what a view shows, like a list or a board, or a chart's period. The change shows at once."
+                  },
+                  {
+                    "id": "named",
+                    "level": "must",
+                    "statement": "Name the group with an aria-label, like View or Period, and every icon-only option with a label.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it to two to five short options, a word or two each. For more, use a Select or Tabs."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use icons alone only where they're familiar, like a list and a board, and keep text or icons the same for every option."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a segmented control for a choice in a form that's saved later. That's a Radio group."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use it to move between sections of a page. That's Tabs."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "segmented-control#named"
+                      }
+                    ],
+                    "statement": "Write `<SegmentedControl.Root aria-label=\"…\" defaultValue=\"…\">` with a `<SegmentedControl.Item value=\"…\">…</SegmentedControl.Item>` per option; an icon alone is `<SegmentedControl.Item value=\"board\" icon={Kanban} label=\"Board\" />`."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Always set `value` or `defaultValue`, so one option is on from the start."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Control it with `value` and `onValueChange={(value) => setView(value)}`; it's called with the option turned on, never with nothing."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.neutral.prominent.default"
+              },
+              {
+                "to": "color.bg.neutral.subtle.default"
+              },
+              {
+                "to": "color.bg.interactive.neutral.prominent.hover"
+              },
+              {
+                "to": "color.border.neutral.normal.default"
+              },
+              {
+                "to": "typography.body.medium"
+              },
+              {
+                "to": "typography.caption.medium"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "shadow.inner.sm"
+              },
+              {
+                "to": "shadow.sm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/select.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: select\n    name: Select\n    description: Pick one from a list. The trigger looks like an Input field, and the list opens under it with a gold check on the pick. In an Input.Root it takes the field's label, size and state.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's select in its UI kit, built from scratch on Base UI. Drift: one value at a time (no\n          multi-select, loading, empty, header or footer parts yet); the trigger looks like a text field, rather than\n          Slash's bordered surface trigger; the highlighted row uses the interactive hover wash.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/select.tsx\n    imports:\n      - platform: react\n        code: import { Select } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The trigger's height, from Select.Root or the Input.Root around it.\n        values:\n          - id: regular\n            description: 40px. The default.\n          - id: sm\n            description: 32px.\n          - id: xs\n            description: 24px, with smaller rows in the list.\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: As Input's, from Select.Root or the Input.Root around it.\n        values:\n          - id: default\n            description: Neutral; gold border while open or focused.\n          - id: error\n            description: Red border.\n          - id: success\n            description: Green border.\n      - kind: boolean\n        traitType: variant\n        id: placeholder\n        name: Placeholder\n        description: Select.Value's placeholder until something is picked, in the subtle color. Says what to pick.\n      - kind: boolean\n        traitType: variant\n        id: groups\n        name: Groups\n        description: Select.Group with Select.GroupLabel, and Select.Separator between groups.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The list under the trigger, at least as wide as it, fading and scaling in.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted item\n        description: The row under the pointer or the arrow keys takes the hover wash.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring on the trigger.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The whole select, or one item, at half opacity.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: regular }\n              - { label: sm }\n              - { label: xs }\n          - label: Validation states\n            items:\n              - { label: default }\n              - { label: error }\n              - { label: success }\n          - label: Options\n            items:\n              - { label: Placeholder }\n              - { label: Groups }\n          - label: States\n            items:\n              - { label: Open }\n              - { label: Highlighted item }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: \"Enter, Space or arrows open\" }\n              - { label: Arrows move }\n              - { label: Enter picks }\n              - { label: Escape closes }\n              - { label: Typing jumps to an item }\n          - label: Errors\n            items:\n              - { label: \"Error state, from Input.Root\" }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: \"Select.Trigger: the field frame, with Select.Value and Select.Icon when it has no children.\"\n          - term: value\n            definition: The picked item's label, or the placeholder.\n          - term: icon\n            definition: A 14px up-down caret.\n          - term: list\n            definition: \"Select.Content: the floating surface, neutral border, 8px corners, the large shadow.\"\n          - term: item\n            definition: \"Select.Item: body regular, 6px corners, a gold check when picked.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: short-lists\n            level: should\n            statement: Use a select for a short list of choices people know, like a card or a role. For a long list, search.\n          - level: must\n            statement: Label it, with an Input.Label in the Input.Root around it, or an aria-label.\n            tags: [accessibility]\n          - level: should\n            statement: Pick a sensible default when there is one, and use a placeholder only when there isn't.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: select#short-lists\n            statement: \"Pass `items` (value and label) to Select.Root, so the trigger shows the label, and render each as `<Select.Item value=…>label</Select.Item>` in `<Select.Content>`. A bare `<Select.Trigger />` shows the value and the caret.\"\n          - level: should\n            statement: \"Put it in `<Input.Root>` with an `<Input.Label>`, so the label, size and state come from the field.\"\n    uses:\n      - to: input\n      - to: color.bg.interactive.neutral.normal.hover\n      - to: color.content.accent.normal.default\n      - to: shadow.lg\n      - to: radius.md\n",
       "doc": {
@@ -2347,6 +2988,325 @@
               },
               {
                 "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/switch.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: switch\n    name: Switch\n    description: Turns one setting on or off, and the change takes effect at once. Switch.Root is the row, a label that flips the switch; Switch.Control is the switch, which also stands alone with an aria-label.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Switch and its Selector label row in its UI kit, built from scratch on Base UI's Switch.\n          Drift: the row and the switch are Switch.Root and Switch.Control, with Label and Description parts, the same\n          shape as Checkbox, and the switch takes its name from the label through aria-labelledby; hovering anywhere on\n          the row hovers the switch, without a groupHover prop; sizes are sm and md, Slash's small and medium; the off\n          track is neutral muted, a step lighter than Slash's raw neutral 600, since no token sits there; focus uses\n          the system's focus ring. Slash's mixed state, a thin line for a multi-select, is left out: a switch is on or\n          off, and a mixed state belongs to Checkbox.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/switch.tsx\n    imports:\n      - platform: react\n        code: import { Switch } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: checked\n        name: Checked\n        description: Whether it's on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.\n        values:\n          - id: \"off\"\n            description: The default. A neutral muted track, the thumb at the start.\n          - id: \"on\"\n            description: Slash's gold track, the thumb at the end.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The switch's size. Set on Switch.Root, or on a control alone.\n        values:\n          - id: md\n            description: 28 × 16, a 12px thumb. The default, beside body text.\n          - id: sm\n            description: 22 × 14, a 10px thumb. Dense rows and tables.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Switch.Label beside the switch, in a Switch.Root. Clicking it flips the switch.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: Switch.Description under the label, in the subtle text color.\n      - kind: boolean\n        traitType: variant\n        id: standalone\n        name: Standalone\n        description: Switch.Control on its own, with an aria-label, like in a table row.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker track; hovering the row hovers the switch.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The system's gold focus ring, from the keyboard only.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled track, a flat thumb and a dimmed label. Set on Switch.Root or on the control.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Checked\n            items:\n              - { label: \"off\", example: states }\n              - { label: \"on\", example: states }\n          - label: Sizes\n            items:\n              - { label: md, example: states }\n              - { label: sm, example: sizes }\n          - label: Parts\n            items:\n              - { label: Label, example: labels }\n              - { label: Description, example: labels }\n              - { label: Standalone, example: in-a-table }\n          - label: States\n            items:\n              - { label: Hover, example: labels }\n              - { label: Focus, example: labels }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - { label: Tab to the switch, example: labels }\n              - { label: Space flips it, example: labels }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Switch.Root: a label, in two columns with an 8px gap. Clicking anywhere on it flips the switch.\"\n          - term: control\n            definition: \"Switch.Control: a full pill with 2px sides and a small inner shadow. Neutral muted off, accent bold on.\"\n          - term: thumb\n            definition: A neutral normal circle with a medium shadow. It slides to the end when on.\n          - term: label\n            definition: \"Switch.Label: body regular, neutral prominent.\"\n          - term: description\n            definition: \"Switch.Description: caption regular, neutral subtle, under the label.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: takes-effect\n            level: should\n            statement: Use a switch for a setting that takes effect the moment it flips, like locking cards abroad. For a choice saved with a form, use a Checkbox.\n          - id: always-named\n            level: must\n            statement: Give every switch a name, with Switch.Label, or with an aria-label when it stands alone, like Auto-pay Figma in a table row.\n            tags: [accessibility]\n          - level: should\n            statement: Write the label as what turns on, like Lock cards abroad, not as a question or with on and off in it.\n          - level: should-not\n            statement: Use a switch to pick between two options that aren't on and off, like monthly or yearly. That's a Segmented control or a Radio group.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: switch#always-named\n            statement: \"Write a labelled switch as `<Switch.Root><Switch.Control /><Switch.Label>…</Switch.Label></Switch.Root>`, and a switch alone as `<Switch.Control aria-label=\\\"…\\\" />`.\"\n          - level: should\n            statement: \"Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. Save the change in the handler; there's no submit.\"\n          - level: should\n            statement: \"Set `size=\\\"sm\\\"` on Switch.Root, or on a control alone, in a compact table.\"\n    uses:\n      - to: color.bg.neutral.muted.default\n      - to: color.bg.accent.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.full\n      - to: shadow.inner.sm\n      - to: shadow.md\n      - to: checkbox\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "switch",
+            "name": "Switch",
+            "description": "Turns one setting on or off, and the change takes effect at once. Switch.Root is the row, a label that flips the switch; Switch.Control is the switch, which also stands alone with an aria-label.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Switch and its Selector label row in its UI kit, built from scratch on Base UI's Switch. Drift: the row and the switch are Switch.Root and Switch.Control, with Label and Description parts, the same shape as Checkbox, and the switch takes its name from the label through aria-labelledby; hovering anywhere on the row hovers the switch, without a groupHover prop; sizes are sm and md, Slash's small and medium; the off track is neutral muted, a step lighter than Slash's raw neutral 600, since no token sits there; focus uses the system's focus ring. Slash's mixed state, a thin line for a multi-select, is left out: a switch is on or off, and a mixed state belongs to Checkbox."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/switch.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Switch } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "checked",
+                "name": "Checked",
+                "description": "Whether it's on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.",
+                "values": [
+                  {
+                    "id": "off",
+                    "description": "The default. A neutral muted track, the thumb at the start."
+                  },
+                  {
+                    "id": "on",
+                    "description": "Slash's gold track, the thumb at the end."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The switch's size. Set on Switch.Root, or on a control alone.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "28 × 16, a 12px thumb. The default, beside body text."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "22 × 14, a 10px thumb. Dense rows and tables."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "Switch.Label beside the switch, in a Switch.Root. Clicking it flips the switch."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "description",
+                "name": "Description",
+                "description": "Switch.Description under the label, in the subtle text color."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "standalone",
+                "name": "Standalone",
+                "description": "Switch.Control on its own, with an aria-label, like in a table row."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A step darker track; hovering the row hovers the switch."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The system's gold focus ring, from the keyboard only."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "The disabled track, a flat thumb and a dimmed label. Set on Switch.Root or on the control."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Checked",
+                    "items": [
+                      {
+                        "label": "off",
+                        "example": "states"
+                      },
+                      {
+                        "label": "on",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "md",
+                        "example": "states"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Description",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Standalone",
+                        "example": "in-a-table"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Focus",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the switch",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Space flips it",
+                        "example": "labels"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Switch.Root: a label, in two columns with an 8px gap. Clicking anywhere on it flips the switch."
+                  },
+                  {
+                    "term": "control",
+                    "definition": "Switch.Control: a full pill with 2px sides and a small inner shadow. Neutral muted off, accent bold on."
+                  },
+                  {
+                    "term": "thumb",
+                    "definition": "A neutral normal circle with a medium shadow. It slides to the end when on."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Switch.Label: body regular, neutral prominent."
+                  },
+                  {
+                    "term": "description",
+                    "definition": "Switch.Description: caption regular, neutral subtle, under the label."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "takes-effect",
+                    "level": "should",
+                    "statement": "Use a switch for a setting that takes effect the moment it flips, like locking cards abroad. For a choice saved with a form, use a Checkbox."
+                  },
+                  {
+                    "id": "always-named",
+                    "level": "must",
+                    "statement": "Give every switch a name, with Switch.Label, or with an aria-label when it stands alone, like Auto-pay Figma in a table row.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write the label as what turns on, like Lock cards abroad, not as a question or with on and off in it."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a switch to pick between two options that aren't on and off, like monthly or yearly. That's a Segmented control or a Radio group."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "switch#always-named"
+                      }
+                    ],
+                    "statement": "Write a labelled switch as `<Switch.Root><Switch.Control /><Switch.Label>…</Switch.Label></Switch.Root>`, and a switch alone as `<Switch.Control aria-label=\"…\" />`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. Save the change in the handler; there's no submit."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Set `size=\"sm\"` on Switch.Root, or on a control alone, in a compact table."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.neutral.muted.default"
+              },
+              {
+                "to": "color.bg.accent.bold.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.caption.regular"
+              },
+              {
+                "to": "radius.full"
+              },
+              {
+                "to": "shadow.inner.sm"
+              },
+              {
+                "to": "shadow.md"
+              },
+              {
+                "to": "checkbox"
               }
             ]
           }
@@ -2933,6 +3893,360 @@
               },
               {
                 "to": "color.bg.neutral.bold.active"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/textarea.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: textarea\n    name: Textarea\n    description: A text field for more than one line, like a note, a memo or a reason. It goes in an Input.Root like Input.Field, grows with what's typed up to a few lines, and counts characters when it has a limit.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Textarea and its field styles in its UI kit, built from scratch. Drift: it's one component\n          that goes in an Input.Root, where Slash has a Textarea.Root with its own Label, Caption, Error and Success\n          parts that repeat Input's; it takes Input's label, sizes and validation state from there, so the three sizes\n          are new; it grows from `rows` to `maxRows` lines and then scrolls, where Slash's grows without a limit; the\n          count shows whenever `maxLength` is set, in the field's bottom corner, so it never stacks with a caption,\n          where Slash's is a part under the field; Slash's minimum length message and its saving spinner are left out.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/textarea.tsx\n    imports:\n      - platform: react\n        code: import { Textarea } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: Colors the frame. Set on Input.Root, which also says which message shows.\n        values:\n          - id: default\n            description: Neutral border; gold when focused.\n          - id: error\n            description: Red border and placeholder, and Input.ErrorMessage under it.\n          - id: success\n            description: Green border, and Input.SuccessMessage under it.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The padding and text size, Input's sizes. Set on Input.Root.\n        values:\n          - id: regular\n            description: 8px above and below the text, body text. The default, in forms and panels.\n          - id: sm\n            description: 6px above and below, body text. Dense panels.\n          - id: xs\n            description: 4px above and below, small text. Inline in a row.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Input.Label above it, tied to it by the Input.Root.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: With a `maxLength`, how many characters are typed out of the limit, in the bottom corner.\n      - kind: boolean\n        traitType: variant\n        id: grows\n        name: Grows\n        description: Starts at `rows` lines, 3 by default, and grows with the text to `maxRows`, 8 by default, then scrolls.\n      - kind: boolean\n        traitType: variant\n        id: readOnly\n        name: Read only\n        description: Looks like a field, takes no input.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The border turns gold (accent bold), red in error.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, border and placeholder, no shadow.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Validation states\n            items:\n              - { label: default, example: states }\n              - { label: error, example: states }\n              - { label: success, example: states }\n          - label: Sizes\n            items:\n              - { label: regular, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: xs, example: sizes }\n          - label: Parts\n            items:\n              - { label: Label, example: states }\n              - { label: Count, example: count }\n              - { label: Grows, example: grows }\n              - { label: Read only, example: count }\n          - label: States\n            items:\n              - { label: Hover, example: states }\n              - { label: Focus, example: states }\n              - { label: Disabled, example: count }\n          - label: Keyboard\n            items:\n              - { label: Tab to the field, example: states }\n              - { label: Clicking the label focuses the field, example: states }\n              - { label: Enter starts a new line, example: grows }\n          - label: Errors\n            items:\n              - { label: Error message, example: states }\n              - { label: Success message, example: states }\n              - { label: Typing stops at the limit, example: count }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"Input's field frame: neutral subtle fill, a 1px border, small shadow, 8px corners, and the size's sides.\"\n          - term: control\n            definition: The text, with the size's padding above and below. No resize handle; it grows by itself.\n          - term: count\n            definition: Caption regular, neutral subtle, in tabular figures, in the bottom corner, like 42/280.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a textarea for text that can run past one line, like a memo, a note to a requester or a reason to reject. For a name or an amount, use Input.\n          - id: labelled\n            level: must\n            statement: Label every textarea, with Input.Label in an Input.Root, or with an aria-label when the surface around it says what it's for.\n            tags: [accessibility]\n          - level: should\n            statement: Set a `maxLength` when the text has a limit somewhere else, like a memo on a payment, so people see it before they hit it.\n          - level: should\n            statement: Start with as many rows as a typical answer needs, 3 for a note; let it grow from there.\n          - level: should-not\n            statement: Use the placeholder as the label. It goes away as people type.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: textarea#labelled\n            statement: \"Write it as `<Input.Root><Input.Label>…</Input.Label><Textarea … /></Input.Root>`, in place of Input.Field; the label, size and state come from the root.\"\n          - level: should\n            statement: \"Control it with `value` and `onChange={(e) => setNote(e.target.value)}`, or leave it uncontrolled with `defaultValue`. The count follows either.\"\n          - level: should\n            statement: \"Change `rows` for the starting height and `maxRows` for where it stops growing; never set a height with className.\"\n    uses:\n      - to: input\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.md\n      - to: shadow.sm\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "textarea",
+            "name": "Textarea",
+            "description": "A text field for more than one line, like a note, a memo or a reason. It goes in an Input.Root like Input.Field, grows with what's typed up to a few lines, and counts characters when it has a limit.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Textarea and its field styles in its UI kit, built from scratch. Drift: it's one component that goes in an Input.Root, where Slash has a Textarea.Root with its own Label, Caption, Error and Success parts that repeat Input's; it takes Input's label, sizes and validation state from there, so the three sizes are new; it grows from `rows` to `maxRows` lines and then scrolls, where Slash's grows without a limit; the count shows whenever `maxLength` is set, in the field's bottom corner, so it never stacks with a caption, where Slash's is a part under the field; Slash's minimum length message and its saving spinner are left out."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/textarea.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Textarea } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "validationState",
+                "name": "Validation state",
+                "description": "Colors the frame. Set on Input.Root, which also says which message shows.",
+                "values": [
+                  {
+                    "id": "default",
+                    "description": "Neutral border; gold when focused."
+                  },
+                  {
+                    "id": "error",
+                    "description": "Red border and placeholder, and Input.ErrorMessage under it."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Green border, and Input.SuccessMessage under it."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The padding and text size, Input's sizes. Set on Input.Root.",
+                "values": [
+                  {
+                    "id": "regular",
+                    "description": "8px above and below the text, body text. The default, in forms and panels."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "6px above and below, body text. Dense panels."
+                  },
+                  {
+                    "id": "xs",
+                    "description": "4px above and below, small text. Inline in a row."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "Input.Label above it, tied to it by the Input.Root."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "count",
+                "name": "Count",
+                "description": "With a `maxLength`, how many characters are typed out of the limit, in the bottom corner."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "grows",
+                "name": "Grows",
+                "description": "Starts at `rows` lines, 3 by default, and grows with the text to `maxRows`, 8 by default, then scrolls."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "readOnly",
+                "name": "Read only",
+                "description": "Looks like a field, takes no input."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A step darker fill and border."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The border turns gold (accent bold), red in error."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "The disabled fill, border and placeholder, no shadow."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Validation states",
+                    "items": [
+                      {
+                        "label": "default",
+                        "example": "states"
+                      },
+                      {
+                        "label": "error",
+                        "example": "states"
+                      },
+                      {
+                        "label": "success",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "regular",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "xs",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Count",
+                        "example": "count"
+                      },
+                      {
+                        "label": "Grows",
+                        "example": "grows"
+                      },
+                      {
+                        "label": "Read only",
+                        "example": "count"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Focus",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "count"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the field",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Clicking the label focuses the field",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Enter starts a new line",
+                        "example": "grows"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "Error message",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Success message",
+                        "example": "states"
+                      },
+                      {
+                        "label": "Typing stops at the limit",
+                        "example": "count"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "frame",
+                    "definition": "Input's field frame: neutral subtle fill, a 1px border, small shadow, 8px corners, and the size's sides."
+                  },
+                  {
+                    "term": "control",
+                    "definition": "The text, with the size's padding above and below. No resize handle; it grows by itself."
+                  },
+                  {
+                    "term": "count",
+                    "definition": "Caption regular, neutral subtle, in tabular figures, in the bottom corner, like 42/280."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a textarea for text that can run past one line, like a memo, a note to a requester or a reason to reject. For a name or an amount, use Input."
+                  },
+                  {
+                    "id": "labelled",
+                    "level": "must",
+                    "statement": "Label every textarea, with Input.Label in an Input.Root, or with an aria-label when the surface around it says what it's for.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Set a `maxLength` when the text has a limit somewhere else, like a memo on a payment, so people see it before they hit it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Start with as many rows as a typical answer needs, 3 for a note; let it grow from there."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use the placeholder as the label. It goes away as people type."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "textarea#labelled"
+                      }
+                    ],
+                    "statement": "Write it as `<Input.Root><Input.Label>…</Input.Label><Textarea … /></Input.Root>`, in place of Input.Field; the label, size and state come from the root."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Control it with `value` and `onChange={(e) => setNote(e.target.value)}`, or leave it uncontrolled with `defaultValue`. The count follows either."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Change `rows` for the starting height and `maxRows` for where it stops growing; never set a height with className."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "input"
+              },
+              {
+                "to": "color.bg.neutral.subtle.default"
+              },
+              {
+                "to": "color.border.neutral.normal.default"
+              },
+              {
+                "to": "color.border.accent.bold.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.caption.regular"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "shadow.sm"
               }
             ]
           }
@@ -15010,7 +16324,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15162,7 +16476,22 @@
             "role": "component"
           },
           {
+            "href": "./components/radio-group.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/segmented-control.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
             "href": "./components/select.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/switch.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
@@ -15173,6 +16502,11 @@
           },
           {
             "href": "./components/tabs.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/textarea.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
