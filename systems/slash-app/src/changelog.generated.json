@@ -39,6 +39,13 @@
       {
         "bump": "minor",
         "names": [
+          "Calendar"
+        ],
+        "text": "A month of days to pick a date or a range from, in Slash's gold."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Checkbox"
         ],
         "text": "A box to turn something on or off, with a label, a description and a mixed state."

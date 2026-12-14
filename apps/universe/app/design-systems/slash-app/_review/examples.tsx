@@ -371,6 +371,36 @@ const CHECKBOX: Canvas[] = [
   },
 ];
 
+const CALENDAR: Canvas[] = [
+  {
+    id: "date",
+    title: "A single date",
+    description: "The pick in Slash's gold, today with a dot. Click a day, or Tab to the grid and move with the arrow keys; Page Up and Page Down change the month.",
+    items: [
+      { caption: "picked", tree: h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18" }) },
+      { caption: "nothing picked", tree: h("Calendar", { "aria-label": "Payment date" }) },
+    ],
+  },
+  {
+    id: "range",
+    title: "Range",
+    description: "Gold ends with a light band between them. Two months side by side for a range that runs into the next month.",
+    items: [
+      { caption: "range", tree: h("Calendar", { range: true, "aria-label": "Statement period", defaultValue: { start: "2026-12-08", end: "2026-12-18" } }) },
+      { caption: "range · two months", tree: h("Calendar", { range: true, months: 2, "aria-label": "Statement period", defaultValue: { start: "2026-12-21", end: "2027-01-08" } }) },
+    ],
+  },
+  {
+    id: "limits",
+    title: "Limits and disabled",
+    description: "Days before min and after max, and unavailable days like bank holidays, are struck through. A disabled calendar fades.",
+    items: [
+      { caption: "min · max · unavailable", tree: h("Calendar", { "aria-label": "Payment date", min: "2026-12-07", max: "2026-12-31", unavailable: ["2026-12-24", "2026-12-25"], defaultValue: "2026-12-18" }) },
+      { caption: "disabled", tree: h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18", disabled: true }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -381,6 +411,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   panel: PANEL,
+  calendar: CALENDAR,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -610,6 +641,32 @@ function CheckboxPlayground({ version }: { version: string }) {
   );
 }
 
+const CALENDAR_CONTROLS = {
+  range: control.boolean(),
+  twoMonths: control.boolean({ label: "Two months" }),
+  limits: control.boolean({ label: "min · max · unavailable" }),
+  disabled: control.boolean(),
+};
+
+function CalendarPlayground({ version }: { version: string }) {
+  const tree = (p: { range: boolean; twoMonths: boolean; limits: boolean; disabled: boolean }) =>
+    h("Calendar", {
+      range: p.range || undefined,
+      months: p.twoMonths ? 2 : undefined,
+      "aria-label": p.range ? "Statement period" : "Payment date",
+      defaultValue: p.range ? { start: "2026-12-08", end: "2026-12-18" } : "2026-12-18",
+      min: p.limits ? "2026-12-07" : undefined,
+      max: p.limits ? "2027-01-29" : undefined,
+      unavailable: p.limits ? ["2026-12-24", "2026-12-25", "2027-01-01"] : undefined,
+      disabled: p.disabled || undefined,
+    });
+  return (
+    <Playground title="Calendar" controls={CALENDAR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Calendar playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -620,6 +677,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   tabs: TabsPlayground,
   table: TablePlayground,
   panel: PanelPlayground,
+  calendar: CalendarPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

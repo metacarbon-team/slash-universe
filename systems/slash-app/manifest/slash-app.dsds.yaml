@@ -80,6 +80,9 @@ refs:
   - href: ./components/button.dsds.yaml
     rel: file
     role: component
+  - href: ./components/calendar.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/checkbox.dsds.yaml
     rel: file
     role: component
