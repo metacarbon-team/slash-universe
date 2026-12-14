@@ -22,11 +22,11 @@ background   bg-{family}-{emphasis}-{state}        bg-neutral-subtle-default  ho
              washes     bg-interactive-neutral-{subtle|normal|prominent}-{state}  (clear until hovered)
              overlays   bg-overlay-normal-* (white)  bg-overlay-reversed-* (black)  bg-blanket (scrim)
              buttons    bg-button-cta-*  bg-button-destructive-*
-text         text-{family}-{emphasis}-{state}      text-neutral-normal-default (body)  -prominent- (titles)
-             -subtle- (meta, placeholders)  bold+ text is for a bold fill   text-link-{default|hover|visited}
+content      text-{family}-{emphasis}-{state}      text-neutral-normal-default (body)  -prominent- (titles)
+             -subtle- (meta, placeholders)  bold+ is for a bold fill   text-link-{default|hover|visited}
+             icons take the same colors through currentColor; there are no icon colors
 border       border-{family}-{emphasis}-{state}    border-neutral-normal-default (inputs, tables, rules)
              divide-* takes the same names; widths are border and border-2
-icon         fill-icon-{family}-{emphasis}-{state} on the svg itself, only when it shouldn't follow the text
 focus        outline-focus   focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus
 type         typography-{group}-{variant}, family and weight included
              h1 h2 h3 (medium semibold)  title body caption tiny (regular medium semibold bold)

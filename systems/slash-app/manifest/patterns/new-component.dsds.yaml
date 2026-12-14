@@ -186,8 +186,8 @@ entries:
             body: |
               ```text
               In the reference                    Slash app
-              a fill, text or border color        bg-, text-, border-{family}-{emphasis}-{state}   bg-neutral-subtle-default
-              an icon color                       fill-icon-{family}-{emphasis}-{state}
+              a fill or border color              bg-, border-{family}-{emphasis}-{state}          bg-neutral-subtle-default
+              a text or icon color                text-{family}-{emphasis}-{state}                 text-neutral-normal-default
               a text style                        typography-{group}-{variant}                     typography-body-regular
               a corner radius                     rounded-{2xs xs sm md lg xl}                     4px is rounded-xs
               a shadow                            shadow-{sm md lg}

@@ -42,6 +42,15 @@
           "New pattern"
         ],
         "text": "Guides to adding a component, built from scratch to follow Slash's design, and a pattern made of the system's components."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Colors",
+          "Icons",
+          "Select"
+        ],
+        "text": "Icon colors (fill-icon-*) are gone. Icons take the content colors, text-*, like text, through currentColor; Select's check is text-accent-normal-default."
       }
     ]
   },

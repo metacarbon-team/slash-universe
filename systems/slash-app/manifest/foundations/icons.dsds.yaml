@@ -41,7 +41,7 @@ entries:
           - level: must
             refines:
               - to: icons#phosphor-regular
-            statement: "Import icons from `@phosphor-icons/react` by Slash's names, like `MagnifyingGlass`, `CaretDown` or `X`, and size them with `size-icons-md`. Color one on its own with `fill-icon-*`, like `fill-icon-warning-normal-default`."
+            statement: "Import icons from `@phosphor-icons/react` by Slash's names, like `MagnifyingGlass`, `CaretDown` or `X`, and size them with `size-icons-md`. Color one on its own with a content color, `text-*`, like `text-warning-normal-default`; icons have no colors of their own."
     uses:
       - to: size.icons.md
       - to: size.icons.sm

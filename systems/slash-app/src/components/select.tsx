@@ -35,7 +35,7 @@ export const selectStyles = tv({
       "transition-colors duration-100 ease-out data-highlighted:bg-interactive-neutral-normal-hover data-highlighted:transition-none",
       "data-selected:bg-interactive-accent-normal-default data-disabled:cursor-not-allowed data-disabled:opacity-50",
     ],
-    indicator: "flex items-center justify-center [&_svg]:size-icons-xs [&_svg]:fill-icon-accent-normal-default",
+    indicator: "flex items-center justify-center text-accent-normal-default [&_svg]:size-icons-xs",
     groupLabel: "cursor-default py-1 pr-4 pl-2 typography-caption-medium text-neutral-normal-default select-none",
     separator: "mx-2 my-1 h-px bg-neutral-muted-default",
   },

@@ -155,6 +155,6 @@ entries:
     uses:
       - to: input
       - to: color.bg.interactive.neutral.normal.hover
-      - to: color.icon.accent.normal.default
+      - to: color.content.accent.normal.default
       - to: shadow.lg
       - to: radius.md

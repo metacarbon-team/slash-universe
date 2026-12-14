@@ -67,19 +67,14 @@ function ColorSample({ t, mode }: { t: Named; mode: Mode }) {
   const v = valueIn(t, mode);
   const box = "h-8 w-full rounded-xs";
   const area = t.id.split(".")[1];
+  // Content colors text and icons alike: a star, filled with currentColor, beside the text.
   if (area === "content") {
     return (
-      <span className={`${box} flex items-center justify-center`} style={{ ...SANS, background: groundFor(t, mode), color: v, fontWeight: 600, fontSize: 14, boxShadow: `inset 0 0 0 1px ${edge(mode)}` }}>
-        Aa
-      </span>
-    );
-  }
-  if (area === "icon") {
-    return (
-      <span className={`${box} flex items-center justify-center`} style={{ background: surface(mode), boxShadow: `inset 0 0 0 1px ${edge(mode)}` }}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-          <path d="M8 1.5 9.9 6.1l4.6.4-3.5 3 1.1 4.6L8 11.6l-4.1 2.5 1.1-4.6-3.5-3 4.6-.4z" style={{ fill: v }} />
+      <span className={`${box} flex items-center justify-center gap-1`} style={{ ...SANS, background: groundFor(t, mode), color: v, fontWeight: 600, fontSize: 14, boxShadow: `inset 0 0 0 1px ${edge(mode)}` }}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+          <path d="M8 1.5 9.9 6.1l4.6.4-3.5 3 1.1 4.6L8 11.6l-4.1 2.5 1.1-4.6-3.5-3 4.6-.4z" fill="currentColor" />
         </svg>
+        Aa
       </span>
     );
   }
@@ -476,11 +471,8 @@ export function FoundationTokens({ id }: { id: string }) {
           <Part id="backgrounds" title="Backgrounds" description="bg-{family}-{emphasis}-{state}, plus surfaces, washes, overlays and the solid buttons' fills.">
             <SemanticArea area="bg" label="Backgrounds" />
           </Part>
-          <Part id="text" title="Text" description="text-{family}-{emphasis}-{state}. Bold, bolder and boldest text is for a bold fill, and shows on one.">
-            <SemanticArea area="content" label="Text" />
-          </Part>
-          <Part id="icons" title="Icons" description="fill-icon-{family}-{emphasis}-{state}, for an icon that shouldn't follow the text beside it.">
-            <SemanticArea area="icon" label="Icons" />
+          <Part id="content" title="Content" description="text-{family}-{emphasis}-{state}, for text and icons alike: an icon takes the color through currentColor. Bold, bolder and boldest are for a bold fill, and show on one.">
+            <SemanticArea area="content" label="Content" />
           </Part>
           <Part id="focus" title="Focus">
             <TokenTable label="Focus" rows={under("color.focus").map(colorRow)} />
