@@ -401,6 +401,55 @@ const CALENDAR: Canvas[] = [
   },
 ];
 
+const RANGE_PRESETS = [
+  { label: "Last 7 days", value: { start: "2026-12-08", end: "2026-12-14" } },
+  { label: "Last 30 days", value: { start: "2026-11-15", end: "2026-12-14" } },
+  { label: "This month", value: { start: "2026-12-01", end: "2026-12-31" } },
+  { label: "Last month", value: { start: "2026-11-01", end: "2026-11-30" } },
+];
+
+const datePicker = (label: string, pickerProps: Record<string, PropValue> = {}, extra: Tree[] = [], rootProps: Record<string, PropValue> = {}) =>
+  h("Input.Root", Object.keys(rootProps).length ? rootProps : null, h("Input.Label", null, label), h("DatePicker", Object.keys(pickerProps).length ? pickerProps : null), ...extra);
+
+const DATE_PICKER: Canvas[] = [
+  {
+    id: "date",
+    title: "A single date",
+    description: "Type a part at a time, with digits or the arrow keys, or open the calendar from the button at the end.",
+    minHeight: 400,
+    items: [
+      { caption: "picked", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18" }, [h("Input.Caption", null, "We send the payment on this day.")]) },
+      { caption: "placeholder", width: 240, tree: datePicker("Payment date") },
+    ],
+  },
+  {
+    id: "range",
+    title: "Range, with presets",
+    description: "A start and an end in one field, picked from two months, with the ranges people pick most beside them.",
+    minHeight: 400,
+    items: [{ caption: "range · presets", width: 300, tree: datePicker("Statement period", { range: true, defaultValue: RANGE_PRESETS[1].value, presets: RANGE_PRESETS }) }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Input's heights: regular in forms, small in a toolbar, extra small inline in a row.",
+    minHeight: 380,
+    items: (["regular", "sm", "xs"] as const).map((size) => ({ caption: size, width: 200, tree: h("Input.Root", { size }, h("DatePicker", { "aria-label": "Due date", defaultValue: "2026-12-18" })) })),
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "Error and success from the Input.Root, a date out of range (type one before the 14th and leave the field), and disabled.",
+    minHeight: 400,
+    items: [
+      { caption: "error", width: 240, tree: datePicker("Payment date", {}, [h("Input.ErrorMessage", null, "Pick a payment date.")], { validationState: "error" }) },
+      { caption: "success", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18" }, [h("Input.SuccessMessage", null, "Arrives by Dec 21")], { validationState: "success" }) },
+      { caption: "min", width: 240, tree: datePicker("Payment date", { min: "2026-12-14", defaultValue: "2026-12-18" }, [h("Input.Caption", null, "Today or later.")]) },
+      { caption: "disabled", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18", disabled: true }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -412,6 +461,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   table: TABLE,
   panel: PANEL,
   calendar: CALENDAR,
+  "date-picker": DATE_PICKER,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -667,6 +717,36 @@ function CalendarPlayground({ version }: { version: string }) {
   );
 }
 
+const DATE_PICKER_CONTROLS = {
+  label: control.text("Payment date"),
+  range: control.boolean(),
+  presets: control.boolean({ label: "Presets (range)" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  picked: control.boolean({ default: true, label: "Picked" }),
+  disabled: control.boolean(),
+};
+
+function DatePickerPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; range: boolean; presets: boolean; size: string; validationState: string; picked: boolean; disabled: boolean }) =>
+    datePicker(
+      p.label,
+      {
+        range: p.range || undefined,
+        defaultValue: p.picked ? (p.range ? RANGE_PRESETS[1].value : "2026-12-18") : undefined,
+        presets: p.range && p.presets ? RANGE_PRESETS : undefined,
+        disabled: p.disabled || undefined,
+      },
+      [p.validationState === "error" ? h("Input.ErrorMessage", null, "Pick a payment date.") : null],
+      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+    );
+  return (
+    <Playground title="Date picker" controls={DATE_PICKER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Date picker playground" items={[{ tree: tree(p), width: p.range ? 300 : 240 }]} minHeight={400} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -678,6 +758,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   table: TablePlayground,
   panel: PanelPlayground,
   calendar: CalendarPlayground,
+  "date-picker": DatePickerPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

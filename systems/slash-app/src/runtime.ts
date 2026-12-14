@@ -15,6 +15,8 @@ export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./c
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Calendar, calendarStyles, type CalendarProps, type DateRange, type UnavailableDates } from "./components/calendar";
+export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } from "./components/date-picker";
+
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from
 // @phosphor-icons/react; these take the same props.

@@ -12,6 +12,7 @@ import { SlashExamples, SlashPlayground } from "./examples";
 // module, and this is read on the server.
 const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "badge", "input", "select", "tabs", "table", "panel"]);
 PLAYGROUNDS.add("calendar");
+PLAYGROUNDS.add("date-picker");
 const EXAMPLES = new Set([...PLAYGROUNDS]);
 
 /** The version the frames load: the one these entries are. */

@@ -177,3 +177,5 @@ entries:
       - to: typography.body.medium
       - to: radius.xs
       - to: color.focus
+    alternatives:
+      - to: date-picker

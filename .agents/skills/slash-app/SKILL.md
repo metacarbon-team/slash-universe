@@ -67,6 +67,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Label / Description; a Control alone needs an aria-label, like a table row's
             Calendar (aria-label; value "2026-12-18" or, with range, { start, end }: ISO strings, not Dates;
             months 1 · 2; min max unavailable disabled)
+            DatePicker (value "2026-12-18", or range with { start, end }; presets; min max unavailable disabled);
+            put it in an Input.Root for its label, size and state, like Select
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close

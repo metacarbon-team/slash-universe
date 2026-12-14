@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: date-picker
+    name: Date picker
+    description: A field for a date, like a bill's due date. People type it a part at a time, or pick it from a Calendar that opens under the field. With range, a start and an end, and presets like Last 30 days beside the calendar. In an Input.Root it takes the field's label, size and state.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's date picker (Input's date field and its calendar popover), built from scratch on React Aria's
+          DatePicker and DateRangePicker, with Base UI's Popover for the calendar. Drift: it's one component that goes in
+          an Input.Root, like Select, instead of a field with its own root and label; the calendar opens from a button at
+          the field's end, as far in from the right as from the top and bottom, rather than from a click anywhere on the
+          field, so clicking a part to type in it never opens it; a date out of range shows its message under the field,
+          not in a tooltip behind a warning icon; the range's start and end share one field, and presets sit in a
+          column beside its two months. Slash's modes (is, between, on or after, on or before) aren't here yet. Dates are
+          ISO strings in and out, as Calendar's.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/date-picker.tsx
+    imports:
+      - platform: react
+        code: import { DatePicker, Input } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: range
+        name: Range
+        description: A start and an end in one field, with a dash between them. The calendar shows two months.
+      - kind: boolean
+        traitType: variant
+        id: presets
+        name: Presets
+        description: Quick picks in a column beside the calendar, like Last 30 days. The one that matches the value is filled.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Input's heights, from the Input.Root around it or the size prop.
+        values:
+          - id: regular
+            description: 40px. The default.
+          - id: sm
+            description: 32px, in a toolbar.
+          - id: xs
+            description: 24px, inline in a row, with a 20px calendar button.
+      - kind: enum
+        traitType: variant
+        id: validationState
+        name: Validation state
+        description: As Input's, from the Input.Root around it or the validationState prop.
+        values:
+          - id: default
+            description: Neutral; the gold border while a part is focused.
+          - id: error
+            description: The red border, with Input.ErrorMessage under the field.
+          - id: success
+            description: The green border.
+      - kind: boolean
+        traitType: state
+        id: placeholder
+        name: Placeholder
+        description: Each empty part shows its format, mm/dd/yyyy, in the subtle color.
+      - kind: boolean
+        traitType: state
+        id: typing
+        name: Typing
+        description: The part being typed in takes the neutral prominent fill, and the field the gold border.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: The calendar floats 4px under the field, on the picked date's month, fading and scaling in.
+      - kind: boolean
+        traitType: state
+        id: out-of-range
+        name: Out of range
+        description: A date before min, after max or on an unavailable day turns the field red when people leave it, with React Aria's message under it.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The disabled fill and border, gray parts, and a calendar button that doesn't open.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Variants
+            items:
+              - { label: A single date, example: date }
+              - { label: Range, example: range }
+              - { label: Presets, example: range }
+          - label: Sizes
+            items:
+              - { label: regular, example: sizes }
+              - { label: sm, example: sizes }
+              - { label: xs, example: sizes }
+          - label: Validation states
+            items:
+              - { label: default, example: date }
+              - { label: error, example: states }
+              - { label: success, example: states }
+          - label: States
+            items:
+              - { label: Placeholder, example: date }
+              - { label: Typing, example: date }
+              - { label: Open, example: date }
+              - { label: Out of range, example: states }
+              - { label: Disabled, example: states }
+          - label: Keyboard
+            items:
+              - { label: Tab moves between the parts and the calendar button, example: date }
+              - { label: Digits type a part and move to the next, example: date }
+              - { label: Up and Down change the part by one, example: date }
+              - { label: Backspace clears the part, example: date }
+              - { label: "Alt and Down, or Enter on the button, opens the calendar", example: date }
+              - { label: Esc closes the calendar, example: date }
+          - label: Errors
+            items:
+              - { label: "Before min, after max or on an unavailable day", example: states }
+              - { label: "Error state, from Input.Root", example: states }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: field
+            definition: "Input's frame, holding the date's parts in tabular figures. The slashes between them are neutral subtle, and so are empty parts."
+          - term: part
+            definition: "A month, day or year, 4px corners, 2px either side. The one being typed in takes the neutral prominent fill."
+          - term: calendar button
+            definition: "24px, quiet until hovered, with a 16px calendar icon, as far in from the field's right edge as from its top and bottom. 20px with a 14px icon at xs."
+          - term: popup
+            definition: "The floating surface: neutral border, 8px corners, the large shadow, 12px padding, 4px under the field, holding a Calendar."
+          - term: presets
+            definition: "A 144px column of rows, body regular, 6px corners, with a rule between it and the calendar. The matching one takes the neutral normal fill."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a date picker for a date in a form, like a payment date. People who know the date type it; people who don't open the calendar.
+          - id: label
+            level: must
+            statement: Label it with an Input.Label in the Input.Root around it, or an aria-label in a toolbar.
+            tags: [accessibility]
+          - id: limits
+            level: should
+            statement: Set the earliest and latest dates that make sense, like no payment date in the past, and say them in Input.Caption.
+          - level: should
+            statement: Use range for a start and an end, like a statement period, rather than two date pickers. Add presets for the ranges people pick most, like Last 30 days.
+          - level: should-not
+            statement: Write the date's format in the caption. The empty parts show it.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: date-picker#label
+            statement: "Write `<Input.Root><Input.Label>Due date</Input.Label><DatePicker defaultValue=\"2026-12-18\" /></Input.Root>`. It takes the label, size and validationState from the root, like Select's trigger."
+          - level: must
+            statement: "Pass dates as ISO strings, and a range as `{ start, end }` with `range`. `onValueChange` gives them back the same way, or `null` when the field is cleared."
+          - level: should
+            statement: "Give presets as `presets={[{ label: \"Last 30 days\", value: { start: \"2026-11-15\", end: \"2026-12-14\" } }]}`, from the prototype's own idea of today."
+          - level: should
+            refines:
+              - to: date-picker#limits
+            statement: "Pass `min`, `max` and `unavailable`. A date outside them shows React Aria's message under the field, so don't repeat it in Input.ErrorMessage."
+    uses:
+      - to: calendar
+      - to: input
+      - to: color.bg.neutral.prominent.default
+      - to: color.content.neutral.subtle.default
+      - to: radius.md
+      - to: radius.xs
+      - to: shadow.lg
+    alternatives:
+      - to: calendar
+      - to: select
