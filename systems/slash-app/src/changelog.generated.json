@@ -31,6 +31,14 @@
       {
         "bump": "minor",
         "names": [
+          "Badge",
+          "Select"
+        ],
+        "text": "Tag is now Badge, Internal app's name for the same thing. Select's rows use the system's shared list styles, which menus and comboboxes reuse."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Checkbox"
         ],
         "text": "A box to turn something on or off, with a label, a description and a mixed state."

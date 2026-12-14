@@ -42,7 +42,7 @@ entries:
             statement: Don't use thin, light or bold to make an icon quieter or louder; change its size or color. The one exception is Checkbox's check, bold so it reads at 12px.
           - id: fill-for-selected
             level: must
-            statement: Use fill only for a selected or active state, like the current item in a sidebar or a toggled filter, or for a status mark, like the check in an approved tag.
+            statement: Use fill only for a selected or active state, like the current item in a sidebar or a toggled filter, or for a status mark, like the check in an approved badge.
           - level: should
             statement: Size icons at 16px beside body text and in buttons, inputs and nav items, 14px in small buttons and menu items, and 20px in large buttons.
           - level: should

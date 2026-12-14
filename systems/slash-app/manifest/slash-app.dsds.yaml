@@ -101,7 +101,7 @@ refs:
   - href: ./components/tabs.dsds.yaml
     rel: file
     role: component
-  - href: ./components/tag.dsds.yaml
+  - href: ./components/badge.dsds.yaml
     rel: file
     role: component
   - href: ./patterns/new-component.dsds.yaml

@@ -3,27 +3,28 @@ schemaVersion: 0.23.1
 name: Slash app
 entries:
   - kind: component
-    id: tag
-    name: Tag
+    id: badge
+    name: Badge
     description: A short label for a state or a count, like Needs approval or a tab's 3. Filled or outlined, in a color, at a size, with something before or after the label.
     metadata:
       status: { status: experimental }
       since: 0.1.0
       group: display
+      aliases: [Tag]
       tags: [component]
       origin:
         method: reconstructed
         author: generated
         note: >-
-          Follows Slash's tag in its UI kit, built from scratch. Drift: the radius names map onto this system's radii
+          Follows Slash's Tag in its UI kit, built from scratch. Drift: the radius names map onto this system's radii
           (regular is 6px, small 4px), and the counter size keeps its 4px corners; the accent counter in Slash's Action
           Center is a compound of type counter and color accent.
     sourceFiles:
       - platform: react
-        file: ../../src/components/tag.tsx
+        file: ../../src/components/badge.tsx
     imports:
       - platform: react
-        code: import { Tag } from "@slash-universe/slash-app";
+        code: import { Badge } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
       - kind: enum
@@ -42,7 +43,7 @@ entries:
         traitType: variant
         id: color
         name: Color
-        description: What the tag means. A hue is a state.
+        description: What the badge means. A hue is a state.
         values:
           - id: neutral
             description: The default. No state.
@@ -92,7 +93,7 @@ entries:
         traitType: variant
         id: leftSlot
         name: Left slot
-        description: An icon, avatar or dot before the label, sized by the tag.
+        description: An icon, avatar or dot before the label, sized by the badge.
       - kind: boolean
         traitType: variant
         id: rightSlot
@@ -102,7 +103,7 @@ entries:
         traitType: variant
         id: removable
         name: Removable
-        description: A remove button after the label. Removing never clicks the row the tag is in.
+        description: A remove button after the label. Removing never clicks the row the badge is in.
       - kind: boolean
         traitType: variant
         id: multiLine
@@ -167,7 +168,7 @@ entries:
         title: Anatomy
         items:
           - term: container
-            definition: The tag's fill, border and corners, from its type, color and radius.
+            definition: The badge's fill, border and corners, from its type, color and radius.
           - term: left slot
             definition: Optional. An icon, avatar or dot.
           - term: label
@@ -186,17 +187,17 @@ entries:
           - level: should
             statement: Use filled for a status in a table, outlined for something quieter, like a date beside it.
           - level: may
-            statement: Show a count after a tab's label with a counter tag, accent when the items need attention.
+            statement: Show a count after a tab's label with a counter badge, accent when the items need attention.
       - kind: guidelines
         for: agent
         title: React
         items:
           - level: must
             refines:
-              - to: tag#color-is-state
-            statement: "Set `color` from the record's state, like `color=\"warning\"` for pending approval. Never color a tag with `className`."
+              - to: badge#color-is-state
+            statement: "Set `color` from the record's state, like `color=\"warning\"` for pending approval. Never color a badge with `className`."
           - level: should
-            statement: "A count is `<Tag size=\"counter\" type=\"counter\" color=\"accent\">3</Tag>`, or `color=\"counter\"` when nothing needs attention."
+            statement: "A count is `<Badge size=\"counter\" type=\"counter\" color=\"accent\">3</Badge>`, or `color=\"counter\"` when nothing needs attention."
     uses:
       - to: color.bg.warning.prominent.default
       - to: color.content.warning.normal.default

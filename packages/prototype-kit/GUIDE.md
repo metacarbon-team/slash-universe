@@ -29,7 +29,7 @@ No network, cookies, storage or `window.location`: the frame has none. Use the m
 
 ```tsx
 // screens/action-center/List.tsx
-import { Table, Tag } from "@slash-universe/slash-app";
+import { Table, Badge } from "@slash-universe/slash-app";
 import { Link, useQuery } from "@slash-universe/prototype-kit";
 
 export const route = "/action-center"; // or routes = ["/action-center", "/action-center/:id"]

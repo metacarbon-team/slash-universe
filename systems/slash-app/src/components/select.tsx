@@ -19,7 +19,7 @@
 import { Select as Base } from "@base-ui/react/select";
 import { CaretUpDown, Check } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, type ComponentProps, type ReactNode } from "react";
-import { floating, focusRing, popupMotion } from "../lib/styles";
+import { floating, focusRing, listGroupLabel, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { fieldStyles, useInputRoot, type FieldSize, type ValidationState } from "./input";
 
@@ -28,16 +28,12 @@ export const selectStyles = tv({
     trigger: "cursor-default justify-between text-left select-none",
     value: "min-w-0 flex-1 truncate data-placeholder:text-neutral-subtle-default",
     icon: "flex text-neutral-normal-default [&_svg]:size-icons-sm",
-    popup: [floating, popupMotion, "flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-1"],
-    item: [
-      "grid cursor-default grid-cols-[1fr_0.75rem] items-center gap-2 rounded-sm py-2 pr-2 pl-2.5 outline-none select-none",
-      "typography-body-regular text-neutral-prominent-default",
-      "transition-colors duration-100 ease-out data-highlighted:bg-interactive-neutral-normal-hover data-highlighted:transition-none",
-      "data-selected:bg-interactive-accent-normal-default data-disabled:cursor-not-allowed data-disabled:opacity-50",
-    ],
+    popup: [floating, popupMotion, listPopup, "min-w-(--anchor-width)"],
+    // The shared row, as a grid so the check keeps its column.
+    item: [listItem, "grid grid-cols-[1fr_0.75rem]"],
     indicator: "flex items-center justify-center text-accent-normal-default [&_svg]:size-icons-xs",
-    groupLabel: "cursor-default py-1 pr-4 pl-2 typography-caption-medium text-neutral-normal-default select-none",
-    separator: "mx-2 my-1 h-px bg-neutral-muted-default",
+    groupLabel: listGroupLabel,
+    separator: listSeparator,
   },
   variants: {
     size: {

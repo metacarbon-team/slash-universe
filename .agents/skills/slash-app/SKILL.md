@@ -55,7 +55,7 @@ action      Button (solid-cta · solid-neutral · solid-filter · solid-accent �
             filter that's on; loading, or return a promise from onClick)
             IconButton (any Button variant, ghost-neutral by default; sm md lg squares; label required,
             shows as a tooltip; tooltip={false} to drop it)
-display     Tag (type filled · outlined · counter; color neutral accent info success warning danger muted
+display     Badge (type filled · outlined · counter; color neutral accent info success warning danger muted
             counter; size xs small md counter; radius; leftSlot rightSlot removable)
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
             Row onClick + selected; Cell align="end" numeric for amounts)
@@ -65,7 +65,7 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Separator; put it in an Input.Root for its label
             Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
-navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Tags
+navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
 helpers     cn() and tv() for a prototype's own pieces
@@ -113,5 +113,5 @@ For any change:
 
 1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section: branches are `label` + `items`, cases may link an `example` and a `check`, or be `none: true`. End with Keyboard and Errors; every trait value shows up as a case. Keep each entry's origin note current: what it follows, and how it differs.
 2. Write a new component with `tv()` and `cn()` from `src/lib/tv.ts`, as compound parts (`Thing.Root`, `Thing.Part`) with context where parts share variants. Export it from `src/runtime.ts`.
-3. Add a changeset: `pnpm changeset --minor @slash-universe/slash-app -m "Tag: A dot slot for status."` One line, starting with the entries it changes by name, or `Slash app: …` for the system. Never edit `CHANGELOG.md` or a version by hand.
+3. Add a changeset: `pnpm changeset --minor @slash-universe/slash-app -m "Badge: A dot slot for status."` One line, starting with the entries it changes by name, or `Slash app: …` for the system. Never edit `CHANGELOG.md` or a version by hand.
 4. `pnpm ds:build`, then `pnpm ds:check` must pass. `pnpm ds:publish` builds the version folder prototypes load, in `.published/systems/slash-app/<version>/`.

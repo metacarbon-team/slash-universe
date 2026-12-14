@@ -14,7 +14,7 @@ entries:
         method: generated
         author: generated
         note: >-
-          Written while adding Checkbox, with Tag, Input and Select as the models. It follows the shape of Internal app's
+          Written while adding Checkbox, with Badge, Input and Select as the models. It follows the shape of Internal app's
           New component guide; the steps differ where Slash app does: components follow Slash's design, parts are
           namespaced, the class names are Slash's, and every entry says what it follows and how it differs.
     sections:
@@ -44,7 +44,7 @@ entries:
         description: Terms used throughout this guide.
         items:
           - term: Component
-            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Select or Tag. Its entry is in `manifest/components/`.
+            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Select or Badge. Its entry is in `manifest/components/`.
           - term: Pattern
             definition: "How the system's components answer a situation screens keep meeting, like a creation flow. It has no code of its own, only an entry in `manifest/patterns/`, and New pattern covers it."
           - term: Reference
@@ -54,7 +54,7 @@ entries:
           - term: Part
             definition: "One piece of a compound component that you place in JSX, like `Select.Trigger` or `Select.Item`."
           - term: Variant
-            definition: "A predefined style, set with a prop, like Button's `variant=\"solid-cta\"` or Tag's `color=\"warning\"`. Variant names follow Slash's design."
+            definition: "A predefined style, set with a prop, like Button's `variant=\"solid-cta\"` or Badge's `color=\"warning\"`. Variant names follow Slash's design."
           - term: State
             definition: How a component looks in response to interaction or status, like hover, focus, disabled, checked or error.
           - term: Origin note
@@ -116,7 +116,7 @@ entries:
               ```text
               Does a Slash app component already do the job?
               ├─ Yes, but it needs a different style
-              │    → a variant of that component      Tag type="counter"
+              │    → a variant of that component      Badge type="counter"
               └─ No
                  ├─ It has behavior, states, an API or code of its own
                  │    → a component, this guide       Checkbox, Tooltip, Menu
@@ -210,7 +210,7 @@ entries:
       - kind: guidelines
         for: all
         title: Parts and props
-        description: "Write the component as one object with named parts. A component with one element and no parts is a plain function, like Tag."
+        description: "Write the component as one object with named parts. A component with one element and no parts is a plain function, like Badge."
         freeform:
           - title: Checkbox's parts
             body: |
@@ -229,7 +229,7 @@ entries:
             statement: "Reuse the system's part names, so every component reads the same way: `Root`, `Trigger`, `Content`, `Item`, `Group`, `Separator`, `Header`, `Body`, `Footer`."
           - id: prop-names
             level: should
-            statement: "Reuse the system's prop names: `variant`, `size`, `validationState`, `isSelected`, `leftSlot` and `rightSlot`, as Button, Input and Tag use them."
+            statement: "Reuse the system's prop names: `variant`, `size`, `validationState`, `isSelected`, `leftSlot` and `rightSlot`, as Button, Input and Badge use them."
           - id: context
             level: should
             statement: "Share a size, a state or an id through a context from `Root`, as Input and Checkbox do. A prop on a part wins over the context."
@@ -241,7 +241,7 @@ entries:
         title: Parts and props
         items:
           - level: must
-            statement: "Start the file with `\"use client\";` and a comment: what the component is for, and its parts in use, as `tag.tsx` and `input.tsx` do."
+            statement: "Start the file with `\"use client\";` and a comment: what the component is for, and its parts in use, as `badge.tsx` and `input.tsx` do."
           - level: should
             statement: "Base a part's props on its primitive's, minus what the system controls: `Omit<ComponentPropsWithoutRef<typeof Base.Root>, \"className\"> & { className?: string }`. Export the type as `<Name><Part>Props`."
 
@@ -446,7 +446,7 @@ entries:
             description: Commit the source, export, entry, system ref, examples, skill line, changeset and generated files together.
     uses:
       - to: checkbox
-      - to: tag
+      - to: badge
       - to: input
       - to: select
       - to: color.focus

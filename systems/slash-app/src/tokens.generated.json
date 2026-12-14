@@ -17094,7 +17094,7 @@
   {
     "id": "space.scale.2",
     "type": "dimension",
-    "description": "Hairline gaps, inside a tag or a counter.",
+    "description": "Hairline gaps, inside a badge or a counter.",
     "aliasOf": null,
     "css": "2px",
     "oklch": null,
@@ -17162,7 +17162,7 @@
   {
     "id": "space.scale.10",
     "type": "dimension",
-    "description": "Tag padding at medium, small gaps between groups.",
+    "description": "Badge padding at medium, small gaps between groups.",
     "aliasOf": null,
     "css": "10px",
     "oklch": null,

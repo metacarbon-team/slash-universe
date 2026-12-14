@@ -61,7 +61,7 @@ entries:
         traitType: variant
         id: count
         name: Count
-        description: A counter Tag after the label, accent when the items need attention.
+        description: A counter Badge after the label, accent when the items need attention.
       - kind: boolean
         traitType: state
         id: hover
@@ -129,7 +129,7 @@ entries:
           - term: tab
             definition: "Tabs.Tab: body medium, subtle until current, then prominent."
           - term: count
-            definition: Optional. A counter Tag after the label.
+            definition: Optional. A counter Badge after the label.
           - term: panel
             definition: "Tabs.Panel: the view for one tab."
       - kind: guidelines
@@ -154,7 +154,7 @@ entries:
           - level: should
             statement: "For page tabs, give Tabs.Root `className=\"px-6 border-b border-neutral-normal-default\"`."
     uses:
-      - to: tag
+      - to: badge
       - to: typography.body.medium
       - to: color.content.neutral.subtle.default
       - to: color.bg.neutral.bold.active

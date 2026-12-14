@@ -7,6 +7,24 @@ export const focusRing = "outline-none focus-visible:outline-2 focus-visible:out
 /** A floating surface: select popups and tooltips. */
 export const floating = "rounded-md border border-neutral-normal-default bg-surface-neutral text-neutral-prominent-default shadow-lg outline-none";
 
+/** A row in a floating list, like a select's option, a menu item or a combobox's option. Highlighted
+ *  takes the hover wash; selected the accent wash. */
+export const listItem = [
+  "flex cursor-default items-center gap-2 rounded-sm py-2 pr-2 pl-2.5 outline-none select-none",
+  "typography-body-regular text-neutral-prominent-default",
+  "transition-colors duration-100 ease-out data-highlighted:bg-interactive-neutral-normal-hover data-highlighted:transition-none",
+  "data-selected:bg-interactive-accent-normal-default data-disabled:cursor-not-allowed data-disabled:opacity-50",
+].join(" ");
+
+/** A group's label in a floating list. */
+export const listGroupLabel = "cursor-default py-1 pr-4 pl-2 typography-caption-medium text-neutral-normal-default select-none";
+
+/** A line between groups in a floating list. */
+export const listSeparator = "mx-2 my-1 h-px bg-neutral-muted-default";
+
+/** A floating list's popup: the surface, scrolling past the space it has. */
+export const listPopup = "flex max-h-(--available-height) flex-col overflow-y-auto p-1";
+
 /** Open and close: a quick fade and a small scale from where it opens. */
 export const popupMotion =
   "origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none";

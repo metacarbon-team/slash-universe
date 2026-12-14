@@ -89,32 +89,32 @@ const ICON_BUTTON: Canvas[] = [
   },
 ];
 
-const TAG_COLORS = ["neutral", "accent", "info", "success", "warning", "danger", "muted"] as const;
-const TAG_LABEL: Record<string, string> = { neutral: "Draft", accent: "New", info: "Processing", success: "Approved", warning: "Needs approval", danger: "Declined", muted: "Archived" };
+const BADGE_COLORS = ["neutral", "accent", "info", "success", "warning", "danger", "muted"] as const;
+const BADGE_LABEL: Record<string, string> = { neutral: "Draft", accent: "New", info: "Processing", success: "Approved", warning: "Needs approval", danger: "Declined", muted: "Archived" };
 
-const TAG: Canvas[] = [
+const BADGE: Canvas[] = [
   {
     id: "filled",
     title: "Filled",
     description: "The default: the color's prominent fill. A color is a state.",
-    items: TAG_COLORS.map((color) => ({ caption: color, tree: h("Tag", { color }, TAG_LABEL[color]) })),
+    items: BADGE_COLORS.map((color) => ({ caption: color, tree: h("Badge", { color }, BADGE_LABEL[color]) })),
   },
   {
     id: "outlined",
     title: "Outlined",
     description: "A border over the subtle fill. Quieter, like a date beside a status.",
-    items: TAG_COLORS.filter((c) => c !== "muted").map((color) => ({ caption: color, tree: h("Tag", { color, type: "outlined" }, TAG_LABEL[color]) })),
+    items: BADGE_COLORS.filter((c) => c !== "muted").map((color) => ({ caption: color, tree: h("Badge", { color, type: "outlined" }, BADGE_LABEL[color]) })),
   },
   {
     id: "sizes",
     title: "Sizes and counters",
     description: "Extra small in dense rows, medium as a chip to act on, and counters for a tab's count, accent when it needs attention.",
     items: [
-      { caption: "xs", tree: h("Tag", { size: "xs", color: "info" }, "Processing") },
-      { caption: "small", tree: h("Tag", { color: "info" }, "Processing") },
-      { caption: "md", tree: h("Tag", { size: "md", type: "outlined" }, "Maya Chen") },
-      { caption: "counter", tree: h("Tag", { size: "counter", type: "counter", color: "counter" }, "12") },
-      { caption: "counter · accent", tree: h("Tag", { size: "counter", type: "counter", color: "accent" }, "3") },
+      { caption: "xs", tree: h("Badge", { size: "xs", color: "info" }, "Processing") },
+      { caption: "small", tree: h("Badge", { color: "info" }, "Processing") },
+      { caption: "md", tree: h("Badge", { size: "md", type: "outlined" }, "Maya Chen") },
+      { caption: "counter", tree: h("Badge", { size: "counter", type: "counter", color: "counter" }, "12") },
+      { caption: "counter · accent", tree: h("Badge", { size: "counter", type: "counter", color: "accent" }, "3") },
     ],
   },
   {
@@ -122,10 +122,10 @@ const TAG: Canvas[] = [
     title: "Slots and radius",
     description: "Something before or after the label, a remove button, and a pill.",
     items: [
-      { caption: "leftSlot", tree: h("Tag", { color: "success", leftSlot: h("Icon.CheckCircle", { weight: "fill" }) }, "Approved") },
-      { caption: "removable", tree: h("Tag", { size: "md", type: "outlined", removable: true }, "Ops team") },
-      { caption: "radius full", tree: h("Tag", { color: "warning", radius: "full" }, "Pending") },
-      { caption: "disabled", tree: h("Tag", { color: "neutral", disabled: true }, "Draft") },
+      { caption: "leftSlot", tree: h("Badge", { color: "success", leftSlot: h("Icon.CheckCircle", { weight: "fill" }) }, "Approved") },
+      { caption: "removable", tree: h("Badge", { size: "md", type: "outlined", removable: true }, "Ops team") },
+      { caption: "radius full", tree: h("Badge", { color: "warning", radius: "full" }, "Pending") },
+      { caption: "disabled", tree: h("Badge", { color: "neutral", disabled: true }, "Draft") },
     ],
   },
 ];
@@ -215,8 +215,8 @@ const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled =
     h(
       "Tabs.List",
       null,
-      h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Tag", { size: "counter", type: "counter", color: "accent" }, "3") : null),
-      h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Tag", { size: "counter", type: "counter", color: "accent" }, "2") : null),
+      h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Badge", { size: "counter", type: "counter", color: "accent" }, "3") : null),
+      h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Badge", { size: "counter", type: "counter", color: "accent" }, "2") : null),
       h("Tabs.Tab", { value: "completed" }, "Completed"),
       disabled ? h("Tabs.Tab", { value: "archived", disabled: true }, "Archived") : null,
     ),
@@ -250,7 +250,7 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
               opts.clickable ? { onClick: noop(), selected: opts.selected === i || undefined } : null,
               h("Table.Cell", null, h("div", { className: "typography-body-medium text-neutral-prominent-default" }, title), rootProps.rowHeight === "compact" ? null : h("div", { className: "typography-caption-regular text-neutral-subtle-default" }, type)),
               h("Table.Cell", null, who),
-              h("Table.Cell", null, h("Tag", { color }, status)),
+              h("Table.Cell", null, h("Badge", { color }, status)),
               h("Table.Cell", { align: "end", numeric: true }, amount),
             ),
           )),
@@ -375,7 +375,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
   "icon-button": ICON_BUTTON,
-  tag: TAG,
+  badge: BADGE,
   input: INPUT,
   select: SELECT,
   tabs: TABS,
@@ -459,7 +459,7 @@ function IconButtonPlayground({ version }: { version: string }) {
   );
 }
 
-const TAG_CONTROLS = {
+const BADGE_CONTROLS = {
   children: control.text("Needs approval", { label: "Label" }),
   color: control.enum(["neutral", "accent", "info", "success", "warning", "danger", "muted", "counter"], { default: "neutral", as: "select" }),
   type: control.enum(["filled", "outlined", "counter"], { default: "filled" }),
@@ -469,10 +469,10 @@ const TAG_CONTROLS = {
   disabled: control.boolean(),
 };
 
-function TagPlayground({ version }: { version: string }) {
+function BadgePlayground({ version }: { version: string }) {
   const tree = (p: { children: string; color: string; type: string; size: string; radius: string; removable: boolean; disabled: boolean }) =>
     h(
-      "Tag",
+      "Badge",
       {
         color: p.color === "neutral" ? undefined : p.color,
         type: p.type === "filled" ? undefined : p.type,
@@ -484,8 +484,8 @@ function TagPlayground({ version }: { version: string }) {
       p.children,
     );
   return (
-    <Playground title="Tag" controls={TAG_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Tag playground" items={[{ tree: tree(p) }]} />}
+    <Playground title="Badge" controls={BADGE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Badge playground" items={[{ tree: tree(p) }]} />}
     </Playground>
   );
 }
@@ -614,7 +614,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
   "icon-button": IconButtonPlayground,
-  tag: TagPlayground,
+  badge: BadgePlayground,
   input: InputPlayground,
   select: SelectPlayground,
   tabs: TabsPlayground,

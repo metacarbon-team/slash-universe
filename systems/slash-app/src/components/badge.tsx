@@ -1,17 +1,17 @@
 "use client";
 
-// Tag: Slash's tag. A short label for a state or a count: filled or outlined, in a color, at a size.
+// Badge: Slash's Tag. A short label for a state or a count: filled or outlined, in a color, at a size.
 // Something before or after the label goes in leftSlot or rightSlot; removable adds a remove button.
 //
-//   <Tag color="success" leftSlot={<CheckCircle />}>Approved</Tag>
-//   <Tag size="counter" type="counter" color="accent">3</Tag>
+//   <Badge color="success" leftSlot={<CheckCircle />}>Approved</Badge>
+//   <Badge size="counter" type="counter" color="accent">3</Badge>
 
 import { X } from "@phosphor-icons/react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { focusRing } from "../lib/styles";
 import { cn, tv, type VariantProps } from "../lib/tv";
 
-export const tagStyles = tv({
+export const badgeStyles = tv({
   slots: {
     root: "inline-flex w-fit shrink-0 grow-0 items-center justify-center whitespace-nowrap antialiased [&_svg]:shrink-0",
     label: "min-w-0 truncate",
@@ -70,11 +70,11 @@ export const tagStyles = tv({
   defaultVariants: { size: "small", type: "filled", color: "neutral", radius: "regular" },
 });
 
-type TagVariants = VariantProps<typeof tagStyles>;
+type TagVariants = VariantProps<typeof badgeStyles>;
 
-export type TagProps = Omit<ComponentPropsWithoutRef<"span">, "color"> &
+export type BadgeProps = Omit<ComponentPropsWithoutRef<"span">, "color"> &
   TagVariants & {
-    /** Before the label: an icon, an avatar or a dot. Sized by the tag. */
+    /** Before the label: an icon, an avatar or a dot. Sized by the badge. */
     leftSlot?: ReactNode;
     /** After the label. Wins over the remove button when both are set. */
     rightSlot?: ReactNode;
@@ -85,8 +85,8 @@ export type TagProps = Omit<ComponentPropsWithoutRef<"span">, "color"> &
     removeAriaLabel?: string;
   };
 
-export function Tag({ size, type, color, radius, multiLine, disabled, leftSlot, rightSlot, removable, onRemove, removeAriaLabel, className, children, ...props }: TagProps) {
-  const s = tagStyles({ size, type, color, radius, multiLine, disabled });
+export function Badge({ size, type, color, radius, multiLine, disabled, leftSlot, rightSlot, removable, onRemove, removeAriaLabel, className, children, ...props }: BadgeProps) {
+  const s = badgeStyles({ size, type, color, radius, multiLine, disabled });
   const trailing =
     rightSlot ??
     (removable ? (
@@ -94,7 +94,7 @@ export function Tag({ size, type, color, radius, multiLine, disabled, leftSlot, 
         type="button"
         aria-label={removeAriaLabel ?? (typeof children === "string" ? `Remove ${children}` : "Remove")}
         disabled={Boolean(disabled)}
-        // A tag can sit in a clickable row; removing it never opens the row too.
+        // A badge can sit in a clickable row; removing it never opens the row too.
         onClick={(event) => {
           event.stopPropagation();
           onRemove?.();

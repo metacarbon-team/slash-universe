@@ -13,7 +13,7 @@ export { Panel, panelStyles, type PanelRootProps } from "./components/panel";
 export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
-export { Tag, tagStyles, type TagProps } from "./components/tag";
+export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from
