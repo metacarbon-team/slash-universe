@@ -69,6 +69,9 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             months 1 · 2; min max unavailable disabled)
             DatePicker (value "2026-12-18", or range with { start, end }; presets; min max unavailable disabled);
             put it in an Input.Root for its label, size and state, like Select
+            FilterPill (label, icon, options { value, label }, multiple, value "" or [], searchable) / .Search
+            (label, value) / .Date (value "7" "30" "90") / .Sort (always set); a row above a table, gap-2,
+            Sort last with ml-auto; never in a form
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close

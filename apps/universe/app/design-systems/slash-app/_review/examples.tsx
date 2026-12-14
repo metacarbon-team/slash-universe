@@ -450,6 +450,70 @@ const DATE_PICKER: Canvas[] = [
   },
 ];
 
+const STATUSES = [
+  { value: "settled", label: "Settled" },
+  { value: "pending", label: "Pending" },
+  { value: "declined", label: "Declined" },
+  { value: "refunded", label: "Refunded" },
+];
+const REQUEST_TYPES = [
+  { value: "card", label: "Card request" },
+  { value: "payment", label: "Payment approval" },
+  { value: "ach", label: "ACH authorization" },
+];
+const SORTS = [
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "amount", label: "Amount" },
+];
+const MERCHANTS = ["Figma", "Gusto", "AWS", "Notion", "Linear", "Slack", "Zoom", "Uber", "Delta", "WeWork"].map((m) => ({ value: m.toLowerCase(), label: m }));
+
+const FILTER_PILL: Canvas[] = [
+  {
+    id: "toolbar",
+    title: "In a toolbar",
+    description: "A row above a table, 8px apart: search first, sort at the far end. Open one; Esc closes it.",
+    layout: "fill",
+    minHeight: 280,
+    items: [
+      {
+        tree: h(
+          "div",
+          { className: "flex w-full flex-wrap items-center gap-2" },
+          h("FilterPill.Search", { label: "Search" }),
+          h("FilterPill.Date", null),
+          h("FilterPill", { label: "Type", icon: icon("ListBullets"), multiple: true, options: REQUEST_TYPES, defaultValue: ["card"] }),
+          h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES }),
+          h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest", className: "ml-auto" }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "list",
+    title: "List pills",
+    description: "One pick or several. Once something is picked, the pill reads it and a button clears it. Over seven options, a search field narrows the list.",
+    minHeight: 340,
+    items: [
+      { caption: "single", tree: h("FilterPill", { label: "Card", icon: icon("CreditCard"), options: [{ value: "ops", label: "Operations card" }, { value: "travel", label: "Travel card" }] }) },
+      { caption: "multiple · picked", tree: h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES, defaultValue: ["settled", "pending"] }) },
+      { caption: "searchable", tree: h("FilterPill", { label: "Merchant", icon: icon("Storefront"), multiple: true, options: MERCHANTS }) },
+    ],
+  },
+  {
+    id: "kinds",
+    title: "Search, date and sort",
+    description: "Search opens a field and filters as people type; Enter closes it. Date picks one of Slash's ranges. Sort always has a value.",
+    minHeight: 240,
+    items: [
+      { caption: "search", tree: h("FilterPill.Search", { label: "Search", defaultValue: "figma" }) },
+      { caption: "date", tree: h("FilterPill.Date", { defaultValue: "30" }) },
+      { caption: "sort", tree: h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" }) },
+      { caption: "disabled", tree: h("FilterPill", { label: "Status", options: STATUSES, disabled: true }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -462,6 +526,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   panel: PANEL,
   calendar: CALENDAR,
   "date-picker": DATE_PICKER,
+  "filter-pill": FILTER_PILL,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -747,6 +812,37 @@ function DatePickerPlayground({ version }: { version: string }) {
   );
 }
 
+const FILTER_PILL_CONTROLS = {
+  kind: control.enum(["list", "search", "date", "sort"], { default: "list" }),
+  label: control.text("Status"),
+  multiple: control.boolean({ default: true, label: "Multiple (list)" }),
+  icon: control.boolean({ default: true }),
+  picked: control.boolean({ label: "Picked" }),
+  disabled: control.boolean(),
+};
+
+function FilterPillPlayground({ version }: { version: string }) {
+  const tree = (p: { kind: string; label: string; multiple: boolean; icon: boolean; picked: boolean; disabled: boolean }) => {
+    const disabled = p.disabled || undefined;
+    if (p.kind === "search") return h("FilterPill.Search", { label: p.label, defaultValue: p.picked ? "figma" : undefined, disabled });
+    if (p.kind === "date") return h("FilterPill.Date", { defaultValue: p.picked ? "30" : undefined, disabled });
+    if (p.kind === "sort") return h("FilterPill.Sort", { label: p.label, options: SORTS, defaultValue: p.picked ? "newest" : undefined, disabled });
+    return h("FilterPill", {
+      label: p.label,
+      icon: p.icon ? icon("CircleDashed") : undefined,
+      multiple: p.multiple || undefined,
+      options: STATUSES,
+      defaultValue: p.picked ? (p.multiple ? ["settled", "pending"] : "settled") : undefined,
+      disabled,
+    });
+  };
+  return (
+    <Playground title="Filter pill" controls={FILTER_PILL_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Filter pill playground" items={[{ tree: tree(p) }]} minHeight={260} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -759,6 +855,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   panel: PanelPlayground,
   calendar: CalendarPlayground,
   "date-picker": DatePickerPlayground,
+  "filter-pill": FilterPillPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

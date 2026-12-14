@@ -16,6 +16,7 @@ export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./compo
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Calendar, calendarStyles, type CalendarProps, type DateRange, type UnavailableDates } from "./components/calendar";
 export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } from "./components/date-picker";
+export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
 
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from

@@ -89,6 +89,9 @@ refs:
   - href: ./components/date-picker.dsds.yaml
     rel: file
     role: component
+  - href: ./components/filter-pill.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/icon-button.dsds.yaml
     rel: file
     role: component
