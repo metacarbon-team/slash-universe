@@ -11,6 +11,14 @@
           "Checkbox"
         ],
         "text": "A box to turn something on or off, with a label, a description and a mixed state."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "New component",
+          "New pattern"
+        ],
+        "text": "Guides to adding a component from Slash's v2 code, and a pattern made of the system's components."
       }
     ]
   },

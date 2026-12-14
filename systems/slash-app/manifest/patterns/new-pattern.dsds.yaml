@@ -1,0 +1,296 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: new-pattern
+    name: New pattern
+    description: A guide to adding a pattern to the system, a recurring layout made of its components, like Page header or Sidebar shell. It covers when something is a pattern, the parts it gets, its entry, its examples and its changeset. Claude follows the same guide. For a piece of UI with behavior of its own, follow New component instead.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      tags: [pattern]
+      origin:
+        method: generated
+        author: generated
+        note: >-
+          Written from Page header and Sidebar shell, the system's two patterns. Slash app's patterns differ from
+          Internal app's: they can have code, a compound of parts that lays out existing components, because a prototype
+          needs the same page frame on every screen.
+    sections:
+      # ---- Principles and concepts -----------------------------------------------------
+      - kind: definitions
+        context: slash.principles
+        for: all
+        title: Principles
+        description: The ideas behind the guidelines on this page.
+        items:
+          - term: Compose, don't invent
+            definition: A pattern arranges the system's components and tokens. Anything with behavior of its own, like a menu or a table, is a component first, and the pattern uses it.
+          - term: Follow Slash's pages
+            definition: "A pattern draws a layout Slash's product repeats, like the title row of its pages or its sidebar. Take it from Slash's code where it exists, like SidebarShellV2, or from Slash's pages and Figma where it doesn't."
+          - term: Code where screens repeat it
+            definition: "When every screen draws the same layout, the pattern gets parts in `src/patterns/`, so prototypes don't rebuild it by hand. When it's only an arrangement with rules, its entry is enough."
+          - term: Say how it differs
+            definition: Every pattern entry has an origin note that names what it came from in Slash's code or pages, and lists what changed.
+      - kind: definitions
+        context: terms
+        for: all
+        title: Concepts
+        description: Terms used throughout this guide.
+        items:
+          - term: Pattern
+            definition: "A recurring layout made of the system's components, like Page header or Sidebar shell. Its entry has `kind: entry` and `tags: [pattern]`, in `manifest/patterns/`."
+          - term: Pattern with code
+            definition: "A pattern whose parts are in `src/patterns/<name>.tsx`, like `PageHeader.Root` and `PageHeader.Title`, exported from the runtime. Its entry points at the file with a `rel: source` ref."
+          - term: Pattern without code
+            definition: "A pattern that's only an arrangement and its rules, like how a list and its detail panel work together. Screens compose the components themselves."
+          - term: Component
+            definition: A piece of UI with its own behavior, states and API. New component covers it.
+          - term: Uses
+            definition: "The entry's `uses`: the components and tokens the pattern is made of."
+
+      # ---- Anatomy -----------------------------------------------------------------------
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        description: "A pattern with code is spread across seven files in the repo; a pattern without code needs only the entry, the system file, the skill and the changeset. Here they are for Page header."
+        freeform:
+          - title: Files in the repo
+            body: |
+              ```text
+              slash-universe/
+              ├─ systems/slash-app/
+              │  ├─ src/patterns/page-header.tsx             source (with code only)
+              │  ├─ src/runtime.ts                           export (with code only)
+              │  ├─ manifest/patterns/page-header.dsds.yaml  entry
+              │  └─ manifest/slash-app.dsds.yaml             lists the entry
+              ├─ apps/universe/app/design-systems/slash-app/_review/
+              │  ├─ examples.tsx                             examples
+              │  └─ entry-page.tsx                           turns them on
+              ├─ .agents/skills/slash-app/SKILL.md           skill
+              └─ .changeset/<random-name>.md                 changeset
+              ```
+        items:
+          - term: source
+            definition: "`src/patterns/<name>.tsx`. The pattern's parts and their `tv()` styles, starting with a comment that says what it draws and shows it in use."
+          - term: export
+            definition: "`src/runtime.ts`, in the Patterns block. The pattern object, its styles and its prop types."
+          - term: entry
+            definition: "`manifest/patterns/<name>.dsds.yaml`, listed in the system file with `role: pattern`. Anatomy, guidelines, `uses`, the origin note, and a source ref."
+          - term: examples
+            definition: "`examples.tsx`. Canvases that show the pattern at full width, with real-looking content."
+          - term: skill
+            definition: "`.agents/skills/slash-app/SKILL.md`. One line under patterns, with its parts and main props."
+          - term: changeset
+            definition: "`.changeset/<random-name>.md`. A minor changeset that names the pattern."
+
+      # ---- Pattern or component --------------------------------------------------------
+      - kind: guidelines
+        framing: when-to-use
+        for: all
+        title: Pattern or component
+        description: "Check what you need before you build. If it has behavior of its own, it's a component. If it arranges components on a page, it's a pattern."
+        freeform:
+          - title: What to build
+            body: |
+              ```text
+              Does it have behavior, states or an API of its own?
+              ├─ Yes
+              │    → a component, New component       Checkbox, Menu, Table
+              └─ No, it arranges existing components
+                 ├─ Every screen draws it the same way
+                 │    → a pattern with code           Page header, Sidebar shell
+                 └─ Screens arrange it differently; it needs rules
+                      → a pattern without code        List with a detail panel
+              ```
+        items:
+          - id: components-first
+            level: must
+            statement: "Build a pattern only from components the system has. If it needs a piece that doesn't exist, like a menu, add that component first with New component."
+          - id: big-component-as-pattern
+            level: must-not
+            statement: Call something a pattern because it's large. If it has behavior of its own, like a table with sorting, it's a component.
+          - id: code-when-repeated
+            level: should
+            statement: Give a pattern code only when screens draw it the same way every time, like a page's title row. Otherwise write its entry alone and let screens compose the components.
+          - id: names
+            level: should
+            statement: "Name it for what it is on the page, like Page header or Sidebar shell, using Slash's name when its code has one, without `V2`."
+      - kind: guidelines
+        for: agent
+        title: Pattern or component
+        items:
+          - level: must
+            refines:
+              - to: new-pattern#components-first
+            statement: "Read the skill and `src/components/` first. If the pattern needs a component that's missing, stop and say so, and propose adding it with New component."
+
+      # ---- Source ------------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Source
+        description: "Read what the pattern comes from, then write it fresh. Slash's v2 molecules, like `sidebar-shell-v2`, are in slash-metacarbon under `src/vendor/web-components/components/molecules`; for a layout Slash's code doesn't have, take it from Slash's pages and Figma."
+        items:
+          - id: write-fresh
+            level: must-not
+            statement: Copy Slash's code or the old prototyping repo's. Read them for structure, then write the pattern fresh.
+          - id: origin
+            level: must
+            statement: "Say where it came from in the origin note: the Slash molecule, or the Slash pages it follows when Slash's code has none, then its drift."
+
+      # ---- Parts -------------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Parts
+        description: "A pattern with code is one object with named parts, like a component, but its parts lay out other components instead of adding behavior."
+        freeform:
+          - title: Page header's parts
+            body: |
+              ```text
+              PageHeader.Root        the title row, page padding, a rule under it (bordered)
+              ├─ PageHeader.Title    the icon tile and the page's h1 (icon)
+              └─ PageHeader.Actions  the page's buttons, the main one last
+              PageHeader.Toolbar     a row of its own for search and filters (right)
+              ```
+        items:
+          - id: namespaced-parts
+            level: must
+            statement: "Export one object with the parts on it, like `export const PageHeader = { Root, Title, Actions, Toolbar }`."
+          - id: slots-for-components
+            level: should
+            statement: "Leave places for components as parts or slots, like `PageHeader.Actions` for Buttons or Toolbar's `right`. Don't build a Button or an Input inside the pattern."
+          - id: layout-tokens
+            level: must
+            statement: "Lay it out with Slash's named spacing, like `px-page`, `px-panel` and `p-general-md`, and its tokens. Use Tailwind's 4px step only inside a part."
+          - id: adjustable
+            level: must
+            statement: "Accept `className` and `children` on every part. `className` is for layout, like a width."
+      - kind: guidelines
+        for: agent
+        title: Parts
+        items:
+          - level: must
+            statement: "Write the parts with `tv()` and `cn()` from `src/lib/tv.ts`, with a slot per part, and export the styles as `<name>Styles`. Start the file with `\"use client\";` and a comment that shows the pattern in use."
+          - level: should
+            statement: "Use Base UI's `useRender` and `mergeProps` for a part that renders as a link or another element, as `SidebarShell.Item` does."
+
+      # ---- Entry -------------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Entry
+        description: "A pattern's entry is like a component's, without code-level details: no traits, imports or spec tree are required, and it lists the components it uses."
+        freeform:
+          - title: Start of Page header's entry
+            body: |
+              ```yaml
+              - kind: entry
+                id: page-header
+                name: Page header
+                description: The top of a Slash page. An icon and the page's title on the left, its actions on the right.
+                metadata:
+                  status: { status: experimental }
+                  since: 0.1.0
+                  tags: [pattern]
+                  origin:
+                    method: reconstructed
+                    author: generated
+                    note: >-
+                      Slash's design system v2 has no page header; this follows its facelift pages' title row and
+                      toolbar. Drift: …
+                sections:
+                  - kind: definitions   # the anatomy, one term per part
+                  - kind: guidelines    # for all, then for agent
+                uses:
+                  - to: button
+                  - to: tabs
+                refs:
+                  - href: ../../src/patterns/page-header.tsx
+                    rel: source
+                    role: react
+              ```
+        items:
+          - level: must
+            statement: "Give the entry `kind: entry` and `tags: [pattern]`, an `id` in kebab case, a `name` in sentence case, and a `description` that says what it draws and where it goes."
+          - level: must
+            statement: "Write an anatomy, one term per part or region, with its tokens; guidelines for all, on when and how to use it; and guidelines for agents, with the JSX to write."
+          - level: must
+            statement: "List the components and tokens it's made of in `uses`."
+          - level: should
+            statement: "Add a `slash.spec-tree` when the pattern has variants or states of its own, like Sidebar shell's collapsed sidebar. It ends with Keyboard and Errors, like a component's."
+      - kind: guidelines
+        for: agent
+        title: Entry
+        items:
+          - level: must
+            statement: "Copy the header of `manifest/patterns/page-header.dsds.yaml`. For a pattern with code, add a ref to the source: `href: ../../src/patterns/<name>.tsx`, `rel: source`, `role: react`. ds:check fails on a file in `src/patterns/` without one."
+          - level: must
+            statement: "Add the file to `manifest/slash-app.dsds.yaml`'s `refs` with `rel: file` and `role: pattern`, after the components."
+          - level: must
+            statement: "Export a pattern with code from `src/runtime.ts`, in the Patterns block."
+
+      # ---- Examples ----------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Examples
+        description: "A pattern's page shows it at full width, with the components it uses, in frames that load the system's published version."
+        items:
+          - level: must
+            statement: Show the pattern as a screen would use it, with real-looking content, and each variant on a canvas of its own.
+          - level: must
+            statement: "Use Slash-like mock content, like an Action center, card requests and vendors. Never use real customer data."
+      - kind: guidelines
+        for: agent
+        title: Examples
+        items:
+          - level: must
+            statement: "Add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx` with `layout: \"fill\"`, and a `minHeight` when it's tall. Add it to `EXAMPLES` there, and its id to `EXAMPLES` in `_review/entry-page.tsx`."
+          - level: must
+            statement: "Add the pattern's line to `.agents/skills/slash-app/SKILL.md`, under patterns: its parts and main props."
+
+      # ---- Changeset ---------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Changeset
+        description: A changeset is a one-line changelog note, committed together with the change.
+        freeform:
+          - title: Command, run from the repo root
+            body: |
+              ```shell
+              pnpm changeset --minor @slash-universe/slash-app -m "Page header: The top of a Slash page, with its title, actions and a toolbar."
+              ```
+        items:
+          - level: must
+            statement: Add a minor changeset in the same commit as a new pattern. Start the line with the pattern's name.
+          - level: must-not
+            statement: "Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand."
+
+      # ---- Checklist ---------------------------------------------------------------------
+      - kind: steps
+        for: all
+        title: Checklist
+        description: Run these from the repo root, in order, before you commit.
+        ordered: true
+        items:
+          - title: "`pnpm ds:build`"
+            description: Regenerates the generated JSON, including the changelog page's pending lines.
+          - title: "`pnpm ds:check`"
+            description: Must pass. It validates every entry and link, and checks that the source is exported and has an entry.
+          - title: "`pnpm typecheck` and `pnpm lint`"
+            description: Both must pass.
+          - title: Review the page
+            description: "Open `/design-systems/slash-app/patterns/<id>` in a local run (`pnpm dev:keys`), and check it light and dark, at a narrow width, and with the keyboard alone."
+          - title: Commit
+            description: Commit the source, export, entry, system ref, examples, skill line, changeset and generated files together.
+    uses:
+      - to: page-header
+      - to: sidebar-shell
+      - to: space.page
+    refs:
+      - href: ../../../../.agents/skills/slash-app/SKILL.md
+        rel: relates-to
+        note: The skill points here for a new pattern.
+      - href: ./new-component.dsds.yaml
+        rel: relates-to
+        note: New component, for a piece of UI with behavior of its own.

@@ -109,7 +109,12 @@ A list with a detail panel and an approve action, in parts:
 
 ## Changing the system
 
-To add a component or pattern from Slash's v2 code, follow `.agents/skills/slash-app/new-component.md`, step by step: reading Slash's code in slash-metacarbon, mapping its classes, compound parts with `tv()` and `cn()`, the entry with its spec tree and origin note, the runtime export, the examples, the changeset and the checks. Checkbox is its worked example. For any change:
+Adding something new? Pick the guide for what it is, and follow it step by step:
+
+- A component, with behavior of its own, like Checkbox or Menu: New component, `manifest/patterns/new-component.dsds.yaml` (Patterns › New component in the design system space). It covers reading Slash's v2 code in slash-metacarbon, mapping its classes, compound parts with `tv()` and `cn()`, the entry with its spec tree and origin note, the runtime export, examples, the changeset and the checks.
+- A pattern, a layout made of components, like Page header or Sidebar shell: New pattern, `manifest/patterns/new-pattern.dsds.yaml`. It covers when a pattern gets code, its parts, its entry with `uses` and a source ref, examples and the changeset.
+
+For any change:
 
 1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section: branches are `label` + `items`, cases may link an `example` and a `check`, or be `none: true`. End with Keyboard and Errors; every trait value shows up as a case. Keep each entry's origin note current: what it came from in Slash's code, and how it differs.
 2. Write a new component with `tv()` and `cn()` from `src/lib/tv.ts`, as compound parts (`Thing.Root`, `Thing.Part`) with context where parts share variants, like Slash's v2 components. Export it from `src/runtime.ts`.
