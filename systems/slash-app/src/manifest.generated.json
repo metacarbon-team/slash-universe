@@ -1531,6 +1531,315 @@
       }
     },
     {
+      "path": "manifest/components/description-list.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: description-list\n    name: Description list\n    description: A record's details as label-value pairs, like a transaction's in its panel. Side by side or stacked; a value holds text, a badge or a link, and can have a copy button.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Description list in its UI kit, built from scratch, and the detail rows in Slash's transaction\n          panel. Drift: four parts, Root, Item, Label and Value, take children, in place of Slash's title, subtitle,\n          icon and slot parts and its Field shorthand; the label column is as wide as the widest label, and the equal\n          and fixed widths are left out; one size, body text, where Slash's has three, and its five row gaps are one,\n          8px, or 12px with dividers; labels are neutral normal, as in the transaction panel; every label and value\n          is at least 24px tall and centered in it, so text, badges and copy buttons line up, and a label stays at the\n          top of a value that wraps; long values wrap anywhere instead of overflowing; it's a real dl, with dt and dd;\n          DescriptionList.Copy is new as a part, a small copy button after the value, where the transaction panel\n          makes the value itself a button; clickable values and per-item sizes and directions are left out.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/description-list.tsx\n    imports:\n      - platform: react\n        code: import { DescriptionList } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: layout\n        name: Layout\n        description: Where each label sits against its value.\n        values:\n          - id: row\n            description: The default. Side by side, the labels in a column as wide as the widest, 16px before the values.\n          - id: stacked\n            description: Each label above its value, 2px apart. For a narrow space, or long values.\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Align\n        description: Where values sit, side by side.\n        values:\n          - id: start\n            description: The default. Values start after the label column.\n          - id: end\n            description: Values at the right edge, like a record's panel.\n      - kind: boolean\n        traitType: variant\n        id: dividers\n        name: Dividers\n        description: A subtle line between items, none after the last, and 12px above and below each instead of 8px.\n      - kind: boolean\n        traitType: variant\n        id: badgeValue\n        name: Badge value\n        description: A Badge as the value, like a status. It lines up with the label.\n      - kind: boolean\n        traitType: variant\n        id: linkValue\n        name: Link value\n        description: A link as the value, like the card a transaction was on.\n      - kind: boolean\n        traitType: variant\n        id: copy\n        name: Copy\n        description: DescriptionList.Copy after the value, a small copy button that shows a check for a moment once it has copied.\n      - kind: boolean\n        traitType: state\n        id: wrapping\n        name: Wrapping\n        description: A long value wraps, anywhere if it must; its label stays at the top.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Layout\n            items:\n              - { label: row, example: in-a-panel }\n              - { label: stacked, example: stacked }\n          - label: Align\n            items:\n              - { label: start, example: stacked }\n              - { label: end, example: in-a-panel }\n          - label: Values\n            items:\n              - { label: Badge value, example: in-a-panel }\n              - { label: Link value, example: in-a-panel }\n              - { label: Copy, example: in-a-panel }\n              - { label: Wrapping, example: wrapping }\n          - label: Options\n            items:\n              - { label: Dividers, example: in-a-panel }\n          - label: Keyboard\n            items:\n              - { label: Tab to a copy button or a link, example: in-a-panel }\n              - { label: Enter or Space copies, example: in-a-panel }\n          - label: Errors\n            items:\n              - { label: \"Copying where the clipboard is blocked still shows the check; the value stays on screen to select\", example: in-a-panel }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"DescriptionList.Root: a `dl`. Side by side, a grid of two columns, the labels' as wide as the widest, 16px apart; stacked, a column.\"\n          - term: item\n            definition: \"DescriptionList.Item: one pair, 8px above and below, none above the first or below the last. With dividers, 12px and a `border-neutral-subtle-default` line under it, except the last.\"\n          - term: label\n            definition: \"DescriptionList.Label: a `dt`, body regular, `text-neutral-normal-default`, at least 24px tall.\"\n          - term: value\n            definition: \"DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`, at least 24px tall; its pieces 4px apart.\"\n          - term: copy\n            definition: \"DescriptionList.Copy: a small ghost Icon button, 24px, with a copy icon, then a check for 1.5s.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: details\n            level: should\n            statement: Use a description list for one record's details, like in its panel. For many records, use a table.\n          - level: should\n            statement: Write labels as nouns in sentence case, like Transaction ID, and keep them short so the column stays narrow.\n          - level: should\n            statement: Use row, with values at the end and dividers, in a record's panel; stacked where the space is narrow or values are long, like an address.\n          - level: should\n            statement: Add a copy button to values people paste elsewhere, like ids, account and routing numbers.\n          - level: should\n            statement: Show a status as a Badge, and what a value points at, like a card, as a link.\n          - level: should-not\n            statement: Leave a value empty. Write None, or a dash, in `text-neutral-subtle-default`.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: description-list#details\n            statement: \"Write `<DescriptionList.Root>` with one `<DescriptionList.Item>` per pair, each holding a `<DescriptionList.Label>` and a `<DescriptionList.Value>`. Nothing else goes directly in the root.\"\n          - level: should\n            statement: \"In a panel, write `<DescriptionList.Root align=\\\"end\\\" dividers>`. Put `<DescriptionList.Copy value={id} label=\\\"Copy transaction ID\\\" />` inside the value, after its text.\"\n          - level: should\n            statement: \"Put a `<Badge>` or a `<Button variant=\\\"link-accent\\\">` straight in the value; it lines up with the label on its own.\"\n    uses:\n      - to: badge\n      - to: icon-button\n      - to: color.border.neutral.subtle.default\n      - to: color.content.neutral.normal.default\n      - to: color.content.neutral.prominent.default\n      - to: typography.body.regular\n      - to: typography.body.medium\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "description-list",
+            "name": "Description list",
+            "description": "A record's details as label-value pairs, like a transaction's in its panel. Side by side or stacked; a value holds text, a badge or a link, and can have a copy button.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Description list in its UI kit, built from scratch, and the detail rows in Slash's transaction panel. Drift: four parts, Root, Item, Label and Value, take children, in place of Slash's title, subtitle, icon and slot parts and its Field shorthand; the label column is as wide as the widest label, and the equal and fixed widths are left out; one size, body text, where Slash's has three, and its five row gaps are one, 8px, or 12px with dividers; labels are neutral normal, as in the transaction panel; every label and value is at least 24px tall and centered in it, so text, badges and copy buttons line up, and a label stays at the top of a value that wraps; long values wrap anywhere instead of overflowing; it's a real dl, with dt and dd; DescriptionList.Copy is new as a part, a small copy button after the value, where the transaction panel makes the value itself a button; clickable values and per-item sizes and directions are left out."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/description-list.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { DescriptionList } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "layout",
+                "name": "Layout",
+                "description": "Where each label sits against its value.",
+                "values": [
+                  {
+                    "id": "row",
+                    "description": "The default. Side by side, the labels in a column as wide as the widest, 16px before the values."
+                  },
+                  {
+                    "id": "stacked",
+                    "description": "Each label above its value, 2px apart. For a narrow space, or long values."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "align",
+                "name": "Align",
+                "description": "Where values sit, side by side.",
+                "values": [
+                  {
+                    "id": "start",
+                    "description": "The default. Values start after the label column."
+                  },
+                  {
+                    "id": "end",
+                    "description": "Values at the right edge, like a record's panel."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "dividers",
+                "name": "Dividers",
+                "description": "A subtle line between items, none after the last, and 12px above and below each instead of 8px."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "badgeValue",
+                "name": "Badge value",
+                "description": "A Badge as the value, like a status. It lines up with the label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "linkValue",
+                "name": "Link value",
+                "description": "A link as the value, like the card a transaction was on."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "copy",
+                "name": "Copy",
+                "description": "DescriptionList.Copy after the value, a small copy button that shows a check for a moment once it has copied."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "wrapping",
+                "name": "Wrapping",
+                "description": "A long value wraps, anywhere if it must; its label stays at the top."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Layout",
+                    "items": [
+                      {
+                        "label": "row",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "stacked",
+                        "example": "stacked"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Align",
+                    "items": [
+                      {
+                        "label": "start",
+                        "example": "stacked"
+                      },
+                      {
+                        "label": "end",
+                        "example": "in-a-panel"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Values",
+                    "items": [
+                      {
+                        "label": "Badge value",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "Link value",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "Copy",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "Wrapping",
+                        "example": "wrapping"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Options",
+                    "items": [
+                      {
+                        "label": "Dividers",
+                        "example": "in-a-panel"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to a copy button or a link",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "Enter or Space copies",
+                        "example": "in-a-panel"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "Copying where the clipboard is blocked still shows the check; the value stays on screen to select",
+                        "example": "in-a-panel"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "DescriptionList.Root: a `dl`. Side by side, a grid of two columns, the labels' as wide as the widest, 16px apart; stacked, a column."
+                  },
+                  {
+                    "term": "item",
+                    "definition": "DescriptionList.Item: one pair, 8px above and below, none above the first or below the last. With dividers, 12px and a `border-neutral-subtle-default` line under it, except the last."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "DescriptionList.Label: a `dt`, body regular, `text-neutral-normal-default`, at least 24px tall."
+                  },
+                  {
+                    "term": "value",
+                    "definition": "DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`, at least 24px tall; its pieces 4px apart."
+                  },
+                  {
+                    "term": "copy",
+                    "definition": "DescriptionList.Copy: a small ghost Icon button, 24px, with a copy icon, then a check for 1.5s."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "details",
+                    "level": "should",
+                    "statement": "Use a description list for one record's details, like in its panel. For many records, use a table."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write labels as nouns in sentence case, like Transaction ID, and keep them short so the column stays narrow."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use row, with values at the end and dividers, in a record's panel; stacked where the space is narrow or values are long, like an address."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Add a copy button to values people paste elsewhere, like ids, account and routing numbers."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show a status as a Badge, and what a value points at, like a card, as a link."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Leave a value empty. Write None, or a dash, in `text-neutral-subtle-default`."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "description-list#details"
+                      }
+                    ],
+                    "statement": "Write `<DescriptionList.Root>` with one `<DescriptionList.Item>` per pair, each holding a `<DescriptionList.Label>` and a `<DescriptionList.Value>`. Nothing else goes directly in the root."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "In a panel, write `<DescriptionList.Root align=\"end\" dividers>`. Put `<DescriptionList.Copy value={id} label=\"Copy transaction ID\" />` inside the value, after its text."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put a `<Badge>` or a `<Button variant=\"link-accent\">` straight in the value; it lines up with the label on its own."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "badge"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "color.border.neutral.subtle.default"
+              },
+              {
+                "to": "color.content.neutral.normal.default"
+              },
+              {
+                "to": "color.content.neutral.prominent.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.body.medium"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/icon-button.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action as an icon alone, in any Button variant. Always square, 24, 32 or 40px with a 14, 16 or 20px icon; its label is required, and a tooltip shows it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's icon-only buttons in its UI kit, built from scratch. Drift: the label is required and shows\n          as a tooltip on hover and focus, as Internal app's does. Sizes are sm, md and lg, Slash's small, medium and\n          large icon buttons.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Any Button variant; these are the ones that suit an icon.\n        values:\n          - id: ghost-neutral\n            description: The default. No fill until hovered, for row and toolbar actions.\n          - id: solid-neutral\n            description: Light and bordered, like the close button beside a panel.\n          - id: solid-cta\n            description: The main action, as an icon.\n          - id: solid-filter\n            description: A filter toggle in a toolbar.\n          - id: ghost-destructive\n            description: Removes or rejects, quietly.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A fixed square, never padding.\n        values:\n          - id: md\n            description: 32px with a 16px icon. The default.\n          - id: sm\n            description: 24px with a 14px icon. In rows, tags and fields.\n          - id: lg\n            description: 40px with a 20px icon.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: The label in a tooltip on hover and focus. On by default; off where it would cover what's beside it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring, and the tooltip.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: The spinner in place of the icon.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: ghost-neutral }\n              - { label: solid-neutral }\n              - { label: solid-cta }\n              - { label: solid-filter }\n              - { label: ghost-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n          - label: Options\n            items:\n              - { label: Tooltip }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square Button at its size.\n          - term: icon\n            definition: \"`icon={DotsThree}`, sized by the button.\"\n          - term: tooltip\n            definition: The label, on hover and focus, in a small floating surface.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: label-required\n            level: must\n            statement: Give every icon button a label that says what it does, like \"More actions\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon people know for the action, like an X to close or three dots for more.\n          - level: should-not\n            statement: Put the main action of a view behind an icon alone. Use a Button with a label.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#label-required\n            statement: \"Pass `icon` as the Phosphor component and `label` in words: `<IconButton icon={DotsThree} label=\\\"More actions\\\" />`.\"\n          - level: should\n            statement: \"To open something, render it as the trigger: `<Panel.Close render={<IconButton … />} />` passes the ref and props through.\"\n    uses:\n      - to: button\n      - to: size.icons.md\n",
       "doc": {
@@ -16213,7 +16522,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -16401,6 +16710,11 @@
           },
           {
             "href": "./components/progress.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/description-list.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

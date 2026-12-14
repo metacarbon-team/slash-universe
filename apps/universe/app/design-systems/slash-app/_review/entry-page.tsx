@@ -12,7 +12,7 @@ import { SlashExamples, SlashPlayground } from "./examples";
 // module, and this is read on the server.
 const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "badge", "input", "select", "tabs", "table", "panel"]);
 // Display and feedback: separator, spinner, avatar, progress, description list, entity icon.
-for (const id of ["separator", "spinner", "avatar", "progress"]) PLAYGROUNDS.add(id);
+for (const id of ["separator", "spinner", "avatar", "progress", "description-list"]) PLAYGROUNDS.add(id);
 const EXAMPLES = new Set([...PLAYGROUNDS]);
 
 /** The version the frames load: the one these entries are. */

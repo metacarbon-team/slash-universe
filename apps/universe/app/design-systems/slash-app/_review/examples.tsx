@@ -545,6 +545,60 @@ const PROGRESS: Canvas[] = [
   },
 ];
 
+const detail = (label: string, ...value: Tree[]) => h("DescriptionList.Item", null, h("DescriptionList.Label", null, label), h("DescriptionList.Value", null, ...value));
+const transactionDetails = (rootProps: Record<string, PropValue> | null) =>
+  h(
+    "DescriptionList.Root",
+    rootProps,
+    detail("Status", h("Badge", { color: "success" }, "Settled")),
+    detail("Transaction ID", "txn_8KQ2M4XR", h("DescriptionList.Copy", { value: "txn_8KQ2M4XR", label: "Copy transaction ID" })),
+    detail("Card", h("Button", { variant: "link-accent" }, "Operations card ••4821")),
+    detail("Merchant", "Figma"),
+    detail("Amount", "$14,250.00"),
+  );
+const vendorDetails = (rootProps: Record<string, PropValue> | null) =>
+  h(
+    "DescriptionList.Root",
+    rootProps,
+    detail("Vendor", "Northwind Office Supply"),
+    detail("Remit to", "1200 Harbor Blvd, Suite 400, Oakland, CA 94607"),
+    detail("Routing number", "021000021", h("DescriptionList.Copy", { value: "021000021", label: "Copy routing number" })),
+  );
+
+const DESCRIPTION_LIST: Canvas[] = [
+  {
+    id: "in-a-panel",
+    title: "In a panel",
+    description: "Side by side, values at the end, with dividers, like a transaction's panel. A status badge, a link to the card and a copy button line up with their labels.",
+    items: [{ width: 380, tree: transactionDetails({ align: "end", dividers: true }) }],
+  },
+  {
+    id: "stacked",
+    title: "Stacked and side by side",
+    description: "Stacked for a narrow space or long values; side by side with values after the label column.",
+    items: [
+      { caption: "stacked", width: 260, tree: vendorDetails({ layout: "stacked" }) },
+      { caption: "row · start", width: 380, tree: vendorDetails(null) },
+    ],
+  },
+  {
+    id: "wrapping",
+    title: "Wrapping",
+    description: "A long value wraps, anywhere if it must, and its label stays at the top.",
+    items: [
+      {
+        width: 300,
+        tree: h(
+          "DescriptionList.Root",
+          { dividers: true },
+          detail("Memo", "Team offsite in Lisbon: flights, hotel and two dinners for the design team"),
+          detail("Reference", "ACH-2026-12-14-0000918273645"),
+        ),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -559,6 +613,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   spinner: SPINNER,
   avatar: AVATAR,
   progress: PROGRESS,
+  "description-list": DESCRIPTION_LIST,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -868,6 +923,22 @@ function ProgressPlayground({ version }: { version: string }) {
   );
 }
 
+const DESCRIPTION_LIST_CONTROLS = {
+  layout: control.enum(["row", "stacked"], { default: "row" }),
+  align: control.enum(["start", "end"], { default: "end" }),
+  dividers: control.boolean({ default: true }),
+};
+
+function DescriptionListPlayground({ version }: { version: string }) {
+  const tree = (p: { layout: string; align: string; dividers: boolean }) =>
+    transactionDetails({ layout: p.layout === "row" ? undefined : p.layout, align: p.align === "start" ? undefined : p.align, dividers: p.dividers || undefined });
+  return (
+    <Playground title="Description list" controls={DESCRIPTION_LIST_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Description list playground" items={[{ tree: tree(p), width: 380 }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -882,6 +953,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   spinner: SpinnerPlayground,
   avatar: AvatarPlayground,
   progress: ProgressPlayground,
+  "description-list": DescriptionListPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

@@ -64,6 +64,8 @@ display     Badge (type filled · outlined · counter; color neutral accent info
             Avatar (name required: initials and accessible name; src for a photo or logo, icon={Bank} for a
             thing; size xs 20 · sm 24 · md 32 · lg 40 · xl 48 · 2xl 56; color only for a state) /
             Avatar.Group (size, max: overlaps, then +N)
+            DescriptionList.Root (layout row · stacked; align start · end; dividers) / Item / Label /
+            Value / Copy (value, label); in a panel align="end" dividers; a Badge or link goes in a Value
 feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
             aria-hidden beside text; in a button use Button's loading instead)
             Progress.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;

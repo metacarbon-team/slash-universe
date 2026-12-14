@@ -116,6 +116,9 @@ refs:
   - href: ./components/progress.dsds.yaml
     rel: file
     role: component
+  - href: ./components/description-list.dsds.yaml
+    rel: file
+    role: component
   - href: ./patterns/new-component.dsds.yaml
     rel: file
     role: pattern
