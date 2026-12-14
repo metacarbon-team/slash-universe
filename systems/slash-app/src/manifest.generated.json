@@ -15885,7 +15885,7 @@
     },
     {
       "path": "manifest/patterns/new-component.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: entry\n    id: new-component\n    name: New component\n    description: A guide to adding a component to the system, from picking it to committing it. Start with the principles and concepts. Each section after them covers one step, with its guidelines. Claude follows the same guide. For a layout made of components, like a page header, follow New pattern instead.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: >-\n          Written while adding Checkbox, with Tag, Input and Select as the models. It follows the shape of Internal app's\n          New component guide; the steps differ where Slash app does: components follow Slash's design, parts are\n          namespaced, the class names are Slash's, and every entry says what it follows and how it differs.\n    sections:\n      # ---- Principles and concepts -----------------------------------------------------\n      - kind: definitions\n        context: slash.principles\n        for: all\n        title: Principles\n        description: The ideas behind the guidelines on this page.\n        items:\n          - term: Look like Slash\n            definition: \"Every component follows Slash's design: its UI kit and Styleguide in Figma, and its product's screens. A prototype built with this system should look like Slash's product.\"\n          - term: Build from scratch\n            definition: This system is our own. Write each component fresh, on Base UI and this system's tokens. Never copy code from the old prototyping repo.\n          - term: Build on primitives\n            definition: Base UI handles keyboard interaction, focus and screen reader support, and it's well tested. We add the styling and leave its behavior as it is.\n          - term: Compose with parts\n            definition: \"A compound component is one object with named parts, like `Checkbox.Root` and `Checkbox.Control`. Parts that share a size or a state get it from the root, through a context.\"\n          - term: Say what it follows\n            definition: Every entry has an origin note that names the design it follows and lists where it differs. Reviewers read it to see what's new.\n          - term: Document as you build\n            definition: A component ships with its entry, examples and changeset in the same commit. Claude reads the entry before it builds with the component.\n      - kind: definitions\n        context: terms\n        for: all\n        title: Concepts\n        description: Terms used throughout this guide.\n        items:\n          - term: Component\n            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Select or Tag. Its entry is in `manifest/components/`.\n          - term: Pattern\n            definition: \"A recurring layout made of the system's components, like Page header or Sidebar shell. It can have code of its own, but no behavior of its own. Its entry is in `manifest/patterns/`, and New pattern covers it.\"\n          - term: Reference\n            definition: \"The design a component follows: a frame in Slash's UI kit or Styleguide in Figma, or a Slash screen. The system entry links both Figma files.\"\n          - term: Primitive\n            definition: \"An unstyled component from Base UI, like `Checkbox` or `Select`. It provides the behavior.\"\n          - term: Part\n            definition: \"One piece of a compound component that you place in JSX, like `Select.Trigger` or `Select.Item`.\"\n          - term: Variant\n            definition: \"A predefined style, set with a prop, like Button's `variant=\\\"solid-cta\\\"` or Tag's `color=\\\"warning\\\"`. Variant names follow Slash's design.\"\n          - term: State\n            definition: How a component looks in response to interaction or status, like hover, focus, disabled, checked or error.\n          - term: Origin note\n            definition: \"The entry's `metadata.origin.note`: the design the component follows, then its drift.\"\n          - term: Drift\n            definition: Every way the component differs from its reference, like a merged part, a state the design doesn't show, or a variant left out, and what isn't here yet.\n          - term: Spec tree\n            definition: \"Every case a component must support, organized as a tree that ends with Keyboard and Errors. Each case links to the example that shows it.\"\n          - term: Canvas\n            definition: A live example on a component's page, rendered in a frame that loads the system's published version.\n          - term: Changeset\n            definition: A one-line changelog note, committed together with the change.\n\n      # ---- Anatomy -----------------------------------------------------------------------\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        description: A component is spread across seven files in the repo, and it's complete only when all seven are in place. Here they are for Checkbox.\n        freeform:\n          - title: Files in the repo\n            body: |\n              ```text\n              slash-universe/\n              ├─ systems/slash-app/\n              │  ├─ src/components/checkbox.tsx              source\n              │  ├─ src/runtime.ts                           export\n              │  ├─ manifest/components/checkbox.dsds.yaml   entry\n              │  └─ manifest/slash-app.dsds.yaml             lists the entry\n              ├─ apps/universe/app/design-systems/slash-app/_review/\n              │  ├─ examples.tsx                             examples and playground\n              │  └─ entry-page.tsx                           turns them on\n              ├─ .agents/skills/slash-app/SKILL.md           skill\n              └─ .changeset/<random-name>.md                 changeset\n              ```\n        items:\n          - term: source\n            definition: \"`src/components/<name>.tsx`. The parts and their `tv()` styles, in one file, starting with a comment that says what the component is and shows it in use.\"\n          - term: export\n            definition: \"`src/runtime.ts`. The component object, its styles and its prop types. Prototypes import them from the published `runtime.js`.\"\n          - term: entry\n            definition: \"`manifest/components/<name>.dsds.yaml`, listed in the system file. Traits, spec tree, anatomy, guidelines, and the origin note.\"\n          - term: examples\n            definition: \"`examples.tsx`. The canvases on the component's page, written as data, and a playground. `entry-page.tsx` lists which entries have them.\"\n          - term: skill\n            definition: \"`.agents/skills/slash-app/SKILL.md`. One line under the component's group, with its parts and main props.\"\n          - term: changeset\n            definition: \"`.changeset/<random-name>.md`. A minor changeset that names the component.\"\n\n      # ---- Pick it -----------------------------------------------------------------------\n      - kind: guidelines\n        framing: when-to-use\n        for: all\n        title: Pick the component\n        description: \"Check what you need before you build. Most requests turn out to be a variant of an existing component. The rest are a new component, or a pattern.\"\n        freeform:\n          - title: What to build\n            body: |\n              ```text\n              Does a Slash app component already do the job?\n              ├─ Yes, but it needs a different style\n              │    → a variant of that component      Tag type=\"counter\"\n              └─ No\n                 ├─ It has behavior, states or an API of its own\n                 │    → a component, this guide       Checkbox, Tooltip, Menu\n                 └─ It arranges existing components on a page\n                      → a pattern, New pattern        Page header, Sidebar shell\n              ```\n        items:\n          - id: reference-first\n            level: must\n            statement: Start from a reference, a frame in Slash's UI kit or Styleguide, or a Slash screen. Without one, ask for one before you build.\n          - id: variant-first\n            level: should\n            statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.\n          - id: big-component-as-pattern\n            level: must-not\n            statement: Call something a pattern because it's large. If it has behavior of its own, like a table or a menu, it's a component.\n          - id: names\n            level: should\n            statement: \"Use the name Slash's design uses. If it has none, use the common one shadcn/ui and Base UI use, like Checkbox, Tooltip or Toast.\"\n      - kind: guidelines\n        for: agent\n        title: Pick the component\n        items:\n          - level: must\n            refines:\n              - to: new-component#variant-first\n            statement: \"Read the skill and search `src/components/` first. If an existing component nearly fits, propose a variant and ask.\"\n          - level: must\n            refines:\n              - to: new-component#reference-first\n            statement: \"Ask for the reference's Figma link if the request doesn't give one. Read it with Figma's tools: a screenshot for the look, and the design context and variables for exact values.\"\n\n      # ---- Reference ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Read the reference\n        description: \"Go through the reference and write down four things: the parts, the variants and sizes, the states, and what Base UI part gives it its behavior.\"\n        items:\n          - id: every-case\n            level: must\n            statement: Find every variant, size and state the reference shows, like hover, focus, disabled, checked or error. They become the entry's traits and spec tree.\n          - id: missing-states\n            level: should\n            statement: \"Fill in the states the reference leaves out, like focus or disabled, the way the system's other components draw them, and say so in the drift note.\"\n          - id: primitive\n            level: must\n            statement: \"Build on the Base UI part with the behavior you need, from `@base-ui/react`, at the version pinned in the system's `package.json`. Use a plain element only when there's no behavior, like a divider.\"\n          - id: write-fresh\n            level: must-not\n            statement: Copy code from the old prototyping repo, or anywhere else. Write the component fresh.\n      - kind: guidelines\n        for: agent\n        title: Read the reference\n        items:\n          - level: must\n            refines:\n              - to: new-component#primitive\n            statement: \"Read the primitive's types in `systems/slash-app/node_modules/@base-ui/react/<name>/` for the props and data attributes this version has, before you use them. Import it as `Base`: `import { Checkbox as Base } from \\\"@base-ui/react/checkbox\\\"`.\"\n\n      # ---- Classes -----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Classes and tokens\n        description: \"Every value in the reference maps to one of this system's tokens. Only this system's tokens exist as utilities: Tailwind's palette, type scale, radii and shadows are off.\"\n        freeform:\n          - title: From a value in Figma to a class\n            body: |\n              ```text\n              In the reference                    Slash app\n              a fill, text or border color        bg-, text-, border-{family}-{emphasis}-{state}   bg-neutral-subtle-default\n              an icon color                       fill-icon-{family}-{emphasis}-{state}\n              a text style                        typography-{group}-{variant}                     typography-body-regular\n              a corner radius                     rounded-{2xs xs sm md lg xl}                     4px is rounded-xs\n              a shadow                            shadow-{sm md lg}\n              an icon                             a Phosphor icon, size-icons-{xs sm md}\n              spacing                             Tailwind's 4px step, from the scale              px-2 gap-1 h-8\n              keyboard focus                      focusRing from src/lib/styles.ts\n              ```\n        items:\n          - id: tokens-only\n            level: must\n            statement: \"Use only this system's utilities, listed in the skill. Find a value's token by the Figma variable it uses.\"\n          - id: no-raw-values\n            level: must-not\n            statement: Write a hex value, an oklch() value, a palette variable or a raw palette class. If no token fits, ask before adding one.\n          - id: shared-classes\n            level: should\n            statement: \"Reuse the shared class lists in `src/lib/styles.ts`: `focusRing`, `floating` for popups, `popupMotion` and `hoverMotion`.\"\n\n      # ---- Parts and props ---------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Parts and props\n        description: \"Write the component as one object with named parts. A component with one element and no parts is a plain function, like Tag.\"\n        freeform:\n          - title: Checkbox's parts\n            body: |\n              ```text\n              Checkbox.Root          the row: a label that toggles the box, gives ids and disabled to its parts\n              ├─ Checkbox.Control    the box: Base UI's Checkbox, checked, defaultChecked, indeterminate\n              ├─ Checkbox.Label      what it turns on\n              └─ Checkbox.Description  a line under the label\n              ```\n        items:\n          - id: namespaced-parts\n            level: must\n            statement: \"Export one object with the parts on it: `export const Checkbox = { Root, Control, Label, Description }`. Don't export the parts as `CheckboxRoot`.\"\n          - id: part-names\n            level: should\n            statement: \"Reuse the system's part names, so every component reads the same way: `Root`, `Trigger`, `Content`, `Item`, `Group`, `Separator`, `Header`, `Body`, `Footer`.\"\n          - id: prop-names\n            level: should\n            statement: \"Reuse the system's prop names: `variant`, `size`, `validationState`, `isSelected`, `leftSlot` and `rightSlot`, as Button, Input and Tag use them.\"\n          - id: context\n            level: should\n            statement: \"Share a size, a state or an id through a context from `Root`, as Input and Checkbox do. A prop on a part wins over the context.\"\n          - id: adjustable\n            level: must\n            statement: \"Accept `className` on every part, and `children` wherever there's content. `className` is for layout, never for colors, heights or text styles.\"\n      - kind: guidelines\n        for: agent\n        title: Parts and props\n        items:\n          - level: must\n            statement: \"Start the file with `\\\"use client\\\";` and a comment: what the component is for, and its parts in use, as `tag.tsx` and `input.tsx` do.\"\n          - level: should\n            statement: \"Base a part's props on its primitive's, minus what the system controls: `Omit<ComponentPropsWithoutRef<typeof Base.Root>, \\\"className\\\"> & { className?: string }`. Export the type as `<Name><Part>Props`.\"\n\n      # ---- Variants and states -----------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Variants and states\n        description: \"All of a component's styles are in one `tv()` call, with a slot per part. States key off the primitive's data attributes.\"\n        items:\n          - id: tv-cn\n            level: must\n            statement: \"Write styles with `tv()` and join classes with `cn()`, both from `src/lib/tv.ts`. They merge classes with this system's rules, so a later text style or size replaces an earlier one.\"\n          - id: data-attributes\n            level: must\n            statement: \"Style states with the primitive's data attributes, like `data-checked`, `data-disabled` and `data-highlighted`. Base UI renders some parts as a `<span>`, where `:disabled` never matches.\"\n          - id: color-is-state\n            level: must\n            statement: Use a color family only for what it means. Neutral for most UI, accent (gold) for the brand and what's picked, and info, success, warning and danger for states.\n          - id: hover\n            level: should\n            statement: \"Make hover instant and leaving ease out over 100ms: `transition-colors duration-100 ease-out hover:transition-none`.\"\n      - kind: guidelines\n        for: agent\n        title: Variants and states\n        items:\n          - level: must\n            refines:\n              - to: new-component#tv-cn\n            statement: \"Export the styles as `<name>Styles`. Apply a part's `className` last with `s.slot({ className })`. Set `defaultVariants` in `tv()`, not as default props.\"\n          - level: should\n            statement: \"Check dark mode: put `data-theme=\\\"dark\\\"` on a container and the same classes flip. Use `dark:` only where the reference's dark version differs.\"\n\n      # ---- Accessibility -----------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Accessibility\n        description: Every component must work with a keyboard and a screen reader. Base UI provides most of this. The rest is mostly about names.\n        tags: [accessibility]\n        items:\n          - id: names\n            level: must\n            statement: \"Give every control an accessible name: a label part, or an `aria-label` when it stands alone, like a checkbox in a table row.\"\n            tags: [accessibility]\n          - id: span-label\n            level: must\n            statement: \"Name a Base UI part that renders a `<span role=\\\"checkbox\\\">`, a switch or a radio through ids. A wrapping `<label>` makes clicks work, but it only names the part's hidden input. Give the label part an id from `Root`, and set `aria-labelledby` on the control, as Checkbox does.\"\n            tags: [accessibility]\n          - id: keyboard\n            level: must\n            statement: \"Make every interaction work with the keyboard alone, and list the keys in the Keyboard branch of the spec tree.\"\n            tags: [accessibility]\n          - id: focus\n            level: must\n            statement: \"Show keyboard focus with `focusRing`, Slash's 2px gold ring, 1px out, for keyboard focus only.\"\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: Accessibility\n        tags: [accessibility]\n        items:\n          - level: must\n            refines:\n              - to: new-component#span-label\n            statement: \"Check the name in the browser: read the control's `aria-labelledby` and make sure it points at its label's text.\"\n          - level: must\n            statement: \"Mark decorative icons `aria-hidden`, and keep the roles and keyboard handling Base UI provides.\"\n\n      # ---- Entry -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Entry\n        description: \"An entry is a component's documentation, stored as data. Its page is generated from it, Claude reads it before using the component, and `pnpm ds:check` validates it.\"\n        freeform:\n          - title: Start of an entry\n            body: |\n              ```yaml\n              - kind: component\n                id: checkbox\n                name: Checkbox\n                description: A box to turn something on or off, like a setting or a row to act on.\n                metadata:\n                  status: { status: experimental }\n                  since: 0.2.0\n                  group: form\n                  tags: [component]\n                  origin:\n                    method: reconstructed\n                    author: generated\n                    note: >-\n                      Follows <the reference>, built from scratch on Base UI's Checkbox. Drift: <how it differs>,\n                      and <what isn't here yet>.\n                sections:\n                  - kind: slash.spec-tree\n                    items:\n                      - label: Checked\n                        items:\n                          - { label: unchecked, example: states }\n                      - label: Keyboard\n                        items:\n                          - { label: Tab to the box, example: labels }\n                      - label: Errors\n                        items:\n                          - { label: None, none: true }\n              ```\n        items:\n          - id: origin\n            level: must\n            statement: \"Write the origin note in one paragraph: the reference it follows, like a frame in the UI kit, then \\\"Drift:\\\" and every way it differs, then what isn't here yet.\"\n          - id: traits\n            level: must\n            statement: \"List every variant as an `enum` trait, with a description for each value, and every option and state as a `boolean` trait.\"\n          - id: spec-tree\n            level: must\n            statement: \"Write a `slash.spec-tree` section with every enum value, by its id, and every boolean trait, by its name, as cases. End with Keyboard and Errors, and write `{ label: None, none: true }` when nothing applies.\"\n          - id: example-links\n            level: should\n            statement: \"Link each case to the canvas that shows it with `example:`, the canvas's id without `example-`.\"\n          - level: must\n            statement: \"Write an anatomy, one term per part with its tokens; guidelines for all, on when and how to use it; and guidelines for agents, with the JSX to write. Give the key rule an `id` and refine it.\"\n      - kind: guidelines\n        for: agent\n        title: Entry\n        items:\n          - level: must\n            statement: \"Copy the header of an existing entry: the schema comment, `schemaVersion: 0.23.1` and `name: Slash app`. Point `sourceFiles` at the source file, and `imports` at `import { Name } from \\\"@slash-universe/slash-app\\\"`.\"\n          - level: must\n            statement: \"Add the file to `manifest/slash-app.dsds.yaml`'s `refs` with `rel: file` and `role: component`, in alphabetical order.\"\n          - level: should\n            statement: \"Link the reference in the entry's `refs`, like `href: <the Figma frame's link>` with `rel: relates-to`.\"\n          - level: must\n            statement: \"Set `since` to the next version: the current version with the bump this changeset makes.\"\n\n      # ---- Examples ----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Examples\n        description: \"A component's page shows it live, in frames that load the system's published version. Write the canvases as data, not JSX.\"\n        freeform:\n          - title: A canvas in examples.tsx\n            body: |\n              ```tsx\n              {\n                id: \"states\",\n                title: \"States\",\n                description: \"Off, on and mixed, each also disabled.\",\n                items: [\n                  { caption: \"checked\", tree: h(\"Checkbox.Control\", { \"aria-label\": \"Checked\", defaultChecked: true }) },\n                ],\n              }\n              ```\n        items:\n          - level: must\n            statement: \"Show every branch of the spec tree that can be shown on a canvas, with a title, a one-sentence description and captions.\"\n          - level: should\n            statement: Add a playground when the component has props worth exploring.\n          - level: must\n            statement: \"Use Slash-like mock content, like card requests, bills, vendors and amounts. Never use real customer data.\"\n      - kind: guidelines\n        for: agent\n        title: Examples\n        items:\n          - level: must\n            statement: \"Add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx` and add it to `EXAMPLES`. Write trees with `h(\\\"Checkbox.Root\\\", props, …children)`, `icon(\\\"Check\\\")` for an icon prop, and `wait(ms)` or `noop()` for a handler.\"\n          - level: should\n            statement: \"For a playground, add `<NAME>_CONTROLS` and a `<Name>Playground`, leave props out at their defaults, and add it to `PLAYGROUNDS`. Then add the id to `PLAYGROUNDS` in `_review/entry-page.tsx`, or to `EXAMPLES` there for examples only.\"\n          - level: must\n            statement: \"Add the component's line to `.agents/skills/slash-app/SKILL.md`, under its group: its parts, its main props and values, and the one thing people get wrong.\"\n\n      # ---- Changeset ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Changeset\n        description: A changeset is a one-line changelog note, committed together with the change.\n        freeform:\n          - title: Command, run from the repo root\n            body: |\n              ```shell\n              pnpm changeset --minor @slash-universe/slash-app -m \"Checkbox: A box to turn something on or off, with a label, a description and a mixed state.\"\n              ```\n        items:\n          - level: must\n            statement: Add a minor changeset in the same commit as a new component. Start the line with the component's name.\n          - level: must-not\n            statement: \"Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand.\"\n\n      # ---- Checklist ---------------------------------------------------------------------\n      - kind: steps\n        for: all\n        title: Checklist\n        description: Run these from the repo root, in order, before you commit.\n        ordered: true\n        items:\n          - title: \"`pnpm ds:build`\"\n            description: Regenerates the generated JSON, including the changelog page's pending lines.\n          - title: \"`pnpm ds:check`\"\n            description: Must pass. It validates every entry and link, checks that the spec tree covers every trait and ends with Keyboard and Errors, and checks that the source is exported and has an entry.\n          - title: \"`pnpm typecheck` and `pnpm lint`\"\n            description: Both must pass.\n          - title: Review the page\n            description: \"Open `/design-systems/slash-app/components/<id>` in a local run (`pnpm dev:keys`). Check every canvas against the reference, light and dark, hover, Tab and Space, and the origin note.\"\n          - title: Commit\n            description: Commit the source, export, entry, system ref, examples, skill line, changeset and generated files together.\n    uses:\n      - to: checkbox\n      - to: tag\n      - to: input\n      - to: select\n      - to: color.focus\n    refs:\n      - href: ../../../../.agents/skills/slash-app/SKILL.md\n        rel: relates-to\n        note: The skill points here for a new component.\n      - href: ./new-pattern.dsds.yaml\n        rel: relates-to\n        note: New pattern, for a layout made of components.\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: entry\n    id: new-component\n    name: New component\n    description: A guide to adding a component to the system, from picking it to committing it. Start with the principles and concepts. Each section after them covers one step, with its guidelines. Claude follows the same guide. For a layout made of components, like a page header, follow New pattern instead.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: >-\n          Written while adding Checkbox, with Tag, Input and Select as the models. It follows the shape of Internal app's\n          New component guide; the steps differ where Slash app does: components follow Slash's design, parts are\n          namespaced, the class names are Slash's, and every entry says what it follows and how it differs.\n    sections:\n      # ---- Principles and concepts -----------------------------------------------------\n      - kind: definitions\n        context: slash.principles\n        for: all\n        title: Principles\n        description: The ideas behind the guidelines on this page.\n        items:\n          - term: Look like Slash\n            definition: \"Every component follows Slash's design: its UI kit and Styleguide in Figma, and its product's screens. A prototype built with this system should look like Slash's product.\"\n          - term: Build from scratch\n            definition: This system is our own. Write each component fresh, on Base UI and this system's tokens. Never copy code from the old prototyping repo.\n          - term: Build on primitives\n            definition: Base UI handles keyboard interaction, focus and screen reader support, and it's well tested. We add the styling and leave its behavior as it is.\n          - term: Compose with parts\n            definition: \"A compound component is one object with named parts, like `Checkbox.Root` and `Checkbox.Control`. Parts that share a size or a state get it from the root, through a context.\"\n          - term: Say what it follows\n            definition: Every entry has an origin note that names the design it follows and lists where it differs. Reviewers read it to see what's new.\n          - term: Document as you build\n            definition: A component ships with its entry, examples and changeset in the same commit. Claude reads the entry before it builds with the component.\n      - kind: definitions\n        context: terms\n        for: all\n        title: Concepts\n        description: Terms used throughout this guide.\n        items:\n          - term: Component\n            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Select or Tag. Its entry is in `manifest/components/`.\n          - term: Pattern\n            definition: \"How the system's components answer a situation screens keep meeting, like a creation flow. It has no code of its own, only an entry in `manifest/patterns/`, and New pattern covers it.\"\n          - term: Reference\n            definition: \"The design a component follows: a frame in Slash's UI kit or Styleguide in Figma, or a Slash screen. The system entry links both Figma files.\"\n          - term: Primitive\n            definition: \"An unstyled component from Base UI, like `Checkbox` or `Select`. It provides the behavior.\"\n          - term: Part\n            definition: \"One piece of a compound component that you place in JSX, like `Select.Trigger` or `Select.Item`.\"\n          - term: Variant\n            definition: \"A predefined style, set with a prop, like Button's `variant=\\\"solid-cta\\\"` or Tag's `color=\\\"warning\\\"`. Variant names follow Slash's design.\"\n          - term: State\n            definition: How a component looks in response to interaction or status, like hover, focus, disabled, checked or error.\n          - term: Origin note\n            definition: \"The entry's `metadata.origin.note`: the design the component follows, then its drift.\"\n          - term: Drift\n            definition: Every way the component differs from its reference, like a merged part, a state the design doesn't show, or a variant left out, and what isn't here yet.\n          - term: Spec tree\n            definition: \"Every case a component must support, organized as a tree that ends with Keyboard and Errors. Each case links to the example that shows it.\"\n          - term: Canvas\n            definition: A live example on a component's page, rendered in a frame that loads the system's published version.\n          - term: Changeset\n            definition: A one-line changelog note, committed together with the change.\n\n      # ---- Anatomy -----------------------------------------------------------------------\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        description: A component is spread across seven files in the repo, and it's complete only when all seven are in place. Here they are for Checkbox.\n        freeform:\n          - title: Files in the repo\n            body: |\n              ```text\n              slash-universe/\n              ├─ systems/slash-app/\n              │  ├─ src/components/checkbox.tsx              source\n              │  ├─ src/runtime.ts                           export\n              │  ├─ manifest/components/checkbox.dsds.yaml   entry\n              │  └─ manifest/slash-app.dsds.yaml             lists the entry\n              ├─ apps/universe/app/design-systems/slash-app/_review/\n              │  ├─ examples.tsx                             examples and playground\n              │  └─ entry-page.tsx                           turns them on\n              ├─ .agents/skills/slash-app/SKILL.md           skill\n              └─ .changeset/<random-name>.md                 changeset\n              ```\n        items:\n          - term: source\n            definition: \"`src/components/<name>.tsx`. The parts and their `tv()` styles, in one file, starting with a comment that says what the component is and shows it in use.\"\n          - term: export\n            definition: \"`src/runtime.ts`. The component object, its styles and its prop types. Prototypes import them from the published `runtime.js`.\"\n          - term: entry\n            definition: \"`manifest/components/<name>.dsds.yaml`, listed in the system file. Traits, spec tree, anatomy, guidelines, and the origin note.\"\n          - term: examples\n            definition: \"`examples.tsx`. The canvases on the component's page, written as data, and a playground. `entry-page.tsx` lists which entries have them.\"\n          - term: skill\n            definition: \"`.agents/skills/slash-app/SKILL.md`. One line under the component's group, with its parts and main props.\"\n          - term: changeset\n            definition: \"`.changeset/<random-name>.md`. A minor changeset that names the component.\"\n\n      # ---- Pick it -----------------------------------------------------------------------\n      - kind: guidelines\n        framing: when-to-use\n        for: all\n        title: Pick the component\n        description: \"Check what you need before you build. Most requests turn out to be a variant of an existing component. The rest are a new component, or a pattern.\"\n        freeform:\n          - title: What to build\n            body: |\n              ```text\n              Does a Slash app component already do the job?\n              ├─ Yes, but it needs a different style\n              │    → a variant of that component      Tag type=\"counter\"\n              └─ No\n                 ├─ It has behavior, states, an API or code of its own\n                 │    → a component, this guide       Checkbox, Tooltip, Menu\n                 └─ It's a rule for using existing components the same way\n                      → a pattern, New pattern        Creation flow\n              ```\n        items:\n          - id: reference-first\n            level: must\n            statement: Start from a reference, a frame in Slash's UI kit or Styleguide, or a Slash screen. Without one, ask for one before you build.\n          - id: variant-first\n            level: should\n            statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.\n          - id: big-component-as-pattern\n            level: must-not\n            statement: Call something a pattern because it's large or lays out a page. If it has code of its own, like a table, a menu or a page's title row, it's a component.\n          - id: names\n            level: should\n            statement: \"Use the name Slash's design uses. If it has none, use the common one shadcn/ui and Base UI use, like Checkbox, Tooltip or Toast.\"\n      - kind: guidelines\n        for: agent\n        title: Pick the component\n        items:\n          - level: must\n            refines:\n              - to: new-component#variant-first\n            statement: \"Read the skill and search `src/components/` first. If an existing component nearly fits, propose a variant and ask.\"\n          - level: must\n            refines:\n              - to: new-component#reference-first\n            statement: \"Ask for the reference's Figma link if the request doesn't give one. Read it with Figma's tools: a screenshot for the look, and the design context and variables for exact values.\"\n\n      # ---- Reference ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Read the reference\n        description: \"Go through the reference and write down four things: the parts, the variants and sizes, the states, and what Base UI part gives it its behavior.\"\n        items:\n          - id: every-case\n            level: must\n            statement: Find every variant, size and state the reference shows, like hover, focus, disabled, checked or error. They become the entry's traits and spec tree.\n          - id: missing-states\n            level: should\n            statement: \"Fill in the states the reference leaves out, like focus or disabled, the way the system's other components draw them, and say so in the drift note.\"\n          - id: primitive\n            level: must\n            statement: \"Build on the Base UI part with the behavior you need, from `@base-ui/react`, at the version pinned in the system's `package.json`. Use a plain element only when there's no behavior, like a divider.\"\n          - id: write-fresh\n            level: must-not\n            statement: Copy code from the old prototyping repo, or anywhere else. Write the component fresh.\n      - kind: guidelines\n        for: agent\n        title: Read the reference\n        items:\n          - level: must\n            refines:\n              - to: new-component#primitive\n            statement: \"Read the primitive's types in `systems/slash-app/node_modules/@base-ui/react/<name>/` for the props and data attributes this version has, before you use them. Import it as `Base`: `import { Checkbox as Base } from \\\"@base-ui/react/checkbox\\\"`.\"\n\n      # ---- Classes -----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Classes and tokens\n        description: \"Every value in the reference maps to one of this system's tokens. Only this system's tokens exist as utilities: Tailwind's palette, type scale, radii and shadows are off.\"\n        freeform:\n          - title: From a value in Figma to a class\n            body: |\n              ```text\n              In the reference                    Slash app\n              a fill, text or border color        bg-, text-, border-{family}-{emphasis}-{state}   bg-neutral-subtle-default\n              an icon color                       fill-icon-{family}-{emphasis}-{state}\n              a text style                        typography-{group}-{variant}                     typography-body-regular\n              a corner radius                     rounded-{2xs xs sm md lg xl}                     4px is rounded-xs\n              a shadow                            shadow-{sm md lg}\n              an icon                             a Phosphor icon, size-icons-{xs sm md}\n              spacing                             Tailwind's 4px step, from the scale              px-2 gap-1 h-8\n              keyboard focus                      focusRing from src/lib/styles.ts\n              ```\n        items:\n          - id: tokens-only\n            level: must\n            statement: \"Use only this system's utilities, listed in the skill. Find a value's token by the Figma variable it uses.\"\n          - id: no-raw-values\n            level: must-not\n            statement: Write a hex value, an oklch() value, a palette variable or a raw palette class. If no token fits, ask before adding one.\n          - id: shared-classes\n            level: should\n            statement: \"Reuse the shared class lists in `src/lib/styles.ts`: `focusRing`, `floating` for popups, `popupMotion` and `hoverMotion`.\"\n\n      # ---- Parts and props ---------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Parts and props\n        description: \"Write the component as one object with named parts. A component with one element and no parts is a plain function, like Tag.\"\n        freeform:\n          - title: Checkbox's parts\n            body: |\n              ```text\n              Checkbox.Root          the row: a label that toggles the box, gives ids and disabled to its parts\n              ├─ Checkbox.Control    the box: Base UI's Checkbox, checked, defaultChecked, indeterminate\n              ├─ Checkbox.Label      what it turns on\n              └─ Checkbox.Description  a line under the label\n              ```\n        items:\n          - id: namespaced-parts\n            level: must\n            statement: \"Export one object with the parts on it: `export const Checkbox = { Root, Control, Label, Description }`. Don't export the parts as `CheckboxRoot`.\"\n          - id: part-names\n            level: should\n            statement: \"Reuse the system's part names, so every component reads the same way: `Root`, `Trigger`, `Content`, `Item`, `Group`, `Separator`, `Header`, `Body`, `Footer`.\"\n          - id: prop-names\n            level: should\n            statement: \"Reuse the system's prop names: `variant`, `size`, `validationState`, `isSelected`, `leftSlot` and `rightSlot`, as Button, Input and Tag use them.\"\n          - id: context\n            level: should\n            statement: \"Share a size, a state or an id through a context from `Root`, as Input and Checkbox do. A prop on a part wins over the context.\"\n          - id: adjustable\n            level: must\n            statement: \"Accept `className` on every part, and `children` wherever there's content. `className` is for layout, never for colors, heights or text styles.\"\n      - kind: guidelines\n        for: agent\n        title: Parts and props\n        items:\n          - level: must\n            statement: \"Start the file with `\\\"use client\\\";` and a comment: what the component is for, and its parts in use, as `tag.tsx` and `input.tsx` do.\"\n          - level: should\n            statement: \"Base a part's props on its primitive's, minus what the system controls: `Omit<ComponentPropsWithoutRef<typeof Base.Root>, \\\"className\\\"> & { className?: string }`. Export the type as `<Name><Part>Props`.\"\n\n      # ---- Variants and states -----------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Variants and states\n        description: \"All of a component's styles are in one `tv()` call, with a slot per part. States key off the primitive's data attributes.\"\n        items:\n          - id: tv-cn\n            level: must\n            statement: \"Write styles with `tv()` and join classes with `cn()`, both from `src/lib/tv.ts`. They merge classes with this system's rules, so a later text style or size replaces an earlier one.\"\n          - id: data-attributes\n            level: must\n            statement: \"Style states with the primitive's data attributes, like `data-checked`, `data-disabled` and `data-highlighted`. Base UI renders some parts as a `<span>`, where `:disabled` never matches.\"\n          - id: color-is-state\n            level: must\n            statement: Use a color family only for what it means. Neutral for most UI, accent (gold) for the brand and what's picked, and info, success, warning and danger for states.\n          - id: hover\n            level: should\n            statement: \"Make hover instant and leaving ease out over 100ms: `transition-colors duration-100 ease-out hover:transition-none`.\"\n      - kind: guidelines\n        for: agent\n        title: Variants and states\n        items:\n          - level: must\n            refines:\n              - to: new-component#tv-cn\n            statement: \"Export the styles as `<name>Styles`. Apply a part's `className` last with `s.slot({ className })`. Set `defaultVariants` in `tv()`, not as default props.\"\n          - level: should\n            statement: \"Check dark mode: put `data-theme=\\\"dark\\\"` on a container and the same classes flip. Use `dark:` only where the reference's dark version differs.\"\n\n      # ---- Accessibility -----------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Accessibility\n        description: Every component must work with a keyboard and a screen reader. Base UI provides most of this. The rest is mostly about names.\n        tags: [accessibility]\n        items:\n          - id: names\n            level: must\n            statement: \"Give every control an accessible name: a label part, or an `aria-label` when it stands alone, like a checkbox in a table row.\"\n            tags: [accessibility]\n          - id: span-label\n            level: must\n            statement: \"Name a Base UI part that renders a `<span role=\\\"checkbox\\\">`, a switch or a radio through ids. A wrapping `<label>` makes clicks work, but it only names the part's hidden input. Give the label part an id from `Root`, and set `aria-labelledby` on the control, as Checkbox does.\"\n            tags: [accessibility]\n          - id: keyboard\n            level: must\n            statement: \"Make every interaction work with the keyboard alone, and list the keys in the Keyboard branch of the spec tree.\"\n            tags: [accessibility]\n          - id: focus\n            level: must\n            statement: \"Show keyboard focus with `focusRing`, Slash's 2px gold ring, 1px out, for keyboard focus only.\"\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: Accessibility\n        tags: [accessibility]\n        items:\n          - level: must\n            refines:\n              - to: new-component#span-label\n            statement: \"Check the name in the browser: read the control's `aria-labelledby` and make sure it points at its label's text.\"\n          - level: must\n            statement: \"Mark decorative icons `aria-hidden`, and keep the roles and keyboard handling Base UI provides.\"\n\n      # ---- Entry -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Entry\n        description: \"An entry is a component's documentation, stored as data. Its page is generated from it, Claude reads it before using the component, and `pnpm ds:check` validates it.\"\n        freeform:\n          - title: Start of an entry\n            body: |\n              ```yaml\n              - kind: component\n                id: checkbox\n                name: Checkbox\n                description: A box to turn something on or off, like a setting or a row to act on.\n                metadata:\n                  status: { status: experimental }\n                  since: 0.2.0\n                  group: form\n                  tags: [component]\n                  origin:\n                    method: reconstructed\n                    author: generated\n                    note: >-\n                      Follows <the reference>, built from scratch on Base UI's Checkbox. Drift: <how it differs>,\n                      and <what isn't here yet>.\n                sections:\n                  - kind: slash.spec-tree\n                    items:\n                      - label: Checked\n                        items:\n                          - { label: unchecked, example: states }\n                      - label: Keyboard\n                        items:\n                          - { label: Tab to the box, example: labels }\n                      - label: Errors\n                        items:\n                          - { label: None, none: true }\n              ```\n        items:\n          - id: origin\n            level: must\n            statement: \"Write the origin note in one paragraph: the reference it follows, like a frame in the UI kit, then \\\"Drift:\\\" and every way it differs, then what isn't here yet.\"\n          - id: traits\n            level: must\n            statement: \"List every variant as an `enum` trait, with a description for each value, and every option and state as a `boolean` trait.\"\n          - id: spec-tree\n            level: must\n            statement: \"Write a `slash.spec-tree` section with every enum value, by its id, and every boolean trait, by its name, as cases. End with Keyboard and Errors, and write `{ label: None, none: true }` when nothing applies.\"\n          - id: example-links\n            level: should\n            statement: \"Link each case to the canvas that shows it with `example:`, the canvas's id without `example-`.\"\n          - level: must\n            statement: \"Write an anatomy, one term per part with its tokens; guidelines for all, on when and how to use it; and guidelines for agents, with the JSX to write. Give the key rule an `id` and refine it.\"\n      - kind: guidelines\n        for: agent\n        title: Entry\n        items:\n          - level: must\n            statement: \"Copy the header of an existing entry: the schema comment, `schemaVersion: 0.23.1` and `name: Slash app`. Point `sourceFiles` at the source file, and `imports` at `import { Name } from \\\"@slash-universe/slash-app\\\"`.\"\n          - level: must\n            statement: \"Add the file to `manifest/slash-app.dsds.yaml`'s `refs` with `rel: file` and `role: component`, in alphabetical order.\"\n          - level: should\n            statement: \"Link the reference in the entry's `refs`, like `href: <the Figma frame's link>` with `rel: relates-to`.\"\n          - level: must\n            statement: \"Set `since` to the next version: the current version with the bump this changeset makes.\"\n\n      # ---- Examples ----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Examples\n        description: \"A component's page shows it live, in frames that load the system's published version. Write the canvases as data, not JSX.\"\n        freeform:\n          - title: A canvas in examples.tsx\n            body: |\n              ```tsx\n              {\n                id: \"states\",\n                title: \"States\",\n                description: \"Off, on and mixed, each also disabled.\",\n                items: [\n                  { caption: \"checked\", tree: h(\"Checkbox.Control\", { \"aria-label\": \"Checked\", defaultChecked: true }) },\n                ],\n              }\n              ```\n        items:\n          - level: must\n            statement: \"Show every branch of the spec tree that can be shown on a canvas, with a title, a one-sentence description and captions.\"\n          - level: should\n            statement: Add a playground when the component has props worth exploring.\n          - level: must\n            statement: \"Use Slash-like mock content, like card requests, bills, vendors and amounts. Never use real customer data.\"\n      - kind: guidelines\n        for: agent\n        title: Examples\n        items:\n          - level: must\n            statement: \"Add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx` and add it to `EXAMPLES`. Write trees with `h(\\\"Checkbox.Root\\\", props, …children)`, `icon(\\\"Check\\\")` for an icon prop, and `wait(ms)` or `noop()` for a handler.\"\n          - level: should\n            statement: \"For a playground, add `<NAME>_CONTROLS` and a `<Name>Playground`, leave props out at their defaults, and add it to `PLAYGROUNDS`. Then add the id to `PLAYGROUNDS` in `_review/entry-page.tsx`, or to `EXAMPLES` there for examples only.\"\n          - level: must\n            statement: \"Add the component's line to `.agents/skills/slash-app/SKILL.md`, under its group: its parts, its main props and values, and the one thing people get wrong.\"\n\n      # ---- Changeset ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Changeset\n        description: A changeset is a one-line changelog note, committed together with the change.\n        freeform:\n          - title: Command, run from the repo root\n            body: |\n              ```shell\n              pnpm changeset --minor @slash-universe/slash-app -m \"Checkbox: A box to turn something on or off, with a label, a description and a mixed state.\"\n              ```\n        items:\n          - level: must\n            statement: Add a minor changeset in the same commit as a new component. Start the line with the component's name.\n          - level: must-not\n            statement: \"Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand.\"\n\n      # ---- Checklist ---------------------------------------------------------------------\n      - kind: steps\n        for: all\n        title: Checklist\n        description: Run these from the repo root, in order, before you commit.\n        ordered: true\n        items:\n          - title: \"`pnpm ds:build`\"\n            description: Regenerates the generated JSON, including the changelog page's pending lines.\n          - title: \"`pnpm ds:check`\"\n            description: Must pass. It validates every entry and link, checks that the spec tree covers every trait and ends with Keyboard and Errors, and checks that the source is exported and has an entry.\n          - title: \"`pnpm typecheck` and `pnpm lint`\"\n            description: Both must pass.\n          - title: Review the page\n            description: \"Open `/design-systems/slash-app/components/<id>` in a local run (`pnpm dev:keys`). Check every canvas against the reference, light and dark, hover, Tab and Space, and the origin note.\"\n          - title: Commit\n            description: Commit the source, export, entry, system ref, examples, skill line, changeset and generated files together.\n    uses:\n      - to: checkbox\n      - to: tag\n      - to: input\n      - to: select\n      - to: color.focus\n    refs:\n      - href: ../../../../.agents/skills/slash-app/SKILL.md\n        rel: relates-to\n        note: The skill points here for a new component.\n      - href: ./new-pattern.dsds.yaml\n        rel: relates-to\n        note: New pattern, for how existing components answer a recurring situation.\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15956,7 +15956,7 @@
                   },
                   {
                     "term": "Pattern",
-                    "definition": "A recurring layout made of the system's components, like Page header or Sidebar shell. It can have code of its own, but no behavior of its own. Its entry is in `manifest/patterns/`, and New pattern covers it."
+                    "definition": "How the system's components answer a situation screens keep meeting, like a creation flow. It has no code of its own, only an entry in `manifest/patterns/`, and New pattern covers it."
                   },
                   {
                     "term": "Reference",
@@ -16048,7 +16048,7 @@
                 "freeform": [
                   {
                     "title": "What to build",
-                    "body": "```text\nDoes a Slash app component already do the job?\n├─ Yes, but it needs a different style\n│    → a variant of that component      Tag type=\"counter\"\n└─ No\n   ├─ It has behavior, states or an API of its own\n   │    → a component, this guide       Checkbox, Tooltip, Menu\n   └─ It arranges existing components on a page\n        → a pattern, New pattern        Page header, Sidebar shell\n```\n"
+                    "body": "```text\nDoes a Slash app component already do the job?\n├─ Yes, but it needs a different style\n│    → a variant of that component      Tag type=\"counter\"\n└─ No\n   ├─ It has behavior, states, an API or code of its own\n   │    → a component, this guide       Checkbox, Tooltip, Menu\n   └─ It's a rule for using existing components the same way\n        → a pattern, New pattern        Creation flow\n```\n"
                   }
                 ],
                 "items": [
@@ -16065,7 +16065,7 @@
                   {
                     "id": "big-component-as-pattern",
                     "level": "must-not",
-                    "statement": "Call something a pattern because it's large. If it has behavior of its own, like a table or a menu, it's a component."
+                    "statement": "Call something a pattern because it's large or lays out a page. If it has code of its own, like a table, a menu or a page's title row, it's a component."
                   },
                   {
                     "id": "names",
@@ -16524,7 +16524,7 @@
               {
                 "href": "./new-pattern.dsds.yaml",
                 "rel": "relates-to",
-                "note": "New pattern, for a layout made of components."
+                "note": "New pattern, for how existing components answer a recurring situation."
               }
             ]
           }
@@ -16533,7 +16533,7 @@
     },
     {
       "path": "manifest/patterns/new-pattern.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: entry\n    id: new-pattern\n    name: New pattern\n    description: A guide to adding a pattern to the system, a recurring layout made of its components, like Page header or Sidebar shell. It covers when something is a pattern, the parts it gets, its entry, its examples and its changeset. Claude follows the same guide. For a piece of UI with behavior of its own, follow New component instead.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: >-\n          Written from Page header and Sidebar shell, the system's two patterns. Slash app's patterns differ from\n          Internal app's: they can have code, a compound of parts that lays out existing components, because a prototype\n          needs the same page frame on every screen.\n    sections:\n      # ---- Principles and concepts -----------------------------------------------------\n      - kind: definitions\n        context: slash.principles\n        for: all\n        title: Principles\n        description: The ideas behind the guidelines on this page.\n        items:\n          - term: Compose, don't invent\n            definition: A pattern arranges the system's components and tokens. Anything with behavior of its own, like a menu or a table, is a component first, and the pattern uses it.\n          - term: Follow Slash's screens\n            definition: \"A pattern draws a layout Slash's product repeats, like the title row of its pages or its sidebar. Take it from Slash's screens and its UI kit in Figma, and build it from scratch.\"\n          - term: Code where screens repeat it\n            definition: \"When every screen draws the same layout, the pattern gets parts in `src/patterns/`, so prototypes don't rebuild it by hand. When it's only an arrangement with rules, its entry is enough.\"\n          - term: Say what it follows\n            definition: Every pattern entry has an origin note that names the screens or frames it follows, and lists where it differs.\n      - kind: definitions\n        context: terms\n        for: all\n        title: Concepts\n        description: Terms used throughout this guide.\n        items:\n          - term: Pattern\n            definition: \"A recurring layout made of the system's components, like Page header or Sidebar shell. Its entry has `kind: entry` and `tags: [pattern]`, in `manifest/patterns/`.\"\n          - term: Pattern with code\n            definition: \"A pattern whose parts are in `src/patterns/<name>.tsx`, like `PageHeader.Root` and `PageHeader.Title`, exported from the runtime. Its entry points at the file with a `rel: source` ref.\"\n          - term: Pattern without code\n            definition: \"A pattern that's only an arrangement and its rules, like how a list and its detail panel work together. Screens compose the components themselves.\"\n          - term: Component\n            definition: A piece of UI with its own behavior, states and API. New component covers it.\n          - term: Uses\n            definition: \"The entry's `uses`: the components and tokens the pattern is made of.\"\n\n      # ---- Anatomy -----------------------------------------------------------------------\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        description: \"A pattern with code is spread across seven files in the repo; a pattern without code needs only the entry, the system file, the skill and the changeset. Here they are for Page header.\"\n        freeform:\n          - title: Files in the repo\n            body: |\n              ```text\n              slash-universe/\n              ├─ systems/slash-app/\n              │  ├─ src/patterns/page-header.tsx             source (with code only)\n              │  ├─ src/runtime.ts                           export (with code only)\n              │  ├─ manifest/patterns/page-header.dsds.yaml  entry\n              │  └─ manifest/slash-app.dsds.yaml             lists the entry\n              ├─ apps/universe/app/design-systems/slash-app/_review/\n              │  ├─ examples.tsx                             examples\n              │  └─ entry-page.tsx                           turns them on\n              ├─ .agents/skills/slash-app/SKILL.md           skill\n              └─ .changeset/<random-name>.md                 changeset\n              ```\n        items:\n          - term: source\n            definition: \"`src/patterns/<name>.tsx`. The pattern's parts and their `tv()` styles, starting with a comment that says what it draws and shows it in use.\"\n          - term: export\n            definition: \"`src/runtime.ts`, in the Patterns block. The pattern object, its styles and its prop types.\"\n          - term: entry\n            definition: \"`manifest/patterns/<name>.dsds.yaml`, listed in the system file with `role: pattern`. Anatomy, guidelines, `uses`, the origin note, and a source ref.\"\n          - term: examples\n            definition: \"`examples.tsx`. Canvases that show the pattern at full width, with real-looking content.\"\n          - term: skill\n            definition: \"`.agents/skills/slash-app/SKILL.md`. One line under patterns, with its parts and main props.\"\n          - term: changeset\n            definition: \"`.changeset/<random-name>.md`. A minor changeset that names the pattern.\"\n\n      # ---- Pattern or component --------------------------------------------------------\n      - kind: guidelines\n        framing: when-to-use\n        for: all\n        title: Pattern or component\n        description: \"Check what you need before you build. If it has behavior of its own, it's a component. If it arranges components on a page, it's a pattern.\"\n        freeform:\n          - title: What to build\n            body: |\n              ```text\n              Does it have behavior, states or an API of its own?\n              ├─ Yes\n              │    → a component, New component       Checkbox, Menu, Table\n              └─ No, it arranges existing components\n                 ├─ Every screen draws it the same way\n                 │    → a pattern with code           Page header, Sidebar shell\n                 └─ Screens arrange it differently; it needs rules\n                      → a pattern without code        List with a detail panel\n              ```\n        items:\n          - id: components-first\n            level: must\n            statement: \"Build a pattern only from components the system has. If it needs a piece that doesn't exist, like a menu, add that component first with New component.\"\n          - id: big-component-as-pattern\n            level: must-not\n            statement: Call something a pattern because it's large. If it has behavior of its own, like a table with sorting, it's a component.\n          - id: code-when-repeated\n            level: should\n            statement: Give a pattern code only when screens draw it the same way every time, like a page's title row. Otherwise write its entry alone and let screens compose the components.\n          - id: names\n            level: should\n            statement: \"Name it for what it is on the page, like Page header or Sidebar shell, using Slash's name for it when there is one.\"\n      - kind: guidelines\n        for: agent\n        title: Pattern or component\n        items:\n          - level: must\n            refines:\n              - to: new-pattern#components-first\n            statement: \"Read the skill and `src/components/` first. If the pattern needs a component that's missing, stop and say so, and propose adding it with New component.\"\n\n      # ---- Reference ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Reference\n        description: \"Start from a reference: the Slash screens that repeat the layout, or its frame in Slash's UI kit in Figma. Look at several screens, to see what stays the same and what varies.\"\n        items:\n          - id: reference-first\n            level: must\n            statement: Start from a reference. Without one, ask for one before you build.\n          - id: what-varies\n            level: should\n            statement: Compare the screens that use the layout. What every screen has becomes a part; what some screens have becomes an optional part, a slot or a variant.\n          - id: write-fresh\n            level: must-not\n            statement: Copy code from the old prototyping repo, or anywhere else. Build the pattern from scratch.\n          - id: origin\n            level: must\n            statement: \"Name the reference in the origin note, then \\\"Drift:\\\" and where the pattern differs from it.\"\n      - kind: guidelines\n        for: agent\n        title: Reference\n        items:\n          - level: must\n            refines:\n              - to: new-pattern#reference-first\n            statement: \"Ask for the Figma link or the screens if the request doesn't give them. Read them with Figma's tools: a screenshot for the layout, and the design context for exact spacing.\"\n\n      # ---- Parts -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Parts\n        description: \"A pattern with code is one object with named parts, like a component, but its parts lay out other components instead of adding behavior.\"\n        freeform:\n          - title: Page header's parts\n            body: |\n              ```text\n              PageHeader.Root        the title row, page padding, a rule under it (bordered)\n              ├─ PageHeader.Title    the icon tile and the page's h1 (icon)\n              └─ PageHeader.Actions  the page's buttons, the main one last\n              PageHeader.Toolbar     a row of its own for search and filters (right)\n              ```\n        items:\n          - id: namespaced-parts\n            level: must\n            statement: \"Export one object with the parts on it, like `export const PageHeader = { Root, Title, Actions, Toolbar }`.\"\n          - id: slots-for-components\n            level: should\n            statement: \"Leave places for components as parts or slots, like `PageHeader.Actions` for Buttons or Toolbar's `right`. Don't build a Button or an Input inside the pattern.\"\n          - id: layout-tokens\n            level: must\n            statement: \"Lay it out with Tailwind's 4px step, from the spacing scale: `px-6` for a page's sides, `px-3` for a panel's, and the system's tokens for everything else.\"\n          - id: adjustable\n            level: must\n            statement: \"Accept `className` and `children` on every part. `className` is for layout, like a width.\"\n      - kind: guidelines\n        for: agent\n        title: Parts\n        items:\n          - level: must\n            statement: \"Write the parts with `tv()` and `cn()` from `src/lib/tv.ts`, with a slot per part, and export the styles as `<name>Styles`. Start the file with `\\\"use client\\\";` and a comment that shows the pattern in use.\"\n          - level: should\n            statement: \"Use Base UI's `useRender` and `mergeProps` for a part that renders as a link or another element, as `SidebarShell.Item` does.\"\n\n      # ---- Entry -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Entry\n        description: \"A pattern's entry is like a component's, without code-level details: no traits, imports or spec tree are required, and it lists the components it uses.\"\n        freeform:\n          - title: Start of Page header's entry\n            body: |\n              ```yaml\n              - kind: entry\n                id: page-header\n                name: Page header\n                description: The top of a Slash page. An icon and the page's title on the left, its actions on the right.\n                metadata:\n                  status: { status: experimental }\n                  since: 0.1.0\n                  tags: [pattern]\n                  origin:\n                    method: reconstructed\n                    author: generated\n                    note: >-\n                      Follows <the screens or frames it's drawn from>, built from scratch. Drift: <where it differs>.\n                sections:\n                  - kind: definitions   # the anatomy, one term per part\n                  - kind: guidelines    # for all, then for agent\n                uses:\n                  - to: button\n                  - to: tabs\n                refs:\n                  - href: ../../src/patterns/page-header.tsx\n                    rel: source\n                    role: react\n              ```\n        items:\n          - level: must\n            statement: \"Give the entry `kind: entry` and `tags: [pattern]`, an `id` in kebab case, a `name` in sentence case, and a `description` that says what it draws and where it goes.\"\n          - level: must\n            statement: \"Write an anatomy, one term per part or region, with its tokens; guidelines for all, on when and how to use it; and guidelines for agents, with the JSX to write.\"\n          - level: must\n            statement: \"List the components and tokens it's made of in `uses`.\"\n          - level: should\n            statement: \"Add a `slash.spec-tree` when the pattern has variants or states of its own, like Sidebar shell's collapsed sidebar. It ends with Keyboard and Errors, like a component's.\"\n      - kind: guidelines\n        for: agent\n        title: Entry\n        items:\n          - level: must\n            statement: \"Copy the header of `manifest/patterns/page-header.dsds.yaml`. For a pattern with code, add a ref to the source: `href: ../../src/patterns/<name>.tsx`, `rel: source`, `role: react`. ds:check fails on a file in `src/patterns/` without one.\"\n          - level: must\n            statement: \"Add the file to `manifest/slash-app.dsds.yaml`'s `refs` with `rel: file` and `role: pattern`, after the components.\"\n          - level: must\n            statement: \"Export a pattern with code from `src/runtime.ts`, in the Patterns block.\"\n\n      # ---- Examples ----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Examples\n        description: \"A pattern's page shows it at full width, with the components it uses, in frames that load the system's published version.\"\n        items:\n          - level: must\n            statement: Show the pattern as a screen would use it, with real-looking content, and each variant on a canvas of its own.\n          - level: must\n            statement: \"Use Slash-like mock content, like an Action center, card requests and vendors. Never use real customer data.\"\n      - kind: guidelines\n        for: agent\n        title: Examples\n        items:\n          - level: must\n            statement: \"Add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx` with `layout: \\\"fill\\\"`, and a `minHeight` when it's tall. Add it to `EXAMPLES` there, and its id to `EXAMPLES` in `_review/entry-page.tsx`.\"\n          - level: must\n            statement: \"Add the pattern's line to `.agents/skills/slash-app/SKILL.md`, under patterns: its parts and main props.\"\n\n      # ---- Changeset ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Changeset\n        description: A changeset is a one-line changelog note, committed together with the change.\n        freeform:\n          - title: Command, run from the repo root\n            body: |\n              ```shell\n              pnpm changeset --minor @slash-universe/slash-app -m \"Page header: The top of a Slash page, with its title, actions and a toolbar.\"\n              ```\n        items:\n          - level: must\n            statement: Add a minor changeset in the same commit as a new pattern. Start the line with the pattern's name.\n          - level: must-not\n            statement: \"Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand.\"\n\n      # ---- Checklist ---------------------------------------------------------------------\n      - kind: steps\n        for: all\n        title: Checklist\n        description: Run these from the repo root, in order, before you commit.\n        ordered: true\n        items:\n          - title: \"`pnpm ds:build`\"\n            description: Regenerates the generated JSON, including the changelog page's pending lines.\n          - title: \"`pnpm ds:check`\"\n            description: Must pass. It validates every entry and link, and checks that the source is exported and has an entry.\n          - title: \"`pnpm typecheck` and `pnpm lint`\"\n            description: Both must pass.\n          - title: Review the page\n            description: \"Open `/design-systems/slash-app/patterns/<id>` in a local run (`pnpm dev:keys`), and check it light and dark, at a narrow width, and with the keyboard alone.\"\n          - title: Commit\n            description: Commit the source, export, entry, system ref, examples, skill line, changeset and generated files together.\n    uses:\n      - to: page-header\n      - to: sidebar-shell\n      - to: space.unit\n    refs:\n      - href: ../../../../.agents/skills/slash-app/SKILL.md\n        rel: relates-to\n        note: The skill points here for a new pattern.\n      - href: ./new-component.dsds.yaml\n        rel: relates-to\n        note: New component, for a piece of UI with behavior of its own.\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: entry\n    id: new-pattern\n    name: New pattern\n    description: A guide to adding a pattern to the system. A pattern says how the system's components answer a situation screens keep meeting, like creating something, so every screen answers it the same way. It has no code of its own. Claude follows the same guide. For a piece of UI with code or behavior of its own, follow New component instead.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      tags: [pattern]\n      origin:\n        method: generated\n        author: generated\n        note: >-\n          Follows DSDS's meaning of a pattern: a generic entry, tagged pattern, for a recurring situation that existing\n          components handle together, with when it applies, its flow, its rules and what it uses, and no source, traits\n          or imports. Shaped like Internal app's Tables of records.\n    sections:\n      # ---- Principles and concepts -----------------------------------------------------\n      - kind: definitions\n        context: slash.principles\n        for: all\n        title: Principles\n        description: The ideas behind the guidelines on this page.\n        items:\n          - term: A situation, not a thing\n            definition: \"A pattern documents something people do again and again, like creating a record, deleting one or finding nothing. It isn't a piece of UI: the components are.\"\n          - term: Same situation, same answer\n            definition: \"Its point is consistency. Wherever the situation comes up, screens use the same components the same way, so people recognize it.\"\n          - term: Only what exists\n            definition: \"A pattern is made of the system's components and tokens. When it needs a piece the system doesn't have, that piece is a component first.\"\n          - term: No code\n            definition: \"A pattern is an entry and nothing else. Anything with code, behavior or props of its own is a component, however big or however often it repeats.\"\n          - term: Say what it follows\n            definition: Every pattern entry has an origin note that names the Slash screens or frames it's drawn from, and where it differs.\n      - kind: definitions\n        context: terms\n        for: all\n        title: Concepts\n        description: Terms used throughout this guide.\n        items:\n          - term: Pattern\n            definition: \"A generic DSDS entry for a recurring situation: `kind: entry` with `tags: [pattern]`, in `manifest/patterns/`. It has no `sourceFiles`, `traits` or `imports`, and nothing in `src/`.\"\n          - term: Situation\n            definition: \"What people are trying to do when the pattern applies, like creating a card or a vendor.\"\n          - term: Condition\n            definition: \"What decides between the pattern's answers, like how many fields a creation needs. Each rule says: if this, use that.\"\n          - term: Flow\n            definition: \"The steps people take through the situation, in order. A `steps` section in the entry.\"\n          - term: Uses\n            definition: \"The entry's `uses`: every component and token the pattern names. A component that follows the pattern can `uses` it back.\"\n          - term: Component\n            definition: A piece of UI with its own code, behavior, states and API. New component covers it.\n\n      # ---- Anatomy -----------------------------------------------------------------------\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        description: \"A pattern is one entry, listed in the system file, with its skill line and changeset. Examples on its page are optional. Inside, the entry has the same five sections every time.\"\n        freeform:\n          - title: Files in the repo\n            body: |\n              ```text\n              slash-universe/\n              ├─ systems/slash-app/\n              │  ├─ manifest/patterns/creation-flow.dsds.yaml   entry\n              │  └─ manifest/slash-app.dsds.yaml                lists the entry\n              ├─ apps/universe/app/design-systems/slash-app/_review/\n              │  ├─ examples.tsx                                examples (optional)\n              │  └─ entry-page.tsx                              turns them on\n              ├─ .agents/skills/slash-app/SKILL.md              skill\n              └─ .changeset/<random-name>.md                    changeset\n              ```\n          - title: Sections of the entry\n            body: |\n              ```text\n              when it applies    guidelines, framing: when-to-use   the situation, and what isn't it\n              anatomy            definitions, context: anatomy      the components it uses, and where\n              flow               steps                              what people do, in order\n              how to use         guidelines, for: all               the rules, each one \"if this, use that\"\n              for agents         guidelines, for: agent             the components, props and JSX to write\n              ```\n        items:\n          - term: entry\n            definition: \"`manifest/patterns/<name>.dsds.yaml`, listed in the system file with `role: pattern`. Its sections, `uses`, and the origin note.\"\n          - term: examples\n            definition: \"`examples.tsx`. Canvases built from the system's components that show each of the pattern's answers. Optional: add them when seeing the answers side by side helps.\"\n          - term: skill\n            definition: \"`.agents/skills/slash-app/SKILL.md`. One line under Components and patterns: the situation, and where its entry is.\"\n          - term: changeset\n            definition: \"`.changeset/<random-name>.md`. A minor changeset that names the pattern.\"\n\n      # ---- Pattern or component --------------------------------------------------------\n      - kind: guidelines\n        framing: when-to-use\n        for: all\n        title: Pattern or component\n        description: \"Check what you need before you write. If it has code of its own, it's a component. If it's a rule for using components the same way, it's a pattern.\"\n        freeform:\n          - title: What to write\n            body: |\n              ```text\n              Does it need code, behavior, states or props of its own?\n              ├─ Yes\n              │    → a component, New component     Checkbox, Menu, a page's title row\n              └─ No, existing components do the job\n                 ├─ Screens keep meeting the situation, and should answer it the same way\n                 │    → a pattern, this guide       Creation flow, Delete confirmation, No results\n                 └─ It's one screen's layout\n                      → neither; build it in the prototype\n              ```\n        items:\n          - id: no-code\n            level: must-not\n            statement: \"Give a pattern code: no file in `src/`, no export, no parts or props. ds:check fails on a pattern entry with a source ref, traits or imports.\"\n          - id: components-first\n            level: must\n            statement: \"Use only components the system has. If the pattern needs one that doesn't exist, like a dialog, add it with New component first.\"\n          - id: big-component-as-pattern\n            level: must-not\n            statement: Call something a pattern because it's large or lays out a page. If it has code of its own, it's a component.\n          - id: one-situation\n            level: should\n            statement: \"Write one pattern per situation, like creating something, rather than one per screen.\"\n          - id: names\n            level: should\n            statement: \"Name it for the situation, in sentence case, like Creation flow or Delete confirmation.\"\n      - kind: guidelines\n        for: agent\n        title: Pattern or component\n        items:\n          - level: must\n            refines:\n              - to: new-pattern#components-first\n            statement: \"Read the skill and `manifest/components/` first. If the pattern needs a component that's missing, stop and say so, and propose adding it with New component.\"\n\n      # ---- Worked example --------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Creation flow, worked through\n        description: \"Creating something comes up on many Slash screens: a card, a vendor, a payment. Here's that situation as a pattern. It needs a Dialog and a Popover, which Slash app doesn't have yet, so they come first, with New component.\"\n        freeform:\n          - title: Creation flow\n            body: |\n              ```text\n              When it applies   creating a record, like a card, a vendor or a payment\n              Flow              open it → fill it in → approve with a Button → see what was created\n              Rules\n              ├─ one field          an inline popover by the trigger, with the field and a Button\n              ├─ several fields     a dialog with the form, Cancel and the approving Button\n              └─ always             a solid-cta Button approves, labeled with what it creates, like \"Create card\"\n              Uses              button, input, popover, dialog\n              ```\n        items:\n          - level: should\n            statement: \"Write each rule as a condition and an answer, like \\\"With one field, use an inline popover\\\", so a screen can tell which one applies.\"\n          - level: should\n            statement: \"Write down what stays the same in every case, like approving with a Button, as a rule of its own.\"\n\n      # ---- Reference ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Reference\n        description: \"Start from Slash's screens that meet the situation, and its frames in Slash's UI kit in Figma. Look at several, to see what they share and what decides between them.\"\n        items:\n          - id: reference-first\n            level: must\n            statement: Start from a reference. Without one, ask for one before you write.\n          - id: compare\n            level: should\n            statement: \"Compare the screens. What every screen does becomes a rule; where they differ, find what decides it, and make that the condition.\"\n          - id: settle\n            level: should\n            statement: \"Where Slash's screens answer the same situation in different ways for no reason, pick one answer and note the others as drift.\"\n          - id: origin\n            level: must\n            statement: \"Name the reference in the origin note, then \\\"Drift:\\\" and where the pattern differs from it.\"\n      - kind: guidelines\n        for: agent\n        title: Reference\n        items:\n          - level: must\n            refines:\n              - to: new-pattern#reference-first\n            statement: \"Ask for the Figma links or the screens if the request doesn't give them. Read them with Figma's tools: screenshots to compare the screens, and the design context for which components they use.\"\n\n      # ---- Entry -------------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Entry\n        description: \"A pattern's entry has no code-level fields. It says when the pattern applies, what it's made of, the flow, and the rules.\"\n        freeform:\n          - title: Creation flow's entry, in short\n            body: |\n              ```yaml\n              - kind: entry\n                id: creation-flow\n                name: Creation flow\n                description: Creating a record, like a card or a vendor. One field opens an inline popover; several open a dialog. A solid-cta Button always approves.\n                metadata:\n                  status: { status: experimental }\n                  since: 0.3.0\n                  tags: [pattern]\n                  origin:\n                    method: reconstructed\n                    author: generated\n                    note: >-\n                      Follows <the Slash screens or frames it's drawn from>. Drift: <where it differs>.\n                sections:\n                  - kind: guidelines\n                    framing: when-to-use\n                    for: all\n                    items:\n                      - level: should\n                        statement: Use it whenever people create a record.\n                  - kind: definitions\n                    context: anatomy\n                    for: all\n                    items:\n                      - term: trigger\n                        definition: A Button that names what it creates, like \"New card\".\n                  - kind: steps\n                    for: all\n                    title: The flow\n                    ordered: true\n                    items:\n                      - title: Open\n                        description: The trigger opens a popover or a dialog.\n                  - kind: guidelines\n                    for: all\n                    title: How to use\n                    items:\n                      - id: one-field\n                        level: should\n                        statement: With one field, use an inline popover with the field and a Button.\n                  - kind: guidelines\n                    for: agent\n                    title: React\n                    items:\n                      - level: must\n                        statement: Approve with <Button variant=\"solid-cta\">.\n                uses:\n                  - to: button\n                  - to: input\n                  - to: popover\n                  - to: dialog\n              ```\n        items:\n          - level: must\n            statement: \"Give the entry `kind: entry` and `tags: [pattern]`, an `id` in kebab case, a `name` in sentence case, and a `description` that names the situation and its main rule.\"\n          - level: must\n            statement: \"Write when it applies, an anatomy of the components it uses, the flow as `steps`, the rules for all, and guidelines for agents.\"\n          - level: must\n            statement: \"List every component and token it names in `uses`.\"\n          - level: must-not\n            statement: \"Add `sourceFiles`, `traits`, `imports`, a spec tree or a `rel: source` ref.\"\n          - level: should\n            statement: \"Add the pattern to the `uses` of the components that follow it, like `- to: creation-flow` on Dialog, so their pages point to it.\"\n      - kind: guidelines\n        for: agent\n        title: Entry\n        items:\n          - level: must\n            statement: \"Copy the shape of Internal app's `systems/internal-app/manifest/patterns/tables-of-records.dsds.yaml`, with Slash app's name in the file's header.\"\n          - level: must\n            statement: \"Add the file to `manifest/slash-app.dsds.yaml`'s `refs` with `rel: file` and `role: pattern`, after the components.\"\n\n      # ---- Examples ----------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Examples\n        description: \"A pattern's page can show its answers, built from the system's components, in frames that load the system's published version.\"\n        items:\n          - level: should\n            statement: \"Show each answer on a canvas of its own, like the popover and the dialog of a creation flow, when seeing them side by side helps.\"\n          - level: must\n            statement: \"Use Slash-like mock content, like cards, vendors and payments. Never use real customer data.\"\n      - kind: guidelines\n        for: agent\n        title: Examples\n        items:\n          - level: must\n            statement: \"For examples, add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx`, built only from the system's components, and add the pattern's id to `EXAMPLES` there and in `_review/entry-page.tsx`.\"\n          - level: must\n            statement: \"Add the pattern's line to `.agents/skills/slash-app/SKILL.md`, under Components and patterns: the situation and its entry.\"\n\n      # ---- Changeset ---------------------------------------------------------------------\n      - kind: guidelines\n        for: all\n        title: Changeset\n        description: A changeset is a one-line changelog note, committed together with the change.\n        freeform:\n          - title: Command, run from the repo root\n            body: |\n              ```shell\n              pnpm changeset --minor @slash-universe/slash-app -m \"Creation flow: One field opens an inline popover, several a dialog; a solid-cta Button approves.\"\n              ```\n        items:\n          - level: must\n            statement: Add a minor changeset in the same commit as a new pattern. Start the line with the pattern's name.\n          - level: must-not\n            statement: \"Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand.\"\n\n      # ---- Checklist ---------------------------------------------------------------------\n      - kind: steps\n        for: all\n        title: Checklist\n        description: Run these from the repo root, in order, before you commit.\n        ordered: true\n        items:\n          - title: \"`pnpm ds:build`\"\n            description: Regenerates the generated JSON, including the changelog page's pending lines.\n          - title: \"`pnpm ds:check`\"\n            description: \"Must pass. It validates every entry and link, every `uses` target, and that the pattern has no code.\"\n          - title: \"`pnpm typecheck` and `pnpm lint`\"\n            description: Both must pass when you added examples.\n          - title: Review the page\n            description: \"Open `/design-systems/slash-app/patterns/<id>` in a local run (`pnpm dev:keys`), and read it as someone about to build the situation: is it clear which answer applies?\"\n          - title: Commit\n            description: Commit the entry, system ref, skill line, changeset, any examples and the generated files together.\n    uses:\n      - to: button\n      - to: input\n    refs:\n      - href: ../../../../.agents/skills/slash-app/SKILL.md\n        rel: relates-to\n        note: The skill points here for a new pattern.\n      - href: ./new-component.dsds.yaml\n        rel: relates-to\n        note: New component, for a piece of UI with code or behavior of its own.\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS, where a pattern is a generic entry for a recurring situation.\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -16542,7 +16542,7 @@
             "kind": "entry",
             "id": "new-pattern",
             "name": "New pattern",
-            "description": "A guide to adding a pattern to the system, a recurring layout made of its components, like Page header or Sidebar shell. It covers when something is a pattern, the parts it gets, its entry, its examples and its changeset. Claude follows the same guide. For a piece of UI with behavior of its own, follow New component instead.",
+            "description": "A guide to adding a pattern to the system. A pattern says how the system's components answer a situation screens keep meeting, like creating something, so every screen answers it the same way. It has no code of its own. Claude follows the same guide. For a piece of UI with code or behavior of its own, follow New component instead.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -16554,7 +16554,7 @@
               "origin": {
                 "method": "generated",
                 "author": "generated",
-                "note": "Written from Page header and Sidebar shell, the system's two patterns. Slash app's patterns differ from Internal app's: they can have code, a compound of parts that lays out existing components, because a prototype needs the same page frame on every screen."
+                "note": "Follows DSDS's meaning of a pattern: a generic entry, tagged pattern, for a recurring situation that existing components handle together, with when it applies, its flow, its rules and what it uses, and no source, traits or imports. Shaped like Internal app's Tables of records."
               }
             },
             "sections": [
@@ -16566,20 +16566,24 @@
                 "description": "The ideas behind the guidelines on this page.",
                 "items": [
                   {
-                    "term": "Compose, don't invent",
-                    "definition": "A pattern arranges the system's components and tokens. Anything with behavior of its own, like a menu or a table, is a component first, and the pattern uses it."
+                    "term": "A situation, not a thing",
+                    "definition": "A pattern documents something people do again and again, like creating a record, deleting one or finding nothing. It isn't a piece of UI: the components are."
                   },
                   {
-                    "term": "Follow Slash's screens",
-                    "definition": "A pattern draws a layout Slash's product repeats, like the title row of its pages or its sidebar. Take it from Slash's screens and its UI kit in Figma, and build it from scratch."
+                    "term": "Same situation, same answer",
+                    "definition": "Its point is consistency. Wherever the situation comes up, screens use the same components the same way, so people recognize it."
                   },
                   {
-                    "term": "Code where screens repeat it",
-                    "definition": "When every screen draws the same layout, the pattern gets parts in `src/patterns/`, so prototypes don't rebuild it by hand. When it's only an arrangement with rules, its entry is enough."
+                    "term": "Only what exists",
+                    "definition": "A pattern is made of the system's components and tokens. When it needs a piece the system doesn't have, that piece is a component first."
+                  },
+                  {
+                    "term": "No code",
+                    "definition": "A pattern is an entry and nothing else. Anything with code, behavior or props of its own is a component, however big or however often it repeats."
                   },
                   {
                     "term": "Say what it follows",
-                    "definition": "Every pattern entry has an origin note that names the screens or frames it follows, and lists where it differs."
+                    "definition": "Every pattern entry has an origin note that names the Slash screens or frames it's drawn from, and where it differs."
                   }
                 ]
               },
@@ -16592,23 +16596,27 @@
                 "items": [
                   {
                     "term": "Pattern",
-                    "definition": "A recurring layout made of the system's components, like Page header or Sidebar shell. Its entry has `kind: entry` and `tags: [pattern]`, in `manifest/patterns/`."
+                    "definition": "A generic DSDS entry for a recurring situation: `kind: entry` with `tags: [pattern]`, in `manifest/patterns/`. It has no `sourceFiles`, `traits` or `imports`, and nothing in `src/`."
                   },
                   {
-                    "term": "Pattern with code",
-                    "definition": "A pattern whose parts are in `src/patterns/<name>.tsx`, like `PageHeader.Root` and `PageHeader.Title`, exported from the runtime. Its entry points at the file with a `rel: source` ref."
+                    "term": "Situation",
+                    "definition": "What people are trying to do when the pattern applies, like creating a card or a vendor."
                   },
                   {
-                    "term": "Pattern without code",
-                    "definition": "A pattern that's only an arrangement and its rules, like how a list and its detail panel work together. Screens compose the components themselves."
+                    "term": "Condition",
+                    "definition": "What decides between the pattern's answers, like how many fields a creation needs. Each rule says: if this, use that."
                   },
                   {
-                    "term": "Component",
-                    "definition": "A piece of UI with its own behavior, states and API. New component covers it."
+                    "term": "Flow",
+                    "definition": "The steps people take through the situation, in order. A `steps` section in the entry."
                   },
                   {
                     "term": "Uses",
-                    "definition": "The entry's `uses`: the components and tokens the pattern is made of."
+                    "definition": "The entry's `uses`: every component and token the pattern names. A component that follows the pattern can `uses` it back."
+                  },
+                  {
+                    "term": "Component",
+                    "definition": "A piece of UI with its own code, behavior, states and API. New component covers it."
                   }
                 ]
               },
@@ -16617,33 +16625,29 @@
                 "context": "anatomy",
                 "for": "all",
                 "title": "Anatomy",
-                "description": "A pattern with code is spread across seven files in the repo; a pattern without code needs only the entry, the system file, the skill and the changeset. Here they are for Page header.",
+                "description": "A pattern is one entry, listed in the system file, with its skill line and changeset. Examples on its page are optional. Inside, the entry has the same five sections every time.",
                 "freeform": [
                   {
                     "title": "Files in the repo",
-                    "body": "```text\nslash-universe/\n├─ systems/slash-app/\n│  ├─ src/patterns/page-header.tsx             source (with code only)\n│  ├─ src/runtime.ts                           export (with code only)\n│  ├─ manifest/patterns/page-header.dsds.yaml  entry\n│  └─ manifest/slash-app.dsds.yaml             lists the entry\n├─ apps/universe/app/design-systems/slash-app/_review/\n│  ├─ examples.tsx                             examples\n│  └─ entry-page.tsx                           turns them on\n├─ .agents/skills/slash-app/SKILL.md           skill\n└─ .changeset/<random-name>.md                 changeset\n```\n"
+                    "body": "```text\nslash-universe/\n├─ systems/slash-app/\n│  ├─ manifest/patterns/creation-flow.dsds.yaml   entry\n│  └─ manifest/slash-app.dsds.yaml                lists the entry\n├─ apps/universe/app/design-systems/slash-app/_review/\n│  ├─ examples.tsx                                examples (optional)\n│  └─ entry-page.tsx                              turns them on\n├─ .agents/skills/slash-app/SKILL.md              skill\n└─ .changeset/<random-name>.md                    changeset\n```\n"
+                  },
+                  {
+                    "title": "Sections of the entry",
+                    "body": "```text\nwhen it applies    guidelines, framing: when-to-use   the situation, and what isn't it\nanatomy            definitions, context: anatomy      the components it uses, and where\nflow               steps                              what people do, in order\nhow to use         guidelines, for: all               the rules, each one \"if this, use that\"\nfor agents         guidelines, for: agent             the components, props and JSX to write\n```\n"
                   }
                 ],
                 "items": [
                   {
-                    "term": "source",
-                    "definition": "`src/patterns/<name>.tsx`. The pattern's parts and their `tv()` styles, starting with a comment that says what it draws and shows it in use."
-                  },
-                  {
-                    "term": "export",
-                    "definition": "`src/runtime.ts`, in the Patterns block. The pattern object, its styles and its prop types."
-                  },
-                  {
                     "term": "entry",
-                    "definition": "`manifest/patterns/<name>.dsds.yaml`, listed in the system file with `role: pattern`. Anatomy, guidelines, `uses`, the origin note, and a source ref."
+                    "definition": "`manifest/patterns/<name>.dsds.yaml`, listed in the system file with `role: pattern`. Its sections, `uses`, and the origin note."
                   },
                   {
                     "term": "examples",
-                    "definition": "`examples.tsx`. Canvases that show the pattern at full width, with real-looking content."
+                    "definition": "`examples.tsx`. Canvases built from the system's components that show each of the pattern's answers. Optional: add them when seeing the answers side by side helps."
                   },
                   {
                     "term": "skill",
-                    "definition": "`.agents/skills/slash-app/SKILL.md`. One line under patterns, with its parts and main props."
+                    "definition": "`.agents/skills/slash-app/SKILL.md`. One line under Components and patterns: the situation, and where its entry is."
                   },
                   {
                     "term": "changeset",
@@ -16656,33 +16660,38 @@
                 "framing": "when-to-use",
                 "for": "all",
                 "title": "Pattern or component",
-                "description": "Check what you need before you build. If it has behavior of its own, it's a component. If it arranges components on a page, it's a pattern.",
+                "description": "Check what you need before you write. If it has code of its own, it's a component. If it's a rule for using components the same way, it's a pattern.",
                 "freeform": [
                   {
-                    "title": "What to build",
-                    "body": "```text\nDoes it have behavior, states or an API of its own?\n├─ Yes\n│    → a component, New component       Checkbox, Menu, Table\n└─ No, it arranges existing components\n   ├─ Every screen draws it the same way\n   │    → a pattern with code           Page header, Sidebar shell\n   └─ Screens arrange it differently; it needs rules\n        → a pattern without code        List with a detail panel\n```\n"
+                    "title": "What to write",
+                    "body": "```text\nDoes it need code, behavior, states or props of its own?\n├─ Yes\n│    → a component, New component     Checkbox, Menu, a page's title row\n└─ No, existing components do the job\n   ├─ Screens keep meeting the situation, and should answer it the same way\n   │    → a pattern, this guide       Creation flow, Delete confirmation, No results\n   └─ It's one screen's layout\n        → neither; build it in the prototype\n```\n"
                   }
                 ],
                 "items": [
                   {
+                    "id": "no-code",
+                    "level": "must-not",
+                    "statement": "Give a pattern code: no file in `src/`, no export, no parts or props. ds:check fails on a pattern entry with a source ref, traits or imports."
+                  },
+                  {
                     "id": "components-first",
                     "level": "must",
-                    "statement": "Build a pattern only from components the system has. If it needs a piece that doesn't exist, like a menu, add that component first with New component."
+                    "statement": "Use only components the system has. If the pattern needs one that doesn't exist, like a dialog, add it with New component first."
                   },
                   {
                     "id": "big-component-as-pattern",
                     "level": "must-not",
-                    "statement": "Call something a pattern because it's large. If it has behavior of its own, like a table with sorting, it's a component."
+                    "statement": "Call something a pattern because it's large or lays out a page. If it has code of its own, it's a component."
                   },
                   {
-                    "id": "code-when-repeated",
+                    "id": "one-situation",
                     "level": "should",
-                    "statement": "Give a pattern code only when screens draw it the same way every time, like a page's title row. Otherwise write its entry alone and let screens compose the components."
+                    "statement": "Write one pattern per situation, like creating something, rather than one per screen."
                   },
                   {
                     "id": "names",
                     "level": "should",
-                    "statement": "Name it for what it is on the page, like Page header or Sidebar shell, using Slash's name for it when there is one."
+                    "statement": "Name it for the situation, in sentence case, like Creation flow or Delete confirmation."
                   }
                 ]
               },
@@ -16698,7 +16707,29 @@
                         "to": "new-pattern#components-first"
                       }
                     ],
-                    "statement": "Read the skill and `src/components/` first. If the pattern needs a component that's missing, stop and say so, and propose adding it with New component."
+                    "statement": "Read the skill and `manifest/components/` first. If the pattern needs a component that's missing, stop and say so, and propose adding it with New component."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "Creation flow, worked through",
+                "description": "Creating something comes up on many Slash screens: a card, a vendor, a payment. Here's that situation as a pattern. It needs a Dialog and a Popover, which Slash app doesn't have yet, so they come first, with New component.",
+                "freeform": [
+                  {
+                    "title": "Creation flow",
+                    "body": "```text\nWhen it applies   creating a record, like a card, a vendor or a payment\nFlow              open it → fill it in → approve with a Button → see what was created\nRules\n├─ one field          an inline popover by the trigger, with the field and a Button\n├─ several fields     a dialog with the form, Cancel and the approving Button\n└─ always             a solid-cta Button approves, labeled with what it creates, like \"Create card\"\nUses              button, input, popover, dialog\n```\n"
+                  }
+                ],
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Write each rule as a condition and an answer, like \"With one field, use an inline popover\", so a screen can tell which one applies."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write down what stays the same in every case, like approving with a Button, as a rule of its own."
                   }
                 ]
               },
@@ -16706,22 +16737,22 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Reference",
-                "description": "Start from a reference: the Slash screens that repeat the layout, or its frame in Slash's UI kit in Figma. Look at several screens, to see what stays the same and what varies.",
+                "description": "Start from Slash's screens that meet the situation, and its frames in Slash's UI kit in Figma. Look at several, to see what they share and what decides between them.",
                 "items": [
                   {
                     "id": "reference-first",
                     "level": "must",
-                    "statement": "Start from a reference. Without one, ask for one before you build."
+                    "statement": "Start from a reference. Without one, ask for one before you write."
                   },
                   {
-                    "id": "what-varies",
+                    "id": "compare",
                     "level": "should",
-                    "statement": "Compare the screens that use the layout. What every screen has becomes a part; what some screens have becomes an optional part, a slot or a variant."
+                    "statement": "Compare the screens. What every screen does becomes a rule; where they differ, find what decides it, and make that the condition."
                   },
                   {
-                    "id": "write-fresh",
-                    "level": "must-not",
-                    "statement": "Copy code from the old prototyping repo, or anywhere else. Build the pattern from scratch."
+                    "id": "settle",
+                    "level": "should",
+                    "statement": "Where Slash's screens answer the same situation in different ways for no reason, pick one answer and note the others as drift."
                   },
                   {
                     "id": "origin",
@@ -16742,56 +16773,7 @@
                         "to": "new-pattern#reference-first"
                       }
                     ],
-                    "statement": "Ask for the Figma link or the screens if the request doesn't give them. Read them with Figma's tools: a screenshot for the layout, and the design context for exact spacing."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "all",
-                "title": "Parts",
-                "description": "A pattern with code is one object with named parts, like a component, but its parts lay out other components instead of adding behavior.",
-                "freeform": [
-                  {
-                    "title": "Page header's parts",
-                    "body": "```text\nPageHeader.Root        the title row, page padding, a rule under it (bordered)\n├─ PageHeader.Title    the icon tile and the page's h1 (icon)\n└─ PageHeader.Actions  the page's buttons, the main one last\nPageHeader.Toolbar     a row of its own for search and filters (right)\n```\n"
-                  }
-                ],
-                "items": [
-                  {
-                    "id": "namespaced-parts",
-                    "level": "must",
-                    "statement": "Export one object with the parts on it, like `export const PageHeader = { Root, Title, Actions, Toolbar }`."
-                  },
-                  {
-                    "id": "slots-for-components",
-                    "level": "should",
-                    "statement": "Leave places for components as parts or slots, like `PageHeader.Actions` for Buttons or Toolbar's `right`. Don't build a Button or an Input inside the pattern."
-                  },
-                  {
-                    "id": "layout-tokens",
-                    "level": "must",
-                    "statement": "Lay it out with Tailwind's 4px step, from the spacing scale: `px-6` for a page's sides, `px-3` for a panel's, and the system's tokens for everything else."
-                  },
-                  {
-                    "id": "adjustable",
-                    "level": "must",
-                    "statement": "Accept `className` and `children` on every part. `className` is for layout, like a width."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "agent",
-                "title": "Parts",
-                "items": [
-                  {
-                    "level": "must",
-                    "statement": "Write the parts with `tv()` and `cn()` from `src/lib/tv.ts`, with a slot per part, and export the styles as `<name>Styles`. Start the file with `\"use client\";` and a comment that shows the pattern in use."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Use Base UI's `useRender` and `mergeProps` for a part that renders as a link or another element, as `SidebarShell.Item` does."
+                    "statement": "Ask for the Figma links or the screens if the request doesn't give them. Read them with Figma's tools: screenshots to compare the screens, and the design context for which components they use."
                   }
                 ]
               },
@@ -16799,29 +16781,33 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Entry",
-                "description": "A pattern's entry is like a component's, without code-level details: no traits, imports or spec tree are required, and it lists the components it uses.",
+                "description": "A pattern's entry has no code-level fields. It says when the pattern applies, what it's made of, the flow, and the rules.",
                 "freeform": [
                   {
-                    "title": "Start of Page header's entry",
-                    "body": "```yaml\n- kind: entry\n  id: page-header\n  name: Page header\n  description: The top of a Slash page. An icon and the page's title on the left, its actions on the right.\n  metadata:\n    status: { status: experimental }\n    since: 0.1.0\n    tags: [pattern]\n    origin:\n      method: reconstructed\n      author: generated\n      note: >-\n        Follows <the screens or frames it's drawn from>, built from scratch. Drift: <where it differs>.\n  sections:\n    - kind: definitions   # the anatomy, one term per part\n    - kind: guidelines    # for all, then for agent\n  uses:\n    - to: button\n    - to: tabs\n  refs:\n    - href: ../../src/patterns/page-header.tsx\n      rel: source\n      role: react\n```\n"
+                    "title": "Creation flow's entry, in short",
+                    "body": "```yaml\n- kind: entry\n  id: creation-flow\n  name: Creation flow\n  description: Creating a record, like a card or a vendor. One field opens an inline popover; several open a dialog. A solid-cta Button always approves.\n  metadata:\n    status: { status: experimental }\n    since: 0.3.0\n    tags: [pattern]\n    origin:\n      method: reconstructed\n      author: generated\n      note: >-\n        Follows <the Slash screens or frames it's drawn from>. Drift: <where it differs>.\n  sections:\n    - kind: guidelines\n      framing: when-to-use\n      for: all\n      items:\n        - level: should\n          statement: Use it whenever people create a record.\n    - kind: definitions\n      context: anatomy\n      for: all\n      items:\n        - term: trigger\n          definition: A Button that names what it creates, like \"New card\".\n    - kind: steps\n      for: all\n      title: The flow\n      ordered: true\n      items:\n        - title: Open\n          description: The trigger opens a popover or a dialog.\n    - kind: guidelines\n      for: all\n      title: How to use\n      items:\n        - id: one-field\n          level: should\n          statement: With one field, use an inline popover with the field and a Button.\n    - kind: guidelines\n      for: agent\n      title: React\n      items:\n        - level: must\n          statement: Approve with <Button variant=\"solid-cta\">.\n  uses:\n    - to: button\n    - to: input\n    - to: popover\n    - to: dialog\n```\n"
                   }
                 ],
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Give the entry `kind: entry` and `tags: [pattern]`, an `id` in kebab case, a `name` in sentence case, and a `description` that says what it draws and where it goes."
+                    "statement": "Give the entry `kind: entry` and `tags: [pattern]`, an `id` in kebab case, a `name` in sentence case, and a `description` that names the situation and its main rule."
                   },
                   {
                     "level": "must",
-                    "statement": "Write an anatomy, one term per part or region, with its tokens; guidelines for all, on when and how to use it; and guidelines for agents, with the JSX to write."
+                    "statement": "Write when it applies, an anatomy of the components it uses, the flow as `steps`, the rules for all, and guidelines for agents."
                   },
                   {
                     "level": "must",
-                    "statement": "List the components and tokens it's made of in `uses`."
+                    "statement": "List every component and token it names in `uses`."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Add `sourceFiles`, `traits`, `imports`, a spec tree or a `rel: source` ref."
                   },
                   {
                     "level": "should",
-                    "statement": "Add a `slash.spec-tree` when the pattern has variants or states of its own, like Sidebar shell's collapsed sidebar. It ends with Keyboard and Errors, like a component's."
+                    "statement": "Add the pattern to the `uses` of the components that follow it, like `- to: creation-flow` on Dialog, so their pages point to it."
                   }
                 ]
               },
@@ -16832,15 +16818,11 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Copy the header of `manifest/patterns/page-header.dsds.yaml`. For a pattern with code, add a ref to the source: `href: ../../src/patterns/<name>.tsx`, `rel: source`, `role: react`. ds:check fails on a file in `src/patterns/` without one."
+                    "statement": "Copy the shape of Internal app's `systems/internal-app/manifest/patterns/tables-of-records.dsds.yaml`, with Slash app's name in the file's header."
                   },
                   {
                     "level": "must",
                     "statement": "Add the file to `manifest/slash-app.dsds.yaml`'s `refs` with `rel: file` and `role: pattern`, after the components."
-                  },
-                  {
-                    "level": "must",
-                    "statement": "Export a pattern with code from `src/runtime.ts`, in the Patterns block."
                   }
                 ]
               },
@@ -16848,15 +16830,15 @@
                 "kind": "guidelines",
                 "for": "all",
                 "title": "Examples",
-                "description": "A pattern's page shows it at full width, with the components it uses, in frames that load the system's published version.",
+                "description": "A pattern's page can show its answers, built from the system's components, in frames that load the system's published version.",
                 "items": [
                   {
-                    "level": "must",
-                    "statement": "Show the pattern as a screen would use it, with real-looking content, and each variant on a canvas of its own."
+                    "level": "should",
+                    "statement": "Show each answer on a canvas of its own, like the popover and the dialog of a creation flow, when seeing them side by side helps."
                   },
                   {
                     "level": "must",
-                    "statement": "Use Slash-like mock content, like an Action center, card requests and vendors. Never use real customer data."
+                    "statement": "Use Slash-like mock content, like cards, vendors and payments. Never use real customer data."
                   }
                 ]
               },
@@ -16867,11 +16849,11 @@
                 "items": [
                   {
                     "level": "must",
-                    "statement": "Add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx` with `layout: \"fill\"`, and a `minHeight` when it's tall. Add it to `EXAMPLES` there, and its id to `EXAMPLES` in `_review/entry-page.tsx`."
+                    "statement": "For examples, add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx`, built only from the system's components, and add the pattern's id to `EXAMPLES` there and in `_review/entry-page.tsx`."
                   },
                   {
                     "level": "must",
-                    "statement": "Add the pattern's line to `.agents/skills/slash-app/SKILL.md`, under patterns: its parts and main props."
+                    "statement": "Add the pattern's line to `.agents/skills/slash-app/SKILL.md`, under Components and patterns: the situation and its entry."
                   }
                 ]
               },
@@ -16883,7 +16865,7 @@
                 "freeform": [
                   {
                     "title": "Command, run from the repo root",
-                    "body": "```shell\npnpm changeset --minor @slash-universe/slash-app -m \"Page header: The top of a Slash page, with its title, actions and a toolbar.\"\n```\n"
+                    "body": "```shell\npnpm changeset --minor @slash-universe/slash-app -m \"Creation flow: One field opens an inline popover, several a dialog; a solid-cta Button approves.\"\n```\n"
                   }
                 ],
                 "items": [
@@ -16910,32 +16892,29 @@
                   },
                   {
                     "title": "`pnpm ds:check`",
-                    "description": "Must pass. It validates every entry and link, and checks that the source is exported and has an entry."
+                    "description": "Must pass. It validates every entry and link, every `uses` target, and that the pattern has no code."
                   },
                   {
                     "title": "`pnpm typecheck` and `pnpm lint`",
-                    "description": "Both must pass."
+                    "description": "Both must pass when you added examples."
                   },
                   {
                     "title": "Review the page",
-                    "description": "Open `/design-systems/slash-app/patterns/<id>` in a local run (`pnpm dev:keys`), and check it light and dark, at a narrow width, and with the keyboard alone."
+                    "description": "Open `/design-systems/slash-app/patterns/<id>` in a local run (`pnpm dev:keys`), and read it as someone about to build the situation: is it clear which answer applies?"
                   },
                   {
                     "title": "Commit",
-                    "description": "Commit the source, export, entry, system ref, examples, skill line, changeset and generated files together."
+                    "description": "Commit the entry, system ref, skill line, changeset, any examples and the generated files together."
                   }
                 ]
               }
             ],
             "uses": [
               {
-                "to": "page-header"
+                "to": "button"
               },
               {
-                "to": "sidebar-shell"
-              },
-              {
-                "to": "space.unit"
+                "to": "input"
               }
             ],
             "refs": [
@@ -16947,269 +16926,12 @@
               {
                 "href": "./new-component.dsds.yaml",
                 "rel": "relates-to",
-                "note": "New component, for a piece of UI with behavior of its own."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "path": "manifest/patterns/page-header.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: entry\n    id: page-header\n    name: Page header\n    description: The top of a Slash page. An icon in a tile and the page's title on the left, its actions on the right, a rule under it; a toolbar row for search and filters can follow, with tabs between them.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the title row and toolbar of Slash's facelift pages, built from scratch. Drift: one compound with the\n          title, actions and toolbar as parts; the icon tile is filled, with the icon in neutral normal active, as\n          Slash's highlighted breadcrumb draws it.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"PageHeader.Root: the title row, page padding (24px, `px-6`), 16px top and bottom, a rule under it unless `bordered={false}`, like when tabs follow.\"\n          - term: title\n            definition: \"PageHeader.Title: a 24px tile with the page's icon, and the page's h1. Title medium by default; small is body medium, large is h3 semibold.\"\n          - term: actions\n            definition: \"PageHeader.Actions: the page's buttons, the main one last.\"\n          - term: toolbar\n            definition: \"PageHeader.Toolbar: a row of its own for search and filters, with `right` for what goes at its end.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: title-names-page\n            level: must\n            statement: Name the page in its title, the same as its nav item.\n          - level: should\n            statement: Give the page the icon its nav item has.\n          - level: should\n            statement: Keep page actions to one or two, and put filters in the toolbar, not beside the title.\n          - level: may\n            statement: Put tabs between the header and the toolbar, and drop the header's rule so the tabs' rule is the only one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#title-names-page\n            statement: \"Write `<PageHeader.Root><PageHeader.Title icon={Lightning}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Root>`, then tabs, then `<PageHeader.Toolbar right={…}>filters</PageHeader.Toolbar>`.\"\n    uses:\n      - to: button\n      - to: tabs\n      - to: input\n      - to: space.unit\n      - to: typography.title.medium\n    refs:\n      - href: ../../src/patterns/page-header.tsx\n        rel: source\n        role: react\n",
-      "doc": {
-        "schemaVersion": "0.23.1",
-        "name": "Slash app",
-        "entries": [
-          {
-            "kind": "entry",
-            "id": "page-header",
-            "name": "Page header",
-            "description": "The top of a Slash page. An icon in a tile and the page's title on the left, its actions on the right, a rule under it; a toolbar row for search and filters can follow, with tabs between them.",
-            "metadata": {
-              "status": {
-                "status": "experimental"
-              },
-              "since": "0.1.0",
-              "tags": [
-                "pattern"
-              ],
-              "origin": {
-                "method": "reconstructed",
-                "author": "generated",
-                "note": "Follows the title row and toolbar of Slash's facelift pages, built from scratch. Drift: one compound with the title, actions and toolbar as parts; the icon tile is filled, with the icon in neutral normal active, as Slash's highlighted breadcrumb draws it."
-              }
-            },
-            "sections": [
-              {
-                "kind": "definitions",
-                "context": "anatomy",
-                "for": "all",
-                "title": "Anatomy",
-                "items": [
-                  {
-                    "term": "root",
-                    "definition": "PageHeader.Root: the title row, page padding (24px, `px-6`), 16px top and bottom, a rule under it unless `bordered={false}`, like when tabs follow."
-                  },
-                  {
-                    "term": "title",
-                    "definition": "PageHeader.Title: a 24px tile with the page's icon, and the page's h1. Title medium by default; small is body medium, large is h3 semibold."
-                  },
-                  {
-                    "term": "actions",
-                    "definition": "PageHeader.Actions: the page's buttons, the main one last."
-                  },
-                  {
-                    "term": "toolbar",
-                    "definition": "PageHeader.Toolbar: a row of its own for search and filters, with `right` for what goes at its end."
-                  }
-                ]
+                "note": "New component, for a piece of UI with code or behavior of its own."
               },
               {
-                "kind": "guidelines",
-                "for": "all",
-                "title": "How to use",
-                "items": [
-                  {
-                    "id": "title-names-page",
-                    "level": "must",
-                    "statement": "Name the page in its title, the same as its nav item."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Give the page the icon its nav item has."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Keep page actions to one or two, and put filters in the toolbar, not beside the title."
-                  },
-                  {
-                    "level": "may",
-                    "statement": "Put tabs between the header and the toolbar, and drop the header's rule so the tabs' rule is the only one."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "agent",
-                "title": "React",
-                "items": [
-                  {
-                    "level": "must",
-                    "refines": [
-                      {
-                        "to": "page-header#title-names-page"
-                      }
-                    ],
-                    "statement": "Write `<PageHeader.Root><PageHeader.Title icon={Lightning}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Root>`, then tabs, then `<PageHeader.Toolbar right={…}>filters</PageHeader.Toolbar>`."
-                  }
-                ]
-              }
-            ],
-            "uses": [
-              {
-                "to": "button"
-              },
-              {
-                "to": "tabs"
-              },
-              {
-                "to": "input"
-              },
-              {
-                "to": "space.unit"
-              },
-              {
-                "to": "typography.title.medium"
-              }
-            ],
-            "refs": [
-              {
-                "href": "../../src/patterns/page-header.tsx",
-                "rel": "source",
-                "role": "react"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "path": "manifest/patterns/sidebar-shell.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: entry\n    id: sidebar-shell\n    name: Sidebar shell\n    description: Slash's app frame. A 280px sidebar on Slash's dotted gradient, with the org header, sections of nav items and bottom items, beside the page; it collapses to its icons at 57px.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      tags: [pattern]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's app frame in its screens: the sidebar and the page beside it, built from scratch. Drift: nav\n          items are links by default and take a render prop for a router's link; the item hover uses the interactive\n          wash; the mobile menu and tooltips on the collapsed sidebar aren't here yet.\n    sections:\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"SidebarShell.Root: the whole screen, the sidebar and the page side by side. `collapsed` narrows the sidebar to its icons.\"\n          - term: sidebar\n            definition: \"SidebarShell.Sidebar: 280px (57px collapsed), the surface with Slash's dots fading in from the left.\"\n          - term: header\n            definition: \"SidebarShell.Header: the org or account switcher, and a collapse button.\"\n          - term: section\n            definition: \"SidebarShell.Section: a group of items, with no gap, a small one, or an uppercase label above it.\"\n          - term: item\n            definition: \"SidebarShell.Item: 36px, an icon and a body-regular label, a count at the end. The current page has the subtle fill and a border, and its icon filled.\"\n          - term: footer\n            definition: \"SidebarShell.Footer: items at the bottom, like settings.\"\n          - term: main\n            definition: \"SidebarShell.Main: the page. It scrolls on its own.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-current\n            level: must\n            statement: Mark the page people are on as the one current item.\n            tags: [accessibility]\n          - level: should\n            statement: Group items into sections by what people do, and label a section only when the group needs a name.\n          - level: should\n            statement: Show a count on an item only for things waiting on people, like requests to approve.\n          - level: should\n            statement: Keep settings and the account at the bottom, in the footer.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: sidebar-shell#one-current\n            statement: \"Build the screen as `<SidebarShell.Root><SidebarShell.Sidebar>…</SidebarShell.Sidebar><SidebarShell.Main>…</SidebarShell.Main></SidebarShell.Root>`, and set `active` on exactly one SidebarShell.Item.\"\n          - level: should\n            statement: \"Give items `icon` as the Phosphor component and `href`, or `render={<Link href=… />}` for a router; `count` for a number at the end.\"\n    uses:\n      - to: page-header\n      - to: size.sidebar.width\n      - to: size.sidebar.collapsed-width\n      - to: color.bg.surface.neutral\n      - to: color.bg.interactive.neutral.normal.hover\n      - to: typography.uppercase.small\n    refs:\n      - href: ../../src/patterns/sidebar-shell.tsx\n        rel: source\n        role: react\n",
-      "doc": {
-        "schemaVersion": "0.23.1",
-        "name": "Slash app",
-        "entries": [
-          {
-            "kind": "entry",
-            "id": "sidebar-shell",
-            "name": "Sidebar shell",
-            "description": "Slash's app frame. A 280px sidebar on Slash's dotted gradient, with the org header, sections of nav items and bottom items, beside the page; it collapses to its icons at 57px.",
-            "metadata": {
-              "status": {
-                "status": "experimental"
-              },
-              "since": "0.1.0",
-              "tags": [
-                "pattern"
-              ],
-              "origin": {
-                "method": "reconstructed",
-                "author": "generated",
-                "note": "Follows Slash's app frame in its screens: the sidebar and the page beside it, built from scratch. Drift: nav items are links by default and take a render prop for a router's link; the item hover uses the interactive wash; the mobile menu and tooltips on the collapsed sidebar aren't here yet."
-              }
-            },
-            "sections": [
-              {
-                "kind": "definitions",
-                "context": "anatomy",
-                "for": "all",
-                "title": "Anatomy",
-                "items": [
-                  {
-                    "term": "root",
-                    "definition": "SidebarShell.Root: the whole screen, the sidebar and the page side by side. `collapsed` narrows the sidebar to its icons."
-                  },
-                  {
-                    "term": "sidebar",
-                    "definition": "SidebarShell.Sidebar: 280px (57px collapsed), the surface with Slash's dots fading in from the left."
-                  },
-                  {
-                    "term": "header",
-                    "definition": "SidebarShell.Header: the org or account switcher, and a collapse button."
-                  },
-                  {
-                    "term": "section",
-                    "definition": "SidebarShell.Section: a group of items, with no gap, a small one, or an uppercase label above it."
-                  },
-                  {
-                    "term": "item",
-                    "definition": "SidebarShell.Item: 36px, an icon and a body-regular label, a count at the end. The current page has the subtle fill and a border, and its icon filled."
-                  },
-                  {
-                    "term": "footer",
-                    "definition": "SidebarShell.Footer: items at the bottom, like settings."
-                  },
-                  {
-                    "term": "main",
-                    "definition": "SidebarShell.Main: the page. It scrolls on its own."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "all",
-                "title": "How to use",
-                "items": [
-                  {
-                    "id": "one-current",
-                    "level": "must",
-                    "statement": "Mark the page people are on as the one current item.",
-                    "tags": [
-                      "accessibility"
-                    ]
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Group items into sections by what people do, and label a section only when the group needs a name."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Show a count on an item only for things waiting on people, like requests to approve."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Keep settings and the account at the bottom, in the footer."
-                  }
-                ]
-              },
-              {
-                "kind": "guidelines",
-                "for": "agent",
-                "title": "React",
-                "items": [
-                  {
-                    "level": "must",
-                    "refines": [
-                      {
-                        "to": "sidebar-shell#one-current"
-                      }
-                    ],
-                    "statement": "Build the screen as `<SidebarShell.Root><SidebarShell.Sidebar>…</SidebarShell.Sidebar><SidebarShell.Main>…</SidebarShell.Main></SidebarShell.Root>`, and set `active` on exactly one SidebarShell.Item."
-                  },
-                  {
-                    "level": "should",
-                    "statement": "Give items `icon` as the Phosphor component and `href`, or `render={<Link href=… />}` for a router; `count` for a number at the end."
-                  }
-                ]
-              }
-            ],
-            "uses": [
-              {
-                "to": "page-header"
-              },
-              {
-                "to": "size.sidebar.width"
-              },
-              {
-                "to": "size.sidebar.collapsed-width"
-              },
-              {
-                "to": "color.bg.surface.neutral"
-              },
-              {
-                "to": "color.bg.interactive.neutral.normal.hover"
-              },
-              {
-                "to": "typography.uppercase.small"
-              }
-            ],
-            "refs": [
-              {
-                "href": "../../src/patterns/sidebar-shell.tsx",
-                "rel": "source",
-                "role": "react"
+                "href": "https://designsystemdocspec.org",
+                "rel": "relates-to",
+                "note": "DSDS, where a pattern is a generic entry for a recurring situation."
               }
             ]
           }
@@ -17218,7 +16940,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tag.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/page-header.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/sidebar-shell.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tag.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -17396,16 +17118,6 @@
           },
           {
             "href": "./patterns/new-pattern.dsds.yaml",
-            "rel": "file",
-            "role": "pattern"
-          },
-          {
-            "href": "./patterns/page-header.dsds.yaml",
-            "rel": "file",
-            "role": "pattern"
-          },
-          {
-            "href": "./patterns/sidebar-shell.dsds.yaml",
             "rel": "file",
             "role": "pattern"
           }

@@ -9,8 +9,7 @@
         "bump": "minor",
         "names": [
           "Spacing",
-          "Panel",
-          "Page header"
+          "Panel"
         ],
         "text": "Slash's named spacing (p-general-*, gap-list-item-*, p-content-normal, px-panel, px-page) is dropped for Tailwind's 4px step. Panels use px-3 and pages px-6, the same 12px and 24px."
       },
@@ -20,6 +19,14 @@
           "Slash app"
         ],
         "text": "Origin notes, token descriptions and code comments name what each entry follows in Slash's design, not Slash's v2 code."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "New pattern",
+          "New component"
+        ],
+        "text": "A pattern is how existing components answer a recurring situation, like a creation flow, with no code of its own. The placeholder Page header and Sidebar shell are gone."
       },
       {
         "bump": "minor",

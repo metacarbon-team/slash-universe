@@ -1,8 +1,8 @@
-// Slash app's runtime: every component, pattern and helper, and nothing else. It's what a
-// published version's runtime.js bundles (pnpm ds:publish), which prototypes on App design
-// canvases load, and what src/index.ts re-exports. Every component and pattern exported here has
-// a DSDS entry in manifest/ whose sourceFiles (or rel: source ref) points at its file; pnpm
-// ds:check enforces it.
+// Slash app's runtime: every component and helper, and nothing else. It's what a published
+// version's runtime.js bundles (pnpm ds:publish), which prototypes on App design canvases load,
+// and what src/index.ts re-exports. Every component exported here has a DSDS entry in manifest/
+// whose sourceFiles point at its file; pnpm ds:check enforces it. Patterns have no code: they're
+// entries on how to use these components together.
 
 // ---- Components -------------------------------------------------------------------
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
@@ -14,16 +14,6 @@ export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type 
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Tag, tagStyles, type TagProps } from "./components/tag";
-
-// ---- Patterns ---------------------------------------------------------------------
-export { PageHeader, pageHeaderStyles, type PageHeaderRootProps } from "./patterns/page-header";
-export {
-  SidebarShell,
-  sidebarShellStyles,
-  type SidebarShellItemProps,
-  type SidebarShellRootProps,
-  type SidebarShellSectionProps,
-} from "./patterns/sidebar-shell";
 
 // ---- Helpers ----------------------------------------------------------------------
 export { cn, tv, type VariantProps } from "./lib/tv";

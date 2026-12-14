@@ -11,7 +11,7 @@ import { SlashExamples, SlashPlayground } from "./examples";
 // Entries with a playground and with examples (see examples.tsx). Here, not there: that's a client
 // module, and this is read on the server.
 const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "tag", "input", "select", "tabs", "table", "panel"]);
-const EXAMPLES = new Set([...PLAYGROUNDS, "sidebar-shell", "page-header"]);
+const EXAMPLES = new Set([...PLAYGROUNDS]);
 
 /** The version the frames load: the one these entries are. */
 const VERSION = system.metadata?.version ?? "0.1.0";

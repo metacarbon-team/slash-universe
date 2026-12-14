@@ -44,7 +44,9 @@ motion       transition-colors duration-100 ease-out hover:transition-none; pane
 
 ## Components and patterns
 
-Import from the runtime. Each has an entry in `manifest/components/` or `manifest/patterns/`; read its `for: agent` guidelines before using it. Icons are Phosphor components, passed by component: `icon={Check}`.
+Import components from the runtime. Each has an entry in `manifest/components/`; read its `for: agent` guidelines before using it. Icons are Phosphor components, passed by component: `icon={Check}`.
+
+Patterns have no code. Each is an entry in `manifest/patterns/` on a situation screens keep meeting, like creating something: which of these components to use, and how, so every screen answers it the same way. Before you build a situation that has a pattern, read it.
 
 ```
 action      Button (solid-cta · solid-neutral · solid-filter · solid-accent · solid-destructive ·
@@ -66,33 +68,27 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Tags
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
-patterns    SidebarShell.Root (collapsed) / Sidebar / Header / Section (divider none · compact · labeled,
-            label) / Item (icon, href or render, active, count) / Footer / Main
-            PageHeader.Root (bordered) / Title (icon) / Actions / Toolbar (right)
 helpers     cn() and tv() for a prototype's own pieces
 ```
 
 A list with a detail panel and an approve action, in parts:
 
 ```tsx
-<SidebarShell.Root>
-  <SidebarShell.Sidebar>…<SidebarShell.Item icon={Lightning} href="#" active count={3}>Action center</SidebarShell.Item>…</SidebarShell.Sidebar>
-  <SidebarShell.Main>
-    <PageHeader.Root bordered={false}><PageHeader.Title icon={Lightning}>Action center</PageHeader.Title></PageHeader.Root>
-    <Tabs.Root value={tab} onValueChange={setTab} className="px-6 border-b border-neutral-normal-default">…</Tabs.Root>
-    <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
-    <Panel.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
-      <Panel.Container><Panel.XClose /><Panel.Content>
-        <Panel.Header><Panel.Title>{request.title}</Panel.Title></Panel.Header>
-        <Panel.Body>…</Panel.Body>
-        <Panel.Footer>
-          <Panel.Close><Button variant="solid-destructive-subtle">Reject</Button></Panel.Close>
-          <Button variant="solid-cta" onClick={approve}><Button.Icon icon={Check} />Approve</Button>
-        </Panel.Footer>
-      </Panel.Content></Panel.Container>
-    </Panel.Root>
-  </SidebarShell.Main>
-</SidebarShell.Root>
+<main className="flex flex-col">
+  <h1 className="typography-h3-semibold text-neutral-prominent-default px-6 py-4">Action center</h1>
+  <Tabs.Root value={tab} onValueChange={setTab} className="px-6 border-b border-neutral-normal-default">…</Tabs.Root>
+  <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
+  <Panel.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
+    <Panel.Container><Panel.XClose /><Panel.Content>
+      <Panel.Header><Panel.Title>{request.title}</Panel.Title></Panel.Header>
+      <Panel.Body>…</Panel.Body>
+      <Panel.Footer>
+        <Panel.Close><Button variant="solid-destructive-subtle">Reject</Button></Panel.Close>
+        <Button variant="solid-cta" onClick={approve}><Button.Icon icon={Check} />Approve</Button>
+      </Panel.Footer>
+    </Panel.Content></Panel.Container>
+  </Panel.Root>
+</main>
 ```
 
 ## Rules
@@ -111,7 +107,7 @@ A list with a detail panel and an approve action, in parts:
 Adding something new? Pick the guide for what it is, and follow it step by step:
 
 - A component, with behavior of its own, like Checkbox or Menu: New component, `manifest/patterns/new-component.dsds.yaml` (Patterns › New component in the design system space). It covers starting from a reference in Slash's UI kit or screens, mapping its values to tokens, compound parts with `tv()` and `cn()`, the entry with its spec tree and origin note, the runtime export, examples, the changeset and the checks.
-- A pattern, a layout made of components, like Page header or Sidebar shell: New pattern, `manifest/patterns/new-pattern.dsds.yaml`. It covers when a pattern gets code, its parts, its entry with `uses` and a source ref, examples and the changeset.
+- A pattern, a situation screens keep meeting, answered with the components the system has, like a creation flow: New pattern, `manifest/patterns/new-pattern.dsds.yaml`. It covers telling a pattern from a component, finding the situation in Slash's screens, its entry (when it applies, the flow, the rules and what it `uses`), examples and the changeset. A pattern never has code.
 
 For any change:
 

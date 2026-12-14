@@ -17,7 +17,7 @@ Only these resolve; anything else is refused when you write the file.
 
 ```
 react                          hooks and the rest (react/jsx-runtime is automatic)
-@slash-universe/slash-app      the system's components and patterns: read them with ds_get_entry
+@slash-universe/slash-app      the system's components; read them, and its patterns, with ds_get_entry
 @slash-universe/prototype-kit  flow, step, scenario, seed, http, HttpResponse, useQuery, api, Link…
 @phosphor-icons/react          icons by name: import { Check, X } from "@phosphor-icons/react"
 ./ and ../                     the draft's own files, without or with their extension
@@ -29,9 +29,8 @@ No network, cookies, storage or `window.location`: the frame has none. Use the m
 
 ```tsx
 // screens/action-center/List.tsx
-import { PageHeader, Table, Tag } from "@slash-universe/slash-app";
+import { Table, Tag } from "@slash-universe/slash-app";
 import { Link, useQuery } from "@slash-universe/prototype-kit";
-import { Lightning } from "@phosphor-icons/react";
 
 export const route = "/action-center"; // or routes = ["/action-center", "/action-center/:id"]
 
@@ -40,10 +39,10 @@ type Request = { id: string; title: string; amount: number; status: "pending" | 
 export default function List() {
   const { data: requests = [] } = useQuery<Request[]>("/api/requests");
   return (
-    <PageHeader.Root>
-      <PageHeader.Title icon={Lightning}>Action center</PageHeader.Title>
-    </PageHeader.Root>
-    // …Table.Root with a row per request, <Link to={`/action-center/${r.id}`}> or navigate()
+    <main className="flex flex-col gap-4 px-6 py-4">
+      <h1 className="typography-h3-semibold text-neutral-prominent-default">Action center</h1>
+      {/* …Table.Root with a row per request, <Link to={`/action-center/${r.id}`}> or navigate() */}
+    </main>
   );
 }
 ```

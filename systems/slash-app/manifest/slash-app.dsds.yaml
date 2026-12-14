@@ -110,9 +110,3 @@ refs:
   - href: ./patterns/new-pattern.dsds.yaml
     rel: file
     role: pattern
-  - href: ./patterns/page-header.dsds.yaml
-    rel: file
-    role: pattern
-  - href: ./patterns/sidebar-shell.dsds.yaml
-    rel: file
-    role: pattern

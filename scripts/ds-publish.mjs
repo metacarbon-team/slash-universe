@@ -1,7 +1,7 @@
 // pnpm ds:publish
 // Builds the version folders prototypes load, each one immutable once published:
 //   systems/<system>/<version>/   a design system
-//     runtime.js     every component, pattern and helper (src/runtime.ts) as one ES module. React and
+//     runtime.js     every component and helper (src/runtime.ts) as one ES module. React and
 //                    react-dom stay imports, for the page's import map to provide.
 //     styles.css     the system's styles compiled by Tailwind, with its reset: tokens, themes, and every
 //                    class the components and token utilities use. Fonts sit beside it in fonts/.

@@ -371,47 +371,6 @@ const CHECKBOX: Canvas[] = [
   },
 ];
 
-const sidebar = (collapsed: boolean) =>
-  h(
-    "SidebarShell.Root",
-    collapsed ? { collapsed: true } : null,
-    h(
-      "SidebarShell.Sidebar",
-      null,
-      h(
-        "div",
-        null,
-        h("SidebarShell.Header", null, h("span", { className: "typography-body-semibold text-neutral-prominent-default" }, collapsed ? "A" : "Acme Robotics")),
-        h("SidebarShell.Section", null, h("SidebarShell.Item", { icon: icon("House"), href: "#" }, "Home"), h("SidebarShell.Item", { icon: icon("Lightning"), href: "#", active: true, count: 3 }, "Action center"), h("SidebarShell.Item", { icon: icon("Receipt"), href: "#" }, "Transactions")),
-        h("SidebarShell.Section", { divider: "labeled", label: "Payments" }, h("SidebarShell.Item", { icon: icon("CreditCard"), href: "#" }, "Cards"), h("SidebarShell.Item", { icon: icon("Users"), href: "#" }, "Vendors")),
-      ),
-      h("SidebarShell.Footer", null, h("SidebarShell.Item", { icon: icon("Gear"), href: "#" }, "Settings")),
-    ),
-    h("SidebarShell.Main", null, h("PageHeader.Root", null, h("PageHeader.Title", { icon: icon("Lightning") }, "Action center"))),
-  );
-
-const SIDEBAR_SHELL: Canvas[] = [
-  { id: "open", title: "Open", description: "280px, on Slash's dotted gradient, beside the page.", layout: "fill", minHeight: 420, items: [{ tree: sidebar(false) }] },
-  { id: "collapsed", title: "Collapsed", description: "57px, icons only; labels stay for screen readers.", layout: "fill", minHeight: 420, items: [{ tree: sidebar(true) }] },
-];
-
-const header = (size?: string, toolbar = false): Tree => [
-  h("PageHeader.Root", size ? { size } : null, h("PageHeader.Title", { icon: icon("Lightning") }, "Action center"), h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, h("Button.Icon", { icon: icon("Export") }), "Export"))),
-  toolbar
-    ? h(
-        "PageHeader.Toolbar",
-        { right: h("Button", { variant: "ghost-neutral" }, "Clear filters") },
-        h("Input.Root", { size: "sm", style: { width: 220 } }, h("Input.Field", { placeholder: "Search", "aria-label": "Search" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
-        h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("CalendarBlank") }), "Created"),
-      )
-    : null,
-];
-
-const PAGE_HEADER: Canvas[] = [
-  { id: "default", title: "With a toolbar", description: "The title row, then search and filters in a row of their own.", layout: "fill", items: [{ tree: header(undefined, true) }] },
-  { id: "sizes", title: "Small and large titles", description: "Body medium, or h3 semibold with a larger tile.", layout: "fill", items: [{ tree: header("small") }, { tree: header("large") }] },
-];
-
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -422,8 +381,6 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   panel: PANEL,
-  "sidebar-shell": SIDEBAR_SHELL,
-  "page-header": PAGE_HEADER,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */

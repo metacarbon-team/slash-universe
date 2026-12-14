@@ -46,7 +46,7 @@ entries:
           - term: Component
             definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Select or Tag. Its entry is in `manifest/components/`.
           - term: Pattern
-            definition: "A recurring layout made of the system's components, like Page header or Sidebar shell. It can have code of its own, but no behavior of its own. Its entry is in `manifest/patterns/`, and New pattern covers it."
+            definition: "How the system's components answer a situation screens keep meeting, like a creation flow. It has no code of its own, only an entry in `manifest/patterns/`, and New pattern covers it."
           - term: Reference
             definition: "The design a component follows: a frame in Slash's UI kit or Styleguide in Figma, or a Slash screen. The system entry links both Figma files."
           - term: Primitive
@@ -118,10 +118,10 @@ entries:
               ├─ Yes, but it needs a different style
               │    → a variant of that component      Tag type="counter"
               └─ No
-                 ├─ It has behavior, states or an API of its own
+                 ├─ It has behavior, states, an API or code of its own
                  │    → a component, this guide       Checkbox, Tooltip, Menu
-                 └─ It arranges existing components on a page
-                      → a pattern, New pattern        Page header, Sidebar shell
+                 └─ It's a rule for using existing components the same way
+                      → a pattern, New pattern        Creation flow
               ```
         items:
           - id: reference-first
@@ -132,7 +132,7 @@ entries:
             statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.
           - id: big-component-as-pattern
             level: must-not
-            statement: Call something a pattern because it's large. If it has behavior of its own, like a table or a menu, it's a component.
+            statement: Call something a pattern because it's large or lays out a page. If it has code of its own, like a table, a menu or a page's title row, it's a component.
           - id: names
             level: should
             statement: "Use the name Slash's design uses. If it has none, use the common one shadcn/ui and Base UI use, like Checkbox, Tooltip or Toast."
@@ -456,4 +456,4 @@ entries:
         note: The skill points here for a new component.
       - href: ./new-pattern.dsds.yaml
         rel: relates-to
-        note: New pattern, for a layout made of components.
+        note: New pattern, for how existing components answer a recurring situation.
