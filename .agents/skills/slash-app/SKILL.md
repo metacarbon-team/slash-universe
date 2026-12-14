@@ -59,6 +59,8 @@ display     Badge (type filled · outlined · counter; color neutral accent info
             counter; size xs small md counter; radius; leftSlot rightSlot removable)
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
             Row onClick + selected; Cell align="end" numeric for amounts)
+            Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
+            the parent's gap)
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /

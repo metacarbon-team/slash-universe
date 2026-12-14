@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: separator
+    name: Separator
+    description: A 1px line between groups of content, like sections of a panel or groups of buttons in a toolbar. Horizontal or vertical.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      aliases: [Divider]
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Divider in its UI kit, built from scratch on Base UI's Separator. Drift: orientation is its own
+          prop instead of the variant; the line is a border, so it takes the system's border colors; Slash's neutral
+          and darker colors are subtle and strong, and strong is the muted border (neutral 800), a step lighter than
+          Slash's neutral 900, which has no border token; the lighter and slightly darker colors, raw palette values,
+          are left out; screen readers announce it as a separator, where Slash's is a plain div.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/separator.tsx
+    imports:
+      - platform: react
+        code: import { Separator } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: orientation
+        name: Orientation
+        description: Which way the line runs.
+        values:
+          - id: horizontal
+            description: The default. Full width, between stacked groups.
+          - id: vertical
+            description: Stretches to its row's height, between groups side by side.
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: How strong the line is.
+        values:
+          - id: subtle
+            description: The default. The subtle border, between items and groups.
+          - id: strong
+            description: The muted border, between a page's sections or on a filled surface.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Orientation
+            items:
+              - { label: horizontal, example: orientation }
+              - { label: vertical, example: orientation }
+          - label: Variants
+            items:
+              - { label: subtle, example: variants }
+              - { label: strong, example: variants }
+          - label: Keyboard
+            items:
+              - { label: "None; it doesn't take focus", none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: line
+            definition: "A 1px top border, full width, or a 1px left border that stretches to its row. `border-neutral-subtle-default`, or `border-neutral-muted-default` when strong. No margin of its own."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: group-not-decorate
+            level: should
+            statement: Use a separator to split groups that belong apart, like a panel's sections or a toolbar's groups of buttons. Spacing alone often does it.
+          - level: should
+            statement: Use subtle in most places, and strong only where subtle disappears, like on a filled surface.
+          - level: should-not
+            statement: Put a separator between every row of a list. Use Table's rows, or a description list's dividers.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: separator#group-not-decorate
+            statement: "Write `<Separator />` between stacked groups, and `<Separator orientation=\"vertical\" />` in a flex row; give it its space with the parent's gap or `className=\"my-4\"`."
+          - level: must-not
+            statement: "Draw a line with a bordered `div`, or color a separator with `className`. Pass `variant=\"strong\"` for a stronger line."
+    uses:
+      - to: color.border.neutral.subtle.default
+      - to: color.border.neutral.muted.default

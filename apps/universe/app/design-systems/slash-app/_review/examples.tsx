@@ -371,6 +371,46 @@ const CHECKBOX: Canvas[] = [
   },
 ];
 
+// A column of two groups, or a row of two groups, with a separator between them.
+const stacked = (separatorProps: Record<string, PropValue> | null) =>
+  h(
+    "div",
+    { className: "flex flex-col gap-3" },
+    h("div", { className: "typography-body-medium text-neutral-prominent-default" }, "Operations card"),
+    h("Separator", separatorProps),
+    h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Spent $1,240.00 of $5,000.00"),
+  );
+const inARow = (separatorProps: Record<string, PropValue> | null) =>
+  h(
+    "div",
+    { className: "flex h-8 items-center gap-2" },
+    h("IconButton", { icon: icon("Funnel"), label: "Filters", tooltip: false }),
+    h("IconButton", { icon: icon("ArrowsDownUp"), label: "Sort", tooltip: false }),
+    h("Separator", separatorProps),
+    h("IconButton", { icon: icon("DownloadSimple"), label: "Export", tooltip: false }),
+  );
+
+const SEPARATOR: Canvas[] = [
+  {
+    id: "orientation",
+    title: "Orientation",
+    description: "Horizontal between stacked groups; vertical between groups in a row, as tall as the row.",
+    items: [
+      { caption: "horizontal", width: 240, tree: stacked(null) },
+      { caption: "vertical", tree: inARow({ orientation: "vertical" }) },
+    ],
+  },
+  {
+    id: "variants",
+    title: "Variants",
+    description: "Subtle in most places; strong where subtle disappears, like on a filled surface.",
+    items: [
+      { caption: "subtle", width: 240, tree: stacked(null) },
+      { caption: "strong", width: 240, tree: stacked({ variant: "strong" }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -381,6 +421,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   panel: PANEL,
+  separator: SEPARATOR,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -610,6 +651,23 @@ function CheckboxPlayground({ version }: { version: string }) {
   );
 }
 
+const SEPARATOR_CONTROLS = {
+  orientation: control.enum(["horizontal", "vertical"], { default: "horizontal" }),
+  variant: control.enum(["subtle", "strong"], { default: "subtle" }),
+};
+
+function SeparatorPlayground({ version }: { version: string }) {
+  const tree = (p: { orientation: string; variant: string }) => {
+    const props = { variant: p.variant === "subtle" ? undefined : p.variant };
+    return p.orientation === "vertical" ? inARow({ orientation: "vertical", ...props }) : stacked(props.variant ? props : null);
+  };
+  return (
+    <Playground title="Separator" controls={SEPARATOR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Separator playground" items={[{ tree: tree(p), width: p.orientation === "vertical" ? undefined : 260 }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -620,6 +678,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   tabs: TabsPlayground,
   table: TablePlayground,
   panel: PanelPlayground,
+  separator: SeparatorPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

@@ -2354,6 +2354,202 @@
       }
     },
     {
+      "path": "manifest/components/separator.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: separator\n    name: Separator\n    description: A 1px line between groups of content, like sections of a panel or groups of buttons in a toolbar. Horizontal or vertical.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      aliases: [Divider]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Divider in its UI kit, built from scratch on Base UI's Separator. Drift: orientation is its own\n          prop instead of the variant; the line is a border, so it takes the system's border colors; Slash's neutral\n          and darker colors are subtle and strong, and strong is the muted border (neutral 800), a step lighter than\n          Slash's neutral 900, which has no border token; the lighter and slightly darker colors, raw palette values,\n          are left out; screen readers announce it as a separator, where Slash's is a plain div.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/separator.tsx\n    imports:\n      - platform: react\n        code: import { Separator } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: orientation\n        name: Orientation\n        description: Which way the line runs.\n        values:\n          - id: horizontal\n            description: The default. Full width, between stacked groups.\n          - id: vertical\n            description: Stretches to its row's height, between groups side by side.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How strong the line is.\n        values:\n          - id: subtle\n            description: The default. The subtle border, between items and groups.\n          - id: strong\n            description: The muted border, between a page's sections or on a filled surface.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Orientation\n            items:\n              - { label: horizontal, example: orientation }\n              - { label: vertical, example: orientation }\n          - label: Variants\n            items:\n              - { label: subtle, example: variants }\n              - { label: strong, example: variants }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: line\n            definition: \"A 1px top border, full width, or a 1px left border that stretches to its row. `border-neutral-subtle-default`, or `border-neutral-muted-default` when strong. No margin of its own.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: group-not-decorate\n            level: should\n            statement: Use a separator to split groups that belong apart, like a panel's sections or a toolbar's groups of buttons. Spacing alone often does it.\n          - level: should\n            statement: Use subtle in most places, and strong only where subtle disappears, like on a filled surface.\n          - level: should-not\n            statement: Put a separator between every row of a list. Use Table's rows, or a description list's dividers.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: separator#group-not-decorate\n            statement: \"Write `<Separator />` between stacked groups, and `<Separator orientation=\\\"vertical\\\" />` in a flex row; give it its space with the parent's gap or `className=\\\"my-4\\\"`.\"\n          - level: must-not\n            statement: \"Draw a line with a bordered `div`, or color a separator with `className`. Pass `variant=\\\"strong\\\"` for a stronger line.\"\n    uses:\n      - to: color.border.neutral.subtle.default\n      - to: color.border.neutral.muted.default\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "separator",
+            "name": "Separator",
+            "description": "A 1px line between groups of content, like sections of a panel or groups of buttons in a toolbar. Horizontal or vertical.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "aliases": [
+                "Divider"
+              ],
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Divider in its UI kit, built from scratch on Base UI's Separator. Drift: orientation is its own prop instead of the variant; the line is a border, so it takes the system's border colors; Slash's neutral and darker colors are subtle and strong, and strong is the muted border (neutral 800), a step lighter than Slash's neutral 900, which has no border token; the lighter and slightly darker colors, raw palette values, are left out; screen readers announce it as a separator, where Slash's is a plain div."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/separator.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Separator } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "orientation",
+                "name": "Orientation",
+                "description": "Which way the line runs.",
+                "values": [
+                  {
+                    "id": "horizontal",
+                    "description": "The default. Full width, between stacked groups."
+                  },
+                  {
+                    "id": "vertical",
+                    "description": "Stretches to its row's height, between groups side by side."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "variant",
+                "name": "Variant",
+                "description": "How strong the line is.",
+                "values": [
+                  {
+                    "id": "subtle",
+                    "description": "The default. The subtle border, between items and groups."
+                  },
+                  {
+                    "id": "strong",
+                    "description": "The muted border, between a page's sections or on a filled surface."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Orientation",
+                    "items": [
+                      {
+                        "label": "horizontal",
+                        "example": "orientation"
+                      },
+                      {
+                        "label": "vertical",
+                        "example": "orientation"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "subtle",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "strong",
+                        "example": "variants"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "line",
+                    "definition": "A 1px top border, full width, or a 1px left border that stretches to its row. `border-neutral-subtle-default`, or `border-neutral-muted-default` when strong. No margin of its own."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "group-not-decorate",
+                    "level": "should",
+                    "statement": "Use a separator to split groups that belong apart, like a panel's sections or a toolbar's groups of buttons. Spacing alone often does it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use subtle in most places, and strong only where subtle disappears, like on a filled surface."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put a separator between every row of a list. Use Table's rows, or a description list's dividers."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "separator#group-not-decorate"
+                      }
+                    ],
+                    "statement": "Write `<Separator />` between stacked groups, and `<Separator orientation=\"vertical\" />` in a flex row; give it its space with the parent's gap or `className=\"my-4\"`."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Draw a line with a bordered `div`, or color a separator with `className`. Pass `variant=\"strong\"` for a stronger line."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.border.neutral.subtle.default"
+              },
+              {
+                "to": "color.border.neutral.muted.default"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/table.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the table views in Slash's screens, like the Action Center, built from scratch. Drift: rows that open\n          something take Enter and Space and a focus ring; sticky columns and date splitters aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: rowHeight\n        name: Row height\n        description: Set on Table.Root.\n        values:\n          - id: default\n            description: 56px, room for a title and a line under it.\n          - id: compact\n            description: 40px, one line per row.\n      - kind: boolean\n        traitType: variant\n        id: bordered\n        name: Bordered\n        description: Rules between rows and columns, like an accounting table.\n      - kind: boolean\n        traitType: variant\n        id: clickable\n        name: Clickable rows\n        description: A row with onClick opens its record. Pointer, Enter and Space, and a focus ring.\n      - kind: boolean\n        traitType: variant\n        id: selected\n        name: Selected row\n        description: The row whose record is open keeps the hover fill.\n      - kind: boolean\n        traitType: variant\n        id: numeric\n        name: Numeric cells\n        description: Amounts in Slash's number style, IBM Plex Mono, end-aligned.\n      - kind: boolean\n        traitType: variant\n        id: empty\n        name: Empty\n        description: Table.Empty, a row across every column that says there's nothing to show.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The subtle surface on the row.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: On a clickable row, the fill and a gold ring inside it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Row heights\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Bordered }\n              - { label: Clickable rows }\n              - { label: Selected row }\n              - { label: Numeric cells }\n              - { label: Empty }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Keyboard focus }\n          - label: Keyboard\n            items:\n              - { label: Tab moves between clickable rows }\n              - { label: Enter or Space opens a row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Table.Root: a table that scrolls sideways when it's wider than its space.\"\n          - term: header\n            definition: \"Table.Header of Table.HeaderCell: caption medium in neutral normal, a rule under it.\"\n          - term: row\n            definition: \"Table.Row: body regular, the surface, the subtle surface on hover.\"\n          - term: cell\n            definition: \"Table.Cell: 16px side padding. `align` and `numeric` for amounts.\"\n          - term: empty\n            definition: \"Table.Empty: a title and a line, across every column.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-action-per-row\n            level: should\n            statement: Let a click on a row open its record, in a Panel beside the list, and keep the row selected while it's open.\n          - level: should\n            statement: Put the record's name in the first column, with a second line in the subtle color when it helps.\n          - level: should\n            statement: End-align amounts and dates, and set amounts in the number style.\n          - level: should\n            statement: Say why a table is empty and what to do, in its empty row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: table#one-action-per-row\n            statement: \"Give Table.Root an aria-label. Write a row as `<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\\\"end\\\" numeric>` for an amount.\"\n          - level: should\n            statement: \"Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body.\"\n    uses:\n      - to: color.bg.surface.neutral\n      - to: color.bg.surface.subtle\n      - to: color.border.neutral.normal.default\n      - to: typography.caption.medium\n      - to: typography.body.regular\n      - to: typography.number.medium\n",
       "doc": {
@@ -15010,7 +15206,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15178,6 +15374,11 @@
           },
           {
             "href": "./components/badge.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/separator.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
