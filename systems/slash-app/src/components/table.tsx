@@ -53,6 +53,7 @@ import {
 import { focusRing, hoverMotion } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
 import { Checkbox, type CheckboxControlProps } from "./checkbox";
+import { EmptyState } from "./empty-state";
 
 export const tableStyles = tv({
   slots: {
@@ -63,7 +64,6 @@ export const tableStyles = tv({
     row: "bg-surface-neutral typography-body-regular text-neutral-normal-default transition-colors duration-100 ease-out hover:bg-surface-subtle hover:transition-none",
     // One line per cell, as in Slash's table views; a table wider than its space scrolls sideways.
     cell: "px-4 text-left whitespace-nowrap",
-    empty: "px-4 py-16 text-center",
     // A sortable header's label and caret: a button that fills on hover, its text where the label was.
     sortButton: [
       "-mx-1 inline-flex cursor-pointer items-center gap-1 rounded-xs px-1 py-0.5 hover:bg-interactive-neutral-normal-hover",
@@ -351,15 +351,15 @@ function SectionHeader({ title, description, className, children, ...props }: Ta
   );
 }
 
-/** A row that says there's nothing to show, across every column. */
-function Empty({ colSpan, title, description }: { colSpan: number; title: string; description?: string }) {
+/** A row that says there's nothing to show, across every column: Empty state's table row, for
+ *  the common case of a title and a line. For an icon or actions, use EmptyState.Root variant="table". */
+function Empty({ colSpan, title, description, icon }: { colSpan: number; title: string; description?: string; icon?: PhosphorIcon }) {
   return (
-    <tr>
-      <td colSpan={colSpan} className={tableStyles().empty()}>
-        <p className="typography-body-medium text-neutral-prominent-default">{title}</p>
-        {description ? <p className="mt-1 typography-caption-regular text-neutral-subtle-default">{description}</p> : null}
-      </td>
-    </tr>
+    <EmptyState.Root variant="table" colSpan={colSpan}>
+      {icon ? <EmptyState.Icon icon={icon} /> : null}
+      <EmptyState.Title>{title}</EmptyState.Title>
+      {description ? <EmptyState.Description>{description}</EmptyState.Description> : null}
+    </EmptyState.Root>
   );
 }
 

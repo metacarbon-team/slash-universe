@@ -243,7 +243,7 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
       "Table.Body",
       null,
       ...(opts.empty
-        ? [h("Table.Empty", { colSpan: 4, title: "Nothing needs you", description: "Requests that need your approval show up here." })]
+        ? [h("Table.Empty", { colSpan: 4, icon: icon("Tray"), title: "Nothing needs you", description: "Requests that need your approval show up here." })]
         : ROWS.map(([title, type, who, color, status, amount], i) =>
             h(
               "Table.Row",
@@ -1692,10 +1692,10 @@ const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = 
       ? h(
           "PageHeader.Toolbar",
           null,
-          h("Input.Root", { size: "sm", style: { width: 240 } },h("Input.Field", { placeholder: "Search", "aria-label": "Search requests" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
-          h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("CalendarBlank") }), "Created"),
-          h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("ListBullets") }), "Type"),
-          h("PageHeader.Actions", null, h("Button", { variant: "solid-filter", isSelected: true }, h("Button.Icon", { icon: icon("SortDescending") }), "Sort by: Created")),
+          h("FilterPill.Search", { label: "Search" }),
+          h("FilterPill.Date", null),
+          h("FilterPill", { label: "Type", icon: icon("ListBullets"), multiple: true, options: REQUEST_TYPES }),
+          h("PageHeader.Actions", null, h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" })),
         )
       : null,
   );
@@ -1706,6 +1706,7 @@ const PAGE_HEADER: Canvas[] = [
     title: "Tabs and a toolbar",
     description: "The Action center's header: the title, its tabs with counts, and a toolbar of search, filters and a sort at the end.",
     layout: "fill",
+    minHeight: 340,
     items: [{ tree: pageHeader({ tabs: true, toolbar: true }) }],
   },
   {
@@ -1721,6 +1722,26 @@ const PAGE_HEADER: Canvas[] = [
     description: "Slash's aggregation row under the bar: a few figures about everything the page lists.",
     layout: "fill",
     items: [{ tree: pageHeader({ actions: true, stats: true, tabs: true }) }],
+  },
+  {
+    id: "breadcrumbs",
+    title: "Breadcrumbs",
+    description: "A page inside another: Breadcrumbs take the title's place, the first crumb with the icon box.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "PageHeader.Root",
+          null,
+          h(
+            "PageHeader.Bar",
+            null,
+            breadcrumbs(),
+            h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, "Freeze group"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New card")),
+          ),
+        ),
+      },
+    ],
   },
 ];
 
@@ -1780,8 +1801,9 @@ const sidebar = (rootProps: Record<string, PropValue> | null = null) =>
     ),
   );
 
-/** A sidebar at a screen's height, as it sits in the shell. */
-const sidebarFrame = (rootProps: Record<string, PropValue> | null = null) => h("div", { style: { display: "flex", height: 720 } }, sidebar(rootProps));
+/** A sidebar at a short screen's height, as it sits in the shell: it fits the canvas, and its nav
+ *  scrolls between the header and the footer, as it does on a laptop. */
+const sidebarFrame = (rootProps: Record<string, PropValue> | null = null) => h("div", { style: { display: "flex", height: 476 } }, sidebar(rootProps));
 
 const SIDEBAR: Canvas[] = [
   {

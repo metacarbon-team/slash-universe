@@ -162,7 +162,7 @@ entries:
           - term: cell
             definition: "Table.Cell: 16px side padding. `align` and `numeric` for amounts."
           - term: empty
-            definition: "Table.Empty: a title and a line, across every column."
+            definition: "Table.Empty: Empty state's table row with a title, a line and an optional icon, across every column."
           - term: sort header
             definition: "Table.HeaderCell with sortKey: the label and a 14px caret in a button that takes the neutral wash on hover. aria-sort on the cell."
           - term: select cells
@@ -207,7 +207,7 @@ entries:
               - to: table#one-action-per-row
             statement: "Give Table.Root an aria-label. Write a row as `<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\"end\" numeric>` for an amount."
           - level: should
-            statement: "Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body."
+            statement: "Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body; for actions too, `<EmptyState.Root variant=\"table\" colSpan={columns}>`."
           - level: must
             refines:
               - to: table#sort-what-people-compare
@@ -231,3 +231,4 @@ entries:
       - to: typography.caption.regular
       - to: checkbox
       - to: icon-button
+      - to: empty-state
