@@ -296,6 +296,55 @@ const PANEL: Canvas[] = [
   { id: "center", title: "In the center", description: "Like a dialog, for a task of its own.", minHeight: 480, items: [{ caption: "center", tree: panel("center", "New card for Maya Chen") }] },
 ];
 
+const POPOVER_NOTE = "Cards over $1,000 need an admin's approval before they're issued.";
+const popover = (trigger: string, popupProps: Record<string, PropValue> = {}, title = "Waiting on Maya Chen", description: string | null = POPOVER_NOTE, close = true) =>
+  h(
+    "Popover.Root",
+    null,
+    h("Popover.Trigger", null, h("Button", { variant: "solid-neutral" }, trigger)),
+    h(
+      "Popover.Popup",
+      Object.keys(popupProps).length ? popupProps : null,
+      h("Popover.Title", null, title),
+      description ? h("Popover.Description", null, description) : null,
+      close ? h("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 } }, h("Popover.Close", null, h("Button", { size: "sm" }, "Got it"))) : null,
+    ),
+  );
+
+const POPOVER: Canvas[] = [
+  {
+    id: "default",
+    title: "Title, description and close",
+    description: "Open each: it lines up with the trigger's start, center or end, with an arrow pointing back. Escape or a click outside closes it.",
+    minHeight: 260,
+    items: [
+      { caption: "align start · arrow", tree: popover("Why pending?", { align: "start", arrow: true }) },
+      { caption: "align center", tree: popover("Why pending?") },
+      { caption: "align end · arrow", tree: popover("Why pending?", { align: "end", arrow: true }) },
+    ],
+  },
+  {
+    id: "sides",
+    title: "Sides",
+    description: "Under the trigger by default; over it, before it or after it where there's room. It flips when there isn't.",
+    minHeight: 200,
+    items: (["bottom", "top", "left", "right"] as const).map((side) => ({
+      caption: side,
+      tree: popover(side, { side, arrow: true, size: "content" }, "Due Dec 18", null, false),
+    })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "320, 384 and 448px wide, or as wide as the content.",
+    minHeight: 240,
+    items: (["sm", "md", "lg", "content"] as const).map((size) => ({
+      caption: size,
+      tree: size === "content" ? popover(size, { size }, "Synced 2 minutes ago", null, false) : popover(size, size === "md" ? {} : { size }),
+    })),
+  },
+];
+
 const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
   h(
     "Checkbox.Root",
@@ -381,6 +430,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   panel: PANEL,
+  popover: POPOVER,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -610,6 +660,29 @@ function CheckboxPlayground({ version }: { version: string }) {
   );
 }
 
+const POPOVER_CONTROLS = {
+  title: control.text("Waiting on Maya Chen", { label: "Title" }),
+  side: control.enum(["bottom", "top", "left", "right"], { default: "bottom" }),
+  align: control.enum(["center", "start", "end"], { default: "center" }),
+  size: control.enum(["sm", "md", "lg", "content"], { default: "md" }),
+  arrow: control.boolean(),
+};
+
+function PopoverPlayground({ version }: { version: string }) {
+  const tree = (p: { title: string; side: string; align: string; size: string; arrow: boolean }) =>
+    popover("Why pending?", {
+      side: p.side === "bottom" ? undefined : p.side,
+      align: p.align === "center" ? undefined : p.align,
+      size: p.size === "md" ? undefined : p.size,
+      arrow: p.arrow || undefined,
+    }, p.title);
+  return (
+    <Playground title="Popover" controls={POPOVER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Popover playground" items={[{ tree: tree(p) }]} minHeight={260} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -620,6 +693,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   tabs: TabsPlayground,
   table: TablePlayground,
   panel: PanelPlayground,
+  popover: PopoverPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

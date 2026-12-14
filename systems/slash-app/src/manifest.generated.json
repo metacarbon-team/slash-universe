@@ -2043,6 +2043,368 @@
       }
     },
     {
+      "path": "manifest/components/popover.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: popover\n    name: Popover\n    description: A small card that opens from a button and holds content, like why a request is pending or a short form. It sits beside the trigger on the floating surface, and closes on Escape or a click outside.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's PopoverV2 in its UI kit, built from scratch on Base UI's Popover. Drift: one Popover.Popup\n          part takes the portal, the positioner and the card, where Slash's has Portal, Positioner, Popup and Content\n          to combine; the card is the system's floating surface (8px corners, the large shadow, 16px padding built\n          in), where Slash's has 12px corners, the 2xl shadow and no padding, so every use added its own; the arrow is\n          a prop that also widens the gap to 8px, so it never touches the trigger; sizes are sm, md and lg; Slash's\n          modal backdrop, auto close, menu and gradient colors aren't here, since Menu covers lists and nothing else\n          used them.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/popover.tsx\n    imports:\n      - platform: react\n        code: import { Popover } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The card's width, on Popover.Popup.\n        values:\n          - id: sm\n            description: 320px.\n          - id: md\n            description: 384px. The default.\n          - id: lg\n            description: 448px, for a short form.\n          - id: content\n            description: As wide as its content, like a one-line note.\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: Which side of the trigger it opens on, on Popover.Popup. It flips when there's no room.\n        values:\n          - id: bottom\n            description: Under the trigger. The default.\n          - id: top\n            description: Over the trigger.\n          - id: left\n            description: Before the trigger.\n          - id: right\n            description: After the trigger.\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Align\n        description: Where it lines up along that side.\n        values:\n          - id: center\n            description: Centered on the trigger. The default.\n          - id: start\n            description: Lined up with the trigger's start.\n          - id: end\n            description: Lined up with the trigger's end.\n      - kind: boolean\n        traitType: variant\n        id: arrow\n        name: Arrow\n        description: A small arrow pointing at the trigger, with an 8px gap instead of 4px.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title and description\n        description: Popover.Title names it for screen readers; Popover.Description reads out with it.\n      - kind: boolean\n        traitType: variant\n        id: close\n        name: Close part\n        description: Popover.Close wraps a button inside that closes it, like Done.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Fades and scales in from the trigger over 150ms.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n              - { label: content, example: sizes }\n          - label: Sides\n            items:\n              - { label: bottom, example: sides }\n              - { label: top, example: sides }\n              - { label: left, example: sides }\n              - { label: right, example: sides }\n          - label: Alignment\n            items:\n              - { label: center, example: default }\n              - { label: start, example: default }\n              - { label: end, example: default }\n          - label: Parts\n            items:\n              - { label: Arrow, example: default }\n              - { label: Title and description, example: default }\n              - { label: Close part, example: default }\n          - label: States\n            items:\n              - { label: Open, example: default }\n          - label: Keyboard\n            items:\n              - { label: \"Enter or Space on the trigger opens it and moves focus in\", example: default }\n              - { label: Tab moves through what's inside, example: default }\n              - { label: \"Escape closes it and puts focus back on the trigger\", example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Popover.Root: open state. Popover.Trigger renders the button that opens it.\"\n          - term: popup\n            definition: \"Popover.Popup: the floating surface, a neutral border, 8px corners, the large shadow, 16px padding.\"\n          - term: arrow\n            definition: \"Optional. A 10px square turned 45°, in the surface's fill and border, half over the edge.\"\n          - term: title\n            definition: \"Popover.Title: title semibold, prominent.\"\n          - term: description\n            definition: \"Popover.Description: body regular, normal, 4px under the title.\"\n          - term: close\n            definition: \"Popover.Close: wraps a button that closes it.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: content-not-actions\n            level: should\n            statement: Use a popover for something to read or a quick input next to what it's about. For a list of actions, use a Menu; for a task of its own, a Panel.\n          - level: must\n            statement: Give it a title, or an aria-label on the popup, so screen readers name it.\n            tags: [accessibility]\n          - level: should\n            statement: Keep it short. If it needs to scroll, it belongs in a Panel.\n          - level: should-not\n            statement: Open a popover on hover alone. People on touch screens and keyboards can't reach it; use the trigger's tooltip for a hint.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: popover#content-not-actions\n            statement: \"Write `<Popover.Root><Popover.Trigger><Button>…</Button></Popover.Trigger><Popover.Popup>…</Popover.Popup></Popover.Root>`. Pass the trigger as Popover.Trigger's only child, never a string.\"\n          - level: should\n            statement: \"Start the popup with `<Popover.Title>` and `<Popover.Description>`; space what follows with a wrapper like `<div className=\\\"mt-3 flex justify-end gap-2\\\">`.\"\n          - level: should\n            statement: \"Set `side`, `align`, `size` and `arrow` on Popover.Popup, not Root. To control it, pass `open` and `onOpenChange` to Popover.Root.\"\n    uses:\n      - to: button\n      - to: color.bg.surface.neutral\n      - to: shadow.lg\n      - to: radius.md\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "popover",
+            "name": "Popover",
+            "description": "A small card that opens from a button and holds content, like why a request is pending or a short form. It sits beside the trigger on the floating surface, and closes on Escape or a click outside.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "overlay",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's PopoverV2 in its UI kit, built from scratch on Base UI's Popover. Drift: one Popover.Popup part takes the portal, the positioner and the card, where Slash's has Portal, Positioner, Popup and Content to combine; the card is the system's floating surface (8px corners, the large shadow, 16px padding built in), where Slash's has 12px corners, the 2xl shadow and no padding, so every use added its own; the arrow is a prop that also widens the gap to 8px, so it never touches the trigger; sizes are sm, md and lg; Slash's modal backdrop, auto close, menu and gradient colors aren't here, since Menu covers lists and nothing else used them."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/popover.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Popover } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The card's width, on Popover.Popup.",
+                "values": [
+                  {
+                    "id": "sm",
+                    "description": "320px."
+                  },
+                  {
+                    "id": "md",
+                    "description": "384px. The default."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "448px, for a short form."
+                  },
+                  {
+                    "id": "content",
+                    "description": "As wide as its content, like a one-line note."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "side",
+                "name": "Side",
+                "description": "Which side of the trigger it opens on, on Popover.Popup. It flips when there's no room.",
+                "values": [
+                  {
+                    "id": "bottom",
+                    "description": "Under the trigger. The default."
+                  },
+                  {
+                    "id": "top",
+                    "description": "Over the trigger."
+                  },
+                  {
+                    "id": "left",
+                    "description": "Before the trigger."
+                  },
+                  {
+                    "id": "right",
+                    "description": "After the trigger."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "align",
+                "name": "Align",
+                "description": "Where it lines up along that side.",
+                "values": [
+                  {
+                    "id": "center",
+                    "description": "Centered on the trigger. The default."
+                  },
+                  {
+                    "id": "start",
+                    "description": "Lined up with the trigger's start."
+                  },
+                  {
+                    "id": "end",
+                    "description": "Lined up with the trigger's end."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "arrow",
+                "name": "Arrow",
+                "description": "A small arrow pointing at the trigger, with an 8px gap instead of 4px."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "title",
+                "name": "Title and description",
+                "description": "Popover.Title names it for screen readers; Popover.Description reads out with it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "close",
+                "name": "Close part",
+                "description": "Popover.Close wraps a button inside that closes it, like Done."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "Fades and scales in from the trigger over 150ms."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "content",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sides",
+                    "items": [
+                      {
+                        "label": "bottom",
+                        "example": "sides"
+                      },
+                      {
+                        "label": "top",
+                        "example": "sides"
+                      },
+                      {
+                        "label": "left",
+                        "example": "sides"
+                      },
+                      {
+                        "label": "right",
+                        "example": "sides"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Alignment",
+                    "items": [
+                      {
+                        "label": "center",
+                        "example": "default"
+                      },
+                      {
+                        "label": "start",
+                        "example": "default"
+                      },
+                      {
+                        "label": "end",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Arrow",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Title and description",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Close part",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Enter or Space on the trigger opens it and moves focus in",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Tab moves through what's inside",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Escape closes it and puts focus back on the trigger",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Popover.Root: open state. Popover.Trigger renders the button that opens it."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "Popover.Popup: the floating surface, a neutral border, 8px corners, the large shadow, 16px padding."
+                  },
+                  {
+                    "term": "arrow",
+                    "definition": "Optional. A 10px square turned 45°, in the surface's fill and border, half over the edge."
+                  },
+                  {
+                    "term": "title",
+                    "definition": "Popover.Title: title semibold, prominent."
+                  },
+                  {
+                    "term": "description",
+                    "definition": "Popover.Description: body regular, normal, 4px under the title."
+                  },
+                  {
+                    "term": "close",
+                    "definition": "Popover.Close: wraps a button that closes it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "content-not-actions",
+                    "level": "should",
+                    "statement": "Use a popover for something to read or a quick input next to what it's about. For a list of actions, use a Menu; for a task of its own, a Panel."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Give it a title, or an aria-label on the popup, so screen readers name it.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it short. If it needs to scroll, it belongs in a Panel."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Open a popover on hover alone. People on touch screens and keyboards can't reach it; use the trigger's tooltip for a hint."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "popover#content-not-actions"
+                      }
+                    ],
+                    "statement": "Write `<Popover.Root><Popover.Trigger><Button>…</Button></Popover.Trigger><Popover.Popup>…</Popover.Popup></Popover.Root>`. Pass the trigger as Popover.Trigger's only child, never a string."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Start the popup with `<Popover.Title>` and `<Popover.Description>`; space what follows with a wrapper like `<div className=\"mt-3 flex justify-end gap-2\">`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Set `side`, `align`, `size` and `arrow` on Popover.Popup, not Root. To control it, pass `open` and `onOpenChange` to Popover.Root."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "button"
+              },
+              {
+                "to": "color.bg.surface.neutral"
+              },
+              {
+                "to": "shadow.lg"
+              },
+              {
+                "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/select.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: select\n    name: Select\n    description: Pick one from a list. The trigger looks like an Input field, and the list opens under it with a gold check on the pick. In an Input.Root it takes the field's label, size and state.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's select in its UI kit, built from scratch on Base UI. Drift: one value at a time (no\n          multi-select, loading, empty, header or footer parts yet); the trigger looks like a text field, rather than\n          Slash's bordered surface trigger; the highlighted row uses the interactive hover wash.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/select.tsx\n    imports:\n      - platform: react\n        code: import { Select } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The trigger's height, from Select.Root or the Input.Root around it.\n        values:\n          - id: regular\n            description: 40px. The default.\n          - id: sm\n            description: 32px.\n          - id: xs\n            description: 24px, with smaller rows in the list.\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: As Input's, from Select.Root or the Input.Root around it.\n        values:\n          - id: default\n            description: Neutral; gold border while open or focused.\n          - id: error\n            description: Red border.\n          - id: success\n            description: Green border.\n      - kind: boolean\n        traitType: variant\n        id: placeholder\n        name: Placeholder\n        description: Select.Value's placeholder until something is picked, in the subtle color. Says what to pick.\n      - kind: boolean\n        traitType: variant\n        id: groups\n        name: Groups\n        description: Select.Group with Select.GroupLabel, and Select.Separator between groups.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: The list under the trigger, at least as wide as it, fading and scaling in.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted item\n        description: The row under the pointer or the arrow keys takes the hover wash.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring on the trigger.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The whole select, or one item, at half opacity.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: regular }\n              - { label: sm }\n              - { label: xs }\n          - label: Validation states\n            items:\n              - { label: default }\n              - { label: error }\n              - { label: success }\n          - label: Options\n            items:\n              - { label: Placeholder }\n              - { label: Groups }\n          - label: States\n            items:\n              - { label: Open }\n              - { label: Highlighted item }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: \"Enter, Space or arrows open\" }\n              - { label: Arrows move }\n              - { label: Enter picks }\n              - { label: Escape closes }\n              - { label: Typing jumps to an item }\n          - label: Errors\n            items:\n              - { label: \"Error state, from Input.Root\" }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: \"Select.Trigger: the field frame, with Select.Value and Select.Icon when it has no children.\"\n          - term: value\n            definition: The picked item's label, or the placeholder.\n          - term: icon\n            definition: A 14px up-down caret.\n          - term: list\n            definition: \"Select.Content: the floating surface, neutral border, 8px corners, the large shadow.\"\n          - term: item\n            definition: \"Select.Item: body regular, 6px corners, a gold check when picked.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: short-lists\n            level: should\n            statement: Use a select for a short list of choices people know, like a card or a role. For a long list, search.\n          - level: must\n            statement: Label it, with an Input.Label in the Input.Root around it, or an aria-label.\n            tags: [accessibility]\n          - level: should\n            statement: Pick a sensible default when there is one, and use a placeholder only when there isn't.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: select#short-lists\n            statement: \"Pass `items` (value and label) to Select.Root, so the trigger shows the label, and render each as `<Select.Item value=…>label</Select.Item>` in `<Select.Content>`. A bare `<Select.Trigger />` shows the value and the caret.\"\n          - level: should\n            statement: \"Put it in `<Input.Root>` with an `<Input.Label>`, so the label, size and state come from the field.\"\n    uses:\n      - to: input\n      - to: color.bg.interactive.neutral.normal.hover\n      - to: color.content.accent.normal.default\n      - to: shadow.lg\n      - to: radius.md\n",
       "doc": {
@@ -15010,7 +15372,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15158,6 +15520,11 @@
           },
           {
             "href": "./components/panel.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/popover.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

@@ -8,6 +8,13 @@
       {
         "bump": "minor",
         "names": [
+          "Popover"
+        ],
+        "text": "A small card that opens from a button, with a title, a description, a close part, sides, sizes and an arrow."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Spacing",
           "Panel"
         ],

@@ -68,6 +68,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
+            Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md
+            lg content · arrow) / Title / Description / Close; content to read, not a list of actions
 helpers     cn() and tv() for a prototype's own pieces
 ```
 
