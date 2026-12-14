@@ -98,6 +98,9 @@ refs:
   - href: ./components/toast.dsds.yaml
     rel: file
     role: component
+  - href: ./components/tooltip.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/select.dsds.yaml
     rel: file
     role: component

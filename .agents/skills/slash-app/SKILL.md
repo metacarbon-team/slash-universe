@@ -72,6 +72,8 @@ overlay     Drawer.Root (placement right · left; open) / Trigger / Container / 
             Body / Footer / Close; a short task in the middle; alert for what can't be undone
             Toast.Provider (limit, timeout) once around the app, then useToast().add({ type success · info ·
             warning · danger, title, description, actionProps }) or .promise(); Toast.Trigger toast={…} wraps a button
+            Tooltip.Root / Trigger (the control as its child) / Content (side top · right · bottom · left; align);
+            Tooltip.Provider around a toolbar opens the next at once; IconButton's label is already one
 helpers     cn() and tv() for a prototype's own pieces
 ```
 

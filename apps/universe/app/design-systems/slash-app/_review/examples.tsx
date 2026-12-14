@@ -365,6 +365,59 @@ const TOAST: Canvas[] = [
   },
 ];
 
+const tooltip = (trigger: Tree, content: string, contentProps: Record<string, PropValue> | null = null) =>
+  h("Tooltip.Root", null, h("Tooltip.Trigger", null, trigger), h("Tooltip.Content", contentProps, content));
+
+const TOOLTIP: Canvas[] = [
+  {
+    id: "sides",
+    title: "Sides",
+    description: "Hover a button, or Tab to it. Above by default; it flips when there's no room.",
+    minHeight: 120,
+    items: (["top", "right", "bottom", "left"] as const).map((side) => ({
+      caption: side,
+      tree: tooltip(h("Button", { variant: "solid-neutral" }, "Export"), "Download as CSV", side === "top" ? null : { side }),
+    })),
+  },
+  {
+    id: "text",
+    title: "What a figure means",
+    description: "A sentence about a label, at the start of it. Longer text wraps at 320px.",
+    minHeight: 160,
+    items: [
+      {
+        tree: tooltip(
+          h("Button", { variant: "link-neutral" }, "Available balance"),
+          "What you can spend now: the account's balance less card charges that haven't settled yet.",
+          { side: "bottom", align: "start" },
+        ),
+      },
+    ],
+  },
+  {
+    id: "group",
+    title: "In a group",
+    description: "Icon buttons in a Tooltip.Provider: once one name shows, moving along the row shows the next at once.",
+    minHeight: 120,
+    items: [
+      {
+        tree: h(
+          "Tooltip.Provider",
+          null,
+          h(
+            "div",
+            { style: { display: "flex", gap: 4 } },
+            h("IconButton", { icon: icon("DownloadSimple"), label: "Export" }),
+            h("IconButton", { icon: icon("FunnelSimple"), label: "Filter" }),
+            h("IconButton", { icon: icon("ArrowsClockwise"), label: "Refresh" }),
+            h("IconButton", { icon: icon("DotsThree"), label: "More actions" }),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
   h(
     "Checkbox.Root",
@@ -452,6 +505,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   drawer: DRAWER,
   dialog: DIALOG,
   toast: TOAST,
+  tooltip: TOOLTIP,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -699,6 +753,24 @@ function ToastPlayground({ version }: { version: string }) {
   );
 }
 
+const TOOLTIP_CONTROLS = {
+  side: control.enum(["top", "right", "bottom", "left"], { default: "top" }),
+  align: control.enum(["center", "start", "end"], { default: "center" }),
+  content: control.text("Download as CSV", { label: "Content" }),
+};
+
+function TooltipPlayground({ version }: { version: string }) {
+  const tree = (p: { side: string; align: string; content: string }) => {
+    const props = { side: p.side === "top" ? undefined : p.side, align: p.align === "center" ? undefined : p.align };
+    return tooltip(h("Button", { variant: "solid-neutral" }, "Export"), p.content, props.side || props.align ? props : null);
+  };
+  return (
+    <Playground title="Tooltip" controls={TOOLTIP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Tooltip playground" items={[{ tree: tree(p) }]} minHeight={160} />}
+    </Playground>
+  );
+}
+
 const CHECKBOX_CONTROLS = {
   label: control.text("Email me when a request needs approval", { label: "Label" }),
   description: control.text("", { label: "Description" }),
@@ -733,6 +805,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   drawer: DrawerPlayground,
   dialog: DialogPlayground,
   toast: ToastPlayground,
+  tooltip: TooltipPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

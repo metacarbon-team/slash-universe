@@ -128,7 +128,7 @@ entries:
           - term: icon
             definition: "`icon={DotsThree}`, sized by the button."
           - term: tooltip
-            definition: The label, on hover and focus, in a small floating surface.
+            definition: The label, on hover and focus, in a Tooltip. A Tooltip.Provider around a toolbar opens the next one at once.
       - kind: guidelines
         for: all
         title: How to use
@@ -153,4 +153,5 @@ entries:
             statement: "To open or close something, make it the trigger's child: `<Drawer.Close><IconButton … /></Drawer.Close>` passes the ref and props through."
     uses:
       - to: button
+      - to: tooltip
       - to: size.icons.md
