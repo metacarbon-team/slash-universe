@@ -371,6 +371,79 @@ const CHECKBOX: Canvas[] = [
   },
 ];
 
+const switchRow = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
+  h(
+    "Switch.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h("Switch.Control", Object.keys(controlProps).length ? controlProps : null),
+    h("Switch.Label", null, label),
+    description ? h("Switch.Description", null, description) : null,
+  );
+
+const VENDORS = [
+  ["Figma", "$14,250.00", true],
+  ["Gusto", "$48,912.33", true],
+  ["AWS", "$6,104.87", false],
+] as const;
+
+const SWITCH: Canvas[] = [
+  {
+    id: "states",
+    title: "States",
+    description: "Off and on, each also disabled. Medium, 28 by 16, is the default.",
+    items: [
+      { caption: "off", tree: h("Switch.Control", { "aria-label": "Off" }) },
+      { caption: "on", tree: h("Switch.Control", { "aria-label": "On", defaultChecked: true }) },
+      { caption: "disabled", tree: h("Switch.Control", { "aria-label": "Disabled", disabled: true }) },
+      { caption: "disabled · on", tree: h("Switch.Control", { "aria-label": "Disabled and on", disabled: true, defaultChecked: true }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Medium beside body text; small, 22 by 14, in dense rows and tables.",
+    items: (["md", "sm"] as const).map((size) => ({ caption: size, tree: switchRow("Lock cards abroad", { size }, { defaultChecked: true }) })),
+  },
+  {
+    id: "labels",
+    title: "With a label",
+    description: "Clicking anywhere on the row flips the switch, and hovering it hovers the switch. Tab to a switch and press Space.",
+    items: [
+      { caption: "Label", tree: switchRow("Lock cards abroad", {}, { defaultChecked: true }) },
+      { caption: "Description", tree: switchRow("Require a memo", {}, {}, "Cardholders add a note to every purchase over $500.") },
+      { caption: "disabled", tree: switchRow("Allow ATM withdrawals", { disabled: true }, {}, "Your plan doesn't include cash access.") },
+    ],
+  },
+  {
+    id: "in-a-table",
+    title: "In a table",
+    description: "Small switches alone, each named with an aria-label. A flip saves at once.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "Table.Root",
+          { "aria-label": "Auto-pay by vendor", rowHeight: "compact" },
+          h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", { align: "end" }, "Last bill"), h("Table.HeaderCell", { align: "end" }, "Auto-pay")),
+          h(
+            "Table.Body",
+            null,
+            ...VENDORS.map(([vendor, amount, on]) =>
+              h(
+                "Table.Row",
+                null,
+                h("Table.Cell", null, vendor),
+                h("Table.Cell", { align: "end", numeric: true }, amount),
+                h("Table.Cell", { align: "end" }, h("Switch.Control", { "aria-label": `Auto-pay ${vendor}`, size: "sm", defaultChecked: on || undefined })),
+              ),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -381,6 +454,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   panel: PANEL,
+  switch: SWITCH,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -610,6 +684,24 @@ function CheckboxPlayground({ version }: { version: string }) {
   );
 }
 
+const SWITCH_CONTROLS = {
+  label: control.text("Lock cards abroad", { label: "Label" }),
+  description: control.text("", { label: "Description" }),
+  checked: control.boolean({ default: true, label: "On" }),
+  size: control.enum(["md", "sm"], { default: "md" }),
+  disabled: control.boolean(),
+};
+
+function SwitchPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; description: string; checked: boolean; size: string; disabled: boolean }) =>
+    switchRow(p.label, { size: p.size === "md" ? undefined : p.size, disabled: p.disabled || undefined }, { defaultChecked: p.checked || undefined }, p.description || undefined);
+  return (
+    <Playground title="Switch" controls={SWITCH_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Switch playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -620,6 +712,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   tabs: TabsPlayground,
   table: TablePlayground,
   panel: PanelPlayground,
+  switch: SwitchPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

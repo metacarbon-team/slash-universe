@@ -65,6 +65,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Separator; put it in an Input.Root for its label
             Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
+            Switch.Root (disabled, size md · sm) / Control (checked or defaultChecked, onCheckedChange) / Label /
+            Description; for a setting that takes effect at once, never a form's choice; alone needs an aria-label
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close

@@ -23,6 +23,13 @@
       {
         "bump": "minor",
         "names": [
+          "Switch"
+        ],
+        "text": "Turns one setting on or off at once, with a label row, a description and two sizes."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "New pattern",
           "New component"
         ],

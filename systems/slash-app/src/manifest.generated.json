@@ -2354,6 +2354,325 @@
       }
     },
     {
+      "path": "manifest/components/switch.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: switch\n    name: Switch\n    description: Turns one setting on or off, and the change takes effect at once. Switch.Root is the row, a label that flips the switch; Switch.Control is the switch, which also stands alone with an aria-label.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Switch and its Selector label row in its UI kit, built from scratch on Base UI's Switch.\n          Drift: the row and the switch are Switch.Root and Switch.Control, with Label and Description parts, the same\n          shape as Checkbox, and the switch takes its name from the label through aria-labelledby; hovering anywhere on\n          the row hovers the switch, without a groupHover prop; sizes are sm and md, Slash's small and medium; the off\n          track is neutral muted, a step lighter than Slash's raw neutral 600, since no token sits there; focus uses\n          the system's focus ring. Slash's mixed state, a thin line for a multi-select, is left out: a switch is on or\n          off, and a mixed state belongs to Checkbox.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/switch.tsx\n    imports:\n      - platform: react\n        code: import { Switch } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: checked\n        name: Checked\n        description: Whether it's on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.\n        values:\n          - id: \"off\"\n            description: The default. A neutral muted track, the thumb at the start.\n          - id: \"on\"\n            description: Slash's gold track, the thumb at the end.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The switch's size. Set on Switch.Root, or on a control alone.\n        values:\n          - id: md\n            description: 28 × 16, a 12px thumb. The default, beside body text.\n          - id: sm\n            description: 22 × 14, a 10px thumb. Dense rows and tables.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Switch.Label beside the switch, in a Switch.Root. Clicking it flips the switch.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: Switch.Description under the label, in the subtle text color.\n      - kind: boolean\n        traitType: variant\n        id: standalone\n        name: Standalone\n        description: Switch.Control on its own, with an aria-label, like in a table row.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker track; hovering the row hovers the switch.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The system's gold focus ring, from the keyboard only.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled track, a flat thumb and a dimmed label. Set on Switch.Root or on the control.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Checked\n            items:\n              - { label: \"off\", example: states }\n              - { label: \"on\", example: states }\n          - label: Sizes\n            items:\n              - { label: md, example: states }\n              - { label: sm, example: sizes }\n          - label: Parts\n            items:\n              - { label: Label, example: labels }\n              - { label: Description, example: labels }\n              - { label: Standalone, example: in-a-table }\n          - label: States\n            items:\n              - { label: Hover, example: labels }\n              - { label: Focus, example: labels }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - { label: Tab to the switch, example: labels }\n              - { label: Space flips it, example: labels }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Switch.Root: a label, in two columns with an 8px gap. Clicking anywhere on it flips the switch.\"\n          - term: control\n            definition: \"Switch.Control: a full pill with 2px sides and a small inner shadow. Neutral muted off, accent bold on.\"\n          - term: thumb\n            definition: A neutral normal circle with a medium shadow. It slides to the end when on.\n          - term: label\n            definition: \"Switch.Label: body regular, neutral prominent.\"\n          - term: description\n            definition: \"Switch.Description: caption regular, neutral subtle, under the label.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: takes-effect\n            level: should\n            statement: Use a switch for a setting that takes effect the moment it flips, like locking cards abroad. For a choice saved with a form, use a Checkbox.\n          - id: always-named\n            level: must\n            statement: Give every switch a name, with Switch.Label, or with an aria-label when it stands alone, like Auto-pay Figma in a table row.\n            tags: [accessibility]\n          - level: should\n            statement: Write the label as what turns on, like Lock cards abroad, not as a question or with on and off in it.\n          - level: should-not\n            statement: Use a switch to pick between two options that aren't on and off, like monthly or yearly. That's a Segmented control or a Radio group.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: switch#always-named\n            statement: \"Write a labelled switch as `<Switch.Root><Switch.Control /><Switch.Label>…</Switch.Label></Switch.Root>`, and a switch alone as `<Switch.Control aria-label=\\\"…\\\" />`.\"\n          - level: should\n            statement: \"Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. Save the change in the handler; there's no submit.\"\n          - level: should\n            statement: \"Set `size=\\\"sm\\\"` on Switch.Root, or on a control alone, in a compact table.\"\n    uses:\n      - to: color.bg.neutral.muted.default\n      - to: color.bg.accent.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.full\n      - to: shadow.inner.sm\n      - to: shadow.md\n      - to: checkbox\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "switch",
+            "name": "Switch",
+            "description": "Turns one setting on or off, and the change takes effect at once. Switch.Root is the row, a label that flips the switch; Switch.Control is the switch, which also stands alone with an aria-label.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Switch and its Selector label row in its UI kit, built from scratch on Base UI's Switch. Drift: the row and the switch are Switch.Root and Switch.Control, with Label and Description parts, the same shape as Checkbox, and the switch takes its name from the label through aria-labelledby; hovering anywhere on the row hovers the switch, without a groupHover prop; sizes are sm and md, Slash's small and medium; the off track is neutral muted, a step lighter than Slash's raw neutral 600, since no token sits there; focus uses the system's focus ring. Slash's mixed state, a thin line for a multi-select, is left out: a switch is on or off, and a mixed state belongs to Checkbox."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/switch.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Switch } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "checked",
+                "name": "Checked",
+                "description": "Whether it's on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.",
+                "values": [
+                  {
+                    "id": "off",
+                    "description": "The default. A neutral muted track, the thumb at the start."
+                  },
+                  {
+                    "id": "on",
+                    "description": "Slash's gold track, the thumb at the end."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The switch's size. Set on Switch.Root, or on a control alone.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "28 × 16, a 12px thumb. The default, beside body text."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "22 × 14, a 10px thumb. Dense rows and tables."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "Switch.Label beside the switch, in a Switch.Root. Clicking it flips the switch."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "description",
+                "name": "Description",
+                "description": "Switch.Description under the label, in the subtle text color."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "standalone",
+                "name": "Standalone",
+                "description": "Switch.Control on its own, with an aria-label, like in a table row."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "A step darker track; hovering the row hovers the switch."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The system's gold focus ring, from the keyboard only."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled",
+                "description": "The disabled track, a flat thumb and a dimmed label. Set on Switch.Root or on the control."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Checked",
+                    "items": [
+                      {
+                        "label": "off",
+                        "example": "states"
+                      },
+                      {
+                        "label": "on",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "md",
+                        "example": "states"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Description",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Standalone",
+                        "example": "in-a-table"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Focus",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Disabled",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the switch",
+                        "example": "labels"
+                      },
+                      {
+                        "label": "Space flips it",
+                        "example": "labels"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Switch.Root: a label, in two columns with an 8px gap. Clicking anywhere on it flips the switch."
+                  },
+                  {
+                    "term": "control",
+                    "definition": "Switch.Control: a full pill with 2px sides and a small inner shadow. Neutral muted off, accent bold on."
+                  },
+                  {
+                    "term": "thumb",
+                    "definition": "A neutral normal circle with a medium shadow. It slides to the end when on."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Switch.Label: body regular, neutral prominent."
+                  },
+                  {
+                    "term": "description",
+                    "definition": "Switch.Description: caption regular, neutral subtle, under the label."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "takes-effect",
+                    "level": "should",
+                    "statement": "Use a switch for a setting that takes effect the moment it flips, like locking cards abroad. For a choice saved with a form, use a Checkbox."
+                  },
+                  {
+                    "id": "always-named",
+                    "level": "must",
+                    "statement": "Give every switch a name, with Switch.Label, or with an aria-label when it stands alone, like Auto-pay Figma in a table row.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write the label as what turns on, like Lock cards abroad, not as a question or with on and off in it."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a switch to pick between two options that aren't on and off, like monthly or yearly. That's a Segmented control or a Radio group."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "switch#always-named"
+                      }
+                    ],
+                    "statement": "Write a labelled switch as `<Switch.Root><Switch.Control /><Switch.Label>…</Switch.Label></Switch.Root>`, and a switch alone as `<Switch.Control aria-label=\"…\" />`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. Save the change in the handler; there's no submit."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Set `size=\"sm\"` on Switch.Root, or on a control alone, in a compact table."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.neutral.muted.default"
+              },
+              {
+                "to": "color.bg.accent.bold.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.caption.regular"
+              },
+              {
+                "to": "radius.full"
+              },
+              {
+                "to": "shadow.inner.sm"
+              },
+              {
+                "to": "shadow.md"
+              },
+              {
+                "to": "checkbox"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/table.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: table\n    name: Table\n    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the table views in Slash's screens, like the Action Center, built from scratch. Drift: rows that open\n          something take Enter and Space and a focus ring; sticky columns and date splitters aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/table.tsx\n    imports:\n      - platform: react\n        code: import { Table } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: rowHeight\n        name: Row height\n        description: Set on Table.Root.\n        values:\n          - id: default\n            description: 56px, room for a title and a line under it.\n          - id: compact\n            description: 40px, one line per row.\n      - kind: boolean\n        traitType: variant\n        id: bordered\n        name: Bordered\n        description: Rules between rows and columns, like an accounting table.\n      - kind: boolean\n        traitType: variant\n        id: clickable\n        name: Clickable rows\n        description: A row with onClick opens its record. Pointer, Enter and Space, and a focus ring.\n      - kind: boolean\n        traitType: variant\n        id: selected\n        name: Selected row\n        description: The row whose record is open keeps the hover fill.\n      - kind: boolean\n        traitType: variant\n        id: numeric\n        name: Numeric cells\n        description: Amounts in Slash's number style, IBM Plex Mono, end-aligned.\n      - kind: boolean\n        traitType: variant\n        id: empty\n        name: Empty\n        description: Table.Empty, a row across every column that says there's nothing to show.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The subtle surface on the row.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: On a clickable row, the fill and a gold ring inside it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Row heights\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Bordered }\n              - { label: Clickable rows }\n              - { label: Selected row }\n              - { label: Numeric cells }\n              - { label: Empty }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Keyboard focus }\n          - label: Keyboard\n            items:\n              - { label: Tab moves between clickable rows }\n              - { label: Enter or Space opens a row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Table.Root: a table that scrolls sideways when it's wider than its space.\"\n          - term: header\n            definition: \"Table.Header of Table.HeaderCell: caption medium in neutral normal, a rule under it.\"\n          - term: row\n            definition: \"Table.Row: body regular, the surface, the subtle surface on hover.\"\n          - term: cell\n            definition: \"Table.Cell: 16px side padding. `align` and `numeric` for amounts.\"\n          - term: empty\n            definition: \"Table.Empty: a title and a line, across every column.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-action-per-row\n            level: should\n            statement: Let a click on a row open its record, in a Panel beside the list, and keep the row selected while it's open.\n          - level: should\n            statement: Put the record's name in the first column, with a second line in the subtle color when it helps.\n          - level: should\n            statement: End-align amounts and dates, and set amounts in the number style.\n          - level: should\n            statement: Say why a table is empty and what to do, in its empty row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: table#one-action-per-row\n            statement: \"Give Table.Root an aria-label. Write a row as `<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>`, and its cells as `<Table.Cell>`; `<Table.Cell align=\\\"end\\\" numeric>` for an amount.\"\n          - level: should\n            statement: \"Map an empty list to `<Table.Empty colSpan={columns} title=… description=… />` inside Table.Body.\"\n    uses:\n      - to: color.bg.surface.neutral\n      - to: color.bg.surface.subtle\n      - to: color.border.neutral.normal.default\n      - to: typography.caption.medium\n      - to: typography.body.regular\n      - to: typography.number.medium\n",
       "doc": {
@@ -15010,7 +15329,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15163,6 +15482,11 @@
           },
           {
             "href": "./components/select.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/switch.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
