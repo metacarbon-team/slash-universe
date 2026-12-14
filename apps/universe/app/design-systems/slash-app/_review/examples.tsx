@@ -444,6 +444,80 @@ const MENU: Canvas[] = [
   },
 ];
 
+const VENDORS = [
+  "Adobe", "Airtable", "Amazon Web Services", "Asana", "Atlassian", "Calendly", "Cloudflare", "Datadog", "DocuSign", "Dropbox",
+  "Figma", "GitHub", "Google Workspace", "Gusto", "HubSpot", "Linear", "Loom", "Notion", "Slack", "Vercel", "Zoom",
+].map((label) => ({ value: label.toLowerCase().replace(/[^a-z]+/g, "-"), label }));
+const CARDHOLDERS = ["Maya Chen", "Sam Ortiz", "Priya Patel", "Jordan Lee", "Alex Kim", "Riley Brooks", "Noah Fischer", "Ava Romero"].map((label) => ({
+  value: label.toLowerCase().replace(" ", "-"),
+  label,
+}));
+const GL_ACCOUNTS = [
+  { label: "Software", items: [{ value: "6100", label: "6100 · Software subscriptions" }, { value: "6110", label: "6110 · Cloud hosting" }, { value: "6120", label: "6120 · Developer tools" }] },
+  { label: "Travel", items: [{ value: "6200", label: "6200 · Airfare" }, { value: "6210", label: "6210 · Lodging" }, { value: "6220", label: "6220 · Meals" }] },
+  { label: "Office", items: [{ value: "6300", label: "6300 · Supplies" }, { value: "6310", label: "6310 · Rent" }] },
+];
+const combobox = (rootProps: Record<string, PropValue>, placeholder: string, empty: string, fieldProps: Record<string, PropValue> = {}) =>
+  h("Combobox.Root", rootProps, h("Combobox.Field", { placeholder, ...fieldProps }), h("Combobox.Content", { empty }));
+
+const COMBOBOX: Canvas[] = [
+  {
+    id: "default",
+    title: "In a field",
+    description: "Inside an Input.Root it takes the field's label and state. Type to filter the vendors; a search with no match shows the empty text.",
+    minHeight: 380,
+    items: [
+      { caption: "picked", width: 260, tree: h("Input.Root", null, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS, defaultValue: "figma" }, "Search vendors", "No vendors match")) },
+      { caption: "placeholder", width: 260, tree: h("Input.Root", null, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS }, "Search vendors", "No vendors match")) },
+      {
+        caption: "error",
+        width: 260,
+        tree: h("Input.Root", { validationState: "error" }, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS }, "Search vendors", "No vendors match"), h("Input.ErrorMessage", null, "Pick the vendor to pay.")),
+      },
+      {
+        caption: "success",
+        width: 260,
+        tree: h("Input.Root", { validationState: "success" }, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS, defaultValue: "gusto" }, "Search vendors", "No vendors match"), h("Input.SuccessMessage", null, "Matches the bill's vendor.")),
+      },
+    ],
+  },
+  {
+    id: "multiple",
+    title: "Multiple",
+    description: "Each pick is a Badge in the field, and the field grows as they wrap. Remove one with its button, or Backspace in an empty field.",
+    minHeight: 360,
+    items: [
+      {
+        caption: "multiple",
+        width: 320,
+        tree: h("Input.Root", null, h("Input.Label", null, "Cardholders"), combobox({ items: CARDHOLDERS, multiple: true, defaultValue: ["maya-chen", "sam-ortiz", "priya-patel"] }, "Search people", "No people match")),
+      },
+      { caption: "multiple · empty", width: 320, tree: h("Input.Root", null, h("Input.Label", null, "Cardholders"), combobox({ items: CARDHOLDERS, multiple: true }, "Search people", "No people match")) },
+    ],
+  },
+  {
+    id: "groups",
+    title: "Groups",
+    description: "Options under headings, with a line between groups. A group with no matches drops out as you type.",
+    minHeight: 380,
+    items: [{ caption: "groups", width: 300, tree: h("Input.Root", null, h("Input.Label", null, "GL account"), combobox({ items: GL_ACCOUNTS }, "Search accounts", "No accounts match")) }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes and disabled",
+    description: "Regular, small and extra small, like Input's; and one that can't be changed.",
+    minHeight: 320,
+    items: [
+      ...(["regular", "sm", "xs"] as const).map((size) => ({
+        caption: size,
+        width: 220,
+        tree: combobox({ items: VENDORS, size, defaultValue: "linear" }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }),
+      })),
+      { caption: "disabled", width: 220, tree: combobox({ items: VENDORS, defaultValue: "linear", disabled: true }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }) },
+    ],
+  },
+];
+
 const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
   h(
     "Checkbox.Root",
@@ -531,6 +605,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   panel: PANEL,
   popover: POPOVER,
   menu: MENU,
+  combobox: COMBOBOX,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -816,6 +891,36 @@ function MenuPlayground({ version }: { version: string }) {
   );
 }
 
+const COMBOBOX_CONTROLS = {
+  label: control.text("Vendor"),
+  placeholder: control.text("Search vendors"),
+  empty: control.text("No vendors match", { label: "Empty text" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  multiple: control.boolean(),
+  picked: control.boolean({ default: true, label: "Picked" }),
+};
+
+function ComboboxPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; placeholder: string; empty: string; size: string; validationState: string; multiple: boolean; picked: boolean }) =>
+    h(
+      "Input.Root",
+      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+      h("Input.Label", null, p.label),
+      combobox(
+        // A new key when multiple or picked flips, so the root starts again with that kind of value.
+        { key: `${p.multiple}-${p.picked}`, items: VENDORS, multiple: p.multiple || undefined, defaultValue: p.picked ? (p.multiple ? ["figma", "linear"] : "figma") : undefined },
+        p.placeholder,
+        p.empty,
+      ),
+    );
+  return (
+    <Playground title="Combobox" controls={COMBOBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Combobox playground" items={[{ tree: tree(p), width: 300 }]} minHeight={380} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -828,6 +933,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   panel: PanelPlayground,
   popover: PopoverPlayground,
   menu: MenuPlayground,
+  combobox: ComboboxPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

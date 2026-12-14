@@ -7,6 +7,16 @@
 // ---- Components -------------------------------------------------------------------
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
 export { Checkbox, checkboxStyles, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
+export {
+  Combobox,
+  comboboxStyles,
+  type ComboboxContentProps,
+  type ComboboxFieldProps,
+  type ComboboxItemProps,
+  type ComboboxOption,
+  type ComboboxOptionGroup,
+  type ComboboxRootProps,
+} from "./components/combobox";
 export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";
 export {

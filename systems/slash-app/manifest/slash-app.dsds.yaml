@@ -83,6 +83,9 @@ refs:
   - href: ./components/checkbox.dsds.yaml
     rel: file
     role: component
+  - href: ./components/combobox.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/icon-button.dsds.yaml
     rel: file
     role: component

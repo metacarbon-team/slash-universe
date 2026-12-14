@@ -15,6 +15,13 @@
       {
         "bump": "minor",
         "names": [
+          "Combobox"
+        ],
+        "text": "Pick from a long list by typing, single or multiple with the picks as Badges, with groups and empty text."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Spacing",
           "Panel"
         ],

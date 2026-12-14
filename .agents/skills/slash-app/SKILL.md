@@ -63,6 +63,9 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label
+            Combobox.Root (items { value, label } or groups { label, items }; value; multiple, picks as Badges) /
+            Field (placeholder) / Content (empty text; renders the rows itself) / Item; a long list to search, in an
+            Input.Root like Select
             Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
