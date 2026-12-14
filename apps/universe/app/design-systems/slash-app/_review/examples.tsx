@@ -371,6 +371,52 @@ const CHECKBOX: Canvas[] = [
   },
 ];
 
+const ALERT_TEXT: Record<string, [string, string]> = {
+  neutral: ["Statements are ready", "November's statement for the operating account is ready to download."],
+  info: ["Transfers take a day", "ACH transfers sent after 4pm ET arrive the next business day."],
+  success: ["Bank connected", "Chase ••4821 is connected; balances update every hour."],
+  warning: ["Receipts are missing", "3 transactions over $75 need a receipt by Friday."],
+  danger: ["The card was declined", "Figma charged $14,250.00, over the card's limit of $10,000.00."],
+};
+
+const alert = (tone: string, opts: { title?: boolean; icon?: boolean; actions?: boolean; dismiss?: boolean; layout?: string } = {}) =>
+  h(
+    "Alert.Root",
+    { tone: tone === "neutral" ? undefined : tone, layout: opts.layout },
+    opts.icon === false ? null : h("Alert.Icon"),
+    opts.title === false ? null : h("Alert.Title", null, ALERT_TEXT[tone][0]),
+    h("Alert.Description", null, ALERT_TEXT[tone][1]),
+    opts.actions ? h("Alert.Actions", null, h("Button", { size: "sm", variant: "solid-neutral" }, tone === "warning" ? "Upload receipts" : "Raise the limit")) : null,
+    opts.dismiss ? h("Alert.Dismiss") : null,
+  );
+
+const ALERT: Canvas[] = [
+  {
+    id: "tones",
+    title: "Tones",
+    description: "Neutral for a note; info, success, warning and danger for a state. The icon follows the tone.",
+    items: ["neutral", "info", "success", "warning", "danger"].map((tone) => ({ caption: tone, width: 460, tree: alert(tone) })),
+  },
+  {
+    id: "parts",
+    title: "Description alone",
+    description: "Without a title the description sits beside the icon; without an icon it starts at the edge.",
+    items: [
+      { caption: "Icon · Description", width: 460, tree: alert("info", { title: false }) },
+      { caption: "Description", width: 460, tree: alert("neutral", { title: false, icon: false }) },
+    ],
+  },
+  {
+    id: "actions",
+    title: "Actions and dismiss",
+    description: "Small buttons at the end of a row, or under the text in a column. The X hides the alert; Tab reaches the buttons.",
+    items: [
+      { caption: "row · Actions · Dismiss", width: 520, tree: alert("warning", { actions: true, dismiss: true }) },
+      { caption: "column", width: 420, tree: alert("danger", { actions: true, dismiss: true, layout: "column" }) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -381,6 +427,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   panel: PANEL,
+  alert: ALERT,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -610,6 +657,25 @@ function CheckboxPlayground({ version }: { version: string }) {
   );
 }
 
+const ALERT_CONTROLS = {
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"], { default: "warning", as: "select" }),
+  layout: control.enum(["row", "column"], { default: "row" }),
+  icon: control.boolean({ default: true, label: "Alert.Icon" }),
+  title: control.boolean({ default: true, label: "Alert.Title" }),
+  actions: control.boolean({ label: "Alert.Actions" }),
+  dismiss: control.boolean({ label: "Alert.Dismiss" }),
+};
+
+function AlertPlayground({ version }: { version: string }) {
+  const tree = (p: { tone: string; layout: string; icon: boolean; title: boolean; actions: boolean; dismiss: boolean }) =>
+    alert(p.tone, { layout: p.layout === "row" ? undefined : p.layout, icon: p.icon, title: p.title, actions: p.actions, dismiss: p.dismiss });
+  return (
+    <Playground title="Alert" controls={ALERT_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Alert playground" items={[{ tree: tree(p), width: 480 }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -620,6 +686,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   tabs: TabsPlayground,
   table: TablePlayground,
   panel: PanelPlayground,
+  alert: AlertPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

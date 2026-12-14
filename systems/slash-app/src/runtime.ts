@@ -5,6 +5,7 @@
 // entries on how to use these components together.
 
 // ---- Components -------------------------------------------------------------------
+export { Alert, alertStyles, type AlertDismissProps, type AlertIconProps, type AlertRootProps } from "./components/alert";
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
 export { Checkbox, checkboxStyles, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
 export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";
