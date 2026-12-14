@@ -46,6 +46,13 @@
       {
         "bump": "minor",
         "names": [
+          "Empty state"
+        ],
+        "text": "What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Checkbox"
         ],
         "text": "A box to turn something on or off, with a label, a description and a mixed state."

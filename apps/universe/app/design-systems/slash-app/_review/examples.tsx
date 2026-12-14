@@ -417,6 +417,48 @@ const ALERT: Canvas[] = [
   },
 ];
 
+const emptyState = (opts: { variant?: string; colSpan?: number; description?: boolean; actions?: boolean } = {}) =>
+  h(
+    "EmptyState.Root",
+    { variant: opts.variant, colSpan: opts.colSpan },
+    h("EmptyState.Icon", { icon: icon("Receipt") }),
+    h("EmptyState.Title", null, "No bills yet"),
+    opts.description === false ? null : h("EmptyState.Description", null, "Forward invoices to bills@slash.com, or upload them, and they show up here to pay."),
+    opts.actions === false
+      ? null
+      : h("EmptyState.Actions", null, h("Button", { variant: "solid-neutral" }, "Import from QuickBooks"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("UploadSimple") }), "Upload a bill")),
+  );
+
+const EMPTY_STATE: Canvas[] = [
+  {
+    id: "default",
+    title: "In a panel or a page",
+    description: "The icon on a fading grid of dots, what's empty, how it fills up, and the action that fills it. Tab to the buttons.",
+    layout: "fill",
+    items: [{ tree: emptyState() }],
+  },
+  {
+    id: "in-a-table",
+    title: "In a table",
+    description: "A row across every column, at least 280px tall under the header. Here with a title alone.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "Table.Root",
+          { "aria-label": "Bills" },
+          h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", null, "Status"), h("Table.HeaderCell", { align: "end" }, "Amount")),
+          h(
+            "Table.Body",
+            null,
+            h("EmptyState.Root", { variant: "table", colSpan: 4 }, h("EmptyState.Icon", { icon: icon("MagnifyingGlass") }), h("EmptyState.Title", null, "No bills match these filters")),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -428,6 +470,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   table: TABLE,
   panel: PANEL,
   alert: ALERT,
+  "empty-state": EMPTY_STATE,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -676,6 +719,26 @@ function AlertPlayground({ version }: { version: string }) {
   );
 }
 
+const EMPTY_STATE_CONTROLS = {
+  variant: control.enum(["default", "table"], { default: "default" }),
+  description: control.boolean({ default: true, label: "EmptyState.Description" }),
+  actions: control.boolean({ default: true, label: "EmptyState.Actions" }),
+};
+
+function EmptyStatePlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; description: boolean; actions: boolean }) => {
+    const state = emptyState({ variant: p.variant === "default" ? undefined : p.variant, colSpan: p.variant === "table" ? 3 : undefined, description: p.description, actions: p.actions });
+    return p.variant === "table"
+      ? h("Table.Root", { "aria-label": "Bills" }, h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", { align: "end" }, "Amount")), h("Table.Body", null, state))
+      : state;
+  };
+  return (
+    <Playground title="Empty state" controls={EMPTY_STATE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Empty state playground" items={[{ tree: tree(p) }]} layout="fill" />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -687,6 +750,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   table: TablePlayground,
   panel: PanelPlayground,
   alert: AlertPlayground,
+  "empty-state": EmptyStatePlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

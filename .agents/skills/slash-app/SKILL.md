@@ -62,6 +62,8 @@ display     Badge (type filled · outlined · counter; color neutral accent info
 feedback    Alert.Root (tone neutral · info · success · warning · danger; layout row · column) / Icon (the tone's
             icon unless icon=) / Title / Description / Actions (small Buttons) / Dismiss (hides it); role="alert"
             only when it appears after an action
+            EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
+            Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /
