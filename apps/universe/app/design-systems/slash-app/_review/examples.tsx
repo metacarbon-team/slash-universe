@@ -296,6 +296,37 @@ const DRAWER: Canvas[] = [
   { id: "left", title: "From the left", description: "The close button sits on the card's page side.", minHeight: 480, items: [{ caption: "left", tree: drawer("left", "New card for Maya Chen") }] },
 ];
 
+const dialog = (p: { size?: string; alert?: boolean; body?: boolean; title: string }) =>
+  h(
+    "Dialog.Root",
+    p.alert ? { alert: true } : null,
+    h("Dialog.Trigger", null, h("Button", { variant: p.alert ? "solid-destructive" : "solid-neutral" }, p.alert ? "Delete card" : "Rename card")),
+    h(
+      "Dialog.Popup",
+      p.size && p.size !== "md" ? { size: p.size } : null,
+      h(
+        "Dialog.Header",
+        null,
+        h("Dialog.Title", null, p.title),
+        h("Dialog.Description", null, p.alert ? "Maya Chen's card ending 4242 stops working right away. You can't undo this." : "Card ending 4242 · Maya Chen"),
+      ),
+      p.body
+        ? h("Dialog.Body", null, h("Input.Root", null, h("Input.Label", null, "Card name"), h("Input.Field", { defaultValue: "Marketing ads" })))
+        : null,
+      h(
+        "Dialog.Footer",
+        null,
+        h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")),
+        p.alert ? h("Button", { variant: "solid-destructive", onClick: wait(800) }, "Delete card") : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
+      ),
+    ),
+  );
+
+const DIALOG: Canvas[] = [
+  { id: "form", title: "A short form", description: "480px, with a body for the fields. Open it; Esc, Cancel or the button above it closes it.", minHeight: 400, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
+  { id: "confirm", title: "Confirm", description: "An alert dialog at 400px, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 320, items: [{ caption: "alert · sm", tree: dialog({ alert: true, size: "sm", title: "Delete this card?" }) }] },
+];
+
 const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
   h(
     "Checkbox.Root",
@@ -381,6 +412,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   drawer: DRAWER,
+  dialog: DIALOG,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -588,6 +620,22 @@ function DrawerPlayground({ version }: { version: string }) {
   );
 }
 
+const DIALOG_CONTROLS = {
+  size: control.enum(["md", "sm"], { default: "md" }),
+  alert: control.boolean(),
+  body: control.boolean({ default: true, label: "Dialog.Body" }),
+  title: control.text("Rename card", { label: "Title" }),
+};
+
+function DialogPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; alert: boolean; body: boolean; title: string }) => dialog(p);
+  return (
+    <Playground title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} />}
+    </Playground>
+  );
+}
+
 const CHECKBOX_CONTROLS = {
   label: control.text("Email me when a request needs approval", { label: "Label" }),
   description: control.text("", { label: "Description" }),
@@ -620,6 +668,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   tabs: TabsPlayground,
   table: TablePlayground,
   drawer: DrawerPlayground,
+  dialog: DialogPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

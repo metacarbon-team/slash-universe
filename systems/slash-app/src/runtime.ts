@@ -10,6 +10,7 @@ export { Checkbox, checkboxStyles, type CheckboxControlProps, type CheckboxRootP
 export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";
 export { Drawer, drawerStyles, type DrawerRootProps } from "./components/drawer";
+export { Dialog, dialogStyles, type DialogPopupProps, type DialogRootProps } from "./components/dialog";
 export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";

@@ -1163,6 +1163,289 @@
       }
     },
     {
+      "path": "manifest/components/dialog.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: dialog\n    name: Dialog\n    description: A short task in the middle of the page, like confirming a delete or naming a card. A card over a blurred blanket, with a header, a body that scrolls, and a footer of actions; a close button floats above it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Panel at its center placement, the modal in its UI kit and screens, built from scratch on Base\n          UI's Dialog and Alert Dialog. Drift: it's a component of its own, not a placement of the side panel, with one\n          Dialog.Popup for the portal, blanket, card and close button where Slash's has a container and a content; its\n          width is set, 480px or 400px, after Slash's condensed modal, where Slash's center panel takes its content's\n          width; the large shadow is the extra large one, as the shadow foundation has it for dialogs; with no body, the\n          header's rule stands alone; an alert dialog has no close button. Slash's two-column modal, with a form beside\n          a preview, isn't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/dialog.tsx\n    imports:\n      - platform: react\n        code: import { Dialog } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width, set on Dialog.Popup. Never wider than the window.\n        values:\n          - id: md\n            description: 480px. The default, for a short form.\n          - id: sm\n            description: 400px. For a confirmation.\n      - kind: boolean\n        traitType: variant\n        id: alert\n        name: Alert\n        description: On Dialog.Root. Confirms something that can't be undone; no close button, and a click outside doesn't close it.\n      - kind: boolean\n        traitType: variant\n        id: body\n        name: Body\n        description: Dialog.Body, between the header and the footer. A confirmation can leave it out and say it all in the description.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Fades in and grows from 97% over 200ms, the blanket fading with it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: md, example: form }\n              - { label: sm, example: confirm }\n          - label: Kinds\n            items:\n              - { label: Alert, example: confirm }\n          - label: Parts\n            items:\n              - { label: Body, example: form }\n              - { label: Without a body, example: confirm }\n          - label: States\n            items:\n              - { label: Open, example: form }\n          - label: Keyboard\n            items:\n              - { label: Escape closes }\n              - { label: Focus moves in on open and stays inside }\n              - { label: Focus goes back to the trigger on close }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Dialog.Root: open state, and alert. Dialog.Trigger opens it.\"\n          - term: popup\n            definition: \"Dialog.Popup: the portal, the blurred blanket, the close button and the card, in the middle of the window; size sets its width.\"\n          - term: card\n            definition: \"Neutral subtle, a border, 12px corners, the extra large shadow.\"\n          - term: header\n            definition: \"Dialog.Header with Dialog.Title and Dialog.Description, on Slash's dotted gradient, a rule under it.\"\n          - term: body\n            definition: \"Dialog.Body: the fields, 12px side padding. Scrolls when the dialog is taller than the window.\"\n          - term: footer\n            definition: \"Dialog.Footer: the actions at the end, the main one last. Dialog.Close wraps one that closes.\"\n          - term: close button\n            definition: \"Above the card, at its end. Not on an alert dialog.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: short-task\n            level: should\n            statement: Use a dialog for one short task that needs an answer before going on, like confirming, naming or picking one thing.\n          - level: should\n            statement: Use a Drawer instead to show a record beside its list, and a page for a long form.\n          - id: alert-for-undo\n            level: must\n            statement: Make a dialog that confirms something you can't undo, like deleting, an alert dialog.\n          - level: must\n            statement: Give every dialog a title. For a confirmation, ask the question in it, like \"Delete this card?\".\n            tags: [accessibility]\n          - level: should\n            statement: Name the main action by what it does, like Delete card, not OK, and put it last in the footer.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: dialog#short-task\n            statement: \"Write `<Dialog.Root>` with a `<Dialog.Trigger>` around its button, or control it with `open` and `onOpenChange`; then `<Dialog.Popup>` with a Header (and a Dialog.Title), a Body if there's more than a sentence, and a Footer.\"\n          - level: must\n            refines:\n              - to: dialog#alert-for-undo\n            statement: \"Write `<Dialog.Root alert>` and `<Dialog.Popup size=\\\"sm\\\">` for a confirmation; its Footer is `<Dialog.Close><Button variant=\\\"ghost-neutral\\\">Cancel</Button></Dialog.Close>` then the destructive button.\"\n          - level: should\n            statement: \"Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles.\"\n    uses:\n      - to: drawer\n      - to: icon-button\n      - to: button\n      - to: color.bg.blanket\n      - to: color.bg.neutral.subtle.default\n      - to: shadow.xl\n      - to: radius.xl\n      - to: space.unit\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "dialog",
+            "name": "Dialog",
+            "description": "A short task in the middle of the page, like confirming a delete or naming a card. A card over a blurred blanket, with a header, a body that scrolls, and a footer of actions; a close button floats above it.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "overlay",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Panel at its center placement, the modal in its UI kit and screens, built from scratch on Base UI's Dialog and Alert Dialog. Drift: it's a component of its own, not a placement of the side panel, with one Dialog.Popup for the portal, blanket, card and close button where Slash's has a container and a content; its width is set, 480px or 400px, after Slash's condensed modal, where Slash's center panel takes its content's width; the large shadow is the extra large one, as the shadow foundation has it for dialogs; with no body, the header's rule stands alone; an alert dialog has no close button. Slash's two-column modal, with a form beside a preview, isn't here yet."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/dialog.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Dialog } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Its width, set on Dialog.Popup. Never wider than the window.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "480px. The default, for a short form."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "400px. For a confirmation."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "alert",
+                "name": "Alert",
+                "description": "On Dialog.Root. Confirms something that can't be undone; no close button, and a click outside doesn't close it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "body",
+                "name": "Body",
+                "description": "Dialog.Body, between the header and the footer. A confirmation can leave it out and say it all in the description."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "Fades in and grows from 97% over 200ms, the blanket fading with it."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "md",
+                        "example": "form"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "confirm"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Kinds",
+                    "items": [
+                      {
+                        "label": "Alert",
+                        "example": "confirm"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Body",
+                        "example": "form"
+                      },
+                      {
+                        "label": "Without a body",
+                        "example": "confirm"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "form"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Escape closes"
+                      },
+                      {
+                        "label": "Focus moves in on open and stays inside"
+                      },
+                      {
+                        "label": "Focus goes back to the trigger on close"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Dialog.Root: open state, and alert. Dialog.Trigger opens it."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "Dialog.Popup: the portal, the blurred blanket, the close button and the card, in the middle of the window; size sets its width."
+                  },
+                  {
+                    "term": "card",
+                    "definition": "Neutral subtle, a border, 12px corners, the extra large shadow."
+                  },
+                  {
+                    "term": "header",
+                    "definition": "Dialog.Header with Dialog.Title and Dialog.Description, on Slash's dotted gradient, a rule under it."
+                  },
+                  {
+                    "term": "body",
+                    "definition": "Dialog.Body: the fields, 12px side padding. Scrolls when the dialog is taller than the window."
+                  },
+                  {
+                    "term": "footer",
+                    "definition": "Dialog.Footer: the actions at the end, the main one last. Dialog.Close wraps one that closes."
+                  },
+                  {
+                    "term": "close button",
+                    "definition": "Above the card, at its end. Not on an alert dialog."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "short-task",
+                    "level": "should",
+                    "statement": "Use a dialog for one short task that needs an answer before going on, like confirming, naming or picking one thing."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a Drawer instead to show a record beside its list, and a page for a long form."
+                  },
+                  {
+                    "id": "alert-for-undo",
+                    "level": "must",
+                    "statement": "Make a dialog that confirms something you can't undo, like deleting, an alert dialog."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Give every dialog a title. For a confirmation, ask the question in it, like \"Delete this card?\".",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Name the main action by what it does, like Delete card, not OK, and put it last in the footer."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "dialog#short-task"
+                      }
+                    ],
+                    "statement": "Write `<Dialog.Root>` with a `<Dialog.Trigger>` around its button, or control it with `open` and `onOpenChange`; then `<Dialog.Popup>` with a Header (and a Dialog.Title), a Body if there's more than a sentence, and a Footer."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "dialog#alert-for-undo"
+                      }
+                    ],
+                    "statement": "Write `<Dialog.Root alert>` and `<Dialog.Popup size=\"sm\">` for a confirmation; its Footer is `<Dialog.Close><Button variant=\"ghost-neutral\">Cancel</Button></Dialog.Close>` then the destructive button."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "drawer"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "button"
+              },
+              {
+                "to": "color.bg.blanket"
+              },
+              {
+                "to": "color.bg.neutral.subtle.default"
+              },
+              {
+                "to": "shadow.xl"
+              },
+              {
+                "to": "radius.xl"
+              },
+              {
+                "to": "space.unit"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/drawer.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: drawer\n    name: Drawer\n    description: A side panel over the page, like a request's details beside a list. A 400px card slides in from the right over a blurred blanket, with a header, a body that scrolls, and a footer of actions; a close button floats beside it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      aliases: [Panel]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Panel in its UI kit and screens, at its right and left placements, built from scratch on Base\n          UI's Dialog. Drift: it's named Drawer, Internal app's name; Slash's center placement is Dialog, a component of\n          its own; Title and Description are parts of their own, for screen readers; the close button is a solid neutral\n          Icon button with a \"Close\" tooltip, where Slash's is glass with \"Esc\"; on the left, the close button sits on the\n          card's page side, where Slash's sits against the window's edge. The top, bottom and full-page placements, a\n          drawer without its header and footer, and moving toasts out of its way aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/drawer.tsx\n    imports:\n      - platform: react\n        code: import { Drawer } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: placement\n        name: Placement\n        description: The edge it slides in from, set on Drawer.Root.\n        values:\n          - id: right\n            description: From the right edge, 8px in. The default, for a record's details.\n          - id: left\n            description: From the left edge, the close button on its right.\n      - kind: boolean\n        traitType: variant\n        id: xclose\n        name: Close button\n        description: Drawer.XClose, floating beside the card. Put it before Drawer.Content.\n      - kind: boolean\n        traitType: variant\n        id: fixed\n        name: Fixed header and footer\n        description: On by default; the header and footer stay while the body scrolls.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Slides and fades in over 200ms, the blanket fading with it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Placements\n            items:\n              - { label: right, example: right }\n              - { label: left, example: left }\n          - label: Parts\n            items:\n              - { label: Close button, example: right }\n              - { label: Fixed header and footer, example: right }\n          - label: States\n            items:\n              - { label: Open, example: right }\n          - label: Keyboard\n            items:\n              - { label: Escape closes }\n              - { label: Focus moves in on open and stays inside }\n              - { label: Focus goes back to the row on close }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Drawer.Root: open state, and the placement. Drawer.Trigger opens it.\"\n          - term: container\n            definition: \"Drawer.Container: the portal, the blurred blanket and the placement.\"\n          - term: card\n            definition: \"Drawer.Content: 400px, as tall as the window less 8px each side, neutral subtle, a border, 12px corners, the large shadow.\"\n          - term: header\n            definition: \"Drawer.Header with Drawer.Title and Drawer.Description, on Slash's dotted gradient, a rule under it.\"\n          - term: body\n            definition: \"Drawer.Body: the record, 12px side padding.\"\n          - term: footer\n            definition: \"Drawer.Footer: the actions at the end, the main one last. Drawer.Close wraps one that closes.\"\n          - term: close button\n            definition: \"Drawer.XClose: beside the card, on the page's side.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-record\n            level: should\n            statement: Show one record in a drawer, opened from its row, and keep the list beside it.\n          - level: should\n            statement: Use a Dialog instead for a short task of its own, like confirming a delete or naming a card.\n          - level: must\n            statement: Give every drawer a title.\n            tags: [accessibility]\n          - level: should\n            statement: Put the decision in the footer, like Reject then Approve, and close the drawer once it's made.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: drawer#one-record\n            statement: \"Control it from the open record: `<Drawer.Root open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>`, then `<Drawer.Container><Drawer.XClose /><Drawer.Content>` with Header (and a Drawer.Title), Body and Footer.\"\n          - level: should\n            statement: \"Wrap a footer button that only closes in `<Drawer.Close>`; run the main action from its own onClick and close when it's done.\"\n    uses:\n      - to: icon-button\n      - to: color.bg.blanket\n      - to: color.bg.neutral.subtle.default\n      - to: shadow.lg\n      - to: radius.xl\n      - to: space.unit\n",
       "doc": {
@@ -15015,7 +15298,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15163,6 +15446,11 @@
           },
           {
             "href": "./components/drawer.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/dialog.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

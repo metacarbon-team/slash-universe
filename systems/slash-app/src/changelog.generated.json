@@ -39,6 +39,13 @@
       {
         "bump": "minor",
         "names": [
+          "Dialog"
+        ],
+        "text": "A short task in the middle of the page, like confirming a delete, at 480 or 400px, with an alert kind for what can't be undone."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Checkbox"
         ],
         "text": "A box to turn something on or off, with a label, a description and a mixed state."

@@ -68,6 +68,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
 overlay     Drawer.Root (placement right · left; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close; a side panel for one record
+            Dialog.Root (alert; open) / Trigger / Popup (size md 480 · sm 400) / Header / Title / Description /
+            Body / Footer / Close; a short task in the middle; alert for what can't be undone
 helpers     cn() and tv() for a prototype's own pieces
 ```
 
