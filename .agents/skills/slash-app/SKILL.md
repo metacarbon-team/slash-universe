@@ -74,6 +74,8 @@ navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Pan
             Sidebar.Root / Header / AccountSwitcher (accounts, user) / CollapseButton / Nav / Section (label) /
             Item (icon, active, count, meta; a link, render for a router's) / Group (icon, label, active) / Footer;
             inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root
+            AppShell.Root (sidebar, collapsed, defaultCollapsed) / Page (scroll page · inside): every full
+            screen; PageHeader.Root first in the Page
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
 helpers     cn() and tv() for a prototype's own pieces

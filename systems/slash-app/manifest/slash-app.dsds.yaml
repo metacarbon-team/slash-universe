@@ -77,6 +77,9 @@ refs:
   - href: ./foundations/icons.dsds.yaml
     rel: file
     role: foundation
+  - href: ./components/app-shell.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/button.dsds.yaml
     rel: file
     role: component

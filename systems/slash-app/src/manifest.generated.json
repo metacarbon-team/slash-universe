@@ -1,6 +1,221 @@
 {
   "files": [
     {
+      "path": "manifest/components/app-shell.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: app-shell\n    name: App shell\n    description: The frame every Slash screen sits in. The subtle surface, the Sidebar fixed at the left, and the page beside it in a card with an 8px gutter. It holds whether the sidebar is collapsed, so the page moves with it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's app layout in its screens (the app shell and its page styles), built from scratch. Drift:\n          the sidebar goes in a slot, and the shell holds its collapsed state and gives it to the Sidebar, where\n          Slash's shell renders its own sidebar from a nav config; the page card is a part of the shell, with a\n          scroll option in place of Slash's non-scrollable flag; the page's margin eases over 200ms along with the\n          sidebar's width. The layout is the desktop one at every width: Slash's mobile top bar and menu aren't here\n          yet, and neither is the transaction panel the shell hosts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/app-shell.tsx\n    imports:\n      - platform: react\n        code: import { AppShell } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: collapsed\n        name: Collapsed sidebar\n        description: The sidebar at 57px, and the page offset by that much. Set with collapsed or defaultCollapsed on AppShell.Root, or the sidebar's collapse button.\n      - kind: enum\n        traitType: variant\n        id: scroll\n        name: Scroll\n        description: Set on AppShell.Page.\n        values:\n          - id: page\n            description: The default. The card is at least the window's height, less the gutters, and the window scrolls.\n          - id: inside\n            description: The card is the window's height, and what's in it scrolls on its own, like a list beside a detail pane.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sidebar\n            items:\n              - { label: Collapsed sidebar, example: collapsed }\n          - label: Scroll\n            items:\n              - { label: page, example: default }\n              - { label: inside, example: collapsed }\n          - label: Keyboard\n            items:\n              - { label: \"Tab goes through the sidebar, then the page\", example: default }\n              - { label: Enter on the collapse button collapses the sidebar and moves the page, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"AppShell.Root: the subtle surface, at least the window's height.\"\n          - term: sidebar\n            definition: \"The sidebar slot: fixed at the left, full height, as wide as the Sidebar.\"\n          - term: content\n            definition: \"The page's column: a main, offset by the sidebar's width, 8px from the top and right.\"\n          - term: page\n            definition: \"AppShell.Page: the surface, a neutral normal border, 10px corners, 8px from the bottom.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: every-screen\n            level: must\n            statement: Put every full screen of a prototype in an app shell, with the sidebar showing where it is.\n          - level: should\n            statement: Start the page with a page header, and put the page's content under it in the same card.\n          - level: should\n            statement: Let the window scroll a page of one list. Scroll inside the card when the page has panes that scroll on their own.\n          - level: should-not\n            statement: Put two page cards side by side. A detail goes in a pane of the page, or in a Panel.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: app-shell#every-screen\n            statement: \"Write a screen as `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}><AppShell.Page><PageHeader.Root>…</PageHeader.Root>…</AppShell.Page></AppShell.Root>`.\"\n          - level: should\n            statement: \"For panes that scroll on their own, write `<AppShell.Page scroll=\\\"inside\\\">` and give the panes `min-h-0 flex-1 overflow-y-auto`.\"\n          - level: should\n            statement: \"Control the sidebar with `collapsed` and `onCollapsedChange` on AppShell.Root, not on Sidebar.Root.\"\n    uses:\n      - to: sidebar\n      - to: page-header\n      - to: color.bg.surface.subtle\n      - to: color.bg.surface.neutral\n      - to: color.border.neutral.normal.default\n      - to: radius.lg\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "app-shell",
+            "name": "App shell",
+            "description": "The frame every Slash screen sits in. The subtle surface, the Sidebar fixed at the left, and the page beside it in a card with an 8px gutter. It holds whether the sidebar is collapsed, so the page moves with it.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "navigation",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's app layout in its screens (the app shell and its page styles), built from scratch. Drift: the sidebar goes in a slot, and the shell holds its collapsed state and gives it to the Sidebar, where Slash's shell renders its own sidebar from a nav config; the page card is a part of the shell, with a scroll option in place of Slash's non-scrollable flag; the page's margin eases over 200ms along with the sidebar's width. The layout is the desktop one at every width: Slash's mobile top bar and menu aren't here yet, and neither is the transaction panel the shell hosts."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/app-shell.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { AppShell } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "collapsed",
+                "name": "Collapsed sidebar",
+                "description": "The sidebar at 57px, and the page offset by that much. Set with collapsed or defaultCollapsed on AppShell.Root, or the sidebar's collapse button."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "scroll",
+                "name": "Scroll",
+                "description": "Set on AppShell.Page.",
+                "values": [
+                  {
+                    "id": "page",
+                    "description": "The default. The card is at least the window's height, less the gutters, and the window scrolls."
+                  },
+                  {
+                    "id": "inside",
+                    "description": "The card is the window's height, and what's in it scrolls on its own, like a list beside a detail pane."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Sidebar",
+                    "items": [
+                      {
+                        "label": "Collapsed sidebar",
+                        "example": "collapsed"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Scroll",
+                    "items": [
+                      {
+                        "label": "page",
+                        "example": "default"
+                      },
+                      {
+                        "label": "inside",
+                        "example": "collapsed"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab goes through the sidebar, then the page",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Enter on the collapse button collapses the sidebar and moves the page",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "AppShell.Root: the subtle surface, at least the window's height."
+                  },
+                  {
+                    "term": "sidebar",
+                    "definition": "The sidebar slot: fixed at the left, full height, as wide as the Sidebar."
+                  },
+                  {
+                    "term": "content",
+                    "definition": "The page's column: a main, offset by the sidebar's width, 8px from the top and right."
+                  },
+                  {
+                    "term": "page",
+                    "definition": "AppShell.Page: the surface, a neutral normal border, 10px corners, 8px from the bottom."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "every-screen",
+                    "level": "must",
+                    "statement": "Put every full screen of a prototype in an app shell, with the sidebar showing where it is."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Start the page with a page header, and put the page's content under it in the same card."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Let the window scroll a page of one list. Scroll inside the card when the page has panes that scroll on their own."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put two page cards side by side. A detail goes in a pane of the page, or in a Panel."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "app-shell#every-screen"
+                      }
+                    ],
+                    "statement": "Write a screen as `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}><AppShell.Page><PageHeader.Root>…</PageHeader.Root>…</AppShell.Page></AppShell.Root>`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For panes that scroll on their own, write `<AppShell.Page scroll=\"inside\">` and give the panes `min-h-0 flex-1 overflow-y-auto`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Control the sidebar with `collapsed` and `onCollapsedChange` on AppShell.Root, not on Sidebar.Root."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "sidebar"
+              },
+              {
+                "to": "page-header"
+              },
+              {
+                "to": "color.bg.surface.subtle"
+              },
+              {
+                "to": "color.bg.surface.neutral"
+              },
+              {
+                "to": "color.border.neutral.normal.default"
+              },
+              {
+                "to": "radius.lg"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/badge.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: badge\n    name: Badge\n    description: A short label for a state or a count, like Needs approval or a tab's 3. Filled or outlined, in a color, at a size, with something before or after the label.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      aliases: [Tag]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Tag in its UI kit, built from scratch. Drift: the radius names map onto this system's radii\n          (regular is 6px, small 4px), and the counter size keeps its 4px corners; the accent counter in Slash's Action\n          Center is a compound of type counter and color accent.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/badge.tsx\n    imports:\n      - platform: react\n        code: import { Badge } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: Filled, outlined, or a counter.\n        values:\n          - id: filled\n            description: The default. The color's prominent fill, no border.\n          - id: outlined\n            description: A normal border over the color's subtle fill. Quieter.\n          - id: counter\n            description: A number, with a border. With color accent, for counts that need attention.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: What the badge means. A hue is a state.\n        values:\n          - id: neutral\n            description: The default. No state.\n          - id: accent\n            description: Slash's gold. Brand moments and counts that need attention.\n          - id: info\n            description: Information, or work in progress, like Processing.\n          - id: success\n            description: Done or approved.\n          - id: warning\n            description: Needs attention, like Needs approval.\n          - id: danger\n            description: Failed, declined or rejected.\n          - id: muted\n            description: Neutral without a border.\n          - id: counter\n            description: The neutral counter.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Height and text style.\n        values:\n          - id: small\n            description: 24px, body regular. The default.\n          - id: xs\n            description: 20px, caption regular, in dense rows.\n          - id: md\n            description: 32px, body medium, a chip to act on.\n          - id: counter\n            description: 20px, the counter text style, at least as wide as tall.\n      - kind: enum\n        traitType: variant\n        id: radius\n        name: Radius\n        description: Corners.\n        values:\n          - id: regular\n            description: 6px. The default.\n          - id: small\n            description: 4px.\n          - id: full\n            description: A pill.\n          - id: none\n            description: Square.\n      - kind: boolean\n        traitType: variant\n        id: leftSlot\n        name: Left slot\n        description: An icon, avatar or dot before the label, sized by the badge.\n      - kind: boolean\n        traitType: variant\n        id: rightSlot\n        name: Right slot\n        description: Something after the label. Wins over the remove button.\n      - kind: boolean\n        traitType: variant\n        id: removable\n        name: Removable\n        description: A remove button after the label. Removing never clicks the row the badge is in.\n      - kind: boolean\n        traitType: variant\n        id: multiLine\n        name: Multi-line\n        description: Long text wraps instead of truncating.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Half opacity, and the remove button off.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Types\n            items:\n              - { label: filled }\n              - { label: outlined }\n              - { label: counter }\n          - label: Colors\n            items:\n              - { label: neutral }\n              - { label: accent }\n              - { label: info }\n              - { label: success }\n              - { label: warning }\n              - { label: danger }\n              - { label: muted }\n              - { label: counter }\n          - label: Sizes\n            items:\n              - { label: xs }\n              - { label: small }\n              - { label: md }\n              - { label: counter }\n          - label: Radii\n            items:\n              - { label: regular }\n              - { label: small }\n              - { label: full }\n              - { label: none }\n          - label: Options\n            items:\n              - { label: Left slot }\n              - { label: Right slot }\n              - { label: Removable }\n              - { label: Multi-line }\n          - label: States\n            items:\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the remove button }\n              - { label: Enter or Space removes }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The badge's fill, border and corners, from its type, color and radius.\n          - term: left slot\n            definition: Optional. An icon, avatar or dot.\n          - term: label\n            definition: One or two words, in sentence case. Truncates unless multi-line.\n          - term: right slot or remove\n            definition: Optional. Something after the label, or the remove button.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: color-is-state\n            level: must\n            statement: Use a color only for what it means. Warning for something that needs attention, success for done, danger for failed, info for in progress, neutral otherwise.\n          - level: should\n            statement: Keep the label to a word or two, like Needs approval or Approved.\n          - level: should\n            statement: Use filled for a status in a table, outlined for something quieter, like a date beside it.\n          - level: may\n            statement: Show a count after a tab's label with a counter badge, accent when the items need attention.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: badge#color-is-state\n            statement: \"Set `color` from the record's state, like `color=\\\"warning\\\"` for pending approval. Never color a badge with `className`.\"\n          - level: should\n            statement: \"A count is `<Badge size=\\\"counter\\\" type=\\\"counter\\\" color=\\\"accent\\\">3</Badge>`, or `color=\\\"counter\\\"` when nothing needs attention.\"\n    uses:\n      - to: color.bg.warning.prominent.default\n      - to: color.content.warning.normal.default\n      - to: typography.body.regular\n      - to: typography.counter.default\n      - to: radius.sm\n",
       "doc": {
@@ -15820,7 +16035,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15945,6 +16160,11 @@
             "href": "./foundations/icons.dsds.yaml",
             "rel": "file",
             "role": "foundation"
+          },
+          {
+            "href": "./components/app-shell.dsds.yaml",
+            "rel": "file",
+            "role": "component"
           },
           {
             "href": "./components/button.dsds.yaml",

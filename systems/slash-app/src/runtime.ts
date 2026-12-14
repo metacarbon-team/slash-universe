@@ -5,6 +5,7 @@
 // entries on how to use these components together.
 
 // ---- Components -------------------------------------------------------------------
+export { AppShell, appShellStyles, type AppShellPageProps, type AppShellRootProps } from "./components/app-shell";
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
 export { Checkbox, checkboxStyles, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
 export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";

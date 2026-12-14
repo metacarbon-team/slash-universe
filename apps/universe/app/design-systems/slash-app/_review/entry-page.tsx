@@ -14,6 +14,7 @@ const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "badge", "inpu
 PLAYGROUNDS.add("page-header");
 const EXAMPLES = new Set([...PLAYGROUNDS]);
 EXAMPLES.add("sidebar");
+EXAMPLES.add("app-shell");
 
 /** The version the frames load: the one these entries are. */
 const VERSION = system.metadata?.version ?? "0.1.0";

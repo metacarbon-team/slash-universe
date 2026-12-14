@@ -585,6 +585,46 @@ const SIDEBAR: Canvas[] = [
   },
 ];
 
+const APP_SHELL: Canvas[] = [
+  {
+    id: "default",
+    title: "A screen",
+    description: "The sidebar fixed at the left and the Action center's page in its card, 8px from the edges. Collapse the sidebar: the page moves with it.",
+    layout: "fill",
+    minHeight: 720,
+    items: [
+      {
+        tree: h(
+          "AppShell.Root",
+          { sidebar: sidebar() },
+          h("AppShell.Page", null, pageHeader({ actions: true, tabs: true, toolbar: true }), table({}, { clickable: true, selected: 0 })),
+        ),
+      },
+    ],
+  },
+  {
+    id: "collapsed",
+    title: "Collapsed, scrolling inside",
+    description: "The sidebar starts collapsed. The page card is the window's height, and its list scrolls on its own under the header.",
+    layout: "fill",
+    minHeight: 560,
+    items: [
+      {
+        tree: h(
+          "AppShell.Root",
+          { sidebar: sidebar(), defaultCollapsed: true },
+          h(
+            "AppShell.Page",
+            { scroll: "inside" },
+            pageHeader({ title: "Bills", actions: true, stats: true }),
+            h("div", { className: "min-h-0 flex-1 overflow-y-auto" }, billsTable({ selection: true, actions: true, clickable: true }), billsTable({ actions: true, clickable: true })),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -597,6 +637,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   panel: PANEL,
   "page-header": PAGE_HEADER,
   sidebar: SIDEBAR,
+  "app-shell": APP_SHELL,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
