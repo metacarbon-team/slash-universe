@@ -1195,14 +1195,14 @@ const COLLAPSIBLE: Canvas[] = [
   {
     id: "default",
     title: "Closed",
-    description: "A ghost trigger at full width, the caret pointing back at its label. Click it, or Tab to it and press Enter or Space.",
+    description: "A ghost trigger at full width, the caret pointing down. Click it, or Tab to it and press Enter or Space.",
     minHeight: 200,
     items: [{ caption: "ghost-neutral", width: 320, tree: collapsible() }],
   },
   {
     id: "variants",
     title: "Open, solid and disabled",
-    description: "Open, the caret turns down and the panel shows; a solid trigger where it needs an edge; disabled, it can't open.",
+    description: "Open, the caret turns up and the panel shows; a solid trigger where it needs an edge; disabled, it can't open.",
     minHeight: 200,
     items: [
       { caption: "open", width: 320, tree: collapsible({ defaultOpen: true }) },

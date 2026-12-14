@@ -18,8 +18,8 @@ entries:
           Follows Slash's Collapsible in its UI kit and the trigger its stories build, a full-width ghost or solid
           neutral button with the label at the start and a caret at the end, built from scratch on Base UI's
           Collapsible. Drift: the trigger draws that button itself, with variant ghost-neutral or solid-neutral, where
-          Slash passes any button in and a separate RotatedIcon part; the caret always sits at the end, points back at
-          the label while closed and turns down open; the panel's padding lives inside it, so it closes all the way,
+          Slash passes any button in and a separate RotatedIcon part; the caret always sits at the end and points down
+          while closed and up while open, like Sidebar's groups, where Slash's points back at the label; the panel's padding lives inside it, so it closes all the way,
           and closed it still opens for find in page; the panel opens over 200ms, where Slash's has no set duration.
     sourceFiles:
       - platform: react
@@ -46,9 +46,9 @@ entries:
         description: Whether the section shows. Uncontrolled with defaultOpen, or controlled with open and onOpenChange on Collapsible.Root.
         values:
           - id: closed
-            description: The default. The panel takes no room, and the caret points back at the label.
+            description: The default. The panel takes no room, and the caret points down.
           - id: open
-            description: The panel shows at its content's height, and the caret points down.
+            description: The panel shows at its content's height, and the caret points up.
       - kind: boolean
         traitType: state
         id: disabled
@@ -87,7 +87,7 @@ entries:
           - term: trigger
             definition: "Collapsible.Trigger: a 32px Button at full width, button medium; the label at the start, 8px between its parts."
           - term: caret
-            definition: A 12px caret at the end. It points back at the label while closed and turns down over 100ms while open.
+            definition: A 12px caret at the end. It points down while closed and turns up over 100ms while open.
           - term: panel
             definition: "Collapsible.Panel: opens to its content's height over 200ms, its content 8px under the trigger."
       - kind: guidelines

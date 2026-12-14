@@ -38,6 +38,9 @@ export const switchStyles = tv({
     thumb: [
       "shrink-0 rounded-full bg-neutral-normal-default shadow-md transition-transform duration-150 ease-out motion-reduce:transition-none",
       "data-disabled:bg-neutral-subtle-default data-disabled:shadow-none",
+      // Dark mode's surface colors turn dark, so the thumb takes a light gray to stay a thumb,
+      // and a mid gray when disabled.
+      "dark:bg-neutral-boldest-default dark:data-disabled:bg-neutral-bold-default",
     ],
     label: "col-start-2 min-w-0 typography-body-regular text-neutral-prominent-default",
     description: "col-start-2 min-w-0 typography-caption-regular text-neutral-subtle-default",

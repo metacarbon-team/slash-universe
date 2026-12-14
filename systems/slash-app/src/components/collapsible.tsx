@@ -21,7 +21,7 @@ export const collapsibleStyles = tv({
     trigger: "justify-between text-left",
     label: "flex min-w-0 items-center gap-2",
     // Closed it points back at the label; open, down at the panel.
-    caret: "size-icons-xs shrink-0 rotate-90 transition-transform duration-100 ease-out group-data-panel-open/collapsible:rotate-0 motion-reduce:transition-none",
+    caret: "size-icons-xs shrink-0 transition-transform duration-100 ease-out group-data-panel-open/collapsible:rotate-180 motion-reduce:transition-none",
     panel: "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none",
     content: "pt-2",
   },

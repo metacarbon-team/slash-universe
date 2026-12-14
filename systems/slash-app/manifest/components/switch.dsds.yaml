@@ -155,6 +155,8 @@ entries:
     uses:
       - to: color.bg.neutral.muted.default
       - to: color.bg.accent.bold.default
+      - to: color.bg.neutral.boldest.default
+      - to: color.bg.neutral.bold.default
       - to: typography.body.regular
       - to: typography.caption.regular
       - to: radius.full

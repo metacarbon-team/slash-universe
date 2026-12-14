@@ -238,6 +238,13 @@
         "text": "A loading spinner at the icon sizes that takes the text color; Button's loading state shows it."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Collapsible"
+        ],
+        "text": "The caret points down while closed and up while open, like Sidebar's groups."
+      },
+      {
         "bump": "minor",
         "names": [
           "New component",
@@ -282,6 +289,13 @@
           "Page header"
         ],
         "text": "The top of a page card, with the title in Slash's icon box, actions, stats, tabs and a toolbar."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Switch"
+        ],
+        "text": "In dark mode the thumb is a light gray, and a mid gray when disabled."
       },
       {
         "bump": "minor",

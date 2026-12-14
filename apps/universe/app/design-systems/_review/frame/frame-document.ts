@@ -115,6 +115,7 @@ export const SYSTEM_FRAME_CSS = `
   figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
   figure > .thing { display: flex; flex: 1; align-items: center; justify-content: center; align-self: stretch; }
   figure > .thing > * { max-width: 100%; }
+  figure[data-width] > .thing { align-items: flex-start; }
   figure[data-width] > .thing > * { width: 100%; }
   figcaption { font: 12px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: #737373; }
   [data-theme="dark"] figcaption { color: #8c8c8c; }
