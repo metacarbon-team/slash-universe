@@ -375,7 +375,7 @@ const CHECKBOX: Canvas[] = [
 const stacked = (separatorProps: Record<string, PropValue> | null) =>
   h(
     "div",
-    { className: "flex flex-col gap-3" },
+    { style: { display: "flex", flexDirection: "column", gap: 12 } },
     h("div", { className: "typography-body-medium text-neutral-prominent-default" }, "Operations card"),
     h("Separator", separatorProps),
     h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Spent $1,240.00 of $5,000.00"),
@@ -383,7 +383,7 @@ const stacked = (separatorProps: Record<string, PropValue> | null) =>
 const inARow = (separatorProps: Record<string, PropValue> | null) =>
   h(
     "div",
-    { className: "flex h-8 items-center gap-2" },
+    { style: { display: "flex", height: 32, alignItems: "center", gap: 8 } },
     h("IconButton", { icon: icon("Funnel"), label: "Filters", tooltip: false }),
     h("IconButton", { icon: icon("ArrowsDownUp"), label: "Sort", tooltip: false }),
     h("Separator", separatorProps),
@@ -411,6 +411,38 @@ const SEPARATOR: Canvas[] = [
   },
 ];
 
+const SPINNER: Canvas[] = [
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "The icon sizes: 14, 16, 20 and 24px. With reduced motion, the arc stays still.",
+    items: (["sm", "md", "lg", "xl"] as const).map((size) => ({ caption: size, tree: h("Spinner", size === "md" ? null : { size }) })),
+  },
+  {
+    id: "color",
+    title: "Color",
+    description: "No color of its own: it takes the text color around it.",
+    items: [
+      { caption: "neutral", tree: h("span", { className: "text-neutral-normal-default" }, h("Spinner")) },
+      { caption: "accent", tree: h("span", { className: "text-accent-normal-default" }, h("Spinner")) },
+      { caption: "danger", tree: h("span", { className: "text-danger-normal-default" }, h("Spinner")) },
+      { caption: "in a button", tree: h("Button", { variant: "solid-cta", loading: true }, "Approving") },
+    ],
+  },
+  {
+    id: "with-text",
+    title: "With text",
+    description: "Alone, with a label screen readers announce; beside text that says the same, hidden from them.",
+    items: [
+      { caption: "label", tree: h("Spinner", { label: "Loading transactions" }) },
+      {
+        caption: "aria-hidden",
+        tree: h("span", { className: "typography-body-regular text-neutral-subtle-default", style: { display: "flex", alignItems: "center", gap: 8 } }, h("Spinner", { size: "sm", "aria-hidden": true }), "Loading transactions"),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -422,6 +454,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   table: TABLE,
   panel: PANEL,
   separator: SEPARATOR,
+  spinner: SPINNER,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -668,6 +701,20 @@ function SeparatorPlayground({ version }: { version: string }) {
   );
 }
 
+const SPINNER_CONTROLS = {
+  size: control.enum(["sm", "md", "lg", "xl"], { default: "md" }),
+  label: control.text("Loading", { label: "Label" }),
+};
+
+function SpinnerPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; label: string }) => h("Spinner", { size: p.size === "md" ? undefined : p.size, label: p.label === "Loading" ? undefined : p.label });
+  return (
+    <Playground title="Spinner" controls={SPINNER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Spinner playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -679,6 +726,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   table: TablePlayground,
   panel: PanelPlayground,
   separator: SeparatorPlayground,
+  spinner: SpinnerPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

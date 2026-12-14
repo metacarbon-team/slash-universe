@@ -414,7 +414,7 @@
     },
     {
       "path": "manifest/components/button.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. A variant (solid, ghost or link, in a family) and a size; icons go inside as Button.Icon, which takes its size from the button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info\n          ghosts, glass, dropdown trigger, menu item, button group and unstyled buttons aren't here yet, nor the filter,\n          menu item and dropdown trigger sizes; an icon-only button is Icon button. Hover and pressed each take a color\n          token rather than an overlay. The CTA and destructive buttons keep their bevels.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Solid, ghost or link, in a family.\n        values:\n          - id: solid-cta\n            description: The call to action, the one main action of a view, like Approve. Near-black with a bevel in light, gold in dark.\n          - id: solid-neutral\n            description: The default. A light, bordered button with a small shadow.\n          - id: solid-filter\n            description: A filter in a toolbar, with a stronger border. With isSelected, it shows it's on.\n          - id: solid-accent\n            description: A gold-tinted button for a brand moment.\n          - id: solid-destructive\n            description: Solid red with a bevel, for the last step of a delete or reject.\n          - id: solid-destructive-subtle\n            description: A red tint, for reject or remove among other actions.\n          - id: ghost-neutral\n            description: No fill until hovered. Quiet actions in rows and toolbars.\n          - id: ghost-accent\n            description: A ghost in gold.\n          - id: ghost-destructive\n            description: A ghost in red, tinted on hover.\n          - id: link-neutral\n            description: Text that underlines on hover, with no height or padding.\n          - id: link-accent\n            description: A gold link, like \"View the policy\".\n          - id: link-destructive\n            description: A red link.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The height, padding, text style and radius.\n        values:\n          - id: md\n            description: 32px, button medium, 6px corners. The default.\n          - id: sm\n            description: 24px, button small. Rows and dense toolbars.\n          - id: lg\n            description: 40px, button large, 8px corners. Next to a 40px input.\n          - id: xl\n            description: 48px. A hero action.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: Button.Icon, before or after the label. 14px in small, 16px in medium, 20px in large and extra large.\n      - kind: boolean\n        traitType: variant\n        id: isSelected\n        name: Selected\n        description: A filter that's on, or a neutral button that's picked, in gold.\n      - kind: boolean\n        traitType: variant\n        id: fullWidth\n        name: Full width\n        description: Fills its container, like in a narrow panel.\n      - kind: boolean\n        traitType: variant\n        id: cutoffLeft\n        name: Joined on the left\n        description: Square left corners and no left border, to join the button before it.\n      - kind: boolean\n        traitType: variant\n        id: cutoffRight\n        name: Joined on the right\n        description: Square right corners and no right border, to join the button after it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens, at once; leaving eases out over 100ms.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens, and a deeper bevel or shadow.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: Slash's 2px gold ring, 1px out.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens, no shadow, a not-allowed cursor.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner before the label, and clicks blocked. On by itself while a promise from onClick runs.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n      - subject: isSelected\n        level: should\n        items: [variant]\n        note: Selected is for solid-filter, solid-neutral and ghost-neutral.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button supports. No examples or tests are linked yet.\n        items:\n          - label: Variants\n            items:\n              - { label: solid-cta }\n              - { label: solid-neutral }\n              - { label: solid-filter }\n              - { label: solid-accent }\n              - { label: solid-destructive }\n              - { label: solid-destructive-subtle }\n              - { label: ghost-neutral }\n              - { label: ghost-accent }\n              - { label: ghost-destructive }\n              - { label: link-neutral }\n              - { label: link-accent }\n              - { label: link-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n              - { label: xl }\n          - label: Options\n            items:\n              - { label: Icon }\n              - { label: Selected }\n              - { label: Full width }\n              - { label: Joined on the left }\n              - { label: Joined on the right }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"The button: its height, radius, fill, border and shadow come from the size and variant.\"\n          - term: icon\n            definition: \"Optional. `Button.Icon icon={Check}`, sized by the button.\"\n          - term: label\n            definition: A verb, in sentence case. The size's button text style.\n          - term: spinner\n            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one solid CTA per view, for its main action.\n          - level: should\n            statement: Label with the result, like \"Approve\" or \"Reject request\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of a row or a panel's footer.\n          - level: must-not\n            statement: Use a destructive variant for something that can be undone.\n          - level: should\n            statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.\n          - level: may\n            statement: Use small in table rows and dense toolbars, large next to a 40px input.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: \"Import `Button` from `@slash-universe/slash-app`. Pass `variant` and `size`; `className` is for layout only, like `ml-auto`, never colors, heights or text styles.\"\n          - level: must\n            statement: \"Put icons in as `<Button.Icon icon={Check} />`, with the Phosphor component, not an element and not sized.\"\n          - level: should\n            statement: \"Return a promise from `onClick` for an action that takes time; the button shows its spinner until it settles, so it can't run twice.\"\n    uses:\n      - to: color.bg.button.cta.default\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: shadow.cta.neutral.default\n      - to: shadow.sm\n      - to: typography.button.medium\n      - to: radius.sm\n      - to: color.focus\n      - to: icons\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. A variant (solid, ghost or link, in a family) and a size; icons go inside as Button.Icon, which takes its size from the button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info\n          ghosts, glass, dropdown trigger, menu item, button group and unstyled buttons aren't here yet, nor the filter,\n          menu item and dropdown trigger sizes; an icon-only button is Icon button. Hover and pressed each take a color\n          token rather than an overlay. The CTA and destructive buttons keep their bevels.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Solid, ghost or link, in a family.\n        values:\n          - id: solid-cta\n            description: The call to action, the one main action of a view, like Approve. Near-black with a bevel in light, gold in dark.\n          - id: solid-neutral\n            description: The default. A light, bordered button with a small shadow.\n          - id: solid-filter\n            description: A filter in a toolbar, with a stronger border. With isSelected, it shows it's on.\n          - id: solid-accent\n            description: A gold-tinted button for a brand moment.\n          - id: solid-destructive\n            description: Solid red with a bevel, for the last step of a delete or reject.\n          - id: solid-destructive-subtle\n            description: A red tint, for reject or remove among other actions.\n          - id: ghost-neutral\n            description: No fill until hovered. Quiet actions in rows and toolbars.\n          - id: ghost-accent\n            description: A ghost in gold.\n          - id: ghost-destructive\n            description: A ghost in red, tinted on hover.\n          - id: link-neutral\n            description: Text that underlines on hover, with no height or padding.\n          - id: link-accent\n            description: A gold link, like \"View the policy\".\n          - id: link-destructive\n            description: A red link.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The height, padding, text style and radius.\n        values:\n          - id: md\n            description: 32px, button medium, 6px corners. The default.\n          - id: sm\n            description: 24px, button small. Rows and dense toolbars.\n          - id: lg\n            description: 40px, button large, 8px corners. Next to a 40px input.\n          - id: xl\n            description: 48px. A hero action.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: Button.Icon, before or after the label. 14px in small, 16px in medium, 20px in large and extra large.\n      - kind: boolean\n        traitType: variant\n        id: isSelected\n        name: Selected\n        description: A filter that's on, or a neutral button that's picked, in gold.\n      - kind: boolean\n        traitType: variant\n        id: fullWidth\n        name: Full width\n        description: Fills its container, like in a narrow panel.\n      - kind: boolean\n        traitType: variant\n        id: cutoffLeft\n        name: Joined on the left\n        description: Square left corners and no left border, to join the button before it.\n      - kind: boolean\n        traitType: variant\n        id: cutoffRight\n        name: Joined on the right\n        description: Square right corners and no right border, to join the button after it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens, at once; leaving eases out over 100ms.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens, and a deeper bevel or shadow.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: Slash's 2px gold ring, 1px out.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens, no shadow, a not-allowed cursor.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner before the label, and clicks blocked. On by itself while a promise from onClick runs.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n      - subject: isSelected\n        level: should\n        items: [variant]\n        note: Selected is for solid-filter, solid-neutral and ghost-neutral.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button supports. No examples or tests are linked yet.\n        items:\n          - label: Variants\n            items:\n              - { label: solid-cta }\n              - { label: solid-neutral }\n              - { label: solid-filter }\n              - { label: solid-accent }\n              - { label: solid-destructive }\n              - { label: solid-destructive-subtle }\n              - { label: ghost-neutral }\n              - { label: ghost-accent }\n              - { label: ghost-destructive }\n              - { label: link-neutral }\n              - { label: link-accent }\n              - { label: link-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n              - { label: xl }\n          - label: Options\n            items:\n              - { label: Icon }\n              - { label: Selected }\n              - { label: Full width }\n              - { label: Joined on the left }\n              - { label: Joined on the right }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"The button: its height, radius, fill, border and shadow come from the size and variant.\"\n          - term: icon\n            definition: \"Optional. `Button.Icon icon={Check}`, sized by the button.\"\n          - term: label\n            definition: A verb, in sentence case. The size's button text style.\n          - term: spinner\n            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren. The system's Spinner, at the icon's size, in the label's color.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one solid CTA per view, for its main action.\n          - level: should\n            statement: Label with the result, like \"Approve\" or \"Reject request\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of a row or a panel's footer.\n          - level: must-not\n            statement: Use a destructive variant for something that can be undone.\n          - level: should\n            statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.\n          - level: may\n            statement: Use small in table rows and dense toolbars, large next to a 40px input.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: \"Import `Button` from `@slash-universe/slash-app`. Pass `variant` and `size`; `className` is for layout only, like `ml-auto`, never colors, heights or text styles.\"\n          - level: must\n            statement: \"Put icons in as `<Button.Icon icon={Check} />`, with the Phosphor component, not an element and not sized.\"\n          - level: should\n            statement: \"Return a promise from `onClick` for an action that takes time; the button shows its spinner until it settles, so it can't run twice.\"\n    uses:\n      - to: color.bg.button.cta.default\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: shadow.cta.neutral.default\n      - to: shadow.sm\n      - to: typography.button.medium\n      - to: radius.sm\n      - to: color.focus\n      - to: spinner\n      - to: icons\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -771,7 +771,7 @@
                   },
                   {
                     "term": "spinner",
-                    "definition": "While loading, before the label, or in its place with shouldLoadingReplaceChildren."
+                    "definition": "While loading, before the label, or in its place with shouldLoadingReplaceChildren. The system's Spinner, at the icon's size, in the label's color."
                   }
                 ]
               },
@@ -856,6 +856,9 @@
               },
               {
                 "to": "color.focus"
+              },
+              {
+                "to": "spinner"
               },
               {
                 "to": "icons"
@@ -2543,6 +2546,259 @@
               },
               {
                 "to": "color.border.neutral.muted.default"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/spinner.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: spinner\n    name: Spinner\n    description: A half circle that turns while something runs and the wait is short or unknown, like saving a setting. At an icon's size, in the text color around it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Spinner in its icon set, built from scratch. Drift: it has no color of its own and takes the\n          text color around it, where Slash's sets gold, neutral or red; its sizes are the icon sizes, 14, 16, 20 and\n          24px, where Slash's has 16 and 24; the arc sits a little inside its box, like a Phosphor icon, with one line\n          weight at every size; the right margin and absolute centering props are left out, since the parent places\n          it; it's a status that screen readers announce, with a label, or hidden beside text that says the same.\n          Button's loading state uses it in place of Phosphor's CircleNotch.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/spinner.tsx\n    imports:\n      - platform: react\n        code: import { Spinner } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The icon sizes, so it can stand in for an icon.\n        values:\n          - id: md\n            description: 16px. The default, beside body text.\n          - id: sm\n            description: 14px. Beside caption text, and in small buttons.\n          - id: lg\n            description: 20px. In large buttons and empty panels.\n          - id: xl\n            description: 24px. Alone in a larger space, like a table that's loading.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: What's running, for screen readers. \"Loading\" by default; never shown.\n      - kind: boolean\n        traitType: state\n        id: hidden\n        name: Hidden\n        description: With aria-hidden, a picture only, beside text that already says what's running.\n      - kind: boolean\n        traitType: state\n        id: reducedMotion\n        name: Reduced motion\n        description: With reduced motion, the arc stays still.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n              - { label: xl, example: sizes }\n          - label: Color\n            items:\n              - { label: Takes the text color, example: color }\n          - label: Accessibility\n            items:\n              - { label: Label, example: with-text }\n              - { label: Hidden, example: with-text }\n              - { label: Reduced motion, example: sizes }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"None; a task that fails says so in its place\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: box\n            definition: \"`size-icons-*`, inline, centered. A status, unless hidden.\"\n          - term: arc\n            definition: A half circle, a 2.5-unit round line on a 24-unit grid, in currentColor, turning once a second.\n          - term: label\n            definition: Visually hidden text that screen readers announce.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a spinner for a short wait or one whose length isn't known, like saving a setting. For a task that reports how far it's got, use Progress.\n          - id: in-buttons\n            level: must\n            statement: Show a button's wait with its loading state, not a spinner beside it.\n          - level: should\n            statement: Put a word beside it when the wait could be long, like Loading transactions, and hide the spinner from screen readers then.\n          - level: should\n            statement: Color it with the text around it. Gold, info or danger only where the text there is.\n          - level: should-not\n            statement: Show a spinner in place of a page or a table's rows for long. Show what's known, and spin only where data is still coming.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: spinner#in-buttons\n            statement: \"For a button, pass `loading` or return a promise from `onClick`; never put a `<Spinner />` inside a Button.\"\n          - level: should\n            statement: \"Write `<Spinner label=\\\"Loading transactions\\\" />` alone, or `<Spinner size=\\\"sm\\\" aria-hidden />` beside text that says the same, like `<span className=\\\"flex items-center gap-2\\\"><Spinner size=\\\"sm\\\" aria-hidden />Saving</span>`.\"\n          - level: must-not\n            statement: \"Color it with `className`. Put it inside text of the color you want; it takes `currentColor`.\"\n    uses:\n      - to: size.icons.sm\n      - to: size.icons.md\n      - to: size.icons.lg\n      - to: size.icons.xl\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "spinner",
+            "name": "Spinner",
+            "description": "A half circle that turns while something runs and the wait is short or unknown, like saving a setting. At an icon's size, in the text color around it.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Spinner in its icon set, built from scratch. Drift: it has no color of its own and takes the text color around it, where Slash's sets gold, neutral or red; its sizes are the icon sizes, 14, 16, 20 and 24px, where Slash's has 16 and 24; the arc sits a little inside its box, like a Phosphor icon, with one line weight at every size; the right margin and absolute centering props are left out, since the parent places it; it's a status that screen readers announce, with a label, or hidden beside text that says the same. Button's loading state uses it in place of Phosphor's CircleNotch."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/spinner.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Spinner } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The icon sizes, so it can stand in for an icon.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "16px. The default, beside body text."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "14px. Beside caption text, and in small buttons."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "20px. In large buttons and empty panels."
+                  },
+                  {
+                    "id": "xl",
+                    "description": "24px. Alone in a larger space, like a table that's loading."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "What's running, for screen readers. \"Loading\" by default; never shown."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hidden",
+                "name": "Hidden",
+                "description": "With aria-hidden, a picture only, beside text that already says what's running."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "reducedMotion",
+                "name": "Reduced motion",
+                "description": "With reduced motion, the arc stays still."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "xl",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Color",
+                    "items": [
+                      {
+                        "label": "Takes the text color",
+                        "example": "color"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Accessibility",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "with-text"
+                      },
+                      {
+                        "label": "Hidden",
+                        "example": "with-text"
+                      },
+                      {
+                        "label": "Reduced motion",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; a task that fails says so in its place",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "box",
+                    "definition": "`size-icons-*`, inline, centered. A status, unless hidden."
+                  },
+                  {
+                    "term": "arc",
+                    "definition": "A half circle, a 2.5-unit round line on a 24-unit grid, in currentColor, turning once a second."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Visually hidden text that screen readers announce."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a spinner for a short wait or one whose length isn't known, like saving a setting. For a task that reports how far it's got, use Progress."
+                  },
+                  {
+                    "id": "in-buttons",
+                    "level": "must",
+                    "statement": "Show a button's wait with its loading state, not a spinner beside it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put a word beside it when the wait could be long, like Loading transactions, and hide the spinner from screen readers then."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Color it with the text around it. Gold, info or danger only where the text there is."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show a spinner in place of a page or a table's rows for long. Show what's known, and spin only where data is still coming."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "spinner#in-buttons"
+                      }
+                    ],
+                    "statement": "For a button, pass `loading` or return a promise from `onClick`; never put a `<Spinner />` inside a Button."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write `<Spinner label=\"Loading transactions\" />` alone, or `<Spinner size=\"sm\" aria-hidden />` beside text that says the same, like `<span className=\"flex items-center gap-2\"><Spinner size=\"sm\" aria-hidden />Saving</span>`."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Color it with `className`. Put it inside text of the color you want; it takes `currentColor`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "size.icons.sm"
+              },
+              {
+                "to": "size.icons.md"
+              },
+              {
+                "to": "size.icons.lg"
+              },
+              {
+                "to": "size.icons.xl"
               }
             ]
           }
@@ -15206,7 +15462,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15379,6 +15635,11 @@
           },
           {
             "href": "./components/separator.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/spinner.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

@@ -53,6 +53,14 @@
       {
         "bump": "minor",
         "names": [
+          "Spinner",
+          "Button"
+        ],
+        "text": "A loading spinner at the icon sizes that takes the text color; Button's loading state shows it."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "New component",
           "New pattern"
         ],

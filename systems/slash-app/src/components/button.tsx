@@ -10,10 +10,11 @@
 //
 // An onClick that returns a promise shows the spinner until it settles, so an action can't run twice.
 
-import { CircleNotch, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, useState, type ComponentPropsWithoutRef, type MouseEvent } from "react";
 import { focusRing } from "../lib/styles";
 import { cn, tv, type VariantProps } from "../lib/tv";
+import { Spinner } from "./spinner";
 
 export const buttonStyles = tv({
   base: [
@@ -139,6 +140,9 @@ export const ICON_SIZE: Record<ButtonSize, string> = {
   xl: "size-icons-lg",
 };
 
+/** The loading spinner's size by button size: the icon's. */
+const SPINNER_SIZE = { sm: "sm", md: "md", lg: "lg", xl: "lg" } as const satisfies Record<ButtonSize, string>;
+
 export type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "onClick"> &
   ButtonVariants & {
     /** Shows a spinner before the label and blocks clicks. Also on while a promise from onClick runs. */
@@ -180,7 +184,8 @@ const ButtonRoot = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
         className={buttonStyles({ variant, size, isSelected, fullWidth, cutoffLeft, cutoffRight, className })}
         {...props}
       >
-        {busy ? <CircleNotch aria-hidden className={cn(ICON_SIZE[size ?? "md"], "shrink-0 motion-safe:animate-spin")} /> : null}
+        {/* The button says it's busy with aria-busy, so the spinner is only a picture. */}
+        {busy ? <Spinner aria-hidden size={SPINNER_SIZE[size ?? "md"]} /> : null}
         {busy && shouldLoadingReplaceChildren ? null : children}
       </button>
     </ButtonContext.Provider>

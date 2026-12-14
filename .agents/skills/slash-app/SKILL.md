@@ -61,6 +61,8 @@ display     Badge (type filled · outlined · counter; color neutral accent info
             Row onClick + selected; Cell align="end" numeric for amounts)
             Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
             the parent's gap)
+feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
+            aria-hidden beside text; in a button use Button's loading instead)
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /

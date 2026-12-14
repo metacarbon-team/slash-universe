@@ -15,6 +15,7 @@ export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./c
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
+export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
 
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from
