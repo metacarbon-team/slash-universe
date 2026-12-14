@@ -5,7 +5,7 @@ description: Build prototypes on App design canvases with the Slash app design s
 
 # Building with the Slash app system
 
-The system lives in `systems/slash-app`. Its entries are in `manifest/` (DSDS 0.23.1) and its tokens in `manifest/tokens/` (DTCG). Read the entry for anything you use; its `for: agent` guidelines are written for you, and its origin note says how it differs from Slash's own code.
+The system lives in `systems/slash-app`. Its entries are in `manifest/` (DSDS 0.23.1) and its tokens in `manifest/tokens/` (DTCG). Read the entry for anything you use; its `for: agent` guidelines are written for you, and its origin note says what it follows and how it differs.
 
 Prototypes load one published version: `runtime.js` (every component, React from the page's import map) and `styles.css` (tokens, utilities and fonts), from the same folder. Import components from `@slash-universe/slash-app`, which a frame's import map points at that runtime; never from the workspace, and never Internal app's. A prototype's own classes (`flex`, `gap-4`, `hover:…`) get their CSS from a Tailwind pass over its files against this system's theme, so only this system's tokens work there too. How a prototype's files are laid out is in the prototype kit's guide (`packages/prototype-kit/GUIDE.md`; over MCP, `ds_get_entry` with id `slash-app`).
 
@@ -111,12 +111,12 @@ A list with a detail panel and an approve action, in parts:
 
 Adding something new? Pick the guide for what it is, and follow it step by step:
 
-- A component, with behavior of its own, like Checkbox or Menu: New component, `manifest/patterns/new-component.dsds.yaml` (Patterns › New component in the design system space). It covers reading Slash's v2 code in slash-metacarbon, mapping its classes, compound parts with `tv()` and `cn()`, the entry with its spec tree and origin note, the runtime export, examples, the changeset and the checks.
+- A component, with behavior of its own, like Checkbox or Menu: New component, `manifest/patterns/new-component.dsds.yaml` (Patterns › New component in the design system space). It covers starting from a reference in Slash's UI kit or screens, mapping its values to tokens, compound parts with `tv()` and `cn()`, the entry with its spec tree and origin note, the runtime export, examples, the changeset and the checks.
 - A pattern, a layout made of components, like Page header or Sidebar shell: New pattern, `manifest/patterns/new-pattern.dsds.yaml`. It covers when a pattern gets code, its parts, its entry with `uses` and a source ref, examples and the changeset.
 
 For any change:
 
-1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section: branches are `label` + `items`, cases may link an `example` and a `check`, or be `none: true`. End with Keyboard and Errors; every trait value shows up as a case. Keep each entry's origin note current: what it came from in Slash's code, and how it differs.
-2. Write a new component with `tv()` and `cn()` from `src/lib/tv.ts`, as compound parts (`Thing.Root`, `Thing.Part`) with context where parts share variants, like Slash's v2 components. Export it from `src/runtime.ts`.
+1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section: branches are `label` + `items`, cases may link an `example` and a `check`, or be `none: true`. End with Keyboard and Errors; every trait value shows up as a case. Keep each entry's origin note current: what it follows, and how it differs.
+2. Write a new component with `tv()` and `cn()` from `src/lib/tv.ts`, as compound parts (`Thing.Root`, `Thing.Part`) with context where parts share variants. Export it from `src/runtime.ts`.
 3. Add a changeset: `pnpm changeset --minor @slash-universe/slash-app -m "Tag: A dot slot for status."` One line, starting with the entries it changes by name, or `Slash app: …` for the system. Never edit `CHANGELOG.md` or a version by hand.
 4. `pnpm ds:build`, then `pnpm ds:check` must pass. `pnpm ds:publish` builds the version folder prototypes load, in `.published/systems/slash-app/<version>/`.

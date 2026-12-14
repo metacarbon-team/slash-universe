@@ -27,12 +27,12 @@ entries:
         items:
           - term: Compose, don't invent
             definition: A pattern arranges the system's components and tokens. Anything with behavior of its own, like a menu or a table, is a component first, and the pattern uses it.
-          - term: Follow Slash's pages
-            definition: "A pattern draws a layout Slash's product repeats, like the title row of its pages or its sidebar. Take it from Slash's code where it exists, like SidebarShellV2, or from Slash's pages and Figma where it doesn't."
+          - term: Follow Slash's screens
+            definition: "A pattern draws a layout Slash's product repeats, like the title row of its pages or its sidebar. Take it from Slash's screens and its UI kit in Figma, and build it from scratch."
           - term: Code where screens repeat it
             definition: "When every screen draws the same layout, the pattern gets parts in `src/patterns/`, so prototypes don't rebuild it by hand. When it's only an arrangement with rules, its entry is enough."
-          - term: Say how it differs
-            definition: Every pattern entry has an origin note that names what it came from in Slash's code or pages, and lists what changed.
+          - term: Say what it follows
+            definition: Every pattern entry has an origin note that names the screens or frames it follows, and lists where it differs.
       - kind: definitions
         context: terms
         for: all
@@ -117,7 +117,7 @@ entries:
             statement: Give a pattern code only when screens draw it the same way every time, like a page's title row. Otherwise write its entry alone and let screens compose the components.
           - id: names
             level: should
-            statement: "Name it for what it is on the page, like Page header or Sidebar shell, using Slash's name when its code has one, without `V2`."
+            statement: "Name it for what it is on the page, like Page header or Sidebar shell, using Slash's name for it when there is one."
       - kind: guidelines
         for: agent
         title: Pattern or component
@@ -127,18 +127,32 @@ entries:
               - to: new-pattern#components-first
             statement: "Read the skill and `src/components/` first. If the pattern needs a component that's missing, stop and say so, and propose adding it with New component."
 
-      # ---- Source ------------------------------------------------------------------------
+      # ---- Reference ---------------------------------------------------------------------
       - kind: guidelines
         for: all
-        title: Source
-        description: "Read what the pattern comes from, then write it fresh. Slash's v2 molecules, like `sidebar-shell-v2`, are in slash-metacarbon under `src/vendor/web-components/components/molecules`; for a layout Slash's code doesn't have, take it from Slash's pages and Figma."
+        title: Reference
+        description: "Start from a reference: the Slash screens that repeat the layout, or its frame in Slash's UI kit in Figma. Look at several screens, to see what stays the same and what varies."
         items:
+          - id: reference-first
+            level: must
+            statement: Start from a reference. Without one, ask for one before you build.
+          - id: what-varies
+            level: should
+            statement: Compare the screens that use the layout. What every screen has becomes a part; what some screens have becomes an optional part, a slot or a variant.
           - id: write-fresh
             level: must-not
-            statement: Copy Slash's code or the old prototyping repo's. Read them for structure, then write the pattern fresh.
+            statement: Copy code from the old prototyping repo, or anywhere else. Build the pattern from scratch.
           - id: origin
             level: must
-            statement: "Say where it came from in the origin note: the Slash molecule, or the Slash pages it follows when Slash's code has none, then its drift."
+            statement: "Name the reference in the origin note, then \"Drift:\" and where the pattern differs from it."
+      - kind: guidelines
+        for: agent
+        title: Reference
+        items:
+          - level: must
+            refines:
+              - to: new-pattern#reference-first
+            statement: "Ask for the Figma link or the screens if the request doesn't give them. Read them with Figma's tools: a screenshot for the layout, and the design context for exact spacing."
 
       # ---- Parts -------------------------------------------------------------------------
       - kind: guidelines
@@ -197,8 +211,7 @@ entries:
                     method: reconstructed
                     author: generated
                     note: >-
-                      Slash's design system v2 has no page header; this follows its facelift pages' title row and
-                      toolbar. Drift: …
+                      Follows <the screens or frames it's drawn from>, built from scratch. Drift: <where it differs>.
                 sections:
                   - kind: definitions   # the anatomy, one term per part
                   - kind: guidelines    # for all, then for agent
