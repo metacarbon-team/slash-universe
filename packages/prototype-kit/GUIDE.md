@@ -17,7 +17,7 @@ Only these resolve; anything else is refused when you write the file.
 
 ```
 react                          hooks and the rest (react/jsx-runtime is automatic)
-@slash-universe/slash-app      the system's components; read them, and its patterns, with ds_get_entry
+@slash-universe/slash-app      the system's components and its own icons; read them, and its patterns, with ds_get_entry
 @slash-universe/prototype-kit  flow, step, scenario, seed, http, HttpResponse, useQuery, api, Link…
 @phosphor-icons/react          icons by name: import { Check, X } from "@phosphor-icons/react"
 ./ and ../                     the draft's own files, without or with their extension

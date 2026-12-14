@@ -3,6 +3,7 @@
 // never load its components or stylesheet; live examples render in a frame.
 
 import changelogJson from "./changelog.generated.json";
+import iconsJson from "./icons.generated.json";
 import manifestJson from "./manifest.generated.json";
 import tokensJson from "./tokens.generated.json";
 
@@ -57,3 +58,9 @@ export type Changelog = {
 export const tokens = tokensJson as Token[];
 export const manifest = manifestJson as { files: ManifestFile[] };
 export const changelog = changelogJson as Changelog;
+
+/** One of the system's own icons, from icons/: its markup per weight, in currentColor. */
+export type SystemIcon = { viewBox: string; weights: { regular: string; fill?: string }; files: string[] };
+
+/** The system's own icons, by component name. */
+export const icons = iconsJson as Record<string, SystemIcon>;

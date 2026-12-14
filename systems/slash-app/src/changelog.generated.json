@@ -51,6 +51,13 @@
           "Select"
         ],
         "text": "Icon colors (fill-icon-*) are gone. Icons take the content colors, text-*, like text, through currentColor; Select's check is text-accent-normal-default."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Icons"
+        ],
+        "text": "Phosphor's icons get Slash's 1.2px line from the system's styles, and the system has its own icons for what Phosphor doesn't: SVGs in icons/, imported from the system by name, with Phosphor's props."
       }
     ]
   },

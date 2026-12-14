@@ -99,7 +99,7 @@ A list with a detail panel and an approve action, in parts:
 - Pass variants as props. `className` is for layout (`ml-auto`, `w-60`, `px-6`), never colors, heights or text styles on a component.
 - For a dark page or area, put `data-theme="dark"` on it; the same classes flip. `dark:` follows it, not the OS.
 - Space everything with Tailwind's 4px step, from the scale on the Spacing page.
-- Icons: Phosphor, regular weight (fill for a current or selected state), `size-icons-md` beside body text.
+- Icons: Phosphor from `@phosphor-icons/react`, regular weight (fill for a current or selected state), `size-icons-md` beside body text. The system's styles give them Slash's 1.2px line; don't pass `color` or set a stroke. For what Phosphor doesn't have, import the system's own icon by name from `@slash-universe/slash-app`; adding one is an SVG in `systems/slash-app/icons/` (see its README).
 - Sentence case everywhere.
 
 ## Changing the system

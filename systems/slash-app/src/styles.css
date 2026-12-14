@@ -74,6 +74,17 @@
     font-family: var(--font-mono);
   }
 
+  /* Slash's icon line: 1.2px at 16px. Phosphor's icons are fills on a 256 grid, and regular is a
+     16-unit line, 1px at 16px. A 3.2-unit stroke of the same color around the fill makes it 19.2
+     units, 1.2px, with its caps and joins still round; it scales with the icon. Every weight gets
+     it. The system's own icons have their own viewBox, so they keep the line they're drawn with.
+     :where() keeps it weak, so a class like stroke-0 can turn it off. */
+  :where(svg[viewBox="0 0 256 256"]) {
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linejoin: round;
+  }
+
   /* Header cells read like other cells until a text style says otherwise. */
   th {
     font-weight: inherit;

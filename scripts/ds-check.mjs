@@ -24,6 +24,8 @@
 //      name, like "Table: …" or "Spacing, Sizes: …", or the system's own name for no single entry. A
 //      pending changeset names entries that exist; CHANGELOG.md is history, so it may name one
 //      removed since (its lines were checked as changesets before ds:version wrote them)
+//  14. a system's own icons (icons/*.svg) build cleanly, the runtime exports them, and none takes a
+//      Phosphor icon's name
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve as resolvePath } from "node:path";
@@ -44,6 +46,15 @@ const validate = ajv.compile(schema);
 
 const problems = [];
 const report = (file, msg) => problems.push(`${relative(root, file)}: ${msg}`);
+
+// Phosphor's icon names, from the package the systems depend on: one module each in dist/csr.
+let phosphorCache;
+const phosphorNames = () => {
+  if (phosphorCache) return phosphorCache;
+  const csr = join(root, "systems", "slash-app", "node_modules", "@phosphor-icons", "react", "dist", "csr");
+  phosphorCache = new Set(existsSync(csr) ? readdirSync(csr).filter((f) => f.endsWith(".es.js")).map((f) => f.slice(0, -".es.js".length)) : []);
+  return phosphorCache;
+};
 
 // The id DSDS derives for an item without one (common/id.schema.yaml).
 const deriveId = (text = "") => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -160,10 +171,26 @@ for (const system of systems) {
     if (tw.vars.length && !documented.has(token.id)) report(join(dir, token.file), `${token.id} becomes ${tw.utility} but has no DSDS entry`);
   }
 
-  // 7. Generated files are current
-  for (const [file, expected] of Object.entries(buildOutputs(dir, system))) {
+  // 7. Generated files are current (building them also checks each icon's SVG)
+  let outputs = {};
+  try {
+    outputs = buildOutputs(dir, system);
+  } catch (error) {
+    report(dir, error.message);
+  }
+  for (const [file, expected] of Object.entries(outputs)) {
     const current = existsSync(file) ? readFileSync(file, "utf8") : "";
     if (current !== expected) report(file, "out of date: run pnpm ds:build");
+  }
+
+  // 14. The system's own icons: the runtime exports them, and none takes a Phosphor icon's name
+  const iconsJson = outputs[join(dir, "src", "icons.generated.json")];
+  if (iconsJson) {
+    const runtimeFile = join(dir, "src", "runtime.ts");
+    if (!readFileSync(runtimeFile, "utf8").includes('export * from "./icons.generated"')) report(runtimeFile, 'export the system\'s icons: export * from "./icons.generated"');
+    for (const [name, icon] of Object.entries(JSON.parse(iconsJson))) {
+      if (phosphorNames().has(name)) report(join(dir, icon.files[0]), `${name} is a Phosphor icon's name; use Phosphor's, or name this one for what's different`);
+    }
   }
 
   // 8. OKLCH colors: in sRGB, hex fallback matches

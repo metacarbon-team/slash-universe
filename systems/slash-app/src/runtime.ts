@@ -1,4 +1,4 @@
-// Slash app's runtime: every component and helper, and nothing else. It's what a published
+// Slash app's runtime: every component, icon and helper, and nothing else. It's what a published
 // version's runtime.js bundles (pnpm ds:publish), which prototypes on App design canvases load,
 // and what src/index.ts re-exports. Every component exported here has a DSDS entry in manifest/
 // whose sourceFiles point at its file; pnpm ds:check enforces it. Patterns have no code: they're
@@ -14,6 +14,11 @@ export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type 
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Tag, tagStyles, type TagProps } from "./components/tag";
+
+// ---- Icons ------------------------------------------------------------------------
+// The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from
+// @phosphor-icons/react; these take the same props.
+export * from "./icons.generated";
 
 // ---- Helpers ----------------------------------------------------------------------
 export { cn, tv, type VariantProps } from "./lib/tv";
