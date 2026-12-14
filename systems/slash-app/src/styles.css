@@ -37,6 +37,17 @@
   background-repeat: no-repeat, repeat;
 }
 
+/* Progress with no value: a bar 40% of the track wide slides across, from just off the left edge to
+   just off the right, then starts again. */
+@keyframes progress-slide {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+
 @layer base {
   html {
     color-scheme: light;

@@ -353,6 +353,371 @@
       }
     },
     {
+      "path": "manifest/components/avatar.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: avatar\n    name: Avatar\n    description: A person or a company, as a photo, initials or an icon, on a bordered rounded square. Avatar.Group overlaps a few and counts the rest.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Avatar in its UI kit, built from scratch on Base UI's Avatar, and the overlapping avatars with a\n          +N count in Slash's card groups table. Drift: one component takes `name`, `src` and `icon` in place of five\n          types; `name` is required, so every avatar has its initials and an accessible name, and a photo falls back to\n          them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra\n          small size stays a 20px square with 11px initials, where Slash's widens to 24px; the input and 28px sizes\n          are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a\n          neutral edge on white, whatever the color; Avatar.Group is new as a component, with the count read as \"and\n          4 more\". Slash draws people and companies alike, as rounded squares, so there is no round shape.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/avatar.tsx\n    imports:\n      - platform: react\n        code: import { Avatar } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square, with corners and a text style that grow with it.\n        values:\n          - id: md\n            description: 32px, 8px corners, body medium. The default, in rows and lists.\n          - id: xs\n            description: 20px, 4px corners, tiny medium. In dense table cells and groups.\n          - id: sm\n            description: 24px, 6px corners, tiny medium. Beside body text, like an account switcher.\n          - id: lg\n            description: 40px, 8px corners, title regular.\n          - id: xl\n            description: 48px, title regular. A record's header, like a bill's panel.\n          - id: 2xl\n            description: 56px, h3 medium. A profile.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: The fill, edge and content color. A family marks a state, never who someone is.\n        values:\n          - id: neutral\n            description: The default. People, companies and things.\n          - id: accent\n            description: Slash's gold, for a brand moment.\n          - id: info\n            description: Information, or work in progress.\n          - id: success\n            description: Done or verified, like a matched receipt.\n          - id: warning\n            description: Needs attention, like a policy flag.\n          - id: danger\n            description: Failed or declined.\n      - kind: boolean\n        traitType: variant\n        id: initials\n        name: Initials\n        description: Without `src` or `icon`, the first letters of the first and last words of `name`, in capitals.\n      - kind: boolean\n        traitType: variant\n        id: image\n        name: Photo\n        description: With `src`, a photo or a logo, on white with a neutral edge. The initials show while it loads and if it fails.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: With `icon`, a Phosphor icon in place of the initials, sized by the avatar. For things, like an account or a bill.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Group\n        description: Avatar.Group overlaps its avatars by 4px and sets their size.\n      - kind: boolean\n        traitType: variant\n        id: max\n        name: Max\n        description: With `max`, a group shows that many and counts the rest, like +4.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Content\n            items:\n              - { label: Initials, example: content }\n              - { label: Photo, example: content }\n              - { label: Icon, example: content }\n              - { label: \"Photo that fails, showing initials\", example: content }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n              - { label: xl, example: sizes }\n              - { label: 2xl, example: sizes }\n          - label: Colors\n            items:\n              - { label: neutral, example: colors }\n              - { label: accent, example: colors }\n              - { label: info, example: colors }\n              - { label: success, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n          - label: Group\n            items:\n              - { label: Group, example: group }\n              - { label: Max, example: group }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"A photo that fails to load shows the initials, or the icon\", example: content }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: tile\n            definition: \"A square with a 1px edge and corners that grow with its size. Neutral: `bg-neutral-normal-default`, `border-neutral-normal-default`; a color takes its subtle fill and normal edge.\"\n          - term: content\n            definition: \"Initials in the size's text style, `text-neutral-subtle-default` or the color's; a photo covering the tile, on `bg-surface-neutral`; or an icon at the size's icon size.\"\n          - term: group\n            definition: \"Avatar.Group: avatars overlapping by 4px, then the count of the rest in `typography-caption-medium`, `text-neutral-subtle-default`, 4px after them.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: color-is-state\n            level: must-not\n            statement: Color an avatar to tell people or companies apart. Names do that; a color marks a state, like a policy flag.\n          - level: should\n            statement: Show the name beside an avatar, except in a group, where a tooltip or the row carries the names.\n          - level: should\n            statement: Use a company's logo as its photo when there is one, and its initials otherwise. Use an icon for things that aren't people or companies, like an account.\n          - level: should\n            statement: Keep a group to three or so, then a count, like in a card group's row of cardholders.\n          - level: should-not\n            statement: Mix sizes in one row or group.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Pass `name` every time; it's the accessible name and the initials. Add `src` for a photo or a logo, or `icon={Bank}` for a thing.\"\n          - level: must\n            refines:\n              - to: avatar#color-is-state\n            statement: \"Set `color` only from a state, like `color=\\\"warning\\\"` beside a policy flag; never from a person's or a company's id, and never with `className`.\"\n          - level: should\n            statement: \"For several, write `<Avatar.Group size=\\\"xs\\\" max={3} aria-label=\\\"Cardholders\\\">` around the avatars; leave their own sizes out.\"\n          - level: should\n            statement: Use mock photos only, like `/mock/avatar-photo.svg`.\n    uses:\n      - to: color.bg.neutral.normal.default\n      - to: color.border.neutral.normal.default\n      - to: color.content.neutral.subtle.default\n      - to: typography.tiny.medium\n      - to: typography.body.medium\n      - to: typography.caption.medium\n      - to: radius.md\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "avatar",
+            "name": "Avatar",
+            "description": "A person or a company, as a photo, initials or an icon, on a bordered rounded square. Avatar.Group overlaps a few and counts the rest.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Avatar in its UI kit, built from scratch on Base UI's Avatar, and the overlapping avatars with a +N count in Slash's card groups table. Drift: one component takes `name`, `src` and `icon` in place of five types; `name` is required, so every avatar has its initials and an accessible name, and a photo falls back to them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra small size stays a 20px square with 11px initials, where Slash's widens to 24px; the input and 28px sizes are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a neutral edge on white, whatever the color; Avatar.Group is new as a component, with the count read as \"and 4 more\". Slash draws people and companies alike, as rounded squares, so there is no round shape."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/avatar.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Avatar } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "A square, with corners and a text style that grow with it.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "32px, 8px corners, body medium. The default, in rows and lists."
+                  },
+                  {
+                    "id": "xs",
+                    "description": "20px, 4px corners, tiny medium. In dense table cells and groups."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "24px, 6px corners, tiny medium. Beside body text, like an account switcher."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "40px, 8px corners, title regular."
+                  },
+                  {
+                    "id": "xl",
+                    "description": "48px, title regular. A record's header, like a bill's panel."
+                  },
+                  {
+                    "id": "2xl",
+                    "description": "56px, h3 medium. A profile."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "color",
+                "name": "Color",
+                "description": "The fill, edge and content color. A family marks a state, never who someone is.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "The default. People, companies and things."
+                  },
+                  {
+                    "id": "accent",
+                    "description": "Slash's gold, for a brand moment."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Information, or work in progress."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Done or verified, like a matched receipt."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "Needs attention, like a policy flag."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "Failed or declined."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "initials",
+                "name": "Initials",
+                "description": "Without `src` or `icon`, the first letters of the first and last words of `name`, in capitals."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "image",
+                "name": "Photo",
+                "description": "With `src`, a photo or a logo, on white with a neutral edge. The initials show while it loads and if it fails."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "With `icon`, a Phosphor icon in place of the initials, sized by the avatar. For things, like an account or a bill."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "group",
+                "name": "Group",
+                "description": "Avatar.Group overlaps its avatars by 4px and sets their size."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "max",
+                "name": "Max",
+                "description": "With `max`, a group shows that many and counts the rest, like +4."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "Initials",
+                        "example": "content"
+                      },
+                      {
+                        "label": "Photo",
+                        "example": "content"
+                      },
+                      {
+                        "label": "Icon",
+                        "example": "content"
+                      },
+                      {
+                        "label": "Photo that fails, showing initials",
+                        "example": "content"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "xs",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "xl",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "2xl",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Colors",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "accent",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "info",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "success",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "colors"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Group",
+                    "items": [
+                      {
+                        "label": "Group",
+                        "example": "group"
+                      },
+                      {
+                        "label": "Max",
+                        "example": "group"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "A photo that fails to load shows the initials, or the icon",
+                        "example": "content"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "tile",
+                    "definition": "A square with a 1px edge and corners that grow with its size. Neutral: `bg-neutral-normal-default`, `border-neutral-normal-default`; a color takes its subtle fill and normal edge."
+                  },
+                  {
+                    "term": "content",
+                    "definition": "Initials in the size's text style, `text-neutral-subtle-default` or the color's; a photo covering the tile, on `bg-surface-neutral`; or an icon at the size's icon size."
+                  },
+                  {
+                    "term": "group",
+                    "definition": "Avatar.Group: avatars overlapping by 4px, then the count of the rest in `typography-caption-medium`, `text-neutral-subtle-default`, 4px after them."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "color-is-state",
+                    "level": "must-not",
+                    "statement": "Color an avatar to tell people or companies apart. Names do that; a color marks a state, like a policy flag."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show the name beside an avatar, except in a group, where a tooltip or the row carries the names."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a company's logo as its photo when there is one, and its initials otherwise. Use an icon for things that aren't people or companies, like an account."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep a group to three or so, then a count, like in a card group's row of cardholders."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Mix sizes in one row or group."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Pass `name` every time; it's the accessible name and the initials. Add `src` for a photo or a logo, or `icon={Bank}` for a thing."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "avatar#color-is-state"
+                      }
+                    ],
+                    "statement": "Set `color` only from a state, like `color=\"warning\"` beside a policy flag; never from a person's or a company's id, and never with `className`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For several, write `<Avatar.Group size=\"xs\" max={3} aria-label=\"Cardholders\">` around the avatars; leave their own sizes out."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use mock photos only, like `/mock/avatar-photo.svg`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.neutral.normal.default"
+              },
+              {
+                "to": "color.border.neutral.normal.default"
+              },
+              {
+                "to": "color.content.neutral.subtle.default"
+              },
+              {
+                "to": "typography.tiny.medium"
+              },
+              {
+                "to": "typography.body.medium"
+              },
+              {
+                "to": "typography.caption.medium"
+              },
+              {
+                "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/badge.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: badge\n    name: Badge\n    description: A short label for a state or a count, like Needs approval or a tab's 3. Filled or outlined, in a color, at a size, with something before or after the label.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: display\n      aliases: [Tag]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Tag in its UI kit, built from scratch. Drift: the radius names map onto this system's radii\n          (regular is 6px, small 4px), and the counter size keeps its 4px corners; the accent counter in Slash's Action\n          Center is a compound of type counter and color accent.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/badge.tsx\n    imports:\n      - platform: react\n        code: import { Badge } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: Filled, outlined, or a counter.\n        values:\n          - id: filled\n            description: The default. The color's prominent fill, no border.\n          - id: outlined\n            description: A normal border over the color's subtle fill. Quieter.\n          - id: counter\n            description: A number, with a border. With color accent, for counts that need attention.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: What the badge means. A hue is a state.\n        values:\n          - id: neutral\n            description: The default. No state.\n          - id: accent\n            description: Slash's gold. Brand moments and counts that need attention.\n          - id: info\n            description: Information, or work in progress, like Processing.\n          - id: success\n            description: Done or approved.\n          - id: warning\n            description: Needs attention, like Needs approval.\n          - id: danger\n            description: Failed, declined or rejected.\n          - id: muted\n            description: Neutral without a border.\n          - id: counter\n            description: The neutral counter.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Height and text style.\n        values:\n          - id: small\n            description: 24px, body regular. The default.\n          - id: xs\n            description: 20px, caption regular, in dense rows.\n          - id: md\n            description: 32px, body medium, a chip to act on.\n          - id: counter\n            description: 20px, the counter text style, at least as wide as tall.\n      - kind: enum\n        traitType: variant\n        id: radius\n        name: Radius\n        description: Corners.\n        values:\n          - id: regular\n            description: 6px. The default.\n          - id: small\n            description: 4px.\n          - id: full\n            description: A pill.\n          - id: none\n            description: Square.\n      - kind: boolean\n        traitType: variant\n        id: leftSlot\n        name: Left slot\n        description: An icon, avatar or dot before the label, sized by the badge.\n      - kind: boolean\n        traitType: variant\n        id: rightSlot\n        name: Right slot\n        description: Something after the label. Wins over the remove button.\n      - kind: boolean\n        traitType: variant\n        id: removable\n        name: Removable\n        description: A remove button after the label. Removing never clicks the row the badge is in.\n      - kind: boolean\n        traitType: variant\n        id: multiLine\n        name: Multi-line\n        description: Long text wraps instead of truncating.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Half opacity, and the remove button off.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Types\n            items:\n              - { label: filled }\n              - { label: outlined }\n              - { label: counter }\n          - label: Colors\n            items:\n              - { label: neutral }\n              - { label: accent }\n              - { label: info }\n              - { label: success }\n              - { label: warning }\n              - { label: danger }\n              - { label: muted }\n              - { label: counter }\n          - label: Sizes\n            items:\n              - { label: xs }\n              - { label: small }\n              - { label: md }\n              - { label: counter }\n          - label: Radii\n            items:\n              - { label: regular }\n              - { label: small }\n              - { label: full }\n              - { label: none }\n          - label: Options\n            items:\n              - { label: Left slot }\n              - { label: Right slot }\n              - { label: Removable }\n              - { label: Multi-line }\n          - label: States\n            items:\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the remove button }\n              - { label: Enter or Space removes }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: The badge's fill, border and corners, from its type, color and radius.\n          - term: left slot\n            definition: Optional. An icon, avatar or dot.\n          - term: label\n            definition: One or two words, in sentence case. Truncates unless multi-line.\n          - term: right slot or remove\n            definition: Optional. Something after the label, or the remove button.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: color-is-state\n            level: must\n            statement: Use a color only for what it means. Warning for something that needs attention, success for done, danger for failed, info for in progress, neutral otherwise.\n          - level: should\n            statement: Keep the label to a word or two, like Needs approval or Approved.\n          - level: should\n            statement: Use filled for a status in a table, outlined for something quieter, like a date beside it.\n          - level: may\n            statement: Show a count after a tab's label with a counter badge, accent when the items need attention.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: badge#color-is-state\n            statement: \"Set `color` from the record's state, like `color=\\\"warning\\\"` for pending approval. Never color a badge with `className`.\"\n          - level: should\n            statement: \"A count is `<Badge size=\\\"counter\\\" type=\\\"counter\\\" color=\\\"accent\\\">3</Badge>`, or `color=\\\"counter\\\"` when nothing needs attention.\"\n    uses:\n      - to: color.bg.warning.prominent.default\n      - to: color.content.warning.normal.default\n      - to: typography.body.regular\n      - to: typography.counter.default\n      - to: radius.sm\n",
       "doc": {
@@ -1282,7 +1647,7 @@
     },
     {
       "path": "manifest/components/button.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. A variant (solid, ghost or link, in a family) and a size; icons go inside as Button.Icon, which takes its size from the button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info\n          ghosts, glass, dropdown trigger, menu item, button group and unstyled buttons aren't here yet, nor the filter,\n          menu item and dropdown trigger sizes; an icon-only button is Icon button. Hover and pressed each take a color\n          token rather than an overlay. The CTA and destructive buttons keep their bevels.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Solid, ghost or link, in a family.\n        values:\n          - id: solid-cta\n            description: The call to action, the one main action of a view, like Approve. Near-black with a bevel in light, gold in dark.\n          - id: solid-neutral\n            description: The default. A light, bordered button with a small shadow.\n          - id: solid-filter\n            description: A filter in a toolbar, with a stronger border. With isSelected, it shows it's on.\n          - id: solid-accent\n            description: A gold-tinted button for a brand moment.\n          - id: solid-destructive\n            description: Solid red with a bevel, for the last step of a delete or reject.\n          - id: solid-destructive-subtle\n            description: A red tint, for reject or remove among other actions.\n          - id: ghost-neutral\n            description: No fill until hovered. Quiet actions in rows and toolbars.\n          - id: ghost-accent\n            description: A ghost in gold.\n          - id: ghost-destructive\n            description: A ghost in red, tinted on hover.\n          - id: link-neutral\n            description: Text that underlines on hover, with no height or padding.\n          - id: link-accent\n            description: A gold link, like \"View the policy\".\n          - id: link-destructive\n            description: A red link.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The height, padding, text style and radius.\n        values:\n          - id: md\n            description: 32px, button medium, 6px corners. The default.\n          - id: sm\n            description: 24px, button small. Rows and dense toolbars.\n          - id: lg\n            description: 40px, button large, 8px corners. Next to a 40px input.\n          - id: xl\n            description: 48px. A hero action.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: Button.Icon, before or after the label. 14px in small, 16px in medium, 20px in large and extra large.\n      - kind: boolean\n        traitType: variant\n        id: isSelected\n        name: Selected\n        description: A filter that's on, or a neutral button that's picked, in gold.\n      - kind: boolean\n        traitType: variant\n        id: fullWidth\n        name: Full width\n        description: Fills its container, like in a narrow panel.\n      - kind: boolean\n        traitType: variant\n        id: cutoffLeft\n        name: Joined on the left\n        description: Square left corners and no left border, to join the button before it.\n      - kind: boolean\n        traitType: variant\n        id: cutoffRight\n        name: Joined on the right\n        description: Square right corners and no right border, to join the button after it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens, at once; leaving eases out over 100ms.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens, and a deeper bevel or shadow.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: Slash's 2px gold ring, 1px out.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens, no shadow, a not-allowed cursor.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner before the label, and clicks blocked. On by itself while a promise from onClick runs.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n      - subject: isSelected\n        level: should\n        items: [variant]\n        note: Selected is for solid-filter, solid-neutral and ghost-neutral.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button supports. No examples or tests are linked yet.\n        items:\n          - label: Variants\n            items:\n              - { label: solid-cta }\n              - { label: solid-neutral }\n              - { label: solid-filter }\n              - { label: solid-accent }\n              - { label: solid-destructive }\n              - { label: solid-destructive-subtle }\n              - { label: ghost-neutral }\n              - { label: ghost-accent }\n              - { label: ghost-destructive }\n              - { label: link-neutral }\n              - { label: link-accent }\n              - { label: link-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n              - { label: xl }\n          - label: Options\n            items:\n              - { label: Icon }\n              - { label: Selected }\n              - { label: Full width }\n              - { label: Joined on the left }\n              - { label: Joined on the right }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"The button: its height, radius, fill, border and shadow come from the size and variant.\"\n          - term: icon\n            definition: \"Optional. `Button.Icon icon={Check}`, sized by the button.\"\n          - term: label\n            definition: A verb, in sentence case. The size's button text style.\n          - term: spinner\n            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one solid CTA per view, for its main action.\n          - level: should\n            statement: Label with the result, like \"Approve\" or \"Reject request\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of a row or a panel's footer.\n          - level: must-not\n            statement: Use a destructive variant for something that can be undone.\n          - level: should\n            statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.\n          - level: may\n            statement: Use small in table rows and dense toolbars, large next to a 40px input.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: \"Import `Button` from `@slash-universe/slash-app`. Pass `variant` and `size`; `className` is for layout only, like `ml-auto`, never colors, heights or text styles.\"\n          - level: must\n            statement: \"Put icons in as `<Button.Icon icon={Check} />`, with the Phosphor component, not an element and not sized.\"\n          - level: should\n            statement: \"Return a promise from `onClick` for an action that takes time; the button shows its spinner until it settles, so it can't run twice.\"\n    uses:\n      - to: color.bg.button.cta.default\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: shadow.cta.neutral.default\n      - to: shadow.sm\n      - to: typography.button.medium\n      - to: radius.sm\n      - to: color.focus\n      - to: icons\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. A variant (solid, ghost or link, in a family) and a size; icons go inside as Button.Icon, which takes its size from the button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info\n          ghosts, glass, dropdown trigger, menu item, button group and unstyled buttons aren't here yet, nor the filter,\n          menu item and dropdown trigger sizes; an icon-only button is Icon button. Hover and pressed each take a color\n          token rather than an overlay. The CTA and destructive buttons keep their bevels.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Solid, ghost or link, in a family.\n        values:\n          - id: solid-cta\n            description: The call to action, the one main action of a view, like Approve. Near-black with a bevel in light, gold in dark.\n          - id: solid-neutral\n            description: The default. A light, bordered button with a small shadow.\n          - id: solid-filter\n            description: A filter in a toolbar, with a stronger border. With isSelected, it shows it's on.\n          - id: solid-accent\n            description: A gold-tinted button for a brand moment.\n          - id: solid-destructive\n            description: Solid red with a bevel, for the last step of a delete or reject.\n          - id: solid-destructive-subtle\n            description: A red tint, for reject or remove among other actions.\n          - id: ghost-neutral\n            description: No fill until hovered. Quiet actions in rows and toolbars.\n          - id: ghost-accent\n            description: A ghost in gold.\n          - id: ghost-destructive\n            description: A ghost in red, tinted on hover.\n          - id: link-neutral\n            description: Text that underlines on hover, with no height or padding.\n          - id: link-accent\n            description: A gold link, like \"View the policy\".\n          - id: link-destructive\n            description: A red link.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The height, padding, text style and radius.\n        values:\n          - id: md\n            description: 32px, button medium, 6px corners. The default.\n          - id: sm\n            description: 24px, button small. Rows and dense toolbars.\n          - id: lg\n            description: 40px, button large, 8px corners. Next to a 40px input.\n          - id: xl\n            description: 48px. A hero action.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: Button.Icon, before or after the label. 14px in small, 16px in medium, 20px in large and extra large.\n      - kind: boolean\n        traitType: variant\n        id: isSelected\n        name: Selected\n        description: A filter that's on, or a neutral button that's picked, in gold.\n      - kind: boolean\n        traitType: variant\n        id: fullWidth\n        name: Full width\n        description: Fills its container, like in a narrow panel.\n      - kind: boolean\n        traitType: variant\n        id: cutoffLeft\n        name: Joined on the left\n        description: Square left corners and no left border, to join the button before it.\n      - kind: boolean\n        traitType: variant\n        id: cutoffRight\n        name: Joined on the right\n        description: Square right corners and no right border, to join the button after it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens, at once; leaving eases out over 100ms.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens, and a deeper bevel or shadow.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: Slash's 2px gold ring, 1px out.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens, no shadow, a not-allowed cursor.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner before the label, and clicks blocked. On by itself while a promise from onClick runs.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n      - subject: isSelected\n        level: should\n        items: [variant]\n        note: Selected is for solid-filter, solid-neutral and ghost-neutral.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button supports. No examples or tests are linked yet.\n        items:\n          - label: Variants\n            items:\n              - { label: solid-cta }\n              - { label: solid-neutral }\n              - { label: solid-filter }\n              - { label: solid-accent }\n              - { label: solid-destructive }\n              - { label: solid-destructive-subtle }\n              - { label: ghost-neutral }\n              - { label: ghost-accent }\n              - { label: ghost-destructive }\n              - { label: link-neutral }\n              - { label: link-accent }\n              - { label: link-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n              - { label: xl }\n          - label: Options\n            items:\n              - { label: Icon }\n              - { label: Selected }\n              - { label: Full width }\n              - { label: Joined on the left }\n              - { label: Joined on the right }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"The button: its height, radius, fill, border and shadow come from the size and variant.\"\n          - term: icon\n            definition: \"Optional. `Button.Icon icon={Check}`, sized by the button.\"\n          - term: label\n            definition: A verb, in sentence case. The size's button text style.\n          - term: spinner\n            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren. The system's Spinner, at the icon's size, in the label's color.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one solid CTA per view, for its main action.\n          - level: should\n            statement: Label with the result, like \"Approve\" or \"Reject request\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of a row or a panel's footer.\n          - level: must-not\n            statement: Use a destructive variant for something that can be undone.\n          - level: should\n            statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.\n          - level: may\n            statement: Use small in table rows and dense toolbars, large next to a 40px input.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: \"Import `Button` from `@slash-universe/slash-app`. Pass `variant` and `size`; `className` is for layout only, like `ml-auto`, never colors, heights or text styles.\"\n          - level: must\n            statement: \"Put icons in as `<Button.Icon icon={Check} />`, with the Phosphor component, not an element and not sized.\"\n          - level: should\n            statement: \"Return a promise from `onClick` for an action that takes time; the button shows its spinner until it settles, so it can't run twice.\"\n    uses:\n      - to: color.bg.button.cta.default\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: shadow.cta.neutral.default\n      - to: shadow.sm\n      - to: typography.button.medium\n      - to: radius.sm\n      - to: color.focus\n      - to: spinner\n      - to: icons\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -1639,7 +2004,7 @@
                   },
                   {
                     "term": "spinner",
-                    "definition": "While loading, before the label, or in its place with shouldLoadingReplaceChildren."
+                    "definition": "While loading, before the label, or in its place with shouldLoadingReplaceChildren. The system's Spinner, at the icon's size, in the label's color."
                   }
                 ]
               },
@@ -1724,6 +2089,9 @@
               },
               {
                 "to": "color.focus"
+              },
+              {
+                "to": "spinner"
               },
               {
                 "to": "icons"
@@ -3390,6 +3758,315 @@
       }
     },
     {
+      "path": "manifest/components/description-list.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: description-list\n    name: Description list\n    description: A record's details as label-value pairs, like a transaction's in its panel. Side by side or stacked; a value holds text, a badge or a link, and can have a copy button.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Description list in its UI kit, built from scratch, and the detail rows in Slash's transaction\n          panel. Drift: four parts, Root, Item, Label and Value, take children, in place of Slash's title, subtitle,\n          icon and slot parts and its Field shorthand; the label column is as wide as the widest label, and the equal\n          and fixed widths are left out; one size, body text, where Slash's has three, and its five row gaps are one,\n          8px, or 12px with dividers; labels are neutral normal, as in the transaction panel; every label and value\n          is at least 24px tall and centered in it, so text, badges and copy buttons line up, and a label stays at the\n          top of a value that wraps; long values wrap anywhere instead of overflowing; it's a real dl, with dt and dd;\n          DescriptionList.Copy is new as a part, a small copy button after the value, where the transaction panel\n          makes the value itself a button; clickable values and per-item sizes and directions are left out.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/description-list.tsx\n    imports:\n      - platform: react\n        code: import { DescriptionList } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: layout\n        name: Layout\n        description: Where each label sits against its value.\n        values:\n          - id: row\n            description: The default. Side by side, the labels in a column as wide as the widest, 16px before the values.\n          - id: stacked\n            description: Each label above its value, 2px apart. For a narrow space, or long values.\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Align\n        description: Where values sit, side by side.\n        values:\n          - id: start\n            description: The default. Values start after the label column.\n          - id: end\n            description: Values at the right edge, like a record's panel.\n      - kind: boolean\n        traitType: variant\n        id: dividers\n        name: Dividers\n        description: A subtle line between items, none after the last, and 12px above and below each instead of 8px.\n      - kind: boolean\n        traitType: variant\n        id: badgeValue\n        name: Badge value\n        description: A Badge as the value, like a status. It lines up with the label.\n      - kind: boolean\n        traitType: variant\n        id: linkValue\n        name: Link value\n        description: A link as the value, like the card a transaction was on.\n      - kind: boolean\n        traitType: variant\n        id: copy\n        name: Copy\n        description: DescriptionList.Copy after the value, a small copy button that shows a check for a moment once it has copied.\n      - kind: boolean\n        traitType: state\n        id: wrapping\n        name: Wrapping\n        description: A long value wraps, anywhere if it must; its label stays at the top.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Layout\n            items:\n              - { label: row, example: in-a-panel }\n              - { label: stacked, example: stacked }\n          - label: Align\n            items:\n              - { label: start, example: stacked }\n              - { label: end, example: in-a-panel }\n          - label: Values\n            items:\n              - { label: Badge value, example: in-a-panel }\n              - { label: Link value, example: in-a-panel }\n              - { label: Copy, example: in-a-panel }\n              - { label: Wrapping, example: wrapping }\n          - label: Options\n            items:\n              - { label: Dividers, example: in-a-panel }\n          - label: Keyboard\n            items:\n              - { label: Tab to a copy button or a link, example: in-a-panel }\n              - { label: Enter or Space copies, example: in-a-panel }\n          - label: Errors\n            items:\n              - { label: \"Copying where the clipboard is blocked still shows the check; the value stays on screen to select\", example: in-a-panel }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"DescriptionList.Root: a `dl`. Side by side, a grid of two columns, the labels' as wide as the widest, 16px apart; stacked, a column.\"\n          - term: item\n            definition: \"DescriptionList.Item: one pair, 8px above and below, none above the first or below the last. With dividers, 12px and a `border-neutral-subtle-default` line under it, except the last.\"\n          - term: label\n            definition: \"DescriptionList.Label: a `dt`, body regular, `text-neutral-normal-default`, at least 24px tall.\"\n          - term: value\n            definition: \"DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`, at least 24px tall; its pieces 4px apart.\"\n          - term: copy\n            definition: \"DescriptionList.Copy: a small ghost Icon button, 24px, with a copy icon, then a check for 1.5s.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: details\n            level: should\n            statement: Use a description list for one record's details, like in its panel. For many records, use a table.\n          - level: should\n            statement: Write labels as nouns in sentence case, like Transaction ID, and keep them short so the column stays narrow.\n          - level: should\n            statement: Use row, with values at the end and dividers, in a record's panel; stacked where the space is narrow or values are long, like an address.\n          - level: should\n            statement: Add a copy button to values people paste elsewhere, like ids, account and routing numbers.\n          - level: should\n            statement: Show a status as a Badge, and what a value points at, like a card, as a link.\n          - level: should-not\n            statement: Leave a value empty. Write None, or a dash, in `text-neutral-subtle-default`.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: description-list#details\n            statement: \"Write `<DescriptionList.Root>` with one `<DescriptionList.Item>` per pair, each holding a `<DescriptionList.Label>` and a `<DescriptionList.Value>`. Nothing else goes directly in the root.\"\n          - level: should\n            statement: \"In a panel, write `<DescriptionList.Root align=\\\"end\\\" dividers>`. Put `<DescriptionList.Copy value={id} label=\\\"Copy transaction ID\\\" />` inside the value, after its text.\"\n          - level: should\n            statement: \"Put a `<Badge>` or a `<Button variant=\\\"link-accent\\\">` straight in the value; it lines up with the label on its own.\"\n    uses:\n      - to: badge\n      - to: icon-button\n      - to: color.border.neutral.subtle.default\n      - to: color.content.neutral.normal.default\n      - to: color.content.neutral.prominent.default\n      - to: typography.body.regular\n      - to: typography.body.medium\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "description-list",
+            "name": "Description list",
+            "description": "A record's details as label-value pairs, like a transaction's in its panel. Side by side or stacked; a value holds text, a badge or a link, and can have a copy button.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Description list in its UI kit, built from scratch, and the detail rows in Slash's transaction panel. Drift: four parts, Root, Item, Label and Value, take children, in place of Slash's title, subtitle, icon and slot parts and its Field shorthand; the label column is as wide as the widest label, and the equal and fixed widths are left out; one size, body text, where Slash's has three, and its five row gaps are one, 8px, or 12px with dividers; labels are neutral normal, as in the transaction panel; every label and value is at least 24px tall and centered in it, so text, badges and copy buttons line up, and a label stays at the top of a value that wraps; long values wrap anywhere instead of overflowing; it's a real dl, with dt and dd; DescriptionList.Copy is new as a part, a small copy button after the value, where the transaction panel makes the value itself a button; clickable values and per-item sizes and directions are left out."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/description-list.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { DescriptionList } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "layout",
+                "name": "Layout",
+                "description": "Where each label sits against its value.",
+                "values": [
+                  {
+                    "id": "row",
+                    "description": "The default. Side by side, the labels in a column as wide as the widest, 16px before the values."
+                  },
+                  {
+                    "id": "stacked",
+                    "description": "Each label above its value, 2px apart. For a narrow space, or long values."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "align",
+                "name": "Align",
+                "description": "Where values sit, side by side.",
+                "values": [
+                  {
+                    "id": "start",
+                    "description": "The default. Values start after the label column."
+                  },
+                  {
+                    "id": "end",
+                    "description": "Values at the right edge, like a record's panel."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "dividers",
+                "name": "Dividers",
+                "description": "A subtle line between items, none after the last, and 12px above and below each instead of 8px."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "badgeValue",
+                "name": "Badge value",
+                "description": "A Badge as the value, like a status. It lines up with the label."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "linkValue",
+                "name": "Link value",
+                "description": "A link as the value, like the card a transaction was on."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "copy",
+                "name": "Copy",
+                "description": "DescriptionList.Copy after the value, a small copy button that shows a check for a moment once it has copied."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "wrapping",
+                "name": "Wrapping",
+                "description": "A long value wraps, anywhere if it must; its label stays at the top."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Layout",
+                    "items": [
+                      {
+                        "label": "row",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "stacked",
+                        "example": "stacked"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Align",
+                    "items": [
+                      {
+                        "label": "start",
+                        "example": "stacked"
+                      },
+                      {
+                        "label": "end",
+                        "example": "in-a-panel"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Values",
+                    "items": [
+                      {
+                        "label": "Badge value",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "Link value",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "Copy",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "Wrapping",
+                        "example": "wrapping"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Options",
+                    "items": [
+                      {
+                        "label": "Dividers",
+                        "example": "in-a-panel"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to a copy button or a link",
+                        "example": "in-a-panel"
+                      },
+                      {
+                        "label": "Enter or Space copies",
+                        "example": "in-a-panel"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "Copying where the clipboard is blocked still shows the check; the value stays on screen to select",
+                        "example": "in-a-panel"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "DescriptionList.Root: a `dl`. Side by side, a grid of two columns, the labels' as wide as the widest, 16px apart; stacked, a column."
+                  },
+                  {
+                    "term": "item",
+                    "definition": "DescriptionList.Item: one pair, 8px above and below, none above the first or below the last. With dividers, 12px and a `border-neutral-subtle-default` line under it, except the last."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "DescriptionList.Label: a `dt`, body regular, `text-neutral-normal-default`, at least 24px tall."
+                  },
+                  {
+                    "term": "value",
+                    "definition": "DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`, at least 24px tall; its pieces 4px apart."
+                  },
+                  {
+                    "term": "copy",
+                    "definition": "DescriptionList.Copy: a small ghost Icon button, 24px, with a copy icon, then a check for 1.5s."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "details",
+                    "level": "should",
+                    "statement": "Use a description list for one record's details, like in its panel. For many records, use a table."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write labels as nouns in sentence case, like Transaction ID, and keep them short so the column stays narrow."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use row, with values at the end and dividers, in a record's panel; stacked where the space is narrow or values are long, like an address."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Add a copy button to values people paste elsewhere, like ids, account and routing numbers."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show a status as a Badge, and what a value points at, like a card, as a link."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Leave a value empty. Write None, or a dash, in `text-neutral-subtle-default`."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "description-list#details"
+                      }
+                    ],
+                    "statement": "Write `<DescriptionList.Root>` with one `<DescriptionList.Item>` per pair, each holding a `<DescriptionList.Label>` and a `<DescriptionList.Value>`. Nothing else goes directly in the root."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "In a panel, write `<DescriptionList.Root align=\"end\" dividers>`. Put `<DescriptionList.Copy value={id} label=\"Copy transaction ID\" />` inside the value, after its text."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put a `<Badge>` or a `<Button variant=\"link-accent\">` straight in the value; it lines up with the label on its own."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "badge"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "color.border.neutral.subtle.default"
+              },
+              {
+                "to": "color.content.neutral.normal.default"
+              },
+              {
+                "to": "color.content.neutral.prominent.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "typography.body.medium"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/empty-state.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: empty-state\n    name: Empty state\n    description: What a list, table or panel shows when there's nothing in it, and what to do next. An icon in Slash's illustrated box, a title, a description and actions, centred; in a table's body, a row across every column.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's table empty state in its screens (TableView's simple empty content) and its Illustration icon,\n          built from scratch. Drift: it's one component with a table variant, where Slash wraps the table's version\n          around a separate illustration; the illustrated boxes are flat fills from the color tokens, where Slash's are\n          radial gradients with no tokens; the fading grid of dots is one SVG pattern instead of 900 dots in random\n          shades, and shows outside a table only; Actions is new; the gap between title and description is 6px, as in\n          Slash. Slash's Mask, in the same Fallback folder, is a loading shimmer, not an empty state, and isn't here;\n          the illustration's tilted pair of icons and its accent, success and danger colors aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/empty-state.tsx\n    imports:\n      - platform: react\n        code: import { EmptyState } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Where it sits, set on EmptyState.Root.\n        values:\n          - id: default\n            description: In a panel, a card or a page. 48px above and below, the icon on a fading grid of dots.\n          - id: table\n            description: A row in a Table.Body, across every column. At least 280px tall, the icon alone.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: EmptyState.Icon, an icon for what's missing in Slash's illustrated box.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: EmptyState.Description, why it's empty or what fills it.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: EmptyState.Actions, one or two buttons that fill it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: default, example: default }\n              - { label: table, example: in-a-table }\n          - label: Parts\n            items:\n              - { label: Icon, example: default }\n              - { label: Description, example: default }\n              - { label: Actions, example: default }\n              - { label: Title alone, example: in-a-table }\n          - label: Keyboard\n            items:\n              - { label: Tab to the actions, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"EmptyState.Root: centred, 24px at the sides; 48px above and below by default, at least 280px tall in a table.\"\n          - term: icon\n            definition: \"EmptyState.Icon: a 24px icon in a white box with 6px corners and 8px padding, inside a neutral prominent box with 10px corners and 6px padding, each with a small shadow. Outside a table, on a 150 by 120 grid of dots that fades from the middle. 16px above the title.\"\n          - term: title\n            definition: \"EmptyState.Title: title medium, neutral prominent.\"\n          - term: description\n            definition: \"EmptyState.Description: body regular, neutral normal, 6px under the title, at most 360px wide.\"\n          - term: actions\n            definition: \"EmptyState.Actions: Buttons 8px apart, 16px under the text.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: say-whats-empty\n            level: should\n            statement: Say what's empty plainly, like No bills yet, then how it fills up.\n          - level: should\n            statement: Offer the action that fills it when the person can take it, like Upload a bill. Leave it out when they can't.\n          - level: should\n            statement: Give filters that match nothing their own message, like No transactions match these filters, with an action that clears them.\n          - level: should\n            statement: Pick an icon for the thing that's missing, like a receipt for bills or a credit card for cards.\n          - level: should-not\n            statement: Show an empty state while the data is loading. Show it only once there's nothing to show.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"In a table, render it as the body's only child: `<Table.Body><EmptyState.Root variant=\\\"table\\\" colSpan={columns}>…</EmptyState.Root></Table.Body>`, with `colSpan` set to the number of header cells.\"\n          - level: should\n            refines:\n              - to: empty-state#say-whats-empty\n            statement: \"Write `<EmptyState.Icon icon={Receipt} />`, then EmptyState.Title and EmptyState.Description, then EmptyState.Actions with `variant=\\\"solid-cta\\\"` on the one action that fills it.\"\n          - level: should\n            statement: \"Use Table.Empty only for a line of text in a table; use EmptyState for an icon or an action.\"\n    uses:\n      - to: button\n      - to: table\n      - to: color.bg.neutral.prominent.default\n      - to: typography.title.medium\n      - to: typography.body.regular\n      - to: radius.lg\n      - to: shadow.sm\n",
       "doc": {
@@ -3631,6 +4308,339 @@
               },
               {
                 "to": "shadow.sm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/entity-icon.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: entity-icon\n    name: Entity icon\n    description: The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in the text colors.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's entity icons in its UI kit (small card, small group and small virtual account), redrawn from\n          scratch as simple SVG. Drift: one component, with `type`, `variant` and `state`, in place of a picture per\n          card and state; the card art is a two-stop gradient with a light from the top left, where Slash's layers\n          several radial gradients, and its colors are fixed values in one place; the network's mark is the word\n          Visa in the system's font; the partner card is a generic blue card, where Slash's is Ticketmaster's, and a\n          disabled partner card is paused like the others; the card group and the virtual account take the text\n          colors, so they follow the theme, and drop Slash's faint sheen; the group sits in the card's 22 by 16 box,\n          so cards and groups line up in a list; sizes are 16, 22 and 32px wide; each has an accessible name, like\n          \"Gold card, paused\". Other networks than Visa aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/entity-icon.tsx\n    imports:\n      - platform: react\n        code: import { EntityIcon } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: What it stands for.\n        values:\n          - id: card\n            description: A card, with its art and the network's mark.\n          - id: card-group\n            description: A card group, a card holder with a pocket.\n          - id: account\n            description: A virtual account, four diamonds in a ring.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: A card's art. Cards only.\n        values:\n          - id: virtual\n            description: The default. Warm gray, for a virtual card.\n          - id: black\n            description: Black, with a white mark. Slash's physical card.\n          - id: gold\n            description: Gold, for a metal card.\n          - id: silver\n            description: Silver, for a metal card.\n          - id: partner\n            description: Blue, for a partner's card.\n      - kind: enum\n        traitType: state\n        id: state\n        name: State\n        description: A card's or a group's status, or whether an account is picked.\n        values:\n          - id: active\n            description: The default for cards and groups. A card shows its mark; a group is neutral prominent.\n          - id: paused\n            description: A card that's paused or closed. Its art fades and a pause sign takes the mark's place.\n          - id: disabled\n            description: A group that's off. Neutral subtle.\n          - id: selected\n            description: The default for accounts. Neutral prominent, like the account a select has picked.\n          - id: unselected\n            description: An account that isn't picked. Neutral subtle.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width; the height follows its shape.\n        values:\n          - id: md\n            description: 22px wide. The default, beside body text.\n          - id: sm\n            description: 16px wide, in dense rows and badges.\n          - id: lg\n            description: 32px wide, in a panel's header.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Types\n            items:\n              - { label: card, example: cards }\n              - { label: card-group, example: groups-and-accounts }\n              - { label: account, example: groups-and-accounts }\n          - label: Card art\n            items:\n              - { label: virtual, example: cards }\n              - { label: black, example: cards }\n              - { label: gold, example: cards }\n              - { label: silver, example: cards }\n              - { label: partner, example: cards }\n          - label: States\n            items:\n              - { label: active, example: cards }\n              - { label: paused, example: paused }\n              - { label: disabled, example: groups-and-accounts }\n              - { label: selected, example: groups-and-accounts }\n              - { label: unselected, example: groups-and-accounts }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: card\n            definition: \"A 22 by 16 card with 3px corners, its art's gradient, a light from the top left and a faint edge; the word Visa at the bottom right, or, paused, a lighter wash and a pause sign in the middle.\"\n          - term: card group\n            definition: \"A 20 by 14 card holder, in the card's box, with a pocket cut across its top. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when disabled.\"\n          - term: account\n            definition: \"Four rounded diamonds in a ring, 22 by 22. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when unselected.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: match-the-record\n            level: must\n            statement: Show the card's real art and state, like a paused gold card, so people can tell their cards apart at a glance.\n          - level: should\n            statement: Put it before the card's, group's or account's name, like Operations card ••4821, in rows, selects and a panel's header.\n          - level: should\n            statement: Use virtual for a virtual card and black for a physical one, unless the card has another art.\n          - level: should-not\n            statement: Use it for anything but a card, a card group or a virtual account. Use an Avatar for people, companies and other things.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: entity-icon#match-the-record\n            statement: \"Set `variant` and `state` from the record: `<EntityIcon type=\\\"card\\\" variant={card.art} state={card.paused ? \\\"paused\\\" : \\\"active\\\"} />`.\"\n          - level: should\n            statement: \"Beside a name that says the same, pass `aria-hidden`; alone, it's named for what it shows, or pass `label`.\"\n          - level: should\n            statement: \"Write a group as `<EntityIcon type=\\\"card-group\\\" />` and an account as `<EntityIcon type=\\\"account\\\" />`, with `state` for disabled or unselected.\"\n    uses:\n      - to: color.content.neutral.prominent.default\n      - to: color.content.neutral.subtle.default\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "entity-icon",
+            "name": "Entity icon",
+            "description": "The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in the text colors.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's entity icons in its UI kit (small card, small group and small virtual account), redrawn from scratch as simple SVG. Drift: one component, with `type`, `variant` and `state`, in place of a picture per card and state; the card art is a two-stop gradient with a light from the top left, where Slash's layers several radial gradients, and its colors are fixed values in one place; the network's mark is the word Visa in the system's font; the partner card is a generic blue card, where Slash's is Ticketmaster's, and a disabled partner card is paused like the others; the card group and the virtual account take the text colors, so they follow the theme, and drop Slash's faint sheen; the group sits in the card's 22 by 16 box, so cards and groups line up in a list; sizes are 16, 22 and 32px wide; each has an accessible name, like \"Gold card, paused\". Other networks than Visa aren't here yet."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/entity-icon.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { EntityIcon } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "type",
+                "name": "Type",
+                "description": "What it stands for.",
+                "values": [
+                  {
+                    "id": "card",
+                    "description": "A card, with its art and the network's mark."
+                  },
+                  {
+                    "id": "card-group",
+                    "description": "A card group, a card holder with a pocket."
+                  },
+                  {
+                    "id": "account",
+                    "description": "A virtual account, four diamonds in a ring."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "variant",
+                "name": "Variant",
+                "description": "A card's art. Cards only.",
+                "values": [
+                  {
+                    "id": "virtual",
+                    "description": "The default. Warm gray, for a virtual card."
+                  },
+                  {
+                    "id": "black",
+                    "description": "Black, with a white mark. Slash's physical card."
+                  },
+                  {
+                    "id": "gold",
+                    "description": "Gold, for a metal card."
+                  },
+                  {
+                    "id": "silver",
+                    "description": "Silver, for a metal card."
+                  },
+                  {
+                    "id": "partner",
+                    "description": "Blue, for a partner's card."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "state",
+                "name": "State",
+                "description": "A card's or a group's status, or whether an account is picked.",
+                "values": [
+                  {
+                    "id": "active",
+                    "description": "The default for cards and groups. A card shows its mark; a group is neutral prominent."
+                  },
+                  {
+                    "id": "paused",
+                    "description": "A card that's paused or closed. Its art fades and a pause sign takes the mark's place."
+                  },
+                  {
+                    "id": "disabled",
+                    "description": "A group that's off. Neutral subtle."
+                  },
+                  {
+                    "id": "selected",
+                    "description": "The default for accounts. Neutral prominent, like the account a select has picked."
+                  },
+                  {
+                    "id": "unselected",
+                    "description": "An account that isn't picked. Neutral subtle."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Its width; the height follows its shape.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "22px wide. The default, beside body text."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "16px wide, in dense rows and badges."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "32px wide, in a panel's header."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Types",
+                    "items": [
+                      {
+                        "label": "card",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "card-group",
+                        "example": "groups-and-accounts"
+                      },
+                      {
+                        "label": "account",
+                        "example": "groups-and-accounts"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Card art",
+                    "items": [
+                      {
+                        "label": "virtual",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "black",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "gold",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "silver",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "partner",
+                        "example": "cards"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "active",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "paused",
+                        "example": "paused"
+                      },
+                      {
+                        "label": "disabled",
+                        "example": "groups-and-accounts"
+                      },
+                      {
+                        "label": "selected",
+                        "example": "groups-and-accounts"
+                      },
+                      {
+                        "label": "unselected",
+                        "example": "groups-and-accounts"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "card",
+                    "definition": "A 22 by 16 card with 3px corners, its art's gradient, a light from the top left and a faint edge; the word Visa at the bottom right, or, paused, a lighter wash and a pause sign in the middle."
+                  },
+                  {
+                    "term": "card group",
+                    "definition": "A 20 by 14 card holder, in the card's box, with a pocket cut across its top. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when disabled."
+                  },
+                  {
+                    "term": "account",
+                    "definition": "Four rounded diamonds in a ring, 22 by 22. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when unselected."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "match-the-record",
+                    "level": "must",
+                    "statement": "Show the card's real art and state, like a paused gold card, so people can tell their cards apart at a glance."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put it before the card's, group's or account's name, like Operations card ••4821, in rows, selects and a panel's header."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use virtual for a virtual card and black for a physical one, unless the card has another art."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use it for anything but a card, a card group or a virtual account. Use an Avatar for people, companies and other things."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "entity-icon#match-the-record"
+                      }
+                    ],
+                    "statement": "Set `variant` and `state` from the record: `<EntityIcon type=\"card\" variant={card.art} state={card.paused ? \"paused\" : \"active\"} />`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Beside a name that says the same, pass `aria-hidden`; alone, it's named for what it shows, or pass `label`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write a group as `<EntityIcon type=\"card-group\" />` and an account as `<EntityIcon type=\"account\" />`, with `state` for disabled or unselected."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.content.neutral.prominent.default"
+              },
+              {
+                "to": "color.content.neutral.subtle.default"
               }
             ]
           }
@@ -5604,6 +6614,392 @@
       }
     },
     {
+      "path": "manifest/components/progress.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: progress\n    name: Progress\n    description: Shows how far a task has got, like uploading receipts, as a bar or a circle, with a label and its value. When the length isn't known, a short bar slides across, or the circle's arc turns.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      aliases: [Progress bar, Progress circle]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Progress bar and Progress circle in its UI kit, built from scratch on Base UI's Progress; the\n          circle is a part of the same component. Drift: the track draws its own fill, so there are no stacked or\n          highlighted segments, and the extra large size is left out; the track is the muted fill, without Slash's 5%\n          border, so the fill keeps the bar's full height; the fill and the arc take the tone as one color, and the\n          circle's track is that color, faint, where Slash picks a separate light color per tone; the tones are\n          Slash's, with neutral at its darkest, and the violet and blue tones, raw colors, are left out; the circle's\n          sizes are the bar's, 16, 20 and 24px, and its partial arc and 200px size are left out; a value of null shows\n          a sliding bar or a turning arc instead of nothing; the label and value sit in one row above the bar, beside\n          the circle.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/progress.tsx\n    imports:\n      - platform: react\n        code: import { Progress } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: The fill's color. Accent for most tasks; a status color when the value means one.\n        values:\n          - id: accent\n            description: The default. Slash's gold.\n          - id: neutral\n            description: The darkest neutral, for a quiet task.\n          - id: info\n            description: Blue, for work in progress beside other states.\n          - id: success\n            description: Green, for a task that's done or on track.\n          - id: warning\n            description: Orange, for one near a limit.\n          - id: danger\n            description: Red, for one over a limit or failing.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The bar's height, or the circle's size.\n        values:\n          - id: md\n            description: A 6px bar, a 20px circle. The default.\n          - id: sm\n            description: A 4px bar, a 16px circle, in a table cell or a row.\n          - id: lg\n            description: An 8px bar, a 24px circle.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Progress.Label, what's running, at the start of the row. It names the progress for screen readers.\n      - kind: boolean\n        traitType: variant\n        id: value\n        name: Value\n        description: Progress.Value, the percentage at the end of the row, or text like \"2 of 5\" in its place.\n      - kind: boolean\n        traitType: variant\n        id: track\n        name: Bar\n        description: Progress.Track, the bar under the label row, with its fill.\n      - kind: boolean\n        traitType: variant\n        id: circle\n        name: Circle\n        description: Progress.Circle, a ring that fills clockwise from the top, before the label or the value.\n      - kind: boolean\n        traitType: state\n        id: progressing\n        name: Progressing\n        description: The fill grows as the value rises, over 300ms each step.\n      - kind: boolean\n        traitType: state\n        id: complete\n        name: Complete\n        description: The fill reaches the end.\n      - kind: boolean\n        traitType: state\n        id: indeterminate\n        name: Indeterminate\n        description: With `value={null}`, a bar 40% wide slides across, or a quarter arc turns. With reduced motion, the bar fills the track and fades, and the arc stays still.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Parts\n            items:\n              - { label: Label, example: bar }\n              - { label: Value, example: bar }\n              - { label: Bar, example: bar }\n              - { label: Circle, example: circle }\n              - { label: \"Text in place of the percentage\", example: circle }\n              - { label: \"No label, with aria-label\", example: circle }\n          - label: Tones\n            items:\n              - { label: accent, example: tones }\n              - { label: neutral, example: tones }\n              - { label: info, example: tones }\n              - { label: success, example: tones }\n              - { label: warning, example: tones }\n              - { label: danger, example: tones }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: States\n            items:\n              - { label: Progressing, example: bar }\n              - { label: Complete, example: bar }\n              - { label: Indeterminate, example: indeterminate }\n              - { label: \"Indeterminate, with reduced motion\", example: indeterminate }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"None; a task that fails says so in its place, in a danger tone or a message\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Progress.Root: a row that wraps, 8px between the label, the value and the circle, 6px above the bar. It holds the value, the tone and the size.\"\n          - term: label\n            definition: \"Progress.Label: body medium, `text-neutral-normal-default`, at the start; it takes the row's spare width.\"\n          - term: value\n            definition: \"Progress.Value: body medium, `text-neutral-subtle-default`, tabular figures, at the end of the row.\"\n          - term: track\n            definition: \"Progress.Track: the full width, 4, 6 or 8px tall, 2px corners, `bg-neutral-muted-default`, with a fill in the tone's color from the start.\"\n          - term: circle\n            definition: \"Progress.Circle: 16, 20 or 24px, a 2px ring in the tone's color at 20%, and an arc in the tone's color, from the top, clockwise, with round ends.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: named\n            level: must\n            statement: Name every progress, with Progress.Label, or with an aria-label on the root when it has none, like a circle in a table cell.\n            tags: [accessibility]\n          - id: bar-or-circle\n            level: should\n            statement: Use a bar where there's room for a label, like a panel or an upload; use a circle in a tight spot, like a row or a card's limit beside its amount.\n          - level: should\n            statement: Show a value when you know one. Use indeterminate only while the length isn't known, and switch as soon as it is.\n          - level: should\n            statement: Count in the task's own units when they say more than a percentage, like 2 of 5 receipts.\n          - level: should\n            statement: Use accent for most tasks, and a status tone only when the value means one, like danger over a limit.\n          - level: should-not\n            statement: Use a progress for a short wait. Use a spinner.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: progress#named\n            statement: \"Write `<Progress.Root value={40}><Progress.Label>Uploading 5 receipts</Progress.Label><Progress.Value /><Progress.Track /></Progress.Root>`; for a circle alone, `<Progress.Root value={60} aria-label=\\\"Limit used\\\"><Progress.Circle /></Progress.Root>`.\"\n          - level: should\n            statement: \"Pass `value` from `min` to `max`, 0 to 100 by default, or `value={null}` while the length isn't known. For a count, pass `max`, `aria-valuetext=\\\"2 of 5\\\"` on the root and the same text as Progress.Value's children.\"\n          - level: should\n            statement: \"Keep it mounted while the value changes, so the fill moves rather than jumps. Set `tone` and `size` on the root, never colors or heights with `className`.\"\n    uses:\n      - to: color.bg.neutral.muted.default\n      - to: color.content.accent.subtle.default\n      - to: color.content.neutral.subtle.default\n      - to: typography.body.medium\n      - to: radius.2xs\n    alternatives:\n      - to: spinner\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "progress",
+            "name": "Progress",
+            "description": "Shows how far a task has got, like uploading receipts, as a bar or a circle, with a label and its value. When the length isn't known, a short bar slides across, or the circle's arc turns.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "aliases": [
+                "Progress bar",
+                "Progress circle"
+              ],
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Progress bar and Progress circle in its UI kit, built from scratch on Base UI's Progress; the circle is a part of the same component. Drift: the track draws its own fill, so there are no stacked or highlighted segments, and the extra large size is left out; the track is the muted fill, without Slash's 5% border, so the fill keeps the bar's full height; the fill and the arc take the tone as one color, and the circle's track is that color, faint, where Slash picks a separate light color per tone; the tones are Slash's, with neutral at its darkest, and the violet and blue tones, raw colors, are left out; the circle's sizes are the bar's, 16, 20 and 24px, and its partial arc and 200px size are left out; a value of null shows a sliding bar or a turning arc instead of nothing; the label and value sit in one row above the bar, beside the circle."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/progress.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Progress } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tone",
+                "name": "Tone",
+                "description": "The fill's color. Accent for most tasks; a status color when the value means one.",
+                "values": [
+                  {
+                    "id": "accent",
+                    "description": "The default. Slash's gold."
+                  },
+                  {
+                    "id": "neutral",
+                    "description": "The darkest neutral, for a quiet task."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Blue, for work in progress beside other states."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Green, for a task that's done or on track."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "Orange, for one near a limit."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "Red, for one over a limit or failing."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The bar's height, or the circle's size.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "A 6px bar, a 20px circle. The default."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "A 4px bar, a 16px circle, in a table cell or a row."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "An 8px bar, a 24px circle."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "Progress.Label, what's running, at the start of the row. It names the progress for screen readers."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "value",
+                "name": "Value",
+                "description": "Progress.Value, the percentage at the end of the row, or text like \"2 of 5\" in its place."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "track",
+                "name": "Bar",
+                "description": "Progress.Track, the bar under the label row, with its fill."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "circle",
+                "name": "Circle",
+                "description": "Progress.Circle, a ring that fills clockwise from the top, before the label or the value."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "progressing",
+                "name": "Progressing",
+                "description": "The fill grows as the value rises, over 300ms each step."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "complete",
+                "name": "Complete",
+                "description": "The fill reaches the end."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "indeterminate",
+                "name": "Indeterminate",
+                "description": "With `value={null}`, a bar 40% wide slides across, or a quarter arc turns. With reduced motion, the bar fills the track and fades, and the arc stays still."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Value",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Bar",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Circle",
+                        "example": "circle"
+                      },
+                      {
+                        "label": "Text in place of the percentage",
+                        "example": "circle"
+                      },
+                      {
+                        "label": "No label, with aria-label",
+                        "example": "circle"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Tones",
+                    "items": [
+                      {
+                        "label": "accent",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "neutral",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "info",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "success",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "tones"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "tones"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Progressing",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Complete",
+                        "example": "bar"
+                      },
+                      {
+                        "label": "Indeterminate",
+                        "example": "indeterminate"
+                      },
+                      {
+                        "label": "Indeterminate, with reduced motion",
+                        "example": "indeterminate"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; a task that fails says so in its place, in a danger tone or a message",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Progress.Root: a row that wraps, 8px between the label, the value and the circle, 6px above the bar. It holds the value, the tone and the size."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Progress.Label: body medium, `text-neutral-normal-default`, at the start; it takes the row's spare width."
+                  },
+                  {
+                    "term": "value",
+                    "definition": "Progress.Value: body medium, `text-neutral-subtle-default`, tabular figures, at the end of the row."
+                  },
+                  {
+                    "term": "track",
+                    "definition": "Progress.Track: the full width, 4, 6 or 8px tall, 2px corners, `bg-neutral-muted-default`, with a fill in the tone's color from the start."
+                  },
+                  {
+                    "term": "circle",
+                    "definition": "Progress.Circle: 16, 20 or 24px, a 2px ring in the tone's color at 20%, and an arc in the tone's color, from the top, clockwise, with round ends."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "named",
+                    "level": "must",
+                    "statement": "Name every progress, with Progress.Label, or with an aria-label on the root when it has none, like a circle in a table cell.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "id": "bar-or-circle",
+                    "level": "should",
+                    "statement": "Use a bar where there's room for a label, like a panel or an upload; use a circle in a tight spot, like a row or a card's limit beside its amount."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show a value when you know one. Use indeterminate only while the length isn't known, and switch as soon as it is."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Count in the task's own units when they say more than a percentage, like 2 of 5 receipts."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use accent for most tasks, and a status tone only when the value means one, like danger over a limit."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a progress for a short wait. Use a spinner."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "progress#named"
+                      }
+                    ],
+                    "statement": "Write `<Progress.Root value={40}><Progress.Label>Uploading 5 receipts</Progress.Label><Progress.Value /><Progress.Track /></Progress.Root>`; for a circle alone, `<Progress.Root value={60} aria-label=\"Limit used\"><Progress.Circle /></Progress.Root>`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Pass `value` from `min` to `max`, 0 to 100 by default, or `value={null}` while the length isn't known. For a count, pass `max`, `aria-valuetext=\"2 of 5\"` on the root and the same text as Progress.Value's children."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it mounted while the value changes, so the fill moves rather than jumps. Set `tone` and `size` on the root, never colors or heights with `className`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.bg.neutral.muted.default"
+              },
+              {
+                "to": "color.content.accent.subtle.default"
+              },
+              {
+                "to": "color.content.neutral.subtle.default"
+              },
+              {
+                "to": "typography.body.medium"
+              },
+              {
+                "to": "radius.2xs"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "spinner"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/radio-group.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: radio-group\n    name: Radio group\n    description: Pick one of a few options in a form, all of them in view. RadioGroup.Root is the group, named by its label; each RadioGroup.Item is one option's row, with a Label and a Description.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Selector radio and its label row in its UI kit, built from scratch on Base UI's RadioGroup\n          and Radio. Drift: Slash has a single radio button with no group, so picking one, arrow keys and the group's\n          name are new here, from Base UI; the group is RadioGroup.Root with a label, and each option is a\n          RadioGroup.Item row with Label and Description parts, Checkbox's shape, named through aria-labelledby;\n          picked is a gold circle with a light dot, drawn with Base UI's indicator instead of a 4px border; picked and\n          disabled stays gold, dimmed, where Slash turns it neutral; hovering anywhere on the row hovers the radio;\n          focus uses the system's focus ring. Options side by side, and an error state for the group, aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/radio-group.tsx\n    imports:\n      - platform: react\n        code: import { RadioGroup } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: state\n        id: checked\n        name: Checked\n        description: Whether an option is the picked one. The group holds `value` and `onValueChange`, or `defaultValue`.\n        values:\n          - id: unchecked\n            description: A neutral circle with a border.\n          - id: checked\n            description: Slash's gold, with a light dot in the middle.\n      - kind: boolean\n        traitType: variant\n        id: groupLabel\n        name: Group label\n        description: The group's name above its options, from RadioGroup.Root's `label`. Without it, an aria-label.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: RadioGroup.Label beside the radio, in a RadioGroup.Item. Clicking it picks the option.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: RadioGroup.Description under the option's label, in the subtle text color.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border; hovering the row hovers the radio.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The system's gold focus ring, on the picked option, from the keyboard only.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, no shadow, and dimmed text. Set on the group, or on one item.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Checked\n            items:\n              - { label: unchecked, example: states }\n              - { label: checked, example: states }\n          - label: Parts\n            items:\n              - { label: Group label, example: default }\n              - { label: Label, example: default }\n              - { label: Description, example: descriptions }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Focus, example: default }\n              - { label: Disabled, example: disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the picked option or the first one, example: default }\n              - { label: Arrow keys move and pick, example: default }\n              - { label: Space picks the focused option, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"RadioGroup.Root: the group, a column with an 8px gap between its label and its options, 12px between options.\"\n          - term: group label\n            definition: Caption regular, neutral normal, like Input.Label. It names the group.\n          - term: item\n            definition: \"RadioGroup.Item: a label, in two columns with an 8px gap. Clicking anywhere on it picks the option.\"\n          - term: control\n            definition: A 14px circle with a 1px border and a small shadow. Neutral subtle off; accent bold on, with a 6px neutral dot.\n          - term: label\n            definition: \"RadioGroup.Label: body regular, neutral prominent.\"\n          - term: description\n            definition: \"RadioGroup.Description: caption regular, neutral subtle, under the label.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a radio group for two to five options people should see side by side before they pick, like how to pay a bill. For more, use a Select.\n          - id: named\n            level: must\n            statement: Name the group, with its label or an aria-label, and every option, with RadioGroup.Label.\n            tags: [accessibility]\n          - level: should\n            statement: Pick a sensible default with defaultValue, so the form never starts with nothing picked.\n          - level: should\n            statement: Write options as short nouns in sentence case, like ACH or Wire, with what they mean in the description.\n          - level: should-not\n            statement: Use a radio group to switch what a view shows. That's a Segmented control.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: radio-group#named\n            statement: \"Write `<RadioGroup.Root label=\\\"…\\\" defaultValue=\\\"…\\\">`, then one `<RadioGroup.Item value=\\\"…\\\"><RadioGroup.Label>…</RadioGroup.Label></RadioGroup.Item>` per option. The radio is drawn by the item.\"\n          - level: should\n            statement: \"Control it with `value` and `onValueChange={(value) => …}` on RadioGroup.Root. Pass `disabled` on the root for the whole group, or on one item.\"\n    uses:\n      - to: color.bg.neutral.subtle.default\n      - to: color.bg.accent.bold.default\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.full\n      - to: shadow.sm\n      - to: checkbox\n",
       "doc": {
@@ -6549,6 +7945,455 @@
               },
               {
                 "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/separator.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: separator\n    name: Separator\n    description: A 1px line between groups of content, like sections of a panel or groups of buttons in a toolbar. Horizontal or vertical.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      aliases: [Divider]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Divider in its UI kit, built from scratch on Base UI's Separator. Drift: orientation is its own\n          prop instead of the variant; the line is a border, so it takes the system's border colors; Slash's neutral\n          and darker colors are subtle and strong, and strong is the muted border (neutral 800), a step lighter than\n          Slash's neutral 900, which has no border token; the lighter and slightly darker colors, raw palette values,\n          are left out; screen readers announce it as a separator, where Slash's is a plain div.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/separator.tsx\n    imports:\n      - platform: react\n        code: import { Separator } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: orientation\n        name: Orientation\n        description: Which way the line runs.\n        values:\n          - id: horizontal\n            description: The default. Full width, between stacked groups.\n          - id: vertical\n            description: Stretches to its row's height, between groups side by side.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How strong the line is.\n        values:\n          - id: subtle\n            description: The default. The subtle border, between items and groups.\n          - id: strong\n            description: The muted border, between a page's sections or on a filled surface.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Orientation\n            items:\n              - { label: horizontal, example: orientation }\n              - { label: vertical, example: orientation }\n          - label: Variants\n            items:\n              - { label: subtle, example: variants }\n              - { label: strong, example: variants }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: line\n            definition: \"A 1px top border, full width, or a 1px left border that stretches to its row. `border-neutral-subtle-default`, or `border-neutral-muted-default` when strong. No margin of its own.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: group-not-decorate\n            level: should\n            statement: Use a separator to split groups that belong apart, like a panel's sections or a toolbar's groups of buttons. Spacing alone often does it.\n          - level: should\n            statement: Use subtle in most places, and strong only where subtle disappears, like on a filled surface.\n          - level: should-not\n            statement: Put a separator between every row of a list. Use Table's rows, or a description list's dividers.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: separator#group-not-decorate\n            statement: \"Write `<Separator />` between stacked groups, and `<Separator orientation=\\\"vertical\\\" />` in a flex row; give it its space with the parent's gap or `className=\\\"my-4\\\"`.\"\n          - level: must-not\n            statement: \"Draw a line with a bordered `div`, or color a separator with `className`. Pass `variant=\\\"strong\\\"` for a stronger line.\"\n    uses:\n      - to: color.border.neutral.subtle.default\n      - to: color.border.neutral.muted.default\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "separator",
+            "name": "Separator",
+            "description": "A 1px line between groups of content, like sections of a panel or groups of buttons in a toolbar. Horizontal or vertical.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "aliases": [
+                "Divider"
+              ],
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Divider in its UI kit, built from scratch on Base UI's Separator. Drift: orientation is its own prop instead of the variant; the line is a border, so it takes the system's border colors; Slash's neutral and darker colors are subtle and strong, and strong is the muted border (neutral 800), a step lighter than Slash's neutral 900, which has no border token; the lighter and slightly darker colors, raw palette values, are left out; screen readers announce it as a separator, where Slash's is a plain div."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/separator.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Separator } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "orientation",
+                "name": "Orientation",
+                "description": "Which way the line runs.",
+                "values": [
+                  {
+                    "id": "horizontal",
+                    "description": "The default. Full width, between stacked groups."
+                  },
+                  {
+                    "id": "vertical",
+                    "description": "Stretches to its row's height, between groups side by side."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "variant",
+                "name": "Variant",
+                "description": "How strong the line is.",
+                "values": [
+                  {
+                    "id": "subtle",
+                    "description": "The default. The subtle border, between items and groups."
+                  },
+                  {
+                    "id": "strong",
+                    "description": "The muted border, between a page's sections or on a filled surface."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Orientation",
+                    "items": [
+                      {
+                        "label": "horizontal",
+                        "example": "orientation"
+                      },
+                      {
+                        "label": "vertical",
+                        "example": "orientation"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Variants",
+                    "items": [
+                      {
+                        "label": "subtle",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "strong",
+                        "example": "variants"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "line",
+                    "definition": "A 1px top border, full width, or a 1px left border that stretches to its row. `border-neutral-subtle-default`, or `border-neutral-muted-default` when strong. No margin of its own."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "group-not-decorate",
+                    "level": "should",
+                    "statement": "Use a separator to split groups that belong apart, like a panel's sections or a toolbar's groups of buttons. Spacing alone often does it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use subtle in most places, and strong only where subtle disappears, like on a filled surface."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put a separator between every row of a list. Use Table's rows, or a description list's dividers."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "separator#group-not-decorate"
+                      }
+                    ],
+                    "statement": "Write `<Separator />` between stacked groups, and `<Separator orientation=\"vertical\" />` in a flex row; give it its space with the parent's gap or `className=\"my-4\"`."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Draw a line with a bordered `div`, or color a separator with `className`. Pass `variant=\"strong\"` for a stronger line."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.border.neutral.subtle.default"
+              },
+              {
+                "to": "color.border.neutral.muted.default"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/spinner.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: spinner\n    name: Spinner\n    description: A half circle that turns while something runs and the wait is short or unknown, like saving a setting. At an icon's size, in the text color around it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Spinner in its icon set, built from scratch. Drift: it has no color of its own and takes the\n          text color around it, where Slash's sets gold, neutral or red; its sizes are the icon sizes, 14, 16, 20 and\n          24px, where Slash's has 16 and 24; the arc sits a little inside its box, like a Phosphor icon, with one line\n          weight at every size; the right margin and absolute centering props are left out, since the parent places\n          it; it's a status that screen readers announce, with a label, or hidden beside text that says the same.\n          Button's loading state uses it in place of Phosphor's CircleNotch.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/spinner.tsx\n    imports:\n      - platform: react\n        code: import { Spinner } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The icon sizes, so it can stand in for an icon.\n        values:\n          - id: md\n            description: 16px. The default, beside body text.\n          - id: sm\n            description: 14px. Beside caption text, and in small buttons.\n          - id: lg\n            description: 20px. In large buttons and empty panels.\n          - id: xl\n            description: 24px. Alone in a larger space, like a table that's loading.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: What's running, for screen readers. \"Loading\" by default; never shown.\n      - kind: boolean\n        traitType: state\n        id: hidden\n        name: Hidden\n        description: With aria-hidden, a picture only, beside text that already says what's running.\n      - kind: boolean\n        traitType: state\n        id: reducedMotion\n        name: Reduced motion\n        description: With reduced motion, the arc stays still.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n              - { label: xl, example: sizes }\n          - label: Color\n            items:\n              - { label: Takes the text color, example: color }\n          - label: Accessibility\n            items:\n              - { label: Label, example: with-text }\n              - { label: Hidden, example: with-text }\n              - { label: Reduced motion, example: sizes }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"None; a task that fails says so in its place\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: box\n            definition: \"`size-icons-*`, inline, centered. A status, unless hidden.\"\n          - term: arc\n            definition: A half circle, a 2.5-unit round line on a 24-unit grid, in currentColor, turning once a second.\n          - term: label\n            definition: Visually hidden text that screen readers announce.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a spinner for a short wait or one whose length isn't known, like saving a setting. For a task that reports how far it's got, use Progress.\n          - id: in-buttons\n            level: must\n            statement: Show a button's wait with its loading state, not a spinner beside it.\n          - level: should\n            statement: Put a word beside it when the wait could be long, like Loading transactions, and hide the spinner from screen readers then.\n          - level: should\n            statement: Color it with the text around it. Gold, info or danger only where the text there is.\n          - level: should-not\n            statement: Show a spinner in place of a page or a table's rows for long. Show what's known, and spin only where data is still coming.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: spinner#in-buttons\n            statement: \"For a button, pass `loading` or return a promise from `onClick`; never put a `<Spinner />` inside a Button.\"\n          - level: should\n            statement: \"Write `<Spinner label=\\\"Loading transactions\\\" />` alone, or `<Spinner size=\\\"sm\\\" aria-hidden />` beside text that says the same, like `<span className=\\\"flex items-center gap-2\\\"><Spinner size=\\\"sm\\\" aria-hidden />Saving</span>`.\"\n          - level: must-not\n            statement: \"Color it with `className`. Put it inside text of the color you want; it takes `currentColor`.\"\n    uses:\n      - to: size.icons.sm\n      - to: size.icons.md\n      - to: size.icons.lg\n      - to: size.icons.xl\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "spinner",
+            "name": "Spinner",
+            "description": "A half circle that turns while something runs and the wait is short or unknown, like saving a setting. At an icon's size, in the text color around it.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Spinner in its icon set, built from scratch. Drift: it has no color of its own and takes the text color around it, where Slash's sets gold, neutral or red; its sizes are the icon sizes, 14, 16, 20 and 24px, where Slash's has 16 and 24; the arc sits a little inside its box, like a Phosphor icon, with one line weight at every size; the right margin and absolute centering props are left out, since the parent places it; it's a status that screen readers announce, with a label, or hidden beside text that says the same. Button's loading state uses it in place of Phosphor's CircleNotch."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/spinner.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Spinner } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The icon sizes, so it can stand in for an icon.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "16px. The default, beside body text."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "14px. Beside caption text, and in small buttons."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "20px. In large buttons and empty panels."
+                  },
+                  {
+                    "id": "xl",
+                    "description": "24px. Alone in a larger space, like a table that's loading."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "label",
+                "name": "Label",
+                "description": "What's running, for screen readers. \"Loading\" by default; never shown."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hidden",
+                "name": "Hidden",
+                "description": "With aria-hidden, a picture only, beside text that already says what's running."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "reducedMotion",
+                "name": "Reduced motion",
+                "description": "With reduced motion, the arc stays still."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "xl",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Color",
+                    "items": [
+                      {
+                        "label": "Takes the text color",
+                        "example": "color"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Accessibility",
+                    "items": [
+                      {
+                        "label": "Label",
+                        "example": "with-text"
+                      },
+                      {
+                        "label": "Hidden",
+                        "example": "with-text"
+                      },
+                      {
+                        "label": "Reduced motion",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; a task that fails says so in its place",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "box",
+                    "definition": "`size-icons-*`, inline, centered. A status, unless hidden."
+                  },
+                  {
+                    "term": "arc",
+                    "definition": "A half circle, a 2.5-unit round line on a 24-unit grid, in currentColor, turning once a second."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Visually hidden text that screen readers announce."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "when",
+                    "level": "should",
+                    "statement": "Use a spinner for a short wait or one whose length isn't known, like saving a setting. For a task that reports how far it's got, use Progress."
+                  },
+                  {
+                    "id": "in-buttons",
+                    "level": "must",
+                    "statement": "Show a button's wait with its loading state, not a spinner beside it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put a word beside it when the wait could be long, like Loading transactions, and hide the spinner from screen readers then."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Color it with the text around it. Gold, info or danger only where the text there is."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show a spinner in place of a page or a table's rows for long. Show what's known, and spin only where data is still coming."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "spinner#in-buttons"
+                      }
+                    ],
+                    "statement": "For a button, pass `loading` or return a promise from `onClick`; never put a `<Spinner />` inside a Button."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write `<Spinner label=\"Loading transactions\" />` alone, or `<Spinner size=\"sm\" aria-hidden />` beside text that says the same, like `<span className=\"flex items-center gap-2\"><Spinner size=\"sm\" aria-hidden />Saving</span>`."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Color it with `className`. Put it inside text of the color you want; it takes `currentColor`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "size.icons.sm"
+              },
+              {
+                "to": "size.icons.md"
+              },
+              {
+                "to": "size.icons.lg"
+              },
+              {
+                "to": "size.icons.xl"
               }
             ]
           }
@@ -19885,7 +21730,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -20128,6 +21973,36 @@
           },
           {
             "href": "./components/badge.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/separator.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/spinner.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/avatar.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/progress.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/description-list.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/entity-icon.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

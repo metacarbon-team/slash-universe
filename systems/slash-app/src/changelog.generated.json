@@ -80,6 +80,13 @@
       {
         "bump": "minor",
         "names": [
+          "Separator"
+        ],
+        "text": "A 1px line between groups of content, horizontal or vertical, subtle or strong."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Menu"
         ],
         "text": "A list of actions or choices from a button, with icons, shortcuts, destructive, link, checkbox and radio items, groups and a submenu."
@@ -131,6 +138,13 @@
       {
         "bump": "minor",
         "names": [
+          "Entity icon"
+        ],
+        "text": "The small picture before a card, a card group or a virtual account, with each card's art and its state."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Breadcrumbs"
         ],
         "text": "Where a page sits, as links back up, with an icon box on the first crumb; a page title is a trail of one."
@@ -159,10 +173,32 @@
       {
         "bump": "minor",
         "names": [
+          "Description list"
+        ],
+        "text": "A record's details as label-value pairs, side by side or stacked, with dividers and a copy button for a value."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Spinner",
+          "Button"
+        ],
+        "text": "A loading spinner at the icon sizes that takes the text color; Button's loading state shows it."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "New component",
           "New pattern"
         ],
         "text": "Guides to adding a component, built from scratch to follow Slash's design, and a pattern made of the system's components."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Avatar"
+        ],
+        "text": "A person or a company as a photo, initials or an icon, at six sizes, with Avatar.Group for several and a count of the rest."
       },
       {
         "bump": "minor",
@@ -188,6 +224,13 @@
           "Button"
         ],
         "text": "Icons' rules follow Slash's line: regular everywhere, fill for a selected state or a status mark, and no weight for emphasis. Select's check is regular, and ButtonIcon's weight is regular or fill."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Progress"
+        ],
+        "text": "How far a task has got, as a bar or a circle, with a label, a value, tones, sizes and an indeterminate state."
       }
     ]
   },

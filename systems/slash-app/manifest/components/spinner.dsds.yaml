@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: spinner
+    name: Spinner
+    description: A half circle that turns while something runs and the wait is short or unknown, like saving a setting. At an icon's size, in the text color around it.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Spinner in its icon set, built from scratch. Drift: it has no color of its own and takes the
+          text color around it, where Slash's sets gold, neutral or red; its sizes are the icon sizes, 14, 16, 20 and
+          24px, where Slash's has 16 and 24; the arc sits a little inside its box, like a Phosphor icon, with one line
+          weight at every size; the right margin and absolute centering props are left out, since the parent places
+          it; it's a status that screen readers announce, with a label, or hidden beside text that says the same.
+          Button's loading state uses it in place of Phosphor's CircleNotch.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/spinner.tsx
+    imports:
+      - platform: react
+        code: import { Spinner } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The icon sizes, so it can stand in for an icon.
+        values:
+          - id: md
+            description: 16px. The default, beside body text.
+          - id: sm
+            description: 14px. Beside caption text, and in small buttons.
+          - id: lg
+            description: 20px. In large buttons and empty panels.
+          - id: xl
+            description: 24px. Alone in a larger space, like a table that's loading.
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: What's running, for screen readers. "Loading" by default; never shown.
+      - kind: boolean
+        traitType: state
+        id: hidden
+        name: Hidden
+        description: With aria-hidden, a picture only, beside text that already says what's running.
+      - kind: boolean
+        traitType: state
+        id: reducedMotion
+        name: Reduced motion
+        description: With reduced motion, the arc stays still.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+              - { label: xl, example: sizes }
+          - label: Color
+            items:
+              - { label: Takes the text color, example: color }
+          - label: Accessibility
+            items:
+              - { label: Label, example: with-text }
+              - { label: Hidden, example: with-text }
+              - { label: Reduced motion, example: sizes }
+          - label: Keyboard
+            items:
+              - { label: "None; it doesn't take focus", none: true }
+          - label: Errors
+            items:
+              - { label: "None; a task that fails says so in its place", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: box
+            definition: "`size-icons-*`, inline, centered. A status, unless hidden."
+          - term: arc
+            definition: A half circle, a 2.5-unit round line on a 24-unit grid, in currentColor, turning once a second.
+          - term: label
+            definition: Visually hidden text that screen readers announce.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a spinner for a short wait or one whose length isn't known, like saving a setting. For a task that reports how far it's got, use Progress.
+          - id: in-buttons
+            level: must
+            statement: Show a button's wait with its loading state, not a spinner beside it.
+          - level: should
+            statement: Put a word beside it when the wait could be long, like Loading transactions, and hide the spinner from screen readers then.
+          - level: should
+            statement: Color it with the text around it. Gold, info or danger only where the text there is.
+          - level: should-not
+            statement: Show a spinner in place of a page or a table's rows for long. Show what's known, and spin only where data is still coming.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: spinner#in-buttons
+            statement: "For a button, pass `loading` or return a promise from `onClick`; never put a `<Spinner />` inside a Button."
+          - level: should
+            statement: "Write `<Spinner label=\"Loading transactions\" />` alone, or `<Spinner size=\"sm\" aria-hidden />` beside text that says the same, like `<span className=\"flex items-center gap-2\"><Spinner size=\"sm\" aria-hidden />Saving</span>`."
+          - level: must-not
+            statement: "Color it with `className`. Put it inside text of the color you want; it takes `currentColor`."
+    uses:
+      - to: size.icons.sm
+      - to: size.icons.md
+      - to: size.icons.lg
+      - to: size.icons.xl

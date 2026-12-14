@@ -149,6 +149,24 @@ refs:
   - href: ./components/badge.dsds.yaml
     rel: file
     role: component
+  - href: ./components/separator.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/spinner.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/avatar.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/progress.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/description-list.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/entity-icon.dsds.yaml
+    rel: file
+    role: component
   - href: ./patterns/new-component.dsds.yaml
     rel: file
     role: pattern

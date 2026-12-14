@@ -68,6 +68,21 @@ feedback    Alert.Root (tone neutral · info · success · warning · danger; la
             only when it appears after an action
             EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
             Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
+            Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
+            the parent's gap)
+            Avatar (name required: initials and accessible name; src for a photo or logo, icon={Bank} for a
+            thing; size xs 20 · sm 24 · md 32 · lg 40 · xl 48 · 2xl 56; color only for a state) /
+            Avatar.Group (size, max: overlaps, then +N)
+            DescriptionList.Root (layout row · stacked; align start · end; dividers) / Item / Label /
+            Value / Copy (value, label); in a panel align="end" dividers; a Badge or link goes in a Value
+            EntityIcon (type card · card-group · account; variant virtual black gold silver partner for
+            cards; state active paused · active disabled · selected unselected; size sm md lg; aria-hidden
+            beside the name)
+feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
+            aria-hidden beside text; in a button use Button's loading instead)
+            Progress.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;
+            size sm md lg) / Label / Value (children for "2 of 5") / Track (the bar) / Circle; no label
+            means an aria-label on Root
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /

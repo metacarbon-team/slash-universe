@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: description-list
+    name: Description list
+    description: A record's details as label-value pairs, like a transaction's in its panel. Side by side or stacked; a value holds text, a badge or a link, and can have a copy button.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Description list in its UI kit, built from scratch, and the detail rows in Slash's transaction
+          panel. Drift: four parts, Root, Item, Label and Value, take children, in place of Slash's title, subtitle,
+          icon and slot parts and its Field shorthand; the label column is as wide as the widest label, and the equal
+          and fixed widths are left out; one size, body text, where Slash's has three, and its five row gaps are one,
+          8px, or 12px with dividers; labels are neutral normal, as in the transaction panel; every label and value
+          is at least 24px tall and centered in it, so text, badges and copy buttons line up, and a label stays at the
+          top of a value that wraps; long values wrap anywhere instead of overflowing; it's a real dl, with dt and dd;
+          DescriptionList.Copy is new as a part, a small copy button after the value, where the transaction panel
+          makes the value itself a button; clickable values and per-item sizes and directions are left out.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/description-list.tsx
+    imports:
+      - platform: react
+        code: import { DescriptionList } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: layout
+        name: Layout
+        description: Where each label sits against its value.
+        values:
+          - id: row
+            description: The default. Side by side, the labels in a column as wide as the widest, 16px before the values.
+          - id: stacked
+            description: Each label above its value, 2px apart. For a narrow space, or long values.
+      - kind: enum
+        traitType: variant
+        id: align
+        name: Align
+        description: Where values sit, side by side.
+        values:
+          - id: start
+            description: The default. Values start after the label column.
+          - id: end
+            description: Values at the right edge, like a record's panel.
+      - kind: boolean
+        traitType: variant
+        id: dividers
+        name: Dividers
+        description: A subtle line between items, none after the last, and 12px above and below each instead of 8px.
+      - kind: boolean
+        traitType: variant
+        id: badgeValue
+        name: Badge value
+        description: A Badge as the value, like a status. It lines up with the label.
+      - kind: boolean
+        traitType: variant
+        id: linkValue
+        name: Link value
+        description: A link as the value, like the card a transaction was on.
+      - kind: boolean
+        traitType: variant
+        id: copy
+        name: Copy
+        description: DescriptionList.Copy after the value, a small copy button that shows a check for a moment once it has copied.
+      - kind: boolean
+        traitType: state
+        id: wrapping
+        name: Wrapping
+        description: A long value wraps, anywhere if it must; its label stays at the top.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Layout
+            items:
+              - { label: row, example: in-a-panel }
+              - { label: stacked, example: stacked }
+          - label: Align
+            items:
+              - { label: start, example: stacked }
+              - { label: end, example: in-a-panel }
+          - label: Values
+            items:
+              - { label: Badge value, example: in-a-panel }
+              - { label: Link value, example: in-a-panel }
+              - { label: Copy, example: in-a-panel }
+              - { label: Wrapping, example: wrapping }
+          - label: Options
+            items:
+              - { label: Dividers, example: in-a-panel }
+          - label: Keyboard
+            items:
+              - { label: Tab to a copy button or a link, example: in-a-panel }
+              - { label: Enter or Space copies, example: in-a-panel }
+          - label: Errors
+            items:
+              - { label: "Copying where the clipboard is blocked still shows the check; the value stays on screen to select", example: in-a-panel }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "DescriptionList.Root: a `dl`. Side by side, a grid of two columns, the labels' as wide as the widest, 16px apart; stacked, a column."
+          - term: item
+            definition: "DescriptionList.Item: one pair, 8px above and below, none above the first or below the last. With dividers, 12px and a `border-neutral-subtle-default` line under it, except the last."
+          - term: label
+            definition: "DescriptionList.Label: a `dt`, body regular, `text-neutral-normal-default`, at least 24px tall."
+          - term: value
+            definition: "DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`, at least 24px tall; its pieces 4px apart."
+          - term: copy
+            definition: "DescriptionList.Copy: a small ghost Icon button, 24px, with a copy icon, then a check for 1.5s."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: details
+            level: should
+            statement: Use a description list for one record's details, like in its panel. For many records, use a table.
+          - level: should
+            statement: Write labels as nouns in sentence case, like Transaction ID, and keep them short so the column stays narrow.
+          - level: should
+            statement: Use row, with values at the end and dividers, in a record's panel; stacked where the space is narrow or values are long, like an address.
+          - level: should
+            statement: Add a copy button to values people paste elsewhere, like ids, account and routing numbers.
+          - level: should
+            statement: Show a status as a Badge, and what a value points at, like a card, as a link.
+          - level: should-not
+            statement: Leave a value empty. Write None, or a dash, in `text-neutral-subtle-default`.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: description-list#details
+            statement: "Write `<DescriptionList.Root>` with one `<DescriptionList.Item>` per pair, each holding a `<DescriptionList.Label>` and a `<DescriptionList.Value>`. Nothing else goes directly in the root."
+          - level: should
+            statement: "In a panel, write `<DescriptionList.Root align=\"end\" dividers>`. Put `<DescriptionList.Copy value={id} label=\"Copy transaction ID\" />` inside the value, after its text."
+          - level: should
+            statement: "Put a `<Badge>` or a `<Button variant=\"link-accent\">` straight in the value; it lines up with the label on its own."
+    uses:
+      - to: badge
+      - to: icon-button
+      - to: color.border.neutral.subtle.default
+      - to: color.content.neutral.normal.default
+      - to: color.content.neutral.prominent.default
+      - to: typography.body.regular
+      - to: typography.body.medium

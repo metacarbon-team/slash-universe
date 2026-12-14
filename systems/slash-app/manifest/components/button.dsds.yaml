@@ -189,7 +189,7 @@ entries:
           - term: label
             definition: A verb, in sentence case. The size's button text style.
           - term: spinner
-            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren.
+            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren. The system's Spinner, at the icon's size, in the label's color.
       - kind: guidelines
         for: all
         title: How to use
@@ -228,4 +228,5 @@ entries:
       - to: typography.button.medium
       - to: radius.sm
       - to: color.focus
+      - to: spinner
       - to: icons

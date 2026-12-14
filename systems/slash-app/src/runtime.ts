@@ -51,6 +51,12 @@ export { Textarea, textareaStyles, type TextareaProps } from "./components/texta
 export { Calendar, calendarStyles, type CalendarProps, type DateRange, type UnavailableDates } from "./components/calendar";
 export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } from "./components/date-picker";
 export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
+export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
+export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
+export { Avatar, avatarGroupStyles, avatarStyles, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
+export { Progress, progressStyles, type ProgressRootProps, type ProgressValueProps } from "./components/progress";
+export { DescriptionList, descriptionListStyles, type DescriptionListCopyProps, type DescriptionListRootProps } from "./components/description-list";
+export { EntityIcon, entityIconStyles, type EntityIconProps } from "./components/entity-icon";
 
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from

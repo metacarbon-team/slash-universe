@@ -1189,6 +1189,279 @@ const FILTER_PILL: Canvas[] = [
   },
 ];
 
+// A column of two groups, or a row of two groups, with a separator between them.
+const stacked = (separatorProps: Record<string, PropValue> | null) =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", gap: 12 } },
+    h("div", { className: "typography-body-medium text-neutral-prominent-default" }, "Operations card"),
+    h("Separator", separatorProps),
+    h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Spent $1,240.00 of $5,000.00"),
+  );
+const inARow = (separatorProps: Record<string, PropValue> | null) =>
+  h(
+    "div",
+    { style: { display: "flex", height: 32, alignItems: "center", gap: 8 } },
+    h("IconButton", { icon: icon("Funnel"), label: "Filters", tooltip: false }),
+    h("IconButton", { icon: icon("ArrowsDownUp"), label: "Sort", tooltip: false }),
+    h("Separator", separatorProps),
+    h("IconButton", { icon: icon("DownloadSimple"), label: "Export", tooltip: false }),
+  );
+
+const SEPARATOR: Canvas[] = [
+  {
+    id: "orientation",
+    title: "Orientation",
+    description: "Horizontal between stacked groups; vertical between groups in a row, as tall as the row.",
+    items: [
+      { caption: "horizontal", width: 240, tree: stacked(null) },
+      { caption: "vertical", tree: inARow({ orientation: "vertical" }) },
+    ],
+  },
+  {
+    id: "variants",
+    title: "Variants",
+    description: "Subtle in most places; strong where subtle disappears, like on a filled surface.",
+    items: [
+      { caption: "subtle", width: 240, tree: stacked(null) },
+      { caption: "strong", width: 240, tree: stacked({ variant: "strong" }) },
+    ],
+  },
+];
+
+const SPINNER: Canvas[] = [
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "The icon sizes: 14, 16, 20 and 24px. With reduced motion, the arc stays still.",
+    items: (["sm", "md", "lg", "xl"] as const).map((size) => ({ caption: size, tree: h("Spinner", size === "md" ? null : { size }) })),
+  },
+  {
+    id: "color",
+    title: "Color",
+    description: "No color of its own: it takes the text color around it.",
+    items: [
+      { caption: "neutral", tree: h("span", { className: "text-neutral-normal-default" }, h("Spinner")) },
+      { caption: "accent", tree: h("span", { className: "text-accent-normal-default" }, h("Spinner")) },
+      { caption: "danger", tree: h("span", { className: "text-danger-normal-default" }, h("Spinner")) },
+      { caption: "in a button", tree: h("Button", { variant: "solid-cta", loading: true }, "Approving") },
+    ],
+  },
+  {
+    id: "with-text",
+    title: "With text",
+    description: "Alone, with a label screen readers announce; beside text that says the same, hidden from them.",
+    items: [
+      { caption: "label", tree: h("Spinner", { label: "Loading transactions" }) },
+      {
+        caption: "aria-hidden",
+        tree: h("span", { className: "typography-body-regular text-neutral-subtle-default", style: { display: "flex", alignItems: "center", gap: 8 } }, h("Spinner", { size: "sm", "aria-hidden": true }), "Loading transactions"),
+      },
+    ],
+  },
+];
+
+const MOCK_PHOTO = "/mock/avatar-photo.svg";
+const CARD_PEOPLE = ["Maya Chen", "Sam Ortiz", "Priya Nair", "Leo Brandt", "Ava Kim", "Noah Park"];
+const avatarGroup = (count: number, max?: number) =>
+  h("Avatar.Group", { size: "xs", max, "aria-label": "Cardholders" }, ...CARD_PEOPLE.slice(0, count).map((name) => h("Avatar", { name })));
+
+const AVATAR: Canvas[] = [
+  {
+    id: "content",
+    title: "Content",
+    description: "Initials from the name, a photo or a logo, or an icon for a thing. A photo that fails shows the initials.",
+    items: [
+      { caption: "initials · person", tree: h("Avatar", { name: "Maya Chen" }) },
+      { caption: "initials · company", tree: h("Avatar", { name: "Figma" }) },
+      { caption: "photo", tree: h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }) },
+      { caption: "icon", tree: h("Avatar", { name: "Operating account", icon: icon("Bank") }) },
+      { caption: "photo fails", tree: h("Avatar", { name: "Sam Ortiz", src: "/mock/missing-photo.png" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "20 to 56px. Extra small in dense table cells and groups, medium in rows, extra large in a record's header.",
+    items: (["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => ({ caption: size, tree: h("Avatar", { name: "Maya Chen", size: size === "md" ? undefined : size }) })),
+  },
+  {
+    id: "colors",
+    title: "Colors",
+    description: "Neutral for people, companies and things; a color only marks a state, like a policy flag or a matched receipt.",
+    items: [
+      { caption: "neutral", tree: h("Avatar", { name: "Bill", icon: icon("Receipt") }) },
+      { caption: "accent", tree: h("Avatar", { name: "Rewards", icon: icon("Star"), color: "accent" }) },
+      { caption: "info", tree: h("Avatar", { name: "Processing", icon: icon("Info"), color: "info" }) },
+      { caption: "success", tree: h("Avatar", { name: "Receipt matched", icon: icon("SealCheck"), color: "success" }) },
+      { caption: "warning", tree: h("Avatar", { name: "Out of policy", icon: icon("Warning"), color: "warning" }) },
+      { caption: "danger", tree: h("Avatar", { name: "Declined", icon: icon("Prohibit"), color: "danger" }) },
+    ],
+  },
+  {
+    id: "group",
+    title: "Group",
+    description: "Overlapping by 4px, at one size. With max, the rest become a count.",
+    items: [
+      { caption: "Group", tree: avatarGroup(3) },
+      { caption: "Max", tree: avatarGroup(6, 3) },
+    ],
+  },
+];
+
+const progressBar = (label: string, rootProps: Record<string, PropValue>, value: Tree = h("Progress.Value")) =>
+  h("Progress.Root", rootProps, h("Progress.Label", null, label), value, h("Progress.Track"));
+
+const PROGRESS: Canvas[] = [
+  {
+    id: "bar",
+    title: "Bar",
+    description: "A label, its percentage, and the bar under them. The fill grows as the value rises, and reaches the end when it's done.",
+    items: [
+      { caption: "progressing", width: 280, tree: progressBar("Uploading 5 receipts", { value: 40 }) },
+      { caption: "complete", width: 280, tree: progressBar("Uploaded 5 receipts", { value: 100, tone: "success" }) },
+    ],
+  },
+  {
+    id: "circle",
+    title: "Circle",
+    description: "For a tight spot, like a row. Text can stand in for the percentage, and a circle alone takes an aria-label.",
+    items: [
+      { caption: "with a label", tree: h("Progress.Root", { value: 60 }, h("Progress.Circle"), h("Progress.Label", null, "Syncing transactions"), h("Progress.Value")) },
+      { caption: "2 of 5", tree: h("Progress.Root", { value: 2, max: 5, "aria-label": "Receipts matched", "aria-valuetext": "2 of 5" }, h("Progress.Circle"), h("Progress.Value", null, "2 of 5")) },
+      { caption: "alone", tree: h("Progress.Root", { value: 75, tone: "warning", "aria-label": "Limit used" }, h("Progress.Circle")) },
+    ],
+  },
+  {
+    id: "tones",
+    title: "Tones",
+    description: "Accent for most tasks; a status tone when the value means one, like danger over a limit.",
+    items: (["accent", "neutral", "info", "success", "warning", "danger"] as const).map((tone) => ({
+      caption: tone,
+      width: 200,
+      tree: h("Progress.Root", { value: 64, tone: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }, h("Progress.Circle"), h("Progress.Value"), h("Progress.Track")),
+    })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Bars of 4, 6 and 8px, and circles of 16, 20 and 24px.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({
+      caption: size,
+      width: 200,
+      tree: h("Progress.Root", { value: 48, size: size === "md" ? undefined : size, "aria-label": `Progress, ${size}` }, h("Progress.Circle"), h("Progress.Value"), h("Progress.Track")),
+    })),
+  },
+  {
+    id: "indeterminate",
+    title: "Indeterminate",
+    description: "With value null, a short bar slides across, and the circle's arc turns. With reduced motion, the bar fades and the arc stays still.",
+    items: [
+      { caption: "bar", width: 280, tree: progressBar("Preparing the export", { value: null }) },
+      { caption: "circle", tree: h("Progress.Root", { value: null }, h("Progress.Circle"), h("Progress.Label", null, "Connecting to QuickBooks")) },
+    ],
+  },
+];
+
+const detail = (label: string, ...value: Tree[]) => h("DescriptionList.Item", null, h("DescriptionList.Label", null, label), h("DescriptionList.Value", null, ...value));
+const transactionDetails = (rootProps: Record<string, PropValue> | null) =>
+  h(
+    "DescriptionList.Root",
+    rootProps,
+    detail("Status", h("Badge", { color: "success" }, "Settled")),
+    detail("Transaction ID", "txn_8KQ2M4XR", h("DescriptionList.Copy", { value: "txn_8KQ2M4XR", label: "Copy transaction ID" })),
+    detail("Card", h("Button", { variant: "link-accent" }, "Operations card ••4821")),
+    detail("Merchant", "Figma"),
+    detail("Amount", "$14,250.00"),
+  );
+const vendorDetails = (rootProps: Record<string, PropValue> | null) =>
+  h(
+    "DescriptionList.Root",
+    rootProps,
+    detail("Vendor", "Northwind Office Supply"),
+    detail("Remit to", "1200 Harbor Blvd, Suite 400, Oakland, CA 94607"),
+    detail("Routing number", "021000021", h("DescriptionList.Copy", { value: "021000021", label: "Copy routing number" })),
+  );
+
+const DESCRIPTION_LIST: Canvas[] = [
+  {
+    id: "in-a-panel",
+    title: "In a panel",
+    description: "Side by side, values at the end, with dividers, like a transaction's panel. A status badge, a link to the card and a copy button line up with their labels.",
+    items: [{ width: 380, tree: transactionDetails({ align: "end", dividers: true }) }],
+  },
+  {
+    id: "stacked",
+    title: "Stacked and side by side",
+    description: "Stacked for a narrow space or long values; side by side with values after the label column.",
+    items: [
+      { caption: "stacked", width: 260, tree: vendorDetails({ layout: "stacked" }) },
+      { caption: "row · start", width: 380, tree: vendorDetails(null) },
+    ],
+  },
+  {
+    id: "wrapping",
+    title: "Wrapping",
+    description: "A long value wraps, anywhere if it must, and its label stays at the top.",
+    items: [
+      {
+        width: 300,
+        tree: h(
+          "DescriptionList.Root",
+          { dividers: true },
+          detail("Memo", "Team offsite in Lisbon: flights, hotel and two dinners for the design team"),
+          detail("Reference", "ACH-2026-12-14-0000918273645"),
+        ),
+      },
+    ],
+  },
+];
+
+const CARD_ARTS = ["virtual", "black", "gold", "silver", "partner"] as const;
+const named = (picture: Tree, name: string) =>
+  h("span", { className: "typography-body-medium text-neutral-prominent-default", style: { display: "inline-flex", alignItems: "center", gap: 8 } }, picture, name);
+
+const ENTITY_ICON: Canvas[] = [
+  {
+    id: "cards",
+    title: "Cards",
+    description: "Each card's art, active, with the network's mark. Virtual for a virtual card, black for a physical one.",
+    items: CARD_ARTS.map((variant) => ({ caption: variant, tree: h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant }) })),
+  },
+  {
+    id: "paused",
+    title: "Paused",
+    description: "A paused or closed card: its art fades and a pause sign takes the mark's place.",
+    items: CARD_ARTS.map((variant) => ({ caption: variant, tree: h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant, state: "paused" }) })),
+  },
+  {
+    id: "groups-and-accounts",
+    title: "Card groups and accounts",
+    description: "Drawn in the text colors, so they follow the theme: darker when active or selected.",
+    items: [
+      { caption: "card-group · active", tree: h("EntityIcon", { type: "card-group" }) },
+      { caption: "card-group · disabled", tree: h("EntityIcon", { type: "card-group", state: "disabled" }) },
+      { caption: "account · selected", tree: h("EntityIcon", { type: "account" }) },
+      { caption: "account · unselected", tree: h("EntityIcon", { type: "account", state: "unselected" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "16, 22 and 32px wide. Beside a name that says the same, it's hidden from screen readers.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({
+      caption: size,
+      tree: h(
+        "div",
+        { style: { display: "flex", flexDirection: "column", gap: 8 } },
+        named(h("EntityIcon", { type: "card", variant: "gold", size: size === "md" ? undefined : size, "aria-hidden": true }), "Operations card ••4821"),
+        named(h("EntityIcon", { type: "card-group", size: size === "md" ? undefined : size, "aria-hidden": true }), "Marketing"),
+        named(h("EntityIcon", { type: "account", size: size === "md" ? undefined : size, "aria-hidden": true }), "Payroll account"),
+      ),
+    })),
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -1214,6 +1487,12 @@ const EXAMPLES: Record<string, Canvas[]> = {
   calendar: CALENDAR,
   "date-picker": DATE_PICKER,
   "filter-pill": FILTER_PILL,
+  separator: SEPARATOR,
+  spinner: SPINNER,
+  avatar: AVATAR,
+  progress: PROGRESS,
+  "description-list": DESCRIPTION_LIST,
+  "entity-icon": ENTITY_ICON,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -1789,6 +2068,129 @@ function FilterPillPlayground({ version }: { version: string }) {
   );
 }
 
+const SEPARATOR_CONTROLS = {
+  orientation: control.enum(["horizontal", "vertical"], { default: "horizontal" }),
+  variant: control.enum(["subtle", "strong"], { default: "subtle" }),
+};
+
+function SeparatorPlayground({ version }: { version: string }) {
+  const tree = (p: { orientation: string; variant: string }) => {
+    const props = { variant: p.variant === "subtle" ? undefined : p.variant };
+    return p.orientation === "vertical" ? inARow({ orientation: "vertical", ...props }) : stacked(props.variant ? props : null);
+  };
+  return (
+    <Playground title="Separator" controls={SEPARATOR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Separator playground" items={[{ tree: tree(p), width: p.orientation === "vertical" ? undefined : 260 }]} />}
+    </Playground>
+  );
+}
+
+const SPINNER_CONTROLS = {
+  size: control.enum(["sm", "md", "lg", "xl"], { default: "md" }),
+  label: control.text("Loading", { label: "Label" }),
+};
+
+function SpinnerPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; label: string }) => h("Spinner", { size: p.size === "md" ? undefined : p.size, label: p.label === "Loading" ? undefined : p.label });
+  return (
+    <Playground title="Spinner" controls={SPINNER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Spinner playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const AVATAR_CONTROLS = {
+  name: control.text("Maya Chen", { label: "Name" }),
+  content: control.enum(["initials", "photo", "icon"], { default: "initials" }),
+  size: control.enum(["xs", "sm", "md", "lg", "xl", "2xl"], { default: "md" }),
+  color: control.enum(["neutral", "accent", "info", "success", "warning", "danger"], { default: "neutral", as: "select" }),
+};
+
+function AvatarPlayground({ version }: { version: string }) {
+  const tree = (p: { name: string; content: string; size: string; color: string }) =>
+    h("Avatar", {
+      name: p.name,
+      src: p.content === "photo" ? MOCK_PHOTO : undefined,
+      icon: p.content === "icon" ? icon("Bank") : undefined,
+      size: p.size === "md" ? undefined : p.size,
+      color: p.color === "neutral" ? undefined : p.color,
+    });
+  return (
+    <Playground title="Avatar" controls={AVATAR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Avatar playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const PROGRESS_CONTROLS = {
+  label: control.text("Uploading 5 receipts", { label: "Label" }),
+  shape: control.enum(["bar", "circle"], { default: "bar" }),
+  value: control.enum(["0", "25", "60", "100", "null"], { default: "60", label: "Value" }),
+  tone: control.enum(["accent", "neutral", "info", "success", "warning", "danger"], { default: "accent", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  showValue: control.boolean({ default: true, label: "Progress.Value" }),
+};
+
+function ProgressPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; shape: string; value: string; tone: string; size: string; showValue: boolean }) =>
+    h(
+      "Progress.Root",
+      { value: p.value === "null" ? null : Number(p.value), tone: p.tone === "accent" ? undefined : p.tone, size: p.size === "md" ? undefined : p.size },
+      p.shape === "circle" ? h("Progress.Circle") : null,
+      h("Progress.Label", null, p.label),
+      p.showValue ? h("Progress.Value") : null,
+      p.shape === "bar" ? h("Progress.Track") : null,
+    );
+  return (
+    <Playground title="Progress" controls={PROGRESS_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Progress playground" items={[{ tree: tree(p), width: 300 }]} />}
+    </Playground>
+  );
+}
+
+const DESCRIPTION_LIST_CONTROLS = {
+  layout: control.enum(["row", "stacked"], { default: "row" }),
+  align: control.enum(["start", "end"], { default: "end" }),
+  dividers: control.boolean({ default: true }),
+};
+
+function DescriptionListPlayground({ version }: { version: string }) {
+  const tree = (p: { layout: string; align: string; dividers: boolean }) =>
+    transactionDetails({ layout: p.layout === "row" ? undefined : p.layout, align: p.align === "start" ? undefined : p.align, dividers: p.dividers || undefined });
+  return (
+    <Playground title="Description list" controls={DESCRIPTION_LIST_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Description list playground" items={[{ tree: tree(p), width: 380 }]} />}
+    </Playground>
+  );
+}
+
+const ENTITY_ICON_CONTROLS = {
+  type: control.enum(["card", "card-group", "account"], { default: "card" }),
+  variant: control.enum([...CARD_ARTS], { default: "virtual", as: "select", label: "Card art" }),
+  state: control.enum(["active", "paused", "disabled", "selected", "unselected"], { default: "active", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+};
+
+// Each type takes only some states; one it doesn't take falls back to its default.
+const ENTITY_STATES: Record<string, string[]> = { card: ["active", "paused"], "card-group": ["active", "disabled"], account: ["selected", "unselected"] };
+
+function EntityIconPlayground({ version }: { version: string }) {
+  const tree = (p: { type: string; variant: string; state: string; size: string }) => {
+    const states = ENTITY_STATES[p.type] ?? [];
+    return h("EntityIcon", {
+      type: p.type,
+      variant: p.type === "card" && p.variant !== "virtual" ? p.variant : undefined,
+      state: states.includes(p.state) && p.state !== states[0] ? p.state : undefined,
+      size: p.size === "md" ? undefined : p.size,
+    });
+  };
+  return (
+    <Playground title="Entity icon" controls={ENTITY_ICON_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Entity icon playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -1814,6 +2216,12 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   calendar: CalendarPlayground,
   "date-picker": DatePickerPlayground,
   "filter-pill": FilterPillPlayground,
+  separator: SeparatorPlayground,
+  spinner: SpinnerPlayground,
+  avatar: AvatarPlayground,
+  progress: ProgressPlayground,
+  "description-list": DescriptionListPlayground,
+  "entity-icon": EntityIconPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {
