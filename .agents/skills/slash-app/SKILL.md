@@ -33,9 +33,8 @@ type         typography-{group}-{variant}, family and weight included
              uppercase-{medium|small}  button-{large|medium|small}  link-default
              number-{medium|small|extra-small}  counter-default   (IBM Plex Mono)
              default app text: typography-body-regular; labels typography-caption-regular
-space        Tailwind's 4px step inside components: px-2 gap-1 h-8
-             named, for layout: p-general-{none 4xs 3xs 2xs xs sm md lg xl 2xl 3xl 4xl 5xl 6xl 7xl max}
-             gap-list-item-{tightest tight default loose loosest}  px-panel (12)  px-page (24)  p-content-normal
+space        Tailwind's 4px step, everywhere: px-2 gap-1 h-8; no named spacing
+             steps 0 0.5 1 1.5 2 2.5 3 4 5 6 8 10 12 16   page sides px-6 (24)  panel sides px-3 (12)
 size         size-icons-{xxs xs sm md m lg xl 2xl 3xl}   w-sidebar-width  w-sidebar-collapsed-width
              controls h-6 (sm) h-8 (md) h-10 (lg)
 radius       rounded-2xs 2  xs 4  sm 6  md 8  lg 10  xl 12  2xl 16  3xl 24  full   (Slash's rounded-border-radius-*)
@@ -80,7 +79,7 @@ A list with a detail panel and an approve action, in parts:
   <SidebarShell.Sidebar>…<SidebarShell.Item icon={Lightning} href="#" active count={3}>Action center</SidebarShell.Item>…</SidebarShell.Sidebar>
   <SidebarShell.Main>
     <PageHeader.Root bordered={false}><PageHeader.Title icon={Lightning}>Action center</PageHeader.Title></PageHeader.Root>
-    <Tabs.Root value={tab} onValueChange={setTab} className="px-page border-b border-neutral-normal-default">…</Tabs.Root>
+    <Tabs.Root value={tab} onValueChange={setTab} className="px-6 border-b border-neutral-normal-default">…</Tabs.Root>
     <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
     <Panel.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
       <Panel.Container><Panel.XClose /><Panel.Content>
@@ -101,9 +100,9 @@ A list with a detail panel and an approve action, in parts:
 - Never set a font size, line height, tracking, weight or family on its own: `text-sm`, `font-medium` and `leading-*` don't exist. Pick a `typography-*` style.
 - Never write a hex, an oklch() value, a palette variable (`--palette-*`) or Slash's raw palette classes (`bg-light-product-gold-100`). Use a semantic token; if none fits, ask before adding one.
 - A family means something: neutral for most UI, accent (gold) for the brand and what's picked, info, success, warning and danger for states.
-- Pass variants as props. `className` is for layout (`ml-auto`, `w-60`, `px-page`), never colors, heights or text styles on a component.
+- Pass variants as props. `className` is for layout (`ml-auto`, `w-60`, `px-6`), never colors, heights or text styles on a component.
 - For a dark page or area, put `data-theme="dark"` on it; the same classes flip. `dark:` follows it, not the OS.
-- Use the 4px step inside components and the named spacing between things.
+- Space everything with Tailwind's 4px step, from the scale on the Spacing page.
 - Icons: Phosphor, regular weight (fill for a current or selected state), `size-icons-md` beside body text.
 - Sentence case everywhere.
 

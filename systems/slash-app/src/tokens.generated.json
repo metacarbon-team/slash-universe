@@ -19877,7 +19877,7 @@
   {
     "id": "space.scale.0",
     "type": "dimension",
-    "description": null,
+    "description": "No space.",
     "aliasOf": null,
     "css": "0px",
     "oklch": null,
@@ -19892,26 +19892,9 @@
     "themes": {}
   },
   {
-    "id": "space.scale.1",
-    "type": "dimension",
-    "description": null,
-    "aliasOf": null,
-    "css": "1px",
-    "oklch": null,
-    "value": {
-      "value": 1,
-      "unit": "px"
-    },
-    "cssVar": null,
-    "utility": "p-0.25 · gap-0.25",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/scale/1",
-    "themes": {}
-  },
-  {
     "id": "space.scale.2",
     "type": "dimension",
-    "description": null,
+    "description": "Hairline gaps, inside a tag or a counter.",
     "aliasOf": null,
     "css": "2px",
     "oklch": null,
@@ -19928,7 +19911,7 @@
   {
     "id": "space.scale.4",
     "type": "dimension",
-    "description": null,
+    "description": "Icon to label in small controls, gaps between nav items.",
     "aliasOf": null,
     "css": "4px",
     "oklch": null,
@@ -19945,7 +19928,7 @@
   {
     "id": "space.scale.6",
     "type": "dimension",
-    "description": null,
+    "description": "Icon to label, gaps inside a field's slots.",
     "aliasOf": null,
     "css": "6px",
     "oklch": null,
@@ -19962,7 +19945,7 @@
   {
     "id": "space.scale.8",
     "type": "dimension",
-    "description": null,
+    "description": "Gaps in a row of controls, button padding, dense lists.",
     "aliasOf": null,
     "css": "8px",
     "oklch": null,
@@ -19979,7 +19962,7 @@
   {
     "id": "space.scale.10",
     "type": "dimension",
-    "description": null,
+    "description": "Tag padding at medium, small gaps between groups.",
     "aliasOf": null,
     "css": "10px",
     "oklch": null,
@@ -19996,7 +19979,7 @@
   {
     "id": "space.scale.12",
     "type": "dimension",
-    "description": null,
+    "description": "Side padding of a panel's header, body and footer; padding inside a card; gaps in most lists.",
     "aliasOf": null,
     "css": "12px",
     "oklch": null,
@@ -20011,26 +19994,9 @@
     "themes": {}
   },
   {
-    "id": "space.scale.14",
-    "type": "dimension",
-    "description": null,
-    "aliasOf": null,
-    "css": "14px",
-    "oklch": null,
-    "value": {
-      "value": 14,
-      "unit": "px"
-    },
-    "cssVar": null,
-    "utility": "p-3.5 · gap-3.5",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/scale/14",
-    "themes": {}
-  },
-  {
     "id": "space.scale.16",
     "type": "dimension",
-    "description": null,
+    "description": "Table cell padding, gaps between form fields.",
     "aliasOf": null,
     "css": "16px",
     "oklch": null,
@@ -20047,7 +20013,7 @@
   {
     "id": "space.scale.20",
     "type": "dimension",
-    "description": null,
+    "description": "Gaps between sections inside a panel.",
     "aliasOf": null,
     "css": "20px",
     "oklch": null,
@@ -20064,7 +20030,7 @@
   {
     "id": "space.scale.24",
     "type": "dimension",
-    "description": null,
+    "description": "Side padding of a page, padding around a page's content, gaps between page sections.",
     "aliasOf": null,
     "css": "24px",
     "oklch": null,
@@ -20079,26 +20045,9 @@
     "themes": {}
   },
   {
-    "id": "space.scale.28",
-    "type": "dimension",
-    "description": null,
-    "aliasOf": null,
-    "css": "28px",
-    "oklch": null,
-    "value": {
-      "value": 28,
-      "unit": "px"
-    },
-    "cssVar": null,
-    "utility": "p-7 · gap-7",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/scale/28",
-    "themes": {}
-  },
-  {
     "id": "space.scale.32",
     "type": "dimension",
-    "description": null,
+    "description": "Space above a page heading.",
     "aliasOf": null,
     "css": "32px",
     "oklch": null,
@@ -20113,26 +20062,9 @@
     "themes": {}
   },
   {
-    "id": "space.scale.36",
-    "type": "dimension",
-    "description": null,
-    "aliasOf": null,
-    "css": "36px",
-    "oklch": null,
-    "value": {
-      "value": 36,
-      "unit": "px"
-    },
-    "cssVar": null,
-    "utility": "p-9 · gap-9",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/scale/36",
-    "themes": {}
-  },
-  {
     "id": "space.scale.40",
     "type": "dimension",
-    "description": null,
+    "description": "Larger section gaps.",
     "aliasOf": null,
     "css": "40px",
     "oklch": null,
@@ -20149,7 +20081,7 @@
   {
     "id": "space.scale.48",
     "type": "dimension",
-    "description": null,
+    "description": "Space between major page sections.",
     "aliasOf": null,
     "css": "48px",
     "oklch": null,
@@ -20164,26 +20096,9 @@
     "themes": {}
   },
   {
-    "id": "space.scale.56",
-    "type": "dimension",
-    "description": null,
-    "aliasOf": null,
-    "css": "56px",
-    "oklch": null,
-    "value": {
-      "value": 56,
-      "unit": "px"
-    },
-    "cssVar": null,
-    "utility": "p-14 · gap-14",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/scale/56",
-    "themes": {}
-  },
-  {
     "id": "space.scale.64",
     "type": "dimension",
-    "description": null,
+    "description": "Empty states.",
     "aliasOf": null,
     "css": "64px",
     "oklch": null,
@@ -20195,414 +20110,6 @@
     "utility": "p-16 · gap-16",
     "palette": false,
     "source": "manifest/tokens/space.tokens.json#/space/scale/64",
-    "themes": {}
-  },
-  {
-    "id": "space.general.none",
-    "type": "dimension",
-    "description": "No space.",
-    "aliasOf": "space.scale.0",
-    "css": "0px",
-    "oklch": null,
-    "value": {
-      "value": 0,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-none",
-    "utility": "p-general-none · gap-general-none",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/none",
-    "themes": {}
-  },
-  {
-    "id": "space.general.4xs",
-    "type": "dimension",
-    "description": "Hairline gaps, inside a tag or a counter.",
-    "aliasOf": "space.scale.2",
-    "css": "2px",
-    "oklch": null,
-    "value": {
-      "value": 2,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-4xs",
-    "utility": "p-general-4xs · gap-general-4xs",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/4xs",
-    "themes": {}
-  },
-  {
-    "id": "space.general.3xs",
-    "type": "dimension",
-    "description": "Icon to label in small controls, gaps between nav items.",
-    "aliasOf": "space.scale.4",
-    "css": "4px",
-    "oklch": null,
-    "value": {
-      "value": 4,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-3xs",
-    "utility": "p-general-3xs · gap-general-3xs",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/3xs",
-    "themes": {}
-  },
-  {
-    "id": "space.general.2xs",
-    "type": "dimension",
-    "description": "Icon to label, gaps inside a field's slots.",
-    "aliasOf": "space.scale.6",
-    "css": "6px",
-    "oklch": null,
-    "value": {
-      "value": 6,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-2xs",
-    "utility": "p-general-2xs · gap-general-2xs",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/2xs",
-    "themes": {}
-  },
-  {
-    "id": "space.general.xs",
-    "type": "dimension",
-    "description": "Gaps in a row of controls, button padding.",
-    "aliasOf": "space.scale.8",
-    "css": "8px",
-    "oklch": null,
-    "value": {
-      "value": 8,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-xs",
-    "utility": "p-general-xs · gap-general-xs",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/xs",
-    "themes": {}
-  },
-  {
-    "id": "space.general.sm",
-    "type": "dimension",
-    "description": "Tag padding at medium, small gaps between groups.",
-    "aliasOf": "space.scale.10",
-    "css": "10px",
-    "oklch": null,
-    "value": {
-      "value": 10,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-sm",
-    "utility": "p-general-sm · gap-general-sm",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/sm",
-    "themes": {}
-  },
-  {
-    "id": "space.general.md",
-    "type": "dimension",
-    "description": "Padding inside a sidebar section or a card.",
-    "aliasOf": "space.scale.12",
-    "css": "12px",
-    "oklch": null,
-    "value": {
-      "value": 12,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-md",
-    "utility": "p-general-md · gap-general-md",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/md",
-    "themes": {}
-  },
-  {
-    "id": "space.general.lg",
-    "type": "dimension",
-    "description": "Table cell padding, gaps between form fields.",
-    "aliasOf": "space.scale.16",
-    "css": "16px",
-    "oklch": null,
-    "value": {
-      "value": 16,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-lg",
-    "utility": "p-general-lg · gap-general-lg",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/lg",
-    "themes": {}
-  },
-  {
-    "id": "space.general.xl",
-    "type": "dimension",
-    "description": "Gaps between sections inside a panel.",
-    "aliasOf": "space.scale.20",
-    "css": "20px",
-    "oklch": null,
-    "value": {
-      "value": 20,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-xl",
-    "utility": "p-general-xl · gap-general-xl",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/xl",
-    "themes": {}
-  },
-  {
-    "id": "space.general.2xl",
-    "type": "dimension",
-    "description": "Page padding, gaps between page sections.",
-    "aliasOf": "space.scale.24",
-    "css": "24px",
-    "oklch": null,
-    "value": {
-      "value": 24,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-2xl",
-    "utility": "p-general-2xl · gap-general-2xl",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/2xl",
-    "themes": {}
-  },
-  {
-    "id": "space.general.3xl",
-    "type": "dimension",
-    "description": "Space above a page heading.",
-    "aliasOf": "space.scale.32",
-    "css": "32px",
-    "oklch": null,
-    "value": {
-      "value": 32,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-3xl",
-    "utility": "p-general-3xl · gap-general-3xl",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/3xl",
-    "themes": {}
-  },
-  {
-    "id": "space.general.4xl",
-    "type": "dimension",
-    "description": "Larger section gaps.",
-    "aliasOf": "space.scale.36",
-    "css": "36px",
-    "oklch": null,
-    "value": {
-      "value": 36,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-4xl",
-    "utility": "p-general-4xl · gap-general-4xl",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/4xl",
-    "themes": {}
-  },
-  {
-    "id": "space.general.5xl",
-    "type": "dimension",
-    "description": "Larger section gaps.",
-    "aliasOf": "space.scale.40",
-    "css": "40px",
-    "oklch": null,
-    "value": {
-      "value": 40,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-5xl",
-    "utility": "p-general-5xl · gap-general-5xl",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/5xl",
-    "themes": {}
-  },
-  {
-    "id": "space.general.6xl",
-    "type": "dimension",
-    "description": "Space between major page sections.",
-    "aliasOf": "space.scale.48",
-    "css": "48px",
-    "oklch": null,
-    "value": {
-      "value": 48,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-6xl",
-    "utility": "p-general-6xl · gap-general-6xl",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/6xl",
-    "themes": {}
-  },
-  {
-    "id": "space.general.7xl",
-    "type": "dimension",
-    "description": "Space between major page sections.",
-    "aliasOf": "space.scale.56",
-    "css": "56px",
-    "oklch": null,
-    "value": {
-      "value": 56,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-7xl",
-    "utility": "p-general-7xl · gap-general-7xl",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/7xl",
-    "themes": {}
-  },
-  {
-    "id": "space.general.max",
-    "type": "dimension",
-    "description": "Empty states and splash moments.",
-    "aliasOf": "space.scale.64",
-    "css": "64px",
-    "oklch": null,
-    "value": {
-      "value": 64,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-general-max",
-    "utility": "p-general-max · gap-general-max",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/general/max",
-    "themes": {}
-  },
-  {
-    "id": "space.list-item.tightest",
-    "type": "dimension",
-    "description": "Nav items in the sidebar.",
-    "aliasOf": "space.scale.4",
-    "css": "4px",
-    "oklch": null,
-    "value": {
-      "value": 4,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-list-item-tightest",
-    "utility": "p-list-item-tightest · gap-list-item-tightest",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/list-item/tightest",
-    "themes": {}
-  },
-  {
-    "id": "space.list-item.tight",
-    "type": "dimension",
-    "description": "Dense lists.",
-    "aliasOf": "space.scale.8",
-    "css": "8px",
-    "oklch": null,
-    "value": {
-      "value": 8,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-list-item-tight",
-    "utility": "p-list-item-tight · gap-list-item-tight",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/list-item/tight",
-    "themes": {}
-  },
-  {
-    "id": "space.list-item.default",
-    "type": "dimension",
-    "description": "Most lists.",
-    "aliasOf": "space.scale.12",
-    "css": "12px",
-    "oklch": null,
-    "value": {
-      "value": 12,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-list-item-default",
-    "utility": "p-list-item-default · gap-list-item-default",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/list-item/default",
-    "themes": {}
-  },
-  {
-    "id": "space.list-item.loose",
-    "type": "dimension",
-    "description": "Lists of cards.",
-    "aliasOf": "space.scale.16",
-    "css": "16px",
-    "oklch": null,
-    "value": {
-      "value": 16,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-list-item-loose",
-    "utility": "p-list-item-loose · gap-list-item-loose",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/list-item/loose",
-    "themes": {}
-  },
-  {
-    "id": "space.list-item.loosest",
-    "type": "dimension",
-    "description": "Lists of large cards.",
-    "aliasOf": "space.scale.20",
-    "css": "20px",
-    "oklch": null,
-    "value": {
-      "value": 20,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-list-item-loosest",
-    "utility": "p-list-item-loosest · gap-list-item-loosest",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/list-item/loosest",
-    "themes": {}
-  },
-  {
-    "id": "space.content.normal",
-    "type": "dimension",
-    "description": "Padding around a page's content: p-content-normal.",
-    "aliasOf": "space.scale.24",
-    "css": "24px",
-    "oklch": null,
-    "value": {
-      "value": 24,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-content-normal",
-    "utility": "p-content-normal · gap-content-normal",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/content/normal",
-    "themes": {}
-  },
-  {
-    "id": "space.panel",
-    "type": "dimension",
-    "description": "Side padding of a panel's header, body and footer: px-panel. 12px since Slash's DES-734.",
-    "aliasOf": "space.scale.12",
-    "css": "12px",
-    "oklch": null,
-    "value": {
-      "value": 12,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-panel",
-    "utility": "p-panel · gap-panel",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/panel",
-    "themes": {}
-  },
-  {
-    "id": "space.page",
-    "type": "dimension",
-    "description": "Side padding of a page: px-page.",
-    "aliasOf": "space.scale.24",
-    "css": "24px",
-    "oklch": null,
-    "value": {
-      "value": 24,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-page",
-    "utility": "p-page · gap-page",
-    "palette": false,
-    "source": "manifest/tokens/space.tokens.json#/space/page",
     "themes": {}
   },
   {

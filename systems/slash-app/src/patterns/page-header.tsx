@@ -18,12 +18,12 @@ import { tv, type VariantProps } from "../lib/tv";
 
 export const pageHeaderStyles = tv({
   slots: {
-    root: "flex flex-row flex-wrap items-center justify-between gap-2 px-page py-4",
+    root: "flex flex-row flex-wrap items-center justify-between gap-2 px-6 py-4",
     title: "flex min-w-0 items-center gap-1.5 text-neutral-normal-active",
     icon: "flex size-6 shrink-0 items-center justify-center rounded-sm bg-neutral-prominent-hover [&_svg]:size-icons-md [&_svg]:fill-icon-neutral-normal-active",
     heading: "min-w-0 truncate",
     actions: "flex flex-row items-center gap-2",
-    toolbar: "flex flex-col gap-2 border-b border-neutral-normal-default px-page py-3 md:flex-row md:items-center md:justify-between",
+    toolbar: "flex flex-col gap-2 border-b border-neutral-normal-default px-6 py-3 md:flex-row md:items-center md:justify-between",
     filters: "flex flex-wrap items-center gap-2",
     right: "flex items-center gap-2",
   },

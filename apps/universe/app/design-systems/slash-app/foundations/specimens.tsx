@@ -358,16 +358,13 @@ function SpaceSpecimen() {
   return (
     <Part id="tokens" title="Tokens">
       <div className="flex flex-col gap-6">
-        <Group title="The 4px step" description="Tailwind's own, as Slash's components use it: p-4 is 16px.">
+        <Group title="The 4px step" description="Tailwind's own, for every padding, gap and margin: p-4 is 16px.">
           <TokenTable label="Spacing unit" rows={unit ? [{ ...plainRow(unit, <Slot />), utility: unit.cssVar ?? undefined }] : []} />
         </Group>
-        <Group title="General" description="Slash's t-shirt scale, for layout between things.">
-          <TokenTable label="General spacing" rows={under("space.general").map((t) => plainRow(t, bar(t)))} />
-        </Group>
-        <Group title="List items, content, panel and page">
+        <Group title="Scale" description="The steps to stick to. The same number works with every spacing utility: p-4, gap-4, mt-4, px-4.">
           <TokenTable
-            label="Other named spacing"
-            rows={[...under("space.list-item"), ...under("space.content"), ...under("space.panel"), ...under("space.page")].map((t) => plainRow(t, bar(t)))}
+            label="Spacing scale"
+            rows={under("space.scale").map((t) => ({ ...plainRow(t, bar(t)), utility: `p-${px(t) / 4}`, use: t.description ?? "None." }))}
           />
         </Group>
       </div>

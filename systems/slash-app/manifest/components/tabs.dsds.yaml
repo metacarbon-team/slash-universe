@@ -154,7 +154,7 @@ entries:
               - to: tabs#views-not-filters
             statement: "Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value."
           - level: should
-            statement: "For page tabs, give Tabs.Root `className=\"px-page border-b border-neutral-normal-default\"`."
+            statement: "For page tabs, give Tabs.Root `className=\"px-6 border-b border-neutral-normal-default\"`."
     uses:
       - to: tag
       - to: typography.body.medium

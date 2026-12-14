@@ -177,7 +177,7 @@ entries:
             statement: "Leave places for components as parts or slots, like `PageHeader.Actions` for Buttons or Toolbar's `right`. Don't build a Button or an Input inside the pattern."
           - id: layout-tokens
             level: must
-            statement: "Lay it out with Slash's named spacing, like `px-page`, `px-panel` and `p-general-md`, and its tokens. Use Tailwind's 4px step only inside a part."
+            statement: "Lay it out with Tailwind's 4px step, from the spacing scale: `px-6` for a page's sides, `px-3` for a panel's, and the system's tokens for everything else."
           - id: adjustable
             level: must
             statement: "Accept `className` and `children` on every part. `className` is for layout, like a width."
@@ -299,7 +299,7 @@ entries:
     uses:
       - to: page-header
       - to: sidebar-shell
-      - to: space.page
+      - to: space.unit
     refs:
       - href: ../../../../.agents/skills/slash-app/SKILL.md
         rel: relates-to

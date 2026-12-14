@@ -126,4 +126,4 @@ entries:
       - to: color.bg.neutral.subtle.default
       - to: shadow.lg
       - to: radius.xl
-      - to: space.panel
+      - to: space.unit

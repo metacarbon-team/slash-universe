@@ -25,7 +25,7 @@ entries:
         title: Anatomy
         items:
           - term: root
-            definition: "PageHeader.Root: the title row, page padding (24px), 16px top and bottom, a rule under it unless `bordered={false}`, like when tabs follow."
+            definition: "PageHeader.Root: the title row, page padding (24px, `px-6`), 16px top and bottom, a rule under it unless `bordered={false}`, like when tabs follow."
           - term: title
             definition: "PageHeader.Title: a 24px tile with the page's icon, and the page's h1. Title medium by default; small is body medium, large is h3 semibold."
           - term: actions
@@ -57,7 +57,7 @@ entries:
       - to: button
       - to: tabs
       - to: input
-      - to: space.page
+      - to: space.unit
       - to: typography.title.medium
     refs:
       - href: ../../src/patterns/page-header.tsx

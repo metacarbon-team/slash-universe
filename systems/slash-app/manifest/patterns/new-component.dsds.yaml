@@ -192,8 +192,7 @@ entries:
               a corner radius                     rounded-{2xs xs sm md lg xl}                     4px is rounded-xs
               a shadow                            shadow-{sm md lg}
               an icon                             a Phosphor icon, size-icons-{xs sm md}
-              spacing inside a component          Tailwind's 4px step                              px-2 gap-1 h-8
-              spacing between things              p-general-*, gap-list-item-*, px-panel, px-page
+              spacing                             Tailwind's 4px step, from the scale              px-2 gap-1 h-8
               keyboard focus                      focusRing from src/lib/styles.ts
               ```
         items:

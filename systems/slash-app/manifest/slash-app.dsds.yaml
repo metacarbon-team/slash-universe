@@ -38,7 +38,7 @@ entries:
           - level: must
             statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.
           - level: must
-            statement: Use Tailwind's 4px step inside components and Slash's named spacing (`p-general-md`, `px-panel`) for layout.
+            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.
     refs:
       - href: https://designsystemdocspec.org
         rel: relates-to
