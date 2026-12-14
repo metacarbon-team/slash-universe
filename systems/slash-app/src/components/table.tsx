@@ -2,7 +2,7 @@
 
 // Table: records in rows, as Slash's table views show them: 56px rows (40px compact) on the
 // surface, a caption-medium header with a rule under it, and a row fill on hover. A row with an
-// onClick opens something, like a detail panel; selected marks the one that's open.
+// onClick opens something, like a drawer of details; selected marks the one that's open.
 //
 //   <Table.Root aria-label="Requests">
 //     <Table.Header>
@@ -102,7 +102,7 @@ function Body({ className, children }: { className?: string; children: ReactNode
 export type TableRowProps = Omit<ComponentPropsWithoutRef<"tr">, "onClick"> & {
   /** Opens the row's record. Makes the row a target: pointer, Enter and Space, a focus ring. */
   onClick?: () => void;
-  /** The row whose record is open, like in a detail panel. */
+  /** The row whose record is open, like in a drawer of details. */
   selected?: boolean;
 };
 

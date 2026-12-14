@@ -121,7 +121,7 @@ const BUCKETS: Array<{ key: string; title: string; description?: string }> = [
   { key: "warning", title: "Warning" },
   { key: "danger", title: "Danger" },
   { key: "interactive", title: "Interactive", description: "Transparent washes, clear until hovered or pressed, for rows and ghost controls over any surface." },
-  { key: "overlay", title: "Overlays and blanket", description: "White (normal) or black (reversed) washes over content, and the scrim behind a panel." },
+  { key: "overlay", title: "Overlays and blanket", description: "White (normal) or black (reversed) washes over content, and the scrim behind a drawer or dialog." },
   { key: "transparent", title: "Translucent", description: "Edges over images or color." },
   { key: "link", title: "Links" },
   { key: "button", title: "Solid buttons", description: "The CTA and destructive buttons' own fills, text and edges." },

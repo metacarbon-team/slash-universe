@@ -34,12 +34,12 @@ type         typography-{group}-{variant}, family and weight included
              number-{medium|small|extra-small}  counter-default   (IBM Plex Mono)
              default app text: typography-body-regular; labels typography-caption-regular
 space        Tailwind's 4px step, everywhere: px-2 gap-1 h-8; no named spacing
-             steps 0 0.5 1 1.5 2 2.5 3 4 5 6 8 10 12 16   page sides px-6 (24)  panel sides px-3 (12)
+             steps 0 0.5 1 1.5 2 2.5 3 4 5 6 8 10 12 16   page sides px-6 (24)  drawer sides px-3 (12)
 size         size-icons-{xxs xs sm md m lg xl 2xl 3xl}   w-sidebar-width  w-sidebar-collapsed-width
              controls h-6 (sm) h-8 (md) h-10 (lg)
 radius       rounded-2xs 2  xs 4  sm 6  md 8  lg 10  xl 12  2xl 16  3xl 24  full   (Slash's rounded-border-radius-*)
 shadow       shadow-sm md lg xl 2xl  shadow-inner-sm  shadow-cta-{neutral|destructive}-{default|pressed|active}
-motion       transition-colors duration-100 ease-out hover:transition-none; panels duration-200 ease-in-out
+motion       transition-colors duration-100 ease-out hover:transition-none; drawers duration-200 ease-in-out
 ```
 
 ## Components and patterns
@@ -66,28 +66,28 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
-overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
-            Header / Title / Description / Body / Footer / Close
+overlay     Drawer.Root (placement right · left; open) / Trigger / Container / XClose / Content /
+            Header / Title / Description / Body / Footer / Close; a side panel for one record
 helpers     cn() and tv() for a prototype's own pieces
 ```
 
-A list with a detail panel and an approve action, in parts:
+A list with a detail drawer and an approve action, in parts:
 
 ```tsx
 <main className="flex flex-col">
   <h1 className="typography-h3-semibold text-neutral-prominent-default px-6 py-4">Action center</h1>
   <Tabs.Root value={tab} onValueChange={setTab} className="px-6 border-b border-neutral-normal-default">…</Tabs.Root>
   <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
-  <Panel.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
-    <Panel.Container><Panel.XClose /><Panel.Content>
-      <Panel.Header><Panel.Title>{request.title}</Panel.Title></Panel.Header>
-      <Panel.Body>…</Panel.Body>
-      <Panel.Footer>
-        <Panel.Close><Button variant="solid-destructive-subtle">Reject</Button></Panel.Close>
+  <Drawer.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
+    <Drawer.Container><Drawer.XClose /><Drawer.Content>
+      <Drawer.Header><Drawer.Title>{request.title}</Drawer.Title></Drawer.Header>
+      <Drawer.Body>…</Drawer.Body>
+      <Drawer.Footer>
+        <Drawer.Close><Button variant="solid-destructive-subtle">Reject</Button></Drawer.Close>
         <Button variant="solid-cta" onClick={approve}><Button.Icon icon={Check} />Approve</Button>
-      </Panel.Footer>
-    </Panel.Content></Panel.Container>
-  </Panel.Root>
+      </Drawer.Footer>
+    </Drawer.Content></Drawer.Container>
+  </Drawer.Root>
 </main>
 ```
 

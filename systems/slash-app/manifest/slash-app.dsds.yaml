@@ -89,7 +89,7 @@ refs:
   - href: ./components/input.dsds.yaml
     rel: file
     role: component
-  - href: ./components/panel.dsds.yaml
+  - href: ./components/drawer.dsds.yaml
     rel: file
     role: component
   - href: ./components/select.dsds.yaml

@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: table
     name: Table
-    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel.
+    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Drawer.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -118,7 +118,7 @@ entries:
         items:
           - id: one-action-per-row
             level: should
-            statement: Let a click on a row open its record, in a Panel beside the list, and keep the row selected while it's open.
+            statement: Let a click on a row open its record, in a Drawer beside the list, and keep the row selected while it's open.
           - level: should
             statement: Put the record's name in the first column, with a second line in the subtle color when it helps.
           - level: should

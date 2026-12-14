@@ -16,7 +16,7 @@ type Canvas = {
   description: string;
   items: FrameItem[];
   layout?: "row" | "fill";
-  /** For things that open over the canvas, like a select's list or a panel. */
+  /** For things that open over the canvas, like a select's list or a drawer. */
   minHeight?: number;
 };
 
@@ -72,7 +72,7 @@ const ICON_BUTTON: Canvas[] = [
   {
     id: "variants",
     title: "Variants",
-    description: "Ghost by default, for actions in rows and toolbars; solid where it needs an edge, like the close button beside a panel.",
+    description: "Ghost by default, for actions in rows and toolbars; solid where it needs an edge, like the close button beside a drawer.",
     items: [
       { caption: "ghost-neutral", tree: h("IconButton", { icon: icon("DotsThree"), label: "More actions" }) },
       { caption: "solid-neutral", tree: h("IconButton", { icon: icon("X"), label: "Close", variant: "solid-neutral" }) },
@@ -155,7 +155,7 @@ const INPUT: Canvas[] = [
   {
     id: "sizes",
     title: "Sizes",
-    description: "Regular, 40px, in forms and panels; small in a toolbar; extra small inline in a row.",
+    description: "Regular, 40px, in forms and drawers; small in a toolbar; extra small inline in a row.",
     items: (["regular", "sm", "xs"] as const).map((size) => ({
       caption: size,
       width: 220,
@@ -224,7 +224,7 @@ const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled =
 
 const TABS: Canvas[] = [
   { id: "default", title: "Page tabs", description: "Medium, under a page header, with counts that need attention in accent. The underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ className: "border-b border-neutral-normal-default" }) }] },
-  { id: "sizes", title: "Small", description: "Inside a panel or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
+  { id: "sizes", title: "Small", description: "Inside a drawer or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
   { id: "tones", title: "Boldest underline, and a disabled tab", description: "The darkest neutral for the underline.", layout: "fill", items: [{ tree: tabs({ tone: "boldest" }, false, true) }] },
 ];
 
@@ -264,21 +264,21 @@ const TABLE: Canvas[] = [
   { id: "empty", title: "Empty", description: "Why it's empty, and what shows up here.", layout: "fill", items: [{ tree: table({}, { empty: true }) }] },
 ];
 
-const panel = (placement: string, title: string) =>
+const drawer = (placement: string, title: string) =>
   h(
-    "Panel.Root",
-    { placement },
-    h("Panel.Trigger", null, h("Button", { variant: "solid-neutral" }, "Open the panel")),
+    "Drawer.Root",
+    placement === "right" ? null : { placement },
+    h("Drawer.Trigger", null, h("Button", { variant: "solid-neutral" }, "Open the drawer")),
     h(
-      "Panel.Container",
+      "Drawer.Container",
       null,
-      h("Panel.XClose"),
+      h("Drawer.XClose"),
       h(
-        "Panel.Content",
+        "Drawer.Content",
         null,
-        h("Panel.Header", null, h("Panel.Title", null, title), h("Panel.Description", null, "Card request · requested by Maya Chen")),
+        h("Drawer.Header", null, h("Drawer.Title", null, title), h("Drawer.Description", null, "Card request · requested by Maya Chen")),
         h(
-          "Panel.Body",
+          "Drawer.Body",
           null,
           h("div", { style: { display: "flex", flexDirection: "column", gap: 16 } },
             h("div", { className: "typography-caption-regular text-neutral-subtle-default" }, "Amount"),
@@ -286,14 +286,14 @@ const panel = (placement: string, title: string) =>
             h("Input.Root", null, h("Input.Label", null, "Note to Maya"), h("Input.Field", { placeholder: "Optional" })),
           ),
         ),
-        h("Panel.Footer", null, h("Panel.Close", null, h("Button", { variant: "solid-destructive-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
+        h("Drawer.Footer", null, h("Drawer.Close", null, h("Button", { variant: "solid-destructive-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
       ),
     ),
   );
 
-const PANEL: Canvas[] = [
-  { id: "right", title: "From the right", description: "The default, for a record's details beside its list. Open it; Esc or the button beside it closes it.", minHeight: 480, items: [{ caption: "right", tree: panel("right", "New card for Maya Chen") }] },
-  { id: "center", title: "In the center", description: "Like a dialog, for a task of its own.", minHeight: 480, items: [{ caption: "center", tree: panel("center", "New card for Maya Chen") }] },
+const DRAWER: Canvas[] = [
+  { id: "right", title: "From the right", description: "The default, for a record's details beside its list. Open it; Esc or the button beside it closes it.", minHeight: 480, items: [{ caption: "right", tree: drawer("right", "New card for Maya Chen") }] },
+  { id: "left", title: "From the left", description: "The close button sits on the card's page side.", minHeight: 480, items: [{ caption: "left", tree: drawer("left", "New card for Maya Chen") }] },
 ];
 
 const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
@@ -380,7 +380,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   select: SELECT,
   tabs: TABS,
   table: TABLE,
-  panel: PANEL,
+  drawer: DRAWER,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -574,16 +574,16 @@ function TablePlayground({ version }: { version: string }) {
   );
 }
 
-const PANEL_CONTROLS = {
-  placement: control.enum(["right", "left", "center"], { default: "right" }),
+const DRAWER_CONTROLS = {
+  placement: control.enum(["right", "left"], { default: "right" }),
   title: control.text("New card for Maya Chen", { label: "Title" }),
 };
 
-function PanelPlayground({ version }: { version: string }) {
-  const tree = (p: { placement: string; title: string }) => panel(p.placement, p.title);
+function DrawerPlayground({ version }: { version: string }) {
+  const tree = (p: { placement: string; title: string }) => drawer(p.placement, p.title);
   return (
-    <Playground title="Panel" controls={PANEL_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Panel playground" items={[{ tree: tree(p) }]} minHeight={480} />}
+    <Playground title="Drawer" controls={DRAWER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Drawer playground" items={[{ tree: tree(p) }]} minHeight={480} />}
     </Playground>
   );
 }
@@ -619,7 +619,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   select: SelectPlayground,
   tabs: TabsPlayground,
   table: TablePlayground,
-  panel: PanelPlayground,
+  drawer: DrawerPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

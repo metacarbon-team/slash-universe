@@ -85,7 +85,7 @@ entries:
         traitType: variant
         id: fullWidth
         name: Full width
-        description: Fills its container, like in a narrow panel.
+        description: Fills its container, like in a narrow drawer.
       - kind: boolean
         traitType: variant
         id: cutoffLeft
@@ -200,7 +200,7 @@ entries:
           - level: should
             statement: Label with the result, like "Approve" or "Reject request", not "OK" or "Submit".
           - level: should
-            statement: Put the main action last in a group, at the end of a row or a panel's footer.
+            statement: Put the main action last in a group, at the end of a row or a drawer's or dialog's footer.
           - level: must-not
             statement: Use a destructive variant for something that can be undone.
           - level: should

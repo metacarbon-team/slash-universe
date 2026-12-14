@@ -30,7 +30,7 @@
   {
     "id": "color.bg.surface.neutral",
     "type": "color",
-    "description": "The main surface: the page, panels, tables and cards. White in light.",
+    "description": "The main surface: the page, tables and cards. White in light.",
     "aliasOf": "neutral.000",
     "css": "#ffffff",
     "oklch": "oklch(1 0 263.28)",
@@ -4336,7 +4336,7 @@
   {
     "id": "color.bg.blanket",
     "type": "color",
-    "description": "The scrim behind a panel or dialog.",
+    "description": "The scrim behind a drawer or dialog.",
     "aliasOf": "alpha-black.30",
     "css": "#332d214d",
     "oklch": "oklch(0.2998 0.022 84.44 / 0.3)",
@@ -12022,7 +12022,7 @@
   {
     "id": "motion.duration.base",
     "type": "duration",
-    "description": "Panels, the backdrop and the sidebar.",
+    "description": "Drawers, dialogs, the backdrop and the sidebar.",
     "aliasOf": null,
     "css": "200ms",
     "oklch": null,
@@ -12077,7 +12077,7 @@
   {
     "id": "motion.easing.in-out",
     "type": "cubicBezier",
-    "description": "Panels sliding in and out: ease-in-out.",
+    "description": "Drawers sliding in and out: ease-in-out.",
     "aliasOf": null,
     "css": "cubic-bezier(0.4, 0, 0.2, 1)",
     "oklch": null,
@@ -16244,7 +16244,7 @@
   {
     "id": "radius.xl",
     "type": "dimension",
-    "description": "Panels and dialogs.",
+    "description": "Drawers and dialogs.",
     "aliasOf": null,
     "css": "12px",
     "oklch": null,
@@ -16394,7 +16394,7 @@
   {
     "id": "shadow.lg",
     "type": "shadow",
-    "description": "Panels, menus and popovers.",
+    "description": "Drawers, menus and popovers.",
     "aliasOf": null,
     "css": "0px 10px 20px -4px #15140f1a",
     "oklch": null,
@@ -17179,7 +17179,7 @@
   {
     "id": "space.scale.12",
     "type": "dimension",
-    "description": "Side padding of a panel's header, body and footer; padding inside a card; gaps in most lists.",
+    "description": "Side padding of a drawer's or dialog's header, body and footer; padding inside a card; gaps in most lists.",
     "aliasOf": null,
     "css": "12px",
     "oklch": null,
@@ -17213,7 +17213,7 @@
   {
     "id": "space.scale.20",
     "type": "dimension",
-    "description": "Gaps between sections inside a panel.",
+    "description": "Gaps between sections inside a drawer.",
     "aliasOf": null,
     "css": "20px",
     "oklch": null,
@@ -18361,7 +18361,7 @@
   {
     "id": "typography.number.medium",
     "type": "typography",
-    "description": "Amounts in a table or a detail panel. 14 / 20.",
+    "description": "Amounts in a table or a drawer. 14 / 20.",
     "aliasOf": null,
     "css": "14px / 20px 400 \"IBM Plex Mono\", ui-monospace, monospace",
     "oklch": null,

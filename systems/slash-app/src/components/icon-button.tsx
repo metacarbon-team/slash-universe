@@ -6,8 +6,8 @@
 //
 //   <IconButton icon={DotsThree} label="More actions" variant="ghost-neutral" />
 //
-// To make it another component's trigger, render it there; its ref and props reach the button:
-//   <Panel.Close render={<IconButton icon={X} label="Close" />} />
+// To make it another component's trigger, make it the trigger's child; its ref and props reach the button:
+//   <Drawer.Close><IconButton icon={X} label="Close" /></Drawer.Close>
 
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
