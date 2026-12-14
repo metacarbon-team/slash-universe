@@ -61,6 +61,9 @@ display     Badge (type filled · outlined · counter; color neutral accent info
             Row onClick + selected; Cell align="end" numeric for amounts)
             Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
             the parent's gap)
+            Avatar (name required: initials and accessible name; src for a photo or logo, icon={Bank} for a
+            thing; size xs 20 · sm 24 · md 32 · lg 40 · xl 48 · 2xl 56; color only for a state) /
+            Avatar.Group (size, max: overlaps, then +N)
 feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
             aria-hidden beside text; in a button use Button's loading instead)
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage

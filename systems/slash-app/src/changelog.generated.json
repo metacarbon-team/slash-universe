@@ -69,6 +69,13 @@
       {
         "bump": "minor",
         "names": [
+          "Avatar"
+        ],
+        "text": "A person or a company as a photo, initials or an icon, at six sizes, with Avatar.Group for several and a count of the rest."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Colors",
           "Icons",
           "Select"

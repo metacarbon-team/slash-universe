@@ -443,6 +443,54 @@ const SPINNER: Canvas[] = [
   },
 ];
 
+const MOCK_PHOTO = "/mock/avatar-photo.svg";
+const CARDHOLDERS = ["Maya Chen", "Sam Ortiz", "Priya Nair", "Leo Brandt", "Ava Kim", "Noah Park"];
+const avatarGroup = (count: number, max?: number) =>
+  h("Avatar.Group", { size: "xs", max, "aria-label": "Cardholders" }, ...CARDHOLDERS.slice(0, count).map((name) => h("Avatar", { name })));
+
+const AVATAR: Canvas[] = [
+  {
+    id: "content",
+    title: "Content",
+    description: "Initials from the name, a photo or a logo, or an icon for a thing. A photo that fails shows the initials.",
+    items: [
+      { caption: "initials · person", tree: h("Avatar", { name: "Maya Chen" }) },
+      { caption: "initials · company", tree: h("Avatar", { name: "Figma" }) },
+      { caption: "photo", tree: h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }) },
+      { caption: "icon", tree: h("Avatar", { name: "Operating account", icon: icon("Bank") }) },
+      { caption: "photo fails", tree: h("Avatar", { name: "Sam Ortiz", src: "/mock/missing-photo.png" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "20 to 56px. Extra small in dense table cells and groups, medium in rows, extra large in a record's header.",
+    items: (["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => ({ caption: size, tree: h("Avatar", { name: "Maya Chen", size: size === "md" ? undefined : size }) })),
+  },
+  {
+    id: "colors",
+    title: "Colors",
+    description: "Neutral for people, companies and things; a color only marks a state, like a policy flag or a matched receipt.",
+    items: [
+      { caption: "neutral", tree: h("Avatar", { name: "Bill", icon: icon("Receipt") }) },
+      { caption: "accent", tree: h("Avatar", { name: "Rewards", icon: icon("Star"), color: "accent" }) },
+      { caption: "info", tree: h("Avatar", { name: "Processing", icon: icon("Info"), color: "info" }) },
+      { caption: "success", tree: h("Avatar", { name: "Receipt matched", icon: icon("SealCheck"), color: "success" }) },
+      { caption: "warning", tree: h("Avatar", { name: "Out of policy", icon: icon("Warning"), color: "warning" }) },
+      { caption: "danger", tree: h("Avatar", { name: "Declined", icon: icon("Prohibit"), color: "danger" }) },
+    ],
+  },
+  {
+    id: "group",
+    title: "Group",
+    description: "Overlapping by 4px, at one size. With max, the rest become a count.",
+    items: [
+      { caption: "Group", tree: avatarGroup(3) },
+      { caption: "Max", tree: avatarGroup(6, 3) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -455,6 +503,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   panel: PANEL,
   separator: SEPARATOR,
   spinner: SPINNER,
+  avatar: AVATAR,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -715,6 +764,29 @@ function SpinnerPlayground({ version }: { version: string }) {
   );
 }
 
+const AVATAR_CONTROLS = {
+  name: control.text("Maya Chen", { label: "Name" }),
+  content: control.enum(["initials", "photo", "icon"], { default: "initials" }),
+  size: control.enum(["xs", "sm", "md", "lg", "xl", "2xl"], { default: "md" }),
+  color: control.enum(["neutral", "accent", "info", "success", "warning", "danger"], { default: "neutral", as: "select" }),
+};
+
+function AvatarPlayground({ version }: { version: string }) {
+  const tree = (p: { name: string; content: string; size: string; color: string }) =>
+    h("Avatar", {
+      name: p.name,
+      src: p.content === "photo" ? MOCK_PHOTO : undefined,
+      icon: p.content === "icon" ? icon("Bank") : undefined,
+      size: p.size === "md" ? undefined : p.size,
+      color: p.color === "neutral" ? undefined : p.color,
+    });
+  return (
+    <Playground title="Avatar" controls={AVATAR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Avatar playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -727,6 +799,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   panel: PanelPlayground,
   separator: SeparatorPlayground,
   spinner: SpinnerPlayground,
+  avatar: AvatarPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

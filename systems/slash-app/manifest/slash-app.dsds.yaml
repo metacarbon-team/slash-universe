@@ -110,6 +110,9 @@ refs:
   - href: ./components/spinner.dsds.yaml
     rel: file
     role: component
+  - href: ./components/avatar.dsds.yaml
+    rel: file
+    role: component
   - href: ./patterns/new-component.dsds.yaml
     rel: file
     role: pattern

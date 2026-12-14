@@ -1,0 +1,179 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: avatar
+    name: Avatar
+    description: A person or a company, as a photo, initials or an icon, on a bordered rounded square. Avatar.Group overlaps a few and counts the rest.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Avatar in its UI kit, built from scratch on Base UI's Avatar, and the overlapping avatars with a
+          +N count in Slash's card groups table. Drift: one component takes `name`, `src` and `icon` in place of five
+          types; `name` is required, so every avatar has its initials and an accessible name, and a photo falls back to
+          them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra
+          small size stays a 20px square with 11px initials, where Slash's widens to 24px; the input and 28px sizes
+          are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a
+          neutral edge on white, whatever the color; Avatar.Group is new as a component, with the count read as "and
+          4 more". Slash draws people and companies alike, as rounded squares, so there is no round shape.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/avatar.tsx
+    imports:
+      - platform: react
+        code: import { Avatar } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: A square, with corners and a text style that grow with it.
+        values:
+          - id: md
+            description: 32px, 8px corners, body medium. The default, in rows and lists.
+          - id: xs
+            description: 20px, 4px corners, tiny medium. In dense table cells and groups.
+          - id: sm
+            description: 24px, 6px corners, tiny medium. Beside body text, like an account switcher.
+          - id: lg
+            description: 40px, 8px corners, title regular.
+          - id: xl
+            description: 48px, title regular. A record's header, like a bill's panel.
+          - id: 2xl
+            description: 56px, h3 medium. A profile.
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: The fill, edge and content color. A family marks a state, never who someone is.
+        values:
+          - id: neutral
+            description: The default. People, companies and things.
+          - id: accent
+            description: Slash's gold, for a brand moment.
+          - id: info
+            description: Information, or work in progress.
+          - id: success
+            description: Done or verified, like a matched receipt.
+          - id: warning
+            description: Needs attention, like a policy flag.
+          - id: danger
+            description: Failed or declined.
+      - kind: boolean
+        traitType: variant
+        id: initials
+        name: Initials
+        description: Without `src` or `icon`, the first letters of the first and last words of `name`, in capitals.
+      - kind: boolean
+        traitType: variant
+        id: image
+        name: Photo
+        description: With `src`, a photo or a logo, on white with a neutral edge. The initials show while it loads and if it fails.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: With `icon`, a Phosphor icon in place of the initials, sized by the avatar. For things, like an account or a bill.
+      - kind: boolean
+        traitType: variant
+        id: group
+        name: Group
+        description: Avatar.Group overlaps its avatars by 4px and sets their size.
+      - kind: boolean
+        traitType: variant
+        id: max
+        name: Max
+        description: With `max`, a group shows that many and counts the rest, like +4.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Content
+            items:
+              - { label: Initials, example: content }
+              - { label: Photo, example: content }
+              - { label: Icon, example: content }
+              - { label: "Photo that fails, showing initials", example: content }
+          - label: Sizes
+            items:
+              - { label: xs, example: sizes }
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+              - { label: xl, example: sizes }
+              - { label: 2xl, example: sizes }
+          - label: Colors
+            items:
+              - { label: neutral, example: colors }
+              - { label: accent, example: colors }
+              - { label: info, example: colors }
+              - { label: success, example: colors }
+              - { label: warning, example: colors }
+              - { label: danger, example: colors }
+          - label: Group
+            items:
+              - { label: Group, example: group }
+              - { label: Max, example: group }
+          - label: Keyboard
+            items:
+              - { label: "None; it doesn't take focus", none: true }
+          - label: Errors
+            items:
+              - { label: "A photo that fails to load shows the initials, or the icon", example: content }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: tile
+            definition: "A square with a 1px edge and corners that grow with its size. Neutral: `bg-neutral-normal-default`, `border-neutral-normal-default`; a color takes its subtle fill and normal edge."
+          - term: content
+            definition: "Initials in the size's text style, `text-neutral-subtle-default` or the color's; a photo covering the tile, on `bg-surface-neutral`; or an icon at the size's icon size."
+          - term: group
+            definition: "Avatar.Group: avatars overlapping by 4px, then the count of the rest in `typography-caption-medium`, `text-neutral-subtle-default`, 4px after them."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: color-is-state
+            level: must-not
+            statement: Color an avatar to tell people or companies apart. Names do that; a color marks a state, like a policy flag.
+          - level: should
+            statement: Show the name beside an avatar, except in a group, where a tooltip or the row carries the names.
+          - level: should
+            statement: Use a company's logo as its photo when there is one, and its initials otherwise. Use an icon for things that aren't people or companies, like an account.
+          - level: should
+            statement: Keep a group to three or so, then a count, like in a card group's row of cardholders.
+          - level: should-not
+            statement: Mix sizes in one row or group.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Pass `name` every time; it's the accessible name and the initials. Add `src` for a photo or a logo, or `icon={Bank}` for a thing."
+          - level: must
+            refines:
+              - to: avatar#color-is-state
+            statement: "Set `color` only from a state, like `color=\"warning\"` beside a policy flag; never from a person's or a company's id, and never with `className`."
+          - level: should
+            statement: "For several, write `<Avatar.Group size=\"xs\" max={3} aria-label=\"Cardholders\">` around the avatars; leave their own sizes out."
+          - level: should
+            statement: Use mock photos only, like `/mock/avatar-photo.svg`.
+    uses:
+      - to: color.bg.neutral.normal.default
+      - to: color.border.neutral.normal.default
+      - to: color.content.neutral.subtle.default
+      - to: typography.tiny.medium
+      - to: typography.body.medium
+      - to: typography.caption.medium
+      - to: radius.md
