@@ -461,6 +461,56 @@ const CHECKBOX: Canvas[] = [
   },
 ];
 
+type PageHeaderParts = { title?: string; icon?: boolean; actions?: boolean; stats?: boolean; tabs?: boolean; toolbar?: boolean };
+
+const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = false, stats = false, tabs: withTabs = false, toolbar = false }: PageHeaderParts) =>
+  h(
+    "PageHeader.Root",
+    null,
+    h(
+      "PageHeader.Bar",
+      null,
+      h("PageHeader.Title", withIcon ? { icon: icon("Tray") } : null, title),
+      actions ? h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, "Export"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New request")) : null,
+    ),
+    stats ? h("PageHeader.Stats", null, h("PageHeader.Stat", { value: "$65,162.33", label: "to approve" }), h("PageHeader.Stat", { value: "3", label: "requests" }), h("PageHeader.Stat", { value: "1", label: "overdue" })) : null,
+    withTabs ? h("PageHeader.Tabs", null, tabs()) : null,
+    toolbar
+      ? h(
+          "PageHeader.Toolbar",
+          null,
+          h("Input.Root", { size: "sm", className: "w-60" }, h("Input.Field", { placeholder: "Search", "aria-label": "Search requests" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
+          h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("CalendarBlank") }), "Created"),
+          h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("ListBullets") }), "Type"),
+          h("PageHeader.Actions", null, h("Button", { variant: "solid-filter", isSelected: true }, h("Button.Icon", { icon: icon("SortDescending") }), "Sort by: Created")),
+        )
+      : null,
+  );
+
+const PAGE_HEADER: Canvas[] = [
+  {
+    id: "default",
+    title: "Tabs and a toolbar",
+    description: "The Action center's header: the title, its tabs with counts, and a toolbar of search, filters and a sort at the end.",
+    layout: "fill",
+    items: [{ tree: pageHeader({ tabs: true, toolbar: true }) }],
+  },
+  {
+    id: "title",
+    title: "Title and actions",
+    description: "The page's icon in Slash's box, its name, and its actions at the end, the main one last. Alone, the bar draws the rule.",
+    layout: "fill",
+    items: [{ tree: pageHeader({ title: "Bills", actions: true }) }],
+  },
+  {
+    id: "stats",
+    title: "Stats",
+    description: "Slash's aggregation row under the bar: a few figures about everything the page lists.",
+    layout: "fill",
+    items: [{ tree: pageHeader({ actions: true, stats: true, tabs: true }) }],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -471,6 +521,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   table: TABLE,
   panel: PANEL,
+  "page-header": PAGE_HEADER,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -700,6 +751,24 @@ function CheckboxPlayground({ version }: { version: string }) {
   );
 }
 
+const PAGE_HEADER_CONTROLS = {
+  title: control.text("Action center", { label: "Title" }),
+  icon: control.boolean({ default: true, label: "Icon" }),
+  actions: control.boolean({ default: true, label: "Actions" }),
+  stats: control.boolean({ label: "Stats" }),
+  tabs: control.boolean({ default: true, label: "Tabs" }),
+  toolbar: control.boolean({ default: true, label: "Toolbar" }),
+};
+
+function PageHeaderPlayground({ version }: { version: string }) {
+  const tree = (p: Required<PageHeaderParts>) => pageHeader(p);
+  return (
+    <Playground title="Page header" controls={PAGE_HEADER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Page header playground" items={[{ tree: tree(p) }]} layout="fill" />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -710,6 +779,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   tabs: TabsPlayground,
   table: TablePlayground,
   panel: PanelPlayground,
+  "page-header": PageHeaderPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

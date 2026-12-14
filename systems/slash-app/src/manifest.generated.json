@@ -1791,6 +1791,290 @@
       }
     },
     {
+      "path": "manifest/components/page-header.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: page-header\n    name: Page header\n    description: The top of a page card, in rows. The bar holds the title, with Slash's icon box, and the page's actions; under it go a row of stats, the page's tabs and a toolbar for filters and search.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the page header bar, page title, tab counts, aggregation row and toolbar row of Slash's screens, like\n          the Action Center and Payments, built from scratch. Drift: one component with a part per row, where Slash\n          spreads them over several; each row draws its own rule and knows what follows it, so the bar tucks in over\n          tabs and stats and the header ends on one line, where Slash sets each screen's padding by hand; the title is\n          an h1 with the icon box, not a one-item breadcrumb; the tabs row's sides are 16px, so a tab's label lines up\n          with the title, where Slash's are 24px and the labels sit 8px in; the stats' dots are drawn by the row, not\n          written between them. Breadcrumbs, filter pills and search are their own components and go in the bar and\n          the toolbar; a sticky header isn't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/page-header.tsx\n    imports:\n      - platform: react\n        code: import { PageHeader } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: The page's icon on Slash's 24px tile, before the title. The same icon its sidebar item has.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: PageHeader.Actions at the end of the bar, the main one last; in the toolbar, controls at its end, like a sort.\n      - kind: boolean\n        traitType: variant\n        id: stats\n        name: Stats\n        description: PageHeader.Stats under the bar, Slash's aggregation row. Figures and what they count, a dot between each.\n      - kind: boolean\n        traitType: variant\n        id: tabs\n        name: Tabs\n        description: PageHeader.Tabs, a row for a Tabs.List, with counts as counter Badges.\n      - kind: boolean\n        traitType: variant\n        id: toolbar\n        name: Toolbar\n        description: PageHeader.Toolbar, a row for filter pills and search. It wraps when it runs out of room.\n      - kind: boolean\n        traitType: variant\n        id: breadcrumbs\n        name: Breadcrumbs\n        description: Breadcrumbs in the bar in place of the title, for a page under another.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Bar\n            items:\n              - { label: Icon, example: title }\n              - { label: Actions, example: title }\n              - { label: Breadcrumbs, none: true }\n          - label: Rows\n            items:\n              - { label: Stats, example: stats }\n              - { label: Tabs, example: default }\n              - { label: Toolbar, example: default }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves through the actions, the tabs and the toolbar, in order\", example: default }\n              - { label: Arrow keys move between tabs, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"PageHeader.Root: a header on the surface, its rows in a column.\"\n          - term: bar\n            definition: \"PageHeader.Bar: 24px sides and 16px top and bottom, a rule under it when it's the last row. Over stats it keeps 8px under it; over tabs, none.\"\n          - term: title\n            definition: \"PageHeader.Title: the page's h1, title medium in neutral prominent, 6px after its icon box.\"\n          - term: icon box\n            definition: \"A 24px tile with 6px corners in neutral prominent hover, a 16px icon in neutral prominent.\"\n          - term: actions\n            definition: \"PageHeader.Actions: at the end of its row, 8px apart.\"\n          - term: stats\n            definition: \"PageHeader.Stats of PageHeader.Stat: body medium, the figure in neutral prominent and its label in neutral subtle, a subtle dot between each, 8px apart.\"\n          - term: tabs\n            definition: \"PageHeader.Tabs: 16px sides, a rule under it. A medium Tabs.List inside, 48px tall.\"\n          - term: toolbar\n            definition: \"PageHeader.Toolbar: 24px sides, 12px top and bottom, controls 8px apart, a rule under it.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-header\n            level: must\n            statement: Give every page one page header, at the top of its page card.\n          - level: should\n            statement: Name the page as its sidebar item does, with the same icon.\n          - level: should\n            statement: Put the page's actions in the bar, the main one last, and no more than two or three.\n          - level: should\n            statement: Use stats for a few figures about everything the page lists, like a total and a count. Keep the label to a word or two.\n          - level: should\n            statement: Use tabs for views of the same list, like Action required, Pending and Completed, with counts in accent where something needs attention.\n          - level: should\n            statement: Put filters and search in the toolbar, starting with search, and a sort at its end.\n          - level: should-not\n            statement: Stack a second bar of actions under the header. Row actions go in the table.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#one-header\n            statement: \"Make `<PageHeader.Root>` the first child of `<AppShell.Page>`. Put its rows in order: `PageHeader.Bar`, then `PageHeader.Stats`, `PageHeader.Tabs`, `PageHeader.Toolbar`, leaving out what the page doesn't need.\"\n          - level: must\n            statement: \"Write the bar as `<PageHeader.Bar><PageHeader.Title icon={Tray}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Bar>`. Pass the icon by its component.\"\n          - level: should\n            statement: \"Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is `<Badge size=\\\"counter\\\" type=\\\"counter\\\" color=\\\"accent\\\">3</Badge>` after the label, color counter when nothing needs attention.\"\n          - level: should\n            statement: \"Write a figure as `<PageHeader.Stat value=\\\"$65,162.33\\\" label=\\\"to approve\\\" />`. Don't write the dots between them.\"\n          - level: should\n            statement: \"Put Breadcrumbs, filter pills and search inside the bar and the toolbar as children; don't set padding or rules on them.\"\n    uses:\n      - to: tabs\n      - to: badge\n      - to: button\n      - to: typography.title.medium\n      - to: typography.body.medium\n      - to: color.bg.surface.neutral\n      - to: color.border.neutral.normal.default\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "page-header",
+            "name": "Page header",
+            "description": "The top of a page card, in rows. The bar holds the title, with Slash's icon box, and the page's actions; under it go a row of stats, the page's tabs and a toolbar for filters and search.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "navigation",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows the page header bar, page title, tab counts, aggregation row and toolbar row of Slash's screens, like the Action Center and Payments, built from scratch. Drift: one component with a part per row, where Slash spreads them over several; each row draws its own rule and knows what follows it, so the bar tucks in over tabs and stats and the header ends on one line, where Slash sets each screen's padding by hand; the title is an h1 with the icon box, not a one-item breadcrumb; the tabs row's sides are 16px, so a tab's label lines up with the title, where Slash's are 24px and the labels sit 8px in; the stats' dots are drawn by the row, not written between them. Breadcrumbs, filter pills and search are their own components and go in the bar and the toolbar; a sticky header isn't here yet."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/page-header.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { PageHeader } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "The page's icon on Slash's 24px tile, before the title. The same icon its sidebar item has."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "actions",
+                "name": "Actions",
+                "description": "PageHeader.Actions at the end of the bar, the main one last; in the toolbar, controls at its end, like a sort."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "stats",
+                "name": "Stats",
+                "description": "PageHeader.Stats under the bar, Slash's aggregation row. Figures and what they count, a dot between each."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "tabs",
+                "name": "Tabs",
+                "description": "PageHeader.Tabs, a row for a Tabs.List, with counts as counter Badges."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "toolbar",
+                "name": "Toolbar",
+                "description": "PageHeader.Toolbar, a row for filter pills and search. It wraps when it runs out of room."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "breadcrumbs",
+                "name": "Breadcrumbs",
+                "description": "Breadcrumbs in the bar in place of the title, for a page under another."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Bar",
+                    "items": [
+                      {
+                        "label": "Icon",
+                        "example": "title"
+                      },
+                      {
+                        "label": "Actions",
+                        "example": "title"
+                      },
+                      {
+                        "label": "Breadcrumbs",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Rows",
+                    "items": [
+                      {
+                        "label": "Stats",
+                        "example": "stats"
+                      },
+                      {
+                        "label": "Tabs",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Toolbar",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves through the actions, the tabs and the toolbar, in order",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Arrow keys move between tabs",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "PageHeader.Root: a header on the surface, its rows in a column."
+                  },
+                  {
+                    "term": "bar",
+                    "definition": "PageHeader.Bar: 24px sides and 16px top and bottom, a rule under it when it's the last row. Over stats it keeps 8px under it; over tabs, none."
+                  },
+                  {
+                    "term": "title",
+                    "definition": "PageHeader.Title: the page's h1, title medium in neutral prominent, 6px after its icon box."
+                  },
+                  {
+                    "term": "icon box",
+                    "definition": "A 24px tile with 6px corners in neutral prominent hover, a 16px icon in neutral prominent."
+                  },
+                  {
+                    "term": "actions",
+                    "definition": "PageHeader.Actions: at the end of its row, 8px apart."
+                  },
+                  {
+                    "term": "stats",
+                    "definition": "PageHeader.Stats of PageHeader.Stat: body medium, the figure in neutral prominent and its label in neutral subtle, a subtle dot between each, 8px apart."
+                  },
+                  {
+                    "term": "tabs",
+                    "definition": "PageHeader.Tabs: 16px sides, a rule under it. A medium Tabs.List inside, 48px tall."
+                  },
+                  {
+                    "term": "toolbar",
+                    "definition": "PageHeader.Toolbar: 24px sides, 12px top and bottom, controls 8px apart, a rule under it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "one-header",
+                    "level": "must",
+                    "statement": "Give every page one page header, at the top of its page card."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Name the page as its sidebar item does, with the same icon."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put the page's actions in the bar, the main one last, and no more than two or three."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use stats for a few figures about everything the page lists, like a total and a count. Keep the label to a word or two."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use tabs for views of the same list, like Action required, Pending and Completed, with counts in accent where something needs attention."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put filters and search in the toolbar, starting with search, and a sort at its end."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Stack a second bar of actions under the header. Row actions go in the table."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "page-header#one-header"
+                      }
+                    ],
+                    "statement": "Make `<PageHeader.Root>` the first child of `<AppShell.Page>`. Put its rows in order: `PageHeader.Bar`, then `PageHeader.Stats`, `PageHeader.Tabs`, `PageHeader.Toolbar`, leaving out what the page doesn't need."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Write the bar as `<PageHeader.Bar><PageHeader.Title icon={Tray}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Bar>`. Pass the icon by its component."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is `<Badge size=\"counter\" type=\"counter\" color=\"accent\">3</Badge>` after the label, color counter when nothing needs attention."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write a figure as `<PageHeader.Stat value=\"$65,162.33\" label=\"to approve\" />`. Don't write the dots between them."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put Breadcrumbs, filter pills and search inside the bar and the toolbar as children; don't set padding or rules on them."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "tabs"
+              },
+              {
+                "to": "badge"
+              },
+              {
+                "to": "button"
+              },
+              {
+                "to": "typography.title.medium"
+              },
+              {
+                "to": "typography.body.medium"
+              },
+              {
+                "to": "color.bg.surface.neutral"
+              },
+              {
+                "to": "color.border.neutral.normal.default"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/panel.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: panel\n    name: Panel\n    description: A side panel over the page, like a request's details beside a list. A 400px card slides in from the right over a blurred blanket, with a header, a body that scrolls, and a footer of actions; a close button floats beside it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's side panel in its screens and UI kit, built from scratch on Base UI's Dialog. Drift: Title and\n          Description are parts of their own, for screen readers; the close button is a solid neutral Icon button with a\n          \"Close\" tooltip, where Slash's is glass with \"Esc\"; the top, bottom and full-page placements, a panel without\n          its header and footer, and room for toasts aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/panel.tsx\n    imports:\n      - platform: react\n        code: import { Panel } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: placement\n        name: Placement\n        description: Where it opens, set on Panel.Root.\n        values:\n          - id: right\n            description: From the right edge, 8px in. The default, for a record's details.\n          - id: left\n            description: From the left edge.\n          - id: center\n            description: In the middle, like a dialog.\n      - kind: boolean\n        traitType: variant\n        id: xclose\n        name: Close button\n        description: Panel.XClose, floating beside the card. Put it before Panel.Content.\n      - kind: boolean\n        traitType: variant\n        id: fixed\n        name: Fixed header and footer\n        description: On by default; the header and footer stay while the body scrolls.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Slides and fades in over 200ms, the blanket fading with it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Placements\n            items:\n              - { label: right }\n              - { label: left }\n              - { label: center }\n          - label: Parts\n            items:\n              - { label: Close button }\n              - { label: Fixed header and footer }\n          - label: States\n            items:\n              - { label: Open }\n          - label: Keyboard\n            items:\n              - { label: Escape closes }\n              - { label: Focus moves in on open and stays inside }\n              - { label: Focus goes back to the row on close }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Panel.Root: open state, and the placement. Panel.Trigger opens it.\"\n          - term: container\n            definition: \"Panel.Container: the portal, the blurred blanket and the placement.\"\n          - term: card\n            definition: \"Panel.Content: 400px, neutral subtle, a border, 12px corners, the large shadow.\"\n          - term: header\n            definition: \"Panel.Header with Panel.Title and Panel.Description, on Slash's dotted gradient, a rule under it.\"\n          - term: body\n            definition: \"Panel.Body: the record, 12px side padding.\"\n          - term: footer\n            definition: \"Panel.Footer: the actions at the end, the main one last. Panel.Close wraps one that closes.\"\n          - term: close button\n            definition: \"Panel.XClose: beside the card.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-record\n            level: should\n            statement: Show one record in a panel, opened from its row, and keep the list beside it.\n          - level: must\n            statement: Give every panel a title.\n            tags: [accessibility]\n          - level: should\n            statement: Put the decision in the footer, like Reject then Approve, and close the panel once it's made.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: panel#one-record\n            statement: \"Control it from the open record: `<Panel.Root open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>`, then `<Panel.Container><Panel.XClose /><Panel.Content>` with Header (and a Panel.Title), Body and Footer.\"\n          - level: should\n            statement: \"Wrap a footer button that only closes in `<Panel.Close>`; run the main action from its own onClick and close when it's done.\"\n    uses:\n      - to: icon-button\n      - to: color.bg.blanket\n      - to: color.bg.neutral.subtle.default\n      - to: shadow.lg\n      - to: radius.xl\n      - to: space.unit\n",
       "doc": {
@@ -15190,7 +15474,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15333,6 +15617,11 @@
           },
           {
             "href": "./components/input.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/page-header.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

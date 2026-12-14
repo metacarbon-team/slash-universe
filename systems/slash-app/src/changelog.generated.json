@@ -70,6 +70,13 @@
       {
         "bump": "minor",
         "names": [
+          "Page header"
+        ],
+        "text": "The top of a page card, with the title in Slash's icon box, actions, stats, tabs and a toolbar."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Table"
         ],
         "text": "Sortable header cells with useSort, a box column to pick rows, row actions, a name cell with an icon and a subtitle, and a section header."

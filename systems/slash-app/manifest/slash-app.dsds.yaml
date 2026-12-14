@@ -89,6 +89,9 @@ refs:
   - href: ./components/input.dsds.yaml
     rel: file
     role: component
+  - href: ./components/page-header.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/panel.dsds.yaml
     rel: file
     role: component
