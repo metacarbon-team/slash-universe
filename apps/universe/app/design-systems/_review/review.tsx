@@ -10,6 +10,7 @@ import { Check, Sparkle, X } from "@phosphor-icons/react/dist/ssr";
 import {
   Badge,
   Breadcrumb,
+  cn,
   CodeBlock,
   PageHeader,
   Table,
@@ -167,8 +168,21 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
     );
   }
 
-  /** A page in the main panel: the page header, then content that scrolls under it. */
-  function ReviewPage({ title, group, meta, children }: { title: string; group?: Group; meta?: React.ReactNode; children: React.ReactNode }) {
+  /** A page in the main panel: the page header, then content that scrolls under it. Reading pages
+   *  keep a line length; `wide` lets a grid, like the components page, fill the panel. */
+  function ReviewPage({
+    title,
+    group,
+    meta,
+    wide = false,
+    children,
+  }: {
+    title: string;
+    group?: Group;
+    meta?: React.ReactNode;
+    wide?: boolean;
+    children: React.ReactNode;
+  }) {
     const crumbs = [
       <Breadcrumb key="system" render={<Link href={base} />}>
         {system.name}
@@ -193,7 +207,7 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
           className="border-b border-divider-primary"
         />
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-240 flex-col gap-10 px-8 pt-8 pb-24">{children}</div>
+          <div className={cn("mx-auto flex w-full flex-col gap-10 px-8 pt-8 pb-24", !wide && "max-w-240")}>{children}</div>
         </div>
       </>
     );

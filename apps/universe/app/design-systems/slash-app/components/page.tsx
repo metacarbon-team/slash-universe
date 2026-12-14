@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Components · Slash app" };
 export default async function Components() {
   await requireUser();
   return (
-    <ReviewPage title="Components" meta={<VersionMeta />}>
+    <ReviewPage title="Components" meta={<VersionMeta />} wide>
       <ComponentGrid entries={GROUPS.components} hrefFor={(id) => hrefFor("components", id)} />
     </ReviewPage>
   );

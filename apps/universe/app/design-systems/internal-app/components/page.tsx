@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Components · Internal app" };
 export default async function Components() {
   await requireUser();
   return (
-    <ReviewPage title="Components" meta={<VersionMeta />}>
+    <ReviewPage title="Components" meta={<VersionMeta />} wide>
       <ComponentGrid entries={GROUPS.components} hrefFor={(id) => hrefFor("components", id)} preview={(id, initial) => <ComponentPreview id={id} fallback={initial} />} />
     </ReviewPage>
   );

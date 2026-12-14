@@ -26,7 +26,9 @@ export function ComponentGrid({
   preview?: (id: string, initial: ReactNode) => ReactNode;
 }) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4">
+    // Columns of at least 16rem, at most four: a card is never narrower than a quarter of the row,
+    // less the gaps, so wide screens stretch the cards instead of adding a fifth column.
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(16rem,calc((100%-3rem)/4)),1fr))] gap-4">
       {entries.map((entry) => (
         <li
           key={entry.id}
