@@ -8,6 +8,13 @@
       {
         "bump": "minor",
         "names": [
+          "Textarea"
+        ],
+        "text": "A multi-line field for an Input.Root that grows to a few lines and counts characters against a limit."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Spacing",
           "Panel"
         ],

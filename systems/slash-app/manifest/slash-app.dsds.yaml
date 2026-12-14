@@ -107,6 +107,9 @@ refs:
   - href: ./components/tabs.dsds.yaml
     rel: file
     role: component
+  - href: ./components/textarea.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/badge.dsds.yaml
     rel: file
     role: component

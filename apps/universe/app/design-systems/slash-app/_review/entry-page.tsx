@@ -13,6 +13,7 @@ import { SlashExamples, SlashPlayground } from "./examples";
 const PLAYGROUNDS = new Set(["button", "checkbox", "icon-button", "badge", "input", "select", "tabs", "table", "panel"]);
 PLAYGROUNDS.add("switch");
 PLAYGROUNDS.add("radio-group");
+PLAYGROUNDS.add("textarea");
 const EXAMPLES = new Set([...PLAYGROUNDS]);
 
 /** The version the frames load: the one these entries are. */

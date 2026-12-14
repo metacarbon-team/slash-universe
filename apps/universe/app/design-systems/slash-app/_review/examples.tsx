@@ -494,6 +494,47 @@ const RADIO_GROUP: Canvas[] = [
   },
 ];
 
+const MEMO = "Team offsite in Lisbon, flights and two nights at the hotel for the design team.";
+
+const TEXTAREA: Canvas[] = [
+  {
+    id: "states",
+    title: "Validation states",
+    description: "In an Input.Root, like Input.Field: the label, the state and the message come from the root.",
+    items: [
+      { caption: "default", width: 280, tree: field("Note to Maya", h("Textarea", { placeholder: "Optional" }), [h("Input.Caption", null, "Maya sees this with the decision.")]) },
+      { caption: "error", width: 280, tree: field("Reason to reject", h("Textarea", { placeholder: "Why it can't be approved" }), [h("Input.ErrorMessage", null, "Add a reason so Maya knows what to change.")], { validationState: "error" }) },
+      { caption: "success", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO }), [h("Input.SuccessMessage", null, "Saved to the transaction.")], { validationState: "success" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Regular in forms and panels, small in dense panels, extra small inline in a row. Each starts at two rows here.",
+    items: (["regular", "sm", "xs"] as const).map((size) => ({
+      caption: size,
+      width: 240,
+      tree: h("Input.Root", { size }, h("Textarea", { placeholder: "Add a memo", "aria-label": "Memo", rows: 2 })),
+    })),
+  },
+  {
+    id: "count",
+    title: "Count, read only, disabled",
+    description: "A maxLength shows the count in the corner, and typing stops at the limit. Read only and disabled can't be changed.",
+    items: [
+      { caption: "maxLength", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, maxLength: 120 })) },
+      { caption: "readOnly", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, readOnly: true })) },
+      { caption: "disabled", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, disabled: true })) },
+    ],
+  },
+  {
+    id: "grows",
+    title: "Grows with the text",
+    description: "One row to start, up to four, then it scrolls. Type a few lines, pressing Enter between them.",
+    items: [{ width: 320, tree: field("Note to Maya", h("Textarea", { placeholder: "Write a few lines", rows: 1, maxRows: 4 })) }],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -506,6 +547,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   panel: PANEL,
   switch: SWITCH,
   "radio-group": RADIO_GROUP,
+  textarea: TEXTAREA,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -769,6 +811,32 @@ function RadioGroupPlayground({ version }: { version: string }) {
   );
 }
 
+const TEXTAREA_CONTROLS = {
+  label: control.text("Note to Maya"),
+  placeholder: control.text("Optional"),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  count: control.boolean({ label: "maxLength 280" }),
+  disabled: control.boolean(),
+};
+
+function TextareaPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; placeholder: string; validationState: string; size: string; count: boolean; disabled: boolean }) =>
+    h(
+      "Input.Root",
+      { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "regular" ? undefined : p.size },
+      h("Input.Label", null, p.label),
+      h("Textarea", { placeholder: p.placeholder, maxLength: p.count ? 280 : undefined, disabled: p.disabled || undefined }),
+      p.validationState === "error" ? h("Input.ErrorMessage", null, "Add a note so Maya knows what to change.") : null,
+      p.validationState === "success" ? h("Input.SuccessMessage", null, "Saved.") : null,
+    );
+  return (
+    <Playground title="Textarea" controls={TEXTAREA_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Textarea playground" items={[{ tree: tree(p), width: 320 }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -781,6 +849,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   panel: PanelPlayground,
   switch: SwitchPlayground,
   "radio-group": RadioGroupPlayground,
+  textarea: TextareaPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

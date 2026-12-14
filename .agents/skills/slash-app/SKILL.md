@@ -63,6 +63,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label
+            Textarea (rows 3, maxRows 8, maxLength shows a count); in an Input.Root in place of Input.Field, never
+            a height in className
             Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
             Switch.Root (disabled, size md · sm) / Control (checked or defaultChecked, onCheckedChange) / Label /
