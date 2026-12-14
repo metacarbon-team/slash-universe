@@ -14,6 +14,7 @@ export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type 
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
+export { RadioGroup, radioGroupStyles, type RadioGroupItemProps, type RadioGroupRootProps } from "./components/radio-group";
 export { Switch, switchStyles, type SwitchControlProps, type SwitchRootProps, type SwitchSize } from "./components/switch";
 
 // ---- Icons ------------------------------------------------------------------------

@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: radio-group
+    name: Radio group
+    description: Pick one of a few options in a form, all of them in view. RadioGroup.Root is the group, named by its label; each RadioGroup.Item is one option's row, with a Label and a Description.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Selector radio and its label row in its UI kit, built from scratch on Base UI's RadioGroup
+          and Radio. Drift: Slash has a single radio button with no group, so picking one, arrow keys and the group's
+          name are new here, from Base UI; the group is RadioGroup.Root with a label, and each option is a
+          RadioGroup.Item row with Label and Description parts, Checkbox's shape, named through aria-labelledby;
+          picked is a gold circle with a light dot, drawn with Base UI's indicator instead of a 4px border; picked and
+          disabled stays gold, dimmed, where Slash turns it neutral; hovering anywhere on the row hovers the radio;
+          focus uses the system's focus ring. Options side by side, and an error state for the group, aren't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/radio-group.tsx
+    imports:
+      - platform: react
+        code: import { RadioGroup } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: state
+        id: checked
+        name: Checked
+        description: Whether an option is the picked one. The group holds `value` and `onValueChange`, or `defaultValue`.
+        values:
+          - id: unchecked
+            description: A neutral circle with a border.
+          - id: checked
+            description: Slash's gold, with a light dot in the middle.
+      - kind: boolean
+        traitType: variant
+        id: groupLabel
+        name: Group label
+        description: The group's name above its options, from RadioGroup.Root's `label`. Without it, an aria-label.
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: RadioGroup.Label beside the radio, in a RadioGroup.Item. Clicking it picks the option.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: RadioGroup.Description under the option's label, in the subtle text color.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A step darker fill and border; hovering the row hovers the radio.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The system's gold focus ring, on the picked option, from the keyboard only.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The disabled fill, no shadow, and dimmed text. Set on the group, or on one item.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Checked
+            items:
+              - { label: unchecked, example: states }
+              - { label: checked, example: states }
+          - label: Parts
+            items:
+              - { label: Group label, example: default }
+              - { label: Label, example: default }
+              - { label: Description, example: descriptions }
+          - label: States
+            items:
+              - { label: Hover, example: default }
+              - { label: Focus, example: default }
+              - { label: Disabled, example: disabled }
+          - label: Keyboard
+            items:
+              - { label: Tab to the picked option or the first one, example: default }
+              - { label: Arrow keys move and pick, example: default }
+              - { label: Space picks the focused option, example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "RadioGroup.Root: the group, a column with an 8px gap between its label and its options, 12px between options."
+          - term: group label
+            definition: Caption regular, neutral normal, like Input.Label. It names the group.
+          - term: item
+            definition: "RadioGroup.Item: a label, in two columns with an 8px gap. Clicking anywhere on it picks the option."
+          - term: control
+            definition: A 14px circle with a 1px border and a small shadow. Neutral subtle off; accent bold on, with a 6px neutral dot.
+          - term: label
+            definition: "RadioGroup.Label: body regular, neutral prominent."
+          - term: description
+            definition: "RadioGroup.Description: caption regular, neutral subtle, under the label."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a radio group for two to five options people should see side by side before they pick, like how to pay a bill. For more, use a Select.
+          - id: named
+            level: must
+            statement: Name the group, with its label or an aria-label, and every option, with RadioGroup.Label.
+            tags: [accessibility]
+          - level: should
+            statement: Pick a sensible default with defaultValue, so the form never starts with nothing picked.
+          - level: should
+            statement: Write options as short nouns in sentence case, like ACH or Wire, with what they mean in the description.
+          - level: should-not
+            statement: Use a radio group to switch what a view shows. That's a Segmented control.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: radio-group#named
+            statement: "Write `<RadioGroup.Root label=\"…\" defaultValue=\"…\">`, then one `<RadioGroup.Item value=\"…\"><RadioGroup.Label>…</RadioGroup.Label></RadioGroup.Item>` per option. The radio is drawn by the item."
+          - level: should
+            statement: "Control it with `value` and `onValueChange={(value) => …}` on RadioGroup.Root. Pass `disabled` on the root for the whole group, or on one item."
+    uses:
+      - to: color.bg.neutral.subtle.default
+      - to: color.bg.accent.bold.default
+      - to: color.border.neutral.normal.default
+      - to: color.border.accent.bold.default
+      - to: typography.body.regular
+      - to: typography.caption.regular
+      - to: radius.full
+      - to: shadow.sm
+      - to: checkbox

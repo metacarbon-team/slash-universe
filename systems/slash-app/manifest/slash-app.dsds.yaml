@@ -92,6 +92,9 @@ refs:
   - href: ./components/panel.dsds.yaml
     rel: file
     role: component
+  - href: ./components/radio-group.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/select.dsds.yaml
     rel: file
     role: component

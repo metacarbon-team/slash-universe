@@ -444,6 +444,56 @@ const SWITCH: Canvas[] = [
   },
 ];
 
+const PAY_WITH = [
+  ["ach", "ACH", "1 to 3 business days, no fee."],
+  ["wire", "Wire", "Same day if sent before 5pm ET, $15."],
+  ["check", "Check", "Mailed in 5 to 7 business days."],
+] as const;
+
+const radioGroup = (rootProps: Record<string, PropValue> = {}, descriptions = false, disabledItem?: string) =>
+  h(
+    "RadioGroup.Root",
+    { label: "Pay with", defaultValue: "ach", ...rootProps },
+    ...PAY_WITH.map(([value, label, description]) =>
+      h("RadioGroup.Item", { value, disabled: disabledItem === value || undefined }, h("RadioGroup.Label", null, label), descriptions ? h("RadioGroup.Description", null, description) : null),
+    ),
+  );
+
+const RADIO_GROUP: Canvas[] = [
+  {
+    id: "default",
+    title: "A group",
+    description: "The group's label names it. Click a row to pick it; Tab reaches the picked one, and the arrow keys move and pick.",
+    items: [{ tree: radioGroup() }],
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "Off and picked, each also disabled. Each radio here is a group of its own, named with an aria-label.",
+    items: [
+      { caption: "unchecked", tree: h("RadioGroup.Root", { "aria-label": "Unchecked" }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "checked", tree: h("RadioGroup.Root", { "aria-label": "Checked", defaultValue: "a" }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "disabled", tree: h("RadioGroup.Root", { "aria-label": "Disabled", disabled: true }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "disabled · checked", tree: h("RadioGroup.Root", { "aria-label": "Disabled and checked", defaultValue: "a", disabled: true }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+    ],
+  },
+  {
+    id: "descriptions",
+    title: "With descriptions",
+    description: "A line under each option says what picking it means.",
+    items: [{ tree: radioGroup({}, true) }],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "One option that can't be picked, and a whole group that can't be changed.",
+    items: [
+      { caption: "an item", tree: radioGroup({}, true, "check") },
+      { caption: "the group", tree: radioGroup({ disabled: true }, true) },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -455,6 +505,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   table: TABLE,
   panel: PANEL,
   switch: SWITCH,
+  "radio-group": RADIO_GROUP,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -702,6 +753,22 @@ function SwitchPlayground({ version }: { version: string }) {
   );
 }
 
+const RADIO_GROUP_CONTROLS = {
+  label: control.text("Pay with", { label: "Group label" }),
+  descriptions: control.boolean({ label: "Descriptions" }),
+  disabled: control.boolean(),
+};
+
+function RadioGroupPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; descriptions: boolean; disabled: boolean }) =>
+    radioGroup({ label: p.label || undefined, "aria-label": p.label ? undefined : "Pay with", disabled: p.disabled || undefined }, p.descriptions);
+  return (
+    <Playground title="Radio group" controls={RADIO_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Radio group playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -713,6 +780,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   table: TablePlayground,
   panel: PanelPlayground,
   switch: SwitchPlayground,
+  "radio-group": RadioGroupPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {
