@@ -1,5 +1,5 @@
 {
-  "$description": "Inter and IBM Plex Mono, as Slash's design system v2 sets them. Every text style is a whole style, family and weight included, and one class: typography-body-medium, typography-number-small. lineHeight is a multiplier of fontSize, as DTCG requires; each lands on a whole pixel.",
+  "$description": "Inter and IBM Plex Mono, as Slash's type tokens set them. Every text style is a whole style, family and weight included, and one class: typography-body-medium, typography-number-small. lineHeight is a multiplier of fontSize, as DTCG requires; each lands on a whole pixel.",
   "font": {
     "family": {
       "$type": "fontFamily",

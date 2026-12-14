@@ -15,12 +15,11 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's CheckboxV2 and the Selector label row around it (web-components/atoms/selector-v2), written
-          fresh on Base UI's Checkbox. Drift: Selector.Root and Selector.Checkbox become Checkbox.Root and
-          Checkbox.Control, with Label and Description parts for the text; the row hovers the box by itself, so
-          groupHover is gone; isMultiSelect is Base UI's indeterminate, a minus for a mixed state; the custom check
-          icons are Phosphor's Check and Minus in bold; focus uses the system's focus ring instead of an accent outline.
-          groupDataChecked, for a box inside a menu item, isn't here yet, and neither are Radio and Switch.
+          Follows Slash's checkbox and the label row around it in its UI kit, built from scratch on Base UI's Checkbox.
+          Drift: the row and its box are Checkbox.Root and Checkbox.Control, with Label and Description parts for the
+          text; hovering anywhere on the row hovers the box; a mixed state shows a minus; the check and the minus are
+          Phosphor's, in bold; focus uses the system's focus ring instead of an accent outline. A box inside a menu item
+          isn't here yet, and neither are Radio and Switch.
     sourceFiles:
       - platform: react
         file: ../../src/components/checkbox.tsx

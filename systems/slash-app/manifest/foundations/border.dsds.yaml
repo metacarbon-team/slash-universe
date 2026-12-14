@@ -16,10 +16,9 @@ entries:
         method: extracted
         author: generated
         note: >-
-          Border colors copied as data from Slash's design system v2 (border-color-*); divide, outline and ring colors
-          there are copies of the border colors, so here dividers use divide-* on the same tokens and focus has its own
-          token. Slash's border widths (border-1, border-2 in its spacing tokens) are Tailwind's border and border-2,
-          so they have no tokens.
+          Values from Slash's border color tokens. Slash's divide, outline and ring colors are copies of its border
+          colors, so here dividers use divide-* on the same tokens and focus has its own token. Slash's 1px and 2px
+          borders are Tailwind's border and border-2, so they have no tokens.
     sections:
       - kind: definitions
         for: all

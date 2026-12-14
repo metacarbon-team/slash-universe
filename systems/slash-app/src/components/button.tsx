@@ -1,6 +1,6 @@
 "use client";
 
-// Button: Slash's ButtonV2. A variant (solid, ghost or link, in a family) and a size; icons go in
+// Button: Slash's button. A variant (solid, ghost or link, in a family) and a size; icons go in
 // as Button.Icon, which takes its size from the button through context.
 //
 //   <Button variant="solid-cta" size="md">
@@ -200,5 +200,5 @@ export function ButtonIcon({ icon: Icon, weight = "regular", className }: Button
   return <Icon aria-hidden weight={weight} className={cn(ICON_SIZE[size], "shrink-0", className)} />;
 }
 
-/** Slash's ButtonV2, with its icon as Button.Icon. */
+/** Slash's button, with its icon as Button.Icon. */
 export const Button = Object.assign(ButtonRoot, { Icon: ButtonIcon });

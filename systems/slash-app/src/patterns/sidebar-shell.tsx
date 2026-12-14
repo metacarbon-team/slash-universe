@@ -1,6 +1,6 @@
 "use client";
 
-// SidebarShell: Slash's app frame, from its SidebarShellV2. The sidebar on the left (280px, or 57px
+// SidebarShell: Slash's app frame. The sidebar on the left (280px, or 57px
 // collapsed to icons) on Slash's dotted gradient, with the org header, sections of nav items and the
 // bottom items; the page in the main area beside it.
 //

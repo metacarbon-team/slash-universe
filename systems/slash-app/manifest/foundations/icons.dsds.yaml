@@ -16,8 +16,7 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          Slash's product icons are Phosphor's, redrawn as fills in its own icon package (design-system-v2/icons/product).
-          Drift: this system uses @phosphor-icons/react directly, by the same names, and leaves out Slash's own
+          Slash's product icons are Phosphor's, redrawn as fills. Drift: this system uses @phosphor-icons/react directly, by the same names, and leaves out Slash's own
           navigation, entity and logo icons.
     sections:
       - kind: guidelines

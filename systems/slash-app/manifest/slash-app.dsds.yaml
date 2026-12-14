@@ -17,9 +17,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          A starter, rebuilt by Claude from Slash's coded design system v2 (tokens copied as data, components written
-          fresh on their structure) and checked against Slash's Styleguide (Beta) and UI Kit in Figma. Each entry
-          keeps its origin and a drift note, so Slash can see what changed and why. Waiting for design review.
+          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,
+          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it
+          differs, so Slash can see what changed and why. Waiting for design review.
     sections:
       - kind: guidelines
         for: all

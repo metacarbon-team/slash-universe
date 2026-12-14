@@ -15,7 +15,7 @@ entries:
       origin:
         method: extracted
         author: generated
-        note: Read from Slash's components (duration-100, duration-200, ease-out, ease-in-out), which use Tailwind's own durations and easings. Drift-free in effect; the values are named here so they exist when Tailwind's defaults are off.
+        note: Follows Slash's motion, which is Tailwind's own durations and easings (duration-100, duration-200, ease-out, ease-in-out). Drift-free in effect; the values are named here so they exist when Tailwind's defaults are off.
     sections:
       - kind: guidelines
         for: all

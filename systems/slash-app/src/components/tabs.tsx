@@ -1,6 +1,6 @@
 "use client";
 
-// Tabs: Slash's TabsV2. Views of the same thing, each in its own panel, under a row of tabs with an
+// Tabs: Slash's tabs. Views of the same thing, each in its own panel, under a row of tabs with an
 // underline on the current one. A count goes after a tab's label as a counter Tag.
 //
 //   <Tabs.Root defaultValue="action-required" size="md">
@@ -97,5 +97,5 @@ function Panel({ value, keepMounted, className, children }: { value: string; kee
   );
 }
 
-/** Slash's TabsV2, as compound parts. */
+/** The tabs, as compound parts. */
 export const Tabs = { Root, List, Tab, Panel };

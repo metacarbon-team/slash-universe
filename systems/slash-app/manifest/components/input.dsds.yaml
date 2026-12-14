@@ -15,11 +15,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's InputV2 and its field styles (web-components/atoms/input-v2, base-styles-v2/field-v2), written
-          fresh on their structure. Drift: Input.Field is a flex frame with Left and Right beside the input, instead of
-          measuring the slots to pad an absolutely placed input; the validation state can sit on Input.Root, where the
-          messages and a Select read it; Caption is a part of its own. The money, numeric, stepper, percent, password and
-          date inputs aren't here yet.
+          Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can
+          sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric,
+          stepper, percent, password and date inputs aren't here yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/input.tsx

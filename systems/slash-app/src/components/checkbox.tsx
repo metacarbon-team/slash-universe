@@ -1,6 +1,6 @@
 "use client";
 
-// Checkbox: Slash's CheckboxV2, with its Selector label row. Checkbox.Root is the row, a label that
+// Checkbox: Slash's checkbox, with its label row. Checkbox.Root is the row, a label that
 // toggles the box when clicked; Checkbox.Control is the box itself. On its own, in a table row or a
 // header, the control takes an aria-label instead.
 //
@@ -27,7 +27,7 @@ export const checkboxStyles = tv({
       "transition-colors duration-100 ease-out hover:transition-none",
       "border-neutral-normal-default bg-neutral-normal-default",
       "hover:not-data-disabled:border-neutral-normal-hover hover:not-data-disabled:bg-neutral-normal-hover",
-      // Hovering anywhere on the row hovers the box, like Slash's groupHover.
+      // Hovering anywhere on the row hovers the box.
       "group-hover/checkbox:not-data-disabled:border-neutral-normal-hover group-hover/checkbox:not-data-disabled:bg-neutral-normal-hover",
       // On, or mixed: Slash's gold.
       "data-checked:border-accent-bolder-default data-checked:bg-accent-bold-default",

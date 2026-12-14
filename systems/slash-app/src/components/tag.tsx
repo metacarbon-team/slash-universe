@@ -1,6 +1,6 @@
 "use client";
 
-// Tag: Slash's TagV2. A short label for a state or a count: filled or outlined, in a color, at a size.
+// Tag: Slash's tag. A short label for a state or a count: filled or outlined, in a color, at a size.
 // Something before or after the label goes in leftSlot or rightSlot; removable adds a remove button.
 //
 //   <Tag color="success" leftSlot={<CheckCircle />}>Approved</Tag>

@@ -15,10 +15,10 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's PanelV2 (web-components/atoms/panel-v2), written fresh on its compound structure and Base UI's
-          Dialog. Drift: Title and Description are parts of their own, for screen readers; the close button is a
-          solid neutral IconButton with a "Close" tooltip, where Slash's was glass with "Esc"; the top, bottom and
-          full-page placements, hideChrome and the toast offset aren't here yet.
+          Follows Slash's side panel in its screens and UI kit, built from scratch on Base UI's Dialog. Drift: Title and
+          Description are parts of their own, for screen readers; the close button is a solid neutral Icon button with a
+          "Close" tooltip, where Slash's is glass with "Esc"; the top, bottom and full-page placements, a panel without
+          its header and footer, and room for toasts aren't here yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/panel.tsx

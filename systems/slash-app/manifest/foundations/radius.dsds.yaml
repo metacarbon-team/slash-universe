@@ -16,9 +16,8 @@ entries:
         method: extracted
         author: generated
         note: >-
-          Copied as data from Slash's design system v2 (--radius-border-radius-*). Drift: the classes drop Slash's
-          doubled name, so its rounded-border-radius-sm is rounded-sm here, at the same 6px. Tailwind's own radii,
-          which some of Slash's components also used (rounded-md at 6px in Tag), are off.
+          Values from Slash's radius tokens. Drift: the classes drop Slash's doubled name, so its rounded-border-radius-sm
+          is rounded-sm here, at the same 6px. Tailwind's own radii are off.
     sections:
       - kind: guidelines
         for: all

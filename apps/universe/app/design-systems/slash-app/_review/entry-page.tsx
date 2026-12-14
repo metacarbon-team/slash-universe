@@ -1,6 +1,6 @@
 // Slash app's component and pattern pages: the shared entry page (../../_review/entry-page.tsx),
 // with Slash app's playgrounds and examples, which render in a frame of its published version, and
-// where each entry came from in Slash's code.
+// what each entry follows in Slash's design.
 
 import { EntryPage } from "../../_review/entry-page";
 import type { Entry, Group } from "../../_review/review";
@@ -25,7 +25,7 @@ export function SlashEntryPage({ entry, group }: { entry: Entry; group: Group })
       group={group}
       playground={PLAYGROUNDS.has(entry.id) ? <SlashPlayground id={entry.id} version={VERSION} /> : null}
       examples={EXAMPLES.has(entry.id) ? <SlashExamples id={entry.id} version={VERSION} /> : null}
-      origin={{ title: "From Slash's code", description: "Where it came from, and how it differs." }}
+      origin={{ title: "Reference", description: "What it follows in Slash's design, and how it differs." }}
     />
   );
 }

@@ -15,10 +15,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's SelectV2 (web-components/atoms/select-v2), written fresh on its compound structure and Base UI.
-          Drift: one value at a time (no multi-select, loading, empty, header or footer parts yet); the trigger is the
-          field frame, like Slash's DefaultTrigger, rather than its bordered surface variant; the highlighted row uses
-          the interactive hover wash, since Slash's interaction-* duplicate of it is left out.
+          Follows Slash's select in its UI kit, built from scratch on Base UI. Drift: one value at a time (no
+          multi-select, loading, empty, header or footer parts yet); the trigger looks like a text field, rather than
+          Slash's bordered surface trigger; the highlighted row uses the interactive hover wash.
     sourceFiles:
       - platform: react
         file: ../../src/components/select.tsx

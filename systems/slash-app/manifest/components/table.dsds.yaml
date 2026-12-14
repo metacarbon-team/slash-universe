@@ -15,10 +15,8 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          Slash's design system v2 has no table component; this follows its table views (the table-view-v2 styles, as
-          the prototyping app's data table uses them) and the Action Center. Drift: a real HTML table rather than rows of
-          divs; rows that open something take Enter and Space and a focus ring; sticky columns and date splitters aren't
-          here yet.
+          Follows the table views in Slash's screens, like the Action Center, built from scratch. Drift: rows that open
+          something take Enter and Space and a focus ring; sticky columns and date splitters aren't here yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/table.tsx

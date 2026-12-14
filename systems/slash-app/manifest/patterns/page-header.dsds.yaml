@@ -14,10 +14,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          Slash's design system v2 has no page header; this follows its facelift pages' title row and toolbar (the
-          prototyping app's PageHeaderBar, PageToolbar and PageTitle, which is a one-item BreadcrumbV2). Drift: one
-          compound with the title, actions and toolbar as parts; the icon tile is filled with the icon in neutral normal
-          active, as the highlighted breadcrumb draws it.
+          Follows the title row and toolbar of Slash's facelift pages, built from scratch. Drift: one compound with the
+          title, actions and toolbar as parts; the icon tile is filled, with the icon in neutral normal active, as
+          Slash's highlighted breadcrumb draws it.
     sections:
       - kind: definitions
         context: anatomy

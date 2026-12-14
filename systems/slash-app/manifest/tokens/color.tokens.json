@@ -1,5 +1,5 @@
 {
-  "$description": "Semantic colors, light theme, from Slash's design system v2 (Supernova tokens, tailwind.build.css). Each points at a palette step; themes/dark.tokens.json points them at the dark palette, not always at the same step, as Slash does.",
+  "$description": "Semantic colors, light theme, with values from Slash's color tokens. Each points at a palette step; themes/dark.tokens.json points them at the dark palette, not always at the same step, as Slash does.",
   "color": {
     "$type": "color",
     "bg": {

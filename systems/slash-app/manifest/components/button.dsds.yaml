@@ -15,11 +15,10 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's ButtonV2 and ButtonIcon (web-components/atoms/button-v2), written fresh on their structure.
-          Drift: twelve of Slash's variants (no warning, success or info ghosts, glass, dropdown-trigger, menu-item,
-          button-group or unstyled yet) and four sizes (the filter, menuItem, dropdownTrigger and auto sizes are left
-          out; icon sizes are IconButton's). The hover and pressed overlays are gone, since they used a class that
-          doesn't exist; each state has its token instead. The CTA and destructive buttons keep their bevels.
+          Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info
+          ghosts, glass, dropdown trigger, menu item, button group and unstyled buttons aren't here yet, nor the filter,
+          menu item and dropdown trigger sizes; an icon-only button is Icon button. Hover and pressed each take a color
+          token rather than an overlay. The CTA and destructive buttons keep their bevels.
     sourceFiles:
       - platform: react
         file: ../../src/components/button.tsx

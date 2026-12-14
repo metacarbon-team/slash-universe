@@ -15,9 +15,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's TagV2 (web-components/atoms/tag-v2), written fresh. Drift: the radius names map onto this
-          system's radii (regular is 6px, small 4px), and the counter size keeps its 4px corners; the accent counter,
-          which Slash's Action Center drew by hand, is a compound of type counter and color accent.
+          Follows Slash's tag in its UI kit, built from scratch. Drift: the radius names map onto this system's radii
+          (regular is 6px, small 4px), and the counter size keeps its 4px corners; the accent counter in Slash's Action
+          Center is a compound of type counter and color accent.
     sourceFiles:
       - platform: react
         file: ../../src/components/tag.tsx

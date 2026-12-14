@@ -14,10 +14,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's SidebarShellV2 (web-components/molecules/sidebar-shell-v2), which takes its nav as data. Drift:
-          written as compound parts, with the page beside it as SidebarShell.Main; nav items are links by default and
-          take a render prop for a router's link; the item hover uses the interactive wash, since Slash's interaction-*
-          duplicate of it is left out; the mobile menu, tooltips when collapsed and phantom items aren't here yet.
+          Follows Slash's app frame in its screens: the sidebar and the page beside it, built from scratch. Drift: nav
+          items are links by default and take a render prop for a router's link; the item hover uses the interactive
+          wash; the mobile menu and tooltips on the collapsed sidebar aren't here yet.
     sections:
       - kind: definitions
         context: anatomy

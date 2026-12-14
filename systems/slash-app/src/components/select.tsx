@@ -1,6 +1,6 @@
 "use client";
 
-// Select: Slash's SelectV2. Pick one from a list. The trigger looks like an Input field; in an
+// Select: Slash's select. Pick one from a list. The trigger looks like an Input field; in an
 // Input.Root it takes the field's label, size and state.
 //
 //   <Input.Root>
@@ -144,5 +144,5 @@ function Separator({ className }: { className?: string }) {
   return <Base.Separator className={selectStyles().separator({ className })} />;
 }
 
-/** Slash's SelectV2, as compound parts. */
+/** The select, as compound parts. */
 export const Select = { Root, Trigger, Value, Icon, Content, Item, Group, GroupLabel, Separator };

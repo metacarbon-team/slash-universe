@@ -1,6 +1,6 @@
 "use client";
 
-// IconButton: Slash's IconButton, an action as an icon alone, in any Button variant. Always square:
+// IconButton: Slash's icon-only button, an action as an icon alone, in any Button variant. Always square:
 // 24, 32 or 40px, with a 14, 16 or 20px icon. Its label is required: it's the accessible name, and
 // a tooltip shows it on hover and focus.
 //

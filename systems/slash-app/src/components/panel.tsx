@@ -1,6 +1,6 @@
 "use client";
 
-// Panel: Slash's PanelV2, a side panel over the page, like a request's details beside a list. A
+// Panel: Slash's side panel, over the page, like a request's details beside a list. A
 // 400px card that slides in from the right (or left, or opens in the center) over a blurred
 // blanket, with a header, a body that scrolls, and a footer of actions.
 //
@@ -152,5 +152,5 @@ function XClose({ className }: { className?: string }) {
   );
 }
 
-/** Slash's PanelV2, as compound parts. */
+/** The side panel, as compound parts. */
 export const Panel = { Root, Trigger, Container, Content, Header, Title, Description, Body, Footer, Close, XClose };

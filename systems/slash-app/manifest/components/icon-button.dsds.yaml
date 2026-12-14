@@ -15,9 +15,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's IconButton (web-components/atoms/button-v2), written fresh. Drift: the label is required and
-          shows as a tooltip on hover and focus, as Internal app's does; Slash's IconButton had neither. Sizes are
-          sm, md and lg, Slash's smIcon, mdIcon and lgIcon.
+          Follows Slash's icon-only buttons in its UI kit, built from scratch. Drift: the label is required and shows
+          as a tooltip on hover and focus, as Internal app's does. Sizes are sm, md and lg, Slash's small, medium and
+          large icon buttons.
     sourceFiles:
       - platform: react
         file: ../../src/components/icon-button.tsx

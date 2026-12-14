@@ -16,8 +16,8 @@ entries:
         method: extracted
         author: generated
         note: >-
-          Copied as data from Slash's design system v2 (--text-*, --spacing-font-*, --spacing-line-height-*,
-          --font-weight-font-weight-* and its typography-* classes). Drift: none in the values. Inter is the variable
+          Values from Slash's type tokens and text styles: sizes, leading, weights and the typography-* classes. Drift:
+          none in the values. Inter is the variable
           font from Fontsource, so Slash's 450 and 525 weights render; IBM Plex Mono ships at 400 and 500. Caption is
           13 / 18, as Slash's typography-caption-* classes set it, though one of its leading tokens says 16.
     sections:

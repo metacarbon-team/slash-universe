@@ -15,10 +15,8 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's TabsV2 (web-components/molecules/tabs-v2), written fresh on its compound structure and Base UI.
-          Drift: the underline is Base UI's indicator instead of measured by hand, which also fixes Slash's underline not
-          showing on uncontrolled tabs; hover is a fill on the tab itself rather than one that slides between tabs;
-          horizontal only, and no transparent tone, yet.
+          Follows Slash's tabs in its UI kit, built from scratch on Base UI. Drift: hover is a fill on the tab itself
+          rather than one that slides between tabs; horizontal only, and no transparent tone, yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/tabs.tsx
