@@ -599,6 +599,51 @@ const DESCRIPTION_LIST: Canvas[] = [
   },
 ];
 
+const CARD_ARTS = ["virtual", "black", "gold", "silver", "partner"] as const;
+const named = (picture: Tree, name: string) =>
+  h("span", { className: "typography-body-medium text-neutral-prominent-default", style: { display: "inline-flex", alignItems: "center", gap: 8 } }, picture, name);
+
+const ENTITY_ICON: Canvas[] = [
+  {
+    id: "cards",
+    title: "Cards",
+    description: "Each card's art, active, with the network's mark. Virtual for a virtual card, black for a physical one.",
+    items: CARD_ARTS.map((variant) => ({ caption: variant, tree: h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant }) })),
+  },
+  {
+    id: "paused",
+    title: "Paused",
+    description: "A paused or closed card: its art fades and a pause sign takes the mark's place.",
+    items: CARD_ARTS.map((variant) => ({ caption: variant, tree: h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant, state: "paused" }) })),
+  },
+  {
+    id: "groups-and-accounts",
+    title: "Card groups and accounts",
+    description: "Drawn in the text colors, so they follow the theme: darker when active or selected.",
+    items: [
+      { caption: "card-group · active", tree: h("EntityIcon", { type: "card-group" }) },
+      { caption: "card-group · disabled", tree: h("EntityIcon", { type: "card-group", state: "disabled" }) },
+      { caption: "account · selected", tree: h("EntityIcon", { type: "account" }) },
+      { caption: "account · unselected", tree: h("EntityIcon", { type: "account", state: "unselected" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "16, 22 and 32px wide. Beside a name that says the same, it's hidden from screen readers.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({
+      caption: size,
+      tree: h(
+        "div",
+        { style: { display: "flex", flexDirection: "column", gap: 8 } },
+        named(h("EntityIcon", { type: "card", variant: "gold", size: size === "md" ? undefined : size, "aria-hidden": true }), "Operations card ••4821"),
+        named(h("EntityIcon", { type: "card-group", size: size === "md" ? undefined : size, "aria-hidden": true }), "Marketing"),
+        named(h("EntityIcon", { type: "account", size: size === "md" ? undefined : size, "aria-hidden": true }), "Payroll account"),
+      ),
+    })),
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -614,6 +659,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   avatar: AVATAR,
   progress: PROGRESS,
   "description-list": DESCRIPTION_LIST,
+  "entity-icon": ENTITY_ICON,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -939,6 +985,33 @@ function DescriptionListPlayground({ version }: { version: string }) {
   );
 }
 
+const ENTITY_ICON_CONTROLS = {
+  type: control.enum(["card", "card-group", "account"], { default: "card" }),
+  variant: control.enum([...CARD_ARTS], { default: "virtual", as: "select", label: "Card art" }),
+  state: control.enum(["active", "paused", "disabled", "selected", "unselected"], { default: "active", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+};
+
+// Each type takes only some states; one it doesn't take falls back to its default.
+const ENTITY_STATES: Record<string, string[]> = { card: ["active", "paused"], "card-group": ["active", "disabled"], account: ["selected", "unselected"] };
+
+function EntityIconPlayground({ version }: { version: string }) {
+  const tree = (p: { type: string; variant: string; state: string; size: string }) => {
+    const states = ENTITY_STATES[p.type] ?? [];
+    return h("EntityIcon", {
+      type: p.type,
+      variant: p.type === "card" && p.variant !== "virtual" ? p.variant : undefined,
+      state: states.includes(p.state) && p.state !== states[0] ? p.state : undefined,
+      size: p.size === "md" ? undefined : p.size,
+    });
+  };
+  return (
+    <Playground title="Entity icon" controls={ENTITY_ICON_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Entity icon playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -954,6 +1027,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   avatar: AvatarPlayground,
   progress: ProgressPlayground,
   "description-list": DescriptionListPlayground,
+  "entity-icon": EntityIconPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

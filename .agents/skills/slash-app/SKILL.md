@@ -66,6 +66,9 @@ display     Badge (type filled · outlined · counter; color neutral accent info
             Avatar.Group (size, max: overlaps, then +N)
             DescriptionList.Root (layout row · stacked; align start · end; dividers) / Item / Label /
             Value / Copy (value, label); in a panel align="end" dividers; a Badge or link goes in a Value
+            EntityIcon (type card · card-group · account; variant virtual black gold silver partner for
+            cards; state active paused · active disabled · selected unselected; size sm md lg; aria-hidden
+            beside the name)
 feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
             aria-hidden beside text; in a button use Button's loading instead)
             Progress.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;

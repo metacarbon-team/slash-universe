@@ -1840,6 +1840,339 @@
       }
     },
     {
+      "path": "manifest/components/entity-icon.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: entity-icon\n    name: Entity icon\n    description: The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in the text colors.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's entity icons in its UI kit (small card, small group and small virtual account), redrawn from\n          scratch as simple SVG. Drift: one component, with `type`, `variant` and `state`, in place of a picture per\n          card and state; the card art is a two-stop gradient with a light from the top left, where Slash's layers\n          several radial gradients, and its colors are fixed values in one place; the network's mark is the word\n          Visa in the system's font; the partner card is a generic blue card, where Slash's is Ticketmaster's, and a\n          disabled partner card is paused like the others; the card group and the virtual account take the text\n          colors, so they follow the theme, and drop Slash's faint sheen; the group sits in the card's 22 by 16 box,\n          so cards and groups line up in a list; sizes are 16, 22 and 32px wide; each has an accessible name, like\n          \"Gold card, paused\". Other networks than Visa aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/entity-icon.tsx\n    imports:\n      - platform: react\n        code: import { EntityIcon } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: What it stands for.\n        values:\n          - id: card\n            description: A card, with its art and the network's mark.\n          - id: card-group\n            description: A card group, a card holder with a pocket.\n          - id: account\n            description: A virtual account, four diamonds in a ring.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: A card's art. Cards only.\n        values:\n          - id: virtual\n            description: The default. Warm gray, for a virtual card.\n          - id: black\n            description: Black, with a white mark. Slash's physical card.\n          - id: gold\n            description: Gold, for a metal card.\n          - id: silver\n            description: Silver, for a metal card.\n          - id: partner\n            description: Blue, for a partner's card.\n      - kind: enum\n        traitType: state\n        id: state\n        name: State\n        description: A card's or a group's status, or whether an account is picked.\n        values:\n          - id: active\n            description: The default for cards and groups. A card shows its mark; a group is neutral prominent.\n          - id: paused\n            description: A card that's paused or closed. Its art fades and a pause sign takes the mark's place.\n          - id: disabled\n            description: A group that's off. Neutral subtle.\n          - id: selected\n            description: The default for accounts. Neutral prominent, like the account a select has picked.\n          - id: unselected\n            description: An account that isn't picked. Neutral subtle.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width; the height follows its shape.\n        values:\n          - id: md\n            description: 22px wide. The default, beside body text.\n          - id: sm\n            description: 16px wide, in dense rows and badges.\n          - id: lg\n            description: 32px wide, in a panel's header.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Types\n            items:\n              - { label: card, example: cards }\n              - { label: card-group, example: groups-and-accounts }\n              - { label: account, example: groups-and-accounts }\n          - label: Card art\n            items:\n              - { label: virtual, example: cards }\n              - { label: black, example: cards }\n              - { label: gold, example: cards }\n              - { label: silver, example: cards }\n              - { label: partner, example: cards }\n          - label: States\n            items:\n              - { label: active, example: cards }\n              - { label: paused, example: paused }\n              - { label: disabled, example: groups-and-accounts }\n              - { label: selected, example: groups-and-accounts }\n              - { label: unselected, example: groups-and-accounts }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: card\n            definition: \"A 22 by 16 card with 3px corners, its art's gradient, a light from the top left and a faint edge; the word Visa at the bottom right, or, paused, a lighter wash and a pause sign in the middle.\"\n          - term: card group\n            definition: \"A 20 by 14 card holder, in the card's box, with a pocket cut across its top. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when disabled.\"\n          - term: account\n            definition: \"Four rounded diamonds in a ring, 22 by 22. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when unselected.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: match-the-record\n            level: must\n            statement: Show the card's real art and state, like a paused gold card, so people can tell their cards apart at a glance.\n          - level: should\n            statement: Put it before the card's, group's or account's name, like Operations card ••4821, in rows, selects and a panel's header.\n          - level: should\n            statement: Use virtual for a virtual card and black for a physical one, unless the card has another art.\n          - level: should-not\n            statement: Use it for anything but a card, a card group or a virtual account. Use an Avatar for people, companies and other things.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: entity-icon#match-the-record\n            statement: \"Set `variant` and `state` from the record: `<EntityIcon type=\\\"card\\\" variant={card.art} state={card.paused ? \\\"paused\\\" : \\\"active\\\"} />`.\"\n          - level: should\n            statement: \"Beside a name that says the same, pass `aria-hidden`; alone, it's named for what it shows, or pass `label`.\"\n          - level: should\n            statement: \"Write a group as `<EntityIcon type=\\\"card-group\\\" />` and an account as `<EntityIcon type=\\\"account\\\" />`, with `state` for disabled or unselected.\"\n    uses:\n      - to: color.content.neutral.prominent.default\n      - to: color.content.neutral.subtle.default\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "entity-icon",
+            "name": "Entity icon",
+            "description": "The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in the text colors.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's entity icons in its UI kit (small card, small group and small virtual account), redrawn from scratch as simple SVG. Drift: one component, with `type`, `variant` and `state`, in place of a picture per card and state; the card art is a two-stop gradient with a light from the top left, where Slash's layers several radial gradients, and its colors are fixed values in one place; the network's mark is the word Visa in the system's font; the partner card is a generic blue card, where Slash's is Ticketmaster's, and a disabled partner card is paused like the others; the card group and the virtual account take the text colors, so they follow the theme, and drop Slash's faint sheen; the group sits in the card's 22 by 16 box, so cards and groups line up in a list; sizes are 16, 22 and 32px wide; each has an accessible name, like \"Gold card, paused\". Other networks than Visa aren't here yet."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/entity-icon.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { EntityIcon } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "type",
+                "name": "Type",
+                "description": "What it stands for.",
+                "values": [
+                  {
+                    "id": "card",
+                    "description": "A card, with its art and the network's mark."
+                  },
+                  {
+                    "id": "card-group",
+                    "description": "A card group, a card holder with a pocket."
+                  },
+                  {
+                    "id": "account",
+                    "description": "A virtual account, four diamonds in a ring."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "variant",
+                "name": "Variant",
+                "description": "A card's art. Cards only.",
+                "values": [
+                  {
+                    "id": "virtual",
+                    "description": "The default. Warm gray, for a virtual card."
+                  },
+                  {
+                    "id": "black",
+                    "description": "Black, with a white mark. Slash's physical card."
+                  },
+                  {
+                    "id": "gold",
+                    "description": "Gold, for a metal card."
+                  },
+                  {
+                    "id": "silver",
+                    "description": "Silver, for a metal card."
+                  },
+                  {
+                    "id": "partner",
+                    "description": "Blue, for a partner's card."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "state",
+                "id": "state",
+                "name": "State",
+                "description": "A card's or a group's status, or whether an account is picked.",
+                "values": [
+                  {
+                    "id": "active",
+                    "description": "The default for cards and groups. A card shows its mark; a group is neutral prominent."
+                  },
+                  {
+                    "id": "paused",
+                    "description": "A card that's paused or closed. Its art fades and a pause sign takes the mark's place."
+                  },
+                  {
+                    "id": "disabled",
+                    "description": "A group that's off. Neutral subtle."
+                  },
+                  {
+                    "id": "selected",
+                    "description": "The default for accounts. Neutral prominent, like the account a select has picked."
+                  },
+                  {
+                    "id": "unselected",
+                    "description": "An account that isn't picked. Neutral subtle."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Its width; the height follows its shape.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "22px wide. The default, beside body text."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "16px wide, in dense rows and badges."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "32px wide, in a panel's header."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Types",
+                    "items": [
+                      {
+                        "label": "card",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "card-group",
+                        "example": "groups-and-accounts"
+                      },
+                      {
+                        "label": "account",
+                        "example": "groups-and-accounts"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Card art",
+                    "items": [
+                      {
+                        "label": "virtual",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "black",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "gold",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "silver",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "partner",
+                        "example": "cards"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "active",
+                        "example": "cards"
+                      },
+                      {
+                        "label": "paused",
+                        "example": "paused"
+                      },
+                      {
+                        "label": "disabled",
+                        "example": "groups-and-accounts"
+                      },
+                      {
+                        "label": "selected",
+                        "example": "groups-and-accounts"
+                      },
+                      {
+                        "label": "unselected",
+                        "example": "groups-and-accounts"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "card",
+                    "definition": "A 22 by 16 card with 3px corners, its art's gradient, a light from the top left and a faint edge; the word Visa at the bottom right, or, paused, a lighter wash and a pause sign in the middle."
+                  },
+                  {
+                    "term": "card group",
+                    "definition": "A 20 by 14 card holder, in the card's box, with a pocket cut across its top. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when disabled."
+                  },
+                  {
+                    "term": "account",
+                    "definition": "Four rounded diamonds in a ring, 22 by 22. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when unselected."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "match-the-record",
+                    "level": "must",
+                    "statement": "Show the card's real art and state, like a paused gold card, so people can tell their cards apart at a glance."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put it before the card's, group's or account's name, like Operations card ••4821, in rows, selects and a panel's header."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use virtual for a virtual card and black for a physical one, unless the card has another art."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use it for anything but a card, a card group or a virtual account. Use an Avatar for people, companies and other things."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "entity-icon#match-the-record"
+                      }
+                    ],
+                    "statement": "Set `variant` and `state` from the record: `<EntityIcon type=\"card\" variant={card.art} state={card.paused ? \"paused\" : \"active\"} />`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Beside a name that says the same, pass `aria-hidden`; alone, it's named for what it shows, or pass `label`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write a group as `<EntityIcon type=\"card-group\" />` and an account as `<EntityIcon type=\"account\" />`, with `state` for disabled or unselected."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.content.neutral.prominent.default"
+              },
+              {
+                "to": "color.content.neutral.subtle.default"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/icon-button.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action as an icon alone, in any Button variant. Always square, 24, 32 or 40px with a 14, 16 or 20px icon; its label is required, and a tooltip shows it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's icon-only buttons in its UI kit, built from scratch. Drift: the label is required and shows\n          as a tooltip on hover and focus, as Internal app's does. Sizes are sm, md and lg, Slash's small, medium and\n          large icon buttons.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Any Button variant; these are the ones that suit an icon.\n        values:\n          - id: ghost-neutral\n            description: The default. No fill until hovered, for row and toolbar actions.\n          - id: solid-neutral\n            description: Light and bordered, like the close button beside a panel.\n          - id: solid-cta\n            description: The main action, as an icon.\n          - id: solid-filter\n            description: A filter toggle in a toolbar.\n          - id: ghost-destructive\n            description: Removes or rejects, quietly.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A fixed square, never padding.\n        values:\n          - id: md\n            description: 32px with a 16px icon. The default.\n          - id: sm\n            description: 24px with a 14px icon. In rows, tags and fields.\n          - id: lg\n            description: 40px with a 20px icon.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: The label in a tooltip on hover and focus. On by default; off where it would cover what's beside it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring, and the tooltip.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: The spinner in place of the icon.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: ghost-neutral }\n              - { label: solid-neutral }\n              - { label: solid-cta }\n              - { label: solid-filter }\n              - { label: ghost-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n          - label: Options\n            items:\n              - { label: Tooltip }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square Button at its size.\n          - term: icon\n            definition: \"`icon={DotsThree}`, sized by the button.\"\n          - term: tooltip\n            definition: The label, on hover and focus, in a small floating surface.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: label-required\n            level: must\n            statement: Give every icon button a label that says what it does, like \"More actions\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon people know for the action, like an X to close or three dots for more.\n          - level: should-not\n            statement: Put the main action of a view behind an icon alone. Use a Button with a label.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#label-required\n            statement: \"Pass `icon` as the Phosphor component and `label` in words: `<IconButton icon={DotsThree} label=\\\"More actions\\\" />`.\"\n          - level: should\n            statement: \"To open something, render it as the trigger: `<Panel.Close render={<IconButton … />} />` passes the ref and props through.\"\n    uses:\n      - to: button\n      - to: size.icons.md\n",
       "doc": {
@@ -16522,7 +16855,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -16715,6 +17048,11 @@
           },
           {
             "href": "./components/description-list.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/entity-icon.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

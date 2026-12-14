@@ -46,6 +46,13 @@
       {
         "bump": "minor",
         "names": [
+          "Entity icon"
+        ],
+        "text": "The small picture before a card, a card group or a virtual account, with each card's art and its state."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Checkbox"
         ],
         "text": "A box to turn something on or off, with a label, a description and a mixed state."

@@ -19,6 +19,7 @@ export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner"
 export { Avatar, avatarGroupStyles, avatarStyles, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
 export { Progress, progressStyles, type ProgressRootProps, type ProgressValueProps } from "./components/progress";
 export { DescriptionList, descriptionListStyles, type DescriptionListCopyProps, type DescriptionListRootProps } from "./components/description-list";
+export { EntityIcon, entityIconStyles, type EntityIconProps } from "./components/entity-icon";
 
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from
