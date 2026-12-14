@@ -30,7 +30,6 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import { Menu } from "@base-ui/react/menu";
 import { mergeProps } from "@base-ui/react/merge-props";
-import { Tooltip } from "@base-ui/react/tooltip";
 import { useRender } from "@base-ui/react/use-render";
 import { CaretDown, CaretUpDown, CheckCircle, SidebarSimple, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, useId, useState, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
@@ -39,6 +38,7 @@ import { cn, tv } from "../lib/tv";
 import { Badge } from "./badge";
 import { buttonStyles } from "./button";
 import { iconButtonStyles } from "./icon-button";
+import { Tooltip } from "./tooltip";
 
 export const sidebarStyles = tv({
   slots: {
@@ -66,7 +66,6 @@ export const sidebarStyles = tv({
     caret: "ml-auto size-icons-sm shrink-0 text-neutral-normal-default transition-transform duration-200 ease-in-out motion-reduce:transition-none",
     groupItems: "flex flex-col gap-0.5 pt-0.5 pl-8",
     footer: "flex shrink-0 flex-col gap-1 px-3 pt-3",
-    tooltip: [floating, popupMotion, "px-2 py-1 typography-caption-regular text-neutral-normal-default data-instant:transition-none"],
     // The account switcher.
     switcher: [
       "flex max-w-52 min-w-0 cursor-pointer items-center gap-1.5 rounded-md p-1 text-left",
@@ -144,12 +143,8 @@ function CollapsedTooltip({ label, children }: { label: ReactNode; children: Rea
   if (!collapsed) return children;
   return (
     <Tooltip.Root>
-      <Tooltip.Trigger render={children} />
-      <Tooltip.Portal>
-        <Tooltip.Positioner side="right" sideOffset={8} className="z-50">
-          <Tooltip.Popup className={sidebarStyles().tooltip()}>{label}</Tooltip.Popup>
-        </Tooltip.Positioner>
-      </Tooltip.Portal>
+      <Tooltip.Trigger>{children}</Tooltip.Trigger>
+      <Tooltip.Content side="right">{label}</Tooltip.Content>
     </Tooltip.Root>
   );
 }

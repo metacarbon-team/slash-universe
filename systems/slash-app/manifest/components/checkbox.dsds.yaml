@@ -18,8 +18,8 @@ entries:
           Follows Slash's checkbox and the label row around it in its UI kit, built from scratch on Base UI's Checkbox.
           Drift: the row and its box are Checkbox.Root and Checkbox.Control, with Label and Description parts for the
           text; hovering anywhere on the row hovers the box; a mixed state shows a minus; the check and the minus are
-          Phosphor's, in bold; focus uses the system's focus ring instead of an accent outline. A box inside a menu item
-          isn't here yet, and neither are Radio and Switch.
+          Phosphor's, in bold; focus uses the system's focus ring instead of an accent outline. Radio and Switch are
+          Radio group and Switch; a box inside a menu is Menu's CheckboxItem.
     sourceFiles:
       - platform: react
         file: ../../src/components/checkbox.tsx
@@ -127,7 +127,7 @@ entries:
           - level: should
             statement: Show a header box as mixed when some rows are picked; clicking it picks them all.
           - level: should-not
-            statement: Use a checkbox to pick one of several. That's a Select, or a radio group once there is one.
+            statement: Use a checkbox to pick one of several. That's a Radio group, or a Select for a long list.
       - kind: guidelines
         for: agent
         title: React

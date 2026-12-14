@@ -19,7 +19,7 @@
 import { Select as Base } from "@base-ui/react/select";
 import { CaretUpDown, Check } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, type ComponentProps, type ReactNode } from "react";
-import { floating, focusRing, listGroupLabel, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
+import { floating, focusRing, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { fieldStyles, useInputRoot, type FieldSize, type ValidationState } from "./input";
 
@@ -31,7 +31,7 @@ export const selectStyles = tv({
     popup: [floating, popupMotion, listPopup, "min-w-(--anchor-width)"],
     // The shared row, as a grid so the check keeps its column.
     item: [listItem, "grid grid-cols-[1fr_0.75rem]"],
-    indicator: "flex items-center justify-center text-accent-normal-default [&_svg]:size-icons-xs",
+    indicator: listIndicator,
     groupLabel: listGroupLabel,
     separator: listSeparator,
   },

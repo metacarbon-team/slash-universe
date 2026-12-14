@@ -15,11 +15,11 @@
 
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseGroup } from "@base-ui/react/toggle-group";
-import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, useState, type ReactNode } from "react";
-import { floating, focusRing, popupMotion } from "../lib/styles";
+import { focusRing } from "../lib/styles";
 import { cn, tv, type VariantProps } from "../lib/tv";
+import { Tooltip } from "./tooltip";
 
 export const segmentedControlStyles = tv({
   slots: {
@@ -127,16 +127,10 @@ const Item = forwardRef<HTMLButtonElement, SegmentedControlItemProps>(function I
   );
   if (!iconOnly || !label) return toggle;
   return (
-    <BaseTooltip.Root>
-      <BaseTooltip.Trigger delay={150} render={toggle} />
-      <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side="top" sideOffset={6} className="z-50">
-          <BaseTooltip.Popup className={cn(floating, popupMotion, "px-2 py-1 typography-caption-regular text-neutral-normal-default data-instant:transition-none")}>
-            {label}
-          </BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
-    </BaseTooltip.Root>
+    <Tooltip.Root>
+      <Tooltip.Trigger>{toggle}</Tooltip.Trigger>
+      <Tooltip.Content>{label}</Tooltip.Content>
+    </Tooltip.Root>
   );
 });
 

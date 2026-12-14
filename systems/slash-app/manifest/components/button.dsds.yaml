@@ -16,8 +16,8 @@ entries:
         author: generated
         note: >-
           Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info
-          ghosts, glass, dropdown trigger, menu item, button group and unstyled buttons aren't here yet, nor the filter,
-          menu item and dropdown trigger sizes; an icon-only button is Icon button. Hover and pressed each take a color
+          ghosts, glass and unstyled buttons aren't here yet; an icon-only button is Icon button, a menu item is Menu's
+          Item, a filter is Filter pill, and joined buttons are Button group. Hover and pressed each take a color
           token rather than an overlay. The CTA and destructive buttons keep their bevels.
     sourceFiles:
       - platform: react
