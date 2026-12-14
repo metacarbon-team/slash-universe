@@ -46,6 +46,13 @@
       {
         "bump": "minor",
         "names": [
+          "Breadcrumbs"
+        ],
+        "text": "Where a page sits, as links back up, with an icon box on the first crumb; a page title is a trail of one."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Empty state"
         ],
         "text": "What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant."

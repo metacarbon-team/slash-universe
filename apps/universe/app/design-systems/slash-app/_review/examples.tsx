@@ -459,6 +459,53 @@ const EMPTY_STATE: Canvas[] = [
   },
 ];
 
+const breadcrumbs = (rootProps: Record<string, PropValue> = {}, names = ["Cards", "Card groups", "Marketing"], withIcon = true) =>
+  h(
+    "Breadcrumbs.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    ...names.map((name, i) =>
+      h(
+        "Breadcrumbs.Item",
+        i === names.length - 1 ? null : i === 0 ? { href: "#cards" } : { onClick: noop() },
+        i === 0 && withIcon ? h("Breadcrumbs.Icon", { icon: icon("CreditCard") }) : null,
+        name,
+      ),
+    ),
+  );
+
+const BREADCRUMBS: Canvas[] = [
+  {
+    id: "default",
+    title: "Trail",
+    description: "The section with its icon, a link back up, and the page you're on, darker and not a link. Tab to the links.",
+    items: [{ caption: "md", tree: breadcrumbs() }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Small in a row of body text, like a panel's header; large as a big page title.",
+    items: [
+      { caption: "sm", tree: breadcrumbs({ size: "sm" }) },
+      { caption: "lg", tree: breadcrumbs({ size: "lg" }) },
+    ],
+  },
+  {
+    id: "page-title",
+    title: "Page title",
+    description: "One crumb with an icon box: the title of a page, as Slash's page headers show it.",
+    items: [
+      { caption: "Cards", tree: breadcrumbs({}, ["Cards"]) },
+      { caption: "Bill pay", tree: h("Breadcrumbs.Root", null, h("Breadcrumbs.Item", null, h("Breadcrumbs.Icon", { icon: icon("Invoice") }), "Bill pay")) },
+    ],
+  },
+  {
+    id: "truncated",
+    title: "Truncated",
+    description: "In a narrow space, earlier crumbs give up their room first and end in an ellipsis.",
+    items: [{ caption: "320px", width: 320, tree: h("div", { style: { width: 320 } }, breadcrumbs({}, ["Accounts", "Operating account for Northwind Labs", "Statement for November 2026"], false)) }],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -471,6 +518,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   panel: PANEL,
   alert: ALERT,
   "empty-state": EMPTY_STATE,
+  breadcrumbs: BREADCRUMBS,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -739,6 +787,22 @@ function EmptyStatePlayground({ version }: { version: string }) {
   );
 }
 
+const BREADCRUMBS_CONTROLS = {
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  crumbs: control.enum(["1", "2", "3"], { default: "3", label: "Crumbs" }),
+  icon: control.boolean({ default: true, label: "Breadcrumbs.Icon" }),
+};
+
+function BreadcrumbsPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; crumbs: string; icon: boolean }) =>
+    breadcrumbs({ size: p.size === "md" ? undefined : p.size }, ["Cards", "Card groups", "Marketing"].slice(0, Number(p.crumbs)), p.icon);
+  return (
+    <Playground title="Breadcrumbs" controls={BREADCRUMBS_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Breadcrumbs playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -751,6 +815,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   panel: PanelPlayground,
   alert: AlertPlayground,
   "empty-state": EmptyStatePlayground,
+  breadcrumbs: BreadcrumbsPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

@@ -765,6 +765,283 @@
       }
     },
     {
+      "path": "manifest/components/breadcrumbs.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: breadcrumbs\n    name: Breadcrumbs\n    description: Where a page sits, as links back up, with carets between. The last crumb is the page you're on; the first can start with an icon box, as Slash's page titles do, and a page title is a trail of one.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      aliases: [Breadcrumb, Page title]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Breadcrumb in its UI kit and its page titles in its screens (an icon box and a name, as one\n          crumb), built from scratch. Drift: it's a navigation landmark with a list, and the current crumb is marked as\n          the page and never a link, where Slash's are buttons in a div and the current one stays clickable; one Item\n          part is a link with href, a button with onClick, or text, where Slash has Item and Link; carets are added\n          between crumbs, so there's no Separator part; earlier crumbs stop at 240px and truncate before the current\n          one does; the current crumb is neutral prominent, the same value as Slash's normal active; the large size's\n          icon is 20px. Slash's white tone for crumbs on a picture and its gold gradient icon box have no tokens here\n          and aren't here; Slash has no overflow menu, and neither does this.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/breadcrumbs.tsx\n    imports:\n      - platform: react\n        code: import { Breadcrumbs } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Text style, caret and icon box, set on Breadcrumbs.Root.\n        values:\n          - id: md\n            description: The default, and a page's title. Title regular, the current crumb title medium; a 14px caret and a 24px icon box.\n          - id: sm\n            description: In a row of body text, like a panel's header. Body regular, the current crumb body medium; a 12px caret.\n          - id: lg\n            description: A large page title. H3 semibold; a 16px caret and a 28px icon box.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: Breadcrumbs.Icon, an icon box before the first crumb's name. On a gray fill while that crumb is the current one.\n      - kind: boolean\n        traitType: variant\n        id: link\n        name: Link\n        description: An item with href is a link; with onClick, a button. Both darken and underline on hover.\n      - kind: boolean\n        traitType: variant\n        id: pageTitle\n        name: Page title\n        description: One crumb with an icon box, as the title of a page.\n      - kind: boolean\n        traitType: state\n        id: current\n        name: Current\n        description: The last crumb. Darker and medium, marked as the page, never a link.\n      - kind: boolean\n        traitType: state\n        id: truncated\n        name: Truncated\n        description: Earlier crumbs stop at 240px and give up their room before the current one does, ending in an ellipsis.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: default }\n              - { label: lg, example: sizes }\n          - label: Parts\n            items:\n              - { label: Icon, example: default }\n              - { label: Link, example: default }\n              - { label: Page title, example: page-title }\n          - label: States\n            items:\n              - { label: Current, example: default }\n              - { label: Truncated, example: truncated }\n          - label: Keyboard\n            items:\n              - { label: Tab to each link, example: default }\n              - { label: Enter follows it, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Breadcrumbs.Root: a navigation landmark named Breadcrumb, with an ordered list; crumbs and carets 6px apart.\"\n          - term: item\n            definition: \"Breadcrumbs.Item: the name in neutral subtle; the current one in neutral prominent and medium.\"\n          - term: icon\n            definition: \"Breadcrumbs.Icon: a 16px icon in a 24px box with 6px corners, 6px before the name; neutral prominent hover fill while current.\"\n          - term: separator\n            definition: A caret pointing right in neutral subtle, added between each two crumbs.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - level: should\n            statement: Show the trail from the section down to the page you're on, like Cards › Card groups › Marketing.\n          - id: icon-first\n            level: should\n            statement: Put an icon box on the first crumb only, the section's icon from the sidebar.\n          - level: should\n            statement: Use a trail of one crumb with an icon box as a page's title, like Cards with its credit card.\n          - level: should-not\n            statement: Repeat the page's title under a trail that already ends in it.\n          - level: must\n            statement: Keep the names short and as the pages call themselves, in sentence case.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Write the trail as `<Breadcrumbs.Root><Breadcrumbs.Item href=\\\"…\\\">…</Breadcrumbs.Item>…</Breadcrumbs.Root>`, with the current page last and without href. In a prototype, navigate with `onClick` instead of `href`.\"\n          - level: should\n            refines:\n              - to: breadcrumbs#icon-first\n            statement: \"Start the first item with `<Breadcrumbs.Icon icon={CreditCard} />`, then its name as text.\"\n          - level: should\n            statement: \"Write a page title as `<Breadcrumbs.Root><Breadcrumbs.Item><Breadcrumbs.Icon icon={CreditCard} />Cards</Breadcrumbs.Item></Breadcrumbs.Root>`.\"\n    uses:\n      - to: color.content.neutral.subtle.default\n      - to: color.content.neutral.prominent.default\n      - to: typography.title.regular\n      - to: typography.title.medium\n      - to: radius.sm\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "breadcrumbs",
+            "name": "Breadcrumbs",
+            "description": "Where a page sits, as links back up, with carets between. The last crumb is the page you're on; the first can start with an icon box, as Slash's page titles do, and a page title is a trail of one.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "navigation",
+              "aliases": [
+                "Breadcrumb",
+                "Page title"
+              ],
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's Breadcrumb in its UI kit and its page titles in its screens (an icon box and a name, as one crumb), built from scratch. Drift: it's a navigation landmark with a list, and the current crumb is marked as the page and never a link, where Slash's are buttons in a div and the current one stays clickable; one Item part is a link with href, a button with onClick, or text, where Slash has Item and Link; carets are added between crumbs, so there's no Separator part; earlier crumbs stop at 240px and truncate before the current one does; the current crumb is neutral prominent, the same value as Slash's normal active; the large size's icon is 20px. Slash's white tone for crumbs on a picture and its gold gradient icon box have no tokens here and aren't here; Slash has no overflow menu, and neither does this."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/breadcrumbs.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Breadcrumbs } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Text style, caret and icon box, set on Breadcrumbs.Root.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "The default, and a page's title. Title regular, the current crumb title medium; a 14px caret and a 24px icon box."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "In a row of body text, like a panel's header. Body regular, the current crumb body medium; a 12px caret."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "A large page title. H3 semibold; a 16px caret and a 28px icon box."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "Breadcrumbs.Icon, an icon box before the first crumb's name. On a gray fill while that crumb is the current one."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "link",
+                "name": "Link",
+                "description": "An item with href is a link; with onClick, a button. Both darken and underline on hover."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "pageTitle",
+                "name": "Page title",
+                "description": "One crumb with an icon box, as the title of a page."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "current",
+                "name": "Current",
+                "description": "The last crumb. Darker and medium, marked as the page, never a link."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "truncated",
+                "name": "Truncated",
+                "description": "Earlier crumbs stop at 240px and give up their room before the current one does, ending in an ellipsis."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "default"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Icon",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Link",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Page title",
+                        "example": "page-title"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Current",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Truncated",
+                        "example": "truncated"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to each link",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Enter follows it",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "Breadcrumbs.Root: a navigation landmark named Breadcrumb, with an ordered list; crumbs and carets 6px apart."
+                  },
+                  {
+                    "term": "item",
+                    "definition": "Breadcrumbs.Item: the name in neutral subtle; the current one in neutral prominent and medium."
+                  },
+                  {
+                    "term": "icon",
+                    "definition": "Breadcrumbs.Icon: a 16px icon in a 24px box with 6px corners, 6px before the name; neutral prominent hover fill while current."
+                  },
+                  {
+                    "term": "separator",
+                    "definition": "A caret pointing right in neutral subtle, added between each two crumbs."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "level": "should",
+                    "statement": "Show the trail from the section down to the page you're on, like Cards › Card groups › Marketing."
+                  },
+                  {
+                    "id": "icon-first",
+                    "level": "should",
+                    "statement": "Put an icon box on the first crumb only, the section's icon from the sidebar."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a trail of one crumb with an icon box as a page's title, like Cards with its credit card."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Repeat the page's title under a trail that already ends in it."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Keep the names short and as the pages call themselves, in sentence case."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "statement": "Write the trail as `<Breadcrumbs.Root><Breadcrumbs.Item href=\"…\">…</Breadcrumbs.Item>…</Breadcrumbs.Root>`, with the current page last and without href. In a prototype, navigate with `onClick` instead of `href`."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "breadcrumbs#icon-first"
+                      }
+                    ],
+                    "statement": "Start the first item with `<Breadcrumbs.Icon icon={CreditCard} />`, then its name as text."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Write a page title as `<Breadcrumbs.Root><Breadcrumbs.Item><Breadcrumbs.Icon icon={CreditCard} />Cards</Breadcrumbs.Item></Breadcrumbs.Root>`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.content.neutral.subtle.default"
+              },
+              {
+                "to": "color.content.neutral.prominent.default"
+              },
+              {
+                "to": "typography.title.regular"
+              },
+              {
+                "to": "typography.title.medium"
+              },
+              {
+                "to": "radius.sm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/button.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. A variant (solid, ghost or link, in a family) and a size; icons go inside as Button.Icon, which takes its size from the button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info\n          ghosts, glass, dropdown trigger, menu item, button group and unstyled buttons aren't here yet, nor the filter,\n          menu item and dropdown trigger sizes; an icon-only button is Icon button. Hover and pressed each take a color\n          token rather than an overlay. The CTA and destructive buttons keep their bevels.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Solid, ghost or link, in a family.\n        values:\n          - id: solid-cta\n            description: The call to action, the one main action of a view, like Approve. Near-black with a bevel in light, gold in dark.\n          - id: solid-neutral\n            description: The default. A light, bordered button with a small shadow.\n          - id: solid-filter\n            description: A filter in a toolbar, with a stronger border. With isSelected, it shows it's on.\n          - id: solid-accent\n            description: A gold-tinted button for a brand moment.\n          - id: solid-destructive\n            description: Solid red with a bevel, for the last step of a delete or reject.\n          - id: solid-destructive-subtle\n            description: A red tint, for reject or remove among other actions.\n          - id: ghost-neutral\n            description: No fill until hovered. Quiet actions in rows and toolbars.\n          - id: ghost-accent\n            description: A ghost in gold.\n          - id: ghost-destructive\n            description: A ghost in red, tinted on hover.\n          - id: link-neutral\n            description: Text that underlines on hover, with no height or padding.\n          - id: link-accent\n            description: A gold link, like \"View the policy\".\n          - id: link-destructive\n            description: A red link.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The height, padding, text style and radius.\n        values:\n          - id: md\n            description: 32px, button medium, 6px corners. The default.\n          - id: sm\n            description: 24px, button small. Rows and dense toolbars.\n          - id: lg\n            description: 40px, button large, 8px corners. Next to a 40px input.\n          - id: xl\n            description: 48px. A hero action.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: Button.Icon, before or after the label. 14px in small, 16px in medium, 20px in large and extra large.\n      - kind: boolean\n        traitType: variant\n        id: isSelected\n        name: Selected\n        description: A filter that's on, or a neutral button that's picked, in gold.\n      - kind: boolean\n        traitType: variant\n        id: fullWidth\n        name: Full width\n        description: Fills its container, like in a narrow panel.\n      - kind: boolean\n        traitType: variant\n        id: cutoffLeft\n        name: Joined on the left\n        description: Square left corners and no left border, to join the button before it.\n      - kind: boolean\n        traitType: variant\n        id: cutoffRight\n        name: Joined on the right\n        description: Square right corners and no right border, to join the button after it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens, at once; leaving eases out over 100ms.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens, and a deeper bevel or shadow.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: Slash's 2px gold ring, 1px out.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens, no shadow, a not-allowed cursor.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner before the label, and clicks blocked. On by itself while a promise from onClick runs.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n      - subject: isSelected\n        level: should\n        items: [variant]\n        note: Selected is for solid-filter, solid-neutral and ghost-neutral.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button supports. No examples or tests are linked yet.\n        items:\n          - label: Variants\n            items:\n              - { label: solid-cta }\n              - { label: solid-neutral }\n              - { label: solid-filter }\n              - { label: solid-accent }\n              - { label: solid-destructive }\n              - { label: solid-destructive-subtle }\n              - { label: ghost-neutral }\n              - { label: ghost-accent }\n              - { label: ghost-destructive }\n              - { label: link-neutral }\n              - { label: link-accent }\n              - { label: link-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n              - { label: xl }\n          - label: Options\n            items:\n              - { label: Icon }\n              - { label: Selected }\n              - { label: Full width }\n              - { label: Joined on the left }\n              - { label: Joined on the right }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"The button: its height, radius, fill, border and shadow come from the size and variant.\"\n          - term: icon\n            definition: \"Optional. `Button.Icon icon={Check}`, sized by the button.\"\n          - term: label\n            definition: A verb, in sentence case. The size's button text style.\n          - term: spinner\n            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one solid CTA per view, for its main action.\n          - level: should\n            statement: Label with the result, like \"Approve\" or \"Reject request\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of a row or a panel's footer.\n          - level: must-not\n            statement: Use a destructive variant for something that can be undone.\n          - level: should\n            statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.\n          - level: may\n            statement: Use small in table rows and dense toolbars, large next to a 40px input.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: \"Import `Button` from `@slash-universe/slash-app`. Pass `variant` and `size`; `className` is for layout only, like `ml-auto`, never colors, heights or text styles.\"\n          - level: must\n            statement: \"Put icons in as `<Button.Icon icon={Check} />`, with the Phosphor component, not an element and not sized.\"\n          - level: should\n            statement: \"Return a promise from `onClick` for an action that takes time; the button shows its spinner until it settles, so it can't run twice.\"\n    uses:\n      - to: color.bg.button.cta.default\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: shadow.cta.neutral.default\n      - to: shadow.sm\n      - to: typography.button.medium\n      - to: radius.sm\n      - to: color.focus\n      - to: icons\n",
       "doc": {
@@ -15610,7 +15887,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15738,6 +16015,11 @@
           },
           {
             "href": "./components/alert.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/breadcrumbs.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

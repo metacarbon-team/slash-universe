@@ -71,6 +71,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
+            Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
+            page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
 helpers     cn() and tv() for a prototype's own pieces
