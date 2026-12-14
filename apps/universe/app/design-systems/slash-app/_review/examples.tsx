@@ -4,7 +4,7 @@
 // renders in a frame that loads Slash app's published version (see ../../_review/frame), so its
 // styles never meet the page's. Each canvas's id is "example-" plus the id its spec tree links to.
 
-import { CanvasPlayground, control } from "@slash-universe/internal-app";
+import { Playground, control } from "@slash-universe/internal-app";
 import { SystemFrame } from "../../_review/frame/system-frame";
 import { h, icon, itemsJsx, noop, toJsx, wait, type FrameItem, type Tree } from "../../_review/frame/tree";
 
@@ -356,9 +356,9 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
   return (
     <div className="flex flex-col gap-6">
       {canvases.map((c) => (
-        <CanvasPlayground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} code={itemsJsx(c.items)}>
+        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} code={itemsJsx(c.items)}>
           <SystemFrame system={SYSTEM} version={version} title={`${c.title}, in Slash app ${version}`} items={c.items} layout={c.layout} minHeight={c.minHeight} />
-        </CanvasPlayground>
+        </Playground>
       ))}
     </div>
   );
@@ -394,9 +394,9 @@ function ButtonPlayground({ version }: { version: string }) {
       p.children,
     );
   return (
-    <CanvasPlayground title="Button" controls={BUTTON_CONTROLS} code={(p) => toJsx(tree(p))}>
+    <Playground title="Button" controls={BUTTON_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Button playground" items={[{ tree: tree(p) }]} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -420,9 +420,9 @@ function IconButtonPlayground({ version }: { version: string }) {
       disabled: p.disabled || undefined,
     });
   return (
-    <CanvasPlayground title="Icon button" controls={ICON_BUTTON_CONTROLS} code={(p) => toJsx(tree(p))}>
+    <Playground title="Icon button" controls={ICON_BUTTON_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Icon button playground" items={[{ tree: tree(p) }]} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -451,9 +451,9 @@ function TagPlayground({ version }: { version: string }) {
       p.children,
     );
   return (
-    <CanvasPlayground title="Tag" controls={TAG_CONTROLS} code={(p) => toJsx(tree(p))}>
+    <Playground title="Tag" controls={TAG_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Tag playground" items={[{ tree: tree(p) }]} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -478,9 +478,9 @@ function InputPlayground({ version }: { version: string }) {
       p.validationState === "success" ? h("Input.SuccessMessage", null, "Within the limit.") : null,
     );
   return (
-    <CanvasPlayground title="Input" controls={INPUT_CONTROLS} code={(p) => toJsx(tree(p))}>
+    <Playground title="Input" controls={INPUT_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Input playground" items={[{ tree: tree(p), width: 280 }]} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -501,9 +501,9 @@ function SelectPlayground({ version }: { version: string }) {
       select(p.picked ? { defaultValue: "ops" } : {}, p.placeholder),
     );
   return (
-    <CanvasPlayground title="Select" controls={SELECT_CONTROLS} code={(p) => toJsx(tree(p))}>
+    <Playground title="Select" controls={SELECT_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Select playground" items={[{ tree: tree(p), width: 260 }]} minHeight={220} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -518,9 +518,9 @@ function TabsPlayground({ version }: { version: string }) {
   const tree = (p: { size: string; tone: string; spacing: string; counts: boolean }) =>
     tabs({ size: p.size === "md" ? undefined : p.size, tone: p.tone === "default" ? undefined : p.tone, spacing: p.spacing === "default" ? undefined : p.spacing }, p.counts);
   return (
-    <CanvasPlayground title="Tabs" controls={TABS_CONTROLS} code={(p) => toJsx(tree(p))}>
+    <Playground title="Tabs" controls={TABS_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Tabs playground" items={[{ tree: tree(p) }]} layout="fill" />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -535,9 +535,9 @@ function TablePlayground({ version }: { version: string }) {
   const tree = (p: { rowHeight: string; bordered: boolean; clickable: boolean; empty: boolean }) =>
     table({ rowHeight: p.rowHeight === "default" ? undefined : p.rowHeight, bordered: p.bordered || undefined }, { clickable: p.clickable, empty: p.empty, selected: p.clickable ? 0 : undefined });
   return (
-    <CanvasPlayground title="Table" controls={TABLE_CONTROLS} code={(p) => toJsx(tree(p))}>
+    <Playground title="Table" controls={TABLE_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Table playground" items={[{ tree: tree(p) }]} layout="fill" />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -549,9 +549,9 @@ const PANEL_CONTROLS = {
 function PanelPlayground({ version }: { version: string }) {
   const tree = (p: { placement: string; title: string }) => panel(p.placement, p.title);
   return (
-    <CanvasPlayground title="Panel" controls={PANEL_CONTROLS} code={(p) => toJsx(tree(p))}>
+    <Playground title="Panel" controls={PANEL_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Panel playground" items={[{ tree: tree(p) }]} minHeight={480} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -567,6 +567,6 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {
-  const Playground = PLAYGROUNDS[id];
-  return Playground ? <Playground version={version} /> : null;
+  const Shown = PLAYGROUNDS[id];
+  return Shown ? <Shown version={version} /> : null;
 }

@@ -8,7 +8,7 @@
 import { CaretDown, LinkSimple, PencilSimple, Trash } from "@phosphor-icons/react";
 import {
   Button,
-  CanvasPlayground,
+  Playground,
   Field,
   Input,
   Menu,
@@ -42,37 +42,37 @@ const BUTTON_STYLES = [
 
 function VariantsAndSizes() {
   return (
-    <CanvasPlayground
+    <Playground
       id="example-variants-and-sizes"
       title="Button variants and sizes"
       description="Three of Button's variants, then its three sizes. Each is set with one prop, and all of them are defined in the tv() call below."
       code={BUTTON_STYLES}
     >
-      <CanvasPlayground.Item caption="default">
+      <Playground.Item caption="default">
         <Button>Save draft</Button>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="cta">
+      </Playground.Item>
+      <Playground.Item caption="cta">
         <Button variant="cta">Invite member</Button>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="ghost">
+      </Playground.Item>
+      <Playground.Item caption="ghost">
         <Button variant="ghost">Cancel</Button>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="sm">
+      </Playground.Item>
+      <Playground.Item caption="sm">
         <Button size="sm">Small</Button>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="md">
+      </Playground.Item>
+      <Playground.Item caption="md">
         <Button>Medium</Button>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="lg">
+      </Playground.Item>
+      <Playground.Item caption="lg">
         <Button size="lg">Large</Button>
-      </CanvasPlayground.Item>
-    </CanvasPlayground>
+      </Playground.Item>
+    </Playground>
   );
 }
 
 function States() {
   return (
-    <CanvasPlayground
+    <Playground
       id="example-states"
       title="Shared states"
       description="Press Tab to move through the controls: each one shows the same focus ring. Hover and press raise the background one step each. Disabled controls respond to neither."
@@ -86,30 +86,30 @@ function States() {
         `<Switch label="Email me" defaultChecked />`,
       ].join("\n")}
     >
-      <CanvasPlayground.Item caption="rest">
+      <Playground.Item caption="rest">
         <Button>Save draft</Button>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="disabled">
+      </Playground.Item>
+      <Playground.Item caption="disabled">
         <Button disabled>Save draft</Button>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="loading">
+      </Playground.Item>
+      <Playground.Item caption="loading">
         <Button loading>Saving</Button>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="invalid">
+      </Playground.Item>
+      <Playground.Item caption="invalid">
         <Field label="Email" error="Enter a whole email, like maya@slash.com." invalid className="w-64">
           <Input defaultValue="maya@" />
         </Field>
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="on">
+      </Playground.Item>
+      <Playground.Item caption="on">
         <Switch label="Email me" defaultChecked />
-      </CanvasPlayground.Item>
-    </CanvasPlayground>
+      </Playground.Item>
+    </Playground>
   );
 }
 
 function Motion() {
   return (
-    <CanvasPlayground
+    <Playground
       id="example-motion"
       title="Popup motion"
       description="Open the menu. It fades in and scales up from 98% at its origin, over 200ms. With reduced motion on, it only fades."
@@ -121,7 +121,7 @@ function Motion() {
         `  "motion-safe:data-starting-style:scale-98 motion-safe:data-ending-style:scale-98";`,
       ].join("\n")}
     >
-      <CanvasPlayground.Item caption="menu">
+      <Playground.Item caption="menu">
         <Menu>
           <MenuTrigger render={<Button iconEnd={<CaretDown />}>Actions</Button>} />
           <MenuPopup className="w-56">
@@ -135,8 +135,8 @@ function Motion() {
             </MenuItem>
           </MenuPopup>
         </Menu>
-      </CanvasPlayground.Item>
-    </CanvasPlayground>
+      </Playground.Item>
+    </Playground>
   );
 }
 
@@ -154,14 +154,14 @@ const CHECKBOX_TREE: SpecTreeNode = {
 
 function EntrySpecTree() {
   return (
-    <CanvasPlayground
+    <Playground
       id="example-spec-tree"
       resizable
       title="Checkbox spec tree"
       description="Every case a checkbox must support, as its entry would list them: each trait, then Keyboard and Errors. On a component's page, each case links to the canvas that shows it."
     >
       <SpecTree tree={CHECKBOX_TREE} className="w-full" />
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -169,22 +169,22 @@ const NOTIFY = "Email me when a canvas needs my review";
 
 function Canvas() {
   return (
-    <CanvasPlayground
+    <Playground
       id="example-canvas"
       title="States"
       description="Off by default. Disabled when the person's role can't change the setting, with the reason shown nearby."
       code={[`<Switch label="${NOTIFY}" />`, `<Switch label="${NOTIFY}" defaultChecked />`, `<Switch label="${NOTIFY}" disabled />`].join("\n")}
     >
-      <CanvasPlayground.Item caption="off">
+      <Playground.Item caption="off">
         <Switch label={NOTIFY} />
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="on">
+      </Playground.Item>
+      <Playground.Item caption="on">
         <Switch label={NOTIFY} defaultChecked />
-      </CanvasPlayground.Item>
-      <CanvasPlayground.Item caption="disabled">
+      </Playground.Item>
+      <Playground.Item caption="disabled">
         <Switch label={NOTIFY} disabled />
-      </CanvasPlayground.Item>
-    </CanvasPlayground>
+      </Playground.Item>
+    </Playground>
   );
 }
 

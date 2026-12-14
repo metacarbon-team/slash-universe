@@ -31,9 +31,9 @@ import {
   MenuRadioItem,
   MenuTrigger,
   Textarea,
-  Toolbar,
-  ToolbarTool,
-  ToolbarTools,
+  CanvasToolbar,
+  CanvasToolbarTool,
+  CanvasToolbarTools,
 } from "@slash-universe/internal-app";
 import type { FrameInfo } from "@/lib/board-model";
 import type { FrameKey } from "@/lib/frame-keys";
@@ -450,16 +450,16 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
 
 // ---- The toolbar ---------------------------------------------------------------------
 
-export function CanvasToolbar({ tool, onTool, canComment }: { tool: Tool; onTool: (tool: Tool) => void; canComment: boolean }) {
+export function CanvasTools({ tool, onTool, canComment }: { tool: Tool; onTool: (tool: Tool) => void; canComment: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
-      <Toolbar label="Canvas tools" className="pointer-events-auto">
-        <ToolbarTools<Tool> label="Tool" value={tool} onValueChange={onTool}>
-          <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
-          <ToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />
-          <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" disabled={!canComment} />
-        </ToolbarTools>
-      </Toolbar>
+      <CanvasToolbar label="Canvas tools" className="pointer-events-auto">
+        <CanvasToolbarTools<Tool> label="Tool" value={tool} onValueChange={onTool}>
+          <CanvasToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
+          <CanvasToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />
+          <CanvasToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" disabled={!canComment} />
+        </CanvasToolbarTools>
+      </CanvasToolbar>
     </div>
   );
 }

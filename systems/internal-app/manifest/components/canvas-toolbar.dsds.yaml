@@ -3,12 +3,13 @@ schemaVersion: 0.23.1
 name: Internal app
 entries:
   - kind: component
-    id: toolbar
-    name: Toolbar
+    id: canvas-toolbar
+    name: Canvas toolbar
     description: A floating bar of tools and controls at the bottom of a canvas. Tools are icon toggles, one on at a time, with their name and shortcut in a tooltip.
     metadata:
       status: { status: experimental }
       since: 0.1.0
+      aliases: [Toolbar]
       group: action
       tags: [component]
       origin:
@@ -17,10 +18,10 @@ entries:
         note: From the canvas toolbar in Paper (Ticket · Comments). Select, hand and comment for now; Before / After, Notes, View as, zoom and Present come later.
     sourceFiles:
       - platform: react
-        file: ../../src/components/toolbar.tsx
+        file: ../../src/components/canvas-toolbar.tsx
     imports:
       - platform: react
-        code: import { Toolbar, ToolbarTools, ToolbarTool, ToolbarSeparator } from "@slash-universe/internal-app";
+        code: import { CanvasToolbar, CanvasToolbarTools, CanvasToolbarTool, CanvasToolbarSeparator } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: boolean
@@ -81,10 +82,10 @@ entries:
         items:
           - level: must
             refines:
-              - to: toolbar#names
-            statement: Pass `label` to `Toolbar` and `ToolbarTools`, and `label` and `shortcut` to each `ToolbarTool`. The page listens for the keys itself.
+              - to: canvas-toolbar#names
+            statement: Pass `label` to `CanvasToolbar` and `CanvasToolbarTools`, and `label` and `shortcut` to each `CanvasToolbarTool`. The page listens for the keys itself.
           - level: should
-            statement: Put tools in one `ToolbarTools` with `value` and `onValueChange`; split groups with `ToolbarSeparator`.
+            statement: Put tools in one `CanvasToolbarTools` with `value` and `onValueChange`; split groups with `CanvasToolbarSeparator`.
     uses:
       - to: tooltip
       - to: size.control.md

@@ -3,8 +3,8 @@ schemaVersion: 0.23.1
 name: Internal app
 entries:
   - kind: component
-    id: layers
-    name: Layers
+    id: canvas-layers
+    name: Canvas layers
     description: What's on a canvas's board, as a tree. A row zooms the board to what it stands for, and a row that holds rows folds. One Tab stop; the arrow keys move through it.
     metadata:
       status: { status: experimental }
@@ -17,10 +17,10 @@ entries:
         note: Taken out of the canvas's layers panel, which was a list of buttons, after the layers panels in Figma and Paper. Built on React Aria's Tree, so it reads as a tree with levels.
     sourceFiles:
       - platform: react
-        file: ../../src/components/layers.tsx
+        file: ../../src/components/canvas-layers.tsx
     imports:
       - platform: react
-        code: import { Layer, Layers } from "@slash-universe/internal-app";
+        code: import { CanvasLayer, CanvasLayers } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: boolean
@@ -57,7 +57,7 @@ entries:
       - kind: slash.spec-tree
         for: all
         title: Spec tree
-        description: Everything Layers has to support. Each case links to the example that shows it; a case without one is a gap.
+        description: Everything CanvasLayers has to support. Each case links to the example that shows it; a case without one is a gap.
         items:
           - label: Parts
             items:
@@ -94,30 +94,30 @@ entries:
           - label: Errors
             items:
               - { label: "A flow with no steps yet has no caret and no count", example: levels }
-              - { label: "Nothing on the board: leave Layers out, and let the board say so", none: true }
+              - { label: "Nothing on the board: leave CanvasLayers out, and let the board say so", none: true }
       - kind: definitions
         context: anatomy
         for: all
         title: Anatomy
         items:
-          - term: Layers
+          - term: CanvasLayers
             definition: "Part. A column: the label row, then the tree, 2px apart (`gap-0.5`). Its panel sets the width and scrolls it."
           - term: label
-            definition: "Prop on Layers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \"Layers\"."
+            definition: "Prop on CanvasLayers. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the tree for screen readers. Defaults to \"Layers\"."
           - term: meta
-            definition: "Prop on Layers. At the end of the label row, tabular figures."
-          - term: Layer
+            definition: "Prop on CanvasLayers. At the end of the label row, tabular figures."
+          - term: CanvasLayer
             definition: "Part. One row, 28px high (`h-control-sm`), `rounded-sm`. `text-label-14`, secondary; at the top level, `text-label-14-medium`, primary. 4px in at the top level, 16px more for each level under it. Hover is `bg-tertiary`, pressed `bg-muted`."
           - term: caret
             definition: "Rendered when a row holds rows. A 16px button with a 12px bold caret in tertiary, turned down while the row is open. A row without one keeps the space."
           - term: icon
-            definition: "Prop on Layer. 16px, in the row's text color, 8px before the title."
+            definition: "Prop on CanvasLayer. 16px, in the row's text color, 8px before the title."
           - term: index
-            definition: "Prop on Layer. A step's number in `text-label-12-medium`, tabular figures, centered in the icon's 16px column."
+            definition: "Prop on CanvasLayer. A step's number in `text-label-12-medium`, tabular figures, centered in the icon's 16px column."
           - term: title
-            definition: "Prop on Layer. Takes the rest of the row and truncates. Typing its first letters moves to the row."
+            definition: "Prop on CanvasLayer. Takes the rest of the row and truncates. Typing its first letters moves to the row."
           - term: count
-            definition: "Prop on Layer. `text-label-12-medium`, tertiary, tabular figures, at the end."
+            definition: "Prop on CanvasLayer. `text-label-12-medium`, tertiary, tabular figures, at the end."
       - kind: guidelines
         for: all
         title: How to use
@@ -145,21 +145,21 @@ entries:
         title: React
         items:
           - level: must
-            statement: "Nest `Layer` rows in the rows that hold them. Give each an `id` that's unique in the whole tree, like the node id it stands for on the board."
+            statement: "Nest `CanvasLayer` rows in the rows that hold them. Give each an `id` that's unique in the whole tree, like the node id it stands for on the board."
           - level: must
             refines:
-              - to: layers#mirror
-            statement: "Pass `onAction` to each `Layer` for what a click or Enter does, like zooming the board to it. Leave `selectionMode` off; rows aren't picked."
+              - to: canvas-layers#mirror
+            statement: "Pass `onAction` to each `CanvasLayer` for what a click or Enter does, like zooming the board to it. Leave `selectionMode` off; rows aren't picked."
           - level: should
             refines:
-              - to: layers#open
+              - to: canvas-layers#open
             statement: "Keep the open rows in state with `expandedKeys` and `onExpandedChange`, as every row that holds rows minus the ones folded, so a flow that shows up later starts open. For a fixed tree, `defaultExpandedKeys` is enough."
           - level: should
-            statement: "Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `meta` to Layers for the count of top-level rows, like \"2 topics\"."
+            statement: "Pass `index` from 1 for a step, in place of `icon`, and `count` for what a flow holds. Pass `meta` to CanvasLayers for the count of top-level rows, like \"2 topics\"."
           - level: must-not
             refines:
-              - to: layers#names
-            statement: "Pass `aria-label` to Layers. The label row names the tree; pass `label` when \"Layers\" isn't right."
+              - to: canvas-layers#names
+            statement: "Pass `aria-label` to CanvasLayers. The label row names the tree; pass `label` when \"Layers\" isn't right."
     uses:
       - to: radius.sm
       - to: color.bg.tertiary

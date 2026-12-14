@@ -85,18 +85,20 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              amount in its units, "7.2 of 10 GB"; tone warning when nearly full, danger when full)
              CodeBlock (tsx · yaml · shell · text, highlighted by Sugar High in the code colors; title; copy; frame)
              EmptyState (icon, title, description, actions)
-             Frame + FrameLabel, FrameScreen, FrameCaption, FrameFullScreen (one page of a prototype on a
-             canvas's board; Frame sets the width; FrameLabel icon, title, meta, also alone above a flow,
-             actions in a chip of their own on the right, xs Buttons and IconButtons, and the label spans
-             the frame; FrameScreen 8 by 5, awake or selected for the blue ring, loading, the page in
-             children, pins in overlay; FrameCaption index from 1, current, live with meta, actions in the
-             same chip for a step's width, theme and Reset; FrameFullScreen open, onOpenChange, title
+             CanvasFrame + CanvasFrameLabel, CanvasFrameScreen, CanvasFrameCaption, CanvasFrameFullScreen
+             (one page of a prototype on a canvas's board; CanvasFrame sets the width; CanvasFrameLabel
+             icon, title, meta, also alone above a flow, actions in a chip of their own on the right, xs
+             Buttons and IconButtons, and the label spans the frame; CanvasFrameScreen 8 by 5, awake or
+             selected for the blue ring, loading, the page in children, pins in overlay;
+             CanvasFrameCaption index from 1, current, live with meta, actions in the same chip for a
+             step's width, theme and Reset; CanvasFrameFullScreen open, onOpenChange, title
              for screen readers, sm IconButtons in a pill at the bottom, the page in children filling
              the window unscaled; the main way to play: Play as the cta, Play on canvas under it)
              CanvasPanels + CanvasPanel (cards over a canvas's board, in a column docked left or right of
              a relative board; title, meta, actions; padding md or none; scroll for the one that grows;
              a warning in a column is an Alert with material-medium and pointer-events-auto)
-             CanvasPlayground (components, live, on a dot-grid canvas; title adds a header, description
+             Playground (for the design system's pages, not a canvas's board: components, live, on a
+             dot-grid canvas; title adds a header, description
              a line under the title (no caption above the canvas), code a footer; as many plain canvases
              per page as needed, one per trait; at most one with controls
              (control.enum / control.boolean / control.text) and name, the page's playground,
@@ -145,7 +147,8 @@ navigation   AppShell + Sidebar, SpaceSwitcher, NavSection, NavItem, AccountBox 
              Pagination (page from 1, pageCount, onPageChange; under a table of records; first, last and
              the pages around the current one, seven slots; compact for "3 of 12"; md sm; label when a
              page has two)
-             Layers + Layer (a canvas board as a tree, one Tab stop; nest Layer rows, id unique in the tree,
+             CanvasLayers + CanvasLayer (a canvas board as a tree, one Tab stop; nest CanvasLayer rows, id
+             unique in the tree,
              onAction zooms, icon or index from 1, count; open rows in expandedKeys, all to start; meta)
 overlay      Menu + MenuTrigger, MenuPopup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuCheckboxItem
              (on and off, checked and onCheckedChange, stays open, like a table's columns), MenuGroupLabel,

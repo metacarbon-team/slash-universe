@@ -89,10 +89,16 @@ refs:
   - href: ./components/calendar.dsds.yaml
     rel: file
     role: component
+  - href: ./components/canvas-frame.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/canvas-layers.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/canvas-panel.dsds.yaml
     rel: file
     role: component
-  - href: ./components/canvas-playground.dsds.yaml
+  - href: ./components/canvas-toolbar.dsds.yaml
     rel: file
     role: component
   - href: ./components/checkbox.dsds.yaml
@@ -134,9 +140,6 @@ refs:
   - href: ./components/form.dsds.yaml
     rel: file
     role: component
-  - href: ./components/frame.dsds.yaml
-    rel: file
-    role: component
   - href: ./components/hover-card.dsds.yaml
     rel: file
     role: component
@@ -149,9 +152,6 @@ refs:
   - href: ./components/kbd.dsds.yaml
     rel: file
     role: component
-  - href: ./components/layers.dsds.yaml
-    rel: file
-    role: component
   - href: ./components/menu.dsds.yaml
     rel: file
     role: component
@@ -162,6 +162,9 @@ refs:
     rel: file
     role: component
   - href: ./components/pagination.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/playground.dsds.yaml
     rel: file
     role: component
   - href: ./components/popover.dsds.yaml
@@ -210,9 +213,6 @@ refs:
     rel: file
     role: component
   - href: ./components/toast.dsds.yaml
-    rel: file
-    role: component
-  - href: ./components/toolbar.dsds.yaml
     rel: file
     role: component
   - href: ./components/tooltip.dsds.yaml

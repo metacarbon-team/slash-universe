@@ -1,16 +1,16 @@
 "use client";
 
-// Toolbar: a floating bar of tools and controls at the bottom of a canvas. Tools are icon toggles,
+// Canvas toolbar: a floating bar of tools and controls at the bottom of a canvas. Tools are icon toggles,
 // one on at a time, each with its name and shortcut in a tooltip; separators group them. Arrow keys
 // move between its controls, as in any toolbar.
 //
-//   <Toolbar label="Canvas tools">
-//     <ToolbarTools label="Tool" value={tool} onValueChange={setTool}>
-//       <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
-//       <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />
-//     </ToolbarTools>
-//     <ToolbarSeparator />
-//   </Toolbar>
+//   <CanvasToolbar label="Canvas tools">
+//     <CanvasToolbarTools label="Tool" value={tool} onValueChange={setTool}>
+//       <CanvasToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
+//       <CanvasToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />
+//     </CanvasToolbarTools>
+//     <CanvasToolbarSeparator />
+//   </CanvasToolbar>
 
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
@@ -19,7 +19,7 @@ import type { ReactElement, ReactNode } from "react";
 import { cn, tv } from "../lib/tv";
 import { Tooltip } from "./tooltip";
 
-export const toolbarStyles = tv({
+export const canvasToolbarStyles = tv({
   slots: {
     base: "flex h-10 items-center gap-0.5 rounded-md bg-primary p-1 text-primary material-medium",
     tools: "flex items-center gap-0.5",
@@ -29,16 +29,16 @@ export const toolbarStyles = tv({
   },
 });
 
-const s = toolbarStyles();
+const s = canvasToolbarStyles();
 
-export type ToolbarProps = {
+export type CanvasToolbarProps = {
   /** Names the toolbar for screen readers, like "Canvas tools". */
   label: string;
   children: ReactNode;
   className?: string;
 };
 
-export function Toolbar({ label, children, className }: ToolbarProps) {
+export function CanvasToolbar({ label, children, className }: CanvasToolbarProps) {
   return (
     <Base.Root aria-label={label} className={s.base({ className })}>
       {children}
@@ -46,7 +46,7 @@ export function Toolbar({ label, children, className }: ToolbarProps) {
   );
 }
 
-export type ToolbarToolsProps<V extends string = string> = {
+export type CanvasToolbarToolsProps<V extends string = string> = {
   /** Names the group, like "Tool". */
   label: string;
   /** The tool that's on. One always is. */
@@ -57,7 +57,7 @@ export type ToolbarToolsProps<V extends string = string> = {
 };
 
 /** Tools of which one is on at a time, like select, hand and comment. */
-export function ToolbarTools<V extends string = string>({ label, value, onValueChange, children, className }: ToolbarToolsProps<V>) {
+export function CanvasToolbarTools<V extends string = string>({ label, value, onValueChange, children, className }: CanvasToolbarToolsProps<V>) {
   return (
     <ToggleGroup<V>
       aria-label={label}
@@ -73,7 +73,7 @@ export function ToolbarTools<V extends string = string>({ label, value, onValueC
   );
 }
 
-export type ToolbarToolProps = {
+export type CanvasToolbarToolProps = {
   value: string;
   /** Pass it unsized: it's 16px. */
   icon: ReactElement;
@@ -84,7 +84,7 @@ export type ToolbarToolProps = {
   disabled?: boolean;
 };
 
-export function ToolbarTool({ value, icon, label, shortcut, disabled }: ToolbarToolProps) {
+export function CanvasToolbarTool({ value, icon, label, shortcut, disabled }: CanvasToolbarToolProps) {
   return (
     <Tooltip
       content={
@@ -102,6 +102,6 @@ export function ToolbarTool({ value, icon, label, shortcut, disabled }: ToolbarT
 }
 
 /** A thin line between groups of tools. */
-export function ToolbarSeparator() {
+export function CanvasToolbarSeparator() {
   return <Base.Separator className={s.separator()} />;
 }

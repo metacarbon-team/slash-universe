@@ -481,7 +481,7 @@ entries:
                 rel: relates-to
               - to: segmented-control#name-the-group-like-show-or-theme-and-every-icon-only-segment
                 rel: relates-to
-              - to: toolbar#names
+              - to: canvas-toolbar#names
                 rel: relates-to
               - to: comments#names
                 rel: relates-to
@@ -756,7 +756,7 @@ entries:
       - to: button
       - to: breadcrumbs
       - to: spec-tree
-      - to: canvas-playground
+      - to: playground
       - to: motion
       - to: color.focus
     refs:

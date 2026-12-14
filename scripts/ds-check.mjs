@@ -78,7 +78,7 @@ const checkNames = (file, where, line, names, systemName) => {
     return;
   }
   for (const name of parsed.names) {
-    if (!names.has(name)) report(file, `${where}: "${name}" isn't an entry; use an entry's name, like Table or Canvas playground, or "${systemName}"`);
+    if (!names.has(name)) report(file, `${where}: "${name}" isn't an entry; use an entry's name, like Table or Canvas panel, or "${systemName}"`);
   }
 };
 
@@ -285,8 +285,11 @@ for (const system of systems) {
   // 12. Versions and changelog
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
   const systemName = systemEntry?.entry.name ?? system;
+  // An entry's past names, in metadata.aliases, still count: lines written before a rename keep them.
   const names = new Set(
-    [...entries.values()].filter(({ entry }) => entry.kind !== "token" && entry.kind !== "theme").map(({ entry }) => entry.name),
+    [...entries.values()]
+      .filter(({ entry }) => entry.kind !== "token" && entry.kind !== "theme")
+      .flatMap(({ entry }) => [entry.name, ...(entry.metadata?.aliases ?? [])]),
   );
   namesByPackage.set(pkg.name, { names, systemName });
   if (systemEntry && systemEntry.entry.metadata?.version !== pkg.version) {

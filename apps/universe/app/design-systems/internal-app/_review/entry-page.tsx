@@ -5,7 +5,7 @@
 import { manifest } from "@slash-universe/internal-app";
 import { EntryPage as SharedEntryPage } from "../../_review/entry-page";
 import { GuideExample } from "../components/guide-examples";
-import { Playground, Specimen } from "../components/specimens";
+import { EntryPlayground, Specimen } from "../components/specimens";
 import { History } from "./changelog";
 import { review, type Entry, type Group } from "./entry";
 
@@ -13,11 +13,11 @@ import { review, type Entry, type Group } from "./entry";
 const buttonYaml = manifest.files.find((f) => f.path.endsWith("components/button.dsds.yaml"))?.yaml ?? "";
 const excerpt = buttonYaml.split("\n").slice(4, 24).join("\n");
 
-// Components with a playground (see Playground in specimens.tsx). Grows one at a time.
+// Components with a playground (see EntryPlayground in specimens.tsx). Grows one at a time.
 const PLAYGROUNDS = new Set(["button", "icon-button", "avatar", "badge", "breadcrumbs","input", "field", "select", "combobox", "calendar", "date-picker", "menu", "popover", "dialog", "drawer", "hover-card", "accordion", "kbd", "tooltip", "tabs", "switch", "segmented-control", "table", "pagination", "code-block", "empty-state", "alert", "page-header", "checkbox", "slider", "progress", "meter"]);
 // The canvas's components.
-PLAYGROUNDS.add("frame");
-PLAYGROUNDS.add("layers");
+PLAYGROUNDS.add("canvas-frame");
+PLAYGROUNDS.add("canvas-layers");
 PLAYGROUNDS.add("canvas-panel");
 
 export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
@@ -27,7 +27,7 @@ export function EntryPage({ entry, group }: { entry: Entry; group: Group }) {
       History={History}
       entry={entry}
       group={group}
-      playground={PLAYGROUNDS.has(entry.id) ? <Playground id={entry.id} /> : null}
+      playground={PLAYGROUNDS.has(entry.id) ? <EntryPlayground id={entry.id} /> : null}
       examples={<Specimen id={entry.id} yaml={excerpt} />}
       topicExample={(topic) => <GuideExample entry={entry.id} topic={topic} />}
     />

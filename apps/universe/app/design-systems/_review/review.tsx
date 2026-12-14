@@ -64,7 +64,7 @@ export type Entry = {
   name: string;
   description: string;
   file: string;
-  metadata?: { version?: string; status?: { status: string }; tags?: string[] };
+  metadata?: { version?: string; status?: { status: string }; tags?: string[]; aliases?: string[] };
   sections?: Section[];
   traits?: Array<{
     id: string;

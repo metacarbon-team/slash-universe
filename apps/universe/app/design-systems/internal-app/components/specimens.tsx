@@ -62,7 +62,7 @@ import {
   Breadcrumbs,
   Button,
   Calendar,
-  CanvasPlayground,
+  Playground,
   Checkbox,
   CheckboxGroup,
   CodeBlock,
@@ -153,10 +153,6 @@ import {
   Tabs,
   Textarea,
   ToastProvider,
-  Toolbar,
-  ToolbarSeparator,
-  ToolbarTool,
-  ToolbarTools,
   Tooltip,
   useToast,
   type PlaygroundValues,
@@ -166,7 +162,22 @@ import {
 } from "@slash-universe/internal-app";
 // The canvas's components, kept apart so they merge cleanly with other work on this file.
 import { ArrowCounterClockwise, CornersOut, FlowArrow, MonitorPlay, Moon, Play, Stop } from "@phosphor-icons/react";
-import { CanvasPanel, CanvasPanels, cn, Frame, FrameCaption, FrameFullScreen, FrameLabel, FrameScreen, Layer, Layers } from "@slash-universe/internal-app";
+import {
+  CanvasFrame,
+  CanvasFrameCaption,
+  CanvasFrameFullScreen,
+  CanvasFrameLabel,
+  CanvasFrameScreen,
+  CanvasLayer,
+  CanvasLayers,
+  CanvasPanel,
+  CanvasPanels,
+  CanvasToolbar,
+  CanvasToolbarSeparator,
+  CanvasToolbarTool,
+  CanvasToolbarTools,
+  cn,
+} from "@slash-universe/internal-app";
 
 // ---- Mock data ------------------------------------------------------------------------
 
@@ -199,7 +210,7 @@ const MEMBERS: Member[] = [
 function ButtonSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-variants"
         title="Variants"
         description="Default for most actions, cta for the main one, ghost for quiet ones, danger and danger bold to delete."
@@ -211,44 +222,44 @@ function ButtonSpecimen() {
           `<Button variant="danger-bold">Revoke all sessions</Button>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="default">
+        <Playground.Item caption="default">
           <Button>Save draft</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="cta">
+        </Playground.Item>
+        <Playground.Item caption="cta">
           <Button variant="cta">Invite member</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="ghost">
+        </Playground.Item>
+        <Playground.Item caption="ghost">
           <Button variant="ghost">Cancel</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="danger">
+        </Playground.Item>
+        <Playground.Item caption="danger">
           <Button variant="danger">Delete canvas</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="danger-bold">
+        </Playground.Item>
+        <Playground.Item caption="danger-bold">
           <Button variant="danger-bold">Revoke all sessions</Button>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Medium, 32px, is the default. Extra small, 24px, in a chip of buttons, like a frame's label. Small for table rows and toolbars, large beside a large select."
         code={[`<Button size="xs" variant="ghost" iconEnd={<CaretDown />}>1440</Button>`, `<Button size="sm">Small</Button>`, `<Button>Medium</Button>`, `<Button size="lg">Large</Button>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="xs">
+        <Playground.Item caption="xs">
           <Button size="xs" variant="ghost" iconEnd={<CaretDown />}>
             1440
           </Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sm">
+        </Playground.Item>
+        <Playground.Item caption="sm">
           <Button size="sm">Small</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md">
+        </Playground.Item>
+        <Playground.Item caption="md">
           <Button>Medium</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg">
+        </Playground.Item>
+        <Playground.Item caption="lg">
           <Button size="lg">Large</Button>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-icons"
         title="Icons"
         description="An icon before the label, or after it, like a caret that opens a menu or an arrow that leaves the page."
@@ -258,21 +269,21 @@ function ButtonSpecimen() {
           `<Button variant="ghost" iconEnd={<ArrowUpRight />}>Source</Button>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon">
+        <Playground.Item caption="icon">
           <Button variant="cta" icon={<Plus />}>
             New canvas
           </Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="iconEnd">
+        </Playground.Item>
+        <Playground.Item caption="iconEnd">
           <Button iconEnd={<CaretDown />}>Sort</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="ghost · iconEnd">
+        </Playground.Item>
+        <Playground.Item caption="ghost · iconEnd">
           <Button variant="ghost" iconEnd={<ArrowUpRight />}>
             Source
           </Button>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-states"
         title="States"
         description="Disabled grays it out. Loading puts a spinner in place of the leading icon and blocks clicks."
@@ -283,24 +294,24 @@ function ButtonSpecimen() {
           `<Button variant="cta" loading>Publishing</Button>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="disabled">
+        <Playground.Item caption="disabled">
           <Button disabled>Disabled</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="cta · disabled">
+        </Playground.Item>
+        <Playground.Item caption="cta · disabled">
           <Button variant="cta" disabled>
             Disabled
           </Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="loading">
+        </Playground.Item>
+        <Playground.Item caption="loading">
           <Button loading>Saving</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="cta · loading">
+        </Playground.Item>
+        <Playground.Item caption="cta · loading">
           <Button variant="cta" loading>
             Publishing
           </Button>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-tones"
         title="Tones"
         description="On a surface in a status tone, default and ghost take the tone, so they match it. In an alert's actions the tone is set for you."
@@ -313,7 +324,7 @@ function ButtonSpecimen() {
         ].join("\n")}
       >
         {STATUS_TONES.map((tone) => (
-          <CanvasPlayground.Item key={tone} caption={tone}>
+          <Playground.Item key={tone} caption={tone}>
             <div className={`flex items-center gap-1.5 rounded-md p-2 material-small ${TONE_SURFACE[tone]}`}>
               <Button size="sm" tone={tone}>
                 Retry
@@ -322,15 +333,15 @@ function ButtonSpecimen() {
                 Details
               </Button>
             </div>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-        <CanvasPlayground.Item caption="set by an alert">
+        <Playground.Item caption="set by an alert">
           <Alert tone="danger" icon={<WarningCircle />} actions={<Button size="sm">Retry</Button>} className="w-96">
             Couldn&apos;t sync with the Payments repo.
           </Alert>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-toggles"
         title="Toggles"
         description="With pressed or defaultPressed, a button stays on until it's clicked again, and keeps the fill of a press while it's on. Its label stays the same. Default and ghost only."
@@ -341,26 +352,26 @@ function ButtonSpecimen() {
           `<Button variant="ghost" icon={<ChatCircle />} defaultPressed>Comments</Button>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="off">
+        <Playground.Item caption="off">
           <Button defaultPressed={false}>Show resolved</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="on">
+        </Playground.Item>
+        <Playground.Item caption="on">
           <Button defaultPressed>Show resolved</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="controlled">
+        </Playground.Item>
+        <Playground.Item caption="controlled">
           <ShowResolvedToggle />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="ghost · off">
+        </Playground.Item>
+        <Playground.Item caption="ghost · off">
           <Button variant="ghost" icon={<ChatCircle />} defaultPressed={false}>
             Comments
           </Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="ghost · on">
+        </Playground.Item>
+        <Playground.Item caption="ghost · on">
           <Button variant="ghost" icon={<ChatCircle />} defaultPressed>
             Comments
           </Button>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -414,7 +425,7 @@ const TONE_SURFACE = {
 function IconButtonSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-variants"
         title="Variants"
         description="Ghost, the default, for toolbars and headers. Muted, quieter, among tertiary text, like a breadcrumb's fold. Secondary beside default buttons. Primary rarely, for a main action with no room for a label."
@@ -425,20 +436,20 @@ function IconButtonSpecimen() {
           `<IconButton icon={<Plus />} label="New canvas" variant="primary" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="ghost">
+        <Playground.Item caption="ghost">
           <IconButton icon={<MagnifyingGlass />} label="Search" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="muted">
+        </Playground.Item>
+        <Playground.Item caption="muted">
           <IconButton icon={<DotsThree />} label="More" variant="muted" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="secondary">
+        </Playground.Item>
+        <Playground.Item caption="secondary">
           <IconButton icon={<PencilSimple />} label="Rename" variant="secondary" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="primary">
+        </Playground.Item>
+        <Playground.Item caption="primary">
           <IconButton icon={<Plus />} label="New canvas" variant="primary" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Every size is a square. Medium, 32px, is the default. Extra small, 24px, in a line of text, like a breadcrumb's fold. Small inside code blocks, dialog headers and dense rows, large beside a large input."
@@ -449,20 +460,20 @@ function IconButtonSpecimen() {
           `<IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="xs">
+        <Playground.Item caption="xs">
           <IconButton icon={<Copy />} label="Copy" size="xs" variant="secondary" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sm">
+        </Playground.Item>
+        <Playground.Item caption="sm">
           <IconButton icon={<Copy />} label="Copy" size="sm" variant="secondary" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md">
+        </Playground.Item>
+        <Playground.Item caption="md">
           <IconButton icon={<Copy />} label="Copy" variant="secondary" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg">
+        </Playground.Item>
+        <Playground.Item caption="lg">
           <IconButton icon={<Copy />} label="Copy" size="lg" variant="secondary" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-tooltip"
         title="Tooltip"
         description="Hover or focus one and its label shows in a tooltip. Move to the next and its tooltip opens at once."
@@ -472,15 +483,15 @@ function IconButtonSpecimen() {
           `<IconButton icon={<GearSix />} label="Settings" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="in a toolbar">
+        <Playground.Item caption="in a toolbar">
           <span className="flex items-center gap-1">
             <IconButton icon={<MagnifyingGlass />} label="Search" />
             <IconButton icon={<LinkSimple />} label="Copy link" />
             <IconButton icon={<GearSix />} label="Settings" />
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-states"
         title="States"
         description="Disabled grays the icon and drops the hover. As a menu's trigger it stays filled while its menu is open: open the last one."
@@ -493,13 +504,13 @@ function IconButtonSpecimen() {
           `</Menu>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="disabled">
+        <Playground.Item caption="disabled">
           <IconButton icon={<Trash />} label="Delete" disabled />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="secondary · disabled">
+        </Playground.Item>
+        <Playground.Item caption="secondary · disabled">
           <IconButton icon={<Trash />} label="Delete" variant="secondary" disabled />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="menu open">
+        </Playground.Item>
+        <Playground.Item caption="menu open">
           <Menu>
             <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" />} />
             <MenuPopup className="w-56">
@@ -507,9 +518,9 @@ function IconButtonSpecimen() {
               <MenuItem icon={<LinkSimple />}>Copy link</MenuItem>
             </MenuPopup>
           </Menu>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-tones"
         title="Tones"
         description="On a surface in a status tone, ghost and secondary take the tone, so they match it. In an alert's actions the tone is set for you."
@@ -522,20 +533,20 @@ function IconButtonSpecimen() {
         ].join("\n")}
       >
         {STATUS_TONES.map((tone) => (
-          <CanvasPlayground.Item key={tone} caption={tone}>
+          <Playground.Item key={tone} caption={tone}>
             <div className={`flex items-center gap-2 rounded-md p-2 material-small ${TONE_SURFACE[tone]}`}>
               <IconButton icon={<X />} label="Dismiss" size="sm" tone={tone} />
               <IconButton icon={<ArrowClockwise />} label="Retry" size="sm" variant="secondary" tone={tone} />
             </div>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-        <CanvasPlayground.Item caption="set by an alert">
+        <Playground.Item caption="set by an alert">
           <Alert tone="danger" icon={<WarningCircle />} onDismiss={() => {}} className="w-80">
             Couldn&apos;t sync with the Payments repo.
           </Alert>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-toggles"
         title="Toggles"
         description="With pressed or defaultPressed, an icon button stays on until it's clicked again, like the one that shows a canvas's comments. While on it looks as it does with its menu open. Ghost, muted and secondary only."
@@ -546,19 +557,19 @@ function IconButtonSpecimen() {
           `<IconButton icon={<ChatCircle />} label="Comments" pressed={showComments} onPressedChange={setShowComments} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="off">
+        <Playground.Item caption="off">
           <IconButton icon={<ChatCircle />} label="Comments" defaultPressed={false} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="on">
+        </Playground.Item>
+        <Playground.Item caption="on">
           <IconButton icon={<ChatCircle />} label="Comments" defaultPressed />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="secondary · on">
+        </Playground.Item>
+        <Playground.Item caption="secondary · on">
           <IconButton icon={<SquaresFour />} label="Show grid" variant="secondary" defaultPressed />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="controlled · shows a pane">
+        </Playground.Item>
+        <Playground.Item caption="controlled · shows a pane">
           <CommentsPaneToggle />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -580,7 +591,7 @@ const toneProp = (tone: string) => (tone === "neutral" ? "" : ` tone="${tone}"`)
 function AvatarSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-variants"
         title="Variants"
         description="Default for product UI, quiet in tables, menus and rows. Outlined adds a ring and a soft shadow, for emphasis, like an alert or a feature announcement."
@@ -591,57 +602,57 @@ function AvatarSpecimen() {
           `<Avatar icon={<Browser />} shape="square" variant="outlined" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="default">
+        <Playground.Item caption="default">
           <Avatar name="Maya Chen" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="outlined">
+        </Playground.Item>
+        <Playground.Item caption="outlined">
           <Avatar name="Maya Chen" variant="outlined" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="icon · default">
+        </Playground.Item>
+        <Playground.Item caption="icon · default">
           <Avatar icon={<Browser />} shape="square" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="icon · outlined">
+        </Playground.Item>
+        <Playground.Item caption="icon · outlined">
           <Avatar icon={<Browser />} shape="square" variant="outlined" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-tones"
         title="Tones"
         description="A status color, only to mark a state, on an icon that says the same thing. Never to tell people or spaces apart; they stay neutral."
         code={AVATAR_TONES.map((t) => `<Avatar icon={<${t.name} />} shape="square"${toneProp(t.tone)} />`).join("\n")}
       >
         {AVATAR_TONES.map((t) => (
-          <CanvasPlayground.Item key={t.tone} caption={t.tone}>
+          <Playground.Item key={t.tone} caption={t.tone}>
             <Avatar icon={t.icon} shape="square" tone={t.tone} />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-outlined-tones"
         title="Outlined tones"
         description="Outlined in a tone, the ring takes the status color too. The most expressive avatar: one per view, to lead an alert or an announcement."
         code={AVATAR_TONES.map((t) => `<Avatar icon={<${t.name} />} shape="square" variant="outlined"${toneProp(t.tone)} />`).join("\n")}
       >
         {AVATAR_TONES.map((t) => (
-          <CanvasPlayground.Item key={t.tone} caption={`outlined · ${t.tone}`}>
+          <Playground.Item key={t.tone} caption={`outlined · ${t.tone}`}>
             <Avatar icon={t.icon} shape="square" variant="outlined" tone={t.tone} />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-shapes"
         title="Shapes"
         description="Round for people, square for things, like a space or a canvas, so the two never look alike."
         code={[`<Avatar name="Maya Chen" />`, `<Avatar name="Design systems" shape="square" />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="round">
+        <Playground.Item caption="round">
           <Avatar name="Maya Chen" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="square">
+        </Playground.Item>
+        <Playground.Item caption="square">
           <Avatar name="Design systems" shape="square" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Medium, 32px, is the default and starts a canvas row. Small for people in tables and menus, large for a person's detail panel. A square's corners grow with it."
@@ -654,26 +665,26 @@ function AvatarSpecimen() {
           `<Avatar name="Design systems" shape="square" size="lg" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="sm">
+        <Playground.Item caption="sm">
           <Avatar name="Maya Chen" size="sm" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md">
+        </Playground.Item>
+        <Playground.Item caption="md">
           <Avatar name="Maya Chen" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg">
+        </Playground.Item>
+        <Playground.Item caption="lg">
           <Avatar name="Maya Chen" size="lg" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="square · sm">
+        </Playground.Item>
+        <Playground.Item caption="square · sm">
           <Avatar name="Design systems" shape="square" size="sm" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="square · md">
+        </Playground.Item>
+        <Playground.Item caption="square · md">
           <Avatar name="Design systems" shape="square" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="square · lg">
+        </Playground.Item>
+        <Playground.Item caption="square · lg">
           <Avatar name="Design systems" shape="square" size="lg" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-icon-tiles"
         title="Icon tiles"
         description="An icon instead of initials, on a lighter tile with a ring, for a thing like a canvas. Inverse marks the current space in the switcher."
@@ -684,20 +695,20 @@ function AvatarSpecimen() {
           `<Avatar icon={<SquaresFour />} shape="square" inverse />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon · sm">
+        <Playground.Item caption="icon · sm">
           <Avatar icon={<Browser />} shape="square" size="sm" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="icon">
+        </Playground.Item>
+        <Playground.Item caption="icon">
           <Avatar icon={<Browser />} shape="square" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="icon · lg">
+        </Playground.Item>
+        <Playground.Item caption="icon · lg">
           <Avatar icon={<Browser />} shape="square" size="lg" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="inverse">
+        </Playground.Item>
+        <Playground.Item caption="inverse">
           <Avatar icon={<SquaresFour />} shape="square" inverse />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-photo"
         title="Photo"
         description="A person's photo when there is one, always with their name. Initials show while it loads, and stay if it fails. Outlined gives it an edge and a soft shadow."
@@ -708,20 +719,20 @@ function AvatarSpecimen() {
           `<Avatar name="Maya Chen" src="/mock/avatar-photo.svg" size="lg" variant="outlined" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="src · sm">
+        <Playground.Item caption="src · sm">
           <Avatar name="Maya Chen" src={MOCK_PHOTO} size="sm" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="src">
+        </Playground.Item>
+        <Playground.Item caption="src">
           <Avatar name="Maya Chen" src={MOCK_PHOTO} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="src · lg">
+        </Playground.Item>
+        <Playground.Item caption="src · lg">
           <Avatar name="Maya Chen" src={MOCK_PHOTO} size="lg" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="src · lg · outlined">
+        </Playground.Item>
+        <Playground.Item caption="src · lg · outlined">
           <Avatar name="Maya Chen" src={MOCK_PHOTO} size="lg" variant="outlined" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-emphasis"
         title="For emphasis"
         description="A large outlined tile leads an alert or a feature announcement, its tone and icon saying the same thing, beside a title and a line of text."
@@ -735,7 +746,7 @@ function AvatarSpecimen() {
           `</span>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="outlined · info" className="w-80 max-w-full">
+        <Playground.Item caption="outlined · info" className="w-80 max-w-full">
           <span className="flex items-start gap-3">
             <Avatar icon={<Sparkle />} shape="square" size="lg" variant="outlined" tone="info" />
             <span className="flex flex-col gap-0.5">
@@ -743,8 +754,8 @@ function AvatarSpecimen() {
               <span className="text-body-13 text-secondary">Every case, linked to its example.</span>
             </span>
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="outlined · warning" className="w-80 max-w-full">
+        </Playground.Item>
+        <Playground.Item caption="outlined · warning" className="w-80 max-w-full">
           <span className="flex items-start gap-3">
             <Avatar icon={<Warning />} shape="square" size="lg" variant="outlined" tone="warning" />
             <span className="flex flex-col gap-0.5">
@@ -752,9 +763,9 @@ function AvatarSpecimen() {
               <span className="text-body-13 text-secondary">Swap them for semantic tokens before the review.</span>
             </span>
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-with-a-name"
         title="With a name"
         description="Show the name beside a person's avatar: small in a table or a menu. A medium tile starts a canvas row, above its area."
@@ -765,13 +776,13 @@ function AvatarSpecimen() {
           `</span>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="sm · person">
+        <Playground.Item caption="sm · person">
           <span className="flex items-center gap-2">
             <Avatar name="Priya Rao" size="sm" />
             <span>Priya Rao</span>
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md · icon tile">
+        </Playground.Item>
+        <Playground.Item caption="md · icon tile">
           <span className="flex items-center gap-3">
             <Avatar icon={<Browser />} shape="square" />
             <span className="flex flex-col">
@@ -779,8 +790,8 @@ function AvatarSpecimen() {
               <span className="text-label-12 text-tertiary">Expenses</span>
             </span>
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -797,7 +808,7 @@ const BADGE_TONES = [
 function BadgeSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-variants"
         title="Variants"
         description="Default for most badges, a fill that stays quiet in tables and rows. Outlined adds a border, to stand out a little, like a version after a title or a new feature."
@@ -808,48 +819,48 @@ function BadgeSpecimen() {
           `<Badge variant="outlined" tone="info">In progress</Badge>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="default">
+        <Playground.Item caption="default">
           <Badge>Expenses</Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="outlined">
+        </Playground.Item>
+        <Playground.Item caption="outlined">
           <Badge variant="outlined">Expenses</Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="info · default">
+        </Playground.Item>
+        <Playground.Item caption="info · default">
           <Badge tone="info">In progress</Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="info · outlined">
+        </Playground.Item>
+        <Playground.Item caption="info · outlined">
           <Badge variant="outlined" tone="info">
             In progress
           </Badge>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-tones"
         title="Tones"
         description="Neutral for areas, roles and versions. A status color only for a state: info, success, warning or danger."
         code={BADGE_TONES.map((t) => `<Badge${t.tone === "neutral" ? "" : ` tone="${t.tone}"`}>${t.label}</Badge>`).join("\n")}
       >
         {BADGE_TONES.map((t) => (
-          <CanvasPlayground.Item key={t.tone} caption={t.tone}>
+          <Playground.Item key={t.tone} caption={t.tone}>
             <Badge tone={t.tone}>{t.label}</Badge>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-outlined-tones"
         title="Outlined tones"
         description="Outlined in a tone, the border takes the status color. Keep one variant per row or column, so a table reads evenly."
         code={BADGE_TONES.map((t) => `<Badge variant="outlined"${t.tone === "neutral" ? "" : ` tone="${t.tone}"`}>${t.label}</Badge>`).join("\n")}
       >
         {BADGE_TONES.map((t) => (
-          <CanvasPlayground.Item key={t.tone} caption={`outlined · ${t.tone}`}>
+          <Playground.Item key={t.tone} caption={`outlined · ${t.tone}`}>
             <Badge variant="outlined" tone={t.tone}>
               {t.label}
             </Badge>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-status-dots"
         title="Status dots"
         description="A dot on a neutral badge: the quiet way to show a state. Prefer it to a status tone when there are many on screen."
@@ -860,20 +871,20 @@ function BadgeSpecimen() {
           `<Badge dot="danger">Check failed</Badge>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption='dot="success"'>
+        <Playground.Item caption='dot="success"'>
           <Badge dot="success">Live</Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption='dot="info"'>
+        </Playground.Item>
+        <Playground.Item caption='dot="info"'>
           <Badge dot="info">Building</Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption='dot="warning"'>
+        </Playground.Item>
+        <Playground.Item caption='dot="warning"'>
           <Badge dot="warning">Experimental</Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption='dot="danger"'>
+        </Playground.Item>
+        <Playground.Item caption='dot="danger"'>
           <Badge dot="danger">Check failed</Badge>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-icons"
         title="Icons"
         description="A 12px icon before the label, when it says what the count is, like flags or comments."
@@ -883,21 +894,21 @@ function BadgeSpecimen() {
           `<Badge icon={<ChatCircle />}>7 comments</Badge>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="warning · icon">
+        <Playground.Item caption="warning · icon">
           <Badge tone="warning" icon={<Flag />}>
             3 off-system
           </Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="info · icon">
+        </Playground.Item>
+        <Playground.Item caption="info · icon">
           <Badge tone="info" icon={<Sparkle />}>
             Claude building
           </Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="neutral · icon">
+        </Playground.Item>
+        <Playground.Item caption="neutral · icon">
           <Badge icon={<ChatCircle />}>7 comments</Badge>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Medium, 22px, is the default. Small, 16px, sits inline with 14px text, like after a canvas title. No more than two after a title."
@@ -910,10 +921,10 @@ function BadgeSpecimen() {
           `</span>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="md">
+        <Playground.Item caption="md">
           <Badge>v4</Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sm · after a title">
+        </Playground.Item>
+        <Playground.Item caption="sm · after a title">
           <span className="flex items-center gap-2">
             <span className="text-label-14-medium">Submission policy</span>
             <Badge size="sm" tone="warning" icon={<Flag />}>
@@ -921,8 +932,8 @@ function BadgeSpecimen() {
             </Badge>
             <Badge size="sm">v4</Badge>
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -994,28 +1005,28 @@ const SystemCrumb = () => <SwitcherCrumb label="Design systems" items={DESIGN_SY
 function BreadcrumbsSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-trail"
         title="A trail"
         description="Links back up, then the page you're on. The last crumb is the current page: primary, and not a link."
         code={crumbsCode(TRAIL)}
       >
         <Breadcrumbs>{crumbs(TRAIL)}</Breadcrumbs>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Both medium weight. md, label-14, is the default, on its own above content or in a panel. lg, label-16, sits beside a page's title; the page header uses it."
         code={[`<Breadcrumbs>…</Breadcrumbs>`, `<Breadcrumbs size="lg">…</Breadcrumbs>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="md">
+        <Playground.Item caption="md">
           <Breadcrumbs>{crumbs(TRAIL)}</Breadcrumbs>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg">
+        </Playground.Item>
+        <Playground.Item caption="lg">
           <Breadcrumbs size="lg">{crumbs(TRAIL)}</Breadcrumbs>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-plain-text"
         title="A level with no page"
         description="A crumb without a link is plain text, for a level that groups pages but has none of its own, like Components here."
@@ -1032,8 +1043,8 @@ function BreadcrumbsSpecimen() {
           <Breadcrumb>Components</Breadcrumb>
           <Breadcrumb>Table</Breadcrumb>
         </Breadcrumbs>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-page-header"
         resizable
         title="In a page header"
@@ -1051,21 +1062,21 @@ function BreadcrumbsSpecimen() {
         <div className={HEADER_SURFACE}>
           <PageHeader breadcrumbs={links(TRAIL.slice(0, -1))} title="Maya Chen" />
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-switch-spaces"
         title="Switch spaces"
         description="A crumb can carry a caret that lists its siblings, like the other design systems. Pick one to switch without going up a level first. The name still links to its own page."
         code={SWITCHER_CODE}
       >
-        <CanvasPlayground.Item caption="md">
+        <Playground.Item caption="md">
           <Breadcrumbs>
             <SystemCrumb />
             <Breadcrumb>Components</Breadcrumb>
             <Breadcrumb>Button</Breadcrumb>
           </Breadcrumbs>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg · in a page header" className="w-120 max-w-full">
+        </Playground.Item>
+        <Playground.Item caption="lg · in a page header" className="w-120 max-w-full">
           <div className={HEADER_SURFACE}>
             <PageHeader
               breadcrumbs={[
@@ -1075,9 +1086,9 @@ function BreadcrumbsSpecimen() {
               title="Button"
             />
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-long-names"
         resizable
         title="Long names"
@@ -1087,20 +1098,20 @@ function BreadcrumbsSpecimen() {
         <div className="flex w-full">
           <Breadcrumbs>{crumbs(LONG_TRAIL)}</Breadcrumbs>
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-folded"
         title="Long trails"
         description="Past four crumbs, the first and the last two stay, and the ones between fold into a menu of their links. maxItems moves the cut."
         code={crumbsCode(CANVAS_TRAIL)}
       >
-        <CanvasPlayground.Item caption="6 crumbs">
+        <Playground.Item caption="6 crumbs">
           <Breadcrumbs>{crumbs(CANVAS_TRAIL)}</Breadcrumbs>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="maxItems={3}">
+        </Playground.Item>
+        <Playground.Item caption="maxItems={3}">
           <Breadcrumbs maxItems={3}>{crumbs(CANVAS_TRAIL)}</Breadcrumbs>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -1115,21 +1126,21 @@ const SLASH_KEY = <Kbd size="sm">/</Kbd>;
 function InputSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-text"
         resizable
         title="Text"
         description="One line of text, like a name, a URL or a search. The placeholder is an example of what goes in, never the label."
         code={[`<Input aria-label="Email" placeholder="name@slash.com" />`, `<Input aria-label="Canvas name" defaultValue="Submission policy" />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+        <Playground.Item caption="placeholder" className={FILL}>
           <Input aria-label="Email" placeholder="name@slash.com" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="value" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="value" className={FILL}>
           <Input aria-label="Canvas name" defaultValue="Submission policy" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         resizable
         title="Sizes"
@@ -1140,17 +1151,17 @@ function InputSpecimen() {
           `<Input aria-label="Search" placeholder="Large" size="lg" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="sm" className={FILL}>
+        <Playground.Item caption="sm" className={FILL}>
           <Input aria-label="Search" placeholder="Small" size="sm" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="md" className={FILL}>
           <Input aria-label="Search" placeholder="Medium" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="lg" className={FILL}>
           <Input aria-label="Search" placeholder="Large" size="lg" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-icon-and-end"
         resizable
         title="Icon and end"
@@ -1160,27 +1171,27 @@ function InputSpecimen() {
           `<Input aria-label="Limit" defaultValue="2,500" end={<span>USD</span>} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon · end" className={FILL_WIDE}>
+        <Playground.Item caption="icon · end" className={FILL_WIDE}>
           <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={SLASH_KEY} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="end" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="end" className={FILL}>
           <Input aria-label="Limit" defaultValue="2,500" end={<span className="text-label-13 text-tertiary">USD</span>} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-states"
         resizable
         title="States"
         description="Invalid draws a red border; the field around it says what's wrong. Disabled fills it and grays the text. Hover and focus are live."
         code={[`<Input aria-label="Email" defaultValue="maya@" invalid />`, `<Input aria-label="Workspace" defaultValue="Slash" disabled />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="invalid" className={FILL}>
+        <Playground.Item caption="invalid" className={FILL}>
           <Input aria-label="Email" defaultValue="maya@" invalid />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="disabled" className={FILL}>
           <Input aria-label="Workspace" defaultValue="Slash" disabled />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -1188,7 +1199,7 @@ function InputSpecimen() {
 function FieldSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-hint"
         resizable
         title="Label and hint"
@@ -1202,18 +1213,18 @@ function FieldSpecimen() {
           `</Field>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="input · description" className={FILL_WIDE}>
+        <Playground.Item caption="input · description" className={FILL_WIDE}>
           <Field label="Canvas name" description="People see this in the canvases table." className="w-full">
             <Input placeholder="Submission policy" />
           </Field>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="select · description" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="select · description" className={FILL_WIDE}>
           <Field label="Role" description="What they can do in their areas." className="w-full">
             <Select items={ROLES} defaultValue="builder" />
           </Field>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-error"
         resizable
         title="Error"
@@ -1229,26 +1240,26 @@ function FieldSpecimen() {
           `</Field>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="invalid · error" className={FILL_WIDE}>
+        <Playground.Item caption="invalid · error" className={FILL_WIDE}>
           <Field label="Email" description="Where review requests go." invalid error="Use a work email, like name@slash.com." className="w-full">
             <Input defaultValue="maya@" />
           </Field>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-disabled"
         resizable
         title="Disabled"
         description="The label and the control turn gray. Use the hint to say why it can't be changed."
         code={[`<Field label="Workspace" description="Set by your admin." disabled>`, `  <Input defaultValue="Slash" />`, `</Field>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="disabled" className={FILL_WIDE}>
+        <Playground.Item caption="disabled" className={FILL_WIDE}>
           <Field label="Workspace" description="Set by your admin." disabled className="w-full">
             <Input defaultValue="Slash" />
           </Field>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-stacked"
         resizable
         title="Stacked"
@@ -1278,8 +1289,8 @@ function FieldSpecimen() {
             <Select items={ROLES} defaultValue="builder" />
           </Field>
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-fieldset"
         resizable
         title="Fieldset"
@@ -1317,7 +1328,7 @@ function FieldSpecimen() {
             <Checkbox label="Email me when a review is done" defaultChecked />
           </Fieldset>
         </div>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -1362,21 +1373,21 @@ const SORTS = [
 function SelectSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-placeholder"
         resizable
         title="Placeholder and value"
         description="Pick one from a short list. Until something is picked, the placeholder says what to pick."
         code={[`<Select aria-label="Role" items={roles} placeholder="Role" />`, `<Select aria-label="Role" items={roles} defaultValue="builder" />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+        <Playground.Item caption="placeholder" className={FILL}>
           <Select aria-label="Role" items={ROLES} placeholder="Role" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="value" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="value" className={FILL}>
           <Select aria-label="Role" items={ROLES} defaultValue="builder" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         resizable
         title="Sizes"
@@ -1387,17 +1398,17 @@ function SelectSpecimen() {
           `<Select aria-label="Role" items={roles} defaultValue="reviewer" size="lg" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="sm" className={FILL}>
+        <Playground.Item caption="sm" className={FILL}>
           <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="sm" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="md" className={FILL}>
           <Select aria-label="Role" items={ROLES} defaultValue="reviewer" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="lg" className={FILL}>
           <Select aria-label="Role" items={ROLES} defaultValue="reviewer" size="lg" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-icons"
         resizable
         title="Icons"
@@ -1412,14 +1423,14 @@ function SelectSpecimen() {
           `<Select aria-label="Role" icon={<Funnel />} items={roleFilters} defaultValue="all" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="each option's" className={FILL}>
+        <Playground.Item caption="each option's" className={FILL}>
           <Select aria-label="Who can see it" items={ACCESS} defaultValue="team" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="fixed" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="fixed" className={FILL}>
           <Select aria-label="Role" icon={<Funnel />} items={ROLE_FILTERS} defaultValue="all" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-avatars"
         resizable
         title="Avatars"
@@ -1431,17 +1442,17 @@ function SelectSpecimen() {
           `<Select aria-label="System" items={systems} defaultValue="internal-app" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+        <Playground.Item caption="placeholder" className={FILL}>
           <Select aria-label="Assignee" items={ASSIGNEES} placeholder="Assignee" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="person" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="person" className={FILL}>
           <Select aria-label="Assignee" items={ASSIGNEES} defaultValue="mc" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="space" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="space" className={FILL}>
           <Select aria-label="System" items={SYSTEM_ITEMS} defaultValue="internal-app" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-ghost"
         resizable
         title="Ghost"
@@ -1455,17 +1466,17 @@ function SelectSpecimen() {
           `<Select variant="ghost" size="sm" aria-label="Sort" icon={<SortAscending />} items={sorts} defaultValue="newest" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="switcher" className={FILL}>
+        <Playground.Item caption="switcher" className={FILL}>
           <Select variant="ghost" aria-label="System" items={SYSTEM_ITEMS} defaultValue="internal-app" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sort">
+        </Playground.Item>
+        <Playground.Item caption="sort">
           <Select variant="ghost" size="sm" aria-label="Sort" icon={<SortAscending />} items={SORTS} defaultValue="newest" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="disabled" className={FILL}>
           <Select variant="ghost" aria-label="System" items={SYSTEM_ITEMS} defaultValue="slash-app" disabled />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-states"
         resizable
         title="States"
@@ -1476,17 +1487,17 @@ function SelectSpecimen() {
           `<Select aria-label="Role" items={roles} defaultValue="builder" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="invalid" className={FILL}>
+        <Playground.Item caption="invalid" className={FILL}>
           <Select aria-label="Role" items={ROLES} placeholder="Role" invalid />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="disabled" className={FILL}>
           <Select aria-label="Role" items={ROLES} defaultValue="admin" disabled />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="open" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="open" className={FILL}>
           <Select aria-label="Role" items={ROLES} defaultValue="builder" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-in-a-table"
         resizable
         title="In a table row"
@@ -1520,7 +1531,7 @@ function SelectSpecimen() {
             ))}
           </TableBody>
         </Table>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -1538,7 +1549,7 @@ function MenuSpecimen() {
   const show = (column: string) => (on: boolean) => setShown((s) => (on ? [...s, column] : s.filter((c) => c !== column)));
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-actions"
         title="Actions"
         description="Actions on one thing, like a canvas. Icons before labels, a shortcut as meta, a disabled item, and the destructive one last after a separator. Open it."
@@ -1555,7 +1566,7 @@ function MenuSpecimen() {
           `</Menu>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon · meta · disabled · destructive">
+        <Playground.Item caption="icon · meta · disabled · destructive">
           <Menu>
             <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />
             <MenuPopup className="w-56">
@@ -1572,9 +1583,9 @@ function MenuSpecimen() {
               </MenuItem>
             </MenuPopup>
           </Menu>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-choices"
         title="Choices"
         description="Pick one, like a sort order: a check on the current choice, and a pick closes the menu. A button with a caret opens it."
@@ -1594,7 +1605,7 @@ function MenuSpecimen() {
           `</Menu>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="radio">
+        <Playground.Item caption="radio">
           <Menu>
             <MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />
             <MenuPopup className="w-56">
@@ -1608,9 +1619,9 @@ function MenuSpecimen() {
               </MenuGroup>
             </MenuPopup>
           </Menu>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-checkbox"
         title="On and off"
         description="Settings that each turn on and off, like the columns a table shows: a check on each one that's on, and the menu stays open so several can change. One that has to stay on is disabled."
@@ -1628,7 +1639,7 @@ function MenuSpecimen() {
           `</Menu>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="checkbox">
+        <Playground.Item caption="checkbox">
           <Menu>
             <MenuTrigger render={<Button icon={<Columns />}>Columns</Button>} />
             <MenuPopup className="w-56">
@@ -1650,9 +1661,9 @@ function MenuSpecimen() {
               </MenuGroup>
             </MenuPopup>
           </Menu>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-groups"
         title="Groups"
         description="Related items under a small label, split by separators. A small tile can stand in for an icon, like a space's. Keep a menu under ten items."
@@ -1669,7 +1680,7 @@ function MenuSpecimen() {
           `</MenuPopup>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="group · label · separator">
+        <Playground.Item caption="group · label · separator">
           <Menu>
             <MenuTrigger render={<Button iconEnd={<CaretDown />}>Canvas</Button>} />
             <MenuPopup className="w-60">
@@ -1686,8 +1697,8 @@ function MenuSpecimen() {
               </MenuGroup>
             </MenuPopup>
           </Menu>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -1717,7 +1728,7 @@ function LinkRows() {
 function PopoverSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-content"
         title="Content"
         description="Something to read or follow, not a list of actions, like a canvas's links. A heading row names it, with a count at the end. Open it."
@@ -1730,7 +1741,7 @@ function PopoverSpecimen() {
           `</Popover>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="title · meta">
+        <Playground.Item caption="title · meta">
           <Popover>
             <PopoverTrigger
               render={
@@ -1743,9 +1754,9 @@ function PopoverSpecimen() {
               <LinkRows />
             </PopoverPopup>
           </Popover>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-form"
         title="A small form"
         description="A filter or a setting that takes a moment, like when a canvas changed. Anything longer belongs in a dialog or a side panel."
@@ -1760,7 +1771,7 @@ function PopoverSpecimen() {
           `</Popover>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="title">
+        <Playground.Item caption="title">
           <Popover>
             <PopoverTrigger render={<Button iconEnd={<CaretDown />}>Changed</Button>} />
             <PopoverPopup title="Changed">
@@ -1777,25 +1788,25 @@ function PopoverSpecimen() {
               </div>
             </PopoverPopup>
           </Popover>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sides"
         title="Sides"
         description="Below by default, and it flips when there's no room. Above, like from the account box at the bottom of the sidebar."
         code={POPOVER_SIDES.map((side) => `<PopoverPopup title="Links"${side === "bottom" ? "" : ` side="${side}"`}>…</PopoverPopup>`).join("\n")}
       >
         {POPOVER_SIDES.map((side) => (
-          <CanvasPlayground.Item key={side} caption={side}>
+          <Playground.Item key={side} caption={side}>
             <Popover>
               <PopoverTrigger render={<Button size="sm">{sideName(side)}</Button>} />
               <PopoverPopup title="Links" meta={LINKS.length} side={side}>
                 <LinkRows />
               </PopoverPopup>
             </Popover>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -1807,7 +1818,7 @@ const TRAY_STEP = "h-1 w-5 rounded-full";
 function DialogSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-task"
         title="Task"
         description="A task that has to finish or be cancelled before going on, like connecting Claude. The header, body and actions sit on one card, and a status sits in the tray under it. Open it."
@@ -1828,7 +1839,7 @@ function DialogSpecimen() {
           `</Dialog>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon · actions · status tray">
+        <Playground.Item caption="icon · actions · status tray">
           <Dialog>
             <DialogTrigger render={<Button icon={<Sparkle />}>Connect Claude</Button>} />
             <DialogPopup
@@ -1858,9 +1869,9 @@ function DialogSpecimen() {
               </DialogTray>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-form"
         title="A form"
         description="A short form, titled with what it does. Cancel, then the main action last. With nothing to say there's no tray, and the dialog is just the card."
@@ -1876,7 +1887,7 @@ function DialogSpecimen() {
           `</DialogPopup>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="body · actions · no tray">
+        <Playground.Item caption="body · actions · no tray">
           <Dialog>
             <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
             <DialogPopup title="Rename canvas">
@@ -1891,9 +1902,9 @@ function DialogSpecimen() {
               </DialogActions>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-confirm"
         title="Confirm a delete"
         description="An alert dialog: no close button, and a click outside doesn't close it, so only Cancel, Delete or Escape answers. A danger button opens it; the title asks, the description says what goes with it. With no body the actions follow the header, and a danger tray says what can't be undone."
@@ -1910,7 +1921,7 @@ function DialogSpecimen() {
           `</Dialog>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="alert · no body · danger tray">
+        <Playground.Item caption="alert · no body · danger tray">
           <Dialog alert>
             <DialogTrigger render={<Button variant="danger">Delete canvas</Button>} />
             <DialogPopup title="Delete Submission policy?" description="Its versions, comments and links go too.">
@@ -1929,9 +1940,9 @@ function DialogSpecimen() {
               </DialogTray>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-tray-tones"
         title="Tray tones"
         description="A message in a tone when it's a state: info for news, success for checks that passed, warning for something to know before going on. Neutral for anything else. Its icon says the same as its tone."
@@ -1944,7 +1955,7 @@ function DialogSpecimen() {
           `<DialogTray tone="warning" icon={<Warning />} title="Claude is still building a draft">…</DialogTray>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="neutral">
+        <Playground.Item caption="neutral">
           <Dialog>
             <DialogTrigger render={<Button icon={<PencilSimple />}>Rename canvas</Button>} />
             <DialogPopup title="Rename canvas">
@@ -1962,8 +1973,8 @@ function DialogSpecimen() {
               </DialogTray>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption='tone="info"'>
+        </Playground.Item>
+        <Playground.Item caption='tone="info"'>
           <Dialog>
             <DialogTrigger render={<Button icon={<Plus />}>Invite people</Button>} />
             <DialogPopup title="Invite people" description="They get an email and sign in with Google.">
@@ -1984,8 +1995,8 @@ function DialogSpecimen() {
               </DialogTray>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption='tone="success"'>
+        </Playground.Item>
+        <Playground.Item caption='tone="success"'>
           <Dialog>
             <DialogTrigger render={<Button>Publish Expenses</Button>} />
             <DialogPopup title="Publish Expenses v4?" description="Everyone in Expenses sees it next time they open it.">
@@ -1998,8 +2009,8 @@ function DialogSpecimen() {
               </DialogTray>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption='tone="warning"'>
+        </Playground.Item>
+        <Playground.Item caption='tone="warning"'>
           <Dialog>
             <DialogTrigger render={<Button icon={<Check />}>Approve v4</Button>} />
             <DialogPopup title="Approve v4?" description="Submission policy moves to approved, and Maya gets a note.">
@@ -2017,9 +2028,9 @@ function DialogSpecimen() {
               </DialogTray>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-tray-rows"
         title="Rows of your own"
         description="Without a title, the tray is one row for anything short: key hints, so the actions stay clean, or where you are in steps, with Back on the left."
@@ -2038,7 +2049,7 @@ function DialogSpecimen() {
           `</DialogTray>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="key hints">
+        <Playground.Item caption="key hints">
           <Dialog>
             <DialogTrigger render={<Button icon={<ChatCircle />}>Request changes</Button>} />
             <DialogPopup title="Request changes" description="Maya gets your note and the canvas goes back to her.">
@@ -2063,8 +2074,8 @@ function DialogSpecimen() {
               </DialogTray>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="steps">
+        </Playground.Item>
+        <Playground.Item caption="steps">
           <Dialog>
             <DialogTrigger render={<Button icon={<Plus />}>New space</Button>} />
             <DialogPopup title="Who can see it" description="Pick the areas whose people can open this space.">
@@ -2089,8 +2100,8 @@ function DialogSpecimen() {
               </DialogTray>
             </DialogPopup>
           </Dialog>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -2098,23 +2109,23 @@ function DialogSpecimen() {
 function TooltipSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-sides"
         title="Sides"
         description="Above by default, and it flips when there's no room. To the right, like beside a collapsed sidebar. Hover or focus each."
         code={TOOLTIP_SIDES.map((side) => `<Tooltip content="Copy link"${side === "top" ? "" : ` side="${side}"`}>…</Tooltip>`).join("\n")}
       >
         {TOOLTIP_SIDES.map((side) => (
-          <CanvasPlayground.Item key={side} caption={side}>
+          <Playground.Item key={side} caption={side}>
             <Tooltip content="Copy link" side={side}>
               <Button size="sm" icon={<LinkSimple />}>
                 {sideName(side)}
               </Button>
             </Tooltip>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-shortcuts"
         title="Shortcuts"
         description="A shortcut for a control that already shows its name. Move from one to the next: the next opens at once, without the delay or the fade."
@@ -2130,7 +2141,7 @@ function TooltipSpecimen() {
           `</Tooltip>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="instant">
+        <Playground.Item caption="instant">
           <span className="flex items-center gap-1">
             <Tooltip content="/">
               <Button size="sm" variant="ghost" icon={<MagnifyingGlass />}>
@@ -2148,8 +2159,8 @@ function TooltipSpecimen() {
               </Button>
             </Tooltip>
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -2185,7 +2196,7 @@ function CanvasTabs({ counts = false, disabled = false }: { counts?: boolean; di
 function TabsSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-views"
         resizable
         title="Views"
@@ -2203,8 +2214,8 @@ function TabsSpecimen() {
         ].join("\n")}
       >
         <CanvasTabs />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-counts"
         resizable
         title="Counts"
@@ -2212,8 +2223,8 @@ function TabsSpecimen() {
         code={[`<Tab value="versions" count={5}>Versions</Tab>`, `<Tab value="comments" count={7}>Comments</Tab>`].join("\n")}
       >
         <CanvasTabs counts />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-disabled"
         resizable
         title="Disabled"
@@ -2221,7 +2232,7 @@ function TabsSpecimen() {
         code={`<Tab value="checks" disabled>Checks</Tab>`}
       >
         <CanvasTabs disabled />
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -2235,7 +2246,7 @@ const SETTINGS = [
 function SwitchSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-states"
         title="States"
         description="On or off, and it takes effect at once. Disabled mutes the track. Without a label beside it, pass aria-label."
@@ -2246,20 +2257,20 @@ function SwitchSpecimen() {
           `<Switch aria-label="Email me" defaultChecked disabled />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="off">
+        <Playground.Item caption="off">
           <Switch aria-label="Email me" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="on">
+        </Playground.Item>
+        <Playground.Item caption="on">
           <Switch aria-label="Email me" defaultChecked />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled">
+        </Playground.Item>
+        <Playground.Item caption="disabled">
           <Switch aria-label="Email me" disabled />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="on · disabled">
+        </Playground.Item>
+        <Playground.Item caption="on · disabled">
           <Switch aria-label="Email me" defaultChecked disabled />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-label"
         resizable
         title="With a label"
@@ -2275,7 +2286,7 @@ function SwitchSpecimen() {
             <Switch key={s.label} label={s.label} defaultChecked={s.on} disabled={s.disabled} />
           ))}
         </div>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -2385,7 +2396,7 @@ function CanvasSettingsDrawer() {
 function DrawerSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-details"
         title="Details"
         description="A closer look at one thing while the page stays behind it, like a canvas's facts and links. md, a detail panel's width. It only shows things, so it has no actions; the close button is enough. Open it."
@@ -2398,7 +2409,7 @@ function DrawerSpecimen() {
           `</Drawer>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="md · description · no actions">
+        <Playground.Item caption="md · description · no actions">
           <Drawer>
             <DrawerTrigger render={<Button icon={<Info />}>Details</Button>} />
             <DrawerPopup title="Submission policy" description="Canvas in Expenses · v4">
@@ -2407,9 +2418,9 @@ function DrawerSpecimen() {
               </DrawerBody>
             </DrawerPopup>
           </Drawer>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-form"
         title="A form"
         description="A longer form than a dialog holds, like a canvas's settings. lg, a dialog's width. Cancel, then Save last along the bottom; Save submits the form in the body, so its errors show under its fields. Empty the name and save."
@@ -2431,11 +2442,11 @@ function DrawerSpecimen() {
           `</Drawer>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption='size="lg" · actions'>
+        <Playground.Item caption='size="lg" · actions'>
           <CanvasSettingsDrawer />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-filters"
         title="Long content"
         description="More than fits, like a table's filters. The body scrolls; the header and the actions stay in view. Clear goes first, on the left, and the main action says what it does."
@@ -2454,7 +2465,7 @@ function DrawerSpecimen() {
           `</DrawerPopup>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="the body scrolls">
+        <Playground.Item caption="the body scrolls">
           <Drawer>
             <DrawerTrigger render={<Button icon={<Funnel />}>Filters</Button>} />
             <DrawerPopup title="Filters" description="18 canvases in App design">
@@ -2488,8 +2499,8 @@ function DrawerSpecimen() {
               </DrawerActions>
             </DrawerPopup>
           </Drawer>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -2572,7 +2583,7 @@ function CanvasRows() {
 function ContextMenuSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-actions"
         title="Actions"
         description="Right click the card, or long press it on a touch screen: the menu opens at the pointer. Its More button opens the same items, for anyone who doesn't right click. Icons, a shortcut as meta, a disabled item, and the destructive one last."
@@ -2601,7 +2612,7 @@ function ContextMenuSpecimen() {
           `</ContextMenu>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="right click the card">
+        <Playground.Item caption="right click the card">
           <ContextMenu>
             <ContextMenuTrigger className="flex w-60 flex-col gap-3 rounded-md bg-primary p-3 material-small select-none">
               <div className="flex h-28 items-center justify-center rounded-sm bg-secondary text-tertiary">
@@ -2624,9 +2635,9 @@ function ContextMenuSpecimen() {
               <CanvasActions />
             </ContextMenuPopup>
           </ContextMenu>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-rows"
         title="Rows"
         description="One menu per row, like in a table of canvases. The row takes a fill while its menu is open. Choices under a label, with a check on the current one, and a group of places to move it to."
@@ -2650,10 +2661,10 @@ function ContextMenuSpecimen() {
           `</ContextMenu>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="choices · groups">
+        <Playground.Item caption="choices · groups">
           <CanvasRows />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -2701,7 +2712,7 @@ function CanvasPreview() {
 function HoverCardSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-person"
         title="A person"
         description="A name in a sentence, like in a comment. Rest the pointer on it, or tab to it: the card shows their role and when they were last here. Their profile has the same."
@@ -2718,7 +2729,7 @@ function HoverCardSpecimen() {
           `</p>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="inline · avatar · facts">
+        <Playground.Item caption="inline · avatar · facts">
           <p className="w-72 max-w-full text-body-14 text-secondary">
             <HoverCard>
               <HoverCardTrigger href="#example-person">Maya Chen</HoverCardTrigger>
@@ -2728,9 +2739,9 @@ function HoverCardSpecimen() {
             </HoverCard>{" "}
             asked for changes on v4. The card needs the policy&apos;s name, not its code.
           </p>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-canvas"
         title="A canvas"
         description="A link to another canvas: its thumbnail, name and status, before anyone follows it. Move the pointer onto the card and it stays open."
@@ -2744,7 +2755,7 @@ function HoverCardSpecimen() {
           `</HoverCard>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="thumbnail · status">
+        <Playground.Item caption="thumbnail · status">
           <p className="w-72 max-w-full text-body-14 text-secondary">
             Builds on{" "}
             <HoverCard>
@@ -2755,16 +2766,16 @@ function HoverCardSpecimen() {
             </HoverCard>
             , with the card rules from finance.
           </p>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sides"
         title="Sides"
         description="Below by default, lined up with the link's start, and it flips when there's no room. Above for a link low in a panel, to the right for one in a sidebar."
         code={POPOVER_SIDES.map((side) => `<HoverCardPopup${side === "bottom" ? "" : ` side="${side}"`}>…</HoverCardPopup>`).join("\n")}
       >
         {POPOVER_SIDES.map((side, i) => (
-          <CanvasPlayground.Item key={side} caption={side}>
+          <Playground.Item key={side} caption={side}>
             <p className="text-body-14 text-secondary">
               <HoverCard>
                 <HoverCardTrigger href={`#example-sides`}>{MEMBERS[i].name}</HoverCardTrigger>
@@ -2773,9 +2784,9 @@ function HoverCardSpecimen() {
                 </HoverCardPopup>
               </HoverCard>
             </p>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -2835,7 +2846,7 @@ const GUIDE_QUESTIONS = [
 function AccordionSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-checks"
         resizable
         title="Checks"
@@ -2851,7 +2862,7 @@ function AccordionSpecimen() {
           `</Accordion>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon · meta · one open" className="w-96 max-w-full">
+        <Playground.Item caption="icon · meta · one open" className="w-96 max-w-full">
           <Accordion defaultValue={["contrast"]} className="w-full">
             {CANVAS_CHECKS.map((c) => (
               <AccordionItem key={c.value} value={c.value} icon={c.icon} title={c.title} meta={c.meta}>
@@ -2859,9 +2870,9 @@ function AccordionSpecimen() {
               </AccordionItem>
             ))}
           </Accordion>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-questions"
         resizable
         title="Questions"
@@ -2875,7 +2886,7 @@ function AccordionSpecimen() {
           `</Accordion>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="multiple" className="w-96 max-w-full">
+        <Playground.Item caption="multiple" className="w-96 max-w-full">
           <Accordion multiple className="w-full">
             {GUIDE_QUESTIONS.map((q) => (
               <AccordionItem key={q.value} value={q.value} title={q.title}>
@@ -2883,9 +2894,9 @@ function AccordionSpecimen() {
               </AccordionItem>
             ))}
           </Accordion>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-states"
         title="States"
         description="A disabled section is gray and doesn't open, like approvals before anyone can review. Hover darkens the caret; focus is live."
@@ -2896,7 +2907,7 @@ function AccordionSpecimen() {
           `</Accordion>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="disabled" className="w-80 max-w-full">
+        <Playground.Item caption="disabled" className="w-80 max-w-full">
           <Accordion className="w-full">
             <AccordionItem value="versions" title="Versions" meta="4">
               v4 is in review. v1 to v3 were approved by Priya.
@@ -2905,8 +2916,8 @@ function AccordionSpecimen() {
               No one has approved this version yet.
             </AccordionItem>
           </Accordion>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -2990,7 +3001,7 @@ function AdvancedSettingsForm() {
 function CollapsibleSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-comments"
         resizable
         title="Out of the way"
@@ -3010,10 +3021,10 @@ function CollapsibleSpecimen() {
           `</Collapsible>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="meta" className="w-80 max-w-full">
+        <Playground.Item caption="meta" className="w-80 max-w-full">
           <CommentsWithResolved />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="defaultOpen" className="w-72 max-w-full">
+        </Playground.Item>
+        <Playground.Item caption="defaultOpen" className="w-72 max-w-full">
           <div className="flex w-full flex-col gap-1">
             <Facts rows={CANVAS_FACTS.slice(0, 2)} />
             <Collapsible defaultOpen>
@@ -3023,9 +3034,9 @@ function CollapsibleSpecimen() {
               </CollapsiblePanel>
             </Collapsible>
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-form"
         resizable
         title="In a form"
@@ -3052,10 +3063,10 @@ function CollapsibleSpecimen() {
           `</Form>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="controlled · disabled" className="w-72 max-w-full">
+        <Playground.Item caption="controlled · disabled" className="w-72 max-w-full">
           <AdvancedSettingsForm />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3063,7 +3074,7 @@ function CollapsibleSpecimen() {
 function SeparatorSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-sections"
         title="Sections"
         description="Horizontal. Primary, the stronger line, between a panel's sections; secondary between groups in one. The column's gap spaces them."
@@ -3077,7 +3088,7 @@ function SeparatorSpecimen() {
           `</div>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="primary · secondary" className="w-72 max-w-full">
+        <Playground.Item caption="primary · secondary" className="w-72 max-w-full">
           <div className="flex w-full flex-col gap-3 rounded-md bg-primary p-3 material-small">
             <div className="flex flex-col">
               <span className="text-label-14-medium text-primary">Submission policy</span>
@@ -3101,9 +3112,9 @@ function SeparatorSpecimen() {
               </span>
             </div>
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-row"
         title="In a row"
         description="Vertical, as tall as its row. Between facts in a line of meta, and between groups of tools."
@@ -3122,7 +3133,7 @@ function SeparatorSpecimen() {
           `</div>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="vertical · facts">
+        <Playground.Item caption="vertical · facts">
           <div className="flex items-center gap-3 text-label-13 text-secondary">
             <span>3 screens</span>
             <Separator orientation="vertical" />
@@ -3130,8 +3141,8 @@ function SeparatorSpecimen() {
             <Separator orientation="vertical" />
             <span>Updated 2h ago</span>
           </div>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="vertical · groups">
+        </Playground.Item>
+        <Playground.Item caption="vertical · groups">
           <div className="flex gap-2">
             <div className="flex gap-1">
               <IconButton variant="ghost" icon={<Cursor />} label="Select" />
@@ -3144,8 +3155,8 @@ function SeparatorSpecimen() {
               <IconButton variant="ghost" icon={<MagnifyingGlassPlus />} label="Zoom in" />
             </div>
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3195,7 +3206,7 @@ function CanvasList({ fade }: { fade?: boolean }) {
 function ScrollAreaSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-list"
         title="A list"
         description="Vertical, the default. A space's canvases in a panel of fixed height. The scrollbar shows while the pointer is over it. Fade softens the edge where there's more, so a cut-off row reads as more to come."
@@ -3205,14 +3216,14 @@ function ScrollAreaSpecimen() {
           `</ScrollArea>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="fade" className={FILL}>
+        <Playground.Item caption="fade" className={FILL}>
           <CanvasList fade />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="no fade" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="no fade" className={FILL}>
           <CanvasList />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-chips"
         resizable
         title="A row"
@@ -3223,22 +3234,22 @@ function ScrollAreaSpecimen() {
           `</ScrollArea>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="horizontal · fade" className={FILL_WIDE}>
+        <Playground.Item caption="horizontal · fade" className={FILL_WIDE}>
           <ScrollArea orientation="horizontal" fade className="w-full" contentClassName="flex gap-1.5 pb-3">
             {AREAS.map((a) => (
               <Badge key={a}>{a}</Badge>
             ))}
           </ScrollArea>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="fits" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="fits" className={FILL_WIDE}>
           <ScrollArea orientation="horizontal" fade className="w-full" contentClassName="flex gap-1.5 pb-3">
             {AREAS.slice(0, 3).map((a) => (
               <Badge key={a}>{a}</Badge>
             ))}
           </ScrollArea>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-log"
         resizable
         title="Both ways"
@@ -3249,12 +3260,12 @@ function ScrollAreaSpecimen() {
           `</ScrollArea>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="both" className="w-96 max-w-full">
+        <Playground.Item caption="both" className="w-96 max-w-full">
           <ScrollArea orientation="both" className="h-40 w-full rounded-md bg-secondary" contentClassName="p-3">
             <pre className="text-mono-label-12 text-secondary">{RENDER_LOG.join("\n")}</pre>
           </ScrollArea>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3270,13 +3281,13 @@ const SHORTCUTS = [
 function KbdSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-hints"
         title="Hints"
         description="md, the default, in a line that teaches a shortcut, like a dialog's tray. One key per shortcut, its modifiers inside."
         code={[`<Kbd meta>Enter</Kbd> to send`, `<Kbd>Esc</Kbd> to close`].join("\n")}
       >
-        <CanvasPlayground.Item caption="md · in a hint">
+        <Playground.Item caption="md · in a hint">
           <div className="flex items-center gap-4 rounded-md bg-secondary px-3 py-2 text-label-13 text-secondary">
             <span className="flex items-center gap-1.5">
               <Kbd meta>Enter</Kbd>
@@ -3287,15 +3298,15 @@ function KbdSpecimen() {
               to close
             </span>
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-shortcuts"
         title="Shortcuts"
         description="A list of what the keyboard does. Modifiers always come in the Mac's order, ⌃ ⌥ ⇧ ⌘, and screen readers hear their names."
         code={SHORTCUTS.map((s) => `<Kbd${s.keys.props.meta ? " meta" : ""}${s.keys.props.shift ? " shift" : ""}>${s.keys.props.children}</Kbd>`).join("\n")}
       >
-        <CanvasPlayground.Item caption="modifiers" className={FILL_WIDE}>
+        <Playground.Item caption="modifiers" className={FILL_WIDE}>
           <dl className="flex w-full flex-col">
             {SHORTCUTS.map((s) => (
               <div key={s.label} className="flex items-center justify-between gap-4 border-b border-divider-secondary py-2 last:border-b-0">
@@ -3304,9 +3315,9 @@ function KbdSpecimen() {
               </div>
             ))}
           </dl>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-field"
         resizable
         title="Small"
@@ -3316,15 +3327,15 @@ function KbdSpecimen() {
           `<p>Press <Kbd size="sm">?</Kbd> for every shortcut</p>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="sm · in a field" className={FILL_WIDE}>
+        <Playground.Item caption="sm · in a field" className={FILL_WIDE}>
           <Input aria-label="Search canvases" placeholder="Search canvases" icon={<MagnifyingGlass />} end={SLASH_KEY} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sm · in text">
+        </Playground.Item>
+        <Playground.Item caption="sm · in text">
           <p className="flex items-center gap-1 text-label-12 text-tertiary">
             Press <Kbd size="sm">?</Kbd> for every shortcut
           </p>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3386,7 +3397,7 @@ function RequestReviewForm() {
 function ComboboxSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-reviewer"
         resizable
         title="Placeholder and value"
@@ -3401,18 +3412,18 @@ function ComboboxSpecimen() {
           `</Field>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="placeholder" className={FILL}>
+        <Playground.Item caption="placeholder" className={FILL}>
           <Field label="Reviewer" className="w-full">
             <Combobox items={TEAM} placeholder="Search people" empty="No people match" />
           </Field>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="value" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="value" className={FILL}>
           <Field label="Reviewer" className="w-full">
             <Combobox items={TEAM} defaultValue="pr" empty="No people match" />
           </Field>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-multiple"
         resizable
         title="Multiple"
@@ -3423,12 +3434,12 @@ function ComboboxSpecimen() {
           `</Field>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="multiple" className={FILL_WIDE}>
+        <Playground.Item caption="multiple" className={FILL_WIDE}>
           <Field label="Areas" className="w-full">
             <Combobox multiple items={AREA_OPTIONS} defaultValue={["expenses", "cards"]} placeholder="Add areas" empty="No areas match" />
           </Field>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="wraps · long label" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="wraps · long label" className={FILL_WIDE}>
           <Field label="Areas" className="w-full">
             <Combobox
               multiple
@@ -3438,9 +3449,9 @@ function ComboboxSpecimen() {
               empty="No areas match"
             />
           </Field>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-icons"
         resizable
         title="Icons"
@@ -3450,14 +3461,14 @@ function ComboboxSpecimen() {
           `<Combobox aria-label="Person" icon={<MagnifyingGlass />} items={team} placeholder="Search people" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="each option's" className={FILL}>
+        <Playground.Item caption="each option's" className={FILL}>
           <Combobox aria-label="Canvas" items={CANVAS_OPTIONS} placeholder="Move to canvas" empty="No canvases match" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="fixed" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="fixed" className={FILL}>
           <Combobox aria-label="Person" icon={<MagnifyingGlass />} items={TEAM} placeholder="Search people" empty="No people match" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         resizable
         title="Sizes"
@@ -3470,15 +3481,15 @@ function ComboboxSpecimen() {
         ].join("\n")}
       >
         {(["sm", "md", "lg"] as const).map((size) => (
-          <CanvasPlayground.Item key={size} caption={size} className={FILL}>
+          <Playground.Item key={size} caption={size} className={FILL}>
             <div className="flex w-full flex-col gap-2">
               <Combobox aria-label="Reviewer" items={TEAM} defaultValue="mc" size={size} />
               <Combobox aria-label="Areas" multiple items={AREA_OPTIONS} defaultValue={["cards"]} size={size} />
             </div>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-states"
         resizable
         title="States"
@@ -3494,16 +3505,16 @@ function ComboboxSpecimen() {
           `<Combobox aria-label="Reviewer" items={teamWithOneAway} placeholder="Search people" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="required">
+        <Playground.Item caption="required">
           <RequestReviewForm />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="disabled" className={FILL}>
           <Combobox aria-label="Reviewer" items={TEAM} defaultValue="mc" disabled />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="a disabled option" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="a disabled option" className={FILL}>
           <Combobox aria-label="Reviewer" items={TEAM_AWAY} placeholder="Search people" empty="No people match" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3553,7 +3564,7 @@ function CommandMenuDemo() {
 function CommandMenuSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-menu"
         title="Command menu"
         description="Click Search or press ⌘K. Type “canvas” or “theme”, which finds Dark mode by a keyword. Arrow keys move, Enter runs the highlighted command and closes the menu, Esc closes it."
@@ -3571,10 +3582,10 @@ function CommandMenuSpecimen() {
           `</CommandMenu>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="trigger and ⌘K">
+        <Playground.Item caption="trigger and ⌘K">
           <CommandMenuDemo />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3595,37 +3606,37 @@ const WINDOW_CODE = `{ start: parseDate("2026-12-14"), end: parseDate("2026-12-2
 function CalendarSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-date"
         title="A date"
         description="Click a day, or use the keyboard: Left and Right move a day, Up and Down a week, Page Up and Page Down a month. Enter picks. Today has a dot under it."
         code={`<Calendar aria-label="Due date" defaultValue={parseDate("2026-12-18")} />`}
       >
-        <CanvasPlayground.Item caption="single">
+        <Playground.Item caption="single">
           <Calendar aria-label="Due date" defaultValue={DUE} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-range"
         title="Range"
         description="The first pick starts the range and the second ends it; until then the band follows the pointer. The band rounds where a week starts or ends."
         code={`<Calendar range aria-label="Review window" defaultValue={${WINDOW_CODE}} />`}
       >
-        <CanvasPlayground.Item caption="range">
+        <Playground.Item caption="range">
           <Calendar range aria-label="Review window" defaultValue={REVIEW_WINDOW} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-two-months"
         title="Two months"
         description="Two months side by side, for a range that often runs into the next month. Previous sits over the first and Next over the last."
         code={`<Calendar range months={2} aria-label="Review window" defaultValue={${WINDOW_CODE}} />`}
       >
-        <CanvasPlayground.Item caption="months={2}">
+        <Playground.Item caption="months={2}">
           <Calendar range months={2} aria-label="Review window" defaultValue={REVIEW_WINDOW} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-limits"
         title="Min, max and unavailable days"
         description="Days before min and after max are gray, and Previous and Next stop at their months. Days the office is closed are struck through: the arrow keys still reach them, but they can't be picked."
@@ -3640,11 +3651,11 @@ function CalendarSpecimen() {
           `/>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="min · max · unavailable">
+        <Playground.Item caption="min · max · unavailable">
           <Calendar aria-label="Publish on" min={OPENS} max={CLOSES} isDateUnavailable={isClosed} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-invalid"
         title="Invalid"
         description="A pick on a day that can't be picked, like one set before the office closed, turns red. Say why nearby."
@@ -3658,11 +3669,11 @@ function CalendarSpecimen() {
           `/>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="a closed day">
+        <Playground.Item caption="a closed day">
           <Calendar aria-label="Publish on" isDateUnavailable={isClosed} defaultValue={parseDate("2026-12-25")} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-states"
         title="Read only and disabled"
         description="Read only shows the pick and still moves between months, but the pick won't change. Disabled turns off every day; say why nearby."
@@ -3671,13 +3682,13 @@ function CalendarSpecimen() {
           `<Calendar aria-label="Due date" defaultValue={parseDate("2026-12-18")} disabled />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="read only">
+        <Playground.Item caption="read only">
           <Calendar aria-label="Due date" defaultValue={DUE} readOnly />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled">
+        </Playground.Item>
+        <Playground.Item caption="disabled">
           <Calendar aria-label="Due date" defaultValue={DUE} disabled />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3720,7 +3731,7 @@ function RequestReviewByForm() {
 function DatePickerSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-date"
         title="A date"
         description="Type the date a part at a time: digits fill a part and move on, Up and Down change it, Tab moves to the next. Or open the calendar with its button, or Alt and Down; Esc closes it. Empty parts show the locale's format."
@@ -3729,36 +3740,36 @@ function DatePickerSpecimen() {
           `<DatePicker label="Due date" defaultValue={parseDate("2026-12-18")} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="placeholder · hint" className={FILL}>
+        <Playground.Item caption="placeholder · hint" className={FILL}>
           <DatePicker label="Due date" description="Reviewers see it on the canvas." />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="filled" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="filled" className={FILL}>
           <DatePicker label="Due date" defaultValue={DUE} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-range"
         title="Range"
         description="A start and an end in one field, picked from two months side by side."
         code={`<DatePicker range label="Review window" defaultValue={${WINDOW_CODE}} />`}
       >
-        <CanvasPlayground.Item caption="range" className={FILL_WIDE}>
+        <Playground.Item caption="range" className={FILL_WIDE}>
           <DatePicker range label="Review window" defaultValue={REVIEW_WINDOW} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Input's heights, so it lines up with the fields beside it. Small in a filter bar, large in a side panel."
         code={[`sm`, `md`, `lg`].map((s) => `<DatePicker label="Due date" size="${s}" defaultValue={parseDate("2026-12-18")} />`).join("\n")}
       >
         {(["sm", "md", "lg"] as const).map((s) => (
-          <CanvasPlayground.Item key={s} caption={s} className={FILL}>
+          <Playground.Item key={s} caption={s} className={FILL}>
             <DatePicker label="Due date" size={s} defaultValue={DUE} />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-limits"
         title="Min, max and unavailable days"
         description="Type 12/1/2026 or 12/25/2026, then leave the field: React Aria's own message says what's wrong. In the calendar, days outside the limits are gray and closed days struck through."
@@ -3774,11 +3785,11 @@ function DatePickerSpecimen() {
           `/>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="min · max · unavailable" className={FILL_WIDE}>
+        <Playground.Item caption="min · max · unavailable" className={FILL_WIDE}>
           <DatePicker label="Publish on" description="Not on a day the office is closed." min={OPENS} max={CLOSES} isDateUnavailable={isClosed} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-states"
         title="States"
         description="Invalid takes a red border and the error in place of the hint. Read only shows the date but won't change it. Disabled grays it all out; say why nearby."
@@ -3788,17 +3799,17 @@ function DatePickerSpecimen() {
           `<DatePicker label="Due date" defaultValue={parseDate("2026-12-18")} disabled />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="invalid" className={FILL}>
+        <Playground.Item caption="invalid" className={FILL}>
           <DatePicker label="Due date" defaultValue={DUE} invalid error="Pick a day after the version is published." />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="read only" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="read only" className={FILL}>
           <DatePicker label="Due date" defaultValue={DUE} readOnly />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="disabled" className={FILL}>
           <DatePicker label="Due date" defaultValue={DUE} disabled />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-form"
         title="In a form"
         description="Submit without a date. The Form checks only Base UI fields, so its submit checks the date and sets invalid; the error clears as soon as there's a date."
@@ -3820,10 +3831,10 @@ function DatePickerSpecimen() {
           `</Form>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="required">
+        <Playground.Item caption="required">
           <RequestReviewByForm />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3866,7 +3877,7 @@ function UploadDemo() {
 function ProgressSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-value"
         title="Label and value"
         description="What's running at the start, and how far it's got at the end. Count in the task's own units when they mean more, like screenshots. Without a label row, pass aria-label."
@@ -3876,17 +3887,17 @@ function ProgressSpecimen() {
           `<Progress aria-label="Uploading 3 screenshots" value={40} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="label · value" className={FILL_WIDE}>
+        <Playground.Item caption="label · value" className={FILL_WIDE}>
           <Progress label="Uploading 3 screenshots" value={40} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="meta" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="meta" className={FILL_WIDE}>
           <Progress label="Screenshots" value={2} max={5} meta="2 of 5" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="aria-label" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="aria-label" className={FILL_WIDE}>
           <Progress aria-label="Uploading 3 screenshots" value={40} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-upload"
         title="Progressing and complete"
         description="The fill moves a step at a time as the value rises. When it's done, the result takes its place."
@@ -3898,20 +3909,20 @@ function ProgressSpecimen() {
           `)}`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="progressing · complete">
+        <Playground.Item caption="progressing · complete">
           <UploadDemo />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-indeterminate"
         title="Indeterminate"
         description="While the length isn't known, a shorter bar slides across. With reduced motion it fills the track and fades instead. Switch to a value as soon as there is one."
         code={`<Progress label="Publishing version 4" value={null} />`}
       >
-        <CanvasPlayground.Item caption="value={null}" className={FILL_WIDE}>
+        <Playground.Item caption="value={null}" className={FILL_WIDE}>
           <Progress label="Publishing version 4" value={null} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3919,7 +3930,7 @@ function ProgressSpecimen() {
 function MeterSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-value"
         title="Label and value"
         description="What's measured at the start, and the amount at the end, in its own units when they mean more than a percentage. Without a label row, pass aria-label."
@@ -3929,17 +3940,17 @@ function MeterSpecimen() {
           `<Meter aria-label="Storage" value={72} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="meta" className={FILL_WIDE}>
+        <Playground.Item caption="meta" className={FILL_WIDE}>
           <Meter label="Storage" value={7.2} max={10} meta="7.2 of 10 GB" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="value" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="value" className={FILL_WIDE}>
           <Meter label="Storage" value={72} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="aria-label" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="aria-label" className={FILL_WIDE}>
           <Meter aria-label="Storage" value={72} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-tones"
         title="Tones"
         description="Gray until the amount needs action. Warning when it's nearly full, danger when it's full; say what to do next to it. Info and success are rarer: a figure worth knowing, a target reached."
@@ -3951,22 +3962,22 @@ function MeterSpecimen() {
           `<Meter label="Storage" value={10} max={10} meta="Full" tone="danger" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="neutral" className={FILL_WIDE}>
+        <Playground.Item caption="neutral" className={FILL_WIDE}>
           <Meter label="Storage" value={4.8} max={10} meta="4.8 of 10 GB" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="info" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="info" className={FILL_WIDE}>
           <Meter label="Comments this month" value={340} max={1000} meta="340 of 1,000" tone="info" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="success" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="success" className={FILL_WIDE}>
           <Meter label="Reviews this week" value={12} max={12} meta="12 of 12" tone="success" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="warning" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="warning" className={FILL_WIDE}>
           <Meter label="Seats" value={9} max={10} meta="9 of 10" tone="warning" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="danger" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="danger" className={FILL_WIDE}>
           <Meter label="Storage" value={10} max={10} meta="Full" tone="danger" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -3976,23 +3987,23 @@ function MeterSpecimen() {
 function TextareaSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-framed"
         resizable
         title="Framed"
         description="Text over more than one line, like a description. It grows with what's typed, then scrolls. In a Field for its label."
         code={[`<Field label="Description">`, `  <Textarea rows={3} placeholder="What changes, and why" />`, `</Field>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="rows={3}" className={FILL_WIDE}>
+        <Playground.Item caption="rows={3}" className={FILL_WIDE}>
           <Field label="Description" className="w-full">
             <Textarea rows={3} placeholder="What changes, and why" />
           </Field>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sm" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="sm" className={FILL}>
           <Textarea aria-label="Note" size="sm" defaultValue="Ask Maya about the empty state." />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-end"
         resizable
         title="End and bare"
@@ -4002,27 +4013,27 @@ function TextareaSpecimen() {
           `<Textarea variant="bare" aria-label="Comment" placeholder="Add a comment" rows={2} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="end" className={FILL_WIDE}>
+        <Playground.Item caption="end" className={FILL_WIDE}>
           <Textarea aria-label="Reply" placeholder="Reply" end={<IconButton size="xs" icon={<PaperPlaneRight />} label="Send" />} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="bare" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="bare" className={FILL_WIDE}>
           <Textarea variant="bare" aria-label="Comment" placeholder="Add a comment" rows={2} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-states"
         resizable
         title="States"
         description="Invalid draws a red border; disabled fills it and grays the text. Focus is live."
         code={[`<Textarea aria-label="Reason" defaultValue="Because" invalid />`, `<Textarea aria-label="Reason" defaultValue="Locked" disabled />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="invalid" className={FILL}>
+        <Playground.Item caption="invalid" className={FILL}>
           <Textarea aria-label="Reason" defaultValue="Because" invalid />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled" className={FILL}>
+        </Playground.Item>
+        <Playground.Item caption="disabled" className={FILL}>
           <Textarea aria-label="Reason" defaultValue="Locked" disabled />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -4031,41 +4042,41 @@ function ToolbarSpecimen() {
   const [tool, setTool] = useState("select");
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-tools"
         title="Tools"
         description="One tool on at a time, each with its name and key in a tooltip. The page listens for the keys. Floats at the bottom of a canvas."
         code={[
-          `<Toolbar label="Canvas tools">`,
-          `  <ToolbarTools label="Tool" value={tool} onValueChange={setTool}>`,
-          `    <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />`,
-          `    <ToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />`,
-          `    <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />`,
-          `  </ToolbarTools>`,
-          `</Toolbar>`,
+          `<CanvasToolbar label="Canvas tools">`,
+          `  <CanvasToolbarTools label="Tool" value={tool} onValueChange={setTool}>`,
+          `    <CanvasToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />`,
+          `    <CanvasToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />`,
+          `    <CanvasToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />`,
+          `  </CanvasToolbarTools>`,
+          `</CanvasToolbar>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="three tools">
-          <Toolbar label="Canvas tools">
-            <ToolbarTools label="Tool" value={tool} onValueChange={setTool}>
-              <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
-              <ToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />
-              <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />
-            </ToolbarTools>
-          </Toolbar>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="separator · disabled">
-          <Toolbar label="Canvas tools">
-            <ToolbarTools label="Tool" value="select" onValueChange={() => {}}>
-              <ToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
-            </ToolbarTools>
-            <ToolbarSeparator />
-            <ToolbarTools label="Comment" value="select" onValueChange={() => {}}>
-              <ToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" disabled />
-            </ToolbarTools>
-          </Toolbar>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        <Playground.Item caption="three tools">
+          <CanvasToolbar label="Canvas tools">
+            <CanvasToolbarTools label="Tool" value={tool} onValueChange={setTool}>
+              <CanvasToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
+              <CanvasToolbarTool value="hand" icon={<Hand />} label="Hand" shortcut="H" />
+              <CanvasToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" />
+            </CanvasToolbarTools>
+          </CanvasToolbar>
+        </Playground.Item>
+        <Playground.Item caption="separator · disabled">
+          <CanvasToolbar label="Canvas tools">
+            <CanvasToolbarTools label="Tool" value="select" onValueChange={() => {}}>
+              <CanvasToolbarTool value="select" icon={<Cursor />} label="Select" shortcut="V" />
+            </CanvasToolbarTools>
+            <CanvasToolbarSeparator />
+            <CanvasToolbarTools label="Comment" value="select" onValueChange={() => {}}>
+              <CanvasToolbarTool value="comment" icon={<ChatCircle />} label="Comment" shortcut="C" disabled />
+            </CanvasToolbarTools>
+          </CanvasToolbar>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -4073,7 +4084,7 @@ function ToolbarSpecimen() {
 function CommentsSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-pins"
         title="Pins"
         description="The author's initials in a bubble whose bottom-left corner sits on the spot. White while it waits, dark when open, quiet when resolved."
@@ -4083,17 +4094,17 @@ function CommentsSpecimen() {
           `<CommentPin name="Leo Brandt" label="Leo Brandt's comment, resolved" state="resolved" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="default">
+        <Playground.Item caption="default">
           <CommentPin name="Jonah Park" label="Jonah Park's comment" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="open">
+        </Playground.Item>
+        <Playground.Item caption="open">
           <CommentPin name="Maya Chen" label="Maya Chen's comment, open" state="open" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="resolved">
+        </Playground.Item>
+        <Playground.Item caption="resolved">
           <CommentPin name="Leo Brandt" label="Leo Brandt's comment, resolved" state="resolved" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-thread"
         title="Thread"
         description="The popup by an open pin: where it is, resolve and close, the comments, and a reply field where Enter sends."
@@ -4109,7 +4120,7 @@ function CommentsSpecimen() {
           `</CommentPopup>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="thread">
+        <Playground.Item caption="thread">
           <CommentPopup
             aria-label="Jonah Park's thread on Ready to submit"
             title="Ready to submit"
@@ -4128,8 +4139,8 @@ function CommentsSpecimen() {
               Disabled for now. The checklist already says what&apos;s missing.
             </Comment>
           </CommentPopup>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="new comment">
+        </Playground.Item>
+        <Playground.Item caption="new comment">
           <CommentPopup
             aria-label="New comment on Submitted"
             title="Submitted"
@@ -4144,9 +4155,9 @@ function CommentsSpecimen() {
               </div>
             }
           />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-rows"
         title="Rows"
         description="Threads in a list, newest first: who, when, the first comment cut to three lines, and where it is with its replies. The open thread's row is selected."
@@ -4155,13 +4166,13 @@ function CommentsSpecimen() {
           `<CommentRow name="Ana Ruiz" time="Yesterday" body="What if the receipt amount…" meta="Reply with receipt · 3 replies" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="selected · default" className="w-72 max-w-full">
+        <Playground.Item caption="selected · default" className="w-72 max-w-full">
           <div className="flex w-full flex-col">
             <CommentRow name="Jonah Park" time="2h" body="Should Submit stay disabled, or show what's missing on click?" meta="Ready to submit · 1 reply" selected />
             <CommentRow name="Ana Ruiz" time="Yesterday" body="What if the receipt amount doesn't match the expense?" meta="Reply with receipt · 3 replies" />
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -4281,7 +4292,7 @@ function StepActions() {
 }
 
 const STEP_ACTIONS_CODE = [
-  `<FrameCaption`,
+  `<CanvasFrameCaption`,
   `  index={3}`,
   `  actions={`,
   `    <>`,
@@ -4292,7 +4303,7 @@ const STEP_ACTIONS_CODE = [
   `  }`,
   `>`,
   `  Review`,
-  `</FrameCaption>`,
+  `</CanvasFrameCaption>`,
 ];
 
 /** A mock page at a window's size, for the full screen example: a top bar, a title, a few lines and a button. */
@@ -4322,7 +4333,7 @@ function FrameFullScreenDemo() {
       <Button icon={<CornersOut />} onClick={() => setOpen(true)}>
         Play full screen
       </Button>
-      <FrameFullScreen
+      <CanvasFrameFullScreen
         open={open}
         onOpenChange={setOpen}
         title="Prototype, full screen"
@@ -4334,13 +4345,13 @@ function FrameFullScreenDemo() {
         }
       >
         <FullScreenPage />
-      </FrameFullScreen>
+      </CanvasFrameFullScreen>
     </>
   );
 }
 
 const PLAYING_ACTIONS_CODE = [
-  `<FrameLabel`,
+  `<CanvasFrameLabel`,
   `  icon={<MonitorPlay />}`,
   `  title="Prototype"`,
   `  actions={`,
@@ -4363,171 +4374,171 @@ const RECEIPT_STEPS = ["Start", "Add a photo", "Review", "Submitted"];
 function FrameSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-prototype"
         title="Prototype"
         description="A topic's prototype, labelled above. Asleep it shows its first step and says which build it is. Over it, Play opens it full screen, and Play on canvas, quieter, runs it in place. Playing on the canvas, it has a blue ring; its label takes a chip of buttons on the right, for its width, a dark theme, Restart, Full screen and Stop, and its caption says where it's got to."
         code={[
-          `<Frame className="w-64">`,
-          `  <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={playing ? actions : null} />`,
-          `  <FrameScreen awake={playing}>`,
+          `<CanvasFrame className="w-64">`,
+          `  <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" actions={playing ? actions : null} />`,
+          `  <CanvasFrameScreen awake={playing}>`,
           `    {page}`,
           `    {playing ? null : (`,
           ...PLAY_BUTTONS_CODE.map((line) => `      ${line}`),
           `    )}`,
-          `  </FrameScreen>`,
+          `  </CanvasFrameScreen>`,
           `  {playing ? (`,
-          `    <FrameCaption live meta="Add a photo">Playing</FrameCaption>`,
+          `    <CanvasFrameCaption live meta="Add a photo">Playing</CanvasFrameCaption>`,
           `  ) : (`,
-          `    <FrameCaption meta="Live build · draft v2" />`,
+          `    <CanvasFrameCaption meta="Live build · draft v2" />`,
           `  )}`,
-          `</Frame>`,
+          `</CanvasFrame>`,
           ``,
           ...PLAYING_ACTIONS_CODE,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="asleep">
-          <Frame className="w-64">
-            <FrameLabel icon={<MonitorPlay />} title="Prototype" />
-            <FrameScreen>
+        <Playground.Item caption="asleep">
+          <CanvasFrame className="w-64">
+            <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" />
+            <CanvasFrameScreen>
               <FramePage title="Expenses" />
               <FramePlay />
-            </FrameScreen>
-            <FrameCaption meta="Live build · draft v2" className="h-6" />
-          </Frame>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="playing">
-          <Frame className="w-64">
-            <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={<PlayingActions />} />
-            <FrameScreen awake>
+            </CanvasFrameScreen>
+            <CanvasFrameCaption meta="Live build · draft v2" className="h-6" />
+          </CanvasFrame>
+        </Playground.Item>
+        <Playground.Item caption="playing">
+          <CanvasFrame className="w-64">
+            <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" actions={<PlayingActions />} />
+            <CanvasFrameScreen awake>
               <FramePage title="Add a photo" lines={2} />
-            </FrameScreen>
-            <FrameCaption live meta="Add a photo" className="h-6">
+            </CanvasFrameScreen>
+            <CanvasFrameCaption live meta="Add a photo" className="h-6">
               Playing
-            </FrameCaption>
-          </Frame>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+            </CanvasFrameCaption>
+          </CanvasFrame>
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-steps"
         title="Steps"
         description="A flow's label on its own, then a frame per step, numbered from 1. While the prototype plays, the step it's on swaps its number for a play mark. On hover, a step's buttons show at its bottom right: Play from here, full screen, and Play on canvas under it."
         code={[
-          `<FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />`,
-          `<Frame className="group w-64">`,
-          `  <FrameScreen>`,
+          `<CanvasFrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />`,
+          `<CanvasFrame className="group w-64">`,
+          `  <CanvasFrameScreen>`,
           `    {page}`,
           `    <span className="absolute right-2 bottom-2 flex flex-col items-stretch gap-1.5 opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100">`,
           `      <Button size="sm" variant="cta" icon={<Play weight="fill" />}>Play from here</Button>`,
           `      <Button size="sm">Play on canvas</Button>`,
           `    </span>`,
-          `  </FrameScreen>`,
-          `  <FrameCaption index={2} current>Add a photo</FrameCaption>`,
-          `</Frame>`,
+          `  </CanvasFrameScreen>`,
+          `  <CanvasFrameCaption index={2} current>Add a photo</CanvasFrameCaption>`,
+          `</CanvasFrame>`,
         ].join("\n")}
       >
         <div className="flex flex-col gap-2">
-          <FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
+          <CanvasFrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
           <div className="flex flex-wrap gap-8">
             {RECEIPT_STEPS.slice(0, 3).map((step, i) => (
-              <CanvasPlayground.Item key={step} caption={i === 1 ? "current" : i === 2 ? "hover" : "step"}>
-                <Frame className="group w-64">
-                  <FrameScreen>
+              <Playground.Item key={step} caption={i === 1 ? "current" : i === 2 ? "hover" : "step"}>
+                <CanvasFrame className="group w-64">
+                  <CanvasFrameScreen>
                     <FramePage title={step} lines={3 - i} />
                     <FramePlayFromHere shown={i === 2} />
-                  </FrameScreen>
-                  <FrameCaption index={i + 1} current={i === 1} className="h-4">
+                  </CanvasFrameScreen>
+                  <CanvasFrameCaption index={i + 1} current={i === 1} className="h-4">
                     {step}
-                  </FrameCaption>
-                </Frame>
-              </CanvasPlayground.Item>
+                  </CanvasFrameCaption>
+                </CanvasFrame>
+              </Playground.Item>
             ))}
           </div>
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-states"
         title="States"
         description="Asleep, a still picture. Selected with the select tool, or awake and running: a blue ring. Loading: a pulsing placeholder until the page says it's ready, which is also what a page that can't load keeps showing while the canvas says why."
-        code={[`<FrameScreen>{page}</FrameScreen>`, `<FrameScreen selected>{page}</FrameScreen>`, `<FrameScreen awake>{page}</FrameScreen>`, `<FrameScreen loading />`].join("\n")}
+        code={[`<CanvasFrameScreen>{page}</CanvasFrameScreen>`, `<CanvasFrameScreen selected>{page}</CanvasFrameScreen>`, `<CanvasFrameScreen awake>{page}</CanvasFrameScreen>`, `<CanvasFrameScreen loading />`].join("\n")}
       >
         {(["asleep", "selected", "awake", "loading"] as const).map((state) => (
-          <CanvasPlayground.Item key={state} caption={state}>
-            <Frame className="w-64">
-              <FrameScreen selected={state === "selected"} awake={state === "awake"} loading={state === "loading"}>
+          <Playground.Item key={state} caption={state}>
+            <CanvasFrame className="w-64">
+              <CanvasFrameScreen selected={state === "selected"} awake={state === "awake"} loading={state === "loading"}>
                 <FramePage title="Review" />
-              </FrameScreen>
-              <FrameCaption index={3} className="h-4">
+              </CanvasFrameScreen>
+              <CanvasFrameCaption index={3} className="h-4">
                 Review
-              </FrameCaption>
-            </Frame>
-          </CanvasPlayground.Item>
+              </CanvasFrameCaption>
+            </CanvasFrame>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-captions"
         title="Captions"
         description="A step's number and title. While it's awake, its buttons in a chip at the end, like the label's: its width, a dark theme and Reset, since a step has no label to hold them. A playing prototype's dot, the word Playing and where it's got to. Or quiet words alone, like the build a sleeping prototype shows."
         code={[
-          `<FrameCaption index={3}>Review</FrameCaption>`,
+          `<CanvasFrameCaption index={3}>Review</CanvasFrameCaption>`,
           ...STEP_ACTIONS_CODE,
-          `<FrameCaption live meta="Review">Playing</FrameCaption>`,
-          `<FrameCaption meta="Live build · v1" />`,
+          `<CanvasFrameCaption live meta="Review">Playing</CanvasFrameCaption>`,
+          `<CanvasFrameCaption meta="Live build · v1" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="step number" className="w-64">
-          <FrameCaption index={3} className="h-6 w-full">
+        <Playground.Item caption="step number" className="w-64">
+          <CanvasFrameCaption index={3} className="h-6 w-full">
             Review
-          </FrameCaption>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="actions" className="w-64">
-          <FrameCaption index={3} actions={<StepActions />} className="h-6 w-full">
+          </CanvasFrameCaption>
+        </Playground.Item>
+        <Playground.Item caption="actions" className="w-64">
+          <CanvasFrameCaption index={3} actions={<StepActions />} className="h-6 w-full">
             Review
-          </FrameCaption>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="playing" className="w-64">
-          <FrameCaption live meta="Review" className="h-6 w-full">
+          </CanvasFrameCaption>
+        </Playground.Item>
+        <Playground.Item caption="playing" className="w-64">
+          <CanvasFrameCaption live meta="Review" className="h-6 w-full">
             Playing
-          </FrameCaption>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="quiet words only" className="w-64">
-          <FrameCaption meta="Live build · v1" className="h-6 w-full" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+          </CanvasFrameCaption>
+        </Playground.Item>
+        <Playground.Item caption="quiet words only" className="w-64">
+          <CanvasFrameCaption meta="Live build · v1" className="h-6 w-full" />
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-labels"
         title="Labels"
         description="An icon for the kind of section, its title and a quiet count. A prototype's label sits on its frame; a flow's sits on its own above the row. With actions, the label spans the frame, its buttons in a chip of their own on the right. A long title truncates, in a label and in a caption."
         code={[
-          `<FrameLabel icon={<MonitorPlay />} title="Prototype" />`,
-          `<FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />`,
-          `<FrameLabel icon={<MonitorPlay />} title="Prototype" actions={…} />`,
+          `<CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" />`,
+          `<CanvasFrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />`,
+          `<CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" actions={…} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="prototype">
-          <FrameLabel icon={<MonitorPlay />} title="Prototype" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="flow, with a count">
-          <FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="with actions" className="w-64">
-          <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={<PlayingActions />} className="w-full" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="long titles" className="w-48">
+        <Playground.Item caption="prototype">
+          <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" />
+        </Playground.Item>
+        <Playground.Item caption="flow, with a count">
+          <CanvasFrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
+        </Playground.Item>
+        <Playground.Item caption="with actions" className="w-64">
+          <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" actions={<PlayingActions />} className="w-full" />
+        </Playground.Item>
+        <Playground.Item caption="long titles" className="w-48">
           <div className="flex w-full flex-col gap-2">
-            <FrameLabel icon={<FlowArrow />} title="Submit a receipt from a forwarded email" meta="6 steps" />
-            <FrameCaption index={4} className="h-4">
+            <CanvasFrameLabel icon={<FlowArrow />} title="Submit a receipt from a forwarded email" meta="6 steps" />
+            <CanvasFrameCaption index={4} className="h-4">
               Match the receipt to an expense from last month
-            </FrameCaption>
+            </CanvasFrameCaption>
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-full-screen"
         title="Full screen"
         description="The main way to play a prototype: its page fills the window at its real size, as it runs in a browser, with nothing of the canvas around it. A small pill at the bottom holds a dark theme, Restart and Exit. The window is its width. Escape or Exit leaves."
         code={[
-          `<FrameFullScreen`,
+          `<CanvasFrameFullScreen`,
           `  open={open}`,
           `  onOpenChange={setOpen}`,
           `  title="Prototype, full screen"`,
@@ -4539,19 +4550,19 @@ function FrameSpecimen() {
           `  }`,
           `>`,
           `  {page}`,
-          `</FrameFullScreen>`,
+          `</CanvasFrameFullScreen>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="opens from Play">
+        <Playground.Item caption="opens from Play">
           <FrameFullScreenDemo />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-overlay"
         title="Comment pins"
         description="Pins go in the screen's overlay, at their spot on the page. The page is clipped to the screen's corners; the overlay isn't, so an open thread's popup can reach past the edge."
         code={[
-          `<FrameScreen`,
+          `<CanvasFrameScreen`,
           `  overlay={`,
           `    <span className="absolute size-0" style={{ left: "62%", top: "40%" }}>`,
           `      <CommentPin name="Jonah Park" label="Jonah Park's comment" className="pointer-events-auto absolute bottom-0 left-0" />`,
@@ -4559,12 +4570,12 @@ function FrameSpecimen() {
           `  }`,
           `>`,
           `  {page}`,
-          `</FrameScreen>`,
+          `</CanvasFrameScreen>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="pins · open thread" className="w-160 max-w-full">
-          <Frame className="w-64">
-            <FrameScreen
+        <Playground.Item caption="pins · open thread" className="w-160 max-w-full">
+          <CanvasFrame className="w-64">
+            <CanvasFrameScreen
               overlay={
                 <>
                   <span className="absolute size-0" style={{ left: "30%", top: "62%" }}>
@@ -4584,13 +4595,13 @@ function FrameSpecimen() {
               }
             >
               <FramePage title="Review" />
-            </FrameScreen>
-            <FrameCaption index={3} className="h-4">
+            </CanvasFrameScreen>
+            <CanvasFrameCaption index={3} className="h-4">
               Review
-            </FrameCaption>
-          </Frame>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+            </CanvasFrameCaption>
+          </CanvasFrame>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -4606,52 +4617,52 @@ const FRAME_CONTROLS = {
 
 function FramePlayground() {
   return (
-    <CanvasPlayground
-      title="Frame"
+    <Playground
+      title="Canvas frame"
       controls={FRAME_CONTROLS}
       code={(p) => {
-        const screen = `<FrameScreen${p.state === "asleep" ? "" : ` ${p.state}`}${p.loading ? " loading" : ""}>{page}</FrameScreen>`;
+        const screen = `<CanvasFrameScreen${p.state === "asleep" ? "" : ` ${p.state}`}${p.loading ? " loading" : ""}>{page}</CanvasFrameScreen>`;
         // Actions go in the label when there is one; a step, without one, keeps its width, theme and Reset in its caption.
         const labelActions = p.actions && p.label ? " actions={…}" : "";
         const captionActions = p.actions && !p.label ? ` actions={…}` : "";
         const caption =
           p.caption === "playing"
-            ? `<FrameCaption live meta="${p.title}"${captionActions}>Playing</FrameCaption>`
+            ? `<CanvasFrameCaption live meta="${p.title}"${captionActions}>Playing</CanvasFrameCaption>`
             : p.caption === "build"
-              ? `<FrameCaption meta="Live build · draft v2"${captionActions} />`
-              : `<FrameCaption index={2}${p.caption === "current" ? " current" : ""}${captionActions}>${p.title}</FrameCaption>`;
+              ? `<CanvasFrameCaption meta="Live build · draft v2"${captionActions} />`
+              : `<CanvasFrameCaption index={2}${p.caption === "current" ? " current" : ""}${captionActions}>${p.title}</CanvasFrameCaption>`;
         return [
-          `<Frame className="w-64">`,
-          ...(p.label ? [`  <FrameLabel icon={<MonitorPlay />} title="Prototype"${labelActions} />`] : []),
+          `<CanvasFrame className="w-64">`,
+          ...(p.label ? [`  <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype"${labelActions} />`] : []),
           `  ${screen}`,
           `  ${caption}`,
-          `</Frame>`,
+          `</CanvasFrame>`,
         ].join("\n");
       }}
     >
       {(p) => {
         const reset = p.actions && !p.label ? <StepActions /> : undefined;
         return (
-          <Frame className="w-64">
-            {p.label ? <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={p.actions ? <PlayingActions /> : null} /> : null}
-            <FrameScreen selected={p.state === "selected"} awake={p.state === "awake"} loading={p.loading}>
+          <CanvasFrame className="w-64">
+            {p.label ? <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" actions={p.actions ? <PlayingActions /> : null} /> : null}
+            <CanvasFrameScreen selected={p.state === "selected"} awake={p.state === "awake"} loading={p.loading}>
               <FramePage title={p.title || "Untitled"} />
-            </FrameScreen>
+            </CanvasFrameScreen>
             {p.caption === "playing" ? (
-              <FrameCaption live meta={p.title} actions={reset} className="h-6">
+              <CanvasFrameCaption live meta={p.title} actions={reset} className="h-6">
                 Playing
-              </FrameCaption>
+              </CanvasFrameCaption>
             ) : p.caption === "build" ? (
-              <FrameCaption meta="Live build · draft v2" actions={reset} className="h-6" />
+              <CanvasFrameCaption meta="Live build · draft v2" actions={reset} className="h-6" />
             ) : (
-              <FrameCaption index={2} current={p.caption === "current"} actions={reset} className="h-6">
+              <CanvasFrameCaption index={2} current={p.caption === "current"} actions={reset} className="h-6">
                 {p.title}
-              </FrameCaption>
+              </CanvasFrameCaption>
             )}
-          </Frame>
+          </CanvasFrame>
         );
       }}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -4685,29 +4696,29 @@ function ReceiptLayers({
   const act = (title: string) => (onAction ? () => onAction(title) : undefined);
   return (
     <>
-      <Layer id="receipts" title="Receipts" icon={icons ? <Rows /> : undefined} onAction={act("Receipts")}>
-        <Layer id="prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Prototype")} />
+      <CanvasLayer id="receipts" title="Receipts" icon={icons ? <Rows /> : undefined} onAction={act("Receipts")}>
+        <CanvasLayer id="prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Prototype")} />
         {LAYER_FLOWS.map((flow) => {
           const title = flow.id === "submit" ? flowTitle || "Untitled" : flow.title;
           return (
-            <Layer key={flow.id} id={flow.id} title={title} icon={icons ? <FlowArrow /> : undefined} count={counts ? flow.steps.length : undefined} onAction={act(title)}>
+            <CanvasLayer key={flow.id} id={flow.id} title={title} icon={icons ? <FlowArrow /> : undefined} count={counts ? flow.steps.length : undefined} onAction={act(title)}>
               {flow.steps.map((step, i) => (
-                <Layer key={step} id={`${flow.id}/${step}`} index={i + 1} title={step} onAction={act(step)} />
+                <CanvasLayer key={step} id={`${flow.id}/${step}`} index={i + 1} title={step} onAction={act(step)} />
               ))}
-            </Layer>
+            </CanvasLayer>
           );
         })}
-      </Layer>
-      <Layer id="review" title="Review" icon={icons ? <Rows /> : undefined} onAction={act("Review")}>
+      </CanvasLayer>
+      <CanvasLayer id="review" title="Review" icon={icons ? <Rows /> : undefined} onAction={act("Review")}>
         {short ? (
-          <Layer id="review/prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Review's prototype")} />
+          <CanvasLayer id="review/prototype" title="Prototype" icon={icons ? <MonitorPlay /> : undefined} onAction={act("Review's prototype")} />
         ) : (
-          <Layer id="queue" title="Review queue" icon={icons ? <FlowArrow /> : undefined} count={counts ? 2 : undefined} onAction={act("Review queue")}>
-            <Layer id="queue/Queue" index={1} title="Queue" onAction={act("Queue")} />
-            <Layer id="queue/Receipt" index={2} title="Receipt" onAction={act("Receipt")} />
-          </Layer>
+          <CanvasLayer id="queue" title="Review queue" icon={icons ? <FlowArrow /> : undefined} count={counts ? 2 : undefined} onAction={act("Review queue")}>
+            <CanvasLayer id="queue/Queue" index={1} title="Queue" onAction={act("Queue")} />
+            <CanvasLayer id="queue/Receipt" index={2} title="Receipt" onAction={act("Receipt")} />
+          </CanvasLayer>
         )}
-      </Layer>
+      </CanvasLayer>
     </>
   );
 }
@@ -4716,87 +4727,87 @@ function LayersSpecimen() {
   const [zoomed, setZoomed] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-canvas"
         title="Canvas"
         description="A canvas's layers: its topics, each topic's prototype and flows, and each flow's steps. A click or Enter zooms the board to the row. Tab into it once, then use the arrow keys."
         code={[
-          `<Layers meta="2 topics" expandedKeys={open} onExpandedChange={setOpen}>`,
-          `  <Layer id="receipts" icon={<Rows />} title="Receipts" onAction={() => zoom("receipts")}>`,
-          `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />`,
-          `    <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>`,
-          `      <Layer id="submit/start" index={1} title="Start" onAction={…} />`,
+          `<CanvasLayers meta="2 topics" expandedKeys={open} onExpandedChange={setOpen}>`,
+          `  <CanvasLayer id="receipts" icon={<Rows />} title="Receipts" onAction={() => zoom("receipts")}>`,
+          `    <CanvasLayer id="prototype" icon={<MonitorPlay />} title="Prototype" onAction={…} />`,
+          `    <CanvasLayer id="submit" icon={<FlowArrow />} title="Submit a receipt" count={4} onAction={…}>`,
+          `      <CanvasLayer id="submit/start" index={1} title="Start" onAction={…} />`,
           `      …`,
-          `    </Layer>`,
-          `  </Layer>`,
-          `</Layers>`,
+          `    </CanvasLayer>`,
+          `  </CanvasLayer>`,
+          `</CanvasLayers>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption={zoomed ? `zoomed to ${zoomed}` : "click a row, or Tab in"}>
+        <Playground.Item caption={zoomed ? `zoomed to ${zoomed}` : "click a row, or Tab in"}>
           <LayersPanel>
-            <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+            <CanvasLayers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
               <ReceiptLayers onAction={setZoomed} short />
-            </Layers>
+            </CanvasLayers>
           </LayersPanel>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-levels"
         title="Levels"
         description="Topics at the top, in medium. Each level sits 16px further in, and a row without a caret keeps its space, so icons line up. A flow whose steps haven't shown up yet has no caret and no count."
         code={[
-          `<Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>`,
-          `  <Layer id="approvals" icon={<Rows />} title="Approvals">`,
-          `    <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />`,
-          `    <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>`,
-          `      <Layer id="approve/open" index={1} title="Open it" />`,
-          `      <Layer id="approve/approve" index={2} title="Approve" />`,
-          `    </Layer>`,
-          `    <Layer id="reject" icon={<FlowArrow />} title="Reject a receipt" />`,
-          `  </Layer>`,
-          `</Layers>`,
+          `<CanvasLayers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>`,
+          `  <CanvasLayer id="approvals" icon={<Rows />} title="Approvals">`,
+          `    <CanvasLayer id="prototype" icon={<MonitorPlay />} title="Prototype" />`,
+          `    <CanvasLayer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>`,
+          `      <CanvasLayer id="approve/open" index={1} title="Open it" />`,
+          `      <CanvasLayer id="approve/approve" index={2} title="Approve" />`,
+          `    </CanvasLayer>`,
+          `    <CanvasLayer id="reject" icon={<FlowArrow />} title="Reject a receipt" />`,
+          `  </CanvasLayer>`,
+          `</CanvasLayers>`,
         ].join("\n")}
       >
         <LayersPanel>
-          <Layers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>
-            <Layer id="approvals" icon={<Rows />} title="Approvals">
-              <Layer id="prototype" icon={<MonitorPlay />} title="Prototype" />
-              <Layer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>
-                <Layer id="approve/open" index={1} title="Open it" />
-                <Layer id="approve/approve" index={2} title="Approve" />
-              </Layer>
-              <Layer id="reject" icon={<FlowArrow />} title="Reject a receipt" />
-            </Layer>
-          </Layers>
+          <CanvasLayers meta="1 topic" defaultExpandedKeys={["approvals", "approve"]}>
+            <CanvasLayer id="approvals" icon={<Rows />} title="Approvals">
+              <CanvasLayer id="prototype" icon={<MonitorPlay />} title="Prototype" />
+              <CanvasLayer id="approve" icon={<FlowArrow />} title="Approve a receipt" count={2}>
+                <CanvasLayer id="approve/open" index={1} title="Open it" />
+                <CanvasLayer id="approve/approve" index={2} title="Approve" />
+              </CanvasLayer>
+              <CanvasLayer id="reject" icon={<FlowArrow />} title="Reject a receipt" />
+            </CanvasLayer>
+          </CanvasLayers>
         </LayersPanel>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-folded"
         title="Folded"
         description="Rows that hold rows fold with their caret, or with Left; Right opens them again. Here Review and one flow start folded."
-        code={[`<Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</Layers>`].join("\n")}
+        code={[`<CanvasLayers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>`, `  …`, `</CanvasLayers>`].join("\n")}
       >
         <LayersPanel>
-          <Layers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
+          <CanvasLayers meta="2 topics" defaultExpandedKeys={["receipts", "submit"]}>
             <ReceiptLayers />
-          </Layers>
+          </CanvasLayers>
         </LayersPanel>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-long"
         title="Long titles"
         description="A title takes the rest of the row and truncates; the count stays."
-        code={[`<Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />`].join("\n")}
+        code={[`<CanvasLayer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />`].join("\n")}
       >
         <LayersPanel className="w-56">
-          <Layers meta="1 topic" defaultExpandedKeys={["receipts"]}>
-            <Layer id="receipts" icon={<Rows />} title="Receipts and the expenses they belong to">
-              <Layer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />
-              <Layer id="rejected" icon={<FlowArrow />} title="A receipt finance sends back" count={12} />
-            </Layer>
-          </Layers>
+          <CanvasLayers meta="1 topic" defaultExpandedKeys={["receipts"]}>
+            <CanvasLayer id="receipts" icon={<Rows />} title="Receipts and the expenses they belong to">
+              <CanvasLayer id="submit" icon={<FlowArrow />} title="Submit a receipt from the phone, with a photo and a note" count={4} />
+              <CanvasLayer id="rejected" icon={<FlowArrow />} title="A receipt finance sends back" count={12} />
+            </CanvasLayer>
+          </CanvasLayers>
         </LayersPanel>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -4811,34 +4822,34 @@ const LAYERS_CONTROLS = {
 
 function LayersPlayground() {
   return (
-    <CanvasPlayground
-      title="Layers"
+    <Playground
+      title="Canvas layers"
       controls={LAYERS_CONTROLS}
       code={(p) => {
         const open = p.folded ? `["receipts"]` : `["receipts", "submit", "rejected", "review", "queue"]`;
         const icon = (name: string) => (p.icons ? ` icon={<${name} />}` : "");
         return [
-          `<Layers${p.meta ? ` meta="2 topics"` : ""} defaultExpandedKeys={${open}}>`,
-          `  <Layer id="receipts"${icon("Rows")} title="Receipts">`,
-          `    <Layer id="prototype"${icon("MonitorPlay")} title="Prototype" />`,
-          `    <Layer id="submit"${icon("FlowArrow")} title="${p.title}"${p.counts ? " count={4}" : ""}>`,
-          `      <Layer id="submit/start" index={1} title="Start" />`,
+          `<CanvasLayers${p.meta ? ` meta="2 topics"` : ""} defaultExpandedKeys={${open}}>`,
+          `  <CanvasLayer id="receipts"${icon("Rows")} title="Receipts">`,
+          `    <CanvasLayer id="prototype"${icon("MonitorPlay")} title="Prototype" />`,
+          `    <CanvasLayer id="submit"${icon("FlowArrow")} title="${p.title}"${p.counts ? " count={4}" : ""}>`,
+          `      <CanvasLayer id="submit/start" index={1} title="Start" />`,
           `      …`,
-          `    </Layer>`,
-          `  </Layer>`,
-          `</Layers>`,
+          `    </CanvasLayer>`,
+          `  </CanvasLayer>`,
+          `</CanvasLayers>`,
         ].join("\n");
       }}
     >
       {(p) => (
         <LayersPanel>
           {/* Keyed, so turning Folded on and off starts the tree over from it. */}
-          <Layers key={String(p.folded)} meta={p.meta ? "2 topics" : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
+          <CanvasLayers key={String(p.folded)} meta={p.meta ? "2 topics" : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
             <ReceiptLayers flowTitle={p.title} counts={p.counts} icons={p.icons} />
-          </Layers>
+          </CanvasLayers>
         </LayersPanel>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -4889,7 +4900,7 @@ function PanelSummary() {
 function CanvasPanelSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-board"
         title="Board"
         description="What the canvas is and what's on it in the left column, comments in the right. The panel that grows, the layers, scrolls. Between panels, the pointer reaches the board."
@@ -4897,7 +4908,7 @@ function CanvasPanelSpecimen() {
           `<CanvasPanels side="left">`,
           `  <CanvasPanel className="gap-3">{breadcrumbs, description, version}</CanvasPanel>`,
           `  <CanvasPanel scroll>`,
-          `    <Layers meta="2 topics">…</Layers>`,
+          `    <CanvasLayers meta="2 topics">…</CanvasLayers>`,
           `  </CanvasPanel>`,
           `</CanvasPanels>`,
           `<CanvasPanels side="right" aria-label="Comments">`,
@@ -4911,9 +4922,9 @@ function CanvasPanelSpecimen() {
           <CanvasPanels side="left">
             <PanelSummary />
             <CanvasPanel scroll>
-              <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+              <CanvasLayers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
                 <ReceiptLayers short />
-              </Layers>
+              </CanvasLayers>
             </CanvasPanel>
           </CanvasPanels>
           <CanvasPanels side="right" aria-label="Comments">
@@ -4922,8 +4933,8 @@ function CanvasPanelSpecimen() {
             </CanvasPanel>
           </CanvasPanels>
         </PanelBoard>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-titles"
         title="Titles"
         description="A title names the panel, with a quiet count and small buttons after it. A long title truncates; the count and buttons stay. With no padding, rows reach the edges and the title row keeps its 12px."
@@ -4932,40 +4943,40 @@ function CanvasPanelSpecimen() {
           `<CanvasPanel title="Comments" meta={3} padding="none">{list}</CanvasPanel>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="md">
+        <Playground.Item caption="md">
           <CanvasPanel title="Comments" meta={3} actions={<IconButton size="sm" variant="ghost" icon={<Funnel />} label="Filter" />} className="w-72">
             <p className="text-body-13 text-secondary">Three open threads on this version.</p>
           </CanvasPanel>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="none">
+        </Playground.Item>
+        <Playground.Item caption="none">
           <CanvasPanel title="Comments" meta={3} padding="none" className="w-72">
             <PanelThreads />
           </CanvasPanel>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="long title">
+        </Playground.Item>
+        <Playground.Item caption="long title">
           <CanvasPanel title="Comments on the receipts flow and its review queue" meta={12} actions={<IconButton size="sm" variant="ghost" icon={<DotsThree />} label="More" />} className="w-72">
             <p className="text-body-13 text-secondary">Twelve open threads.</p>
           </CanvasPanel>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-scroll"
         title="Scroll"
         description="When the column runs out of room, the panel that scrolls gives way and the ones above it stay whole."
-        code={[`<CanvasPanels side="left">`, `  <CanvasPanel>…</CanvasPanel>`, `  <CanvasPanel scroll>`, `    <Layers>…</Layers>`, `  </CanvasPanel>`, `</CanvasPanels>`].join("\n")}
+        code={[`<CanvasPanels side="left">`, `  <CanvasPanel>…</CanvasPanel>`, `  <CanvasPanel scroll>`, `    <CanvasLayers>…</CanvasLayers>`, `  </CanvasPanel>`, `</CanvasPanels>`].join("\n")}
       >
         <PanelBoard className="h-80">
           <CanvasPanels side="left">
             <PanelSummary />
             <CanvasPanel scroll>
-              <Layers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
+              <CanvasLayers meta="2 topics" defaultExpandedKeys={LAYERS_OPEN}>
                 <ReceiptLayers />
-              </Layers>
+              </CanvasLayers>
             </CanvasPanel>
           </CanvasPanels>
         </PanelBoard>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-problems"
         title="Problems"
         description="A warning about the board is an Alert in the left column, under what the canvas is, raised to match the panels. A panel that can't show what it's for says why."
@@ -4994,7 +5005,7 @@ function CanvasPanelSpecimen() {
             </Alert>
           </CanvasPanels>
         </PanelBoard>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -5010,7 +5021,7 @@ const CANVAS_PANEL_CONTROLS = {
 
 function CanvasPanelPlayground() {
   return (
-    <CanvasPlayground
+    <Playground
       title="Canvas panel"
       controls={CANVAS_PANEL_CONTROLS}
       code={(p) => {
@@ -5040,14 +5051,14 @@ function CanvasPanelPlayground() {
           </CanvasPanels>
         </PanelBoard>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
 function SegmentedSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-labels"
         title="Labels"
         description="One of two to five short values that change what a view shows, like members or guests. One is always on. A count after a label when it helps."
@@ -5061,20 +5072,20 @@ function SegmentedSpecimen() {
           `/>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="label">
+        <Playground.Item caption="label">
           <SegmentedControl label="Show" options={SHOW_LABELS} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="count">
+        </Playground.Item>
+        <Playground.Item caption="count">
           <SegmentedControl label="Show" options={SHOW} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Medium, 32px, is the default. Small in a page's top bar, beside its title."
         code={[`<SegmentedControl label="View" options={views} />`, `<SegmentedControl label="View" options={views} size="sm" />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="md">
+        <Playground.Item caption="md">
           <SegmentedControl
             label="View"
             options={[
@@ -5082,8 +5093,8 @@ function SegmentedSpecimen() {
               { value: "agent", label: "Agent" },
             ]}
           />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sm">
+        </Playground.Item>
+        <Playground.Item caption="sm">
           <SegmentedControl
             label="View"
             size="sm"
@@ -5092,9 +5103,9 @@ function SegmentedSpecimen() {
               { value: "agent", label: "Agent" },
             ]}
           />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-icons-only"
         title="Icons only"
         description="Square segments with an icon each, like a list or grid layout, or the theme switch. Each option's label names it for screen readers."
@@ -5107,14 +5118,14 @@ function SegmentedSpecimen() {
           `<SegmentedControl label="Layout" iconOnly size="sm" options={layouts} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="iconOnly">
+        <Playground.Item caption="iconOnly">
           <SegmentedControl label="Layout" iconOnly options={LAYOUTS} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="iconOnly · sm">
+        </Playground.Item>
+        <Playground.Item caption="iconOnly · sm">
           <SegmentedControl label="Layout" iconOnly size="sm" options={LAYOUTS} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-disabled"
         title="Disabled option"
         description="An option that can't be picked right now goes gray. The others still work."
@@ -5129,7 +5140,7 @@ function SegmentedSpecimen() {
           `/>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="disabled">
+        <Playground.Item caption="disabled">
           <SegmentedControl
             label="Range"
             options={[
@@ -5138,8 +5149,8 @@ function SegmentedSpecimen() {
               { value: "year", label: "Year", disabled: true },
             ]}
           />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -5165,7 +5176,7 @@ function TableSpecimen() {
   }, [sort]);
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-records"
         resizable
         title="Records"
@@ -5232,8 +5243,8 @@ function TableSpecimen() {
             )}
           </TableBody>
         </Table>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-opens"
         resizable
         title="Rows that open"
@@ -5269,8 +5280,8 @@ function TableSpecimen() {
             {opened ? `Opens ${opened}` : "Press a row to open it"}
           </p>
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-checkboxes"
         resizable
         title="Several rows at once"
@@ -5313,8 +5324,8 @@ function TableSpecimen() {
             {pickedCount === 0 ? "No members picked" : `${pickedCount} of ${MEMBERS.length} picked`}
           </p>
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-reference"
         resizable
         title="Reference rows"
@@ -5358,8 +5369,8 @@ function TableSpecimen() {
             </TableRow>
           </TableBody>
         </Table>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-column-dividers"
         resizable
         title="Column dividers"
@@ -5396,8 +5407,8 @@ function TableSpecimen() {
             ))}
           </TableBody>
         </Table>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-truncate"
         resizable
         title="Truncate"
@@ -5435,8 +5446,8 @@ function TableSpecimen() {
             ))}
           </TableBody>
         </Table>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-hidden-header"
         resizable
         title="Hidden header"
@@ -5461,8 +5472,8 @@ function TableSpecimen() {
             ))}
           </TableBody>
         </Table>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-bare"
         resizable
         title="Bare"
@@ -5504,8 +5515,8 @@ function TableSpecimen() {
             </TableBody>
           </Table>
         </span>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-empty"
         resizable
         title="Empty"
@@ -5528,7 +5539,7 @@ function TableSpecimen() {
             {[]}
           </TableBody>
         </Table>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -5544,7 +5555,7 @@ const SAMPLE_CODE = {
 function CodeBlockSpecimen({ yaml }: { yaml: string }) {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-languages"
         resizable
         title="Languages"
@@ -5552,12 +5563,12 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
         code={[`<CodeBlock language="tsx" code={code} />`, `<CodeBlock language="yaml" code={entry} />`].join("\n")}
       >
         {(["tsx", "yaml"] as const).map((language) => (
-          <CanvasPlayground.Item key={language} caption={language} className="w-full">
+          <Playground.Item key={language} caption={language} className="w-full">
             <CodeBlock language={language} code={SAMPLE_CODE[language]} className="w-full" />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-title"
         resizable
         title="Title"
@@ -5566,8 +5577,8 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
       >
         {/* The start of Button's entry: enough to show the title, short enough to fit the canvas. */}
         <CodeBlock language="yaml" title="components/button.dsds.yaml" code={yaml.split("\n").slice(0, 12).join("\n")} className="w-full" />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-one-line"
         resizable
         title="One line"
@@ -5581,32 +5592,32 @@ function CodeBlockSpecimen({ yaml }: { yaml: string }) {
           `<CodeBlock code="https://universe.example.com/mcp" copy={false} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="shell" className="w-full">
+        <Playground.Item caption="shell" className="w-full">
           <CodeBlock language="shell" code={SAMPLE_CODE.shell} className="w-full" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="text" className="w-full">
+        </Playground.Item>
+        <Playground.Item caption="text" className="w-full">
           <CodeBlock code={SAMPLE_CODE.text} className="w-full" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="copy={false}" className="w-full">
+        </Playground.Item>
+        <Playground.Item caption="copy={false}" className="w-full">
           <CodeBlock code={SAMPLE_CODE.text} copy={false} className="w-full" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-frame"
         resizable
         title="Without a frame"
         description="Inside something that already has a surface, like a playground's footer or a panel, the code block drops its own."
         code={[`<div className="rounded-md bg-primary material-small">`, `  …`, `  <CodeBlock frame={false} language="tsx" code={code} />`, `</div>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="frame={false}" className="w-full">
+        <Playground.Item caption="frame={false}" className="w-full">
           <div className="flex w-full flex-col rounded-md bg-primary material-small">
             <p className="border-b border-divider-secondary px-4 py-2 text-label-14-medium">Invite</p>
             <div className="p-1">
               <CodeBlock frame={false} language="tsx" code={`<Button variant="cta" icon={<Plus />}>Invite member</Button>`} />
             </div>
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -5617,7 +5628,7 @@ const EMPTY_SURFACE = "w-120 max-w-full rounded-md bg-primary material-small";
 function EmptyStateSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-action"
         resizable
         title="With an action"
@@ -5639,8 +5650,8 @@ function EmptyStateSpecimen() {
             </Button>
           </EmptyState>
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-no-action"
         resizable
         title="Without an action"
@@ -5656,8 +5667,8 @@ function EmptyStateSpecimen() {
         <div className={EMPTY_SURFACE}>
           <EmptyState icon={<CheckCircle />} title="Nothing to review" description="When someone asks for your review, the canvas shows up here." />
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-in-a-table"
         resizable
         title="In a table"
@@ -5690,7 +5701,7 @@ function EmptyStateSpecimen() {
             {[]}
           </TableBody>
         </Table>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -5700,57 +5711,57 @@ function EmptyStateSpecimen() {
 function SpinnerSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Medium, 16px, is the default. Small sits beside 12px and 13px text. It has no color of its own and takes the text color around it."
         code={[`<Spinner size="sm" />`, `<Spinner />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="sm">
+        <Playground.Item caption="sm">
           <span className="flex text-secondary">
             <Spinner size="sm" />
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md">
+        </Playground.Item>
+        <Playground.Item caption="md">
           <span className="flex text-secondary">
             <Spinner />
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-beside-text"
         title="Beside text"
         description="When the text beside it says what's running, hide the spinner from screen readers so it isn't announced twice."
         code={[`<p className="flex items-center gap-1.5 text-label-13 text-secondary">`, `  <Spinner size="sm" aria-hidden />`, `  Saving changes…`, `</p>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="sm · label-13">
+        <Playground.Item caption="sm · label-13">
           <p className="flex items-center gap-1.5 text-label-13 text-secondary">
             <Spinner size="sm" aria-hidden />
             Saving changes…
           </p>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md · label-14">
+        </Playground.Item>
+        <Playground.Item caption="md · label-14">
           <p className="flex items-center gap-2 text-label-14 text-secondary">
             <Spinner aria-hidden />
             Loading members…
           </p>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-in-a-button"
         title="In a button"
         description="Use Button's loading, not a spinner of your own. It takes the leading icon's place and blocks clicks, so the action can't run twice."
         code={[`<Button loading>Saving</Button>`, `<Button variant="cta" loading>Publishing</Button>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="loading">
+        <Playground.Item caption="loading">
           <Button loading>Saving</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="cta · loading">
+        </Playground.Item>
+        <Playground.Item caption="cta · loading">
           <Button variant="cta" loading>
             Publishing
           </Button>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -5785,23 +5796,23 @@ function SkeletonSpecimen() {
   const [loading, setLoading] = useState(true);
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-shapes"
         title="Shapes"
         description="Rect, the default, for lines of text, thumbnails and controls; circle for avatars. Size it with className, like what it stands for."
         code={[`<Skeleton className="h-3 w-40" />`, `<Skeleton className="h-16 w-24" />`, `<Skeleton shape="circle" className="size-avatar-md" />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="rect · a line">
+        <Playground.Item caption="rect · a line">
           <Skeleton className="h-3 w-40" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="rect · a thumbnail">
+        </Playground.Item>
+        <Playground.Item caption="rect · a thumbnail">
           <Skeleton className="h-16 w-24" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="circle">
+        </Playground.Item>
+        <Playground.Item caption="circle">
           <Skeleton shape="circle" className="size-avatar-md" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-list"
         title="In a list"
         description="Rows in the shape of the members list: a circle for each avatar, a bar for the name and one for the email, each as tall as its line. Switch to the content: nothing moves."
@@ -5823,8 +5834,8 @@ function SkeletonSpecimen() {
         <div className={SKELETON_SURFACE}>
           <MemberRows loading={loading} />
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-table"
         resizable
         title="In a table"
@@ -5871,7 +5882,7 @@ function SkeletonSpecimen() {
             </TableBody>
           </Table>
         </div>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -5932,7 +5943,7 @@ function AlertAfterAction() {
 function AlertSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-tones"
         title="Tones"
         description="Neutral for a note. A status tone when the message is a state, with an icon that says the same."
@@ -5945,8 +5956,8 @@ function AlertSpecimen() {
             </Alert>
           ))}
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-title"
         resizable
         title="With a title"
@@ -5960,8 +5971,8 @@ function AlertSpecimen() {
         <Alert tone="warning" icon={<Warning />} title="Claude is still building a draft" className={ALERT_WIDTH}>
           Reviews start when it&apos;s published. Until then, comments go on v3.
         </Alert>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-actions"
         resizable
         title="Actions"
@@ -5980,16 +5991,16 @@ function AlertSpecimen() {
             Claude started it 2 minutes ago.
           </Alert>
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-dismissible"
         title="Dismissible"
         description="A close button for a message the person can put away. Leave it out when the alert has to stay until its cause is fixed."
         code={[`<Alert icon={<Clock />} onDismiss={() => setOpen(false)}>`, `  Drafts are kept for 30 days after their last change.`, `</Alert>`].join("\n")}
       >
         <DismissibleAlert />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-after-an-action"
         title="After an action"
         description="When it appears after something the person did, it's announced: role alert for warning or danger, status otherwise."
@@ -6002,7 +6013,7 @@ function AlertSpecimen() {
         ].join("\n")}
       >
         <AlertAfterAction />
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -6081,19 +6092,19 @@ function ToastSpecimen() {
   return (
     <ToastProvider>
       <div className="flex flex-col gap-6">
-        <CanvasPlayground
+        <Playground
           id="example-types"
           title="Types"
           description="Neutral, the default, has no icon. A status type adds its icon in its color; the toast stays white. Toasts show in the bottom right corner of the window."
           code={[`const toast = useToast();`, ``, ...TOAST_TYPES.map(({ type, title }) => `toast.add({ ${type === "neutral" ? "" : `type: "${type}", `}title: "${title}" });`)].join("\n")}
         >
           {TOAST_TYPES.map(({ type, title }) => (
-            <CanvasPlayground.Item key={type} caption={type}>
+            <Playground.Item key={type} caption={type}>
               <ToastButton options={type === "neutral" ? { title } : { type, title }}>Show toast</ToastButton>
-            </CanvasPlayground.Item>
+            </Playground.Item>
           ))}
-        </CanvasPlayground>
-        <CanvasPlayground
+        </Playground>
+        <Playground
           id="example-description"
           title="With a description"
           description="One sentence under the title, in secondary. The icon lines up with the title, and long text wraps."
@@ -6102,8 +6113,8 @@ function ToastSpecimen() {
           <ToastButton options={{ type: "success", title: "Comment resolved", description: "Maya Chen's comment on Card form moved to the resolved list." }}>
             Resolve comment
           </ToastButton>
-        </CanvasPlayground>
-        <CanvasPlayground
+        </Playground>
+        <Playground
           id="example-action"
           title="Action"
           description="One small button that undoes or follows up. It has to be possible another way too, since the toast may close first."
@@ -6115,8 +6126,8 @@ function ToastSpecimen() {
           ].join("\n")}
         >
           <ArchiveWithUndo />
-        </CanvasPlayground>
-        <CanvasPlayground
+        </Playground>
+        <Playground
           id="example-promise"
           title="Something that takes a while"
           description="promise() shows a spinner until the promise settles, then the result. A failure stays until it's dismissed and is announced at once."
@@ -6128,21 +6139,21 @@ function ToastSpecimen() {
             `});`,
           ].join("\n")}
         >
-          <CanvasPlayground.Item caption="resolves">
+          <Playground.Item caption="resolves">
             <PublishWithPromise />
-          </CanvasPlayground.Item>
-          <CanvasPlayground.Item caption="fails">
+          </Playground.Item>
+          <Playground.Item caption="fails">
             <PublishWithPromise fail />
-          </CanvasPlayground.Item>
-        </CanvasPlayground>
-        <CanvasPlayground
+          </Playground.Item>
+        </Playground>
+        <Playground
           id="example-stack"
           title="Stack"
           description="Newest in front; the ones behind peek out above it. Hover or focus the stack to fan it out, which pauses their timers. Past three, the oldest leaves. Swipe one down or right to dismiss it."
           code={[`<ToastProvider limit={3}>`, `  <App />`, `</ToastProvider>`].join("\n")}
         >
           <ShowThree />
-        </CanvasPlayground>
+        </Playground>
       </div>
     </ToastProvider>
   );
@@ -6210,7 +6221,7 @@ function CheckboxErrors() {
 function CheckboxSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-states"
         title="States"
         description="Off, on, and mixed for a parent with only some of its options on. Disabled mutes the box. Without a label beside it, as in a table row, pass aria-label."
@@ -6222,23 +6233,23 @@ function CheckboxSpecimen() {
           `<Checkbox aria-label="Select Checkout redesign" defaultChecked disabled />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="off">
+        <Playground.Item caption="off">
           <Checkbox aria-label="Select Checkout redesign" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="on">
+        </Playground.Item>
+        <Playground.Item caption="on">
           <Checkbox aria-label="Select Checkout redesign" defaultChecked />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="mixed">
+        </Playground.Item>
+        <Playground.Item caption="mixed">
           <Checkbox aria-label="Select all canvases" indeterminate />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="disabled">
+        </Playground.Item>
+        <Playground.Item caption="disabled">
           <Checkbox aria-label="Select Checkout redesign" disabled />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="on · disabled">
+        </Playground.Item>
+        <Playground.Item caption="on · disabled">
           <Checkbox aria-label="Select Checkout redesign" defaultChecked disabled />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-label"
         resizable
         title="Label and description"
@@ -6254,8 +6265,8 @@ function CheckboxSpecimen() {
           <Checkbox label="Show resolved comments" description="They stay in the thread, dimmed." />
           <Checkbox label="Off-system checks" description="An admin turns these on for the workspace." disabled />
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-group"
         resizable
         title="Group"
@@ -6273,8 +6284,8 @@ function CheckboxSpecimen() {
             <Checkbox key={t.value} value={t.value} label={t.label} description={t.description} />
           ))}
         </CheckboxGroup>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-parent"
         resizable
         title="Parent"
@@ -6291,8 +6302,8 @@ function CheckboxSpecimen() {
         ].join("\n")}
       >
         <ParentCheckbox />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-errors"
         resizable
         title="Errors"
@@ -6306,7 +6317,7 @@ function CheckboxSpecimen() {
         ].join("\n")}
       >
         <CheckboxErrors />
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -6345,7 +6356,7 @@ function RadioErrors() {
 function RadioGroupSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-options"
         resizable
         title="Options"
@@ -6369,8 +6380,8 @@ function RadioGroupSpecimen() {
             <Radio key={c.value} value={c.value} label={c.label} description={c.description} />
           ))}
         </RadioGroup>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-disabled"
         resizable
         title="Disabled"
@@ -6385,22 +6396,22 @@ function RadioGroupSpecimen() {
           `</RadioGroup>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="group" className="w-60 max-w-full">
+        <Playground.Item caption="group" className="w-60 max-w-full">
           <RadioGroup label="Who can comment" defaultValue="members" description="Set by your admin." disabled>
             {COMMENTERS.map((c) => (
               <Radio key={c.value} value={c.value} label={c.label} />
             ))}
           </RadioGroup>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="one option" className="w-60 max-w-full">
+        </Playground.Item>
+        <Playground.Item caption="one option" className="w-60 max-w-full">
           <RadioGroup label="Who can see it" defaultValue="workspace">
             <Radio value="workspace" label="Everyone in the workspace" />
             <Radio value="reviewers" label="Reviewers only" />
             <Radio value="link" label="Anyone with the link" description="Turned off for this workspace." disabled />
           </RadioGroup>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-errors"
         resizable
         title="Errors"
@@ -6417,7 +6428,7 @@ function RadioGroupSpecimen() {
         ].join("\n")}
       >
         <RadioErrors />
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -6428,7 +6439,7 @@ const DAYS = { style: "unit", unit: "day", unitDisplay: "long" } as const;
 function SliderSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-label"
         resizable
         title="Label and value"
@@ -6441,29 +6452,29 @@ function SliderSpecimen() {
           `<MagnifyingGlassPlus />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="label · value" className={FILL_WIDE}>
+        <Playground.Item caption="label · value" className={FILL_WIDE}>
           <Slider label="Zoom" defaultValue={100} {...ZOOM} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="aria-label" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="aria-label" className={FILL_WIDE}>
           <div className="flex items-center gap-3 text-tertiary [&>svg]:size-icon-md [&>svg]:shrink-0">
             <MagnifyingGlassMinus aria-hidden />
             <Slider aria-label="Zoom" defaultValue={100} {...ZOOM} className="flex-1" />
             <MagnifyingGlassPlus aria-hidden />
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-range"
         resizable
         title="Range"
         description="Two thumbs for a minimum and a maximum, with the fill between them. Name each thumb for screen readers."
         code={`<Slider label="Comments" defaultValue={[5, 30]} max={50} thumbLabels={["Fewest comments", "Most comments"]} />`}
       >
-        <CanvasPlayground.Item caption="range" className={FILL_WIDE}>
+        <Playground.Item caption="range" className={FILL_WIDE}>
           <Slider label="Comments" defaultValue={[5, 30]} max={50} thumbLabels={["Fewest comments", "Most comments"]} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-steps"
         resizable
         title="Steps"
@@ -6473,24 +6484,24 @@ function SliderSpecimen() {
           `<Slider label="Remind reviewers after" defaultValue={3} min={1} max={14} format={{ style: "unit", unit: "day", unitDisplay: "long" }} />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="step 25" className={FILL_WIDE}>
+        <Playground.Item caption="step 25" className={FILL_WIDE}>
           <Slider label="Zoom" defaultValue={100} {...ZOOM} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="step 1 · days" className={FILL_WIDE}>
+        </Playground.Item>
+        <Playground.Item caption="step 1 · days" className={FILL_WIDE}>
           <Slider label="Remind reviewers after" defaultValue={3} min={1} max={14} format={DAYS} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-disabled"
         resizable
         title="Disabled"
         description="A lighter track and a gray thumb and label. Say why nearby."
         code={`<Slider label="Zoom" defaultValue={100} min={25} max={400} step={25} format={{ style: "unit", unit: "percent" }} disabled />`}
       >
-        <CanvasPlayground.Item caption="disabled" className={FILL_WIDE}>
+        <Playground.Item caption="disabled" className={FILL_WIDE}>
           <Slider label="Zoom" defaultValue={100} {...ZOOM} disabled />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -6576,7 +6587,7 @@ function RenameForm() {
 function FormSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-validation"
         resizable
         title="Checks and errors"
@@ -6594,8 +6605,8 @@ function FormSpecimen() {
         ].join("\n")}
       >
         <InviteForm />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-server-errors"
         resizable
         title="Server errors"
@@ -6612,7 +6623,7 @@ function FormSpecimen() {
         ].join("\n")}
       >
         <RenameForm />
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -6687,7 +6698,7 @@ const SWITCHER_SPACES = SPACES.map((s) => (s.value === "marketing" ? { ...s, met
 function AppShellSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-shell"
         resizable
         title="Shell"
@@ -6709,8 +6720,8 @@ function AppShellSpecimen() {
         ].join("\n")}
       >
         <ShellSpecimen />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-space-switcher"
         title="Space switcher"
         description="A ghost Select of spaces, with the current space's dark tile and name. Open it: each space shows its tile, name and a version or page count, and one that isn't built yet shows but can't be picked. With label=&quot;System&quot;, it switches systems."
@@ -6725,13 +6736,13 @@ function AppShellSpecimen() {
           `/>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="disabled space" className="w-sidebar">
+        <Playground.Item caption="disabled space" className="w-sidebar">
           <div className="flex w-full rounded-sm bg-primary p-2.5 material-small">
             <SpaceSwitcher spaces={SWITCHER_SPACES} defaultValue="app" />
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-nav"
         title="Nav"
         description="Nav items under an optional section label, each with an icon and a count when it helps. The current page has a muted fill and a medium label. Seven items or fewer."
@@ -6745,7 +6756,7 @@ function AppShellSpecimen() {
           `</NavSection>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="active · count · label" className="w-sidebar">
+        <Playground.Item caption="active · count · label" className="w-sidebar">
           <nav aria-label="Example" className="flex w-full flex-col gap-3 rounded-sm bg-primary p-2.5 material-small">
             <NavSection>
               <NavItem href="#app-shell" icon={<ListBullets />} count={18} active>
@@ -6767,9 +6778,9 @@ function AppShellSpecimen() {
               </NavItem>
             </NavSection>
           </nav>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-account-box"
         title="Account box"
         description="The person, and whether Claude is connected. Open it: their role and areas, Connect Claude, Members and Sign out. It opens upward, from the bottom of the sidebar."
@@ -6785,12 +6796,12 @@ function AppShellSpecimen() {
           `</AccountBox>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="Claude connected" className="w-sidebar">
+        <Playground.Item caption="Claude connected" className="w-sidebar">
           <div className="w-full rounded-sm bg-primary p-2.5 material-small">
             <ShellAccountBox />
           </div>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -6887,7 +6898,7 @@ const ENTRY_ACTIONS = (
 function PageHeaderSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-list"
         resizable
         title="A list page"
@@ -6909,8 +6920,8 @@ function PageHeaderSpecimen() {
             {MEMBERS_TOOLBAR}
           </PageHeader>
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-detail"
         resizable
         title="A detail page"
@@ -6936,8 +6947,8 @@ function PageHeaderSpecimen() {
             actions={ENTRY_ACTIONS}
           />
         </div>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-title-only"
         resizable
         title="Title only"
@@ -6947,7 +6958,7 @@ function PageHeaderSpecimen() {
         <div className={HEADER_SURFACE}>
           <PageHeader title="Settings" />
         </div>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -6968,7 +6979,7 @@ const BUTTON_CONTROLS = {
 
 function ButtonPlayground() {
   return (
-    <CanvasPlayground title="Button" name="Button" controls={BUTTON_CONTROLS}>
+    <Playground title="Button" name="Button" controls={BUTTON_CONTROLS}>
       {(p) => (
         <Button
           key={String(p.toggle)}
@@ -6983,7 +6994,7 @@ function ButtonPlayground() {
           {p.children || "Button"}
         </Button>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7001,7 +7012,7 @@ const BADGE_CONTROLS = {
 
 function BadgePlayground({ id, title = "Badge", description }: { id?: string; title?: string; description?: string }) {
   return (
-    <CanvasPlayground id={id} title={title} description={description} name="Badge" controls={BADGE_CONTROLS}>
+    <Playground id={id} title={title} description={description} name="Badge" controls={BADGE_CONTROLS}>
       {(p) => (
         <Badge
           variant={p.variant}
@@ -7013,7 +7024,7 @@ function BadgePlayground({ id, title = "Badge", description }: { id?: string; ti
           {p.children || "Badge"}
         </Badge>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7031,7 +7042,7 @@ const AVATAR_CONTROLS = {
 
 function AvatarPlayground() {
   return (
-    <CanvasPlayground title="Avatar" name="Avatar" controls={AVATAR_CONTROLS}>
+    <Playground title="Avatar" name="Avatar" controls={AVATAR_CONTROLS}>
       {(p) => (
         <Avatar
           name={p.name || undefined}
@@ -7044,7 +7055,7 @@ function AvatarPlayground() {
           inverse={p.inverse}
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7061,7 +7072,7 @@ const ICON_BUTTON_CONTROLS = {
 
 function IconButtonPlayground() {
   return (
-    <CanvasPlayground title="Icon button" name="IconButton" controls={ICON_BUTTON_CONTROLS}>
+    <Playground title="Icon button" name="IconButton" controls={ICON_BUTTON_CONTROLS}>
       {(p) => (
         <IconButton
           key={String(p.toggle)}
@@ -7074,7 +7085,7 @@ function IconButtonPlayground() {
           disabled={p.disabled}
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7090,7 +7101,7 @@ const INPUT_CONTROLS = {
 
 function InputPlayground() {
   return (
-    <CanvasPlayground title="Input" name="Input" resizable controls={INPUT_CONTROLS}>
+    <Playground title="Input" name="Input" resizable controls={INPUT_CONTROLS}>
       {(p) => (
         <Input
           aria-label="Search canvases"
@@ -7103,7 +7114,7 @@ function InputPlayground() {
           className="w-80 max-w-full"
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7136,7 +7147,7 @@ function fieldCode(p: FieldValues) {
 
 function FieldPlayground() {
   return (
-    <CanvasPlayground title="Field" resizable controls={FIELD_CONTROLS} code={fieldCode}>
+    <Playground title="Field" resizable controls={FIELD_CONTROLS} code={fieldCode}>
       {(p) => (
         <Field
           label={p.label || "Label"}
@@ -7149,7 +7160,7 @@ function FieldPlayground() {
           {p.control === "select" ? <Select items={ROLES} placeholder="Role" invalid={p.invalid} /> : <Input defaultValue="maya@" />}
         </Field>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7165,7 +7176,7 @@ const SELECT_CONTROLS = {
 
 function SelectPlayground() {
   return (
-    <CanvasPlayground title="Select" name="Select" resizable controls={SELECT_CONTROLS}>
+    <Playground title="Select" name="Select" resizable controls={SELECT_CONTROLS}>
       {(p) => (
         <Select
           // A new value from the properties starts it over; a pick on the canvas stays until then.
@@ -7182,7 +7193,7 @@ function SelectPlayground() {
           className="w-60 max-w-full"
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7197,7 +7208,7 @@ const COMBOBOX_CONTROLS = {
 
 function ComboboxPlayground() {
   return (
-    <CanvasPlayground title="Combobox" name="Combobox" resizable controls={COMBOBOX_CONTROLS}>
+    <Playground title="Combobox" name="Combobox" resizable controls={COMBOBOX_CONTROLS}>
       {(p) => {
         const shared = {
           "aria-label": "Reviewer",
@@ -7212,7 +7223,7 @@ function ComboboxPlayground() {
         };
         return p.multiple ? <Combobox key="multiple" multiple {...shared} /> : <Combobox key="single" {...shared} />;
       }}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7226,7 +7237,7 @@ const CALENDAR_CONTROLS = {
 
 function CalendarPlayground() {
   return (
-    <CanvasPlayground title="Calendar" name="Calendar" resizable controls={CALENDAR_CONTROLS}>
+    <Playground title="Calendar" name="Calendar" resizable controls={CALENDAR_CONTROLS}>
       {(p) => {
         const shared = {
           months: p.months === "2" ? 2 : 1,
@@ -7242,7 +7253,7 @@ function CalendarPlayground() {
           <Calendar key="single" aria-label="Due date" defaultValue={DUE} {...shared} />
         );
       }}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7258,7 +7269,7 @@ const DATE_PICKER_CONTROLS = {
 
 function DatePickerPlayground() {
   return (
-    <CanvasPlayground title="Date picker" name="DatePicker" resizable controls={DATE_PICKER_CONTROLS}>
+    <Playground title="Date picker" name="DatePicker" resizable controls={DATE_PICKER_CONTROLS}>
       {(p) => {
         const shared = {
           label: p.label || undefined,
@@ -7273,7 +7284,7 @@ function DatePickerPlayground() {
         };
         return p.range ? <DatePicker key="range" range {...shared} /> : <DatePicker key="single" {...shared} />;
       }}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7285,7 +7296,7 @@ const PROGRESS_CONTROLS = {
 
 function ProgressPlayground() {
   return (
-    <CanvasPlayground title="Progress" name="Progress" resizable controls={PROGRESS_CONTROLS}>
+    <Playground title="Progress" name="Progress" resizable controls={PROGRESS_CONTROLS}>
       {(p) => (
         <Progress
           label={p.label || undefined}
@@ -7295,7 +7306,7 @@ function ProgressPlayground() {
           className="w-72 max-w-full"
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7318,7 +7329,7 @@ function meterCode(p: PlaygroundValues<typeof METER_CONTROLS>) {
 
 function MeterPlayground() {
   return (
-    <CanvasPlayground title="Meter" resizable controls={METER_CONTROLS} code={meterCode}>
+    <Playground title="Meter" resizable controls={METER_CONTROLS} code={meterCode}>
       {(p) => (
         <Meter
           label={p.label || undefined}
@@ -7330,7 +7341,7 @@ function MeterPlayground() {
           className="w-72 max-w-full"
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7370,7 +7381,7 @@ function menuCode(p: PlaygroundValues<typeof MENU_CONTROLS>) {
 
 function MenuPlayground() {
   return (
-    <CanvasPlayground title="Menu" controls={MENU_CONTROLS} code={menuCode}>
+    <Playground title="Menu" controls={MENU_CONTROLS} code={menuCode}>
       {(p) => (
         <Menu>
           <MenuTrigger render={<IconButton icon={<DotsThree />} label="More" variant="secondary" />} />
@@ -7393,7 +7404,7 @@ function MenuPlayground() {
           </MenuPopup>
         </Menu>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7415,7 +7426,7 @@ function popoverCode(p: PlaygroundValues<typeof POPOVER_CONTROLS>) {
 
 function PopoverPlayground() {
   return (
-    <CanvasPlayground title="Popover" controls={POPOVER_CONTROLS} code={popoverCode}>
+    <Playground title="Popover" controls={POPOVER_CONTROLS} code={popoverCode}>
       {(p) => (
         <Popover>
           <PopoverTrigger
@@ -7430,7 +7441,7 @@ function PopoverPlayground() {
           </PopoverPopup>
         </Popover>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7487,7 +7498,7 @@ function dialogCode(p: PlaygroundValues<typeof DIALOG_CONTROLS>) {
 
 function DialogPlayground() {
   return (
-    <CanvasPlayground title="Dialog" controls={DIALOG_CONTROLS} code={dialogCode}>
+    <Playground title="Dialog" controls={DIALOG_CONTROLS} code={dialogCode}>
       {(p) => {
         const tray = p.tray === "none" ? null : DIALOG_TRAYS[p.tray];
         return (
@@ -7518,7 +7529,7 @@ function DialogPlayground() {
           </Dialog>
         );
       }}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7556,7 +7567,7 @@ function drawerCode(p: PlaygroundValues<typeof DRAWER_CONTROLS>) {
 
 function DrawerPlayground() {
   return (
-    <CanvasPlayground title="Drawer" controls={DRAWER_CONTROLS} code={drawerCode}>
+    <Playground title="Drawer" controls={DRAWER_CONTROLS} code={drawerCode}>
       {(p) => (
         <Drawer>
           <DrawerTrigger render={<Button icon={<Info />}>Details</Button>} />
@@ -7573,7 +7584,7 @@ function DrawerPlayground() {
           </DrawerPopup>
         </Drawer>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7581,7 +7592,7 @@ const HOVER_CARD_CONTROLS = { ...PLACEMENT };
 
 function HoverCardPlayground() {
   return (
-    <CanvasPlayground
+    <Playground
       title="Hover card"
       controls={HOVER_CARD_CONTROLS}
       code={(p) =>
@@ -7604,7 +7615,7 @@ function HoverCardPlayground() {
           asked for changes.
         </p>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7617,7 +7628,7 @@ const ACCORDION_CONTROLS = {
 
 function AccordionPlayground() {
   return (
-    <CanvasPlayground
+    <Playground
       title="Accordion"
       controls={ACCORDION_CONTROLS}
       code={(p) =>
@@ -7647,7 +7658,7 @@ function AccordionPlayground() {
           ))}
         </Accordion>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7663,13 +7674,13 @@ const KBD_CONTROLS = {
 
 function KbdPlayground() {
   return (
-    <CanvasPlayground title="Kbd" name="Kbd" controls={KBD_CONTROLS}>
+    <Playground title="Kbd" name="Kbd" controls={KBD_CONTROLS}>
       {(p) => (
         <Kbd size={p.size} meta={p.meta} shift={p.shift} alt={p.alt} ctrl={p.ctrl}>
           {p.children}
         </Kbd>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7681,7 +7692,7 @@ const TOOLTIP_CONTROLS = {
 
 function TooltipPlayground() {
   return (
-    <CanvasPlayground
+    <Playground
       title="Tooltip"
       controls={TOOLTIP_CONTROLS}
       code={(p) =>
@@ -7697,7 +7708,7 @@ function TooltipPlayground() {
           <Button icon={<LinkSimple />}>Copy link</Button>
         </Tooltip>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7723,9 +7734,9 @@ function tabsCode(p: PlaygroundValues<typeof TABS_CONTROLS>) {
 
 function TabsPlayground() {
   return (
-    <CanvasPlayground title="Tabs" resizable controls={TABS_CONTROLS} code={tabsCode}>
+    <Playground title="Tabs" resizable controls={TABS_CONTROLS} code={tabsCode}>
       {(p) => <CanvasTabs counts={p.count} disabled={p.disabled} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7756,7 +7767,7 @@ function breadcrumbsCode(p: PlaygroundValues<typeof BREADCRUMBS_CONTROLS>) {
 
 function BreadcrumbsPlayground() {
   return (
-    <CanvasPlayground title="Breadcrumbs" resizable controls={BREADCRUMBS_CONTROLS} code={breadcrumbsCode}>
+    <Playground title="Breadcrumbs" resizable controls={BREADCRUMBS_CONTROLS} code={breadcrumbsCode}>
       {(p) => {
         const trail = crumbs(playgroundTrail(p));
         if (p.switcher) trail[0] = <SwitcherCrumb key="switcher" label="Projects" items={PROJECTS} />;
@@ -7766,7 +7777,7 @@ function BreadcrumbsPlayground() {
           </div>
         );
       }}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7778,7 +7789,7 @@ const SWITCH_CONTROLS = {
 
 function SwitchPlayground() {
   return (
-    <CanvasPlayground title="Switch" name="Switch" resizable controls={SWITCH_CONTROLS}>
+    <Playground title="Switch" name="Switch" resizable controls={SWITCH_CONTROLS}>
       {(p) =>
         p.label ? (
           // A new starting value from the properties starts it over; a flip on the canvas stays until then.
@@ -7787,7 +7798,7 @@ function SwitchPlayground() {
           <Switch key={String(p.defaultChecked)} aria-label="Email me" defaultChecked={p.defaultChecked} disabled={p.disabled} />
         )
       }
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7800,7 +7811,7 @@ const SEGMENTED_CONTROLS = {
 
 function SegmentedPlayground() {
   return (
-    <CanvasPlayground
+    <Playground
       title="Segmented control"
       controls={SEGMENTED_CONTROLS}
       code={(p) => {
@@ -7820,7 +7831,7 @@ function SegmentedPlayground() {
         const options = base.map((o, i) => ({ ...o, disabled: p.disabled && i === 1 }));
         return <SegmentedControl key={String(p.iconOnly)} label={p.iconOnly ? "Layout" : "Show"} size={p.size} iconOnly={p.iconOnly} options={options} />;
       }}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7834,7 +7845,7 @@ const CODE_BLOCK_CONTROLS = {
 
 function CodeBlockPlayground() {
   return (
-    <CanvasPlayground title="Code block" name="CodeBlock" resizable controls={CODE_BLOCK_CONTROLS}>
+    <Playground title="Code block" name="CodeBlock" resizable controls={CODE_BLOCK_CONTROLS}>
       {(p) => (
         <CodeBlock
           language={p.language}
@@ -7846,7 +7857,7 @@ function CodeBlockPlayground() {
           className={p.frame ? "w-full" : "w-full bg-primary"}
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7873,7 +7884,7 @@ function emptyStateCode(p: PlaygroundValues<typeof EMPTY_STATE_CONTROLS>) {
 
 function EmptyStatePlayground() {
   return (
-    <CanvasPlayground title="Empty state" resizable controls={EMPTY_STATE_CONTROLS} code={emptyStateCode}>
+    <Playground title="Empty state" resizable controls={EMPTY_STATE_CONTROLS} code={emptyStateCode}>
       {(p) => (
         <div className={EMPTY_SURFACE}>
           <EmptyState icon={p.icon ? <Browser /> : undefined} title={p.title || "No canvases yet"} description={p.description ? EMPTY_DESCRIPTION : undefined}>
@@ -7888,7 +7899,7 @@ function EmptyStatePlayground() {
           </EmptyState>
         </div>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7919,7 +7930,7 @@ function alertCode(p: PlaygroundValues<typeof ALERT_CONTROLS>) {
 
 function AlertPlayground() {
   return (
-    <CanvasPlayground title="Alert" resizable controls={ALERT_CONTROLS} code={alertCode}>
+    <Playground title="Alert" resizable controls={ALERT_CONTROLS} code={alertCode}>
       {(p) => (
         <Alert
           tone={p.tone}
@@ -7932,7 +7943,7 @@ function AlertPlayground() {
           {ALERT_MESSAGE}
         </Alert>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -7961,7 +7972,7 @@ function checkboxCode(p: PlaygroundValues<typeof CHECKBOX_CONTROLS>) {
 
 function CheckboxPlayground() {
   return (
-    <CanvasPlayground title="Checkbox" resizable controls={CHECKBOX_CONTROLS} code={checkboxCode}>
+    <Playground title="Checkbox" resizable controls={CHECKBOX_CONTROLS} code={checkboxCode}>
       {(p) => (
         // A new starting value from the properties starts it over; a click on the canvas stays until then.
         <Checkbox
@@ -7977,7 +7988,7 @@ function CheckboxPlayground() {
           className={p.label ? "w-80 max-w-full" : undefined}
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -8004,7 +8015,7 @@ function sliderCode(p: PlaygroundValues<typeof SLIDER_CONTROLS>) {
 
 function SliderPlayground() {
   return (
-    <CanvasPlayground title="Slider" resizable controls={SLIDER_CONTROLS} code={sliderCode}>
+    <Playground title="Slider" resizable controls={SLIDER_CONTROLS} code={sliderCode}>
       {(p) => (
         <Slider
           key={`${p.range}-${p.step}`}
@@ -8021,7 +8032,7 @@ function SliderPlayground() {
           className="w-80 max-w-full"
         />
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -8056,7 +8067,7 @@ function pageHeaderCode(p: PlaygroundValues<typeof PAGE_HEADER_CONTROLS>) {
 
 function PageHeaderPlayground() {
   return (
-    <CanvasPlayground title="Page header" resizable controls={PAGE_HEADER_CONTROLS} code={pageHeaderCode}>
+    <Playground title="Page header" resizable controls={PAGE_HEADER_CONTROLS} code={pageHeaderCode}>
       {(p) => (
         <div className={HEADER_SURFACE}>
           <PageHeader
@@ -8084,49 +8095,49 @@ function PageHeaderPlayground() {
           </PageHeader>
         </div>
       )}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
 /** The playground's own examples: each optional part on and off. The bare canvas comes first, since it can't have a title. */
-function CanvasPlaygroundSpecimen() {
+function PlaygroundSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground id="example-canvas">
-        <CanvasPlayground.Item caption='dot="success"'>
+      <Playground id="example-canvas">
+        <Playground.Item caption='dot="success"'>
           <Badge dot="success">Live</Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption='tone="warning"'>
+        </Playground.Item>
+        <Playground.Item caption='tone="warning"'>
           <Badge tone="warning" icon={<Flag />}>
             3 off-system
           </Badge>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-header"
         title="Header"
         description="A title, and a line like this one when it helps. Without a title there's no header, as above. Under each thing, a caption with the prop value it shows."
       >
-        <CanvasPlayground.Item caption="sm">
+        <Playground.Item caption="sm">
           <Avatar name="Maya Chen" size="sm" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md">
+        </Playground.Item>
+        <Playground.Item caption="md">
           <Avatar name="Maya Chen" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg">
+        </Playground.Item>
+        <Playground.Item caption="lg">
           <Avatar name="Maya Chen" size="lg" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-code-footer"
         title="Code footer"
         description="The code for what's on the canvas, with a copy button."
         code={`<Badge dot="success">Live</Badge>`}
       >
-        <CanvasPlayground.Item caption='dot="success"'>
+        <Playground.Item caption='dot="success"'>
           <Badge dot="success">Live</Badge>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
       <BadgePlayground
         id="example-properties"
         title="Properties"
@@ -8178,7 +8189,7 @@ const NONE_TREE: SpecTreeNode = {
 function SpecTreeSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-lanes"
         resizable
         title="Lanes"
@@ -8186,8 +8197,8 @@ function SpecTreeSpecimen() {
         code={`<SpecTree tree={table} lanes={["Example", "Check"]} />`}
       >
         <SpecTree tree={TABLE_TREE} lanes={LANES} className="w-full" />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-without-lanes"
         resizable
         title="Without lanes"
@@ -8195,8 +8206,8 @@ function SpecTreeSpecimen() {
         code={`<SpecTree tree={badge} />`}
       >
         <SpecTree tree={BADGE_TREE} className="w-full" />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-none"
         resizable
         title="None"
@@ -8207,7 +8218,7 @@ function SpecTreeSpecimen() {
         ].join("\n")}
       >
         <SpecTree tree={NONE_TREE} lanes={LANES} className="w-full" />
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -8414,9 +8425,9 @@ function PlaygroundTable({ p }: { p: TableValues }) {
 
 function TablePlayground() {
   return (
-    <CanvasPlayground title="Table" resizable controls={TABLE_CONTROLS} code={tableCode}>
+    <Playground title="Table" resizable controls={TABLE_CONTROLS} code={tableCode}>
       {(p) => <PlaygroundTable p={p} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -8431,52 +8442,52 @@ function Pages({ start, pageCount, ...props }: { start: number; pageCount: numbe
 function PaginationSpecimen() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-pages"
         title="Pages"
         description="Every page's number, up to seven, with the current one filled. Previous is disabled on the first page and Next on the last. Tab moves through them; Enter or Space goes to the page."
         code={[`const [page, setPage] = useState(3);`, ``, `<Pagination page={page} pageCount={7} onPageChange={setPage} />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="7 pages">
+        <Playground.Item caption="7 pages">
           <Pages start={3} pageCount={7} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-many"
         title="Many pages"
         description="Past seven pages, the first and last stay, with the pages around the current one between them and an ellipsis for the rest. It's always seven slots, so it doesn't change width as people page."
         code={`<Pagination page={page} pageCount={20} onPageChange={setPage} />`}
       >
-        <CanvasPlayground.Item caption="page 1 of 20">
+        <Playground.Item caption="page 1 of 20">
           <Pages start={1} pageCount={20} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="page 10 of 20">
+        </Playground.Item>
+        <Playground.Item caption="page 10 of 20">
           <Pages start={10} pageCount={20} />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-compact"
         title="Compact"
         description="Where seven pages don't fit, like a side panel: where people are, between Previous and Next."
         code={`<Pagination compact page={page} pageCount={12} onPageChange={setPage} />`}
       >
-        <CanvasPlayground.Item caption="compact">
+        <Playground.Item caption="compact">
           <Pages start={3} pageCount={12} compact />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="Medium, 32px, under a table, like Button. Small, 28px, in a dense panel."
         code={[`<Pagination page={page} pageCount={7} onPageChange={setPage} />`, `<Pagination size="sm" page={page} pageCount={7} onPageChange={setPage} />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="md">
+        <Playground.Item caption="md">
           <Pages start={3} pageCount={7} />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sm">
+        </Playground.Item>
+        <Playground.Item caption="sm">
           <Pages start={3} pageCount={7} size="sm" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -8489,7 +8500,7 @@ const PAGINATION_CONTROLS = {
 
 function PaginationPlayground() {
   return (
-    <CanvasPlayground
+    <Playground
       title="Pagination"
       name="Pagination"
       controls={PAGINATION_CONTROLS}
@@ -8498,7 +8509,7 @@ function PaginationPlayground() {
       }
     >
       {(p) => <Pages key={p.pageCount} start={1} pageCount={Number(p.pageCount)} compact={p.compact} size={p.size} />}
-    </CanvasPlayground>
+    </Playground>
   );
 }
 
@@ -8764,7 +8775,7 @@ function CanvasRecords() {
 function TablesOfRecordsSpecimen() {
   return (
     <ToastProvider>
-      <CanvasPlayground
+      <Playground
         id="example-canvases"
         resizable
         title="Canvases"
@@ -8809,17 +8820,17 @@ function TablesOfRecordsSpecimen() {
         ].join("\n")}
       >
         <CanvasRecords />
-      </CanvasPlayground>
+      </Playground>
     </ToastProvider>
   );
 }
 
 /** The playground for a component's page, if it has one. Add one here as each component gets its turn. */
-export function Playground({ id }: { id: string }) {
+export function EntryPlayground({ id }: { id: string }) {
   switch (id) {
-    case "frame":
+    case "canvas-frame":
       return <FramePlayground />;
-    case "layers":
+    case "canvas-layers":
       return <LayersPlayground />;
     case "canvas-panel":
       return <CanvasPanelPlayground />;
@@ -8901,8 +8912,8 @@ export function Playground({ id }: { id: string }) {
  */
 export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
   switch (id) {
-    case "canvas-playground":
-      return <CanvasPlaygroundSpecimen />;
+    case "playground":
+      return <PlaygroundSpecimen />;
     case "spec-tree":
       return <SpecTreeSpecimen />;
     case "switch":
@@ -8965,13 +8976,13 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <SegmentedSpecimen />;
     case "textarea":
       return <TextareaSpecimen />;
-    case "toolbar":
+    case "canvas-toolbar":
       return <ToolbarSpecimen />;
     case "comments":
       return <CommentsSpecimen />;
-    case "frame":
+    case "canvas-frame":
       return <FrameSpecimen />;
-    case "layers":
+    case "canvas-layers":
       return <LayersSpecimen />;
     case "canvas-panel":
       return <CanvasPanelSpecimen />;

@@ -28,7 +28,7 @@ import {
   Avatar,
   Badge,
   Button,
-  CanvasPlayground,
+  Playground,
   CodeBlock,
   IconButton,
   Input,
@@ -59,19 +59,19 @@ const RADII = [
 function RadiusExamples() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-scale"
         title="Scale"
         description="Five steps from 3 to 16px, plus full. Most UI is 4px, small; larger surfaces step up."
         code={RADII.map((r) => `<div className="${r.utility} bg-primary material-small" />`).join("\n")}
       >
         {RADII.map((r) => (
-          <CanvasPlayground.Item key={r.utility} caption={[r.utility.replace("rounded-", ""), r.px].filter(Boolean).join(" · ")}>
+          <Playground.Item key={r.utility} caption={[r.utility.replace("rounded-", ""), r.px].filter(Boolean).join(" · ")}>
             <span className={`size-16 bg-primary material-small ${r.utility}`} />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-in-use"
         title="In use"
         description="Small, 4px, for anything that holds content or takes input. The radius grows with the surface: medium for avatar tiles, large for cards, extra large for the largest. Extra small sits inside a 4px control, and full is only for circles."
@@ -84,7 +84,7 @@ function RadiusExamples() {
           `<Avatar name="Maya Chen" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="xs · segment">
+        <Playground.Item caption="xs · segment">
           <SegmentedControl
             label="Show"
             options={[
@@ -92,27 +92,27 @@ function RadiusExamples() {
               { value: "guests", label: "Guests" },
             ]}
           />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="sm · button">
+        </Playground.Item>
+        <Playground.Item caption="sm · button">
           <Button>Save draft</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md · tile">
+        </Playground.Item>
+        <Playground.Item caption="md · tile">
           <Avatar icon={<Browser />} shape="square" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="lg · card">
+        </Playground.Item>
+        <Playground.Item caption="lg · card">
           <span className="flex flex-col gap-0.5 rounded-lg bg-primary p-3 material-medium">
             <span className="text-label-14-medium">Submission policy</span>
             <span className="text-label-12 text-tertiary">Expenses · 3 versions</span>
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="xl · preview">
+        </Playground.Item>
+        <Playground.Item caption="xl · preview">
           <span className="flex h-16 w-30 items-center justify-center rounded-xl bg-primary text-label-12 text-tertiary material-large">Preview</span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="full · avatar">
+        </Playground.Item>
+        <Playground.Item caption="full · avatar">
           <Avatar name="Maya Chen" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-nesting"
         title="Nesting"
         description="An inner corner is the outer radius minus the padding between them, so the gap stays even: 12px less 8px of padding is 4px. A menu does the same: 8px, 4px of padding, 4px rows."
@@ -125,18 +125,18 @@ function RadiusExamples() {
           `</div>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="lg − p-2 = sm">
+        <Playground.Item caption="lg − p-2 = sm">
           <span className="flex rounded-lg bg-primary p-2 material-medium">
             <span className="h-16 w-40 rounded-sm bg-muted" />
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="md − p-1 = sm">
+        </Playground.Item>
+        <Playground.Item caption="md − p-1 = sm">
           <span className="flex w-48 flex-col rounded-md bg-primary p-1 material-popover">
             <span className="rounded-sm bg-muted px-2 py-1.5 text-label-14">Rename</span>
             <span className="rounded-sm px-2 py-1.5 text-label-14">Copy link</span>
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -171,19 +171,19 @@ function Padded({ className }: { className: string }) {
 function SpaceExamples() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-scale"
         title="Scale"
         description="Twelve steps from 2 to 64px. Read them the Tailwind way: one unit is 4px, so 0.5 is 2px, 4 is 16px and 16 is 64px."
         code={[`<div className="p-0.5" />`, `<div className="gap-4" />`, `<div className="p-16" />`].join("\n")}
       >
         {STEPS.map((s) => (
-          <CanvasPlayground.Item key={s.step} caption={s.step}>
+          <Playground.Item key={s.step} caption={s.step}>
             <span className={`bg-inverse-primary ${s.className}`} />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-gaps"
         title="Gaps"
         description="Tighter gaps group things; wider ones separate them. 4px between chips, 8px between controls in a row, 24px between the sections of a page."
@@ -193,42 +193,42 @@ function SpaceExamples() {
           `<div className="flex flex-col gap-6">…</div>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="gap-1 · 4px">
+        <Playground.Item caption="gap-1 · 4px">
           <span className="flex gap-1">
             <Badge>Expenses</Badge>
             <Badge>Cards</Badge>
             <Badge>Onboarding</Badge>
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="gap-2 · 8px">
+        </Playground.Item>
+        <Playground.Item caption="gap-2 · 8px">
           <span className="flex gap-2">
             <Button iconEnd={<CaretDown />}>Role</Button>
             <Button iconEnd={<CaretDown />}>Area</Button>
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="gap-6 · 24px">
+        </Playground.Item>
+        <Playground.Item caption="gap-6 · 24px">
           <span className="flex flex-col gap-6">
             <span className="h-6 w-32 rounded-xs bg-muted" />
             <span className="h-6 w-32 rounded-xs bg-muted" />
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-padding"
         title="Padding"
         description="Padding comes from the same steps. 4px inside a popover, 10px inside the sidebar, 16px inside a dialog or a page. The white edge is the padding."
         code={[`<div className="rounded-md p-1 …">…</div>`, `<aside className="rounded-sm p-2.5 …">…</aside>`, `<div className="rounded-lg p-4 …">…</div>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="p-1 · popover">
+        <Playground.Item caption="p-1 · popover">
           <Padded className="rounded-md p-1" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="p-2.5 · sidebar">
+        </Playground.Item>
+        <Playground.Item caption="p-2.5 · sidebar">
           <Padded className="rounded-sm p-2.5" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="p-4 · dialog">
+        </Playground.Item>
+        <Playground.Item caption="p-4 · dialog">
           <Padded className="rounded-lg p-4" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -246,7 +246,7 @@ const WIDTHS = [
 function SizeExamples() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-controls"
         title="Controls"
         description="Three heights that inputs, selects and buttons share, so they line up in a row. Medium, 32px, by default; small for nav items and segments; large for a select in a side panel."
@@ -260,15 +260,15 @@ function SizeExamples() {
         ].join("\n")}
       >
         {(["sm", "md", "lg"] as const).map((size) => (
-          <CanvasPlayground.Item key={size} caption={`control-${size} · ${{ sm: 28, md: 32, lg: 36 }[size]}px`}>
+          <Playground.Item key={size} caption={`control-${size} · ${{ sm: 28, md: 32, lg: 36 }[size]}px`}>
             <span className="flex w-60 items-center gap-2">
               <Input aria-label="Search canvases" placeholder="Search" icon={<MagnifyingGlass />} size={size} />
               <Button size={size}>Apply</Button>
             </span>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-icons-and-avatars"
         title="Icons and avatars"
         description="Icons are 16px, or 12px in badges and next to small text; components size the icons you pass them. Avatars are 32px to start a row, 20px for people in tables and menus, 40px for a person's panel."
@@ -280,25 +280,25 @@ function SizeExamples() {
           `<Avatar name="Maya Chen" size="lg" />`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon-sm · 12px">
+        <Playground.Item caption="icon-sm · 12px">
           <Badge tone="warning" icon={<Flag />}>
             3 off-system
           </Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="icon-md · 16px">
+        </Playground.Item>
+        <Playground.Item caption="icon-md · 16px">
           <Button icon={<Plus />}>New canvas</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="avatar-sm · 20px">
+        </Playground.Item>
+        <Playground.Item caption="avatar-sm · 20px">
           <Avatar name="Maya Chen" size="sm" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="avatar-md · 32px">
+        </Playground.Item>
+        <Playground.Item caption="avatar-md · 32px">
           <Avatar name="Maya Chen" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="avatar-lg · 40px">
+        </Playground.Item>
+        <Playground.Item caption="avatar-lg · 40px">
           <Avatar name="Maya Chen" size="lg" />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-widths"
         title="Layout widths"
         description="Four fixed widths, shown at full size: the sidebar, a popover or a menu with descriptions, a detail panel on the right, and a dialog."
@@ -314,7 +314,7 @@ function SizeExamples() {
             </span>
           ))}
         </span>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -324,7 +324,7 @@ function SizeExamples() {
 function MotionExamples() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-durations"
         title="Durations"
         description="Fast, 120ms, for hover and press: hover the first, press the button. Base, 200ms, for menus, popovers and dialogs opening and closing: open the menu. Components have their motion built in; on your own, transition is fast, and duration-(--duration-base) makes it base."
@@ -337,13 +337,13 @@ function MotionExamples() {
           `</Menu>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="fast · hover">
+        <Playground.Item caption="fast · hover">
           <span className="flex h-control-md items-center rounded-sm bg-primary px-3 text-label-14 transition material-small hover:bg-muted">Hover me</span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="fast · press">
+        </Playground.Item>
+        <Playground.Item caption="fast · press">
           <Button>Save draft</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="base · menu">
+        </Playground.Item>
+        <Playground.Item caption="base · menu">
           <Menu>
             <MenuTrigger render={<Button iconEnd={<CaretDown />}>Sort</Button>} />
             <MenuPopup className="w-48">
@@ -352,18 +352,18 @@ function MotionExamples() {
               <MenuItem>Name</MenuItem>
             </MenuPopup>
           </Menu>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-movement"
         title="Movement"
         description="Small moves, never far, on the standard curve: quick to start, gentle to stop. A switch's thumb, a tab's underline. With reduced motion, fades stay and movement goes."
         code={[`<Switch aria-label="Email me" />`, `<Tabs defaultValue="overview">…</Tabs>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="fast · switch">
+        <Playground.Item caption="fast · switch">
           <Switch aria-label="Email me" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="base · underline">
+        </Playground.Item>
+        <Playground.Item caption="base · underline">
           <Tabs defaultValue="overview" className="w-64 rounded-md bg-primary px-4 pt-1 material-small">
             <TabList className="border-b-0">
               <Tab value="overview">Overview</Tab>
@@ -371,8 +371,8 @@ function MotionExamples() {
               <Tab value="comments">Comments</Tab>
             </TabList>
           </Tabs>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -414,19 +414,19 @@ function MaterialCard({ className, noteClassName = "text-tertiary" }: { classNam
 function MaterialExamples() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-base"
         title="Base"
         description="Surfaces that sit on the page: a ring for the edge and soft shadows for the lift, each with its radius. No border; the ring is the edge."
         code={BASE_MATERIALS.map((m) => `<div className="${m.className} bg-primary">…</div>`).join("\n")}
       >
         {BASE_MATERIALS.map((m) => (
-          <CanvasPlayground.Item key={m.name} caption={`${m.name} · ${m.radius}`}>
+          <Playground.Item key={m.name} caption={`${m.name} · ${m.radius}`}>
             <MaterialCard className={`bg-primary ${m.className}`} />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-floating"
         title="Floating"
         description="Surfaces above the page, picked by their job, not their size: a tooltip, a popover or menu, a dialog. A long menu is still a popover."
@@ -436,19 +436,19 @@ function MaterialExamples() {
           `<div className="rounded-lg bg-primary material-modal">…</div>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="tooltip">
+        <Playground.Item caption="tooltip">
           <span className="rounded-sm bg-inverse-primary px-2 py-1 text-label-12 text-inverse-primary material-tooltip">
             Approve version 3 <span className="text-inverse-tertiary">⌘ ↵</span>
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="popover">
+        </Playground.Item>
+        <Playground.Item caption="popover">
           <span className="flex w-48 flex-col rounded-md bg-primary p-1 material-popover">
             <span className="rounded-sm px-2 py-1.5 text-label-14">App design</span>
             <span className="rounded-sm bg-muted px-2 py-1.5 text-label-14">Design systems</span>
             <span className="rounded-sm px-2 py-1.5 text-label-14 text-disabled">Marketing website</span>
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="modal">
+        </Playground.Item>
+        <Playground.Item caption="modal">
           <span className="flex w-60 flex-col gap-1 rounded-lg bg-primary p-4 material-modal">
             <span className="text-heading-16-semibold">Invite people</span>
             <span className="text-body-13 text-secondary">They get an email to sign in with Google or email.</span>
@@ -456,9 +456,9 @@ function MaterialExamples() {
               Send invite
             </Button>
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-status-rings"
         title="Status rings"
         description="For a state only, next to its status background. It recolors that element's ring, never what's inside it: the card in the first keeps its own ring. The text says what the state is."
@@ -470,7 +470,7 @@ function MaterialExamples() {
         ].join("\n")}
       >
         {STATUS_RINGS.map((s, i) => (
-          <CanvasPlayground.Item key={s.ring} caption={s.ring}>
+          <Playground.Item key={s.ring} caption={s.ring}>
             <span className={`flex w-80 flex-col gap-1 rounded-sm p-4 ${s.className}`}>
               <span className="text-label-14-medium">{s.title}</span>
               <span className="text-body-13">{s.text}</span>
@@ -481,21 +481,21 @@ function MaterialExamples() {
                 </span>
               ) : null}
             </span>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-ring-width"
         title="Ring width"
         description="The ring is 1px. Add material-thin for a 0.5px hairline, one device pixel on a sharp screen; it works with a status ring too."
         code={RING_WIDTHS.map((r) => `<div className="rounded-md ${r.className}">…</div>`).join("\n")}
       >
         {RING_WIDTHS.map((r) => (
-          <CanvasPlayground.Item key={r.caption} caption={r.caption}>
+          <Playground.Item key={r.caption} caption={r.caption}>
             <MaterialCard className={`rounded-md ${r.className}`} noteClassName={r.note} />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -523,19 +523,19 @@ function IconExamples() {
   const [pinned, setPinned] = useState(true);
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-set"
         title="Common icons"
         description="Phosphor, in its regular weight, at 16px: the ones the app uses most. Each is named the way you import it."
         code={[`import { House, MagnifyingGlass, Plus } from "@phosphor-icons/react";`, ``, `<House className="size-icon-md" />`].join("\n")}
       >
         {COMMON_ICONS.map(([name, Icon]) => (
-          <CanvasPlayground.Item key={name} caption={name}>
+          <Playground.Item key={name} caption={name}>
             <Icon className="size-icon-md" />
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-sizes"
         title="Sizes"
         description="16px next to 14px text, the default. 12px inside badges and next to 12px text. Components size the icons you pass them."
@@ -551,24 +551,24 @@ function IconExamples() {
           `</span>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="icon-md · 14px text">
+        <Playground.Item caption="icon-md · 14px text">
           <span className="flex items-center gap-2 text-label-14">
             <Clock className="size-icon-md" />
             Recently viewed
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="icon-sm · badge">
+        </Playground.Item>
+        <Playground.Item caption="icon-sm · badge">
           <Badge tone="warning" icon={<Flag />}>
             3 off-system
           </Badge>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="icon-sm · 12px text">
+        </Playground.Item>
+        <Playground.Item caption="icon-sm · 12px text">
           <span className="flex items-center gap-1 text-label-12 text-secondary">
             <ChatCircle className="size-icon-sm" />7 comments
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-color"
         title="Color"
         description="An icon takes the color of the text beside it, or the status color inside a status badge. Never color one on its own."
@@ -580,40 +580,40 @@ function IconExamples() {
           `<Badge tone="danger" icon={<Flag />}>Check failed</Badge>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption="text-primary">
+        <Playground.Item caption="text-primary">
           <span className="flex items-center gap-2 text-label-14 text-primary">
             <Clock className="size-icon-md" />
             Recently viewed
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="text-secondary">
+        </Playground.Item>
+        <Playground.Item caption="text-secondary">
           <span className="flex items-center gap-2 text-label-14 text-secondary">
             <Clock className="size-icon-md" />
             Recently viewed
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="text-tertiary">
+        </Playground.Item>
+        <Playground.Item caption="text-tertiary">
           <span className="flex items-center gap-2 text-label-14 text-tertiary">
             <Clock className="size-icon-md" />
             Recently viewed
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="badge · danger">
+        </Playground.Item>
+        <Playground.Item caption="badge · danger">
           <Badge tone="danger" icon={<Flag />}>
             Check failed
           </Badge>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-weight"
         title="Weight"
         description="Regular everywhere. Fill only for a selected state, like a pinned canvas: click it to unpin."
         code={[`<IconButton icon={<PushPin />} label="Pin canvas" />`, `<IconButton icon={<PushPin weight="fill" />} label="Unpin canvas" aria-pressed />`].join("\n")}
       >
-        <CanvasPlayground.Item caption="regular">
+        <Playground.Item caption="regular">
           <IconButton icon={<PushPin />} label="Pin canvas" variant="secondary" />
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption={pinned ? "fill · selected" : "regular"}>
+        </Playground.Item>
+        <Playground.Item caption={pinned ? "fill · selected" : "regular"}>
           <IconButton
             icon={<PushPin weight={pinned ? "fill" : "regular"} />}
             label={pinned ? "Unpin canvas" : "Pin canvas"}
@@ -621,8 +621,8 @@ function IconExamples() {
             variant="secondary"
             onClick={() => setPinned((p) => !p)}
           />
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
+        </Playground.Item>
+      </Playground>
     </div>
   );
 }
@@ -646,7 +646,7 @@ const PARAGRAPH = "Collect what the card policy needs and remind people until it
 function TypographyExamples() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-class"
         title="How a class is built"
         description="A text style is one class: the group, the size, and a weight when it isn't normal. Label and body come in mono too. Line height and tracking come with the size; never set them on their own."
@@ -659,57 +659,57 @@ function TypographyExamples() {
           <ClassPart text="-14" label="size" />
           <ClassPart text="-medium" label="medium, semibold" optional />
         </span>
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-groups"
         resizable
         title="Heading, label and body"
         description="Heading for titles, label for anything on one line, body for anything that wraps. Narrow the canvas: body text wraps on its looser line height."
         code={[`<h2 className="text-heading-18-semibold">Review the submission policy</h2>`, `<span className="text-label-14">Needs review · 3</span>`, `<p className="text-body-14">…</p>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="heading-18-semibold" className="w-72 max-w-full">
+        <Playground.Item caption="heading-18-semibold" className="w-72 max-w-full">
           <span className="text-heading-18-semibold">Review the submission policy</span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="label-14" className="w-48 max-w-full">
+        </Playground.Item>
+        <Playground.Item caption="label-14" className="w-48 max-w-full">
           <span className="truncate text-label-14">Needs review · 3</span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="body-14" className="w-72 max-w-full">
+        </Playground.Item>
+        <Playground.Item caption="body-14" className="w-72 max-w-full">
           <span className="text-body-14 text-secondary">{PARAGRAPH}</span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-weights"
         title="Weights"
         description="Normal by default. Medium for names and labels that need to stand out, semibold for headings and the space name."
         code={[`<span className="text-label-14">Maya Chen</span>`, `<span className="text-label-14-medium">Maya Chen</span>`, `<span className="text-label-14-semibold">Maya Chen</span>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="normal">
+        <Playground.Item caption="normal">
           <span className="text-label-16">Submission policy</span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="-medium">
+        </Playground.Item>
+        <Playground.Item caption="-medium">
           <span className="text-label-16-medium">Submission policy</span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="-semibold">
+        </Playground.Item>
+        <Playground.Item caption="-semibold">
           <span className="text-label-16-semibold">Submission policy</span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-mono"
         title="Mono"
         description="Geist Mono for code, YAML, ids, commands and numbers that line up in a column. The same sizes as label and body, without tracking."
         code={[`<span className="text-mono-label-12">DES-865</span>`, `<span className="text-mono-label-14">pnpm ds:check</span>`, `<pre className="text-mono-body-13">kind: component …</pre>`].join("\n")}
       >
-        <CanvasPlayground.Item caption="mono-label-12">
+        <Playground.Item caption="mono-label-12">
           <span className="text-mono-label-12 text-secondary">DES-865</span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="mono-label-14">
+        </Playground.Item>
+        <Playground.Item caption="mono-label-14">
           <span className="text-mono-label-14">pnpm ds:check</span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="mono-body-13">
+        </Playground.Item>
+        <Playground.Item caption="mono-body-13">
           <span className="whitespace-pre text-mono-body-13">{"kind: component\nid: button\nstatus: experimental"}</span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-defaults"
         resizable
         title="Defaults"
@@ -733,7 +733,7 @@ function TypographyExamples() {
             <span className="text-label-12 text-tertiary">published version 3 · 2h ago</span>
           </span>
         </span>
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }
@@ -798,7 +798,7 @@ function ColorScreen() {
 function ColorExamples() {
   return (
     <div className="flex flex-col gap-6">
-      <CanvasPlayground
+      <Playground
         id="example-in-use"
         resizable
         title="In use"
@@ -806,8 +806,8 @@ function ColorExamples() {
         code={[`<div className="bg-secondary">`, `  <div className="bg-primary material-small">`, `    <span className="text-primary">…</span>`, `    <span className="text-secondary">…</span>`, `  </div>`, `</div>`].join("\n")}
       >
         <ColorScreen />
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-states"
         title="States"
         description="Hue only for a state: info for work in progress, success for approved or live, warning for flags and pending work, danger for errors. Status text sits on its own status background, or as a dot on a neutral one."
@@ -819,17 +819,17 @@ function ColorExamples() {
         ].join("\n")}
       >
         {STATES.map((s) => (
-          <CanvasPlayground.Item key={s.state} caption={s.state}>
+          <Playground.Item key={s.state} caption={s.state}>
             <span className="flex flex-col items-center gap-2">
               <Badge tone={s.badge} icon={s.icon}>
                 {s.label}
               </Badge>
               <Badge dot={s.dot}>{s.label}</Badge>
             </span>
-          </CanvasPlayground.Item>
+          </Playground.Item>
         ))}
-      </CanvasPlayground>
-      <CanvasPlayground
+      </Playground>
+      <Playground
         id="example-inverse"
         title="Inverse and dark"
         description="For a whole dark area, put data-theme=&quot;dark&quot; on it and keep the same utilities; they flip. The inverse tokens are for one element on its own, like a CTA or a tooltip."
@@ -839,7 +839,7 @@ function ColorExamples() {
           `<span className="bg-inverse-primary text-inverse-primary">…</span>`,
         ].join("\n")}
       >
-        <CanvasPlayground.Item caption='data-theme="dark"'>
+        <Playground.Item caption='data-theme="dark"'>
           <span data-theme="dark" className="flex w-60 flex-col gap-1 rounded-md bg-primary p-4 text-primary material-small">
             <span className="text-label-14-medium">Submission policy</span>
             <span className="text-label-12 text-secondary">Expenses · 3 versions</span>
@@ -850,24 +850,24 @@ function ColorExamples() {
               </Button>
             </span>
           </span>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="inverse · cta">
+        </Playground.Item>
+        <Playground.Item caption="inverse · cta">
           <Button variant="cta">Invite member</Button>
-        </CanvasPlayground.Item>
-        <CanvasPlayground.Item caption="inverse · tooltip">
+        </Playground.Item>
+        <Playground.Item caption="inverse · tooltip">
           <span className="rounded-sm bg-inverse-primary px-2 py-1 text-label-12 text-inverse-primary material-tooltip">
             Copy link <span className="text-inverse-tertiary">⌘L</span>
           </span>
-        </CanvasPlayground.Item>
-      </CanvasPlayground>
-      <CanvasPlayground
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-code"
         title="Code"
         description="Syntax colors, only inside a code block: the one place hue marks something other than a state, so they never leave it."
         code={`<CodeBlock language="tsx" code={code} />`}
       >
         <CodeBlock language="tsx" code={`import { Button } from "@slash-universe/internal-app";\n\n// The main action goes last.\n<Button variant="cta" icon={<Plus />}>Invite member</Button>`} className="w-120 max-w-full" />
-      </CanvasPlayground>
+      </Playground>
     </div>
   );
 }

@@ -11,11 +11,11 @@ import { ArrowCounterClockwise, CaretDown, CornersOut, FlowArrow, MonitorPlay, M
 import {
   Button,
   cn,
-  Frame,
-  FrameCaption,
-  FrameFullScreen,
-  FrameLabel,
-  FrameScreen,
+  CanvasFrame,
+  CanvasFrameCaption,
+  CanvasFrameFullScreen,
+  CanvasFrameLabel,
+  CanvasFrameScreen,
   IconButton,
   Menu,
   MenuGroupLabel,
@@ -186,7 +186,7 @@ function FrameSlot({ id, awake, selected, first, onWake, overlay, children }: Fr
   useEffect(() => () => queue.cancel(id), [id, queue]);
 
   return (
-    <FrameScreen
+    <CanvasFrameScreen
       ref={ref}
       awake={awake}
       selected={selected}
@@ -198,7 +198,7 @@ function FrameSlot({ id, awake, selected, first, onWake, overlay, children }: Fr
       className={cn(awake && "nodrag nopan nowheel")}
     >
       {children}
-    </FrameScreen>
+    </CanvasFrameScreen>
   );
 }
 
@@ -275,7 +275,7 @@ export function PrototypePlayer({ prototype, from, onClose }: { prototype: Proto
 
   if (!source) return null;
   return (
-    <FrameFullScreen
+    <CanvasFrameFullScreen
       open
       onOpenChange={(open) => {
         if (!open) onClose();
@@ -299,7 +299,7 @@ export function PrototypePlayer({ prototype, from, onClose }: { prototype: Proto
         theme={view.dark ? "dark" : "light"}
         className="h-full"
       />
-    </FrameFullScreen>
+    </CanvasFrameFullScreen>
   );
 }
 
@@ -339,9 +339,9 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
 
   return (
     // React Flow lets pointers through nodes that can't be selected or dragged; frames take them back.
-    <Frame className="pointer-events-auto" style={{ width: FRAME.width }}>
+    <CanvasFrame className="pointer-events-auto" style={{ width: FRAME.width }}>
       <Handle type="source" position={Position.Right} id="out" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.prototype }} />
-      <FrameLabel
+      <CanvasFrameLabel
         icon={<MonitorPlay />}
         title={prototype.title}
         actions={
@@ -384,13 +384,13 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
         ) : null}
       </FrameSlot>
       {playing ? (
-        <FrameCaption live meta={here ? board.stepTitle(here.flow, here.step) : null} className="h-6">
+        <CanvasFrameCaption live meta={here ? board.stepTitle(here.flow, here.step) : null} className="h-6">
           Playing
-        </FrameCaption>
+        </CanvasFrameCaption>
       ) : (
-        <FrameCaption meta={`Live build · ${board.versionLabel}`} className="h-6" />
+        <CanvasFrameCaption meta={`Live build · ${board.versionLabel}`} className="h-6" />
       )}
-    </Frame>
+    </CanvasFrame>
   );
 }
 
@@ -399,7 +399,7 @@ export function SectionNodeView({ data }: NodeProps<SectionNode>) {
   const count = section.flow ? `${section.flow.steps.length} ${section.flow.steps.length === 1 ? "step" : "steps"}` : section.file;
   return (
     <div className="flex items-center gap-2">
-      <FrameLabel icon={<FlowArrow />} title={section.title} meta={count} />
+      <CanvasFrameLabel icon={<FlowArrow />} title={section.title} meta={count} />
       {section.note ? <span className="min-w-0 truncate text-label-12 text-tertiary">{section.note}</span> : null}
     </div>
   );
@@ -433,7 +433,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
   );
 
   return (
-    <Frame className="group pointer-events-auto relative" style={{ width: FRAME.width, gap: SIZES.captionGap }}>
+    <CanvasFrame className="group pointer-events-auto relative" style={{ width: FRAME.width, gap: SIZES.captionGap }}>
       {step.index > 0 ? (
         <span aria-hidden className="absolute top-0 flex items-center justify-center text-disabled" style={{ left: -SIZES.stepGap, width: SIZES.stepGap, height: FRAME.height }}>
           <svg width="12" height="8" viewBox="0 0 12 8" fill="none" className="stroke-current">
@@ -467,7 +467,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
           />
         ) : null}
       </FrameSlot>
-      <FrameCaption
+      <CanvasFrameCaption
         index={step.index + 1}
         current={marked}
         title={step.route}
@@ -482,8 +482,8 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         }
       >
         {blocked ? "Leaving the screen is blocked here; Play from here goes on" : step.title}
-      </FrameCaption>
-    </Frame>
+      </CanvasFrameCaption>
+    </CanvasFrame>
   );
 }
 

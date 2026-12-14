@@ -1,31 +1,35 @@
 "use client";
 
-// Frame: one page of a prototype on a canvas's board, drawn small, with a label above it and a
-// caption under it. Asleep it's a still picture, and a click on it is the board's; awake it runs
-// and takes the pointer and the keys, with a blue ring. The board wakes one frame at a time.
+// Canvas frame: one page of a prototype on a canvas's board, drawn small, with a label above it
+// and a caption under it. Asleep it's a still picture, and a click on it is the board's; awake it
+// runs and takes the pointer and the keys, with a blue ring. The board wakes one frame at a time.
 //
-//   Frame          the column: label, screen, caption, 8px apart. The board sets its width.
-//   FrameLabel     a small tag: what kind of section, its title, a quiet count. Also on its own,
-//                  as a flow section's label above its row of frames. With `actions`, it spans the
-//                  frame: the tag on the left, the buttons in a chip of their own on the right.
-//   FrameScreen    the page, 8 by 5: asleep, awake, selected or loading. The page goes in its
-//                  children, clipped to its corners; comment pins go in `overlay`, which isn't.
-//   FrameCaption   under the screen: the step's number and title, or "Playing" and where the
-//                  prototype has got to, with small buttons at the end, in a chip like the label's.
-//   FrameFullScreen  the page over everything, filling the window at its real size, as in a
-//                  browser of its own; its buttons and Exit float in a small pill at the bottom.
+//   CanvasFrame            the column: label, screen, caption, 8px apart. The board sets its width.
+//   CanvasFrameLabel       a small tag: what kind of section, its title, a quiet count. Also on its
+//                          own, as a flow section's label above its row of frames. With `actions`,
+//                          it spans the frame: the tag on the left, the buttons in a chip of their
+//                          own on the right.
+//   CanvasFrameScreen      the page, 8 by 5: asleep, awake, selected or loading. The page goes in
+//                          its children, clipped to its corners; comment pins go in `overlay`,
+//                          which isn't.
+//   CanvasFrameCaption     under the screen: the step's number and title, or "Playing" and where
+//                          the prototype has got to, with small buttons at the end, in a chip like
+//                          the label's.
+//   CanvasFrameFullScreen  the page over everything, filling the window at its real size, as in a
+//                          browser of its own; its buttons and Exit float in a small pill at the
+//                          bottom.
 //
-//   <Frame className="w-64">
-//     <FrameLabel icon={<MonitorPlay />} title="Prototype" actions={<IconButton size="xs" … />} />
-//     <FrameScreen awake={playing} overlay={pins}>{page}</FrameScreen>
-//     <FrameCaption live meta="Add a photo">Playing</FrameCaption>
-//   </Frame>
+//   <CanvasFrame className="w-64">
+//     <CanvasFrameLabel icon={<MonitorPlay />} title="Prototype" actions={<IconButton size="xs" … />} />
+//     <CanvasFrameScreen awake={playing} overlay={pins}>{page}</CanvasFrameScreen>
+//     <CanvasFrameCaption live meta="Add a photo">Playing</CanvasFrameCaption>
+//   </CanvasFrame>
 //
-//   <FrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
+//   <CanvasFrameLabel icon={<FlowArrow />} title="Submit a receipt" meta="4 steps" />
 //
-//   <FrameFullScreen open={open} onOpenChange={setOpen} title="Prototype, Submit a receipt" actions={…}>
+//   <CanvasFrameFullScreen open={open} onOpenChange={setOpen} title="Prototype, Submit a receipt" actions={…}>
 //     {page}
-//   </FrameFullScreen>
+//   </CanvasFrameFullScreen>
 
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { CornersIn, Play } from "@phosphor-icons/react";
@@ -34,7 +38,7 @@ import { cn, tv } from "../lib/tv";
 import { IconButton } from "./icon-button";
 import { Skeleton } from "./skeleton";
 
-export const frameStyles = tv({
+export const canvasFrameStyles = tv({
   slots: {
     base: "flex min-w-0 flex-col gap-2",
     // A tag that sits on the board, so it has the board's material, not a badge's fill.
@@ -81,20 +85,20 @@ export const frameStyles = tv({
   defaultVariants: { state: "asleep" },
 });
 
-const s = frameStyles();
+const s = canvasFrameStyles();
 
-// ---- Frame ----------------------------------------------------------------------------
+// ---- CanvasFrame ----------------------------------------------------------------------
 
-export type FrameProps = ComponentProps<"div">;
+export type CanvasFrameProps = ComponentProps<"div">;
 
-/** The column: a FrameLabel, a FrameScreen and a FrameCaption, 8px apart. Set its width with className or style. */
-export function Frame({ className, ...props }: FrameProps) {
+/** The column: a CanvasFrameLabel, a CanvasFrameScreen and a CanvasFrameCaption, 8px apart. Set its width with className or style. */
+export function CanvasFrame({ className, ...props }: CanvasFrameProps) {
   return <div className={s.base({ className })} {...props} />;
 }
 
 // ---- Label ----------------------------------------------------------------------------
 
-export type FrameLabelProps = Omit<ComponentProps<"div">, "title" | "children"> & {
+export type CanvasFrameLabelProps = Omit<ComponentProps<"div">, "title" | "children"> & {
   /** What kind of section, like a monitor for the prototype or an arrow for a flow. Pass it unsized: it's 12px. */
   icon?: ReactNode;
   /** The section's title. Truncates. */
@@ -109,7 +113,7 @@ export type FrameLabelProps = Omit<ComponentProps<"div">, "title" | "children"> 
 };
 
 /** A small tag above a frame, or on its own above a flow's row of frames. */
-export function FrameLabel({ icon, title, meta, actions, className, ...props }: FrameLabelProps) {
+export function CanvasFrameLabel({ icon, title, meta, actions, className, ...props }: CanvasFrameLabelProps) {
   const tag = (
     <>
       {icon ? (
@@ -138,7 +142,7 @@ export function FrameLabel({ icon, title, meta, actions, className, ...props }: 
 
 // ---- Screen ---------------------------------------------------------------------------
 
-export type FrameScreenProps = ComponentProps<"div"> & {
+export type CanvasFrameScreenProps = ComponentProps<"div"> & {
   /** Running: it takes the pointer and the keys. A blue ring, like selected. One frame on a board at a time. */
   awake?: boolean;
   /** Picked with the select tool. The same blue ring. */
@@ -150,10 +154,10 @@ export type FrameScreenProps = ComponentProps<"div"> & {
 };
 
 /** The page, drawn small at 8 by 5. A click on it while it's asleep is the board's to handle. */
-export function FrameScreen({ awake = false, selected = false, loading = false, overlay, className, children, ...props }: FrameScreenProps) {
+export function CanvasFrameScreen({ awake = false, selected = false, loading = false, overlay, className, children, ...props }: CanvasFrameScreenProps) {
   const state = awake ? "awake" : selected ? "selected" : "asleep";
   return (
-    <div data-state={state} aria-busy={loading || undefined} className={frameStyles({ state }).screen({ className })} {...props}>
+    <div data-state={state} aria-busy={loading || undefined} className={canvasFrameStyles({ state }).screen({ className })} {...props}>
       <div className={s.page()}>{loading ? <Skeleton className="size-full" /> : children}</div>
       {overlay ? <div className={s.overlay()}>{overlay}</div> : null}
     </div>
@@ -162,7 +166,7 @@ export function FrameScreen({ awake = false, selected = false, loading = false, 
 
 // ---- Caption --------------------------------------------------------------------------
 
-export type FrameCaptionProps = Omit<ComponentProps<"div">, "children"> & {
+export type CanvasFrameCaptionProps = Omit<ComponentProps<"div">, "children"> & {
   /** The title: a step's name, or "Playing". Truncates. */
   children?: ReactNode;
   /** The step's place in its flow, from 1. */
@@ -180,8 +184,8 @@ export type FrameCaptionProps = Omit<ComponentProps<"div">, "children"> & {
 };
 
 /** The row under a frame's screen. */
-export function FrameCaption({ children, index, current = false, currentLabel = "The prototype is on this step", live = false, meta, actions, className, ...props }: FrameCaptionProps) {
-  const t = frameStyles({ strong: current || live });
+export function CanvasFrameCaption({ children, index, current = false, currentLabel = "The prototype is on this step", live = false, meta, actions, className, ...props }: CanvasFrameCaptionProps) {
+  const t = canvasFrameStyles({ strong: current || live });
   return (
     <div className={s.caption({ className })} {...props}>
       {live ? <span className={s.dot()} aria-hidden /> : null}
@@ -197,7 +201,7 @@ export function FrameCaption({ children, index, current = false, currentLabel = 
 
 // ---- Full screen ----------------------------------------------------------------------
 
-export type FrameFullScreenProps = {
+export type CanvasFrameFullScreenProps = {
   open: boolean;
   /** Called with false on Exit, and on Escape while the focus isn't in the page. */
   onOpenChange: (open: boolean) => void;
@@ -217,7 +221,7 @@ export type FrameFullScreenProps = {
  * nothing of the canvas around it. Its buttons float in a small pill at the bottom. It's modal: the
  * page behind is inert, and Escape leaves while the focus isn't in the page.
  */
-export function FrameFullScreen({ open, onOpenChange, title, actions, exitLabel = "Exit full screen", children, className }: FrameFullScreenProps) {
+export function CanvasFrameFullScreen({ open, onOpenChange, title, actions, exitLabel = "Exit full screen", children, className }: CanvasFrameFullScreenProps) {
   // The view itself takes the focus as it opens, not the pill's first button, so no tooltip shows
   // over the page; Tab goes to the page first, then the pill.
   const popup = useRef<HTMLDivElement>(null);

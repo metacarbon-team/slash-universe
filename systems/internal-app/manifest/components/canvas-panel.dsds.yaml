@@ -145,14 +145,14 @@ entries:
               - to: canvas-panel#names
             statement: "Pass `title` to a panel with a heading; it names the panel. Without one, pass `aria-label`."
           - level: should
-            statement: "Pass `scroll` to the panel that grows, like one with `Layers`. For a panel whose list scrolls inside it, pass `padding=\"none\"` and `className=\"min-h-0\"`, and let the list scroll."
+            statement: "Pass `scroll` to the panel that grows, like one with `CanvasLayers`. For a panel whose list scrolls inside it, pass `padding=\"none\"` and `className=\"min-h-0\"`, and let the list scroll."
           - level: should
             refines:
               - to: canvas-panel#warnings
             statement: "Use `Alert` for a warning in a column, with `className=\"material-medium\"` to match the panels, `pointer-events-auto`, and a `max-h-*` with `overflow-y-auto` when it can run long."
     uses:
       - to: alert
-      - to: layers
+      - to: canvas-layers
       - to: material.medium
       - to: radius.md
       - to: color.bg.primary

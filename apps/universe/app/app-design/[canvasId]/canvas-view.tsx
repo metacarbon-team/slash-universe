@@ -38,8 +38,8 @@ import {
   CanvasPanel,
   CanvasPanels,
   EmptyState,
-  Layer,
-  Layers,
+  CanvasLayer,
+  CanvasLayers,
   Menu,
   MenuGroupLabel,
   MenuPopup,
@@ -57,7 +57,7 @@ import type { FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
 import { boardElements, boardModel, FRAME, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
-import { BoardComments, CanvasToolbar, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
+import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
   BoardContext,
   BootQueue,
@@ -258,7 +258,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
         {shown.files.length ? <BoardLayers model={model} movedRef={movedRef} /> : null}
       </CanvasPanels>
       <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
-      {shown.files.length ? <CanvasToolbar tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
+      {shown.files.length ? <CanvasTools tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
     </CommentsContext.Provider>
   );
 }
@@ -830,18 +830,18 @@ function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObje
   if (!model.topics.length) return null;
   return (
     <CanvasPanel aria-label="Layers" scroll>
-      <Layers
+      <CanvasLayers
         meta={`${model.topics.length} ${model.topics.length === 1 ? "topic" : "topics"}`}
         expandedKeys={parents.filter((key) => !folded.has(key))}
         onExpandedChange={(open) => setFolded(new Set(parents.filter((key) => !open.has(key))))}
       >
         {model.topics.map((topic) => (
-          <Layer key={topic.nodeId} id={topic.nodeId} icon={<Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
+          <CanvasLayer key={topic.nodeId} id={topic.nodeId} icon={<Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
             {topic.prototype ? (
-              <Layer id={topic.prototype.nodeId} icon={<MonitorPlay />} title={topic.prototype.title} onAction={zoom({ topic: topic.key, section: topic.prototype.key })} />
+              <CanvasLayer id={topic.prototype.nodeId} icon={<MonitorPlay />} title={topic.prototype.title} onAction={zoom({ topic: topic.key, section: topic.prototype.key })} />
             ) : null}
             {topic.sections.map((section) => (
-              <Layer
+              <CanvasLayer
                 key={section.nodeId}
                 id={section.nodeId}
                 icon={<FlowArrow />}
@@ -850,7 +850,7 @@ function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObje
                 onAction={zoom({ topic: topic.key, section: section.key })}
               >
                 {section.steps.map((step) => (
-                  <Layer
+                  <CanvasLayer
                     key={step.nodeId}
                     id={step.nodeId}
                     index={step.index + 1}
@@ -858,11 +858,11 @@ function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObje
                     onAction={zoom({ topic: topic.key, section: section.key, step: step.key })}
                   />
                 ))}
-              </Layer>
+              </CanvasLayer>
             ))}
-          </Layer>
+          </CanvasLayer>
         ))}
-      </Layers>
+      </CanvasLayers>
     </CanvasPanel>
   );
 }

@@ -33,14 +33,37 @@ export {
   type DateRange,
   type DateValue,
 } from "./components/calendar";
+export {
+  CanvasFrame,
+  CanvasFrameCaption,
+  CanvasFrameFullScreen,
+  CanvasFrameLabel,
+  CanvasFrameScreen,
+  canvasFrameStyles,
+  type CanvasFrameCaptionProps,
+  type CanvasFrameFullScreenProps,
+  type CanvasFrameLabelProps,
+  type CanvasFrameProps,
+  type CanvasFrameScreenProps,
+} from "./components/canvas-frame";
+export {
+  CanvasLayer,
+  CanvasLayers,
+  canvasLayersStyles,
+  type CanvasLayerProps,
+  type CanvasLayersProps,
+} from "./components/canvas-layers";
 export { CanvasPanel, CanvasPanels, canvasPanelStyles, type CanvasPanelProps, type CanvasPanelsProps } from "./components/canvas-panel";
 export {
-  CanvasPlayground,
-  control,
-  type CanvasPlaygroundProps,
-  type PlaygroundControl,
-  type PlaygroundValues,
-} from "./components/canvas-playground";
+  CanvasToolbar,
+  CanvasToolbarSeparator,
+  CanvasToolbarTool,
+  CanvasToolbarTools,
+  canvasToolbarStyles,
+  type CanvasToolbarProps,
+  type CanvasToolbarToolProps,
+  type CanvasToolbarToolsProps,
+} from "./components/canvas-toolbar";
 export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from "./components/checkbox";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block";
 export {
@@ -98,24 +121,10 @@ export {
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
 export { Field, Fieldset, type FieldProps, type FieldsetProps } from "./components/field";
 export { Form, type FormProps, type FormValues } from "./components/form";
-export {
-  Frame,
-  FrameCaption,
-  FrameFullScreen,
-  FrameLabel,
-  FrameScreen,
-  frameStyles,
-  type FrameCaptionProps,
-  type FrameFullScreenProps,
-  type FrameLabelProps,
-  type FrameProps,
-  type FrameScreenProps,
-} from "./components/frame";
 export { HoverCard, HoverCardPopup, HoverCardTrigger, type HoverCardPopupProps } from "./components/hover-card";
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { Input, type InputProps } from "./components/input";
 export { Kbd, kbdStyles, type KbdProps } from "./components/kbd";
-export { Layer, Layers, layersStyles, type LayerProps, type LayersProps } from "./components/layers";
 export {
   Menu,
   MenuCheckboxItem,
@@ -135,6 +144,13 @@ export {
 export { Meter, type MeterProps } from "./components/meter";
 export { PageHeader, type PageHeaderProps } from "./components/page-header";
 export { Pagination, type PaginationProps } from "./components/pagination";
+export {
+  control,
+  Playground,
+  type PlaygroundControl,
+  type PlaygroundProps,
+  type PlaygroundValues,
+} from "./components/playground";
 export { Popover, PopoverClose, PopoverPopup, PopoverTrigger, type PopoverPopupProps } from "./components/popover";
 export { Progress, progressStyles, type ProgressProps } from "./components/progress";
 export { Radio, RadioGroup, type RadioGroupProps, type RadioProps } from "./components/radio-group";
@@ -158,16 +174,6 @@ export {
   type ToastProviderProps,
   type ToastType,
 } from "./components/toast";
-export {
-  Toolbar,
-  ToolbarSeparator,
-  ToolbarTool,
-  ToolbarTools,
-  toolbarStyles,
-  type ToolbarProps,
-  type ToolbarToolProps,
-  type ToolbarToolsProps,
-} from "./components/toolbar";
 export {
   Table,
   TableBody,

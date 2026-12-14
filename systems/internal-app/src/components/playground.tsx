@@ -1,9 +1,9 @@
 "use client";
 
-// CanvasPlayground: components on a canvas. Every part but the canvas is
-// optional, and shows only when you give it something:
+// Playground: components live on a dot grid, for the design system's pages. Every part but the
+// canvas, the dot grid itself, is optional, and shows only when you give it something:
 //
-//   CanvasPlayground
+//   Playground
 //   ├─ header        when there's a title
 //   │  ├─ title
 //   │  ├─ description  when there's one: a line under the title
@@ -17,18 +17,18 @@
 // As a plain canvas, as many as a page needs, for sizes, traits or a change
 // to the API:
 //
-//   <CanvasPlayground title="Sizes" description="Small is for table rows and toolbars." code={`<Button size="sm">Small</Button>`}>
-//     <CanvasPlayground.Item caption="sm">
+//   <Playground title="Sizes" description="Small is for table rows and toolbars." code={`<Button size="sm">Small</Button>`}>
+//     <Playground.Item caption="sm">
 //       <Button size="sm">Small</Button>
-//     </CanvasPlayground.Item>
-//   </CanvasPlayground>
+//     </Playground.Item>
+//   </Playground>
 //
-// CanvasPlayground.Item puts a small caption under one thing on the canvas,
+// Playground.Item puts a small caption under one thing on the canvas,
 // like the variant or size it shows. Captions line up along the bottom.
 //
 // As the playground, one per page, with properties:
 //
-//   <CanvasPlayground
+//   <Playground
 //     title="Button"
 //     name="Button"
 //     controls={{
@@ -38,7 +38,7 @@
 //     }}
 //   >
 //     {(p) => <Button variant={p.variant} disabled={p.disabled}>{p.children}</Button>}
-//   </CanvasPlayground>
+//   </Playground>
 //
 // A playground with properties can expand, for big components like a table:
 // it lays itself over the content pane it scrolls in, in place, so its values
@@ -311,16 +311,16 @@ type WithProperties<C extends Record<string, PlaygroundControl>> = Shell & {
 /** A plain canvas, as many as a page needs: sizes, traits, a change to the API. */
 type CanvasOnly = Shell & {
   controls?: never;
-  /** What's on the canvas. Several things sit in a row, 24px apart, and wrap. Wrap each in CanvasPlayground.Item for a caption. */
+  /** What's on the canvas. Several things sit in a row, 24px apart, and wrap. Wrap each in Playground.Item for a caption. */
   children: ReactNode;
   /** Code for the footer. Leave it out for no footer. */
   code?: string;
   name?: never;
 };
 
-export type CanvasPlaygroundProps<C extends Record<string, PlaygroundControl> = Record<string, never>> = WithProperties<C> | CanvasOnly;
+export type PlaygroundProps<C extends Record<string, PlaygroundControl> = Record<string, never>> = WithProperties<C> | CanvasOnly;
 
-export function CanvasPlayground<const C extends Record<string, PlaygroundControl> = Record<string, never>>(props: CanvasPlaygroundProps<C>) {
+export function Playground<const C extends Record<string, PlaygroundControl> = Record<string, never>>(props: PlaygroundProps<C>) {
   const { title, description, actions, id, resizable = false, className, children } = props;
   const controls: Record<string, PlaygroundControl> = props.controls ?? {};
   const hasControls = Object.keys(controls).length > 0;
@@ -486,4 +486,4 @@ function CanvasItem({ caption, children, className }: CanvasItemProps) {
   );
 }
 
-CanvasPlayground.Item = CanvasItem;
+Playground.Item = CanvasItem;

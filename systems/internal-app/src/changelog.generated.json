@@ -2,8 +2,8 @@
   "system": "@slash-universe/internal-app",
   "version": "0.1.0",
   "unreleased": {
-    "next": "0.2.0",
-    "bump": "minor",
+    "next": "1.0.0",
+    "bump": "major",
     "changes": [
       {
         "bump": "minor",
@@ -89,7 +89,7 @@
       {
         "bump": "minor",
         "names": [
-          "Frame"
+          "Canvas frame"
         ],
         "text": "A new component for one page of a prototype on a canvas's board, with its label, its asleep, selected, awake and loading states, and its caption."
       },
@@ -151,9 +151,17 @@
         "text": "A new component that picks one of a few options in a form, all in view, under a legend."
       },
       {
+        "bump": "major",
+        "names": [
+          "Canvas toolbar",
+          "Playground"
+        ],
+        "text": "The canvas's components all start with Canvas, and the design system's own playground drops it. Toolbar is now CanvasToolbar, with CanvasToolbarTools, CanvasToolbarTool, CanvasToolbarSeparator and canvasToolbarStyles; CanvasPlayground is now Playground, with PlaygroundProps. Their pages moved to canvas-toolbar and playground; the old names stay as aliases, so earlier lines still lead to them."
+      },
+      {
         "bump": "minor",
         "names": [
-          "Frame"
+          "Canvas frame"
         ],
         "text": "The label takes buttons in a chip of their own at its right end, like a playing prototype's width, dark theme, Restart, Full screen and Stop; the label then spans the frame."
       },
@@ -168,7 +176,7 @@
       {
         "bump": "minor",
         "names": [
-          "Layers"
+          "Canvas layers"
         ],
         "text": "A new component for what's on a canvas's board, as a tree with one Tab stop: rows that zoom the board, carets that fold topics and flows, step numbers and counts."
       },
@@ -274,9 +282,9 @@
       {
         "bump": "minor",
         "names": [
-          "Frame"
+          "Canvas frame"
         ],
-        "text": "FrameFullScreen plays a frame's page over everything, filling the window at its real size, with its buttons and Exit in a small pill at the bottom. The caption's buttons sit in a chip like the label's, for a step's width, dark theme and Reset."
+        "text": "CanvasFrameFullScreen plays a frame's page over everything, filling the window at its real size, with its buttons and Exit in a small pill at the bottom. The caption's buttons sit in a chip like the label's, for a step's width, dark theme and Reset."
       },
       {
         "bump": "minor",

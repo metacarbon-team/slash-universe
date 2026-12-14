@@ -52,7 +52,12 @@ export function makeChangelog({ BASE, CHANGELOG_HREF, entries, GROUPS, hrefFor }
   // ---- Names to pages -----------------------------------------------------------------
 
   /** Entries a line can name: everything with a page, not tokens or themes (ds:check agrees). */
-  const byName = new Map(entries.filter((e) => e.kind !== "token" && e.kind !== "theme").map((e) => [e.name, e]));
+  // An entry's past names (metadata.aliases) lead to it too: lines written before a rename keep them.
+  const byName = new Map(
+    entries
+      .filter((e) => e.kind !== "token" && e.kind !== "theme")
+      .flatMap((e) => [e.name, ...(e.metadata?.aliases ?? [])].map((name) => [name, e] as const)),
+  );
   const groupOf = (e: Entry) => (Object.keys(GROUPS) as Group[]).find((g) => GROUPS[g].some((x) => x.id === e.id));
 
   /** An entry's page: the system's overview, its own page, or the page of the entry it's filed with. */
@@ -66,7 +71,10 @@ export function makeChangelog({ BASE, CHANGELOG_HREF, entries, GROUPS, hrefFor }
 
   /** Every changelog line that names an entry, newest first, with the release it's in. */
   function historyFor(entry: Entry) {
-    return RELEASES.flatMap((release) => release.changes.filter((c) => c.names.includes(entry.name)).map((change) => ({ release, change })));
+    const names = [entry.name, ...(entry.metadata?.aliases ?? [])];
+    return RELEASES.flatMap((release) =>
+      release.changes.filter((c) => c.names.some((n) => names.includes(n))).map((change) => ({ release, change })),
+    );
   }
 
   // ---- Parts --------------------------------------------------------------------------

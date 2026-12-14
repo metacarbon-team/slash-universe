@@ -102,4 +102,4 @@ entries:
       - to: color.divider.primary
     alternatives:
       - to: menu
-      - to: toolbar
+      - to: canvas-toolbar

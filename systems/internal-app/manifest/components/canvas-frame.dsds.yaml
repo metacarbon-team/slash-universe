@@ -3,8 +3,8 @@ schemaVersion: 0.23.1
 name: Internal app
 entries:
   - kind: component
-    id: frame
-    name: Frame
+    id: canvas-frame
+    name: Canvas frame
     description: One page of a prototype on a canvas's board, drawn small, with a label above it and a caption under it. Asleep it's a still picture; awake it runs and takes the pointer and the keys.
     metadata:
       status: { status: experimental }
@@ -17,10 +17,10 @@ entries:
         note: Taken out of the canvas board's own nodes (the Prototype and step frames, their chips and captions), after frames in Paper and Figma. Reviewers already pin comments to frames, so it keeps that name.
     sourceFiles:
       - platform: react
-        file: ../../src/components/frame.tsx
+        file: ../../src/components/canvas-frame.tsx
     imports:
       - platform: react
-        code: import { Frame, FrameCaption, FrameFullScreen, FrameLabel, FrameScreen } from "@slash-universe/internal-app";
+        code: import { CanvasFrame, CanvasFrameCaption, CanvasFrameFullScreen, CanvasFrameLabel, CanvasFrameScreen } from "@slash-universe/internal-app";
         package: "@slash-universe/internal-app"
     traits:
       - kind: enum
@@ -137,31 +137,31 @@ entries:
         for: all
         title: Anatomy
         items:
-          - term: Frame
+          - term: CanvasFrame
             definition: "Part. The column: label, screen and caption, 8px apart (`gap-2`). The board sets its width; 256px draws a 1280 by 800 page at a fifth."
-          - term: FrameLabel
+          - term: CanvasFrameLabel
             definition: "Part. 24px high, `rounded-sm`, `bg-primary`, `material-small`, 8px side padding, as wide as its content. A 12px icon in secondary, the title in `text-label-12-medium`, primary, and the count in `text-label-12`, tertiary, 6px apart."
           - term: label actions
-            definition: "Slot on FrameLabel. A chip of its own at the right end, 8px from the tag: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding, so xs Buttons and IconButtons fill its height. With it, the label spans the frame and the tag's title truncates first."
-          - term: FrameScreen
+            definition: "Slot on CanvasFrameLabel. A chip of its own at the right end, 8px from the tag: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding, so xs Buttons and IconButtons fill its height. With it, the label spans the frame and the tag's title truncates first."
+          - term: CanvasFrameScreen
             definition: "Part. 8 by 5, `rounded-sm`, `bg-primary`. Asleep, `material-small`; selected or awake, `material-medium material-info`."
           - term: page
             definition: "Rendered. The screen's children, clipped to its corners. A Skeleton fills it while loading."
           - term: overlay
-            definition: "Slot on FrameScreen. Over the page and not clipped, so a comment's popup can open past the edge. It lets the pointer through; what's in it takes the pointer back."
-          - term: FrameCaption
+            definition: "Slot on CanvasFrameScreen. Over the page and not clipped, so a comment's popup can open past the edge. It lets the pointer through; what's in it takes the pointer back."
+          - term: CanvasFrameCaption
             definition: "Part. A row under the screen, 6px gaps. The board sets its height: 16px for a step, 24px for a prototype with buttons."
           - term: index
-            definition: "Prop on FrameCaption. The step's number in `text-label-12-medium`, tertiary, tabular figures, in a 10px column. A filled 8px play mark in primary when the step is current."
+            definition: "Prop on CanvasFrameCaption. The step's number in `text-label-12-medium`, tertiary, tabular figures, in a 10px column. A filled 8px play mark in primary when the step is current."
           - term: dot
             definition: "Rendered when the caption is live. 6px, `bg-success-solid`."
           - term: title
             definition: "FrameCaption's children. `text-label-12`, secondary; medium and primary when current or live. Truncates."
           - term: meta
-            definition: "Slot on FrameCaption. `text-label-12`, tertiary. Takes the rest of the row and truncates."
+            definition: "Slot on CanvasFrameCaption. `text-label-12`, tertiary. Takes the rest of the row and truncates."
           - term: actions
-            definition: "Slot on FrameCaption. The same chip as the label's, at the end: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding. Taller than a step's 16px caption, it reaches into the space below."
-          - term: FrameFullScreen
+            definition: "Slot on CanvasFrameCaption. The same chip as the label's, at the end: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding. Taller than a step's 16px caption, it reaches into the space below."
+          - term: CanvasFrameFullScreen
             definition: "Part. Fixed over everything, `z-50`, `bg-primary`, fading in and out over `duration-base`. A modal: the page behind is inert. Its title is for screen readers only."
           - term: stage
             definition: "Rendered. The whole window. The page goes in it and fills it at its real size, so nothing of the app shows around it."
@@ -211,37 +211,37 @@ entries:
         title: React
         items:
           - level: must
-            statement: "Set the width on `Frame`, with `className` or `style`. `FrameScreen` fills it at 8 by 5; don't give it a height."
+            statement: "Set the width on `CanvasFrame`, with `className` or `style`. `CanvasFrameScreen` fills it at 8 by 5; don't give it a height."
           - level: must
-            statement: "Put the page, like an iframe, in `FrameScreen`'s children, and comment pins and their popups in `overlay`. Children are clipped to the corners; the overlay isn't, and lets the pointer through, so give what's in it `pointer-events-auto`."
+            statement: "Put the page, like an iframe, in `CanvasFrameScreen`'s children, and comment pins and their popups in `overlay`. Children are clipped to the corners; the overlay isn't, and lets the pointer through, so give what's in it `pointer-events-auto`."
           - level: must
             refines:
-              - to: frame#one-awake
+              - to: canvas-frame#one-awake
             statement: "Pass `awake` to the frame that runs and `selected` to the ones the select tool picked. Pass `loading` until the page is ready; the screen shows a Skeleton in place of its children."
           - level: must
-            statement: "Pass `index` from 1 to a step's `FrameCaption`, and `current` while the prototype is on it. A playing prototype's caption is `live`, with \"Playing\" as its children and the step it's on as `meta`."
+            statement: "Pass `index` from 1 to a step's `CanvasFrameCaption`, and `current` while the prototype is on it. A playing prototype's caption is `live`, with \"Playing\" as its children and the step it's on as `meta`."
           - level: must
             refines:
-              - to: frame#names
+              - to: canvas-frame#names
             statement: "Pass `currentLabel` when \"The prototype is on this step\" doesn't fit, and `label` to each IconButton in `actions`. A Button that shows a value, like a width of 1440, takes an `aria-label` that starts with what it is and keeps the value: \"Width 1440\"."
           - level: should
             refines:
-              - to: frame#frame-actions
-            statement: "Pass a frame's buttons to `FrameLabel`'s `actions` when it has a label: IconButtons at `size=\"xs\"`, and a Button at `size=\"xs\"`, `variant=\"ghost\"`, for a value that opens a menu. Pass `null` while there are none, and the label is a tag again."
+              - to: canvas-frame#frame-actions
+            statement: "Pass a frame's buttons to `CanvasFrameLabel`'s `actions` when it has a label: IconButtons at `size=\"xs\"`, and a Button at `size=\"xs\"`, `variant=\"ghost\"`, for a value that opens a menu. Pass `null` while there are none, and the label is a tag again."
           - level: should
             refines:
-              - to: frame#one-awake
-            statement: "Open `FrameFullScreen` with `open` and close it from `onOpenChange`, which also hears Escape. Put the frame awake on the canvas to sleep as it opens, so one page runs. Give it a `title` that names what's playing, and IconButtons at `size=\"sm\"` in `actions`; Exit is its own."
+              - to: canvas-frame#one-awake
+            statement: "Open `CanvasFrameFullScreen` with `open` and close it from `onOpenChange`, which also hears Escape. Put the frame awake on the canvas to sleep as it opens, so one page runs. Give it a `title` that names what's playing, and IconButtons at `size=\"sm\"` in `actions`; Exit is its own."
           - level: should
             refines:
-              - to: frame#full-screen-quiet
-            statement: "Let the page in `FrameFullScreen` fill it at its real size, like an iframe at `size-full`, unscaled: the window is its width."
+              - to: canvas-frame#full-screen-quiet
+            statement: "Let the page in `CanvasFrameFullScreen` fill it at its real size, like an iframe at `size-full`, unscaled: the window is its width."
           - level: should
             statement: "On a React Flow board, wrap the actions and the hover action in an element with `nodrag nopan`, and the screen of an awake frame in `nodrag nopan nowheel`, so the board doesn't pan or zoom under them. Stop the click on a play button, so the cover under it doesn't take it too."
           - level: should
             refines:
-              - to: frame#labels
-            statement: "Use `FrameLabel` on its own for a flow's label, with a `FlowArrow` icon and the step count as `meta`, like \"4 steps\"."
+              - to: canvas-frame#labels
+            statement: "Use `CanvasFrameLabel` on its own for a flow's label, with a `FlowArrow` icon and the step count as `meta`, like \"4 steps\"."
     uses:
       - to: skeleton
       - to: icon-button
