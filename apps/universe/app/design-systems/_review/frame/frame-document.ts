@@ -39,12 +39,14 @@ function iconNames(v, out) {
 
 const lookup = (name) =>
   name.startsWith("Icon.") ? icons[name.slice(5)] : name.split(".").reduce((o, k) => (o == null ? o : o[k]), system);
+const noIcon = () => null;
 const isElement = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.c === "string";
 
 function prop(v) {
   if (Array.isArray(v)) return v.map(prop);
   if (v && typeof v === "object") {
-    if (typeof v.$icon === "string") return icons[v.$icon];
+    // An icon that didn't load draws nothing, rather than handing a component an undefined type.
+    if (typeof v.$icon === "string") return icons[v.$icon] || noIcon;
     if (typeof v.$wait === "number") return () => new Promise((done) => setTimeout(done, v.$wait));
     if (v.$noop) return () => {};
     if (isElement(v)) return el(v);
