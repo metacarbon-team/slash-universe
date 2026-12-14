@@ -6,6 +6,20 @@
     "bump": "minor",
     "changes": [
       {
+        "bump": "patch",
+        "names": [
+          "Button"
+        ],
+        "text": "Carries its variant as data-variant, so a Button group can draw a line between solid fills."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Button group"
+        ],
+        "text": "Buttons joined into one control, like a split button or a set of related actions."
+      },
+      {
         "bump": "minor",
         "names": [
           "Collapsible"

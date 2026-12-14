@@ -55,6 +55,8 @@ action      Button (solid-cta · solid-neutral · solid-filter · solid-accent �
             filter that's on; loading, or return a promise from onClick)
             IconButton (any Button variant, ghost-neutral by default; sm md lg squares; label required,
             shows as a tooltip; tooltip={false} to drop it)
+            ButtonGroup (aria-label; fullWidth): buttons joined into one control, like a split button; same
+            variant and size on each, as its direct children, no cutoffLeft/cutoffRight
 display     Badge (type filled · outlined · counter; color neutral accent info success warning danger muted
             counter; size xs small md counter; radius; leftSlot rightSlot removable)
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;

@@ -176,6 +176,8 @@ const ButtonRoot = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
         aria-busy={busy || undefined}
         aria-pressed={variant === "solid-filter" && isSelected !== undefined ? Boolean(isSelected) : undefined}
         data-loading={busy || undefined}
+        // So a ButtonGroup can draw a line between solid fills, which have no edge of their own.
+        data-variant={variant ?? "solid-neutral"}
         onClick={handleClick}
         className={buttonStyles({ variant, size, isSelected, fullWidth, cutoffLeft, cutoffRight, className })}
         {...props}

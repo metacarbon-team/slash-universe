@@ -86,6 +86,9 @@ refs:
   - href: ./components/button.dsds.yaml
     rel: file
     role: component
+  - href: ./components/button-group.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/checkbox.dsds.yaml
     rel: file
     role: component

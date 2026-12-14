@@ -547,6 +547,52 @@ const COLLAPSIBLE: Canvas[] = [
   },
 ];
 
+const splitButton = (variant?: string, rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "ButtonGroup",
+    { "aria-label": variant === "solid-cta" ? "Approve" : "Export", ...rootProps },
+    variant === "solid-cta" ? h("Button", { variant }, h("Button.Icon", { icon: icon("Check") }), "Approve") : h("Button", { variant }, h("Button.Icon", { icon: icon("DownloadSimple") }), "Export CSV"),
+    h("IconButton", { icon: icon("CaretDown"), label: variant === "solid-cta" ? "More ways to approve" : "More export options", variant: variant ?? "solid-neutral", tooltip: false }),
+  );
+
+const BUTTON_GROUP: Canvas[] = [
+  {
+    id: "default",
+    title: "Split button and related actions",
+    description: "An action with a caret for related ones, and buttons for actions on the same thing. Hover one: its edge draws over its neighbour's. Tab moves from button to button.",
+    items: [
+      { caption: "split · solid-neutral", tree: splitButton("solid-neutral") },
+      {
+        caption: "related · solid-filter",
+        tree: h(
+          "ButtonGroup",
+          { "aria-label": "Statement period" },
+          h("IconButton", { icon: icon("CaretLeft"), label: "Previous month", variant: "solid-filter", tooltip: false }),
+          h("Button", { variant: "solid-filter" }, "November 2026"),
+          h("IconButton", { icon: icon("CaretRight"), label: "Next month", variant: "solid-filter", tooltip: false }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "variants",
+    title: "Solid fills and full width",
+    description: "CTA and destructive fills get a faint line between them; full width shares the space.",
+    items: [
+      { caption: "solid-cta", tree: splitButton("solid-cta") },
+      {
+        caption: "solid-destructive",
+        tree: h("ButtonGroup", { "aria-label": "Delete card" }, h("Button", { variant: "solid-destructive" }, "Delete card"), h("IconButton", { icon: icon("CaretDown"), label: "More ways to delete", variant: "solid-destructive", tooltip: false })),
+      },
+      {
+        caption: "fullWidth",
+        width: 320,
+        tree: h("ButtonGroup", { "aria-label": "Review", fullWidth: true }, h("Button", { variant: "solid-neutral" }, "Reject"), h("Button", { variant: "solid-neutral" }, "Approve")),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -561,6 +607,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "empty-state": EMPTY_STATE,
   breadcrumbs: BREADCRUMBS,
   collapsible: COLLAPSIBLE,
+  "button-group": BUTTON_GROUP,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -860,6 +907,30 @@ function CollapsiblePlayground({ version }: { version: string }) {
   );
 }
 
+const BUTTON_GROUP_CONTROLS = {
+  variant: control.enum(["solid-neutral", "solid-filter", "solid-cta", "solid-destructive"], { default: "solid-neutral", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  fullWidth: control.boolean(),
+};
+
+function ButtonGroupPlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; size: string; fullWidth: boolean }) => {
+    const size = p.size === "md" ? undefined : p.size;
+    const variant = p.variant === "solid-neutral" ? undefined : p.variant;
+    return h(
+      "ButtonGroup",
+      { "aria-label": "Export", fullWidth: p.fullWidth || undefined },
+      h("Button", { variant, size }, "Export CSV"),
+      h("IconButton", { icon: icon("CaretDown"), label: "More export options", variant: p.variant, size, tooltip: false }),
+    );
+  };
+  return (
+    <Playground title="Button group" controls={BUTTON_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Button group playground" items={[{ tree: tree(p), width: p.fullWidth ? 320 : undefined }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -874,6 +945,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "empty-state": EmptyStatePlayground,
   breadcrumbs: BreadcrumbsPlayground,
   collapsible: CollapsiblePlayground,
+  "button-group": ButtonGroupPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

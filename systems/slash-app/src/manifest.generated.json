@@ -1042,6 +1042,245 @@
       }
     },
     {
+      "path": "manifest/components/button-group.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: button-group\n    name: Button group\n    description: Buttons joined into one control, like a split button or a set of related actions. Each button keeps its variant and size; the group squares their inner corners and leaves one line between each two.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: action\n      aliases: [Split button]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the joined buttons in Slash's filter pills (a button cut off on the right, a divider, and a button cut\n          off on the left) and its Button's cutoff props, built from scratch. Drift: the group joins any buttons it holds,\n          so nobody sets cutoffs or places a divider by hand; edges overlap by a pixel, so the line between bordered\n          buttons is their own border, and the hovered or focused one draws over its neighbour; CTA and destructive\n          fills, which Slash gives no divider, get a faint line in their label's color; Button now carries its variant\n          as data-variant for this. Slash's ButtonGroupV2 is a different thing, a stacked list of options with a radio\n          or a checkbox each; that belongs to a radio group or checkbox cards, not here. A vertical group isn't here\n          yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button-group.tsx\n    imports:\n      - platform: react\n        code: import { ButtonGroup } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: split\n        name: Split button\n        description: An action and an Icon button with a caret that opens related ones.\n      - kind: boolean\n        traitType: variant\n        id: related\n        name: Related actions\n        description: Two or three buttons for actions on the same thing, like previous and next.\n      - kind: boolean\n        traitType: variant\n        id: solidFill\n        name: Solid fill\n        description: CTA or destructive buttons, which have no edge of their own; a faint line in the label's color sits between them.\n      - kind: boolean\n        traitType: variant\n        id: fullWidth\n        name: Full width\n        description: Stretches across its container, the buttons sharing the width.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The hovered button's edge draws over its neighbour's.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The focused button's ring draws over its neighbours.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Uses\n            items:\n              - { label: Split button, example: default }\n              - { label: Related actions, example: default }\n              - { label: Solid fill, example: variants }\n              - { label: Full width, example: variants }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Focus, example: default }\n          - label: Keyboard\n            items:\n              - { label: Tab moves from button to button, example: default }\n              - { label: Enter or Space presses one, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: group\n            definition: \"ButtonGroup: an inline row named with aria-label, with the role group.\"\n          - term: buttons\n            definition: Buttons or Icon buttons. The first keeps its start corners, the last its end corners; each after the first overlaps the one before by 1px.\n          - term: line\n            definition: Between bordered buttons, their border. Between CTA or destructive ones, a 1px line in the label's color at 25%.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: same-look\n            level: must\n            statement: Give every button in a group the same variant and size.\n          - level: should\n            statement: Use a split button when one action is the usual one and a few others are related, like Export CSV with Export PDF in its menu.\n          - level: should\n            statement: Join two or three buttons at most. More actions belong in a menu.\n          - level: should-not\n            statement: Join ghost or link buttons. They have no edge to join.\n          - level: should-not\n            statement: Use a group to pick one of several options. That's a segmented control.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button-group#same-look\n            statement: \"Write `<ButtonGroup aria-label=\\\"Export\\\"><Button variant=\\\"solid-neutral\\\">Export CSV</Button><IconButton icon={CaretDown} label=\\\"More export options\\\" variant=\\\"solid-neutral\\\" tooltip={false} /></ButtonGroup>`, with the same `variant` and `size` on every button.\"\n          - level: must\n            statement: \"Put the buttons directly inside the group, not in wrappers: the joins are on its children. A menu or tooltip trigger that renders the button is fine.\"\n          - level: should-not\n            statement: \"Set `cutoffLeft` or `cutoffRight` on buttons in a group; the group joins them.\"\n    uses:\n      - to: button\n      - to: icon-button\n      - to: color.border.neutral.normal.default\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "button-group",
+            "name": "Button group",
+            "description": "Buttons joined into one control, like a split button or a set of related actions. Each button keeps its variant and size; the group squares their inner corners and leaves one line between each two.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "action",
+              "aliases": [
+                "Split button"
+              ],
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows the joined buttons in Slash's filter pills (a button cut off on the right, a divider, and a button cut off on the left) and its Button's cutoff props, built from scratch. Drift: the group joins any buttons it holds, so nobody sets cutoffs or places a divider by hand; edges overlap by a pixel, so the line between bordered buttons is their own border, and the hovered or focused one draws over its neighbour; CTA and destructive fills, which Slash gives no divider, get a faint line in their label's color; Button now carries its variant as data-variant for this. Slash's ButtonGroupV2 is a different thing, a stacked list of options with a radio or a checkbox each; that belongs to a radio group or checkbox cards, not here. A vertical group isn't here yet."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/button-group.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { ButtonGroup } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "split",
+                "name": "Split button",
+                "description": "An action and an Icon button with a caret that opens related ones."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "related",
+                "name": "Related actions",
+                "description": "Two or three buttons for actions on the same thing, like previous and next."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "solidFill",
+                "name": "Solid fill",
+                "description": "CTA or destructive buttons, which have no edge of their own; a faint line in the label's color sits between them."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "fullWidth",
+                "name": "Full width",
+                "description": "Stretches across its container, the buttons sharing the width."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "hover",
+                "name": "Hover",
+                "description": "The hovered button's edge draws over its neighbour's."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The focused button's ring draws over its neighbours."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Uses",
+                    "items": [
+                      {
+                        "label": "Split button",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Related actions",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Solid fill",
+                        "example": "variants"
+                      },
+                      {
+                        "label": "Full width",
+                        "example": "variants"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hover",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Focus",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves from button to button",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Enter or Space presses one",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "group",
+                    "definition": "ButtonGroup: an inline row named with aria-label, with the role group."
+                  },
+                  {
+                    "term": "buttons",
+                    "definition": "Buttons or Icon buttons. The first keeps its start corners, the last its end corners; each after the first overlaps the one before by 1px."
+                  },
+                  {
+                    "term": "line",
+                    "definition": "Between bordered buttons, their border. Between CTA or destructive ones, a 1px line in the label's color at 25%."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "same-look",
+                    "level": "must",
+                    "statement": "Give every button in a group the same variant and size."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a split button when one action is the usual one and a few others are related, like Export CSV with Export PDF in its menu."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Join two or three buttons at most. More actions belong in a menu."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Join ghost or link buttons. They have no edge to join."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Use a group to pick one of several options. That's a segmented control."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "button-group#same-look"
+                      }
+                    ],
+                    "statement": "Write `<ButtonGroup aria-label=\"Export\"><Button variant=\"solid-neutral\">Export CSV</Button><IconButton icon={CaretDown} label=\"More export options\" variant=\"solid-neutral\" tooltip={false} /></ButtonGroup>`, with the same `variant` and `size` on every button."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Put the buttons directly inside the group, not in wrappers: the joins are on its children. A menu or tooltip trigger that renders the button is fine."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Set `cutoffLeft` or `cutoffRight` on buttons in a group; the group joins them."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "button"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "color.border.neutral.normal.default"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/button.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: button\n    name: Button\n    description: Starts an action. A variant (solid, ghost or link, in a family) and a size; icons go inside as Button.Icon, which takes its size from the button.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info\n          ghosts, glass, dropdown trigger, menu item, button group and unstyled buttons aren't here yet, nor the filter,\n          menu item and dropdown trigger sizes; an icon-only button is Icon button. Hover and pressed each take a color\n          token rather than an overlay. The CTA and destructive buttons keep their bevels.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/button.tsx\n    imports:\n      - platform: react\n        code: import { Button } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Solid, ghost or link, in a family.\n        values:\n          - id: solid-cta\n            description: The call to action, the one main action of a view, like Approve. Near-black with a bevel in light, gold in dark.\n          - id: solid-neutral\n            description: The default. A light, bordered button with a small shadow.\n          - id: solid-filter\n            description: A filter in a toolbar, with a stronger border. With isSelected, it shows it's on.\n          - id: solid-accent\n            description: A gold-tinted button for a brand moment.\n          - id: solid-destructive\n            description: Solid red with a bevel, for the last step of a delete or reject.\n          - id: solid-destructive-subtle\n            description: A red tint, for reject or remove among other actions.\n          - id: ghost-neutral\n            description: No fill until hovered. Quiet actions in rows and toolbars.\n          - id: ghost-accent\n            description: A ghost in gold.\n          - id: ghost-destructive\n            description: A ghost in red, tinted on hover.\n          - id: link-neutral\n            description: Text that underlines on hover, with no height or padding.\n          - id: link-accent\n            description: A gold link, like \"View the policy\".\n          - id: link-destructive\n            description: A red link.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The height, padding, text style and radius.\n        values:\n          - id: md\n            description: 32px, button medium, 6px corners. The default.\n          - id: sm\n            description: 24px, button small. Rows and dense toolbars.\n          - id: lg\n            description: 40px, button large, 8px corners. Next to a 40px input.\n          - id: xl\n            description: 48px. A hero action.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: Button.Icon, before or after the label. 14px in small, 16px in medium, 20px in large and extra large.\n      - kind: boolean\n        traitType: variant\n        id: isSelected\n        name: Selected\n        description: A filter that's on, or a neutral button that's picked, in gold.\n      - kind: boolean\n        traitType: variant\n        id: fullWidth\n        name: Full width\n        description: Fills its container, like in a narrow panel.\n      - kind: boolean\n        traitType: variant\n        id: cutoffLeft\n        name: Joined on the left\n        description: Square left corners and no left border, to join the button before it.\n      - kind: boolean\n        traitType: variant\n        id: cutoffRight\n        name: Joined on the right\n        description: Square right corners and no right border, to join the button after it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens, at once; leaving eases out over 100ms.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens, and a deeper bevel or shadow.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: Slash's 2px gold ring, 1px out.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens, no shadow, a not-allowed cursor.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: A spinner before the label, and clicks blocked. On by itself while a promise from onClick runs.\n    combos:\n      - subject: loading\n        level: must-not\n        items: [disabled]\n        note: A button is either working or unavailable, not both.\n      - subject: isSelected\n        level: should\n        items: [variant]\n        note: Selected is for solid-filter, solid-neutral and ghost-neutral.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a button supports. No examples or tests are linked yet.\n        items:\n          - label: Variants\n            items:\n              - { label: solid-cta }\n              - { label: solid-neutral }\n              - { label: solid-filter }\n              - { label: solid-accent }\n              - { label: solid-destructive }\n              - { label: solid-destructive-subtle }\n              - { label: ghost-neutral }\n              - { label: ghost-accent }\n              - { label: ghost-destructive }\n              - { label: link-neutral }\n              - { label: link-accent }\n              - { label: link-destructive }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n              - { label: xl }\n          - label: Options\n            items:\n              - { label: Icon }\n              - { label: Selected }\n              - { label: Full width }\n              - { label: Joined on the left }\n              - { label: Joined on the right }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: \"The button: its height, radius, fill, border and shadow come from the size and variant.\"\n          - term: icon\n            definition: \"Optional. `Button.Icon icon={Check}`, sized by the button.\"\n          - term: label\n            definition: A verb, in sentence case. The size's button text style.\n          - term: spinner\n            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-cta\n            level: must\n            statement: Use one solid CTA per view, for its main action.\n          - level: should\n            statement: Label with the result, like \"Approve\" or \"Reject request\", not \"OK\" or \"Submit\".\n          - level: should\n            statement: Put the main action last in a group, at the end of a row or a panel's footer.\n          - level: must-not\n            statement: Use a destructive variant for something that can be undone.\n          - level: should\n            statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.\n          - level: may\n            statement: Use small in table rows and dense toolbars, large next to a 40px input.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: button#one-cta\n            statement: \"Import `Button` from `@slash-universe/slash-app`. Pass `variant` and `size`; `className` is for layout only, like `ml-auto`, never colors, heights or text styles.\"\n          - level: must\n            statement: \"Put icons in as `<Button.Icon icon={Check} />`, with the Phosphor component, not an element and not sized.\"\n          - level: should\n            statement: \"Return a promise from `onClick` for an action that takes time; the button shows its spinner until it settles, so it can't run twice.\"\n    uses:\n      - to: color.bg.button.cta.default\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: shadow.cta.neutral.default\n      - to: shadow.sm\n      - to: typography.button.medium\n      - to: radius.sm\n      - to: color.focus\n      - to: icons\n",
       "doc": {
@@ -16119,7 +16358,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -16257,6 +16496,11 @@
           },
           {
             "href": "./components/button.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/button-group.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
