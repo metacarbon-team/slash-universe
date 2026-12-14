@@ -327,6 +327,44 @@ const DIALOG: Canvas[] = [
   { id: "confirm", title: "Confirm", description: "An alert dialog at 400px, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 320, items: [{ caption: "alert · sm", tree: dialog({ alert: true, size: "sm", title: "Delete this card?" }) }] },
 ];
 
+// Each button adds its toast; one provider, so they stack.
+const toastTrigger = (label: string, toast: Record<string, PropValue>) => h("Toast.Trigger", { toast }, h("Button", { variant: "solid-neutral" }, label));
+const toasts = (...triggers: Tree[]) => h("Toast.Provider", null, h("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 } }, ...triggers));
+
+const TOAST: Canvas[] = [
+  {
+    id: "types",
+    title: "Types",
+    description: "Click a few: they stack, newest in front, and fan out on hover. Each closes after 5 seconds.",
+    minHeight: 280,
+    items: [
+      {
+        tree: toasts(
+          toastTrigger("neutral", { title: "Link copied" }),
+          toastTrigger("success", { type: "success", title: "Card frozen", description: "Maya Chen's card ending 4242" }),
+          toastTrigger("info", { type: "info", title: "Syncing with QuickBooks", description: "New bills show up in a few minutes." }),
+          toastTrigger("warning", { type: "warning", title: "Request sent", description: "It's over the card's monthly limit. An admin approves it next." }),
+          toastTrigger("danger", { type: "danger", title: "Payment declined", description: "Figma invoice INV-2291" }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "action",
+    title: "With an action",
+    description: "An action, like Undo, before the close button. Clicking it closes the toast.",
+    minHeight: 240,
+    items: [{ tree: toasts(toastTrigger("Archive bill", { title: "Bill archived", description: "Figma invoice INV-2291", actionProps: { children: "Undo" } })) }],
+  },
+  {
+    id: "loading",
+    title: "Loading",
+    description: "A spinner while something runs. promise() shows it, then success or an error in danger's look.",
+    minHeight: 240,
+    items: [{ tree: toasts(toastTrigger("Pay Figma", { type: "loading", title: "Paying Figma…", timeout: 3000 })) }],
+  },
+];
+
 const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
   h(
     "Checkbox.Root",
@@ -413,6 +451,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   table: TABLE,
   drawer: DRAWER,
   dialog: DIALOG,
+  toast: TOAST,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -636,6 +675,30 @@ function DialogPlayground({ version }: { version: string }) {
   );
 }
 
+const TOAST_CONTROLS = {
+  type: control.enum(["neutral", "success", "info", "warning", "danger", "loading"], { default: "success" }),
+  title: control.text("Card frozen", { label: "Title" }),
+  description: control.text("Maya Chen's card ending 4242", { label: "Description" }),
+  action: control.text("", { label: "Action" }),
+};
+
+function ToastPlayground({ version }: { version: string }) {
+  const tree = (p: { type: string; title: string; description: string; action: string }) =>
+    toasts(
+      toastTrigger("Show the toast", {
+        type: p.type === "neutral" ? undefined : p.type,
+        title: p.title,
+        description: p.description || undefined,
+        actionProps: p.action ? { children: p.action } : undefined,
+      }),
+    );
+  return (
+    <Playground title="Toast" controls={TOAST_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Toast playground" items={[{ tree: tree(p) }]} minHeight={240} />}
+    </Playground>
+  );
+}
+
 const CHECKBOX_CONTROLS = {
   label: control.text("Email me when a request needs approval", { label: "Label" }),
   description: control.text("", { label: "Description" }),
@@ -669,6 +732,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   table: TablePlayground,
   drawer: DrawerPlayground,
   dialog: DialogPlayground,
+  toast: ToastPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

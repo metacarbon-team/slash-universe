@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: toast
+    name: Toast
+    description: A short message about something that just happened, like "Card frozen", in the bottom right corner. A white card in a thin frame tinted by its type, with a status icon, a title, a line under it and an action. It closes by itself after five seconds; several stack, newest in front.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Toast and its confirmation toast in its UI kit, built from scratch on Base UI's Toast, with
+          the stacking from Base UI's own example. Drift: one look, the confirmation toast's, where Slash's lets each
+          toast render anything; the tinted frame is the type's prominent fill, where Slash's is a 40% gradient of its
+          bold colors; the description is neutral normal under a prominent title, where Slash's are both prominent; the
+          close button sits in the row, level with the title, where Slash's floats in the middle of the right edge; an
+          action button and promise() are new; it closes after 5 seconds, not 3, so there's time for the action, and
+          shows 3 at once, not 100. Moving out of an open drawer's way isn't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/toast.tsx
+    imports:
+      - platform: react
+        code: import { Toast, useToast } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: type
+        name: Type
+        description: "The toast's `type`, in toast.add(). The frame and the icon take its color."
+        values:
+          - id: neutral
+            description: Left out. Something done that needs no color, like a link copied.
+          - id: success
+            description: Something worked, like a payment sent.
+          - id: info
+            description: Something to know, like a sync that started.
+          - id: warning
+            description: Something worked, with a catch, like a card near its limit.
+          - id: danger
+            description: Something failed, like a payment declined. promise()'s error looks the same.
+          - id: loading
+            description: Something still running, with a spinner; promise() sets it, then success or error.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: A line under the title, like what it was about.
+      - kind: boolean
+        traitType: variant
+        id: action
+        name: Action
+        description: "A small ghost button before the close button, from `actionProps`, like Undo. Clicking it closes the toast."
+      - kind: boolean
+        traitType: state
+        id: stacked
+        name: Stacked
+        description: Several at once, newest in front, the rest peeking out above it; hovering fans them out.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Types
+            items:
+              - { label: neutral, example: types }
+              - { label: success, example: types }
+              - { label: info, example: types }
+              - { label: warning, example: types }
+              - { label: danger, example: types }
+              - { label: loading, example: loading }
+          - label: Parts
+            items:
+              - { label: Description, example: types }
+              - { label: Action, example: action }
+          - label: States
+            items:
+              - { label: Stacked, example: types }
+              - { label: Closes by itself after 5 seconds, example: types }
+          - label: Keyboard
+            items:
+              - { label: F6 moves focus to the toasts }
+              - { label: Tab moves through a toast's action and close button }
+              - { label: Escape closes the focused toast }
+          - label: Errors
+            items:
+              - { label: "A promise that rejects shows the error toast, in danger's look" }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: provider
+            definition: "Toast.Provider: once around the app; renders the stack in the bottom right corner, 24px in, 364px wide."
+          - term: frame
+            definition: "2px of the type's color, a border, 10px corners, the medium shadow."
+          - term: card
+            definition: "White, 8px corners, the small shadow, 8px padding."
+          - term: icon
+            definition: "A filled status icon at 20px in the type's color; a spinner while loading."
+          - term: text
+            definition: "The title in body medium, prominent; the description in body regular, normal."
+          - term: actions
+            definition: "The action, a small ghost button, then the close button, level with the title."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: after-an-action
+            level: should
+            statement: Confirm what someone just did, like approving a request or freezing a card, in a few words.
+          - level: should
+            statement: Pick the type by what happened. Leave it neutral when there's no state to tell.
+          - level: must-not
+            statement: Put something people must read or decide in a toast. It goes away by itself; use a Dialog.
+          - level: should
+            statement: Offer Undo as the action after something that can be undone, like archiving a bill.
+          - level: should
+            statement: Write the title as what happened, in the past tense, like "Card frozen", not "Success".
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: toast#after-an-action
+            statement: "Wrap the app once in `<Toast.Provider>`. In a component inside it, `const toast = useToast()`, then `toast.add({ type: \"success\", title: \"Card frozen\", description: \"Maya Chen's card ending 4242\" })` once the action is done."
+          - level: should
+            statement: "For an action that takes a while, `toast.promise(pay(), { loading: \"Paying Figma…\", success: \"Figma is paid\", error: \"Couldn't pay Figma\" })`."
+          - level: should
+            statement: "Give an action with `actionProps: { children: \"Undo\", onClick: restore }`."
+          - level: may
+            statement: "For a toast with no logic of its own, wrap the button: `<Toast.Trigger toast={{ title: \"Link copied\" }}><Button>Copy link</Button></Toast.Trigger>`."
+    uses:
+      - to: button
+      - to: icon-button
+      - to: dialog
+      - to: shadow.md
+      - to: shadow.sm
+      - to: radius.lg
+      - to: radius.md
+      - to: space.unit

@@ -70,6 +70,8 @@ overlay     Drawer.Root (placement right · left; open) / Trigger / Container / 
             Header / Title / Description / Body / Footer / Close; a side panel for one record
             Dialog.Root (alert; open) / Trigger / Popup (size md 480 · sm 400) / Header / Title / Description /
             Body / Footer / Close; a short task in the middle; alert for what can't be undone
+            Toast.Provider (limit, timeout) once around the app, then useToast().add({ type success · info ·
+            warning · danger, title, description, actionProps }) or .promise(); Toast.Trigger toast={…} wraps a button
 helpers     cn() and tv() for a prototype's own pieces
 ```
 

@@ -95,6 +95,9 @@ refs:
   - href: ./components/dialog.dsds.yaml
     rel: file
     role: component
+  - href: ./components/toast.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/select.dsds.yaml
     rel: file
     role: component
