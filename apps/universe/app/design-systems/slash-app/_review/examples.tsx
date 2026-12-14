@@ -345,6 +345,105 @@ const POPOVER: Canvas[] = [
   },
 ];
 
+const menuActions = () => [
+  h("Menu.Item", { icon: icon("PencilSimple"), shortcut: "E" }, "Rename"),
+  h("Menu.Item", { icon: icon("Copy"), shortcut: "D" }, "Duplicate"),
+  h(
+    "Menu.Submenu",
+    null,
+    h("Menu.SubmenuTrigger", { icon: icon("FolderSimple") }, "Move to"),
+    h("Menu.Popup", null, h("Menu.Item", null, "Operations"), h("Menu.Item", null, "Travel"), h("Menu.Item", null, "Marketing")),
+  ),
+  h("Menu.Item", { icon: icon("Snowflake"), disabled: true }, "Freeze card"),
+  h("Menu.Separator"),
+  h("Menu.Item", { icon: icon("Trash"), destructive: true }, "Delete card"),
+];
+
+const MENU: Canvas[] = [
+  {
+    id: "actions",
+    title: "Actions",
+    description: "Icons and shortcuts, a submenu, a disabled item, and a destructive one last. Open it and use the arrow keys; Right opens the submenu.",
+    minHeight: 300,
+    items: [
+      { caption: "icon button", tree: h("Menu.Root", null, h("Menu.Trigger", null, h("IconButton", { icon: icon("DotsThree"), label: "More actions", variant: "solid-neutral" })), h("Menu.Popup", null, ...menuActions())) },
+      { caption: "button", tree: h("Menu.Root", null, h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))), h("Menu.Popup", null, ...menuActions())) },
+    ],
+  },
+  {
+    id: "choices",
+    title: "Checkbox and radio items",
+    description: "Columns turn on and off and the menu stays open; a sort picks one and closes it.",
+    minHeight: 240,
+    items: [
+      {
+        caption: "checkbox items",
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("Columns") }), "Columns")),
+          h(
+            "Menu.Popup",
+            null,
+            h("Menu.CheckboxItem", { defaultChecked: true, disabled: true }, "Merchant"),
+            h("Menu.CheckboxItem", { defaultChecked: true }, "Amount"),
+            h("Menu.CheckboxItem", { defaultChecked: true }, "Card"),
+            h("Menu.CheckboxItem", null, "Category"),
+            h("Menu.CheckboxItem", null, "Receipt"),
+          ),
+        ),
+      },
+      {
+        caption: "radio items",
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("SortDescending") }), "Sort")),
+          h(
+            "Menu.Popup",
+            null,
+            h(
+              "Menu.RadioGroup",
+              { defaultValue: "newest" },
+              h("Menu.RadioItem", { value: "newest" }, "Newest first"),
+              h("Menu.RadioItem", { value: "oldest" }, "Oldest first"),
+              h("Menu.RadioItem", { value: "amount" }, "Largest amount"),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "groups",
+    title: "Groups and links",
+    description: "Items under a label, a separator between groups, and links that go to another page.",
+    minHeight: 300,
+    items: [
+      {
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "ghost-neutral" }, "Acme Inc.", h("Button.Icon", { icon: icon("CaretUpDown") }))),
+          h(
+            "Menu.Popup",
+            null,
+            h("Menu.Group", null, h("Menu.GroupLabel", null, "Entities"), h("Menu.Item", null, "Acme Inc."), h("Menu.Item", null, "Acme Europe Ltd."), h("Menu.Item", null, "Acme Labs LLC")),
+            h("Menu.Separator"),
+            h(
+              "Menu.Group",
+              null,
+              h("Menu.GroupLabel", null, "Help"),
+              h("Menu.LinkItem", { href: "#docs", icon: icon("BookOpen") }, "Docs"),
+              h("Menu.LinkItem", { href: "#status", icon: icon("Pulse") }, "System status"),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
 const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
   h(
     "Checkbox.Root",
@@ -431,6 +530,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   table: TABLE,
   panel: PANEL,
   popover: POPOVER,
+  menu: MENU,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -683,6 +783,39 @@ function PopoverPlayground({ version }: { version: string }) {
   );
 }
 
+const MENU_CONTROLS = {
+  align: control.enum(["start", "center", "end"], { default: "start" }),
+  icons: control.boolean({ default: true, label: "Icons" }),
+  shortcuts: control.boolean({ default: true, label: "Shortcuts" }),
+  submenu: control.boolean({ default: true, label: "Submenu" }),
+  destructive: control.boolean({ default: true, label: "Destructive item" }),
+};
+
+function MenuPlayground({ version }: { version: string }) {
+  const tree = (p: { align: string; icons: boolean; shortcuts: boolean; submenu: boolean; destructive: boolean }) =>
+    h(
+      "Menu.Root",
+      null,
+      h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))),
+      h(
+        "Menu.Popup",
+        p.align === "start" ? null : { align: p.align },
+        h("Menu.Item", { icon: p.icons ? icon("PencilSimple") : undefined, shortcut: p.shortcuts ? "E" : undefined }, "Rename"),
+        h("Menu.Item", { icon: p.icons ? icon("Copy") : undefined, shortcut: p.shortcuts ? "D" : undefined }, "Duplicate"),
+        p.submenu
+          ? h("Menu.Submenu", null, h("Menu.SubmenuTrigger", { icon: p.icons ? icon("FolderSimple") : undefined }, "Move to"), h("Menu.Popup", null, h("Menu.Item", null, "Operations"), h("Menu.Item", null, "Travel")))
+          : null,
+        p.destructive ? h("Menu.Separator") : null,
+        p.destructive ? h("Menu.Item", { icon: p.icons ? icon("Trash") : undefined, destructive: true }, "Delete card") : null,
+      ),
+    );
+  return (
+    <Playground title="Menu" controls={MENU_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Menu playground" items={[{ tree: tree(p) }]} minHeight={260} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -694,6 +827,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   table: TablePlayground,
   panel: PanelPlayground,
   popover: PopoverPlayground,
+  menu: MenuPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

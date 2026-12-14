@@ -70,6 +70,9 @@ overlay     Panel.Root (placement right · left · center; open) / Trigger / Con
             Header / Title / Description / Body / Footer / Close
             Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md
             lg content · arrow) / Title / Description / Close; content to read, not a list of actions
+            Menu.Root / Trigger (one element child) / Popup (side · align) / Item (icon={PencilSimple} shortcut="⌘E"
+            destructive disabled) / LinkItem (href) / CheckboxItem (checked, stays open) / RadioGroup (value) /
+            RadioItem / Group / GroupLabel / Separator / Submenu (SubmenuTrigger + its own Popup); actions, not content
 helpers     cn() and tv() for a prototype's own pieces
 ```
 

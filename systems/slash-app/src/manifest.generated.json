@@ -1791,6 +1791,378 @@
       }
     },
     {
+      "path": "manifest/components/menu.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: menu\n    name: Menu\n    description: A list of actions or choices that opens from a button, like a row's more actions or a table's columns. Items take an icon and a shortcut; checkbox items turn on and off, radio items pick one, and a submenu opens beside its item.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's MenuV2 and ListItemV2 in its UI kit, built from scratch on Base UI's Menu. Drift: one\n          Menu.Popup part takes the portal, the positioner and the popup, where Slash's has Portal, Positioner, Popup\n          and Content to combine; items take `icon` and `shortcut` props, so every row lines up the same way, where\n          Slash's rows are laid out by hand; rows are the shared list row, so menus, selects and comboboxes match\n          (8px vertical padding, where Slash's menu has 6px and its select 8px); the popup opens at the trigger's\n          start and is at least 160px wide; radio items show the gold check at the end, as Select does, where Slash's\n          show a radio button at the start; a destructive item is a prop, with the danger wash for its highlight in\n          place of Slash's raw red; a submenu lines its first item up with its trigger. Slash's menubar, header,\n          footer, loading and empty parts, its size variants (all three were the same) and its gradient wrapper\n          aren't here; a list to search belongs in a Combobox.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/menu.tsx\n    imports:\n      - platform: react\n        code: import { Menu } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Item icon\n        description: A 16px Phosphor icon before an item's label, in the normal neutral.\n      - kind: boolean\n        traitType: variant\n        id: shortcut\n        name: Shortcut\n        description: The keys that do the same, at the end of an item, caption regular, subtle.\n      - kind: boolean\n        traitType: variant\n        id: destructive\n        name: Destructive item\n        description: Red text and icon, and a red wash when highlighted, for deleting or revoking. Last, after a separator.\n      - kind: boolean\n        traitType: variant\n        id: link\n        name: Link item\n        description: Menu.LinkItem, an item that goes somewhere, rendered as a link.\n      - kind: boolean\n        traitType: variant\n        id: checkbox\n        name: Checkbox items\n        description: Menu.CheckboxItem turns on and off, with Checkbox's box before the label. The menu stays open, so several can change.\n      - kind: boolean\n        traitType: variant\n        id: radio\n        name: Radio items\n        description: Menu.RadioItem in a Menu.RadioGroup picks one, with a gold check at the end on the picked one. Picking closes the menu.\n      - kind: boolean\n        traitType: variant\n        id: groups\n        name: Groups\n        description: Menu.Group with a Menu.GroupLabel, and a Menu.Separator between groups.\n      - kind: boolean\n        traitType: variant\n        id: submenu\n        name: Submenu\n        description: Menu.Submenu holds a Menu.SubmenuTrigger, with a caret at the end, and its own Menu.Popup, beside it.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Fades and scales in from the trigger over 150ms.\n      - kind: boolean\n        traitType: state\n        id: highlighted\n        name: Highlighted item\n        description: The item under the pointer or the arrow keys takes the hover wash; a submenu's trigger keeps it while the submenu is open.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled item\n        description: At half opacity, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Items\n            items:\n              - { label: Item icon, example: actions }\n              - { label: Shortcut, example: actions }\n              - { label: Destructive item, example: actions }\n              - { label: Link item, example: groups }\n              - { label: Checkbox items, example: choices }\n              - { label: Radio items, example: choices }\n          - label: Structure\n            items:\n              - { label: Groups, example: groups }\n              - { label: Submenu, example: actions }\n          - label: States\n            items:\n              - { label: Open, example: actions }\n              - { label: Highlighted item, example: actions }\n              - { label: Disabled item, example: actions }\n          - label: Keyboard\n            items:\n              - { label: \"Enter, Space or Down on the trigger opens it on the first item\", example: actions }\n              - { label: \"Up and Down move between items, disabled ones included\", example: actions }\n              - { label: Home and End go to the first and last item, example: actions }\n              - { label: \"Typing a letter goes to the next item that starts with it\", example: groups }\n              - { label: \"Right opens a submenu, Left closes it\", example: actions }\n              - { label: \"Enter or Space picks; a radio item closes the menu, a checkbox item keeps it open\", example: choices }\n              - { label: \"Escape closes it and puts focus back on the trigger\", example: actions }\n          - label: Errors\n            items:\n              - { label: \"None; an action that fails says so where it happened\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: trigger\n            definition: \"Menu.Trigger: renders its one child, a Button or an IconButton, as the control that opens it.\"\n          - term: popup\n            definition: \"Menu.Popup: the floating surface, a neutral border, 8px corners, the large shadow, 4px padding, at least as wide as the trigger and 160px.\"\n          - term: item\n            definition: \"Menu.Item: the shared list row, body regular, 6px corners; an icon, the label, a shortcut.\"\n          - term: checkbox item\n            definition: \"Menu.CheckboxItem: a 14px box before the label, gold with a check while on.\"\n          - term: radio item\n            definition: \"Menu.RadioItem: a 12px slot at the end with the gold check on the picked one.\"\n          - term: group label\n            definition: \"Menu.GroupLabel: caption medium, normal.\"\n          - term: separator\n            definition: \"Menu.Separator: a 1px muted line, 8px in from the sides.\"\n          - term: submenu\n            definition: \"Menu.Submenu: a Menu.SubmenuTrigger with a 14px caret, and a Menu.Popup beside it.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: actions-not-content\n            level: should\n            statement: Use a menu for actions on something, or a few settings to switch. For content to read, use a Popover; to pick from a long list, a Combobox.\n          - level: should\n            statement: Keep a menu under ten items. Group related ones under a label and split groups with a separator.\n          - level: should\n            statement: Put a destructive item last, after a separator.\n          - level: should\n            statement: Show a shortcut only when the keys work on the page.\n          - level: should-not\n            statement: Nest submenus more than one level deep.\n          - level: must\n            statement: Name an IconButton trigger with its label, like \"More actions\".\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: menu#actions-not-content\n            statement: \"Write `<Menu.Root><Menu.Trigger><IconButton icon={DotsThree} label=\\\"More actions\\\" /></Menu.Trigger><Menu.Popup>…</Menu.Popup></Menu.Root>`. Pass the trigger as Menu.Trigger's only child.\"\n          - level: must\n            statement: \"Pass icons by component, `icon={PencilSimple}`, and shortcuts as text, `shortcut=\\\"⌘E\\\"`. Run an action from the item's `onClick`.\"\n          - level: should\n            statement: \"For a pick-one setting, wrap Menu.RadioItems in `<Menu.RadioGroup value={sort} onValueChange={setSort}>`. For settings that each turn on and off, give each Menu.CheckboxItem `checked` and `onCheckedChange`.\"\n          - level: should\n            statement: \"For a submenu, put `<Menu.SubmenuTrigger>` and a `<Menu.Popup>` inside `<Menu.Submenu>`; the popup opens beside it on its own.\"\n          - level: should\n            statement: \"Use `Menu.LinkItem` with `href` for an item that goes to another page, so it opens like a link.\"\n    uses:\n      - to: button\n      - to: icon-button\n      - to: checkbox\n      - to: color.bg.interactive.neutral.normal.hover\n      - to: color.bg.danger.subtle.hover\n      - to: color.content.danger.normal.default\n      - to: color.content.accent.normal.default\n      - to: color.bg.neutral.muted.default\n      - to: shadow.lg\n      - to: radius.md\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "menu",
+            "name": "Menu",
+            "description": "A list of actions or choices that opens from a button, like a row's more actions or a table's columns. Items take an icon and a shortcut; checkbox items turn on and off, radio items pick one, and a submenu opens beside its item.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "overlay",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's MenuV2 and ListItemV2 in its UI kit, built from scratch on Base UI's Menu. Drift: one Menu.Popup part takes the portal, the positioner and the popup, where Slash's has Portal, Positioner, Popup and Content to combine; items take `icon` and `shortcut` props, so every row lines up the same way, where Slash's rows are laid out by hand; rows are the shared list row, so menus, selects and comboboxes match (8px vertical padding, where Slash's menu has 6px and its select 8px); the popup opens at the trigger's start and is at least 160px wide; radio items show the gold check at the end, as Select does, where Slash's show a radio button at the start; a destructive item is a prop, with the danger wash for its highlight in place of Slash's raw red; a submenu lines its first item up with its trigger. Slash's menubar, header, footer, loading and empty parts, its size variants (all three were the same) and its gradient wrapper aren't here; a list to search belongs in a Combobox."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/menu.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Menu } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Item icon",
+                "description": "A 16px Phosphor icon before an item's label, in the normal neutral."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "shortcut",
+                "name": "Shortcut",
+                "description": "The keys that do the same, at the end of an item, caption regular, subtle."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "destructive",
+                "name": "Destructive item",
+                "description": "Red text and icon, and a red wash when highlighted, for deleting or revoking. Last, after a separator."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "link",
+                "name": "Link item",
+                "description": "Menu.LinkItem, an item that goes somewhere, rendered as a link."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "checkbox",
+                "name": "Checkbox items",
+                "description": "Menu.CheckboxItem turns on and off, with Checkbox's box before the label. The menu stays open, so several can change."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "radio",
+                "name": "Radio items",
+                "description": "Menu.RadioItem in a Menu.RadioGroup picks one, with a gold check at the end on the picked one. Picking closes the menu."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "groups",
+                "name": "Groups",
+                "description": "Menu.Group with a Menu.GroupLabel, and a Menu.Separator between groups."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "submenu",
+                "name": "Submenu",
+                "description": "Menu.Submenu holds a Menu.SubmenuTrigger, with a caret at the end, and its own Menu.Popup, beside it."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "Fades and scales in from the trigger over 150ms."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "highlighted",
+                "name": "Highlighted item",
+                "description": "The item under the pointer or the arrow keys takes the hover wash; a submenu's trigger keeps it while the submenu is open."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "disabled",
+                "name": "Disabled item",
+                "description": "At half opacity, and does nothing when picked. The arrow keys still reach it, so screen readers announce it."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Items",
+                    "items": [
+                      {
+                        "label": "Item icon",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Shortcut",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Destructive item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Link item",
+                        "example": "groups"
+                      },
+                      {
+                        "label": "Checkbox items",
+                        "example": "choices"
+                      },
+                      {
+                        "label": "Radio items",
+                        "example": "choices"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Structure",
+                    "items": [
+                      {
+                        "label": "Groups",
+                        "example": "groups"
+                      },
+                      {
+                        "label": "Submenu",
+                        "example": "actions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Highlighted item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Disabled item",
+                        "example": "actions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Enter, Space or Down on the trigger opens it on the first item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Up and Down move between items, disabled ones included",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Home and End go to the first and last item",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Typing a letter goes to the next item that starts with it",
+                        "example": "groups"
+                      },
+                      {
+                        "label": "Right opens a submenu, Left closes it",
+                        "example": "actions"
+                      },
+                      {
+                        "label": "Enter or Space picks; a radio item closes the menu, a checkbox item keeps it open",
+                        "example": "choices"
+                      },
+                      {
+                        "label": "Escape closes it and puts focus back on the trigger",
+                        "example": "actions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None; an action that fails says so where it happened",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "trigger",
+                    "definition": "Menu.Trigger: renders its one child, a Button or an IconButton, as the control that opens it."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "Menu.Popup: the floating surface, a neutral border, 8px corners, the large shadow, 4px padding, at least as wide as the trigger and 160px."
+                  },
+                  {
+                    "term": "item",
+                    "definition": "Menu.Item: the shared list row, body regular, 6px corners; an icon, the label, a shortcut."
+                  },
+                  {
+                    "term": "checkbox item",
+                    "definition": "Menu.CheckboxItem: a 14px box before the label, gold with a check while on."
+                  },
+                  {
+                    "term": "radio item",
+                    "definition": "Menu.RadioItem: a 12px slot at the end with the gold check on the picked one."
+                  },
+                  {
+                    "term": "group label",
+                    "definition": "Menu.GroupLabel: caption medium, normal."
+                  },
+                  {
+                    "term": "separator",
+                    "definition": "Menu.Separator: a 1px muted line, 8px in from the sides."
+                  },
+                  {
+                    "term": "submenu",
+                    "definition": "Menu.Submenu: a Menu.SubmenuTrigger with a 14px caret, and a Menu.Popup beside it."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "actions-not-content",
+                    "level": "should",
+                    "statement": "Use a menu for actions on something, or a few settings to switch. For content to read, use a Popover; to pick from a long list, a Combobox."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep a menu under ten items. Group related ones under a label and split groups with a separator."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put a destructive item last, after a separator."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Show a shortcut only when the keys work on the page."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Nest submenus more than one level deep."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Name an IconButton trigger with its label, like \"More actions\".",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "menu#actions-not-content"
+                      }
+                    ],
+                    "statement": "Write `<Menu.Root><Menu.Trigger><IconButton icon={DotsThree} label=\"More actions\" /></Menu.Trigger><Menu.Popup>…</Menu.Popup></Menu.Root>`. Pass the trigger as Menu.Trigger's only child."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Pass icons by component, `icon={PencilSimple}`, and shortcuts as text, `shortcut=\"⌘E\"`. Run an action from the item's `onClick`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a pick-one setting, wrap Menu.RadioItems in `<Menu.RadioGroup value={sort} onValueChange={setSort}>`. For settings that each turn on and off, give each Menu.CheckboxItem `checked` and `onCheckedChange`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a submenu, put `<Menu.SubmenuTrigger>` and a `<Menu.Popup>` inside `<Menu.Submenu>`; the popup opens beside it on its own."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use `Menu.LinkItem` with `href` for an item that goes to another page, so it opens like a link."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "button"
+              },
+              {
+                "to": "icon-button"
+              },
+              {
+                "to": "checkbox"
+              },
+              {
+                "to": "color.bg.interactive.neutral.normal.hover"
+              },
+              {
+                "to": "color.bg.danger.subtle.hover"
+              },
+              {
+                "to": "color.content.danger.normal.default"
+              },
+              {
+                "to": "color.content.accent.normal.default"
+              },
+              {
+                "to": "color.bg.neutral.muted.default"
+              },
+              {
+                "to": "shadow.lg"
+              },
+              {
+                "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/panel.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: panel\n    name: Panel\n    description: A side panel over the page, like a request's details beside a list. A 400px card slides in from the right over a blurred blanket, with a header, a body that scrolls, and a footer of actions; a close button floats beside it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's side panel in its screens and UI kit, built from scratch on Base UI's Dialog. Drift: Title and\n          Description are parts of their own, for screen readers; the close button is a solid neutral Icon button with a\n          \"Close\" tooltip, where Slash's is glass with \"Esc\"; the top, bottom and full-page placements, a panel without\n          its header and footer, and room for toasts aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/panel.tsx\n    imports:\n      - platform: react\n        code: import { Panel } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: placement\n        name: Placement\n        description: Where it opens, set on Panel.Root.\n        values:\n          - id: right\n            description: From the right edge, 8px in. The default, for a record's details.\n          - id: left\n            description: From the left edge.\n          - id: center\n            description: In the middle, like a dialog.\n      - kind: boolean\n        traitType: variant\n        id: xclose\n        name: Close button\n        description: Panel.XClose, floating beside the card. Put it before Panel.Content.\n      - kind: boolean\n        traitType: variant\n        id: fixed\n        name: Fixed header and footer\n        description: On by default; the header and footer stay while the body scrolls.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Slides and fades in over 200ms, the blanket fading with it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Placements\n            items:\n              - { label: right }\n              - { label: left }\n              - { label: center }\n          - label: Parts\n            items:\n              - { label: Close button }\n              - { label: Fixed header and footer }\n          - label: States\n            items:\n              - { label: Open }\n          - label: Keyboard\n            items:\n              - { label: Escape closes }\n              - { label: Focus moves in on open and stays inside }\n              - { label: Focus goes back to the row on close }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Panel.Root: open state, and the placement. Panel.Trigger opens it.\"\n          - term: container\n            definition: \"Panel.Container: the portal, the blurred blanket and the placement.\"\n          - term: card\n            definition: \"Panel.Content: 400px, neutral subtle, a border, 12px corners, the large shadow.\"\n          - term: header\n            definition: \"Panel.Header with Panel.Title and Panel.Description, on Slash's dotted gradient, a rule under it.\"\n          - term: body\n            definition: \"Panel.Body: the record, 12px side padding.\"\n          - term: footer\n            definition: \"Panel.Footer: the actions at the end, the main one last. Panel.Close wraps one that closes.\"\n          - term: close button\n            definition: \"Panel.XClose: beside the card.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-record\n            level: should\n            statement: Show one record in a panel, opened from its row, and keep the list beside it.\n          - level: must\n            statement: Give every panel a title.\n            tags: [accessibility]\n          - level: should\n            statement: Put the decision in the footer, like Reject then Approve, and close the panel once it's made.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: panel#one-record\n            statement: \"Control it from the open record: `<Panel.Root open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>`, then `<Panel.Container><Panel.XClose /><Panel.Content>` with Header (and a Panel.Title), Body and Footer.\"\n          - level: should\n            statement: \"Wrap a footer button that only closes in `<Panel.Close>`; run the main action from its own onClick and close when it's done.\"\n    uses:\n      - to: icon-button\n      - to: color.bg.blanket\n      - to: color.bg.neutral.subtle.default\n      - to: shadow.lg\n      - to: radius.xl\n      - to: space.unit\n",
       "doc": {
@@ -15372,7 +15744,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15515,6 +15887,11 @@
           },
           {
             "href": "./components/input.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/menu.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

@@ -21,6 +21,13 @@
         "text": "Slash's named spacing (p-general-*, gap-list-item-*, p-content-normal, px-panel, px-page) is dropped for Tailwind's 4px step. Panels use px-3 and pages px-6, the same 12px and 24px."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Menu"
+        ],
+        "text": "A list of actions or choices from a button, with icons, shortcuts, destructive, link, checkbox and radio items, groups and a submenu."
+      },
+      {
         "bump": "patch",
         "names": [
           "Slash app"
