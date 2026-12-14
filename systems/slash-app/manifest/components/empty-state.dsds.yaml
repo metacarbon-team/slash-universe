@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: empty-state
+    name: Empty state
+    description: What a list, table or panel shows when there's nothing in it, and what to do next. An icon in Slash's illustrated box, a title, a description and actions, centred; in a table's body, a row across every column.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's table empty state in its screens (TableView's simple empty content) and its Illustration icon,
+          built from scratch. Drift: it's one component with a table variant, where Slash wraps the table's version
+          around a separate illustration; the illustrated boxes are flat fills from the color tokens, where Slash's are
+          radial gradients with no tokens; the fading grid of dots is one SVG pattern instead of 900 dots in random
+          shades, and shows outside a table only; Actions is new; the gap between title and description is 6px, as in
+          Slash. Slash's Mask, in the same Fallback folder, is a loading shimmer, not an empty state, and isn't here;
+          the illustration's tilted pair of icons and its accent, success and danger colors aren't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/empty-state.tsx
+    imports:
+      - platform: react
+        code: import { EmptyState } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: Where it sits, set on EmptyState.Root.
+        values:
+          - id: default
+            description: In a panel, a card or a page. 48px above and below, the icon on a fading grid of dots.
+          - id: table
+            description: A row in a Table.Body, across every column. At least 280px tall, the icon alone.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: EmptyState.Icon, an icon for what's missing in Slash's illustrated box.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: EmptyState.Description, why it's empty or what fills it.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: EmptyState.Actions, one or two buttons that fill it.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Variants
+            items:
+              - { label: default, example: default }
+              - { label: table, example: in-a-table }
+          - label: Parts
+            items:
+              - { label: Icon, example: default }
+              - { label: Description, example: default }
+              - { label: Actions, example: default }
+              - { label: Title alone, example: in-a-table }
+          - label: Keyboard
+            items:
+              - { label: Tab to the actions, example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "EmptyState.Root: centred, 24px at the sides; 48px above and below by default, at least 280px tall in a table."
+          - term: icon
+            definition: "EmptyState.Icon: a 24px icon in a white box with 6px corners and 8px padding, inside a neutral prominent box with 10px corners and 6px padding, each with a small shadow. Outside a table, on a 150 by 120 grid of dots that fades from the middle. 16px above the title."
+          - term: title
+            definition: "EmptyState.Title: title medium, neutral prominent."
+          - term: description
+            definition: "EmptyState.Description: body regular, neutral normal, 6px under the title, at most 360px wide."
+          - term: actions
+            definition: "EmptyState.Actions: Buttons 8px apart, 16px under the text."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: say-whats-empty
+            level: should
+            statement: Say what's empty plainly, like No bills yet, then how it fills up.
+          - level: should
+            statement: Offer the action that fills it when the person can take it, like Upload a bill. Leave it out when they can't.
+          - level: should
+            statement: Give filters that match nothing their own message, like No transactions match these filters, with an action that clears them.
+          - level: should
+            statement: Pick an icon for the thing that's missing, like a receipt for bills or a credit card for cards.
+          - level: should-not
+            statement: Show an empty state while the data is loading. Show it only once there's nothing to show.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "In a table, render it as the body's only child: `<Table.Body><EmptyState.Root variant=\"table\" colSpan={columns}>…</EmptyState.Root></Table.Body>`, with `colSpan` set to the number of header cells."
+          - level: should
+            refines:
+              - to: empty-state#say-whats-empty
+            statement: "Write `<EmptyState.Icon icon={Receipt} />`, then EmptyState.Title and EmptyState.Description, then EmptyState.Actions with `variant=\"solid-cta\"` on the one action that fills it."
+          - level: should
+            statement: "Use Table.Empty only for a line of text in a table; use EmptyState for an icon or an action."
+    uses:
+      - to: button
+      - to: table
+      - to: color.bg.neutral.prominent.default
+      - to: typography.title.medium
+      - to: typography.body.regular
+      - to: radius.lg
+      - to: shadow.sm

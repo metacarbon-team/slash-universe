@@ -20,6 +20,27 @@
         "text": "Pick one of two to five options that change a view, in three sizes, with icons or icons alone."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Button"
+        ],
+        "text": "Carries its variant as data-variant, so a Button group can draw a line between solid fills."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Button group"
+        ],
+        "text": "Buttons joined into one control, like a split button or a set of related actions."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Collapsible"
+        ],
+        "text": "A section that opens and closes under a full-width trigger with a caret, on Base UI's Collapsible."
+      },
+      {
         "bump": "minor",
         "names": [
           "Combobox"
@@ -84,6 +105,27 @@
           "Select"
         ],
         "text": "Tag is now Badge, Internal app's name for the same thing. Select's rows use the system's shared list styles, which menus and comboboxes reuse."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Alert"
+        ],
+        "text": "A message in the page about the page or a part of it, in a tone, with an icon, a title, actions and a dismiss button."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Breadcrumbs"
+        ],
+        "text": "Where a page sits, as links back up, with an icon box on the first crumb; a page title is a trail of one."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Empty state"
+        ],
+        "text": "What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant."
       },
       {
         "bump": "minor",

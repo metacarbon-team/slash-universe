@@ -824,6 +824,228 @@ const SEGMENTED_CONTROL: Canvas[] = [
   },
 ];
 
+const ALERT_TEXT: Record<string, [string, string]> = {
+  neutral: ["Statements are ready", "November's statement for the operating account is ready to download."],
+  info: ["Transfers take a day", "ACH transfers sent after 4pm ET arrive the next business day."],
+  success: ["Bank connected", "Chase ••4821 is connected; balances update every hour."],
+  warning: ["Receipts are missing", "3 transactions over $75 need a receipt by Friday."],
+  danger: ["The card was declined", "Figma charged $14,250.00, over the card's limit of $10,000.00."],
+};
+
+const alert = (tone: string, opts: { title?: boolean; icon?: boolean; actions?: boolean; dismiss?: boolean; layout?: string } = {}) =>
+  h(
+    "Alert.Root",
+    { tone: tone === "neutral" ? undefined : tone, layout: opts.layout },
+    opts.icon === false ? null : h("Alert.Icon"),
+    opts.title === false ? null : h("Alert.Title", null, ALERT_TEXT[tone][0]),
+    h("Alert.Description", null, ALERT_TEXT[tone][1]),
+    opts.actions ? h("Alert.Actions", null, h("Button", { size: "sm", variant: "solid-neutral" }, tone === "warning" ? "Upload receipts" : "Raise the limit")) : null,
+    opts.dismiss ? h("Alert.Dismiss") : null,
+  );
+
+const ALERT: Canvas[] = [
+  {
+    id: "tones",
+    title: "Tones",
+    description: "Neutral for a note; info, success, warning and danger for a state. The icon follows the tone.",
+    items: ["neutral", "info", "success", "warning", "danger"].map((tone) => ({ caption: tone, width: 460, tree: alert(tone) })),
+  },
+  {
+    id: "parts",
+    title: "Description alone",
+    description: "Without a title the description sits beside the icon; without an icon it starts at the edge.",
+    items: [
+      { caption: "Icon · Description", width: 460, tree: alert("info", { title: false }) },
+      { caption: "Description", width: 460, tree: alert("neutral", { title: false, icon: false }) },
+    ],
+  },
+  {
+    id: "actions",
+    title: "Actions and dismiss",
+    description: "Small buttons at the end of a row, or under the text in a column. The X hides the alert; Tab reaches the buttons.",
+    items: [
+      { caption: "row · Actions · Dismiss", width: 520, tree: alert("warning", { actions: true, dismiss: true }) },
+      { caption: "column", width: 420, tree: alert("danger", { actions: true, dismiss: true, layout: "column" }) },
+    ],
+  },
+];
+
+const emptyState = (opts: { variant?: string; colSpan?: number; description?: boolean; actions?: boolean } = {}) =>
+  h(
+    "EmptyState.Root",
+    { variant: opts.variant, colSpan: opts.colSpan },
+    h("EmptyState.Icon", { icon: icon("Receipt") }),
+    h("EmptyState.Title", null, "No bills yet"),
+    opts.description === false ? null : h("EmptyState.Description", null, "Forward invoices to bills@slash.com, or upload them, and they show up here to pay."),
+    opts.actions === false
+      ? null
+      : h("EmptyState.Actions", null, h("Button", { variant: "solid-neutral" }, "Import from QuickBooks"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("UploadSimple") }), "Upload a bill")),
+  );
+
+const EMPTY_STATE: Canvas[] = [
+  {
+    id: "default",
+    title: "In a panel or a page",
+    description: "The icon on a fading grid of dots, what's empty, how it fills up, and the action that fills it. Tab to the buttons.",
+    layout: "fill",
+    items: [{ tree: emptyState() }],
+  },
+  {
+    id: "in-a-table",
+    title: "In a table",
+    description: "A row across every column, at least 280px tall under the header. Here with a title alone.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "Table.Root",
+          { "aria-label": "Bills" },
+          h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", null, "Status"), h("Table.HeaderCell", { align: "end" }, "Amount")),
+          h(
+            "Table.Body",
+            null,
+            h("EmptyState.Root", { variant: "table", colSpan: 4 }, h("EmptyState.Icon", { icon: icon("MagnifyingGlass") }), h("EmptyState.Title", null, "No bills match these filters")),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const breadcrumbs = (rootProps: Record<string, PropValue> = {}, names = ["Cards", "Card groups", "Marketing"], withIcon = true) =>
+  h(
+    "Breadcrumbs.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    ...names.map((name, i) =>
+      h(
+        "Breadcrumbs.Item",
+        i === names.length - 1 ? null : i === 0 ? { href: "#cards" } : { onClick: noop() },
+        i === 0 && withIcon ? h("Breadcrumbs.Icon", { icon: icon("CreditCard") }) : null,
+        name,
+      ),
+    ),
+  );
+
+const BREADCRUMBS: Canvas[] = [
+  {
+    id: "default",
+    title: "Trail",
+    description: "The section with its icon, a link back up, and the page you're on, darker and not a link. Tab to the links.",
+    items: [{ caption: "md", tree: breadcrumbs() }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Small in a row of body text, like a panel's header; large as a big page title.",
+    items: [
+      { caption: "sm", tree: breadcrumbs({ size: "sm" }) },
+      { caption: "lg", tree: breadcrumbs({ size: "lg" }) },
+    ],
+  },
+  {
+    id: "page-title",
+    title: "Page title",
+    description: "One crumb with an icon box: the title of a page, as Slash's page headers show it.",
+    items: [
+      { caption: "Cards", tree: breadcrumbs({}, ["Cards"]) },
+      { caption: "Bill pay", tree: h("Breadcrumbs.Root", null, h("Breadcrumbs.Item", null, h("Breadcrumbs.Icon", { icon: icon("Invoice") }), "Bill pay")) },
+    ],
+  },
+  {
+    id: "truncated",
+    title: "Truncated",
+    description: "In a narrow space, earlier crumbs give up their room first and end in an ellipsis.",
+    items: [{ caption: "320px", width: 320, tree: h("div", { style: { width: 320 } }, breadcrumbs({}, ["Accounts", "Operating account for Northwind Labs", "Statement for November 2026"], false)) }],
+  },
+];
+
+const SPEND_CONTROLS = [
+  ["Monthly limit", "$10,000.00"],
+  ["Per transaction", "$2,500.00"],
+  ["Merchant categories", "Software, Advertising"],
+] as const;
+
+const collapsible = (rootProps: Record<string, PropValue> = {}, triggerProps: Record<string, PropValue> = {}) =>
+  h(
+    "Collapsible.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h("Collapsible.Trigger", Object.keys(triggerProps).length ? triggerProps : null, "Spend controls"),
+    h(
+      "Collapsible.Panel",
+      { className: "flex flex-col gap-2 px-2" },
+      ...SPEND_CONTROLS.map(([label, value]) =>
+        h("div", { className: "flex justify-between gap-4" }, h("span", { className: "typography-body-regular text-neutral-subtle-default" }, label), h("span", { className: "typography-body-regular text-neutral-prominent-default" }, value)),
+      ),
+    ),
+  );
+
+const COLLAPSIBLE: Canvas[] = [
+  {
+    id: "default",
+    title: "Closed",
+    description: "A ghost trigger at full width, the caret pointing back at its label. Click it, or Tab to it and press Enter or Space.",
+    minHeight: 200,
+    items: [{ caption: "ghost-neutral", width: 320, tree: collapsible() }],
+  },
+  {
+    id: "variants",
+    title: "Open, solid and disabled",
+    description: "Open, the caret turns down and the panel shows; a solid trigger where it needs an edge; disabled, it can't open.",
+    minHeight: 200,
+    items: [
+      { caption: "open", width: 320, tree: collapsible({ defaultOpen: true }) },
+      { caption: "solid-neutral", width: 320, tree: collapsible({}, { variant: "solid-neutral" }) },
+      { caption: "disabled", width: 320, tree: collapsible({ disabled: true }) },
+    ],
+  },
+];
+
+const splitButton = (variant?: string, rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "ButtonGroup",
+    { "aria-label": variant === "solid-cta" ? "Approve" : "Export", ...rootProps },
+    variant === "solid-cta" ? h("Button", { variant }, h("Button.Icon", { icon: icon("Check") }), "Approve") : h("Button", { variant }, h("Button.Icon", { icon: icon("DownloadSimple") }), "Export CSV"),
+    h("IconButton", { icon: icon("CaretDown"), label: variant === "solid-cta" ? "More ways to approve" : "More export options", variant: variant ?? "solid-neutral", tooltip: false }),
+  );
+
+const BUTTON_GROUP: Canvas[] = [
+  {
+    id: "default",
+    title: "Split button and related actions",
+    description: "An action with a caret for related ones, and buttons for actions on the same thing. Hover one: its edge draws over its neighbour's. Tab moves from button to button.",
+    items: [
+      { caption: "split · solid-neutral", tree: splitButton("solid-neutral") },
+      {
+        caption: "related · solid-filter",
+        tree: h(
+          "ButtonGroup",
+          { "aria-label": "Statement period" },
+          h("IconButton", { icon: icon("CaretLeft"), label: "Previous month", variant: "solid-filter", tooltip: false }),
+          h("Button", { variant: "solid-filter" }, "November 2026"),
+          h("IconButton", { icon: icon("CaretRight"), label: "Next month", variant: "solid-filter", tooltip: false }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "variants",
+    title: "Solid fills and full width",
+    description: "CTA and destructive fills get a faint line between them; full width shares the space.",
+    items: [
+      { caption: "solid-cta", tree: splitButton("solid-cta") },
+      {
+        caption: "solid-destructive",
+        tree: h("ButtonGroup", { "aria-label": "Delete card" }, h("Button", { variant: "solid-destructive" }, "Delete card"), h("IconButton", { icon: icon("CaretDown"), label: "More ways to delete", variant: "solid-destructive", tooltip: false })),
+      },
+      {
+        caption: "fullWidth",
+        width: 320,
+        tree: h("ButtonGroup", { "aria-label": "Review", fullWidth: true }, h("Button", { variant: "solid-neutral" }, "Reject"), h("Button", { variant: "solid-neutral" }, "Approve")),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
   checkbox: CHECKBOX,
@@ -841,6 +1063,11 @@ const EXAMPLES: Record<string, Canvas[]> = {
   popover: POPOVER,
   menu: MENU,
   combobox: COMBOBOX,
+  alert: ALERT,
+  "empty-state": EMPTY_STATE,
+  breadcrumbs: BREADCRUMBS,
+  collapsible: COLLAPSIBLE,
+  "button-group": BUTTON_GROUP,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -1235,6 +1462,100 @@ function ComboboxPlayground({ version }: { version: string }) {
   );
 }
 
+const ALERT_CONTROLS = {
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"], { default: "warning", as: "select" }),
+  layout: control.enum(["row", "column"], { default: "row" }),
+  icon: control.boolean({ default: true, label: "Alert.Icon" }),
+  title: control.boolean({ default: true, label: "Alert.Title" }),
+  actions: control.boolean({ label: "Alert.Actions" }),
+  dismiss: control.boolean({ label: "Alert.Dismiss" }),
+};
+
+function AlertPlayground({ version }: { version: string }) {
+  const tree = (p: { tone: string; layout: string; icon: boolean; title: boolean; actions: boolean; dismiss: boolean }) =>
+    alert(p.tone, { layout: p.layout === "row" ? undefined : p.layout, icon: p.icon, title: p.title, actions: p.actions, dismiss: p.dismiss });
+  return (
+    <Playground title="Alert" controls={ALERT_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Alert playground" items={[{ tree: tree(p), width: 480 }]} />}
+    </Playground>
+  );
+}
+
+const EMPTY_STATE_CONTROLS = {
+  variant: control.enum(["default", "table"], { default: "default" }),
+  description: control.boolean({ default: true, label: "EmptyState.Description" }),
+  actions: control.boolean({ default: true, label: "EmptyState.Actions" }),
+};
+
+function EmptyStatePlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; description: boolean; actions: boolean }) => {
+    const state = emptyState({ variant: p.variant === "default" ? undefined : p.variant, colSpan: p.variant === "table" ? 3 : undefined, description: p.description, actions: p.actions });
+    return p.variant === "table"
+      ? h("Table.Root", { "aria-label": "Bills" }, h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", { align: "end" }, "Amount")), h("Table.Body", null, state))
+      : state;
+  };
+  return (
+    <Playground title="Empty state" controls={EMPTY_STATE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Empty state playground" items={[{ tree: tree(p) }]} layout="fill" />}
+    </Playground>
+  );
+}
+
+const BREADCRUMBS_CONTROLS = {
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  crumbs: control.enum(["1", "2", "3"], { default: "3", label: "Crumbs" }),
+  icon: control.boolean({ default: true, label: "Breadcrumbs.Icon" }),
+};
+
+function BreadcrumbsPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; crumbs: string; icon: boolean }) =>
+    breadcrumbs({ size: p.size === "md" ? undefined : p.size }, ["Cards", "Card groups", "Marketing"].slice(0, Number(p.crumbs)), p.icon);
+  return (
+    <Playground title="Breadcrumbs" controls={BREADCRUMBS_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Breadcrumbs playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const COLLAPSIBLE_CONTROLS = {
+  variant: control.enum(["ghost-neutral", "solid-neutral"], { default: "ghost-neutral" }),
+  disabled: control.boolean(),
+};
+
+function CollapsiblePlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; disabled: boolean }) =>
+    collapsible({ disabled: p.disabled || undefined },{ variant: p.variant === "ghost-neutral" ? undefined : p.variant });
+  return (
+    <Playground title="Collapsible" controls={COLLAPSIBLE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Collapsible playground" items={[{ tree: tree(p), width: 320 }]} minHeight={200} />}
+    </Playground>
+  );
+}
+
+const BUTTON_GROUP_CONTROLS = {
+  variant: control.enum(["solid-neutral", "solid-filter", "solid-cta", "solid-destructive"], { default: "solid-neutral", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  fullWidth: control.boolean(),
+};
+
+function ButtonGroupPlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; size: string; fullWidth: boolean }) => {
+    const size = p.size === "md" ? undefined : p.size;
+    const variant = p.variant === "solid-neutral" ? undefined : p.variant;
+    return h(
+      "ButtonGroup",
+      { "aria-label": "Export", fullWidth: p.fullWidth || undefined },
+      h("Button", { variant, size }, "Export CSV"),
+      h("IconButton", { icon: icon("CaretDown"), label: "More export options", variant: p.variant, size, tooltip: false }),
+    );
+  };
+  return (
+    <Playground title="Button group" controls={BUTTON_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Button group playground" items={[{ tree: tree(p), width: p.fullWidth ? 320 : undefined }]} />}
+    </Playground>
+  );
+}
+
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
   checkbox: CheckboxPlayground,
@@ -1252,6 +1573,11 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   popover: PopoverPlayground,
   menu: MenuPlayground,
   combobox: ComboboxPlayground,
+  alert: AlertPlayground,
+  "empty-state": EmptyStatePlayground,
+  breadcrumbs: BreadcrumbsPlayground,
+  collapsible: CollapsiblePlayground,
+  "button-group": ButtonGroupPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

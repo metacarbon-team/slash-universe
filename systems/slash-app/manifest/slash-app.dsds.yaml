@@ -77,13 +77,28 @@ refs:
   - href: ./foundations/icons.dsds.yaml
     rel: file
     role: foundation
+  - href: ./components/alert.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/breadcrumbs.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/button.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/button-group.dsds.yaml
     rel: file
     role: component
   - href: ./components/checkbox.dsds.yaml
     rel: file
     role: component
   - href: ./components/combobox.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/collapsible.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/empty-state.dsds.yaml
     rel: file
     role: component
   - href: ./components/icon-button.dsds.yaml

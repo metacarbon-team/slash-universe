@@ -12,10 +12,15 @@ import { SlashExamples, SlashPlayground } from "./examples";
 // module, and this is read on the server.
 // One id a line, so adding a component never touches another's line.
 const PLAYGROUNDS = new Set([
+  "alert",
   "badge",
+  "breadcrumbs",
   "button",
+  "button-group",
   "checkbox",
+  "collapsible",
   "combobox",
+  "empty-state",
   "icon-button",
   "input",
   "menu",

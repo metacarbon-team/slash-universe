@@ -55,10 +55,19 @@ action      Button (solid-cta · solid-neutral · solid-filter · solid-accent �
             filter that's on; loading, or return a promise from onClick)
             IconButton (any Button variant, ghost-neutral by default; sm md lg squares; label required,
             shows as a tooltip; tooltip={false} to drop it)
+            ButtonGroup (aria-label; fullWidth): buttons joined into one control, like a split button; same
+            variant and size on each, as its direct children, no cutoffLeft/cutoffRight
 display     Badge (type filled · outlined · counter; color neutral accent info success warning danger muted
             counter; size xs small md counter; radius; leftSlot rightSlot removable)
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
             Row onClick + selected; Cell align="end" numeric for amounts)
+            Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
+            its own caret) / Panel (className lays out the content)
+feedback    Alert.Root (tone neutral · info · success · warning · danger; layout row · column) / Icon (the tone's
+            icon unless icon=) / Title / Description / Actions (small Buttons) / Dismiss (hides it); role="alert"
+            only when it appears after an action
+            EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
+            Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
             Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /
@@ -77,6 +86,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             SegmentedControl.Root (aria-label, value or defaultValue, onValueChange, size sm · md · lg, fullWidth) /
             Item (value, icon, label for an icon alone); switches a view, never a form's choice; one is always on
 navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
+            Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
+            page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon
 overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
             Header / Title / Description / Body / Footer / Close
             Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md

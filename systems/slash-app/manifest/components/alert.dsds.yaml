@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: alert
+    name: Alert
+    description: A message in the page about the page or a part of it, like a frozen card or a sync that failed. It stays until what it's about changes. Neutral, or a tone when the message is a state, with an icon, a title, a description, actions and a dismiss button.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      aliases: [Info card]
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Info card in its UI kit, built from scratch. Drift: it's called Alert, as in Internal app; the
+          parts place themselves on a grid, so the title and description need no wrapper; the title is body medium in
+          the tone's prominent text, where Slash's is body regular in the tone's subtle text, lighter than the
+          description under it; the icon lines up with the first line instead of centring on the whole card; Slash's
+          link buttons in the tone's color are small Buttons in Alert.Actions, since Button has no warning, info or
+          success links; Alert.Dismiss is new, and hides the alert; the column layout puts the actions under the text
+          instead of stacking the icon above it.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/alert.tsx
+    imports:
+      - platform: react
+        code: import { Alert } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: The fill, border and text color, set on Alert.Root. Neutral unless the message is a state.
+        values:
+          - id: neutral
+            description: The default. A note with no state.
+          - id: info
+            description: Something to know before going on.
+          - id: success
+            description: Something is done.
+          - id: warning
+            description: Something may go wrong, or needs doing.
+          - id: danger
+            description: Something went wrong.
+      - kind: enum
+        traitType: variant
+        id: layout
+        name: Layout
+        description: Where the actions go, set on Alert.Root.
+        values:
+          - id: row
+            description: The default. Actions at the end, centred down the side.
+          - id: column
+            description: Actions under the text, for a message longer than a line.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: Alert.Icon, 16px, before the text. The tone's icon unless you pass one.
+      - kind: boolean
+        traitType: variant
+        id: title
+        name: Title
+        description: Alert.Title, a few words in medium, with the description under it.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: Alert.Description, the message, in one or two sentences.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: Alert.Actions, one or two small buttons that fix or explain it.
+      - kind: boolean
+        traitType: variant
+        id: dismiss
+        name: Dismiss
+        description: Alert.Dismiss, an X at the end that hides the alert.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Tones
+            items:
+              - { label: neutral, example: tones }
+              - { label: info, example: tones }
+              - { label: success, example: tones }
+              - { label: warning, example: tones }
+              - { label: danger, example: tones }
+          - label: Layouts
+            items:
+              - { label: row, example: actions }
+              - { label: column, example: actions }
+          - label: Parts
+            items:
+              - { label: Icon, example: tones }
+              - { label: Title, example: tones }
+              - { label: Description, example: parts }
+              - { label: Actions, example: actions }
+              - { label: Dismiss, example: actions }
+          - label: Keyboard
+            items:
+              - { label: "Tab to the actions, then the dismiss button", example: actions }
+              - { label: Enter or Space presses them, example: actions }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Alert.Root: 12px padding, 8px corners, a 1px border and a small shadow, in the tone's subtle fill and border."
+          - term: icon
+            definition: "Alert.Icon: 16px, in a slot as tall as a line, so it lines up with the first line. The tone's normal text color."
+          - term: title
+            definition: "Alert.Title: body medium, the tone's prominent text."
+          - term: description
+            definition: "Alert.Description: body regular, the tone's normal text, 4px under the title."
+          - term: actions
+            definition: "Alert.Actions: small Buttons, 8px apart. At the end in a row, 12px under the text in a column."
+          - term: dismiss
+            definition: "Alert.Dismiss: a 24px ghost Icon button with an X, named Dismiss, at the end."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: tone-is-state
+            level: must
+            statement: Use neutral unless the message is a state. Info is something to know, success is done, warning may go wrong, danger went wrong.
+          - level: should
+            statement: Say what happened and what to do about it, in one or two sentences, the point first.
+          - level: should
+            statement: Put it at the top of what it's about, a page, a panel or a form.
+          - level: should-not
+            statement: Show more than one alert in the same place. Combine them, or show the one that matters most.
+          - level: must-not
+            statement: Let people dismiss an alert that has to stay until its cause is fixed, like a failed bank sync.
+          - level: should
+            statement: Add one or two actions that fix or explain it, like Upload receipts or Reconnect.
+          - level: must
+            statement: Announce an alert that appears after something the person did. One that's there when the page loads isn't announced.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: alert#tone-is-state
+            statement: "Set `tone` on Alert.Root from the state, and use `<Alert.Icon />` with no icon, so the icon says the same. Never color an alert with `className`."
+          - level: should
+            statement: "Put buttons in Alert.Actions as `<Button size=\"sm\" variant=\"solid-neutral\">…</Button>`, or `link-neutral` for a quiet one. Pass `layout=\"column\"` when the description runs past a line."
+          - level: should
+            statement: "`<Alert.Dismiss />` hides the alert on its own; pass `onClick` to remember it was dismissed."
+          - level: must
+            statement: "When the alert appears after an action, give Alert.Root `role=\"alert\"` for warning or danger and `role=\"status\"` otherwise. Leave the role off for one that's there on load."
+            tags: [accessibility]
+    uses:
+      - to: button
+      - to: icon-button
+      - to: color.bg.warning.subtle.default
+      - to: color.content.warning.normal.default
+      - to: typography.body.medium
+      - to: typography.body.regular
+      - to: radius.md
+      - to: shadow.sm
