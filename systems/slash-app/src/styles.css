@@ -12,7 +12,7 @@
 /* dark: follows data-theme="dark" on any ancestor, not the OS setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Slash's dotted gradient, behind a panel's header and the sidebar: a 4px dot grid that fades into
+/* Slash's dotted gradient, behind a drawer's header and the sidebar: a 4px dot grid that fades into
    the subtle surface. The wash over the dots is white at 60% in light, 80% in dark. */
 :root {
   --dots-wash: var(--background-color-overlay-normal-dim);

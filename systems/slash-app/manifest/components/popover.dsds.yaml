@@ -151,12 +151,12 @@ entries:
         items:
           - id: content-not-actions
             level: should
-            statement: Use a popover for something to read or a quick input next to what it's about. For a list of actions, use a Menu; for a task of its own, a Panel.
+            statement: Use a popover for something to read or a quick input next to what it's about. For a list of actions, use a Menu; for a task of its own, a Dialog.
           - level: must
             statement: Give it a title, or an aria-label on the popup, so screen readers name it.
             tags: [accessibility]
           - level: should
-            statement: Keep it short. If it needs to scroll, it belongs in a Panel.
+            statement: Keep it short. If it needs to scroll, it belongs in a Dialog or a Drawer.
           - level: should-not
             statement: Open a popover on hover alone. People on touch screens and keyboards can't reach it; use the trigger's tooltip for a hint.
       - kind: guidelines

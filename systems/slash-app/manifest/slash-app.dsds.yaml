@@ -125,7 +125,16 @@ refs:
   - href: ./components/page-header.dsds.yaml
     rel: file
     role: component
-  - href: ./components/panel.dsds.yaml
+  - href: ./components/drawer.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/dialog.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/toast.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/tooltip.dsds.yaml
     rel: file
     role: component
   - href: ./components/radio-group.dsds.yaml

@@ -34,7 +34,7 @@ entries:
           - id: md
             description: 36px tabs in a 48px row. The default, under a page header.
           - id: sm
-            description: 28px. Inside a panel or a card.
+            description: 28px. Inside a drawer or a card.
           - id: content
             description: As tall as what's in it.
       - kind: enum

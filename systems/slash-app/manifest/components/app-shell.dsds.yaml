@@ -88,7 +88,7 @@ entries:
           - level: should
             statement: Let the window scroll a page of one list. Scroll inside the card when the page has panes that scroll on their own.
           - level: should-not
-            statement: Put two page cards side by side. A detail goes in a pane of the page, or in a Panel.
+            statement: Put two page cards side by side. A detail goes in a pane of the page, or in a Drawer.
       - kind: guidelines
         for: agent
         title: React

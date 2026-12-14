@@ -6,7 +6,7 @@
       "$description": "Backgrounds. Families neutral, accent (gold), info, success, warning and danger, each on Slash's emphasis ladder: subtle, normal, prominent, muted (neutral only), bold, bolder, boldest; each step with default, hover, active (pressed) and disabled. Plus the surfaces, transparent hover washes (interactive), overlays, the blanket and the two solid button fills.",
       "surface": {
         "subtle": { "$value": "{neutral.200}", "$description": "The app background and the sidebar, and a table row on hover." },
-        "neutral": { "$value": "{neutral.000}", "$description": "The main surface: the page, panels, tables and cards. White in light." }
+        "neutral": { "$value": "{neutral.000}", "$description": "The main surface: the page, tables and cards. White in light." }
       },
       "neutral": {
         "subtle": {
@@ -254,7 +254,7 @@
           "disabled": { "$value": "{blue.400}", "$description": "Info bolder background, when disabled." }
         }
       },
-      "blanket": { "$value": "{alpha-black.30}", "$description": "The scrim behind a panel or dialog." },
+      "blanket": { "$value": "{alpha-black.30}", "$description": "The scrim behind a drawer or dialog." },
       "overlay": {
         "normal": {
           "ghost": { "$value": "{alpha-white.10}", "$description": "A white wash at 10% over content (ghost)." },

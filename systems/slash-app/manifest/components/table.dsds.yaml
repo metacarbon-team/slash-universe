@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: table
     name: Table
-    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Panel. Columns sort, rows can be picked and carry their own actions, and a section header can sit above it.
+    description: Records in rows, as Slash's table views show them. 56px rows (40px compact) on the surface, a caption header over a rule, and a fill on hover. A row with an onClick opens its record, like in a Drawer. Columns sort, rows can be picked and carry their own actions, and a section header can sit above it.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -179,7 +179,7 @@ entries:
         items:
           - id: one-action-per-row
             level: should
-            statement: Let a click on a row open its record, in a Panel beside the list, and keep the row selected while it's open.
+            statement: Let a click on a row open its record, in a Drawer beside the list, and keep the row selected while it's open.
           - level: should
             statement: Put the record's name in the first column, with a second line in the subtle color when it helps.
           - level: should
@@ -192,7 +192,7 @@ entries:
           - level: should
             statement: Add a box column only when there's an action for several rows at once, like approving or exporting them. Mark picked rows selected.
           - level: should
-            statement: Keep row actions to one or two quick ones, like edit and delete. Anything more goes in the record's Panel.
+            statement: Keep row actions to one or two quick ones, like edit and delete. Anything more goes in the record's Drawer.
           - level: must
             statement: Name every box and every row action after its row, like Select Figma invoice or Delete Figma invoice.
             tags: [accessibility]

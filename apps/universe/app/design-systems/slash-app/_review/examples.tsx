@@ -16,7 +16,7 @@ type Canvas = {
   description: string;
   items: FrameItem[];
   layout?: "row" | "fill";
-  /** For things that open over the canvas, like a select's list or a panel. */
+  /** For things that open over the canvas, like a select's list or a drawer. */
   minHeight?: number;
 };
 
@@ -72,7 +72,7 @@ const ICON_BUTTON: Canvas[] = [
   {
     id: "variants",
     title: "Variants",
-    description: "Ghost by default, for actions in rows and toolbars; solid where it needs an edge, like the close button beside a panel.",
+    description: "Ghost by default, for actions in rows and toolbars; solid where it needs an edge, like the close button beside a drawer.",
     items: [
       { caption: "ghost-neutral", tree: h("IconButton", { icon: icon("DotsThree"), label: "More actions" }) },
       { caption: "solid-neutral", tree: h("IconButton", { icon: icon("X"), label: "Close", variant: "solid-neutral" }) },
@@ -155,7 +155,7 @@ const INPUT: Canvas[] = [
   {
     id: "sizes",
     title: "Sizes",
-    description: "Regular, 40px, in forms and panels; small in a toolbar; extra small inline in a row.",
+    description: "Regular, 40px, in forms and drawers; small in a toolbar; extra small inline in a row.",
     items: (["regular", "sm", "xs"] as const).map((size) => ({
       caption: size,
       width: 220,
@@ -224,7 +224,7 @@ const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled =
 
 const TABS: Canvas[] = [
   { id: "default", title: "Page tabs", description: "Medium, under a page header, with counts that need attention in accent. The underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ className: "border-b border-neutral-normal-default" }) }] },
-  { id: "sizes", title: "Small", description: "Inside a panel or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
+  { id: "sizes", title: "Small", description: "Inside a drawer or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
   { id: "tones", title: "Boldest underline, and a disabled tab", description: "The darkest neutral for the underline.", layout: "fill", items: [{ tree: tabs({ tone: "boldest" }, false, true) }] },
 ];
 
@@ -354,21 +354,21 @@ const TABLE: Canvas[] = [
   },
 ];
 
-const panel = (placement: string, title: string) =>
+const drawer = (placement: string, title: string) =>
   h(
-    "Panel.Root",
-    { placement },
-    h("Panel.Trigger", null, h("Button", { variant: "solid-neutral" }, "Open the panel")),
+    "Drawer.Root",
+    placement === "right" ? null : { placement },
+    h("Drawer.Trigger", null, h("Button", { variant: "solid-neutral" }, "Open the drawer")),
     h(
-      "Panel.Container",
+      "Drawer.Container",
       null,
-      h("Panel.XClose"),
+      h("Drawer.XClose"),
       h(
-        "Panel.Content",
+        "Drawer.Content",
         null,
-        h("Panel.Header", null, h("Panel.Title", null, title), h("Panel.Description", null, "Card request · requested by Maya Chen")),
+        h("Drawer.Header", null, h("Drawer.Title", null, title), h("Drawer.Description", null, "Card request · requested by Maya Chen")),
         h(
-          "Panel.Body",
+          "Drawer.Body",
           null,
           h("div", { style: { display: "flex", flexDirection: "column", gap: 16 } },
             h("div", { className: "typography-caption-regular text-neutral-subtle-default" }, "Amount"),
@@ -376,14 +376,136 @@ const panel = (placement: string, title: string) =>
             h("Input.Root", null, h("Input.Label", null, "Note to Maya"), h("Input.Field", { placeholder: "Optional" })),
           ),
         ),
-        h("Panel.Footer", null, h("Panel.Close", null, h("Button", { variant: "solid-destructive-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
+        h("Drawer.Footer", null, h("Drawer.Close", null, h("Button", { variant: "solid-destructive-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
       ),
     ),
   );
 
-const PANEL: Canvas[] = [
-  { id: "right", title: "From the right", description: "The default, for a record's details beside its list. Open it; Esc or the button beside it closes it.", minHeight: 480, items: [{ caption: "right", tree: panel("right", "New card for Maya Chen") }] },
-  { id: "center", title: "In the center", description: "Like a dialog, for a task of its own.", minHeight: 480, items: [{ caption: "center", tree: panel("center", "New card for Maya Chen") }] },
+const DRAWER: Canvas[] = [
+  { id: "right", title: "From the right", description: "The default, for a record's details beside its list. Open it; Esc or the button beside it closes it.", minHeight: 480, items: [{ caption: "right", tree: drawer("right", "New card for Maya Chen") }] },
+  { id: "left", title: "From the left", description: "The close button sits on the card's page side.", minHeight: 480, items: [{ caption: "left", tree: drawer("left", "New card for Maya Chen") }] },
+];
+
+const dialog = (p: { size?: string; alert?: boolean; body?: boolean; title: string }) =>
+  h(
+    "Dialog.Root",
+    p.alert ? { alert: true } : null,
+    h("Dialog.Trigger", null, h("Button", { variant: p.alert ? "solid-destructive" : "solid-neutral" }, p.alert ? "Delete card" : "Rename card")),
+    h(
+      "Dialog.Popup",
+      p.size && p.size !== "md" ? { size: p.size } : null,
+      h(
+        "Dialog.Header",
+        null,
+        h("Dialog.Title", null, p.title),
+        h("Dialog.Description", null, p.alert ? "Maya Chen's card ending 4242 stops working right away. You can't undo this." : "Card ending 4242 · Maya Chen"),
+      ),
+      p.body
+        ? h("Dialog.Body", null, h("Input.Root", null, h("Input.Label", null, "Card name"), h("Input.Field", { defaultValue: "Marketing ads" })))
+        : null,
+      h(
+        "Dialog.Footer",
+        null,
+        h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")),
+        p.alert ? h("Button", { variant: "solid-destructive", onClick: wait(800) }, "Delete card") : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
+      ),
+    ),
+  );
+
+const DIALOG: Canvas[] = [
+  { id: "form", title: "A short form", description: "480px, with a body for the fields. Open it; Esc, Cancel or the button above it closes it.", minHeight: 400, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
+  { id: "confirm", title: "Confirm", description: "An alert dialog at 400px, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 320, items: [{ caption: "alert · sm", tree: dialog({ alert: true, size: "sm", title: "Delete this card?" }) }] },
+];
+
+// Each button adds its toast; one provider, so they stack.
+const toastTrigger = (label: string, toast: Record<string, PropValue>) => h("Toast.Trigger", { toast }, h("Button", { variant: "solid-neutral" }, label));
+const toasts = (...triggers: Tree[]) => h("Toast.Provider", null, h("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 } }, ...triggers));
+
+const TOAST: Canvas[] = [
+  {
+    id: "types",
+    title: "Types",
+    description: "Click a few: they stack, newest in front, and fan out on hover. Each closes after 5 seconds.",
+    minHeight: 280,
+    items: [
+      {
+        tree: toasts(
+          toastTrigger("neutral", { title: "Link copied" }),
+          toastTrigger("success", { type: "success", title: "Card frozen", description: "Maya Chen's card ending 4242" }),
+          toastTrigger("info", { type: "info", title: "Syncing with QuickBooks", description: "New bills show up in a few minutes." }),
+          toastTrigger("warning", { type: "warning", title: "Request sent", description: "It's over the card's monthly limit. An admin approves it next." }),
+          toastTrigger("danger", { type: "danger", title: "Payment declined", description: "Figma invoice INV-2291" }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "action",
+    title: "With an action",
+    description: "An action, like Undo, before the close button. Clicking it closes the toast.",
+    minHeight: 240,
+    items: [{ tree: toasts(toastTrigger("Archive bill", { title: "Bill archived", description: "Figma invoice INV-2291", actionProps: { children: "Undo" } })) }],
+  },
+  {
+    id: "loading",
+    title: "Loading",
+    description: "A spinner while something runs. promise() shows it, then success or an error in danger's look.",
+    minHeight: 240,
+    items: [{ tree: toasts(toastTrigger("Pay Figma", { type: "loading", title: "Paying Figma…", timeout: 3000 })) }],
+  },
+];
+
+const tooltip = (trigger: Tree, content: string, contentProps: Record<string, PropValue> | null = null) =>
+  h("Tooltip.Root", null, h("Tooltip.Trigger", null, trigger), h("Tooltip.Content", contentProps, content));
+
+const TOOLTIP: Canvas[] = [
+  {
+    id: "sides",
+    title: "Sides",
+    description: "Hover a button, or Tab to it. Above by default; it flips when there's no room.",
+    minHeight: 120,
+    items: (["top", "right", "bottom", "left"] as const).map((side) => ({
+      caption: side,
+      tree: tooltip(h("Button", { variant: "solid-neutral" }, "Export"), "Download as CSV", side === "top" ? null : { side }),
+    })),
+  },
+  {
+    id: "text",
+    title: "What a figure means",
+    description: "A sentence about a label, at the start of it. Longer text wraps at 320px.",
+    minHeight: 160,
+    items: [
+      {
+        tree: tooltip(
+          h("Button", { variant: "link-neutral" }, "Available balance"),
+          "What you can spend now: the account's balance less card charges that haven't settled yet.",
+          { side: "bottom", align: "start" },
+        ),
+      },
+    ],
+  },
+  {
+    id: "group",
+    title: "In a group",
+    description: "Icon buttons in a Tooltip.Provider: once one name shows, moving along the row shows the next at once.",
+    minHeight: 120,
+    items: [
+      {
+        tree: h(
+          "Tooltip.Provider",
+          null,
+          h(
+            "div",
+            { style: { display: "flex", gap: 4 } },
+            h("IconButton", { icon: icon("DownloadSimple"), label: "Export" }),
+            h("IconButton", { icon: icon("FunnelSimple"), label: "Filter" }),
+            h("IconButton", { icon: icon("ArrowsClockwise"), label: "Refresh" }),
+            h("IconButton", { icon: icon("DotsThree"), label: "More actions" }),
+          ),
+        ),
+      },
+    ],
+  },
 ];
 
 const POPOVER_NOTE = "Cards over $1,000 need an admin's approval before they're issued.";
@@ -1725,7 +1847,6 @@ const EXAMPLES: Record<string, Canvas[]> = {
   select: SELECT,
   tabs: TABS,
   table: TABLE,
-  panel: PANEL,
   switch: SWITCH,
   "radio-group": RADIO_GROUP,
   textarea: TEXTAREA,
@@ -1750,6 +1871,10 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "page-header": PAGE_HEADER,
   sidebar: SIDEBAR,
   "app-shell": APP_SHELL,
+  drawer: DRAWER,
+  dialog: DIALOG,
+  toast: TOAST,
+  tooltip: TOOLTIP,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -1943,16 +2068,74 @@ function TablePlayground({ version }: { version: string }) {
   );
 }
 
-const PANEL_CONTROLS = {
-  placement: control.enum(["right", "left", "center"], { default: "right" }),
+const DRAWER_CONTROLS = {
+  placement: control.enum(["right", "left"], { default: "right" }),
   title: control.text("New card for Maya Chen", { label: "Title" }),
 };
 
-function PanelPlayground({ version }: { version: string }) {
-  const tree = (p: { placement: string; title: string }) => panel(p.placement, p.title);
+function DrawerPlayground({ version }: { version: string }) {
+  const tree = (p: { placement: string; title: string }) => drawer(p.placement, p.title);
   return (
-    <Playground title="Panel" controls={PANEL_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Panel playground" items={[{ tree: tree(p) }]} minHeight={480} />}
+    <Playground title="Drawer" controls={DRAWER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Drawer playground" items={[{ tree: tree(p) }]} minHeight={480} />}
+    </Playground>
+  );
+}
+
+const DIALOG_CONTROLS = {
+  size: control.enum(["md", "sm"], { default: "md" }),
+  alert: control.boolean(),
+  body: control.boolean({ default: true, label: "Dialog.Body" }),
+  title: control.text("Rename card", { label: "Title" }),
+};
+
+function DialogPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; alert: boolean; body: boolean; title: string }) => dialog(p);
+  return (
+    <Playground title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} />}
+    </Playground>
+  );
+}
+
+const TOAST_CONTROLS = {
+  type: control.enum(["neutral", "success", "info", "warning", "danger", "loading"], { default: "success" }),
+  title: control.text("Card frozen", { label: "Title" }),
+  description: control.text("Maya Chen's card ending 4242", { label: "Description" }),
+  action: control.text("", { label: "Action" }),
+};
+
+function ToastPlayground({ version }: { version: string }) {
+  const tree = (p: { type: string; title: string; description: string; action: string }) =>
+    toasts(
+      toastTrigger("Show the toast", {
+        type: p.type === "neutral" ? undefined : p.type,
+        title: p.title,
+        description: p.description || undefined,
+        actionProps: p.action ? { children: p.action } : undefined,
+      }),
+    );
+  return (
+    <Playground title="Toast" controls={TOAST_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Toast playground" items={[{ tree: tree(p) }]} minHeight={240} />}
+    </Playground>
+  );
+}
+
+const TOOLTIP_CONTROLS = {
+  side: control.enum(["top", "right", "bottom", "left"], { default: "top" }),
+  align: control.enum(["center", "start", "end"], { default: "center" }),
+  content: control.text("Download as CSV", { label: "Content" }),
+};
+
+function TooltipPlayground({ version }: { version: string }) {
+  const tree = (p: { side: string; align: string; content: string }) => {
+    const props = { side: p.side === "top" ? undefined : p.side, align: p.align === "center" ? undefined : p.align };
+    return tooltip(h("Button", { variant: "solid-neutral" }, "Export"), p.content, props.side || props.align ? props : null);
+  };
+  return (
+    <Playground title="Tooltip" controls={TOOLTIP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Tooltip playground" items={[{ tree: tree(p) }]} minHeight={160} />}
     </Playground>
   );
 }
@@ -2475,7 +2658,6 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   select: SelectPlayground,
   tabs: TabsPlayground,
   table: TablePlayground,
-  panel: PanelPlayground,
   switch: SwitchPlayground,
   "radio-group": RadioGroupPlayground,
   textarea: TextareaPlayground,
@@ -2498,6 +2680,10 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "description-list": DescriptionListPlayground,
   "entity-icon": EntityIconPlayground,
   "page-header": PageHeaderPlayground,
+  drawer: DrawerPlayground,
+  dialog: DialogPlayground,
+  toast: ToastPlayground,
+  tooltip: TooltipPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

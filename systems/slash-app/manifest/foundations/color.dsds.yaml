@@ -40,7 +40,7 @@ entries:
           - term: interactive
             definition: "`bg-interactive-neutral-normal-hover` and the rest are transparent washes, clear by default, for hover and press on rows and ghost controls over any surface."
           - term: overlay
-            definition: "`bg-overlay-normal-*` washes white over content, `bg-overlay-reversed-*` black, at ghost, subtle, dim and strong. `bg-blanket` is the scrim behind a panel."
+            definition: "`bg-overlay-normal-*` washes white over content, `bg-overlay-reversed-*` black, at ghost, subtle, dim and strong. `bg-blanket` is the scrim behind a drawer or dialog."
       - kind: guidelines
         for: all
         title: How to use
@@ -152,7 +152,7 @@ entries:
   - kind: token
     id: color.bg.surface.neutral
     name: Background surface neutral
-    description: "The main surface: the page, panels, tables and cards. White in light."
+    description: "The main surface: the page, tables and cards. White in light."
     tokenType: color
     source: ../tokens/color.tokens.json#/color/bg/surface/neutral
     metadata: { group: color.bg.surface, since: 0.1.0, status: { status: experimental } }
@@ -1088,7 +1088,7 @@ entries:
   - kind: token
     id: color.bg.blanket
     name: Background blanket
-    description: The scrim behind a panel or dialog.
+    description: The scrim behind a drawer or dialog.
     tokenType: color
     source: ../tokens/color.tokens.json#/color/bg/blanket
     metadata: { group: color.bg.blanket, since: 0.1.0, status: { status: experimental } }

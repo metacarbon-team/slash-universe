@@ -15,6 +15,13 @@
       {
         "bump": "minor",
         "names": [
+          "Toast"
+        ],
+        "text": "A short message about something that just happened, in the bottom right corner: neutral, success, info, warning, danger or loading, with a description and an action, stacking."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Sidebar"
         ],
         "text": "Slash's nav, with the entity switcher, sections of items with icons, counts and the current page, groups, a footer, and a collapsed column of icons with tooltips."
@@ -130,6 +137,14 @@
       {
         "bump": "minor",
         "names": [
+          "Tooltip",
+          "Icon button"
+        ],
+        "text": "Tooltip is a few words about a control on hover and focus, with a provider that groups them; Icon button's label tooltip is now a Tooltip, 8px off, wrapping at 320px."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Radio group"
         ],
         "text": "Pick one of a few options in a form, with a group label and a label and description per option."
@@ -173,6 +188,13 @@
       {
         "bump": "minor",
         "names": [
+          "Dialog"
+        ],
+        "text": "A short task in the middle of the page, like confirming a delete, at 480 or 400px, with an alert kind for what can't be undone."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Empty state"
         ],
         "text": "What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant."
@@ -183,6 +205,13 @@
           "Checkbox"
         ],
         "text": "A box to turn something on or off, with a label, a description and a mixed state."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Drawer"
+        ],
+        "text": "Panel is now Drawer, Internal app's name, from the right or left; its center placement is Dialog's now."
       },
       {
         "bump": "minor",

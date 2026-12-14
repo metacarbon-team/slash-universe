@@ -24,6 +24,8 @@ const PLAYGROUNDS = new Set([
   "combobox",
   "date-picker",
   "description-list",
+  "dialog",
+  "drawer",
   "empty-state",
   "entity-icon",
   "filter-pill",
@@ -31,7 +33,6 @@ const PLAYGROUNDS = new Set([
   "input",
   "menu",
   "page-header",
-  "panel",
   "popover",
   "progress",
   "radio-group",
@@ -43,6 +44,8 @@ const PLAYGROUNDS = new Set([
   "table",
   "tabs",
   "textarea",
+  "toast",
+  "tooltip",
 ]);
 // Sidebar and App shell are whole frames: examples, no playground.
 const EXAMPLES = new Set([...PLAYGROUNDS, "app-shell", "sidebar"]);
