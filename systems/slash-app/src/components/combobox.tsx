@@ -51,20 +51,20 @@ export const comboboxStyles = tv({
   },
   variants: {
     size: {
-      regular: { frame: "pr-1.5", end: "size-6" },
-      sm: { frame: "pr-1", end: "size-6" },
-      xs: { frame: "pr-1", end: "size-5", item: "rounded-xs py-1 pr-2 pl-2 typography-button-small" },
+      lg: { frame: "pr-1.5", end: "size-6" },
+      md: { frame: "pr-1", end: "size-6" },
+      sm: { frame: "pr-1", end: "size-5", item: "rounded-xs py-1 pr-2 pl-2 typography-button-small" },
     },
     // Picks wrap onto more lines; the field grows, and the buttons stay on the first line.
     multiple: { true: { frame: "h-auto flex-wrap", ends: "self-start" } },
   },
   compoundVariants: [
     // Picks sit as far in from the left as from the top and bottom.
-    { multiple: true, size: "regular", class: { frame: "min-h-10 py-1.5 pl-1.5" } },
-    { multiple: true, size: "sm", class: { frame: "min-h-8 py-0.5 pl-1" } },
-    { multiple: true, size: "xs", class: { frame: "min-h-6 py-0 pl-0.5" } },
+    { multiple: true, size: "lg", class: { frame: "min-h-10 py-1.5 pl-1.5" } },
+    { multiple: true, size: "md", class: { frame: "min-h-8 py-0.5 pl-1" } },
+    { multiple: true, size: "sm", class: { frame: "min-h-6 py-0 pl-0.5" } },
   ],
-  defaultVariants: { size: "regular", multiple: false },
+  defaultVariants: { size: "lg", multiple: false },
 });
 
 /** An option: Select's shape. */
@@ -87,7 +87,7 @@ const ComboboxContext = createContext<ComboboxContextValue>({ multiple: false, d
 type CommonRootProps = {
   /** The options, or groups of them: `{ value, label }` or `{ label, items }`. */
   items: ComboboxOption[] | ComboboxOptionGroup[];
-  /** The field's height, if it isn't in an Input.Root: regular 40px, sm 32px, xs 24px. */
+  /** The field's height, if it isn't in an Input.Root: lg 40px, md 32px, sm 24px. */
   size?: FieldSize;
   validationState?: ValidationState;
   disabled?: boolean;
@@ -167,7 +167,7 @@ export type ComboboxFieldProps = {
 function Field({ placeholder, className, "aria-label": ariaLabel }: ComboboxFieldProps) {
   const ctx = useContext(ComboboxContext);
   const field = useInputRoot();
-  const size = ctx.size ?? field?.size ?? "regular";
+  const size = ctx.size ?? field?.size ?? "lg";
   const validationState = ctx.validationState ?? field?.validationState ?? "default";
   const f = fieldStyles({ size, validationState });
   const s = comboboxStyles({ size, multiple: ctx.multiple });
@@ -199,7 +199,7 @@ function Field({ placeholder, className, "aria-label": ariaLabel }: ComboboxFiel
     );
   }
 
-  const badgeSize = size === "xs" ? "xs" : "small";
+  const badgeSize = size === "sm" ? "xs" : "sm";
   return (
     <Base.InputGroup className={cn(f.frame(), s.frame(), className)}>
       <Base.Value>
@@ -231,7 +231,7 @@ function Field({ placeholder, className, "aria-label": ariaLabel }: ComboboxFiel
             })}
             <Base.Input
               placeholder={values.length > 0 ? undefined : placeholder}
-              className={cn(f.control(), size === "xs" ? "h-5" : "h-6", "min-w-12 pl-1.5")}
+              className={cn(f.control(), size === "sm" ? "h-5" : "h-6", "min-w-12 pl-1.5")}
               {...inputProps}
             />
           </Base.Chips>
@@ -295,7 +295,7 @@ export type ComboboxItemProps = {
 function Item({ value, disabled, className, children }: ComboboxItemProps) {
   const { size } = useContext(ComboboxContext);
   const field = useInputRoot();
-  const s = comboboxStyles({ size: size ?? field?.size ?? "regular" });
+  const s = comboboxStyles({ size: size ?? field?.size ?? "lg" });
   return (
     <Base.Item value={value} disabled={disabled} className={s.item({ className })}>
       <span className="min-w-0 truncate">{children}</span>

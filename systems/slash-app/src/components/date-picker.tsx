@@ -58,12 +58,12 @@ export const datePickerStyles = tv({
   },
   variants: {
     size: {
-      regular: { frame: "pr-2", trigger: "size-6 [&_svg]:size-icons-md" },
-      sm: { frame: "pr-1", trigger: "size-6 [&_svg]:size-icons-md" },
-      xs: { frame: "pr-0.5", trigger: "size-5 [&_svg]:size-icons-sm" },
+      lg: { frame: "pr-2", trigger: "size-6 [&_svg]:size-icons-md" },
+      md: { frame: "pr-1", trigger: "size-6 [&_svg]:size-icons-md" },
+      sm: { frame: "pr-0.5", trigger: "size-5 [&_svg]:size-icons-sm" },
     },
   },
-  defaultVariants: { size: "regular" },
+  defaultVariants: { size: "lg" },
 });
 
 // One part of the date, like the month. The part being typed in takes the neutral fill; the
@@ -94,7 +94,7 @@ type CommonProps = {
   /** Days that can't be picked: a list of ISO dates, or a test for one. */
   unavailable?: UnavailableDates;
   disabled?: boolean;
-  /** The field's height, if it isn't in an Input.Root: regular 40px, sm 32px, xs 24px. */
+  /** The field's height, if it isn't in an Input.Root: lg 40px, md 32px, sm 24px. */
   size?: FieldSize;
   validationState?: ValidationState;
   /** Names the field when there's no Input.Label, like in a toolbar. */
@@ -124,7 +124,7 @@ export type DatePickerProps =
 export function DatePicker(props: DatePickerProps) {
   const { min, max, unavailable, disabled, className } = props;
   const field = useInputRoot();
-  const size = props.size ?? field?.size ?? "regular";
+  const size = props.size ?? field?.size ?? "lg";
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const isDateUnavailable = useMemo(() => toUnavailable(unavailable), [unavailable]);

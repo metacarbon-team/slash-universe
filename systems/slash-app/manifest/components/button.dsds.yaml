@@ -206,7 +206,7 @@ entries:
           - level: should
             statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.
           - level: may
-            statement: Use small in table rows and dense toolbars, large next to a 40px input.
+            statement: Use sm in table rows and dense toolbars, and lg next to a field at its default lg; sizes share one height scale across the system.
       - kind: guidelines
         for: agent
         title: React

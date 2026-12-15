@@ -57,7 +57,7 @@ action      Button (solid-cta · solid-neutral · solid-filter · solid-accent �
             shows as a tooltip; tooltip={false} to drop it)
             ButtonGroup (aria-label; fullWidth): buttons joined into one control, like a split button; same
             variant and size on each, as its direct children, no cutoffLeft/cutoffRight
-display     Badge (type filled · outlined; color neutral accent info success warning danger muted; size xs small md,
+display     Badge (type filled · outlined; color neutral accent info success warning danger muted; size xs 20 · sm 24 · md 32,
             each with its own corners; rounded for a pill; leftSlot rightSlot removable); a state, never a count
             Counter (color neutral · accent; the number as its child): a count after a tab's or item's label
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
@@ -89,7 +89,7 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
-            (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
+            (Root holds validationState default · error · success and size lg 40 · md 32 · sm 24)
             Select.Root (items, value) / Trigger / Value / Icon / Popup / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label
             Textarea (rows 3, maxRows 8, maxLength shows a count); in an Input.Root in place of Input.Field, never
@@ -166,6 +166,7 @@ A list with a detail drawer and an approve action, in parts:
 - Never set a font size, line height, tracking, weight or family on its own: `text-sm`, `font-medium` and `leading-*` don't exist. Pick a `typography-*` style.
 - Never write a hex, an oklch() value, a palette variable (`--palette-*`) or Slash's raw palette classes (`bg-light-product-gold-100`). Use a semantic token; if none fits, ask before adding one.
 - A family means something: neutral for most UI, accent (gold) for the brand and what's picked, info, success, warning and danger for states.
+- Sizes name one height scale everywhere: xs 20 · sm 24 · md 32 · lg 40 · xl 48. Buttons default to md, fields to lg; match heights by name, like an lg Button next to a field.
 - Pass variants as props. `className` is for layout (`ml-auto`, `w-60`, `px-6`), never colors, heights or text styles on a component.
 - For a dark page or area, put `data-theme="dark"` on it; the same classes flip. `dark:` follows it, not the OS.
 - Space everything with Tailwind's 4px step, from the scale on the Spacing page.

@@ -47,11 +47,11 @@ entries:
         name: Size
         description: The padding and text size, Input's sizes. Set on Input.Root.
         values:
-          - id: regular
+          - id: lg
             description: 8px above and below the text, body text. The default, in forms and panels.
-          - id: sm
+          - id: md
             description: 6px above and below, body text. Dense panels.
-          - id: xs
+          - id: sm
             description: 4px above and below, small text. Inline in a row.
       - kind: boolean
         traitType: variant
@@ -100,9 +100,9 @@ entries:
               - { label: success, example: states }
           - label: Sizes
             items:
-              - { label: regular, example: sizes }
+              - { label: lg, example: sizes }
+              - { label: md, example: sizes }
               - { label: sm, example: sizes }
-              - { label: xs, example: sizes }
           - label: Parts
             items:
               - { label: Label, example: states }

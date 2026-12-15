@@ -62,14 +62,14 @@ export const fieldStyles = tv({
       },
     },
     size: {
-      regular: { frame: "h-10" },
-      sm: { frame: "h-8 px-2.5" },
-      xs: { frame: "h-6 gap-1 rounded-sm px-2 typography-button-small [&_svg]:size-icons-sm" },
+      lg: { frame: "h-10" },
+      md: { frame: "h-8 px-2.5" },
+      sm: { frame: "h-6 gap-1 rounded-sm px-2 typography-button-small [&_svg]:size-icons-sm" },
     },
     // Read only: it looks like a field but takes no input.
     readOnly: { true: { frame: "pointer-events-none shadow-none" } },
   },
-  defaultVariants: { validationState: "default", size: "regular", readOnly: false },
+  defaultVariants: { validationState: "default", size: "lg", readOnly: false },
 });
 
 type FieldVariants = VariantProps<typeof fieldStyles>;
@@ -85,11 +85,11 @@ export const useInputRoot = () => useContext(InputContext);
 export type InputRootProps = ComponentPropsWithoutRef<"div"> & {
   /** Colors the field and says which message shows. */
   validationState?: ValidationState;
-  /** The control's height: regular 40px, sm 32px, xs 24px. */
+  /** The control's height: lg 40px, md 32px, sm 24px. */
   size?: FieldSize;
 };
 
-function Root({ id, validationState = "default", size = "regular", className, children, ...props }: InputRootProps) {
+function Root({ id, validationState = "default", size = "lg", className, children, ...props }: InputRootProps) {
   const auto = useId();
   const controlId = id ?? auto;
   const s = fieldStyles();
@@ -142,7 +142,7 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
 ) {
   const ctx = useInputRoot();
   const state = validationState ?? ctx?.validationState ?? "default";
-  const s = fieldStyles({ validationState: state, size: size ?? ctx?.size ?? "regular", readOnly: Boolean(readOnly) });
+  const s = fieldStyles({ validationState: state, size: size ?? ctx?.size ?? "lg", readOnly: Boolean(readOnly) });
   const parts = Children.toArray(children).filter(isValidElement);
   const left = parts.filter((c) => c.type === Left);
   const right = parts.filter((c) => c.type === Right);

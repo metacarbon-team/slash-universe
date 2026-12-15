@@ -32,11 +32,11 @@ entries:
         name: Size
         description: The trigger's height, from Select.Root or the Input.Root around it.
         values:
-          - id: regular
-            description: 40px. The default.
-          - id: sm
+          - id: lg
+            description: 40px, the shared scale's lg. The default.
+          - id: md
             description: 32px.
-          - id: xs
+          - id: sm
             description: 24px, with smaller rows in the list.
       - kind: enum
         traitType: variant
@@ -87,9 +87,9 @@ entries:
         items:
           - label: Sizes
             items:
-              - { label: regular }
+              - { label: lg }
+              - { label: md }
               - { label: sm }
-              - { label: xs }
           - label: Validation states
             items:
               - { label: default }

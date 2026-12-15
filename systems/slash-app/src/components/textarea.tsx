@@ -24,20 +24,20 @@ export const textareaStyles = tv({
   },
   variants: {
     size: {
-      regular: { control: "py-2", count: "pb-2" },
-      sm: { control: "py-1.5", count: "pb-1.5" },
-      xs: { control: "py-1", count: "pb-1" },
+      lg: { control: "py-2", count: "pb-2" },
+      md: { control: "py-1.5", count: "pb-1.5" },
+      sm: { control: "py-1", count: "pb-1" },
     },
     // The count sits right under the last line.
     counted: { true: { control: "pb-0" } },
   },
-  defaultVariants: { size: "regular", counted: false },
+  defaultVariants: { size: "lg", counted: false },
 });
 
 export type TextareaProps = Omit<ComponentPropsWithoutRef<"textarea">, "className"> & {
   /** Colors the field. In an Input.Root, set it there instead. */
   validationState?: ValidationState;
-  /** The text size and padding: regular, sm or xs. In an Input.Root, set it there instead. */
+  /** The text size and padding: lg, md or sm. In an Input.Root, set it there instead. */
   size?: FieldSize;
   /** How many lines it grows to before it scrolls. */
   maxRows?: number;
@@ -52,7 +52,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const ctx = useInputRoot();
   const own = useRef<HTMLTextAreaElement | null>(null);
   const state = validationState ?? ctx?.validationState ?? "default";
-  const fieldSize = size ?? ctx?.size ?? "regular";
+  const fieldSize = size ?? ctx?.size ?? "lg";
   const counted = maxLength !== undefined;
   const f = fieldStyles({ validationState: state, size: fieldSize, readOnly: Boolean(readOnly) });
   const s = textareaStyles({ size: fieldSize, counted });

@@ -37,19 +37,19 @@ export const selectStyles = tv({
   },
   variants: {
     size: {
-      regular: {},
-      sm: {},
-      xs: { item: "rounded-xs py-1 pr-2 pl-2 typography-button-small" },
+      lg: {},
+      md: {},
+      sm: { item: "rounded-xs py-1 pr-2 pl-2 typography-button-small" },
     },
   },
-  defaultVariants: { size: "regular" },
+  defaultVariants: { size: "lg" },
 });
 
 type SelectContextValue = { size?: FieldSize; validationState?: ValidationState };
 const SelectContext = createContext<SelectContextValue>({});
 
 export type SelectRootProps = ComponentProps<typeof Base.Root> & {
-  /** The trigger's height, if it isn't in an Input.Root: regular 40px, sm 32px, xs 24px. */
+  /** The trigger's height, if it isn't in an Input.Root: lg 40px, md 32px, sm 24px. */
   size?: FieldSize;
   validationState?: ValidationState;
 };
@@ -68,7 +68,7 @@ export type SelectTriggerProps = Omit<ComponentProps<typeof Base.Trigger>, "clas
 const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigger({ className, children, id, ...props }, ref) {
   const ctx = useContext(SelectContext);
   const field = useInputRoot();
-  const size = ctx.size ?? field?.size ?? "regular";
+  const size = ctx.size ?? field?.size ?? "lg";
   const validationState = ctx.validationState ?? field?.validationState ?? "default";
   const f = fieldStyles({ size, validationState });
   return (
@@ -117,7 +117,7 @@ export type SelectItemProps = Omit<ComponentProps<typeof Base.Item>, "className"
 /** One option: its label, and a check when it's picked. */
 function Item({ className, children, ...props }: SelectItemProps) {
   const { size } = useContext(SelectContext);
-  const s = selectStyles({ size: size ?? "regular" });
+  const s = selectStyles({ size: size ?? "lg" });
   return (
     <Base.Item className={s.item({ className })} {...props}>
       <Base.ItemText className="min-w-0 truncate">{children}</Base.ItemText>

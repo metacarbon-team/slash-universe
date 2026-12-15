@@ -44,11 +44,11 @@ entries:
         name: Size
         description: The control's height.
         values:
-          - id: regular
-            description: 40px. The default, in forms and drawers.
-          - id: sm
+          - id: lg
+            description: 40px, the shared scale's lg. The default, in forms and drawers.
+          - id: md
             description: 32px. Search and filters in a toolbar.
-          - id: xs
+          - id: sm
             description: 24px, small text. Inline in a row.
       - kind: boolean
         traitType: variant
@@ -97,9 +97,9 @@ entries:
               - { label: success }
           - label: Sizes
             items:
-              - { label: regular }
+              - { label: lg }
+              - { label: md }
               - { label: sm }
-              - { label: xs }
           - label: Parts
             items:
               - { label: Label }
@@ -145,7 +145,7 @@ entries:
           - level: should
             statement: Say what's wrong and how to fix it in the error message, like "Over the account's limit of $100,000."
           - level: should
-            statement: Use the regular size in forms and drawers, small in a toolbar.
+            statement: Use lg, the default, in forms and drawers, and md in a toolbar. Next to a button, match heights by name; an lg field sits with an lg button.
           - level: should-not
             statement: Use a placeholder as the label. It goes away as people type.
       - kind: guidelines

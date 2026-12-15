@@ -17,7 +17,7 @@ entries:
         author: generated
         note: >-
           Follows Slash's Tag in its UI kit, built from scratch. Drift: each size has its own corners (4px at xs, 6px
-          from small up) and rounded makes any size a pill, where Slash's Tag picks a radius from four; Slash's counter
+          from sm up) and rounded makes any size a pill, where Slash's Tag picks a radius from four; Slash's counter
           is its own component here, Counter, not a type and size of the tag.
     sourceFiles:
       - platform: react
@@ -63,7 +63,7 @@ entries:
         name: Size
         description: Height, text style and corners.
         values:
-          - id: small
+          - id: sm
             description: 24px, body regular, 6px corners. The default.
           - id: xs
             description: 20px, caption regular, 4px corners, in dense rows.
@@ -120,7 +120,7 @@ entries:
           - label: Sizes
             items:
               - { label: xs }
-              - { label: small }
+              - { label: sm }
               - { label: md }
           - label: Options
             items:

@@ -47,11 +47,11 @@ entries:
         name: Size
         description: Input's heights, from the Input.Root around it or the size prop.
         values:
-          - id: regular
-            description: 40px. The default.
-          - id: sm
+          - id: lg
+            description: 40px, the shared scale's lg. The default.
+          - id: md
             description: 32px, in a toolbar.
-          - id: xs
+          - id: sm
             description: 24px, inline in a row, with a 20px calendar button.
       - kind: enum
         traitType: variant
@@ -102,9 +102,9 @@ entries:
               - { label: Presets, example: range }
           - label: Sizes
             items:
-              - { label: regular, example: sizes }
+              - { label: lg, example: sizes }
+              - { label: md, example: sizes }
               - { label: sm, example: sizes }
-              - { label: xs, example: sizes }
           - label: Validation states
             items:
               - { label: default, example: date }
@@ -139,7 +139,7 @@ entries:
           - term: part
             definition: "A month, day or year, 4px corners, 2px either side. The one being typed in takes the neutral prominent fill."
           - term: calendar button
-            definition: "24px, quiet until hovered, with a 16px calendar icon, as far in from the field's right edge as from its top and bottom. 20px with a 14px icon at xs."
+            definition: "24px, quiet until hovered, with a 16px calendar icon, as far in from the field's right edge as from its top and bottom. 20px with a 14px icon at sm."
           - term: popup
             definition: "The floating surface: neutral border, 8px corners, the large shadow, 12px padding, 4px under the field, holding a Calendar."
           - term: presets

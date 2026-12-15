@@ -281,7 +281,7 @@ function Search({ label, value, defaultValue = "", onValueChange, placeholder = 
         <BasePopover.Portal>
           <BasePopover.Positioner side="bottom" align="start" sideOffset={4} className="z-50 outline-none">
             <BasePopover.Popup className={cn(s.popup(), s.field())}>
-              <Input.Root size="sm">
+              <Input.Root size="md">
                 <Input.Field
                   aria-label={label}
                   placeholder={placeholder}

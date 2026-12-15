@@ -22,10 +22,10 @@ export const badgeStyles = tv({
     ],
   },
   variants: {
-    // Each size has its own corners, Slash's: 4px at xs, 6px from small up.
+    // Each size has its own corners, Slash's: 4px at xs, 6px from sm up.
     size: {
       xs: { root: "h-5 gap-1 rounded-xs px-1.5 typography-caption-regular [&_svg]:size-icons-xs" },
-      small: { root: "h-6 gap-1 rounded-sm px-2 typography-body-regular [&_svg]:size-icons-sm" },
+      sm: { root: "h-6 gap-1 rounded-sm px-2 typography-body-regular [&_svg]:size-icons-sm" },
       // Chip-sized, and medium: it reads as something to act on, not a passive label.
       md: { root: "h-8 gap-1 rounded-sm px-2.5 typography-body-medium [&_svg]:size-icons-md" },
     },
@@ -58,10 +58,10 @@ export const badgeStyles = tv({
     { type: "outlined", color: "danger", class: { root: "border-danger-normal-default bg-danger-subtle-default" } },
     // A pill's ends curve into the label's room: 2px more each side keeps it balanced.
     { rounded: true, size: "xs", class: { root: "px-2" } },
-    { rounded: true, size: "small", class: { root: "px-2.5" } },
+    { rounded: true, size: "sm", class: { root: "px-2.5" } },
     { rounded: true, size: "md", class: { root: "px-3" } },
   ],
-  defaultVariants: { size: "small", type: "filled", color: "neutral" },
+  defaultVariants: { size: "sm", type: "filled", color: "neutral" },
 });
 
 type TagVariants = VariantProps<typeof badgeStyles>;

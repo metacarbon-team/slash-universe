@@ -113,10 +113,10 @@ const BADGE: Canvas[] = [
     description: "Extra small in dense rows, with 4px corners; small and medium, a chip to act on, with 6px. Rounded makes any size a pill.",
     items: [
       { caption: "xs", tree: h("Badge", { size: "xs", color: "info" }, "Processing") },
-      { caption: "small", tree: h("Badge", { color: "info" }, "Processing") },
+      { caption: "sm", tree: h("Badge", { color: "info" }, "Processing") },
       { caption: "md", tree: h("Badge", { size: "md", type: "outlined" }, "Maya Chen") },
       { caption: "xs · rounded", tree: h("Badge", { size: "xs", color: "info", rounded: true }, "Processing") },
-      { caption: "small · rounded", tree: h("Badge", { color: "info", rounded: true }, "Processing") },
+      { caption: "sm · rounded", tree: h("Badge", { color: "info", rounded: true }, "Processing") },
       { caption: "md · rounded", tree: h("Badge", { size: "md", type: "outlined", rounded: true }, "Maya Chen") },
     ],
   },
@@ -178,8 +178,8 @@ const INPUT: Canvas[] = [
   {
     id: "sizes",
     title: "Sizes",
-    description: "Regular, 40px, in forms and drawers; small in a toolbar; extra small inline in a row.",
-    items: (["regular", "sm", "xs"] as const).map((size) => ({
+    description: "lg, 40px, the default, in forms and drawers; md, 32px, in a toolbar; sm, 24px, inline in a row.",
+    items: (["lg", "md", "sm"] as const).map((size) => ({
       caption: size,
       width: 220,
       tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
@@ -225,9 +225,9 @@ const SELECT: Canvas[] = [
   {
     id: "sizes",
     title: "Sizes",
-    description: "Regular, small and extra small, like Input's.",
+    description: "lg, md and sm, like Input's.",
     minHeight: 200,
-    items: (["regular", "sm", "xs"] as const).map((size) => ({ caption: size, width: 200, tree: select({ size, defaultValue: "travel", "aria-label": "Card" }) })),
+    items: (["lg", "md", "sm"] as const).map((size) => ({ caption: size, width: 200, tree: select({ size, defaultValue: "travel", "aria-label": "Card" }) })),
   },
 ];
 
@@ -740,10 +740,10 @@ const COMBOBOX: Canvas[] = [
   {
     id: "sizes",
     title: "Sizes and disabled",
-    description: "Regular, small and extra small, like Input's; and one that can't be changed.",
+    description: "lg, md and sm, like Input's; and one that can't be changed.",
     minHeight: 320,
     items: [
-      ...(["regular", "sm", "xs"] as const).map((size) => ({
+      ...(["lg", "md", "sm"] as const).map((size) => ({
         caption: size,
         width: 220,
         tree: combobox({ items: VENDORS, size, defaultValue: "linear" }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }),
@@ -967,8 +967,8 @@ const TEXTAREA: Canvas[] = [
   {
     id: "sizes",
     title: "Sizes",
-    description: "Regular in forms and panels, small in dense panels, extra small inline in a row. Each starts at two rows here.",
-    items: (["regular", "sm", "xs"] as const).map((size) => ({
+    description: "lg in forms and panels, md in dense panels, sm inline in a row. Each starts at two rows here.",
+    items: (["lg", "md", "sm"] as const).map((size) => ({
       caption: size,
       width: 240,
       tree: h("Input.Root", { size }, h("Textarea", { placeholder: "Add a memo", "aria-label": "Memo", rows: 2 })),
@@ -1389,7 +1389,7 @@ const DATE_PICKER: Canvas[] = [
     title: "Sizes",
     description: "Input's heights: regular in forms, small in a toolbar, extra small inline in a row.",
     minHeight: 380,
-    items: (["regular", "sm", "xs"] as const).map((size) => ({ caption: size, width: 200, tree: h("Input.Root", { size }, h("DatePicker", { "aria-label": "Due date", defaultValue: "2026-12-18" })) })),
+    items: (["lg", "md", "sm"] as const).map((size) => ({ caption: size, width: 200, tree: h("Input.Root", { size }, h("DatePicker", { "aria-label": "Due date", defaultValue: "2026-12-18" })) })),
   },
   {
     id: "states",
@@ -2370,7 +2370,7 @@ const BADGE_CONTROLS = {
   children: control.text("Needs approval", { label: "Label" }),
   color: control.enum(["neutral", "accent", "info", "success", "warning", "danger", "muted"], { default: "neutral", as: "select" }),
   type: control.enum(["filled", "outlined"], { default: "filled" }),
-  size: control.enum(["xs", "small", "md"], { default: "small" }),
+  size: control.enum(["xs", "sm", "md"], { default: "sm" }),
   rounded: control.boolean({ label: "Rounded" }),
   leftIcon: control.boolean({ label: "Left icon" }),
   rightIcon: control.boolean({ label: "Right icon" }),
@@ -2385,7 +2385,7 @@ function BadgePlayground({ version }: { version: string }) {
       {
         color: p.color === "neutral" ? undefined : p.color,
         type: p.type === "filled" ? undefined : p.type,
-        size: p.size === "small" ? undefined : p.size,
+        size: p.size === "sm" ? undefined : p.size,
         rounded: p.rounded || undefined,
         leftSlot: p.leftIcon ? h("Icon.Clock") : undefined,
         rightSlot: p.rightIcon ? h("Icon.CaretDown") : undefined,
@@ -2405,7 +2405,7 @@ const INPUT_CONTROLS = {
   label: control.text("Amount"),
   placeholder: control.text("0.00"),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
-  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   left: control.boolean({ default: true, label: "Input.Left" }),
   required: control.boolean(),
   disabled: control.boolean(),
@@ -2415,7 +2415,7 @@ function InputPlayground({ version }: { version: string }) {
   const tree = (p: { label: string; placeholder: string; validationState: string; size: string; left: boolean; required: boolean; disabled: boolean }) =>
     h(
       "Input.Root",
-      { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "regular" ? undefined : p.size },
+      { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "lg" ? undefined : p.size },
       h("Input.Label", { required: p.required || undefined }, p.label),
       h("Input.Field", { placeholder: p.placeholder, disabled: p.disabled || undefined }, p.left ? h("Input.Left", null, "$") : null),
       p.validationState === "error" ? h("Input.ErrorMessage", null, "Over the account's limit.") : null,
@@ -2431,7 +2431,7 @@ function InputPlayground({ version }: { version: string }) {
 const SELECT_CONTROLS = {
   label: control.text("Charge to"),
   placeholder: control.text("Pick a card"),
-  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   picked: control.boolean({ default: true, label: "Picked" }),
 };
@@ -2440,7 +2440,7 @@ function SelectPlayground({ version }: { version: string }) {
   const tree = (p: { label: string; placeholder: string; size: string; validationState: string; picked: boolean }) =>
     h(
       "Input.Root",
-      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+      { size: p.size === "lg" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
       h("Input.Label", null, p.label),
       select(p.picked ? { defaultValue: "ops" } : {}, p.placeholder),
     );
@@ -2673,7 +2673,7 @@ const TEXTAREA_CONTROLS = {
   label: control.text("Note to Maya"),
   placeholder: control.text("Optional"),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
-  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   count: control.boolean({ label: "maxLength 280" }),
   disabled: control.boolean(),
 };
@@ -2682,7 +2682,7 @@ function TextareaPlayground({ version }: { version: string }) {
   const tree = (p: { label: string; placeholder: string; validationState: string; size: string; count: boolean; disabled: boolean }) =>
     h(
       "Input.Root",
-      { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "regular" ? undefined : p.size },
+      { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "lg" ? undefined : p.size },
       h("Input.Label", null, p.label),
       h("Textarea", { placeholder: p.placeholder, maxLength: p.count ? 280 : undefined, disabled: p.disabled || undefined }),
       p.validationState === "error" ? h("Input.ErrorMessage", null, "Add a note so Maya knows what to change.") : null,
@@ -2718,7 +2718,7 @@ const COMBOBOX_CONTROLS = {
   label: control.text("Vendor"),
   placeholder: control.text("Search vendors"),
   empty: control.text("No vendors match", { label: "Empty text" }),
-  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   multiple: control.boolean(),
   picked: control.boolean({ default: true, label: "Picked" }),
@@ -2728,7 +2728,7 @@ function ComboboxPlayground({ version }: { version: string }) {
   const tree = (p: { label: string; placeholder: string; empty: string; size: string; validationState: string; multiple: boolean; picked: boolean }) =>
     h(
       "Input.Root",
-      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+      { size: p.size === "lg" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
       h("Input.Label", null, p.label),
       combobox(
         // A new key when multiple or picked flips, so the root starts again with that kind of value.
@@ -2877,7 +2877,7 @@ const DATE_PICKER_CONTROLS = {
   label: control.text("Payment date"),
   range: control.boolean(),
   presets: control.boolean({ label: "Presets (range)" }),
-  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   picked: control.boolean({ default: true, label: "Picked" }),
   disabled: control.boolean(),
@@ -2894,7 +2894,7 @@ function DatePickerPlayground({ version }: { version: string }) {
         disabled: p.disabled || undefined,
       },
       [p.validationState === "error" ? h("Input.ErrorMessage", null, "Pick a payment date.") : null],
-      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+      { size: p.size === "lg" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
     );
   return (
     <Playground title="Date picker" controls={DATE_PICKER_CONTROLS} code={(p) => toJsx(tree(p))}>
