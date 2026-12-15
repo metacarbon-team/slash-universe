@@ -3384,7 +3384,7 @@ function CheckboxPlayground({ version }: { version: string }) {
 
 const SWITCH_CONTROLS = {
   label: control.text("Lock cards abroad", { label: "Label" }),
-  description: control.text("", { label: "Description" }),
+  description: control.text("Card payments outside the US are declined until you turn this off.", { label: "Description" }),
   checked: control.boolean({ default: true, label: "On" }),
   size: control.enum(["md", "sm"], { default: "md" }),
   disabled: control.boolean(),
@@ -3394,8 +3394,8 @@ function SwitchPlayground({ version }: { version: string }) {
   const tree = (p: { label: string; description: string; checked: boolean; size: string; disabled: boolean }) =>
     switchRow(p.label, { size: p.size === "md" ? undefined : p.size, disabled: p.disabled || undefined }, { defaultChecked: p.checked || undefined }, p.description || undefined);
   return (
-    <Playground title="Switch" controls={SWITCH_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Switch playground" items={[{ tree: tree(p) }]} />}
+    <Playground title="Switch" resizable controls={SWITCH_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Switch playground" layout="fill" items={[{ tree: tree(p) }]} />}
     </Playground>
   );
 }
