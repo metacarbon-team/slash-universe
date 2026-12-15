@@ -484,6 +484,13 @@
       {
         "bump": "minor",
         "names": [
+          "Filter pill"
+        ],
+        "text": "every list has search; multiple lists use checkboxes; conditional pills offer is and is not; the date pill picks any range on a calendar beside its presets; Sort reads Sort by Newest, with no colon."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Description list"
         ],
         "text": "A record's details as label-value pairs, side by side or stacked, with dividers and a copy button for a value."

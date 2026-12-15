@@ -18,10 +18,13 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { CalendarBlank, CaretDown, Check, MagnifyingGlass, X, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { forwardRef, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
-import { floating, listItem, popupMotion } from "../lib/styles";
+import { floating, focusRing, listItem, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { buttonStyles } from "./button";
+import { Calendar, type DateRange } from "./calendar";
+import { Checkbox } from "./checkbox";
 import { Input } from "./input";
+import { SegmentedControl } from "./segmented-control";
 
 export const filterPillStyles = tv({
   slots: {
@@ -42,8 +45,17 @@ export const filterPillStyles = tv({
     search: "flex shrink-0 items-center gap-2 border-b border-neutral-normal-default px-3 text-neutral-subtle-default [&_svg]:size-icons-md",
     searchInput: "h-9 min-w-0 flex-1 bg-transparent typography-body-regular text-neutral-prominent-default outline-none placeholder:text-neutral-subtle-default",
     list: "flex min-h-0 flex-col overflow-y-auto p-1",
-    // The shared row, as a grid so the check keeps its column.
+    // The shared row, as a grid so the check keeps its column; a multiple list's checkbox comes first.
     item: [listItem, "grid grid-cols-[1fr_0.75rem]"],
+    checkItem: [listItem, "grid grid-cols-[auto_1fr] gap-2"],
+    // A conditional pill's is / is not, above the list.
+    operator: "shrink-0 border-b border-neutral-normal-default p-1.5",
+    operatorText: "shrink-0 text-neutral-normal-default",
+    // The date pill: ranges beside a month.
+    datePopup: [floating, popupMotion, "flex"],
+    presets: "flex w-36 shrink-0 flex-col gap-0.5 border-r border-neutral-normal-default p-1",
+    preset: [listItem, "w-full cursor-pointer text-left hover:bg-interactive-neutral-normal-hover hover:transition-none", focusRing],
+    calendar: "p-3",
     indicator: "flex items-center justify-center text-accent-normal-default [&_svg]:size-icons-xs",
     empty: "px-2.5 py-2 typography-body-regular text-neutral-subtle-default",
     // The popover is the search field's frame; the field inside is ghost.
@@ -74,6 +86,10 @@ type PillTriggerProps = Omit<ComponentPropsWithoutRef<"button">, "value"> & {
   value: string;
   /** Each pick's label, for a multiple pill: the ones that don't fit read as "+2". */
   picks?: string[];
+  /** A conditional pill's operator, like "is not": it reads "Type is not Card request". */
+  operator?: string;
+  /** "Label value" with no colon, like Sort by Newest. */
+  bare?: boolean;
   /** The pill is joined to its clear button. */
   clearable: boolean;
 };
@@ -133,7 +149,7 @@ function PillValue({ value, picks }: { value: string; picks?: string[] }) {
 
 /** The pill's face: icon, "Label" or "Label: value", and the caret while there's nothing to clear. */
 const PillFace = forwardRef<HTMLButtonElement, PillTriggerProps & { as: "menu" | "popover" }>(function PillFace(
-  { as, label, icon: Icon, value, picks, clearable, className, ...props },
+  { as, label, icon: Icon, value, picks, operator, bare, clearable, className, ...props },
   ref,
 ) {
   const s = filterPillStyles();
@@ -142,7 +158,8 @@ const PillFace = forwardRef<HTMLButtonElement, PillTriggerProps & { as: "menu" |
   const face = (
     <>
       {Icon ? <Icon aria-hidden className={s.icon()} /> : null}
-      <span className="shrink-0">{picked ? `${label}:` : label}</span>
+      <span className="shrink-0">{picked && !operator && !bare ? `${label}:` : label}</span>
+      {picked && operator ? <span className={s.operatorText()}>{operator}</span> : null}
       {picked ? <PillValue value={value} picks={picks} /> : null}
       {clearable ? null : <CaretDown aria-hidden className={s.caret()} />}
     </>
@@ -172,11 +189,21 @@ type ListPillCommon = {
   /** Before the label, like the column's icon. */
   icon?: PhosphorIcon;
   options: FilterOption[];
-  /** A search field over the list. On by default for more than seven options. */
+  /** A search field over the list. On by default; Sort has none. */
   searchable?: boolean;
+  /** Offer is and is not, above the list. The pill reads "Type is not Card request". */
+  conditional?: boolean;
+  /** "is" or "is-not". Controlled with onOperatorChange, or uncontrolled with defaultOperator. */
+  operator?: FilterOperator;
+  defaultOperator?: FilterOperator;
+  onOperatorChange?: (operator: FilterOperator) => void;
   disabled?: boolean;
   className?: string;
 };
+
+/** A conditional pill's operator. */
+export type FilterOperator = "is" | "is-not";
+const OPERATORS: Record<FilterOperator, string> = { is: "is", "is-not": "is not" };
 
 export type FilterPillProps =
   | (ListPillCommon & {
@@ -206,7 +233,8 @@ function ListPill(props: ListPillInternal) {
   const picked = props.multiple ? options.filter((o) => many.includes(o.value)) : options.filter((o) => o.value === single);
   const text = picked.map((o) => o.label).join(", ");
   const clearable = text !== "" && !required;
-  const searchable = props.searchable ?? options.length > 7;
+  const searchable = props.searchable ?? true;
+  const [operator, setOperator] = useValue<FilterOperator>(props.operator, props.defaultOperator ?? "is", props.onOperatorChange);
 
   const clear = () => {
     if (props.multiple) setMany([]);
@@ -221,12 +249,10 @@ function ListPill(props: ListPillInternal) {
           label={o.label}
           checked={many.includes(o.value)}
           onCheckedChange={(on) => setMany(on ? [...many, o.value] : many.filter((v) => v !== o.value))}
-          className={s.item()}
+          className={s.checkItem()}
         >
+          <BaseMenu.CheckboxItemIndicator keepMounted render={<Checkbox.Box />} />
           <span className="min-w-0 truncate">{o.label}</span>
-          <BaseMenu.CheckboxItemIndicator className={s.indicator()}>
-            <Check aria-hidden />
-          </BaseMenu.CheckboxItemIndicator>
         </BaseMenu.CheckboxItem>
       ))
     : [
@@ -251,12 +277,22 @@ function ListPill(props: ListPillInternal) {
         icon={icon}
         value={text}
         picks={props.multiple ? picked.map((o) => o.label) : undefined}
+        operator={props.conditional ? OPERATORS[operator] : undefined}
+        bare={required}
         clearable={clearable}
         disabled={disabled}
       />
       <BaseMenu.Portal>
         <BaseMenu.Positioner side="bottom" align="start" sideOffset={4} className="z-50 outline-none">
           <BaseMenu.Popup className={s.popup()}>
+            {props.conditional ? (
+              <div className={s.operator()}>
+                <SegmentedControl.Root size="sm" fullWidth aria-label={`${label} condition`} value={operator} onValueChange={(v) => setOperator(v as FilterOperator)}>
+                  <SegmentedControl.Item value="is">is</SegmentedControl.Item>
+                  <SegmentedControl.Item value="is-not">is not</SegmentedControl.Item>
+                </SegmentedControl.Root>
+              </div>
+            ) : null}
             {searchable ? (
               <>
                 <div className={s.search()}>
@@ -290,7 +326,7 @@ function FilterPillRoot(props: FilterPillProps) {
 
 // ---- Sort -------------------------------------------------------------------------------------
 
-export type FilterPillSortProps = Omit<ListPillCommon, "searchable"> & {
+export type FilterPillSortProps = Omit<ListPillCommon, "searchable" | "conditional" | "operator" | "defaultOperator" | "onOperatorChange"> & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -310,17 +346,91 @@ const DATE_RANGES: FilterOption[] = [
   { value: "90", label: "Last 90 days" },
 ];
 
+/** A preset's value, like "30", or a range picked on the calendar. */
+export type FilterDateValue = string | DateRange;
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** The days a preset covers, ending today. */
+function presetRange(days: string): DateRange | null {
+  const n = Number(days);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(end.getDate() - (n - 1));
+  return { start: iso(start), end: iso(end) };
+}
+
+const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+const dayYearFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+const parse = (value: string) => {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** "Dec 1 – Dec 18", with years only when the range leaves this one. */
+function formatRange({ start, end }: DateRange) {
+  const a = parse(start);
+  const b = parse(end);
+  const thisYear = new Date().getFullYear();
+  const f = a.getFullYear() === thisYear && b.getFullYear() === thisYear ? dayFormat : dayYearFormat;
+  return start === end ? f.format(a) : `${f.format(a)} – ${f.format(b)}`;
+}
+
 export type FilterPillDateProps = Partial<Pick<ListPillCommon, "label" | "options" | "icon">> &
   Pick<ListPillCommon, "disabled" | "className"> & {
-    /** The picked range's value, like "30"; "" for any date. */
-    value?: string;
-    defaultValue?: string;
-    onValueChange?: (value: string) => void;
+    /** A preset's value, like "30", a range like { start: "2026-12-01", end: "2026-12-18" }, or "" for any date. */
+    value?: FilterDateValue;
+    defaultValue?: FilterDateValue;
+    onValueChange?: (value: FilterDateValue) => void;
   };
 
-/** A date range, like Last 30 days. Reads "Date" with a calendar icon; give other ranges as options. */
-function DatePill({ label = "Date", icon = CalendarBlank, options = DATE_RANGES, ...props }: FilterPillDateProps) {
-  return <ListPill {...props} label={label} icon={icon} options={options} searchable={false} />;
+/** A date range: presets like Last 30 days beside a calendar for any range. Reads "Date" with a calendar icon. */
+function DatePill({ label = "Date", icon = CalendarBlank, options = DATE_RANGES, value, defaultValue = "", onValueChange, disabled, className }: FilterPillDateProps) {
+  const s = filterPillStyles();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useValue<FilterDateValue>(value, defaultValue, onValueChange);
+  const preset = typeof current === "string" ? options.find((o) => o.value === current) : undefined;
+  const range = typeof current === "string" ? presetRange(current) : current;
+  const text = preset ? preset.label : typeof current === "string" ? "" : formatRange(current);
+  const clearable = text !== "";
+  const pick = (next: FilterDateValue) => {
+    setCurrent(next);
+    setOpen(false);
+  };
+  return (
+    <div className={s.root({ className })}>
+      <BasePopover.Root open={open} onOpenChange={setOpen}>
+        <PillFace as="popover" ref={trigger} label={label} icon={icon} value={text} clearable={clearable} disabled={disabled} />
+        <BasePopover.Portal>
+          <BasePopover.Positioner side="bottom" align="start" sideOffset={4} className="z-50 outline-none">
+            <BasePopover.Popup className={s.datePopup()}>
+              <div className={s.presets()} role="group" aria-label="Ranges">
+                {options.map((o) => (
+                  <button key={o.value} type="button" aria-pressed={current === o.value} data-selected={current === o.value ? "" : undefined} onClick={() => pick(o.value)} className={s.preset()}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              <div className={s.calendar()}>
+                <Calendar range aria-label={label} value={range} onValueChange={pick} />
+              </div>
+            </BasePopover.Popup>
+          </BasePopover.Positioner>
+        </BasePopover.Portal>
+      </BasePopover.Root>
+      {clearable ? (
+        <Clear
+          label={label}
+          onClear={() => {
+            setCurrent("");
+            trigger.current?.focus();
+          }}
+        />
+      ) : null}
+    </div>
+  );
 }
 
 // ---- Search -----------------------------------------------------------------------------------

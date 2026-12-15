@@ -7,8 +7,9 @@ entries:
     name: Filter pill
     description: >-
       Slash's quick filters, in a row above a table. A pill reads "Status" and opens a list; once something is picked
-      it reads "Status: Settled, Pending" with a button to clear it. FilterPill.Search opens a text field,
-      FilterPill.Date picks a range like Last 30 days, and FilterPill.Sort always has a value.
+      it reads "Status: Settled, Pending" with a button to clear it. A conditional pill reads "Type is not Card request".
+      FilterPill.Search opens a text field, FilterPill.Date picks a range like Last 30 days or any range on a calendar,
+      and FilterPill.Sort always has a value, so it reads "Sort by Newest".
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -20,12 +21,11 @@ entries:
         note: >-
           Follows Slash's filter pills (FilterPillSet's quick filters: the filter, search and date pills in its screens'
           toolbars), built from scratch on Base UI's Menu and Popover. Drift: a list pill reads "Status" before a pick,
-          not "Status is"; a list over seven options gets a search field, from Base UI's filterable menu; picking
+          not "Status is", unless it's conditional; every list has a search field, from Base UI's filterable menu; picking
           in a multiple list keeps it open, and a single pick closes it; clearing puts focus back on the pill; the clear
           button's own left edge is the line between it and the pill, instead of a separate divider; the caret turns
           while the list is open on every pill, search included; the open pill keeps its pressed border. Sort is its own
-          part, not a flag. The date pill's custom range with a calendar, and the Filters button that adds a pill, aren't
-          here yet; for a custom range, put a Date picker with presets beside the row.
+          part, not a flag. The Filters button that adds a pill isn't here yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/filter-pill.tsx
@@ -45,19 +45,24 @@ entries:
           - id: search
             description: "FilterPill.Search: a pill with a magnifying glass that opens a text field. The table filters as people type."
           - id: date
-            description: "FilterPill.Date: a calendar icon and Slash's ranges, Last 7, 30 and 90 days, or the options it's given."
+            description: "FilterPill.Date: a calendar icon; Slash's ranges, Last 7, 30 and 90 days, beside a month to pick any range. A range reads like Dec 1 – Dec 12."
           - id: sort
-            description: "FilterPill.Sort: how the table is sorted. Always has a value, so it keeps its caret and has no clear button."
+            description: "FilterPill.Sort: how the table is sorted. Always has a value, so it reads \"Sort by Newest\" with no colon, keeps its caret and has no clear button."
       - kind: boolean
         traitType: variant
         id: multiple
         name: Multiple
-        description: Pick any number; the picks read in the pill, joined with commas, and the list stays open while people pick.
+        description: Pick any number, each with a checkbox; the picks read in the pill, joined with commas, and the list stays open while people pick.
+      - kind: boolean
+        traitType: variant
+        id: conditional
+        name: Conditional
+        description: is or is not, in a small segmented control above the list. The pill reads "Type is not Card request", the operator in the normal text color.
       - kind: boolean
         traitType: variant
         id: searchable
         name: Searchable
-        description: A search field over the list, on by default for more than seven options. Typing narrows the list; No matches shows when nothing does.
+        description: A search field over the list, on by default; Sort has none. Typing narrows the list; No matches shows when nothing does.
       - kind: boolean
         traitType: variant
         id: icon
@@ -102,6 +107,7 @@ entries:
           - label: Options
             items:
               - { label: Multiple, example: list }
+              - { label: Conditional, example: conditional }
               - { label: Searchable, example: list }
               - { label: Icon, example: list }
           - label: States
@@ -164,9 +170,14 @@ entries:
           - level: must
             statement: "Pass `options` as `{ value, label }`. A single pill's value is a string, \"\" for none; with `multiple` it's an array. Control it with `value` and `onValueChange`, or use `defaultValue`."
           - level: should
-            statement: "FilterPill.Date's values are \"7\", \"30\" and \"90\", the days back from today; filter with them, or pass your own `options`."
+            statement: "FilterPill.Date's value is a preset, \"7\", \"30\" or \"90\" days back from today, or a range like `{ start: \"2026-12-01\", end: \"2026-12-12\" }`; \"\" is any date."
+          - level: should
+            statement: "With `conditional`, read `operator`, \"is\" or \"is-not\", with `onOperatorChange`, and filter the rows in or out by it."
     uses:
       - to: button
+      - to: calendar
+      - to: checkbox
+      - to: segmented-control
       - to: input
       - to: typography.body.regular
       - to: radius.sm

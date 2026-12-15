@@ -1851,7 +1851,7 @@ const FILTER_PILL: Canvas[] = [
   {
     id: "list",
     title: "List pills",
-    description: "One pick or several. Once something is picked, the pill reads it and a button clears it; picks that don't fit read as +2. Over seven options, a search field narrows the list.",
+    description: "One pick or several, with a search field over the list and checkboxes for several. Once something is picked, the pill reads it and a button clears it; picks that don't fit read as +2.",
     minHeight: 340,
     items: [
       { caption: "single", tree: h("FilterPill", { label: "Card", icon: icon("CreditCard"), options: [{ value: "ops", label: "Operations card" }, { value: "travel", label: "Travel card" }] }) },
@@ -1861,13 +1861,27 @@ const FILTER_PILL: Canvas[] = [
     ],
   },
   {
+    id: "conditional",
+    title: "Conditional",
+    description: "is or is not, above the list. The pill reads Type is not Card request.",
+    minHeight: 340,
+    items: [
+      { caption: "is", tree: h("FilterPill", { label: "Type", icon: icon("ListBullets"), multiple: true, conditional: true, options: REQUEST_TYPES, defaultValue: ["card"] }) },
+      {
+        caption: "is not",
+        tree: h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, conditional: true, defaultOperator: "is-not", options: STATUSES, defaultValue: ["declined"] }),
+      },
+    ],
+  },
+  {
     id: "kinds",
     title: "Search, date and sort",
-    description: "Search opens a field and filters as people type; Enter closes it. Date picks one of Slash's ranges. Sort always has a value.",
-    minHeight: 240,
+    description: "Search opens a field and filters as people type; Enter closes it. Date picks one of Slash's ranges or any range on the calendar. Sort always has a value, so it reads Sort by Newest.",
+    minHeight: 400,
     items: [
       { caption: "search", tree: h("FilterPill.Search", { label: "Search", defaultValue: "figma" }) },
       { caption: "date", tree: h("FilterPill.Date", { defaultValue: "30" }) },
+      { caption: "date · range", tree: h("FilterPill.Date", { defaultValue: { start: "2026-12-01", end: "2026-12-12" } }) },
       { caption: "sort", tree: h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" }) },
       { caption: "disabled", tree: h("FilterPill", { label: "Status", options: STATUSES, disabled: true }) },
     ],
@@ -3569,13 +3583,14 @@ const FILTER_PILL_CONTROLS = {
   kind: control.enum(["list", "search", "date", "sort"], { default: "list" }),
   label: control.text("Status"),
   multiple: control.boolean({ default: true, label: "Multiple (list)" }),
+  conditional: control.boolean({ label: "Conditional (list)" }),
   icon: control.boolean({ default: true }),
   picked: control.boolean({ label: "Picked" }),
   disabled: control.boolean(),
 };
 
 function FilterPillPlayground({ version }: { version: string }) {
-  const tree = (p: { kind: string; label: string; multiple: boolean; icon: boolean; picked: boolean; disabled: boolean }) => {
+  const tree = (p: { kind: string; label: string; multiple: boolean; conditional: boolean; icon: boolean; picked: boolean; disabled: boolean }) => {
     const disabled = p.disabled || undefined;
     if (p.kind === "search") return h("FilterPill.Search", { label: p.label, defaultValue: p.picked ? "figma" : undefined, disabled });
     if (p.kind === "date") return h("FilterPill.Date", { defaultValue: p.picked ? "30" : undefined, disabled });
@@ -3584,6 +3599,7 @@ function FilterPillPlayground({ version }: { version: string }) {
       label: p.label,
       icon: p.icon ? icon("CircleDashed") : undefined,
       multiple: p.multiple || undefined,
+      conditional: p.conditional || undefined,
       options: STATUSES,
       defaultValue: p.picked ? (p.multiple ? ["settled", "pending"] : "settled") : undefined,
       disabled,
