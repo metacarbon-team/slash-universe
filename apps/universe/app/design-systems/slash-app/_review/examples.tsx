@@ -264,6 +264,7 @@ const TABS: Canvas[] = [
   { id: "default", title: "Page tabs", description: "Medium, under a page header, with counts that need attention in accent. The underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ className: "border-b border-neutral-normal-default" }) }] },
   { id: "sizes", title: "Small", description: "Inside a drawer or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
   { id: "tones", title: "Bold underline, and a disabled tab", description: "The darkest neutral for the underline.", layout: "fill", items: [{ tree: tabs({ indicator: "bold" }, false, true) }] },
+  { id: "segmented", title: "Segmented", description: "The sections of a form in a dialog: a track the tabs share evenly, the current one raised, each with an icon.", items: [{ width: 400, tree: formTabs() }] },
 ];
 
 const ROWS = [
@@ -432,13 +433,8 @@ const cardPreview = () =>
   h(
     "div",
     { className: "flex flex-1 flex-col items-center justify-center gap-3" },
-    h(
-      "div",
-      { className: "flex w-full flex-col justify-between rounded-xl bg-neutral-boldest-default p-4 text-button-cta-default shadow-lg", style: { aspectRatio: "1.586" } },
-      h("span", { className: "typography-body-semibold" }, "Marketing ads"),
-      h("span", { className: "typography-body-medium tabular-nums" }, "•• 4242"),
-    ),
-    h("span", { className: "typography-caption-regular text-neutral-subtle-default" }, "Virtual card · Maya Chen"),
+    h("PaymentCard", { label: "Marketing ads, virtual card", className: "w-full" }),
+    h("span", { className: "typography-caption-regular text-neutral-subtle-default" }, "Marketing ads · Maya Chen"),
   );
 
 const dialog = (p: { size?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; preview?: boolean; title: string }) =>
@@ -478,9 +474,185 @@ function popupProps(p: { size?: string; color?: string; dividers?: boolean }) {
   return Object.keys(props).length ? props : null;
 }
 
+// ---- Payment card ----
+
+const PAYMENT_CARD: Canvas[] = [
+  {
+    id: "materials",
+    title: "Materials",
+    description: "Slash's virtual card, and the metal physical cards in silver, gold and black.",
+    items: (["virtual", "silver", "gold", "black"] as const).map((m) => ({ caption: m, tree: h("PaymentCard", m === "virtual" ? null : { material: m }) })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "208px for a dialog's preview, 280px, the card's own size, and 360px for a column. The height follows the card's shape.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({ caption: size, tree: h("PaymentCard", size === "md" ? null : { size }) })),
+  },
+];
+
+// ---- New virtual card: Slash's own two-column dialog, rebuilt ----
+
+/** The segmented tabs at the top of the form. */
+function formTabs(...panels: Tree[]) {
+  return h(
+    "Tabs.Root",
+    { defaultValue: "details", variant: "segmented", className: panels.length ? "flex flex-col gap-5" : undefined },
+    h(
+      "Tabs.List",
+      null,
+      h("Tabs.Tab", { value: "details", icon: icon("ListStar") }, "Main details"),
+      h("Tabs.Tab", { value: "limits", icon: icon("ListChecks") }, "Limits"),
+      h("Tabs.Tab", { value: "accounting", icon: icon("BookOpen") }, "Accounting"),
+    ),
+    ...panels,
+  );
+}
+
+const VIRTUAL_ACCOUNTS = [
+  { value: "primary", label: "Primary account" },
+  { value: "slope", label: "Slope virtual account" },
+  { value: "creative", label: "Creative team" },
+];
+const CARD_GROUPS = [
+  { value: "affiliate", label: "Affiliate platforms" },
+  { value: "team", label: "Team expenses" },
+  { value: "design", label: "Design resources" },
+];
+const NEW_CARD_HOLDERS = [
+  { value: "maya", label: "Maya Chen" },
+  { value: "jordan", label: "Jordan Patel" },
+  { value: "liam", label: "Liam O'Connor" },
+];
+
+const selectField = (label: string, items: { value: string; label: string }[], rootProps: Record<string, PropValue> = {}, placeholder?: string) =>
+  h(
+    "Input.Root",
+    null,
+    h("Input.Label", null, label),
+    h(
+      "Select.Root",
+      { items, ...rootProps },
+      h("Select.Trigger", null, h("Select.Value", placeholder ? { placeholder } : null), h("Select.Icon")),
+      h("Select.Popup", null, ...items.map((i) => h("Select.Item", { value: i.value }, i.label))),
+    ),
+  );
+
+const comboField = (label: string, items: { value: string; label: string }[], opts: { required?: boolean; defaultValue?: string; placeholder: string; caption?: string }) =>
+  h(
+    "Input.Root",
+    null,
+    h("Input.Label", opts.required ? { required: true } : null, label),
+    h("Combobox.Root", { items, ...(opts.defaultValue ? { defaultValue: opts.defaultValue } : {}) }, h("Combobox.Field", { placeholder: opts.placeholder }), h("Combobox.Popup", { empty: "No matches" })),
+    opts.caption ? h("Input.Caption", null, opts.caption) : null,
+  );
+
+const stepper = (label: string, opts: { required?: boolean; disabled?: boolean }) =>
+  h(
+    "Input.Root",
+    { className: "shrink-0", style: { width: 112 }, ...(opts.disabled ? { disabled: true } : {}) },
+    h("Input.Label", opts.required ? { required: true } : null, label),
+    h(
+      "Input.Field",
+      { defaultValue: "1", inputMode: "numeric", inputClassName: "text-center" },
+      h("Input.Left", null, h("IconButton", { icon: icon("Minus"), label: "Fewer", size: "sm", variant: "ghost-neutral", disabled: true })),
+      h("Input.Right", null, h("IconButton", { icon: icon("Plus"), label: "More", size: "sm", variant: "ghost-neutral", disabled: opts.disabled || undefined })),
+    ),
+  );
+
+const limitRow = (label: string, options: string[]) =>
+  h(
+    "DescriptionList.Item",
+    null,
+    h("DescriptionList.Label", null, label),
+    h(
+      "DescriptionList.Value",
+      null,
+      h("SegmentedControl.Root", { "aria-label": label, defaultValue: "off", size: "sm" }, ...options.map((o) => h("SegmentedControl.Item", { value: o.toLowerCase() }, o))),
+    ),
+  );
+
+const summaryRow = (label: string, value: string, valueIcon?: string) =>
+  h("DescriptionList.Item", null, h("DescriptionList.Label", null, label), h("DescriptionList.Value", valueIcon ? { icon: icon(valueIcon) } : null, value));
+
+const newVirtualCard = () =>
+  h(
+    "Dialog.Root",
+    null,
+    h("Dialog.Trigger", null, h("Button", { variant: "solid-neutral" }, h("Button.Icon", { icon: icon("Plus") }), "New virtual card")),
+    h(
+      "Dialog.Popup",
+      { size: "sm" },
+      h("Dialog.Header", { avatar: h("Avatar", { size: "sm", name: "New virtual card", icon: icon("CreditCard") }) }, h("Dialog.Title", null, "New virtual card")),
+      h(
+        "Dialog.Body",
+        null,
+        formTabs(
+          h(
+            "Tabs.Panel",
+            { value: "details", className: "flex flex-col gap-4" },
+            h(
+              "div",
+              { className: "flex items-start gap-3" },
+              h("Input.Root", { className: "min-w-0 flex-1" }, h("Input.Label", { required: true }, "Card name"), h("Input.Field", { placeholder: "Card name" })),
+              stepper("No. of cards", { required: true }),
+            ),
+            selectField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary" }),
+            comboField("Card group", CARD_GROUPS, { placeholder: "No group" }),
+            comboField("Cardholder", NEW_CARD_HOLDERS, { required: true, defaultValue: "maya", placeholder: "Pick a person", caption: "The cardholder gets the card's emails and texts." }),
+          ),
+          h(
+            "Tabs.Panel",
+            { value: "limits" },
+            h(
+              "DescriptionList.Root",
+              { align: "end", dividers: true },
+              limitRow("Transaction size limit", ["Off", "On"]),
+              limitRow("Utilization limit", ["Off", "On"]),
+              limitRow("Merchant categories", ["Off", "Blocked", "Allowed"]),
+              limitRow("MCCs", ["Off", "Blocked", "Allowed"]),
+              limitRow("Merchants", ["Off", "Blocked", "Allowed"]),
+              limitRow("Countries", ["Off", "Blocked", "Allowed"]),
+            ),
+          ),
+          h(
+            "Tabs.Panel",
+            { value: "accounting", className: "flex flex-col gap-4" },
+            selectField("QuickBooks account", [{ value: "ads", label: "6100 Advertising" }, { value: "software", label: "6400 Software" }], {}, "Pick an account"),
+            selectField("QuickBooks class", [{ value: "marketing", label: "Marketing" }, { value: "ops", label: "Operations" }], {}, "Pick a class"),
+            selectField("QuickBooks department", [{ value: "growth", label: "Growth" }, { value: "brand", label: "Brand" }], {}, "Pick a department"),
+            selectField("QuickBooks vendor", [{ value: "meta", label: "Meta" }, { value: "google", label: "Google" }], {}, "Pick a vendor"),
+          ),
+        ),
+      ),
+      h("Dialog.Footer", null, h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")), h("Button", { variant: "solid-cta", onClick: wait(800) }, "Create card")),
+      h(
+        "Dialog.Preview",
+        null,
+        h(
+          "div",
+          { className: "flex flex-col items-center pt-5" },
+          h("PaymentCard", { size: "sm" }),
+          h("Counter", { className: "relative", style: { marginTop: -10 } }, "1 new card"),
+          h(
+            "DescriptionList.Root",
+            { dividers: true, className: "w-full", style: { marginTop: 20 } },
+            summaryRow("Card type", "Virtual"),
+            summaryRow("Card name", "—"),
+            summaryRow("No. of cards", "1"),
+            summaryRow("Virtual account", "Primary account", "Vault"),
+            summaryRow("Card group", "No group", "EnvelopeSimple"),
+            summaryRow("Cardholder", "Maya Chen", "User"),
+          ),
+        ),
+      ),
+    ),
+  );
+
 const DIALOG: Canvas[] = [
   { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
   { id: "preview", title: "Two columns", description: "A Dialog.Preview beside the form shows what it makes. The header moves into the frame, over both columns.", minHeight: 480, items: [{ caption: "md · preview", tree: dialog({ body: true, preview: true, title: "New card" }) }] },
+  { id: "new-virtual-card", title: "New virtual card", description: "Slash's own two-column dialog, rebuilt: an avatar by the title, segmented tabs over the form, and the card it makes with a summary beside it.", minHeight: 640, items: [{ tree: newVirtualCard() }] },
   { id: "confirm", title: "Danger", description: "An alert dialog at 352px in a red frame, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 360, items: [{ caption: "alert · danger · sm", tree: dialog({ alert: true, color: "danger", size: "sm", title: "Delete this card?" }) }] },
 ];
 
@@ -2341,6 +2513,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "icon-button": ICON_BUTTON,
   badge: BADGE,
   counter: COUNTER,
+  "payment-card": PAYMENT_CARD,
   "crypto-icon": CRYPTO_ICON,
   input: INPUT,
   select: SELECT,
@@ -2435,6 +2608,7 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
   },
   breadcrumbs: { items: one(breadcrumbs({}, ["Cards", "Marketing"])) },
   tabs: { items: one(tabs(), 340), scale: 0.8 },
+  "payment-card": { items: one(h("PaymentCard")), scale: 0.7 },
   alert: { items: one(alert("info"), 300), scale: 0.85 },
   tooltip: { items: one(opened(tooltip(h("Button", { variant: "solid-neutral" }, "Available"), "What you can spend now"))), minHeight: 96 },
   popover: { items: one(opened(popover("Waiting on Maya"))), minHeight: 220, scale: 0.75 },
@@ -3004,6 +3178,21 @@ function BreadcrumbsPlayground({ version }: { version: string }) {
   );
 }
 
+const PAYMENT_CARD_CONTROLS = {
+  material: control.enum(["virtual", "silver", "gold", "black"], { default: "virtual" }),
+  size: control.enum(["md", "sm", "lg"], { default: "md" }),
+};
+
+function PaymentCardPlayground({ version }: { version: string }) {
+  const tree = (p: { material: string; size: string }) =>
+    h("PaymentCard", p.material === "virtual" && p.size === "md" ? null : { ...(p.material === "virtual" ? {} : { material: p.material }), ...(p.size === "md" ? {} : { size: p.size }) });
+  return (
+    <Playground title="Payment card" controls={PAYMENT_CARD_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Payment card playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const COUNTER_CONTROLS = {
   children: control.text("3", { label: "Number" }),
   color: control.enum(["neutral", "accent", "success", "warning", "danger", "info"], { default: "accent", as: "select" }),
@@ -3441,6 +3630,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "empty-state": EmptyStatePlayground,
   breadcrumbs: BreadcrumbsPlayground,
   counter: CounterPlayground,
+  "payment-card": PaymentCardPlayground,
   collapsible: CollapsiblePlayground,
   "button-group": ButtonGroupPlayground,
   calendar: CalendarPlayground,

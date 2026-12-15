@@ -65,6 +65,11 @@ entries:
         description: On Dialog.Popup, on by default. The rules under the header and over the footer; off for a short dialog whose parts read apart without them. Off, the header, body and footer sit 16px apart.
       - kind: boolean
         traitType: variant
+        id: avatar
+        name: Avatar
+        description: A small Avatar before the title, with Dialog.Header's `avatar`, for what the dialog makes or is about, like a card icon in New virtual card.
+      - kind: boolean
+        traitType: variant
         id: preview
         name: Preview
         description: Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 360px preview of what it makes sits beside it; 800, 960 or 1024px wide in all.
@@ -101,6 +106,7 @@ entries:
               - { label: Without a body, example: confirm }
               - { label: Dividers, example: form }
               - { label: Preview, example: preview }
+              - { label: Avatar, example: new-virtual-card }
           - label: States
             items:
               - { label: Open, example: form }
@@ -129,6 +135,8 @@ entries:
             definition: "Dialog.Body: the fields, 20px padding. Scrolls when the dialog is taller than the window."
           - term: footer
             definition: "Dialog.Footer: medium buttons 12px apart, the main one last; with more than one, the first, like Cancel, sits at the start. Dialog.Close wraps one that closes."
+          - term: avatar
+            definition: "Dialog.Header's avatar: a 24px Avatar on the title's line, 8px before it."
           - term: preview
             definition: "Dialog.Preview: a 360px column on the frame beside the card, 16px from it, for a preview of what the form makes. With it, the header sits in the frame over both columns, without a rule."
           - term: close button
@@ -166,6 +174,7 @@ entries:
             statement: "Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles."
     uses:
       - to: drawer
+      - to: avatar
       - to: icon-button
       - to: button
       - to: color.bg.blanket

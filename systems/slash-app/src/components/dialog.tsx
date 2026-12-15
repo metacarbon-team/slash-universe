@@ -46,6 +46,8 @@ export const dialogStyles = tv({
     // 56px with a title alone; a description under it makes it taller.
     header: "flex min-h-14 shrink-0 items-start gap-5 border-b border-neutral-subtle-default px-5 py-4 group-data-[dividers=false]/dialog:border-b-0 group-data-[dividers=false]/dialog:pb-0",
     heading: "flex min-w-0 flex-1 flex-col gap-0.5",
+    // On the title's line: a 24px avatar beside its 24px line, 8px before it.
+    avatar: "-me-3 flex shrink-0",
     // A medium ghost button on the title's line, pulled in so it doesn't make the header taller.
     close: "-my-1 -me-1 shrink-0",
     title: "typography-title-medium text-neutral-prominent-default",
@@ -153,12 +155,13 @@ function Popup({ size, color, dividers = true, children, initialFocus, className
 }
 
 /** The title, a description under it, and the close button at the end; an alert has no close button. */
-function Header({ className, children }: { className?: string; children: ReactNode }) {
+function Header({ avatar, className, children }: { /** A small Avatar before the title: what the dialog makes or is about. */ avatar?: ReactNode; className?: string; children: ReactNode }) {
   const alert = useContext(AlertContext);
   const framed = useContext(FramedContext);
   const s = dialogStyles();
   return (
     <div data-dialog-header="" className={s.header({ className: [framed && s.framedHeader(), className] })}>
+      {avatar ? <div className={s.avatar()}>{avatar}</div> : null}
       <div className={s.heading()}>{children}</div>
       {alert ? null : <Base.Close render={<IconButton icon={X} label="Close" size="md" tooltipSide="left" className={s.close()} />} />}
     </div>

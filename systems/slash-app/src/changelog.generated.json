@@ -309,6 +309,13 @@
       {
         "bump": "minor",
         "names": [
+          "Payment card"
+        ],
+        "text": "a Slash card as it looks, flat, in virtual, silver, gold or black, at 208, 280 or 360px."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Empty state"
         ],
         "text": "What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant."
@@ -441,6 +448,13 @@
       {
         "bump": "minor",
         "names": [
+          "Dialog"
+        ],
+        "text": "Header takes an avatar before the title."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Collapsible"
         ],
         "text": "The caret points right by default at the start, down at the end."
@@ -518,6 +532,13 @@
           "Truncate"
         ],
         "text": "new. One line of text cut at its end, start or middle, with characters kept at either side, filling the width it has or not."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Tabs"
+        ],
+        "text": "a segmented variant, SegmentedControl's look for a form's sections, and an icon before a tab's label."
       },
       {
         "bump": "patch",

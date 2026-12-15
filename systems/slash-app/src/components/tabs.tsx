@@ -12,8 +12,19 @@
 //     </Tabs.List>
 //     <Tabs.Panel value="action-required">…</Tabs.Panel>
 //   </Tabs.Root>
+//
+// Segmented, the tabs share a track that fills the width, like the sections of a form in a dialog:
+//
+//   <Tabs.Root defaultValue="details" variant="segmented">
+//     <Tabs.List>
+//       <Tabs.Tab value="details" icon={ListStar}>Main details</Tabs.Tab>
+//       <Tabs.Tab value="limits" icon={ListChecks}>Limits</Tabs.Tab>
+//     </Tabs.List>
+//     …
+//   </Tabs.Root>
 
 import { Tabs as Base } from "@base-ui/react/tabs";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
 import { focusRing } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
@@ -30,6 +41,7 @@ export const tabsStyles = tv({
       focusRing,
     ],
     indicator: "absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) transition-[left,width] duration-100 ease-out motion-reduce:transition-none",
+    icon: "size-icons-md shrink-0",
     panel: "outline-none",
   },
   variants: {
@@ -47,8 +59,23 @@ export const tabsStyles = tv({
       default: { indicator: "bg-neutral-bold-active" },
       bold: { indicator: "bg-neutral-boldest-default" },
     },
+    // Underline, the default; or segmented: SegmentedControl's look, a 40px track the tabs share
+    // evenly, the current one raised. Its size and spacing don't apply.
+    variant: {
+      underline: {},
+      segmented: {
+        list: "min-h-0 h-10 w-full gap-0 overflow-visible rounded-md bg-neutral-prominent-default p-1 shadow-inner-sm",
+        tab: [
+          "h-8 flex-1 gap-1.5 rounded-sm border border-transparent px-1.5 text-neutral-normal-default",
+          "hover:bg-interactive-neutral-prominent-hover hover:text-neutral-normal-hover",
+          "data-active:border-neutral-normal-default data-active:bg-neutral-subtle-default data-active:text-neutral-prominent-default data-active:shadow-sm",
+          "hover:data-active:bg-neutral-subtle-hover",
+        ],
+        indicator: "hidden",
+      },
+    },
   },
-  defaultVariants: { size: "md", spacing: "default", indicator: "default" },
+  defaultVariants: { size: "md", spacing: "default", indicator: "default", variant: "underline" },
 });
 
 type TabsVariants = VariantProps<typeof tabsStyles>;
@@ -56,9 +83,9 @@ const TabsContext = createContext<TabsVariants>({});
 
 export type TabsRootProps = Omit<ComponentProps<typeof Base.Root>, "className" | "orientation"> & TabsVariants & { className?: string };
 
-function Root({ size, spacing, indicator, className, children, ...props }: TabsRootProps) {
+function Root({ size, spacing, indicator, variant, className, children, ...props }: TabsRootProps) {
   return (
-    <TabsContext.Provider value={{ size, spacing, indicator }}>
+    <TabsContext.Provider value={{ size, spacing, indicator, variant }}>
       <Base.Root className={tabsStyles().root({ className })} {...props}>
         {children}
       </Base.Root>
@@ -78,12 +105,21 @@ function List({ className, children }: { className?: string; children: ReactNode
   );
 }
 
-export type TabsTabProps = { value: string; disabled?: boolean; className?: string; children: ReactNode };
+export type TabsTabProps = {
+  value: string;
+  /** A Phosphor icon before the label, by its component: `icon={ListChecks}`. */
+  icon?: PhosphorIcon;
+  disabled?: boolean;
+  className?: string;
+  children: ReactNode;
+};
 
-function Tab({ value, disabled, className, children }: TabsTabProps) {
+function Tab({ value, icon: Icon, disabled, className, children }: TabsTabProps) {
   const variants = useContext(TabsContext);
+  const s = tabsStyles(variants);
   return (
-    <Base.Tab value={value} disabled={disabled} className={tabsStyles(variants).tab({ className })}>
+    <Base.Tab value={value} disabled={disabled} className={s.tab({ className })}>
+      {Icon ? <Icon aria-hidden className={s.icon()} /> : null}
       {children}
     </Base.Tab>
   );

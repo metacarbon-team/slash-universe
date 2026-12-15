@@ -36,6 +36,7 @@ const PLAYGROUNDS = new Set([
   "input",
   "menu",
   "page-header",
+  "payment-card",
   "popover",
   "progress-bar",
   "radio-group",

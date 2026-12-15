@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: payment-card
+    name: Payment card
+    description: A Slash card as it looks, flat, for showing which card something is about or what a form will make, like a new virtual card.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the virtual card in Slash's New virtual card dialog and the cards in its Cards file in Figma (Card
+          Variants page). The vector paths and fills are the brand kit's Card lab's (apps/universe/showcase/assets/card.js).
+          Drift: flat, without the lab's lighting or 3D; no card number, name or back face.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/payment-card.tsx
+    imports:
+      - platform: react
+        code: import { PaymentCard } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: material
+        name: Material
+        description: Which card it is.
+        values:
+          - id: virtual
+            description: The default. Slash's virtual card, light, with the golden spiral and VIRTUAL at the bottom.
+          - id: silver
+            description: A metal physical card in silver, with the engraved wave and Visa Business.
+          - id: gold
+            description: A metal physical card in gold.
+          - id: black
+            description: A metal physical card in black.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Its width; the height follows the card's 280:178 shape.
+        values:
+          - id: sm
+            description: 208px, like the preview in a two-column dialog.
+          - id: md
+            description: The default. 280px, the card's own size.
+          - id: lg
+            description: 360px, a column's width.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Material
+            items:
+              - { label: virtual, example: materials }
+              - { label: silver, example: materials }
+              - { label: gold, example: materials }
+              - { label: black, example: materials }
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: States
+            items:
+              - { label: None, none: true }
+          - label: Keyboard
+            items:
+              - { label: None, none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: card
+            definition: "280 by 178 at its own size, 10px corners, the material's gradient with a highlight up left and darker edges, a hairline border and the medium shadow."
+          - term: art
+            definition: "The virtual card's golden spiral on a dashed grid; a metal card's engraved wave."
+          - term: marks
+            definition: "The chip at 38, 66; Slash's wordmark top left, embossed; Visa bottom right, with Business under it on a metal card; VIRTUAL bottom left on the virtual card."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: real-material
+            level: must
+            statement: Show the material of the card it stands for. A virtual card is never drawn in metal.
+          - level: should
+            statement: Use it where seeing the card helps, like the preview of a new card or the top of a card's panel. In a list, a row's card is an Avatar or its name and last four.
+          - level: should
+            statement: Put what it says, like its name and how many, in text next to it, not on it.
+          - level: should-not
+            statement: Make it a control. To pick a card, use a Select or a list of them.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: payment-card#real-material
+            statement: "Write `<PaymentCard />` for a virtual card and `<PaymentCard material=\"black\" />` for a physical one. Pass `size`, or `className=\"w-full\"` to fill a column."
+          - level: should
+            statement: "Name it with `label` when the default, like \"Virtual card\", isn't enough: `label=\"Marketing ads, virtual card\"`."
+    uses:
+      - to: shadow.md
+    alternatives:
+      - to: avatar

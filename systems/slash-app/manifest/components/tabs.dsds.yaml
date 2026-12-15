@@ -27,6 +27,21 @@ entries:
     traits:
       - kind: enum
         traitType: variant
+        id: variant
+        name: Variant
+        description: How the row looks.
+        values:
+          - id: underline
+            description: The default. A row of tabs with an underline on the current one, for a page's or a panel's views.
+          - id: segmented
+            description: SegmentedControl's look, a 40px track the tabs share evenly with the current one raised, for the sections of a form in a dialog. Size and spacing don't apply.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A Phosphor icon before a tab's label, with `icon`.
+      - kind: enum
+        traitType: variant
         id: size
         name: Size
         description: The tab's height.
@@ -87,6 +102,10 @@ entries:
         for: all
         title: Spec tree
         items:
+          - label: Variant
+            items:
+              - { label: underline }
+              - { label: segmented, example: segmented }
           - label: Sizes
             items:
               - { label: sm }
@@ -103,6 +122,7 @@ entries:
           - label: Options
             items:
               - { label: Count }
+              - { label: Icon, example: segmented }
           - label: States
             items:
               - { label: Hover }

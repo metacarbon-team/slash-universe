@@ -5479,7 +5479,7 @@
     },
     {
       "path": "manifest/components/dialog.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: dialog\n    name: Dialog\n    description: A short task in the middle of the page, like confirming a delete or naming a card. A card over a blurred blanket, with a header and its close button, a body that scrolls, and a footer of actions.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Panel at its center placement, the modal in its UI kit and screens, built from scratch on Base\n          UI's Dialog and Alert Dialog. Drift: it's a component of its own, not a placement of the side panel, with one\n          Dialog.Popup for the portal, blanket and card where Slash's has a container and a content; its\n          look follows Slash's simple modal: a white card in a gradient frame, 4px where Slash's is 8px, neutral or danger, its widths 352,\n          512 and 800px; the footer's buttons are medium where Slash's are large; with no body, the header's rule stands\n          alone; Slash's header can hold breadcrumbs, this one a title and a description; an alert dialog has no close\n          button. Slash's two-column modal is Dialog.Preview, part of Dialog rather than a component of its own, so its\n          root, trigger, alert, color and dividers stay the same.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/dialog.tsx\n    imports:\n      - platform: react\n        code: import { Dialog } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width, set on Dialog.Popup. Never wider than the window.\n        values:\n          - id: md\n            description: 512px. The default, for a short form.\n          - id: sm\n            description: 352px. For a confirmation.\n          - id: lg\n            description: 800px. For a wider form or a preview.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: The frame's tint, set on Dialog.Popup.\n        values:\n          - id: default\n            description: A neutral gradient. The default.\n          - id: danger\n            description: A red gradient, for something that can't be undone; its main button is solid-danger.\n      - kind: boolean\n        traitType: variant\n        id: alert\n        name: Alert\n        description: On Dialog.Root. Confirms something that can't be undone; no close button, and a click outside doesn't close it.\n      - kind: boolean\n        traitType: variant\n        id: dividers\n        name: Dividers\n        description: On Dialog.Popup, on by default. The rules under the header and over the footer; off for a short dialog whose parts read apart without them. Off, the header, body and footer sit 16px apart.\n      - kind: boolean\n        traitType: variant\n        id: preview\n        name: Preview\n        description: Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 360px preview of what it makes sits beside it; 800, 960 or 1024px wide in all.\n      - kind: boolean\n        traitType: variant\n        id: body\n        name: Body\n        description: Dialog.Body, between the header and the footer. A confirmation can leave it out and say it all in the description.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Fades in and grows from 97% over 200ms, the blanket fading with it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: md, example: form }\n              - { label: sm, example: confirm }\n              - { label: lg }\n          - label: Colors\n            items:\n              - { label: default, example: form }\n              - { label: danger, example: confirm }\n          - label: Kinds\n            items:\n              - { label: Alert, example: confirm }\n          - label: Parts\n            items:\n              - { label: Body, example: form }\n              - { label: Without a body, example: confirm }\n              - { label: Dividers, example: form }\n              - { label: Preview, example: preview }\n          - label: States\n            items:\n              - { label: Open, example: form }\n          - label: Keyboard\n            items:\n              - { label: Escape closes }\n              - { label: Focus moves in on open and stays inside }\n              - { label: Focus goes back to the trigger on close }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Dialog.Root: open state, and alert. Dialog.Trigger opens it.\"\n          - term: popup\n            definition: \"Dialog.Popup: the portal, the blurred blanket and the frame, in the middle of the window; size sets its width and color its tint.\"\n          - term: card\n            definition: \"4px of a gradient around the card, neutral subtle to muted, or danger subtle to prominent; 12px corners and the large shadow. The card inside is white, with a border, 8px corners and the medium shadow.\"\n          - term: header\n            definition: \"Dialog.Header with Dialog.Title in title medium and Dialog.Description, the close button at the end, a subtle rule under it; 56px tall with a title alone, 20px at the sides.\"\n          - term: body\n            definition: \"Dialog.Body: the fields, 20px padding. Scrolls when the dialog is taller than the window.\"\n          - term: footer\n            definition: \"Dialog.Footer: medium buttons 12px apart, the main one last; with more than one, the first, like Cancel, sits at the start. Dialog.Close wraps one that closes.\"\n          - term: preview\n            definition: \"Dialog.Preview: a 360px column on the frame beside the card, 16px from it, for a preview of what the form makes. With it, the header sits in the frame over both columns, without a rule.\"\n          - term: close button\n            definition: \"A medium ghost Icon button with an X, on the title's line at the end, pulled in so the header keeps its height. Not on an alert dialog.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: short-task\n            level: should\n            statement: Use a dialog for one short task that needs an answer before going on, like confirming, naming or picking one thing.\n          - level: should\n            statement: Use a Drawer instead to show a record beside its list, and a page for a long form.\n          - id: alert-for-undo\n            level: must\n            statement: Make a dialog that confirms something you can't undo, like deleting, an alert dialog.\n          - level: must\n            statement: Give every dialog a title. For a confirmation, ask the question in it, like \"Delete this card?\".\n            tags: [accessibility]\n          - level: should\n            statement: Name the main action by what it does, like Delete card, not OK, and put it last in the footer.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: dialog#short-task\n            statement: \"Write `<Dialog.Root>` with a `<Dialog.Trigger>` around its button, or control it with `open` and `onOpenChange`; then `<Dialog.Popup>` with a Header (and a Dialog.Title), a Body if there's more than a sentence, and a Footer.\"\n          - level: must\n            refines:\n              - to: dialog#alert-for-undo\n            statement: \"Write `<Dialog.Root alert>` and `<Dialog.Popup size=\\\"sm\\\" color=\\\"danger\\\">` for a confirmation that destroys something; its Footer is `<Dialog.Close><Button variant=\\\"ghost-neutral\\\">Cancel</Button></Dialog.Close>` then the `solid-danger` button.\"\n          - level: should\n            statement: \"Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles.\"\n    uses:\n      - to: drawer\n      - to: icon-button\n      - to: button\n      - to: color.bg.blanket\n      - to: color.bg.neutral.subtle.default\n      - to: color.bg.neutral.muted.default\n      - to: color.bg.danger.subtle.default\n      - to: color.bg.danger.prominent.default\n      - to: color.bg.surface.neutral\n      - to: shadow.lg\n      - to: shadow.md\n      - to: radius.xl\n      - to: radius.md\n      - to: space.unit\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: dialog\n    name: Dialog\n    description: A short task in the middle of the page, like confirming a delete or naming a card. A card over a blurred blanket, with a header and its close button, a body that scrolls, and a footer of actions.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Panel at its center placement, the modal in its UI kit and screens, built from scratch on Base\n          UI's Dialog and Alert Dialog. Drift: it's a component of its own, not a placement of the side panel, with one\n          Dialog.Popup for the portal, blanket and card where Slash's has a container and a content; its\n          look follows Slash's simple modal: a white card in a gradient frame, 4px where Slash's is 8px, neutral or danger, its widths 352,\n          512 and 800px; the footer's buttons are medium where Slash's are large; with no body, the header's rule stands\n          alone; Slash's header can hold breadcrumbs, this one a title and a description; an alert dialog has no close\n          button. Slash's two-column modal is Dialog.Preview, part of Dialog rather than a component of its own, so its\n          root, trigger, alert, color and dividers stay the same.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/dialog.tsx\n    imports:\n      - platform: react\n        code: import { Dialog } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width, set on Dialog.Popup. Never wider than the window.\n        values:\n          - id: md\n            description: 512px. The default, for a short form.\n          - id: sm\n            description: 352px. For a confirmation.\n          - id: lg\n            description: 800px. For a wider form or a preview.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: The frame's tint, set on Dialog.Popup.\n        values:\n          - id: default\n            description: A neutral gradient. The default.\n          - id: danger\n            description: A red gradient, for something that can't be undone; its main button is solid-danger.\n      - kind: boolean\n        traitType: variant\n        id: alert\n        name: Alert\n        description: On Dialog.Root. Confirms something that can't be undone; no close button, and a click outside doesn't close it.\n      - kind: boolean\n        traitType: variant\n        id: dividers\n        name: Dividers\n        description: On Dialog.Popup, on by default. The rules under the header and over the footer; off for a short dialog whose parts read apart without them. Off, the header, body and footer sit 16px apart.\n      - kind: boolean\n        traitType: variant\n        id: avatar\n        name: Avatar\n        description: A small Avatar before the title, with Dialog.Header's `avatar`, for what the dialog makes or is about, like a card icon in New virtual card.\n      - kind: boolean\n        traitType: variant\n        id: preview\n        name: Preview\n        description: Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 360px preview of what it makes sits beside it; 800, 960 or 1024px wide in all.\n      - kind: boolean\n        traitType: variant\n        id: body\n        name: Body\n        description: Dialog.Body, between the header and the footer. A confirmation can leave it out and say it all in the description.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: Fades in and grows from 97% over 200ms, the blanket fading with it.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: md, example: form }\n              - { label: sm, example: confirm }\n              - { label: lg }\n          - label: Colors\n            items:\n              - { label: default, example: form }\n              - { label: danger, example: confirm }\n          - label: Kinds\n            items:\n              - { label: Alert, example: confirm }\n          - label: Parts\n            items:\n              - { label: Body, example: form }\n              - { label: Without a body, example: confirm }\n              - { label: Dividers, example: form }\n              - { label: Preview, example: preview }\n              - { label: Avatar, example: new-virtual-card }\n          - label: States\n            items:\n              - { label: Open, example: form }\n          - label: Keyboard\n            items:\n              - { label: Escape closes }\n              - { label: Focus moves in on open and stays inside }\n              - { label: Focus goes back to the trigger on close }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Dialog.Root: open state, and alert. Dialog.Trigger opens it.\"\n          - term: popup\n            definition: \"Dialog.Popup: the portal, the blurred blanket and the frame, in the middle of the window; size sets its width and color its tint.\"\n          - term: card\n            definition: \"4px of a gradient around the card, neutral subtle to muted, or danger subtle to prominent; 12px corners and the large shadow. The card inside is white, with a border, 8px corners and the medium shadow.\"\n          - term: header\n            definition: \"Dialog.Header with Dialog.Title in title medium and Dialog.Description, the close button at the end, a subtle rule under it; 56px tall with a title alone, 20px at the sides.\"\n          - term: body\n            definition: \"Dialog.Body: the fields, 20px padding. Scrolls when the dialog is taller than the window.\"\n          - term: footer\n            definition: \"Dialog.Footer: medium buttons 12px apart, the main one last; with more than one, the first, like Cancel, sits at the start. Dialog.Close wraps one that closes.\"\n          - term: avatar\n            definition: \"Dialog.Header's avatar: a 24px Avatar on the title's line, 8px before it.\"\n          - term: preview\n            definition: \"Dialog.Preview: a 360px column on the frame beside the card, 16px from it, for a preview of what the form makes. With it, the header sits in the frame over both columns, without a rule.\"\n          - term: close button\n            definition: \"A medium ghost Icon button with an X, on the title's line at the end, pulled in so the header keeps its height. Not on an alert dialog.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: short-task\n            level: should\n            statement: Use a dialog for one short task that needs an answer before going on, like confirming, naming or picking one thing.\n          - level: should\n            statement: Use a Drawer instead to show a record beside its list, and a page for a long form.\n          - id: alert-for-undo\n            level: must\n            statement: Make a dialog that confirms something you can't undo, like deleting, an alert dialog.\n          - level: must\n            statement: Give every dialog a title. For a confirmation, ask the question in it, like \"Delete this card?\".\n            tags: [accessibility]\n          - level: should\n            statement: Name the main action by what it does, like Delete card, not OK, and put it last in the footer.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: dialog#short-task\n            statement: \"Write `<Dialog.Root>` with a `<Dialog.Trigger>` around its button, or control it with `open` and `onOpenChange`; then `<Dialog.Popup>` with a Header (and a Dialog.Title), a Body if there's more than a sentence, and a Footer.\"\n          - level: must\n            refines:\n              - to: dialog#alert-for-undo\n            statement: \"Write `<Dialog.Root alert>` and `<Dialog.Popup size=\\\"sm\\\" color=\\\"danger\\\">` for a confirmation that destroys something; its Footer is `<Dialog.Close><Button variant=\\\"ghost-neutral\\\">Cancel</Button></Dialog.Close>` then the `solid-danger` button.\"\n          - level: should\n            statement: \"Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles.\"\n    uses:\n      - to: drawer\n      - to: avatar\n      - to: icon-button\n      - to: button\n      - to: color.bg.blanket\n      - to: color.bg.neutral.subtle.default\n      - to: color.bg.neutral.muted.default\n      - to: color.bg.danger.subtle.default\n      - to: color.bg.danger.prominent.default\n      - to: color.bg.surface.neutral\n      - to: shadow.lg\n      - to: shadow.md\n      - to: radius.xl\n      - to: radius.md\n      - to: space.unit\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -5573,6 +5573,13 @@
               {
                 "kind": "boolean",
                 "traitType": "variant",
+                "id": "avatar",
+                "name": "Avatar",
+                "description": "A small Avatar before the title, with Dialog.Header's `avatar`, for what the dialog makes or is about, like a card icon in New virtual card."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
                 "id": "preview",
                 "name": "Preview",
                 "description": "Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 360px preview of what it makes sits beside it; 800, 960 or 1024px wide in all."
@@ -5654,6 +5661,10 @@
                       {
                         "label": "Preview",
                         "example": "preview"
+                      },
+                      {
+                        "label": "Avatar",
+                        "example": "new-virtual-card"
                       }
                     ]
                   },
@@ -5720,6 +5731,10 @@
                   {
                     "term": "footer",
                     "definition": "Dialog.Footer: medium buttons 12px apart, the main one last; with more than one, the first, like Cancel, sits at the start. Dialog.Close wraps one that closes."
+                  },
+                  {
+                    "term": "avatar",
+                    "definition": "Dialog.Header's avatar: a 24px Avatar on the title's line, 8px before it."
                   },
                   {
                     "term": "preview",
@@ -5796,6 +5811,9 @@
             "uses": [
               {
                 "to": "drawer"
+              },
+              {
+                "to": "avatar"
               },
               {
                 "to": "icon-button"
@@ -8322,6 +8340,246 @@
             "alternatives": [
               {
                 "to": "table-toolbar"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/payment-card.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: payment-card\n    name: Payment card\n    description: A Slash card as it looks, flat, for showing which card something is about or what a form will make, like a new virtual card.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the virtual card in Slash's New virtual card dialog and the cards in its Cards file in Figma (Card\n          Variants page). The vector paths and fills are the brand kit's Card lab's (apps/universe/showcase/assets/card.js).\n          Drift: flat, without the lab's lighting or 3D; no card number, name or back face.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/payment-card.tsx\n    imports:\n      - platform: react\n        code: import { PaymentCard } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: material\n        name: Material\n        description: Which card it is.\n        values:\n          - id: virtual\n            description: The default. Slash's virtual card, light, with the golden spiral and VIRTUAL at the bottom.\n          - id: silver\n            description: A metal physical card in silver, with the engraved wave and Visa Business.\n          - id: gold\n            description: A metal physical card in gold.\n          - id: black\n            description: A metal physical card in black.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width; the height follows the card's 280:178 shape.\n        values:\n          - id: sm\n            description: 208px, like the preview in a two-column dialog.\n          - id: md\n            description: The default. 280px, the card's own size.\n          - id: lg\n            description: 360px, a column's width.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Material\n            items:\n              - { label: virtual, example: materials }\n              - { label: silver, example: materials }\n              - { label: gold, example: materials }\n              - { label: black, example: materials }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: States\n            items:\n              - { label: None, none: true }\n          - label: Keyboard\n            items:\n              - { label: None, none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: card\n            definition: \"280 by 178 at its own size, 10px corners, the material's gradient with a highlight up left and darker edges, a hairline border and the medium shadow.\"\n          - term: art\n            definition: \"The virtual card's golden spiral on a dashed grid; a metal card's engraved wave.\"\n          - term: marks\n            definition: \"The chip at 38, 66; Slash's wordmark top left, embossed; Visa bottom right, with Business under it on a metal card; VIRTUAL bottom left on the virtual card.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: real-material\n            level: must\n            statement: Show the material of the card it stands for. A virtual card is never drawn in metal.\n          - level: should\n            statement: Use it where seeing the card helps, like the preview of a new card or the top of a card's panel. In a list, a row's card is an Avatar or its name and last four.\n          - level: should\n            statement: Put what it says, like its name and how many, in text next to it, not on it.\n          - level: should-not\n            statement: Make it a control. To pick a card, use a Select or a list of them.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: payment-card#real-material\n            statement: \"Write `<PaymentCard />` for a virtual card and `<PaymentCard material=\\\"black\\\" />` for a physical one. Pass `size`, or `className=\\\"w-full\\\"` to fill a column.\"\n          - level: should\n            statement: \"Name it with `label` when the default, like \\\"Virtual card\\\", isn't enough: `label=\\\"Marketing ads, virtual card\\\"`.\"\n    uses:\n      - to: shadow.md\n    alternatives:\n      - to: avatar\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "payment-card",
+            "name": "Payment card",
+            "description": "A Slash card as it looks, flat, for showing which card something is about or what a form will make, like a new virtual card.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows the virtual card in Slash's New virtual card dialog and the cards in its Cards file in Figma (Card Variants page). The vector paths and fills are the brand kit's Card lab's (apps/universe/showcase/assets/card.js). Drift: flat, without the lab's lighting or 3D; no card number, name or back face."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/payment-card.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { PaymentCard } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "material",
+                "name": "Material",
+                "description": "Which card it is.",
+                "values": [
+                  {
+                    "id": "virtual",
+                    "description": "The default. Slash's virtual card, light, with the golden spiral and VIRTUAL at the bottom."
+                  },
+                  {
+                    "id": "silver",
+                    "description": "A metal physical card in silver, with the engraved wave and Visa Business."
+                  },
+                  {
+                    "id": "gold",
+                    "description": "A metal physical card in gold."
+                  },
+                  {
+                    "id": "black",
+                    "description": "A metal physical card in black."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Its width; the height follows the card's 280:178 shape.",
+                "values": [
+                  {
+                    "id": "sm",
+                    "description": "208px, like the preview in a two-column dialog."
+                  },
+                  {
+                    "id": "md",
+                    "description": "The default. 280px, the card's own size."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "360px, a column's width."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Material",
+                    "items": [
+                      {
+                        "label": "virtual",
+                        "example": "materials"
+                      },
+                      {
+                        "label": "silver",
+                        "example": "materials"
+                      },
+                      {
+                        "label": "gold",
+                        "example": "materials"
+                      },
+                      {
+                        "label": "black",
+                        "example": "materials"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "card",
+                    "definition": "280 by 178 at its own size, 10px corners, the material's gradient with a highlight up left and darker edges, a hairline border and the medium shadow."
+                  },
+                  {
+                    "term": "art",
+                    "definition": "The virtual card's golden spiral on a dashed grid; a metal card's engraved wave."
+                  },
+                  {
+                    "term": "marks",
+                    "definition": "The chip at 38, 66; Slash's wordmark top left, embossed; Visa bottom right, with Business under it on a metal card; VIRTUAL bottom left on the virtual card."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "real-material",
+                    "level": "must",
+                    "statement": "Show the material of the card it stands for. A virtual card is never drawn in metal."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use it where seeing the card helps, like the preview of a new card or the top of a card's panel. In a list, a row's card is an Avatar or its name and last four."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put what it says, like its name and how many, in text next to it, not on it."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Make it a control. To pick a card, use a Select or a list of them."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "payment-card#real-material"
+                      }
+                    ],
+                    "statement": "Write `<PaymentCard />` for a virtual card and `<PaymentCard material=\"black\" />` for a physical one. Pass `size`, or `className=\"w-full\"` to fill a column."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Name it with `label` when the default, like \"Virtual card\", isn't enough: `label=\"Marketing ads, virtual card\"`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "shadow.md"
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "avatar"
               }
             ]
           }
@@ -12012,7 +12270,7 @@
     },
     {
       "path": "manifest/components/tabs.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: tabs\n    name: Tabs\n    description: Views of the same thing, each in its own panel, under a row of tabs with an underline that slides to the current one, like Action required, Pending and Completed.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's tabs in its UI kit, built from scratch on Base UI. Drift: hover is a fill on the tab itself\n          rather than one that slides between tabs; horizontal only, and no transparent tone, yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tabs.tsx\n    imports:\n      - platform: react\n        code: import { Tabs } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The tab's height.\n        values:\n          - id: md\n            description: 36px tabs in a 48px row. The default, under a page header.\n          - id: sm\n            description: 28px. Inside a drawer or a card.\n          - id: content\n            description: As tall as what's in it.\n      - kind: enum\n        traitType: variant\n        id: indicator\n        name: Indicator\n        description: The selected tab's underline.\n        values:\n          - id: default\n            description: Neutral bold.\n          - id: bold\n            description: The darkest neutral.\n      - kind: enum\n        traitType: variant\n        id: spacing\n        name: Spacing\n        description: Padding inside each tab.\n        values:\n          - id: default\n            description: 8px each side.\n          - id: compact\n            description: None, so the label lines up with what's above it.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A Counter after the label, accent when the items need attention.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A neutral fill behind the tab and a darker label.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Current\n        description: The prominent label color and the underline.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled label color, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: content }\n          - label: Indicator\n            items:\n              - { label: default }\n              - { label: bold }\n          - label: Spacing\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Count }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Current }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Left and right arrows move }\n              - { label: Home and End }\n              - { label: Tab leaves the row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Tabs.Root: the value, and the size, indicator and spacing its parts share.\"\n          - term: list\n            definition: \"Tabs.List: the row, and the 2px underline under the current tab.\"\n          - term: tab\n            definition: \"Tabs.Tab: body medium, subtle until current, then prominent.\"\n          - term: count\n            definition: Optional. A Counter after the label.\n          - term: panel\n            definition: \"Tabs.Panel: the view for one tab.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: views-not-filters\n            level: should\n            statement: Use tabs for views of the same thing, like requests by state. Use filters to narrow a view.\n          - level: should\n            statement: Name tabs in a word or two, and show a count when it helps people decide where to go.\n          - level: should\n            statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: tabs#views-not-filters\n            statement: \"Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value.\"\n          - level: should\n            statement: \"For page tabs, give Tabs.Root `className=\\\"px-6 border-b border-neutral-normal-default\\\"`.\"\n    uses:\n      - to: badge\n      - to: typography.body.medium\n      - to: color.content.neutral.subtle.default\n      - to: color.bg.neutral.bold.active\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: tabs\n    name: Tabs\n    description: Views of the same thing, each in its own panel, under a row of tabs with an underline that slides to the current one, like Action required, Pending and Completed.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's tabs in its UI kit, built from scratch on Base UI. Drift: hover is a fill on the tab itself\n          rather than one that slides between tabs; horizontal only, and no transparent tone, yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tabs.tsx\n    imports:\n      - platform: react\n        code: import { Tabs } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How the row looks.\n        values:\n          - id: underline\n            description: The default. A row of tabs with an underline on the current one, for a page's or a panel's views.\n          - id: segmented\n            description: SegmentedControl's look, a 40px track the tabs share evenly with the current one raised, for the sections of a form in a dialog. Size and spacing don't apply.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A Phosphor icon before a tab's label, with `icon`.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The tab's height.\n        values:\n          - id: md\n            description: 36px tabs in a 48px row. The default, under a page header.\n          - id: sm\n            description: 28px. Inside a drawer or a card.\n          - id: content\n            description: As tall as what's in it.\n      - kind: enum\n        traitType: variant\n        id: indicator\n        name: Indicator\n        description: The selected tab's underline.\n        values:\n          - id: default\n            description: Neutral bold.\n          - id: bold\n            description: The darkest neutral.\n      - kind: enum\n        traitType: variant\n        id: spacing\n        name: Spacing\n        description: Padding inside each tab.\n        values:\n          - id: default\n            description: 8px each side.\n          - id: compact\n            description: None, so the label lines up with what's above it.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A Counter after the label, accent when the items need attention.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A neutral fill behind the tab and a darker label.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Current\n        description: The prominent label color and the underline.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled label color, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variant\n            items:\n              - { label: underline }\n              - { label: segmented, example: segmented }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: content }\n          - label: Indicator\n            items:\n              - { label: default }\n              - { label: bold }\n          - label: Spacing\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Count }\n              - { label: Icon, example: segmented }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Current }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Left and right arrows move }\n              - { label: Home and End }\n              - { label: Tab leaves the row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Tabs.Root: the value, and the size, indicator and spacing its parts share.\"\n          - term: list\n            definition: \"Tabs.List: the row, and the 2px underline under the current tab.\"\n          - term: tab\n            definition: \"Tabs.Tab: body medium, subtle until current, then prominent.\"\n          - term: count\n            definition: Optional. A Counter after the label.\n          - term: panel\n            definition: \"Tabs.Panel: the view for one tab.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: views-not-filters\n            level: should\n            statement: Use tabs for views of the same thing, like requests by state. Use filters to narrow a view.\n          - level: should\n            statement: Name tabs in a word or two, and show a count when it helps people decide where to go.\n          - level: should\n            statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: tabs#views-not-filters\n            statement: \"Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value.\"\n          - level: should\n            statement: \"For page tabs, give Tabs.Root `className=\\\"px-6 border-b border-neutral-normal-default\\\"`.\"\n    uses:\n      - to: badge\n      - to: typography.body.medium\n      - to: color.content.neutral.subtle.default\n      - to: color.bg.neutral.bold.active\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -12051,6 +12309,30 @@
               }
             ],
             "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "variant",
+                "name": "Variant",
+                "description": "How the row looks.",
+                "values": [
+                  {
+                    "id": "underline",
+                    "description": "The default. A row of tabs with an underline on the current one, for a page's or a panel's views."
+                  },
+                  {
+                    "id": "segmented",
+                    "description": "SegmentedControl's look, a 40px track the tabs share evenly with the current one raised, for the sections of a form in a dialog. Size and spacing don't apply."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "A Phosphor icon before a tab's label, with `icon`."
+              },
               {
                 "kind": "enum",
                 "traitType": "variant",
@@ -12149,6 +12431,18 @@
                 "title": "Spec tree",
                 "items": [
                   {
+                    "label": "Variant",
+                    "items": [
+                      {
+                        "label": "underline"
+                      },
+                      {
+                        "label": "segmented",
+                        "example": "segmented"
+                      }
+                    ]
+                  },
+                  {
                     "label": "Sizes",
                     "items": [
                       {
@@ -12189,6 +12483,10 @@
                     "items": [
                       {
                         "label": "Count"
+                      },
+                      {
+                        "label": "Icon",
+                        "example": "segmented"
                       }
                     ]
                   },
@@ -25588,7 +25886,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -25876,6 +26174,11 @@
           },
           {
             "href": "./components/counter.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/payment-card.dsds.yaml",
             "rel": "file",
             "role": "component"
           },
