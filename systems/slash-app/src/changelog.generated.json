@@ -1,850 +1,964 @@
 {
   "system": "@slash-universe/slash-app",
-  "version": "0.1.0",
-  "unreleased": {
-    "next": "1.0.0",
-    "bump": "major",
-    "changes": [
-      {
-        "bump": "minor",
-        "names": [
-          "Popover"
-        ],
-        "text": "A small card that opens from a button, with a title, a description, a close part, sides, sizes and an arrow."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Segmented control",
-          "Sidebar",
-          "Select"
-        ],
-        "text": "Tooltips and the list check use the shared Tooltip and listIndicator; Checkbox, Button and Input name the components that now cover what they left out."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Input"
-        ],
-        "text": "Input.Button is 24px tall in a large field too, 8px from the edge."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Toast"
-        ],
-        "text": "A short message about something that just happened, in the bottom right corner: neutral, success, info, warning, danger or loading, with a description and an action, stacking."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Input"
-        ],
-        "text": "Input.Field takes prefix, suffix, iconLeft, iconRight, button and clearable; icon is now iconLeft, and Input.Left and Input.Right are for anything else."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Sidebar"
-        ],
-        "text": "Slash's nav, with the entity switcher, sections of items with icons, counts and the current page, groups, a footer, and a collapsed column of icons with tooltips."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Segmented control"
-        ],
-        "text": "Pick one of two to five options that change a view, in three sizes, with icons or icons alone."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Description list"
-        ],
-        "text": "Show more is a medium ghost Button."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Button"
-        ],
-        "text": "Carries its variant as data-variant, so a Button group can draw a line between solid fills."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Badge"
-        ],
-        "text": "Icons in its slots and the remove × take the label's color."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Input"
-        ],
-        "text": "Input.Button, a button at the field's edge in Input.Left or Input.Right, like a currency picker or copy; Input.Field takes iconRight."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Button group"
-        ],
-        "text": "Buttons joined into one control, like a split button or a set of related actions."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Collapsible"
-        ],
-        "text": "A section that opens and closes under a full-width trigger with a caret, on Base UI's Collapsible."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Alert"
-        ],
-        "text": "Column is the default layout; the dismiss button takes the alert's tone and keeps a column of its own, so it never moves the actions."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Date picker",
-          "Input"
-        ],
-        "text": "A field for a date or a range, typed a part at a time or picked from a Calendar, with presets; Input.Label has an id for it to point at."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Filter pill"
-        ],
-        "text": "Slash's quick filters above a table, for a list, a search, a date range and the sort."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Avatar"
-        ],
-        "text": "The medium size has 6px corners, and the extra small size's initials are 10px, so they clear its edges."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Filter pill"
-        ],
-        "text": "a picked pill keeps its rest fill and border; only what's picked turns prominent."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Description list"
-        ],
-        "text": "label and value share a baseline; Value takes icon and truncate; Action makes a value one button that copies or runs onClick, in place of DescriptionList.Copy, which is removed; Section, More and Slot are new parts."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Input"
-        ],
-        "text": "Input.Field takes counter, a Counter after the text, like an account's balance; the playground's prefix and suffix take any text."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Kbd"
-        ],
-        "text": "a keyboard shortcut in one key cap, with modifiers as symbols. Input: Input.Field takes kbd, the shortcut that focuses it."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Combobox"
-        ],
-        "text": "Pick from a long list by typing, single or multiple with the picks as Badges, with groups and empty text."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Textarea"
-        ],
-        "text": "A multi-line field for an Input.Root that grows to a few lines and counts characters against a limit."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Input",
-          "Select",
-          "Combobox"
-        ],
-        "text": "icons at the edges are neutral prominent; carets and clear buttons neutral normal. Combobox: once something is picked, the clear button takes the caret's place."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Filter pill"
-        ],
-        "text": "with no colon, the label, operator and value sit a word space apart."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "App shell"
-        ],
-        "text": "The frame of a Slash screen, with the sidebar fixed at the left and the page in a card beside it, holding whether the sidebar is collapsed."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Spacing",
-          "Panel"
-        ],
-        "text": "Slash's named spacing (p-general-*, gap-list-item-*, p-content-normal, px-panel, px-page) is dropped for Tailwind's 4px step. Panels use px-3 and pages px-6, the same 12px and 24px."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Separator"
-        ],
-        "text": "A 1px line between groups of content, horizontal or vertical, subtle or strong."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Menu"
-        ],
-        "text": "A list of actions or choices from a button, with icons, shortcuts, destructive, link, checkbox and radio items, groups and a submenu."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Select",
-          "Input"
-        ],
-        "text": "a leading icon, with the field's left padding tightened around it; Select.Trigger and Input.Field take an icon."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Avatar"
-        ],
-        "text": "A photo that fails to load looks like any initials avatar, the photo's white and lighter edge only once it loads."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Slash app"
-        ],
-        "text": "Origin notes, token descriptions and code comments name what each entry follows in Slash's design, not Slash's v2 code."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Switch"
-        ],
-        "text": "Turns one setting on or off at once, with a label row, a description and two sizes."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Avatar",
-          "Crypto icon"
-        ],
-        "text": "An avatar takes badges on its corners, each a direction on a solid color or a crypto network, with a halo; Crypto icon is new, the marks of sixteen networks and eight tokens, from @web3icons/core, in their own colors or a system color."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Counter"
-        ],
-        "text": "4px sides, as in Slash's kit."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Alert",
-          "Aggregations"
-        ],
-        "text": "Alert's icon matches its title and its description is the tone's secondary text; Alert.Action is a medium button in the alert's tone; the dismiss button stays on the title's line. An aggregation with a progress circle comes first."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "New pattern",
-          "New component"
-        ],
-        "text": "A pattern is how existing components answer a recurring situation, like a creation flow, with no code of its own. The placeholder Page header and Sidebar shell are gone."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Tooltip",
-          "Icon button"
-        ],
-        "text": "Tooltip is a few words about a control on hover and focus, with a provider that groups them; Icon button's label tooltip is now a Tooltip, 8px off, wrapping at 320px."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Radio group"
-        ],
-        "text": "Pick one of a few options in a form, with a group label and a label and description per option."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "a height, auto or a fixed 480, 640 or 800px, so tabs over a form don't move it; the preview column is 380px."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Tooltip",
-          "Hover card"
-        ],
-        "text": "the tooltip is a white card in a frame tinted by its color, with a color and a status icon, as in Slash's UI kit; Hover card is new, the same look for more than a few words, and stays open under the pointer."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Skeleton"
-        ],
-        "text": "new, a block in the shape of content that's loading, rect, circle or text lines, or around a component, in a muted fill that pulses."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Badge",
-          "Select"
-        ],
-        "text": "Tag is now Badge, Internal app's name for the same thing. Select's rows use the system's shared list styles, which menus and comboboxes reuse."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Badge",
-          "Counter",
-          "Progress bar",
-          "Progress circle",
-          "Aggregations"
-        ],
-        "text": "Counter is its own component, not a Badge type; Badge drops radius for each size's own corners and rounded for a pill; Progress is now Progress bar and Progress circle, and an aggregation can lead with a Progress circle."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Alert"
-        ],
-        "text": "A message in the page about the page or a part of it, in a tone, with an icon, a title, actions and a dismiss button."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Entity icon"
-        ],
-        "text": "The small picture before a card, a card group or a virtual account, with each card's art and its state."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Input",
-          "Select",
-          "Combobox",
-          "Date picker",
-          "Textarea",
-          "Badge"
-        ],
-        "text": "Sizes follow one height scale, xs 20 · sm 24 · md 32 · lg 40 · xl 48. Fields' regular, sm and xs are now lg, md and sm; Badge's small is sm."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Breadcrumbs"
-        ],
-        "text": "Where a page sits, as links back up, with an icon box on the first crumb; a page title is a trail of one."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Calendar"
-        ],
-        "text": "A month of days to pick a date or a range from, in Slash's gold."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Select",
-          "Combobox",
-          "Tooltip",
-          "Drawer"
-        ],
-        "text": "The floating part is Popup, as in Popover, Menu and Dialog; Drawer's Container is Popup and its Content is Card."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "A short task in the middle of the page, like confirming a delete, at 480 or 400px, with an alert kind for what can't be undone."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Counter"
-        ],
-        "text": "Success, warning, danger and info colors; hover and disabled follow the control it sits in."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Payment card"
-        ],
-        "text": "a Slash card as it looks, flat, in virtual, silver, gold or black, at 208, 280 or 360px."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Empty state"
-        ],
-        "text": "What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Input"
-        ],
-        "text": "a ghost variant, no edge, fill or shadow, for a field whose container is its frame. Filter pill: the search popover is one ghost field."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Collapsible"
-        ],
-        "text": "The caret can point right, and sit before the label."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Description list",
-          "Icons",
-          "Typography"
-        ],
-        "text": "a value's icon takes the value's color, and an Action's hover fill covers it too; Icons and Typography say an icon beside text takes the text's color."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Select",
-          "Combobox"
-        ],
-        "text": "options take an icon and a detail, like an account's balance, and the field shows the picked one's; Combobox.Field takes an icon for while nothing is picked."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Button group"
-        ],
-        "text": "In a full-width group, icon buttons keep their square."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Input group"
-        ],
-        "text": "fields joined into one control, like a currency Select beside an amount. Select: in an Input group, the trigger leaves the label to the text field."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Payment card"
-        ],
-        "text": "a cleaner chip, its contact pads parted by hairlines."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Combobox"
-        ],
-        "text": "with multiple picks, clear or the caret centers on the first row of picks."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Checkbox"
-        ],
-        "text": "A box to turn something on or off, with a label, a description and a mixed state."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Switch",
-          "Checkbox",
-          "Radio group"
-        ],
-        "text": "a labelPosition for the label at the start, the control at the row's end; each part keeps its place whatever the order."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Combobox"
-        ],
-        "text": "the field's icon is a leading icon, and the field's left padding tightens around it."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Alert"
-        ],
-        "text": "Every alert has a title; a title can stand alone, and a description never goes without one."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Select",
-          "Combobox"
-        ],
-        "text": "an option's icon can be an element, like an Entity icon."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Drawer"
-        ],
-        "text": "Panel is now Drawer, Internal app's name, from the right or left; its center placement is Dialog's now."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Filter pill"
-        ],
-        "text": "every list has search; multiple lists use checkboxes; conditional pills offer is and is not; the date pill picks any range on a calendar beside its presets; Sort reads Sort by Newest, with no colon."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Description list"
-        ],
-        "text": "A record's details as label-value pairs, side by side or stacked, with dividers and a copy button for a value."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "Preview, a second column beside the form for what it makes, like Slash's two-column modal; the header moves into the frame over both."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Spinner",
-          "Button"
-        ],
-        "text": "A loading spinner at the icon sizes that takes the text color; Button's loading state shows it."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Page header",
-          "Table toolbar",
-          "Aggregations",
-          "Table"
-        ],
-        "text": "Page header keeps the bar and tabs; its Stats and Toolbar are now Aggregations and Table toolbar, over the table they belong to, and the table's first and last columns sit 24px in, in line with them."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Alert",
-          "Progress bar",
-          "Progress circle",
-          "Toast",
-          "Tabs",
-          "Button",
-          "Menu"
-        ],
-        "text": "color props are color everywhere. Alert's and Progress's tone and Toast's type become color, with loading its own prop; Tabs' tone becomes indicator, default or bold; Button's destructive variants and Menu.Item's destructive become danger."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Switch"
-        ],
-        "text": "its description is in the normal text color, as Checkbox's."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "Slash's simple modal look, a white card in a 4px gradient frame; dividers can be turned off, and the parts then sit closer; color danger tints the frame; size lg is 800px, md 512px and sm 352px."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Input"
-        ],
-        "text": "the clear X takes Input.Button's colors."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Collapsible"
-        ],
-        "text": "The caret points down while closed and up while open, like Sidebar's groups."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "New component",
-          "New pattern"
-        ],
-        "text": "Guides to adding a component, built from scratch to follow Slash's design, and a pattern made of the system's components."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Filter pill"
-        ],
-        "text": "picks that don't fit read as +2 after the ones that do."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Avatar"
-        ],
-        "text": "a borderless variant, for beside a title."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Avatar"
-        ],
-        "text": "In a group, each avatar has a 2px halo in the surface color; the count of the rest is an avatar of its own."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Alert"
-        ],
-        "text": "The description is the tone's normal text, not its subtle text."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Tabs"
-        ],
-        "text": "48px tabs (36px small) 8px apart, the hover fill on the label, a darker underline, a divider, a danger color and a vertical orientation, as in Slash's UI kit. Counter: data-slot=\"counter\"."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Entity icon"
-        ],
-        "text": "card groups and accounts have a soft light from the top left, like the black card, and take a color and a tone."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "Header takes an avatar before the title."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Collapsible"
-        ],
-        "text": "The caret points right by default at the start, down at the end."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Avatar"
-        ],
-        "text": "A person or a company as a photo, initials or an icon, at six sizes, with Avatar.Group for several and a count of the rest."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Table",
-          "Page header"
-        ],
-        "text": "Table.Empty is Empty state's table row and takes an icon; Page header shows its Breadcrumbs example."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Checkbox",
-          "Menu"
-        ],
-        "text": "Checkbox.Box is the box for looking only; Menu's checkbox items draw it instead of a box of their own."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Counter"
-        ],
-        "text": "sizes sm (16px) and lg (24px) beside md, the 20px default. Input: a small field's counter is sm."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Toast"
-        ],
-        "text": "its viewport carries data-slot=\"toast-viewport\", so a frame can tell toasts are showing."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Checkbox"
-        ],
-        "text": "The description is the normal text color; the check and dash are drawn for the 14px box."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Dialog"
-        ],
-        "text": "the close button is a ghost Icon button in the header, and the header has no dotted gradient."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Aggregations"
-        ],
-        "text": "Item takes progressCircle, a 16px Progress circle before the figure, and anything in leading sits 8px from it."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Select"
-        ],
-        "text": "Select.Trigger takes iconLeft (was icon) and prefix, text before the value like Sort by. Combobox: Combobox.Field's icon is now iconLeft."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Popover"
-        ],
-        "text": "buttons inside it are md, the default size."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Colors",
-          "Icons",
-          "Select"
-        ],
-        "text": "Icon colors (fill-icon-*) are gone. Icons take the content colors, text-*, like text, through currentColor; Select's check is text-accent-normal-default."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Icons"
-        ],
-        "text": "Phosphor's icons get Slash's 1.2px line from the system's styles, and the system has its own icons for what Phosphor doesn't: SVGs in icons/, imported from the system by name, with Phosphor's props."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Payment card"
-        ],
-        "text": "the virtual card's chip is tinted to its warm gray."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Page header"
-        ],
-        "text": "The top of a page card, with the title in Slash's icon box, actions, stats, tabs and a toolbar."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Truncate"
-        ],
-        "text": "new. One line of text cut at its end, start or middle, with characters kept at either side, filling the width it has or not."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Tabs"
-        ],
-        "text": "a segmented variant, SegmentedControl's look for a form's sections, and an icon before a tab's label."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Switch"
-        ],
-        "text": "In dark mode the thumb is a light gray, and a mid gray when disabled."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Skeleton"
-        ],
-        "text": "variant pixels, any shape as a grid of accent pixels that twinkle, in place of the gray fill."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "Sortable header cells with useSort, a box column to pick rows, row actions, a name cell with an icon and a subtitle, and a section header."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Breadcrumbs"
-        ],
-        "text": "Five crumbs or more collapse to the first, an ellipsis with a menu of the ones between, and the last two."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Icons",
-          "Select",
-          "Button"
-        ],
-        "text": "Icons' rules follow Slash's line: regular everywhere, fill for a selected state or a status mark, and no weight for emphasis. Select's check is regular, and ButtonIcon's weight is regular or fill."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Dialog",
-          "Drawer"
-        ],
-        "text": "the blanket carries data-overlay, so a page showing one in a frame can cover the window while it's open."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Select"
-        ],
-        "text": "the trigger's right padding tightens around the caret, like an icon at a field's edge. Input group: joins skip Select's hidden form input, so the last picker keeps its corners and edge."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Progress bar",
-          "Progress circle"
-        ],
-        "text": "How far a task has got, as a bar with a label, a value, tones, sizes and an indeterminate state, or as a ring in little room."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Drawer"
-        ],
-        "text": "placement bottom, a sheet as tall as its content, and full, the window below 64px, for a flow like sending money, 24px at the sides like a page; both put the close button in the header. The header is plain white unless dots is on, and dividers can be turned off."
-      }
-    ]
-  },
+  "version": "1.0.0",
+  "unreleased": null,
   "releases": [
     {
+      "version": "1.0.0",
+      "date": "2026-12-15",
+      "bump": "major",
+      "changes": [
+        {
+          "bump": "major",
+          "names": [
+            "Description list"
+          ],
+          "text": "label and value share a baseline; Value takes icon and truncate; Action makes a value one button that copies or runs onClick, in place of DescriptionList.Copy, which is removed; Section, More and Slot are new parts.",
+          "commit": "d0d74c3"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Badge",
+            "Counter",
+            "Progress bar",
+            "Progress circle",
+            "Aggregations"
+          ],
+          "text": "Counter is its own component, not a Badge type; Badge drops radius for each size's own corners and rounded for a pill; Progress is now Progress bar and Progress circle, and an aggregation can lead with a Progress circle.",
+          "commit": "2e94dac"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Input",
+            "Select",
+            "Combobox",
+            "Date picker",
+            "Textarea",
+            "Badge"
+          ],
+          "text": "Sizes follow one height scale, xs 20 · sm 24 · md 32 · lg 40 · xl 48. Fields' regular, sm and xs are now lg, md and sm; Badge's small is sm.",
+          "commit": "2ee545b"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Alert"
+          ],
+          "text": "Every alert has a title; a title can stand alone, and a description never goes without one.",
+          "commit": "abcd05d"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Page header",
+            "Table toolbar",
+            "Aggregations",
+            "Table"
+          ],
+          "text": "Page header keeps the bar and tabs; its Stats and Toolbar are now Aggregations and Table toolbar, over the table they belong to, and the table's first and last columns sit 24px in, in line with them.",
+          "commit": "2e94dac"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Alert",
+            "Progress bar",
+            "Progress circle",
+            "Toast",
+            "Tabs",
+            "Button",
+            "Menu"
+          ],
+          "text": "color props are color everywhere. Alert's and Progress's tone and Toast's type become color, with loading its own prop; Tabs' tone becomes indicator, default or bold; Button's destructive variants and Menu.Item's destructive become danger.",
+          "commit": "3eb1fec"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Popover"
+          ],
+          "text": "A small card that opens from a button, with a title, a description, a close part, sides, sizes and an arrow.",
+          "commit": "fe95ae9"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Toast"
+          ],
+          "text": "A short message about something that just happened, in the bottom right corner: neutral, success, info, warning, danger or loading, with a description and an action, stacking.",
+          "commit": "cf0ef91"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Input"
+          ],
+          "text": "Input.Field takes prefix, suffix, iconLeft, iconRight, button and clearable; icon is now iconLeft, and Input.Left and Input.Right are for anything else.",
+          "commit": "370c8cd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Sidebar"
+          ],
+          "text": "Slash's nav, with the entity switcher, sections of items with icons, counts and the current page, groups, a footer, and a collapsed column of icons with tooltips.",
+          "commit": "b79d372"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Segmented control"
+          ],
+          "text": "Pick one of two to five options that change a view, in three sizes, with icons or icons alone.",
+          "commit": "79c3660"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Input"
+          ],
+          "text": "Input.Button, a button at the field's edge in Input.Left or Input.Right, like a currency picker or copy; Input.Field takes iconRight.",
+          "commit": "788110d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Button group"
+          ],
+          "text": "Buttons joined into one control, like a split button or a set of related actions.",
+          "commit": "c690d31"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Collapsible"
+          ],
+          "text": "A section that opens and closes under a full-width trigger with a caret, on Base UI's Collapsible.",
+          "commit": "63ebd32"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Alert"
+          ],
+          "text": "Column is the default layout; the dismiss button takes the alert's tone and keeps a column of its own, so it never moves the actions.",
+          "commit": "3fb0864"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Date picker",
+            "Input"
+          ],
+          "text": "A field for a date or a range, typed a part at a time or picked from a Calendar, with presets; Input.Label has an id for it to point at.",
+          "commit": "f1cdf87"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Filter pill"
+          ],
+          "text": "Slash's quick filters above a table, for a list, a search, a date range and the sort.",
+          "commit": "8341eee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Input"
+          ],
+          "text": "Input.Field takes counter, a Counter after the text, like an account's balance; the playground's prefix and suffix take any text.",
+          "commit": "2df56ae"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Kbd"
+          ],
+          "text": "a keyboard shortcut in one key cap, with modifiers as symbols. Input: Input.Field takes kbd, the shortcut that focuses it.",
+          "commit": "fb5b498"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Combobox"
+          ],
+          "text": "Pick from a long list by typing, single or multiple with the picks as Badges, with groups and empty text.",
+          "commit": "6e96794"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Textarea"
+          ],
+          "text": "A multi-line field for an Input.Root that grows to a few lines and counts characters against a limit.",
+          "commit": "e00e848"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "App shell"
+          ],
+          "text": "The frame of a Slash screen, with the sidebar fixed at the left and the page in a card beside it, holding whether the sidebar is collapsed.",
+          "commit": "ae5653b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Spacing",
+            "Panel"
+          ],
+          "text": "Slash's named spacing (p-general-*, gap-list-item-*, p-content-normal, px-panel, px-page) is dropped for Tailwind's 4px step. Panels use px-3 and pages px-6, the same 12px and 24px.",
+          "commit": "997b628"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Separator"
+          ],
+          "text": "A 1px line between groups of content, horizontal or vertical, subtle or strong.",
+          "commit": "d40076d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Menu"
+          ],
+          "text": "A list of actions or choices from a button, with icons, shortcuts, destructive, link, checkbox and radio items, groups and a submenu.",
+          "commit": "1f5acd6"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Select",
+            "Input"
+          ],
+          "text": "a leading icon, with the field's left padding tightened around it; Select.Trigger and Input.Field take an icon.",
+          "commit": "24e2be7"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Switch"
+          ],
+          "text": "Turns one setting on or off at once, with a label row, a description and two sizes.",
+          "commit": "188527e"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Avatar",
+            "Crypto icon"
+          ],
+          "text": "An avatar takes badges on its corners, each a direction on a solid color or a crypto network, with a halo; Crypto icon is new, the marks of sixteen networks and eight tokens, from @web3icons/core, in their own colors or a system color.",
+          "commit": "6d5867c"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Alert",
+            "Aggregations"
+          ],
+          "text": "Alert's icon matches its title and its description is the tone's secondary text; Alert.Action is a medium button in the alert's tone; the dismiss button stays on the title's line. An aggregation with a progress circle comes first.",
+          "commit": "08761de"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "New pattern",
+            "New component"
+          ],
+          "text": "A pattern is how existing components answer a recurring situation, like a creation flow, with no code of its own. The placeholder Page header and Sidebar shell are gone.",
+          "commit": "bebc2b6"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tooltip",
+            "Icon button"
+          ],
+          "text": "Tooltip is a few words about a control on hover and focus, with a provider that groups them; Icon button's label tooltip is now a Tooltip, 8px off, wrapping at 320px.",
+          "commit": "4703e60"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Radio group"
+          ],
+          "text": "Pick one of a few options in a form, with a group label and a label and description per option.",
+          "commit": "b7f61f7"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "a height, auto or a fixed 480, 640 or 800px, so tabs over a form don't move it; the preview column is 380px.",
+          "commit": "545167f"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tooltip",
+            "Hover card"
+          ],
+          "text": "the tooltip is a white card in a frame tinted by its color, with a color and a status icon, as in Slash's UI kit; Hover card is new, the same look for more than a few words, and stays open under the pointer.",
+          "commit": "2f719a3"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Skeleton"
+          ],
+          "text": "new, a block in the shape of content that's loading, rect, circle or text lines, or around a component, in a muted fill that pulses.",
+          "commit": "b9b730e"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Badge",
+            "Select"
+          ],
+          "text": "Tag is now Badge, Internal app's name for the same thing. Select's rows use the system's shared list styles, which menus and comboboxes reuse.",
+          "commit": "b5bf4d5"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Alert"
+          ],
+          "text": "A message in the page about the page or a part of it, in a tone, with an icon, a title, actions and a dismiss button.",
+          "commit": "9d54d2f"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Entity icon"
+          ],
+          "text": "The small picture before a card, a card group or a virtual account, with each card's art and its state.",
+          "commit": "3fef55d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Breadcrumbs"
+          ],
+          "text": "Where a page sits, as links back up, with an icon box on the first crumb; a page title is a trail of one.",
+          "commit": "961f947"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Calendar"
+          ],
+          "text": "A month of days to pick a date or a range from, in Slash's gold.",
+          "commit": "b55f38b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Select",
+            "Combobox",
+            "Tooltip",
+            "Drawer"
+          ],
+          "text": "The floating part is Popup, as in Popover, Menu and Dialog; Drawer's Container is Popup and its Content is Card.",
+          "commit": "6eabfc4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "A short task in the middle of the page, like confirming a delete, at 480 or 400px, with an alert kind for what can't be undone.",
+          "commit": "a30dae3"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Counter"
+          ],
+          "text": "Success, warning, danger and info colors; hover and disabled follow the control it sits in.",
+          "commit": "eafc8d2"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Payment card"
+          ],
+          "text": "a Slash card as it looks, flat, in virtual, silver, gold or black, at 208, 280 or 360px.",
+          "commit": "a527fb0"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Empty state"
+          ],
+          "text": "What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant.",
+          "commit": "3c62bef"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Input"
+          ],
+          "text": "a ghost variant, no edge, fill or shadow, for a field whose container is its frame. Filter pill: the search popover is one ghost field.",
+          "commit": "a18f308"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Collapsible"
+          ],
+          "text": "The caret can point right, and sit before the label.",
+          "commit": "ba411fd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Select",
+            "Combobox"
+          ],
+          "text": "options take an icon and a detail, like an account's balance, and the field shows the picked one's; Combobox.Field takes an icon for while nothing is picked.",
+          "commit": "422a98a"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Input group"
+          ],
+          "text": "fields joined into one control, like a currency Select beside an amount. Select: in an Input group, the trigger leaves the label to the text field.",
+          "commit": "2df56ae"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Checkbox"
+          ],
+          "text": "A box to turn something on or off, with a label, a description and a mixed state.",
+          "commit": "fa2e849"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Switch",
+            "Checkbox",
+            "Radio group"
+          ],
+          "text": "a labelPosition for the label at the start, the control at the row's end; each part keeps its place whatever the order.",
+          "commit": "a46b5af"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Select",
+            "Combobox"
+          ],
+          "text": "an option's icon can be an element, like an Entity icon.",
+          "commit": "11c0a0b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Drawer"
+          ],
+          "text": "Panel is now Drawer, Internal app's name, from the right or left; its center placement is Dialog's now.",
+          "commit": "1b09778"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Filter pill"
+          ],
+          "text": "every list has search; multiple lists use checkboxes; conditional pills offer is and is not; the date pill picks any range on a calendar beside its presets; Sort reads Sort by Newest, with no colon.",
+          "commit": "da74be3"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Description list"
+          ],
+          "text": "A record's details as label-value pairs, side by side or stacked, with dividers and a copy button for a value.",
+          "commit": "60421f1"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "Preview, a second column beside the form for what it makes, like Slash's two-column modal; the header moves into the frame over both.",
+          "commit": "03f63bd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Spinner",
+            "Button"
+          ],
+          "text": "A loading spinner at the icon sizes that takes the text color; Button's loading state shows it.",
+          "commit": "bbb80d7"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "Slash's simple modal look, a white card in a 4px gradient frame; dividers can be turned off, and the parts then sit closer; color danger tints the frame; size lg is 800px, md 512px and sm 352px.",
+          "commit": "631bca7"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "New component",
+            "New pattern"
+          ],
+          "text": "Guides to adding a component, built from scratch to follow Slash's design, and a pattern made of the system's components.",
+          "commit": "b80aaee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Filter pill"
+          ],
+          "text": "picks that don't fit read as +2 after the ones that do.",
+          "commit": "0b60e44"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Avatar"
+          ],
+          "text": "a borderless variant, for beside a title.",
+          "commit": "545167f"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Avatar"
+          ],
+          "text": "In a group, each avatar has a 2px halo in the surface color; the count of the rest is an avatar of its own.",
+          "commit": "b633759"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tabs"
+          ],
+          "text": "48px tabs (36px small) 8px apart, the hover fill on the label, a darker underline, a divider, a danger color and a vertical orientation, as in Slash's UI kit. Counter: data-slot=\"counter\".",
+          "commit": "89ceb19"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Entity icon"
+          ],
+          "text": "card groups and accounts have a soft light from the top left, like the black card, and take a color and a tone.",
+          "commit": "11c0a0b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "Header takes an avatar before the title.",
+          "commit": "a527fb0"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Collapsible"
+          ],
+          "text": "The caret points right by default at the start, down at the end.",
+          "commit": "410538b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Avatar"
+          ],
+          "text": "A person or a company as a photo, initials or an icon, at six sizes, with Avatar.Group for several and a count of the rest.",
+          "commit": "464819d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Checkbox",
+            "Menu"
+          ],
+          "text": "Checkbox.Box is the box for looking only; Menu's checkbox items draw it instead of a box of their own.",
+          "commit": "6eabfc4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Counter"
+          ],
+          "text": "sizes sm (16px) and lg (24px) beside md, the 20px default. Input: a small field's counter is sm.",
+          "commit": "f60aa0c"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Aggregations"
+          ],
+          "text": "Item takes progressCircle, a 16px Progress circle before the figure, and anything in leading sits 8px from it.",
+          "commit": "3fb0864"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Select"
+          ],
+          "text": "Select.Trigger takes iconLeft (was icon) and prefix, text before the value like Sort by. Combobox: Combobox.Field's icon is now iconLeft.",
+          "commit": "61f3851"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Colors",
+            "Icons",
+            "Select"
+          ],
+          "text": "Icon colors (fill-icon-*) are gone. Icons take the content colors, text-*, like text, through currentColor; Select's check is text-accent-normal-default.",
+          "commit": "25086af"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Icons"
+          ],
+          "text": "Phosphor's icons get Slash's 1.2px line from the system's styles, and the system has its own icons for what Phosphor doesn't: SVGs in icons/, imported from the system by name, with Phosphor's props.",
+          "commit": "0af65e4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Page header"
+          ],
+          "text": "The top of a page card, with the title in Slash's icon box, actions, stats, tabs and a toolbar.",
+          "commit": "985889c"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Truncate"
+          ],
+          "text": "new. One line of text cut at its end, start or middle, with characters kept at either side, filling the width it has or not.",
+          "commit": "314cf34"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tabs"
+          ],
+          "text": "a segmented variant, SegmentedControl's look for a form's sections, and an icon before a tab's label.",
+          "commit": "a527fb0"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Skeleton"
+          ],
+          "text": "variant pixels, any shape as a grid of accent pixels that twinkle, in place of the gray fill.",
+          "commit": "753839e"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "Sortable header cells with useSort, a box column to pick rows, row actions, a name cell with an icon and a subtitle, and a section header.",
+          "commit": "7b557ff"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Breadcrumbs"
+          ],
+          "text": "Five crumbs or more collapse to the first, an ellipsis with a menu of the ones between, and the last two.",
+          "commit": "c9294b4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Icons",
+            "Select",
+            "Button"
+          ],
+          "text": "Icons' rules follow Slash's line: regular everywhere, fill for a selected state or a status mark, and no weight for emphasis. Select's check is regular, and ButtonIcon's weight is regular or fill.",
+          "commit": "a0a35e0"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Progress bar",
+            "Progress circle"
+          ],
+          "text": "How far a task has got, as a bar with a label, a value, tones, sizes and an indeterminate state, or as a ring in little room.",
+          "commit": "29e7589"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Drawer"
+          ],
+          "text": "placement bottom, a sheet as tall as its content, and full, the window below 64px, for a flow like sending money, 24px at the sides like a page; both put the close button in the header. The header is plain white unless dots is on, and dividers can be turned off.",
+          "commit": "2496dab"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Segmented control",
+            "Sidebar",
+            "Select"
+          ],
+          "text": "Tooltips and the list check use the shared Tooltip and listIndicator; Checkbox, Button and Input name the components that now cover what they left out.",
+          "commit": "26e4048"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Input"
+          ],
+          "text": "Input.Button is 24px tall in a large field too, 8px from the edge.",
+          "commit": "828842f"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Description list"
+          ],
+          "text": "Show more is a medium ghost Button.",
+          "commit": "1af21f9"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Button"
+          ],
+          "text": "Carries its variant as data-variant, so a Button group can draw a line between solid fills.",
+          "commit": "c690d31"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Badge"
+          ],
+          "text": "Icons in its slots and the remove × take the label's color.",
+          "commit": "c9294b4"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Avatar"
+          ],
+          "text": "The medium size has 6px corners, and the extra small size's initials are 10px, so they clear its edges.",
+          "commit": "cdb8774"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Filter pill"
+          ],
+          "text": "a picked pill keeps its rest fill and border; only what's picked turns prominent.",
+          "commit": "8d4ec3a"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Input",
+            "Select",
+            "Combobox"
+          ],
+          "text": "icons at the edges are neutral prominent; carets and clear buttons neutral normal. Combobox: once something is picked, the clear button takes the caret's place.",
+          "commit": "5df49db"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Filter pill"
+          ],
+          "text": "with no colon, the label, operator and value sit a word space apart.",
+          "commit": "88005c2"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Avatar"
+          ],
+          "text": "A photo that fails to load looks like any initials avatar, the photo's white and lighter edge only once it loads.",
+          "commit": "6d5867c"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Slash app"
+          ],
+          "text": "Origin notes, token descriptions and code comments name what each entry follows in Slash's design, not Slash's v2 code.",
+          "commit": "634fd42"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Counter"
+          ],
+          "text": "4px sides, as in Slash's kit.",
+          "commit": "d2e306c"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Description list",
+            "Icons",
+            "Typography"
+          ],
+          "text": "a value's icon takes the value's color, and an Action's hover fill covers it too; Icons and Typography say an icon beside text takes the text's color.",
+          "commit": "314cf34"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Button group"
+          ],
+          "text": "In a full-width group, icon buttons keep their square.",
+          "commit": "38dfa70"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Payment card"
+          ],
+          "text": "a cleaner chip, its contact pads parted by hairlines.",
+          "commit": "545167f"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Combobox"
+          ],
+          "text": "with multiple picks, clear or the caret centers on the first row of picks.",
+          "commit": "db88a7a"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Combobox"
+          ],
+          "text": "the field's icon is a leading icon, and the field's left padding tightens around it.",
+          "commit": "4204682"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Switch"
+          ],
+          "text": "its description is in the normal text color, as Checkbox's.",
+          "commit": "775be51"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Input"
+          ],
+          "text": "the clear X takes Input.Button's colors.",
+          "commit": "9e468a7"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Collapsible"
+          ],
+          "text": "The caret points down while closed and up while open, like Sidebar's groups.",
+          "commit": "3d8ca69"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Alert"
+          ],
+          "text": "The description is the tone's normal text, not its subtle text.",
+          "commit": "89744ed"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Table",
+            "Page header"
+          ],
+          "text": "Table.Empty is Empty state's table row and takes an icon; Page header shows its Breadcrumbs example.",
+          "commit": "ebbcaff"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Toast"
+          ],
+          "text": "its viewport carries data-slot=\"toast-viewport\", so a frame can tell toasts are showing.",
+          "commit": "a4a4fba"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Checkbox"
+          ],
+          "text": "The description is the normal text color; the check and dash are drawn for the 14px box.",
+          "commit": "70a1fc8"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Dialog"
+          ],
+          "text": "the close button is a ghost Icon button in the header, and the header has no dotted gradient.",
+          "commit": "631bca7"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Popover"
+          ],
+          "text": "buttons inside it are md, the default size.",
+          "commit": "775be51"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Payment card"
+          ],
+          "text": "the virtual card's chip is tinted to its warm gray.",
+          "commit": "422a98a"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Switch"
+          ],
+          "text": "In dark mode the thumb is a light gray, and a mid gray when disabled.",
+          "commit": "3d8ca69"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Dialog",
+            "Drawer"
+          ],
+          "text": "the blanket carries data-overlay, so a page showing one in a frame can cover the window while it's open.",
+          "commit": "ed7bbfb"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Select"
+          ],
+          "text": "the trigger's right padding tightens around the caret, like an icon at a field's edge. Input group: joins skip Select's hidden form input, so the last picker keeps its corners and edge.",
+          "commit": "2df56ae"
+        }
+      ]
+    },
+    {
       "version": "0.1.0",
-      "date": null,
+      "date": "2026-12-15",
       "bump": "minor",
       "changes": [
         {

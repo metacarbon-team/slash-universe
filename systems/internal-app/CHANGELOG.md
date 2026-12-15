@@ -2,7 +2,76 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
-## 0.1.0 (unreleased)
+## 1.0.0 (2026-12-15)
+
+### Major Changes
+
+- Internal app: The first stable release.
+
+### Minor Changes
+
+- f595e29: Collapsible: A new component for one section that opens and closes under its trigger, like resolved comments or advanced settings.
+- 9a5bc9d: Button, Icon button: Toggles. With pressed or defaultPressed, a button stays on until it's clicked again.
+- 6bf5cc7: Sidebar, App shell: Sidebar gets its own page, with the space switcher, nav and account box; App shell is the frame around it and the main panel.
+- 6c59a29: Tables of records: A pattern for records people find, sort, pick and act on, page by page.
+- 00b57ee: Select: A ghost variant with no frame until it's hovered, an icon or an avatar before each option and the value, and quiet meta text at the end of an option.
+- 32b153b: Hover card: A new component, a preview of what a link points to, shown while the pointer rests on it or it has focus.
+- 6c59a29: Menu: MenuCheckboxItem turns an item on and off, and the menu stays open, like a table's columns.
+- e3dea23: Internal app: The package exports its changelog as `changelog`, built by ds:build from CHANGELOG.md and the pending changesets: each release with its date and bump, and each line with the entries it names.
+- 7291279: Progress: New entry. How far a task has got, with a value or while its length isn't known.
+- 631bca7: Playground: fullBleed; expanded, the canvas drops its padding, dot grid and code, and its content fills it.
+- a56d277: Canvas frame: A new component for one page of a prototype on a canvas's board, with its label, its asleep, selected, awake and loading states, and its caption.
+- 95445dd: Button, Icon button: A tone for a button on a surface in a status tone, like an alert. Default and ghost buttons, and ghost and secondary icon buttons, take the tone's color; buttons in an alert's actions get it on their own.
+- f595e29: Accordion: A new component for a list of sections that each open to show their content, like a canvas's checks.
+- 00b57ee: Form: A new component that checks its fields on submit, shows each error under its field, focuses the first, and takes a server's errors by field name.
+- 95445dd: Spinner: A new component for a short or unknown wait. It takes the text color around it, is announced as a status, and comes in sm and md.
+- 32b153b: Context menu: A new component, the actions on one thing opened with a right click or a long press. It holds Menu's items.
+- c2336eb: Button: An xs size, 24px with a 12px icon, for a chip of buttons beside xs IconButtons, like a frame's label.
+- 95445dd: Skeleton: A new component, a placeholder in the shape of content that's on its way, rect or circle, sized with className.
+- 00b57ee: Radio group: A new component that picks one of a few options in a form, all in view, under a legend.
+- e679769: Canvas toolbar, Playground: The canvas's components all start with Canvas, and the design system's own playground drops it. Toolbar is now CanvasToolbar, with CanvasToolbarTools, CanvasToolbarTool, CanvasToolbarSeparator and canvasToolbarStyles; CanvasPlayground is now Playground, with PlaygroundProps. Their pages moved to canvas-toolbar and playground; the old names stay as aliases, so earlier lines still lead to them.
+- c2336eb: Canvas frame: The label takes buttons in a chip of their own at its right end, like a playing prototype's width, dark theme, Restart, Full screen and Stop; the label then spans the frame.
+- 1f8f30c: Layers: A new component for what's on a canvas's board, as a tree with one Tab stop: rows that zoom the board, carets that fold topics and flows, step numbers and counts.
+- 00b57ee: Slider: A new component that sets a number or a range by dragging, with its label and value above the track.
+- 5f3f639: Icon button, Sizes, Breadcrumbs: Icon button gets a muted variant and an extra small size, 24px, a new control size; its icon is 16px at every size. Breadcrumbs' fold and caret are muted extra small icon buttons, 24px squares at both sizes.
+- 00b57ee: Field: Fieldset groups fields under a legend. A Field shows the error a Form holds for its name, or its own when a check like required fails, and its hint steps aside.
+- 9a5bc9d: Combobox: New entry. Pick from a long list by typing to filter it, one option or several as chips.
+- 9a5bc9d: Command menu: New entry. A search over the app's places and actions, opened with ⌘K.
+- 95445dd: Toast: A new component on Base UI's toast. ToastProvider renders a stack in the corner of the window; useToast() adds toasts by type, with an action, or from a promise.
+- 7291279: Calendar: New entry. A month of days to pick a date or a range from, with the date helpers parseDate and today.
+- f595e29: Separator: A new component for a line between groups of content, horizontal or vertical.
+- 6c59a29: Table: With several rows to pick, a checkbox column starts the table, and the header's checkbox picks every row.
+- fa1e330: App shell: SpaceSwitcher is a ghost Select of spaces now, with a label for its name, like "System".
+- 9df845f: Table: A cell takes an icon or avatar before its text, which stays whole while a truncate column cuts the text.
+- 1408440: New component: A new guide to adding a component to the system. It covers the principles and terms, where a component's files go, and, topic by topic, examples and guidelines: when to create a component, a variant or a pattern; building on Base UI first, and on React Aria where Base UI has no primitive; parts, slots and props, with `className` and `children` on every part as a last resort for restyling; variants and sizes with `tv()`; states; accessibility; motion; the entry, examples and changeset; and a checklist.
+- f595e29: Kbd: A new component for a key or a shortcut, like ⌘K, in a hint, a list of shortcuts or a search field.
+- 971d95e: Canvas frame: CanvasFrameFullScreen plays a frame's page over everything, filling the window at its real size, with its buttons and Exit in a small pill at the bottom. The caption's buttons sit in a chip like the label's, for a step's width, dark theme and Reset.
+- 581d1cd: Table: Rows with an href open through RouterProvider, now exported, without reloading the page; ⌘ or Ctrl and a click opens a new tab.
+- ed415d8: Sidebar: a search field under the header, fixed while the nav scrolls.
+- 7291279: Meter: New entry. An amount within a known range, like storage used, with a tone when it needs action.
+- 63f1cc3: Textarea, Toolbar, Comments: Textarea is a new component for text over more than one line, framed or bare, growing with its text. Toolbar is a new component, the floating bar of tools at the bottom of a canvas, with icon tools and their shortcuts. Comments is a new pattern: pins on a spot, the thread popup, a comment and a thread's row in a list.
+- 48e8b0f: Breadcrumbs, Page header: Breadcrumbs is a new component, a trail back up whose last crumb is the current page, with a caret on a crumb to switch to its siblings and a fold for the middle of a long trail. Page header builds its trail with it and makes the title the last crumb.
+- 32b153b: Dialog: An alert dialog, with alert, confirms something that can't be undone. It has no close button, and a click outside doesn't close it.
+- 32b153b: Drawer: A new component, a side sheet that slides in from the right over the page, for a canvas's details or a table's filters, in two widths. It swipes away on a touch screen.
+- dc88fb6: Canvas side panel: A new component for the cards that float over a canvas's board, in a column docked at either side, with a title row, a count, small buttons, and a scroll for the one that grows.
+- 631a9ff: Page header, Typography: The page title is heading 18 medium, the same weight as the breadcrumbs' current crumb.
+- 6c59a29: Pagination: Moves through a table's pages, with previous and next, the pages around the current one, and a compact form.
+- 95445dd: Alert: A new component, a message in the page about the page or a part of it, neutral or in a status tone, with an icon, title, actions and dismiss. Its buttons take its tone.
+- 00b57ee: Checkbox: A new component that turns an option on or off in a form, alone or in a CheckboxGroup under a legend, with a parent checkbox for all of them.
+- f595e29: Scroll area: A new component for a box of fixed size whose content scrolls, with thin scrollbars and an optional fade.
+- 7291279: Date picker: New entry. A field for a date or a range, typed a part at a time or picked from a calendar.
+
+### Patch Changes
+
+- b1d5cd3: Menu, Tabs: A disabled item or tab is described as it works: the arrow keys still reach it, so screen readers announce it, but it can't be picked.
+- 95445dd: Button: Loading shows the Spinner component in place of its own icon; it looks the same.
+- a2025f2: App shell, Comments, Page header: Components now, not patterns, with their traits listed. Their code moved to src/components/; imports don't change.
+- 98a801c: Page header, Breadcrumbs: the header's title and trail are 14px, the size of the sidebar's space switcher, and its row lines up with the switcher.
+- ed6cb5f: Table, Menu: A spec tree, each case linked to the example that shows it, and a Rows that open example for Table.
+- e65cbda: Tabs, Select, Switch, Table, Spec tree, Canvas playground, App shell: Keyboard focus shows the focus ring again.
+- 9a5bc9d: Select: Points to Combobox for more than fifteen options.
+
+## 0.1.0 (2026-12-15)
 
 ### Minor Changes
 

@@ -1,6 +1,6 @@
 {
   "name": "@slash-universe/internal-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Internal app design system: the grayscale system Slash Universe's own shell is built on.",
   "type": "module",

@@ -2,7 +2,130 @@
 
 One version line for the whole system. Tags look like `slash-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
-## 0.1.0 (unreleased)
+## 1.0.0 (2026-12-15)
+
+### Major Changes
+
+- d0d74c3: Description list: label and value share a baseline; Value takes icon and truncate; Action makes a value one button that copies or runs onClick, in place of DescriptionList.Copy, which is removed; Section, More and Slot are new parts.
+- 2e94dac: Badge, Counter, Progress bar, Progress circle, Aggregations: Counter is its own component, not a Badge type; Badge drops radius for each size's own corners and rounded for a pill; Progress is now Progress bar and Progress circle, and an aggregation can lead with a Progress circle.
+- 2ee545b: Input, Select, Combobox, Date picker, Textarea, Badge: Sizes follow one height scale, xs 20 · sm 24 · md 32 · lg 40 · xl 48. Fields' regular, sm and xs are now lg, md and sm; Badge's small is sm.
+- abcd05d: Alert: Every alert has a title; a title can stand alone, and a description never goes without one.
+- 2e94dac: Page header, Table toolbar, Aggregations, Table: Page header keeps the bar and tabs; its Stats and Toolbar are now Aggregations and Table toolbar, over the table they belong to, and the table's first and last columns sit 24px in, in line with them.
+- 3eb1fec: Alert, Progress bar, Progress circle, Toast, Tabs, Button, Menu: color props are color everywhere. Alert's and Progress's tone and Toast's type become color, with loading its own prop; Tabs' tone becomes indicator, default or bold; Button's destructive variants and Menu.Item's destructive become danger.
+
+### Minor Changes
+
+- fe95ae9: Popover: A small card that opens from a button, with a title, a description, a close part, sides, sizes and an arrow.
+- cf0ef91: Toast: A short message about something that just happened, in the bottom right corner: neutral, success, info, warning, danger or loading, with a description and an action, stacking.
+- 370c8cd: Input: Input.Field takes prefix, suffix, iconLeft, iconRight, button and clearable; icon is now iconLeft, and Input.Left and Input.Right are for anything else.
+- b79d372: Sidebar: Slash's nav, with the entity switcher, sections of items with icons, counts and the current page, groups, a footer, and a collapsed column of icons with tooltips.
+- 79c3660: Segmented control: Pick one of two to five options that change a view, in three sizes, with icons or icons alone.
+- 788110d: Input: Input.Button, a button at the field's edge in Input.Left or Input.Right, like a currency picker or copy; Input.Field takes iconRight.
+- c690d31: Button group: Buttons joined into one control, like a split button or a set of related actions.
+- 63ebd32: Collapsible: A section that opens and closes under a full-width trigger with a caret, on Base UI's Collapsible.
+- 3fb0864: Alert: Column is the default layout; the dismiss button takes the alert's tone and keeps a column of its own, so it never moves the actions.
+- f1cdf87: Date picker, Input: A field for a date or a range, typed a part at a time or picked from a Calendar, with presets; Input.Label has an id for it to point at.
+- 8341eee: Filter pill: Slash's quick filters above a table, for a list, a search, a date range and the sort.
+- 2df56ae: Input: Input.Field takes counter, a Counter after the text, like an account's balance; the playground's prefix and suffix take any text.
+- fb5b498: Kbd: a keyboard shortcut in one key cap, with modifiers as symbols. Input: Input.Field takes kbd, the shortcut that focuses it.
+- 6e96794: Combobox: Pick from a long list by typing, single or multiple with the picks as Badges, with groups and empty text.
+- e00e848: Textarea: A multi-line field for an Input.Root that grows to a few lines and counts characters against a limit.
+- ae5653b: App shell: The frame of a Slash screen, with the sidebar fixed at the left and the page in a card beside it, holding whether the sidebar is collapsed.
+- 997b628: Spacing, Panel: Slash's named spacing (p-general-*, gap-list-item-*, p-content-normal, px-panel, px-page) is dropped for Tailwind's 4px step. Panels use px-3 and pages px-6, the same 12px and 24px.
+- d40076d: Separator: A 1px line between groups of content, horizontal or vertical, subtle or strong.
+- 1f5acd6: Menu: A list of actions or choices from a button, with icons, shortcuts, destructive, link, checkbox and radio items, groups and a submenu.
+- 24e2be7: Select, Input: a leading icon, with the field's left padding tightened around it; Select.Trigger and Input.Field take an icon.
+- 188527e: Switch: Turns one setting on or off at once, with a label row, a description and two sizes.
+- 6d5867c: Avatar, Crypto icon: An avatar takes badges on its corners, each a direction on a solid color or a crypto network, with a halo; Crypto icon is new, the marks of sixteen networks and eight tokens, from @web3icons/core, in their own colors or a system color.
+- 08761de: Alert, Aggregations: Alert's icon matches its title and its description is the tone's secondary text; Alert.Action is a medium button in the alert's tone; the dismiss button stays on the title's line. An aggregation with a progress circle comes first.
+- bebc2b6: New pattern, New component: A pattern is how existing components answer a recurring situation, like a creation flow, with no code of its own. The placeholder Page header and Sidebar shell are gone.
+- 4703e60: Tooltip, Icon button: Tooltip is a few words about a control on hover and focus, with a provider that groups them; Icon button's label tooltip is now a Tooltip, 8px off, wrapping at 320px.
+- b7f61f7: Radio group: Pick one of a few options in a form, with a group label and a label and description per option.
+- 545167f: Dialog: a height, auto or a fixed 480, 640 or 800px, so tabs over a form don't move it; the preview column is 380px.
+- 2f719a3: Tooltip, Hover card: the tooltip is a white card in a frame tinted by its color, with a color and a status icon, as in Slash's UI kit; Hover card is new, the same look for more than a few words, and stays open under the pointer.
+- b9b730e: Skeleton: new, a block in the shape of content that's loading, rect, circle or text lines, or around a component, in a muted fill that pulses.
+- b5bf4d5: Badge, Select: Tag is now Badge, Internal app's name for the same thing. Select's rows use the system's shared list styles, which menus and comboboxes reuse.
+- 9d54d2f: Alert: A message in the page about the page or a part of it, in a tone, with an icon, a title, actions and a dismiss button.
+- 3fef55d: Entity icon: The small picture before a card, a card group or a virtual account, with each card's art and its state.
+- 961f947: Breadcrumbs: Where a page sits, as links back up, with an icon box on the first crumb; a page title is a trail of one.
+- b55f38b: Calendar: A month of days to pick a date or a range from, in Slash's gold.
+- 6eabfc4: Select, Combobox, Tooltip, Drawer: The floating part is Popup, as in Popover, Menu and Dialog; Drawer's Container is Popup and its Content is Card.
+- a30dae3: Dialog: A short task in the middle of the page, like confirming a delete, at 480 or 400px, with an alert kind for what can't be undone.
+- eafc8d2: Counter: Success, warning, danger and info colors; hover and disabled follow the control it sits in.
+- a527fb0: Payment card: a Slash card as it looks, flat, in virtual, silver, gold or black, at 208, 280 or 360px.
+- 3c62bef: Empty state: What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant.
+- a18f308: Input: a ghost variant, no edge, fill or shadow, for a field whose container is its frame. Filter pill: the search popover is one ghost field.
+- ba411fd: Collapsible: The caret can point right, and sit before the label.
+- 422a98a: Select, Combobox: options take an icon and a detail, like an account's balance, and the field shows the picked one's; Combobox.Field takes an icon for while nothing is picked.
+- 2df56ae: Input group: fields joined into one control, like a currency Select beside an amount. Select: in an Input group, the trigger leaves the label to the text field.
+- fa2e849: Checkbox: A box to turn something on or off, with a label, a description and a mixed state.
+- a46b5af: Switch, Checkbox, Radio group: a labelPosition for the label at the start, the control at the row's end; each part keeps its place whatever the order.
+- 11c0a0b: Select, Combobox: an option's icon can be an element, like an Entity icon.
+- 1b09778: Drawer: Panel is now Drawer, Internal app's name, from the right or left; its center placement is Dialog's now.
+- da74be3: Filter pill: every list has search; multiple lists use checkboxes; conditional pills offer is and is not; the date pill picks any range on a calendar beside its presets; Sort reads Sort by Newest, with no colon.
+- 60421f1: Description list: A record's details as label-value pairs, side by side or stacked, with dividers and a copy button for a value.
+- 03f63bd: Dialog: Preview, a second column beside the form for what it makes, like Slash's two-column modal; the header moves into the frame over both.
+- bbb80d7: Spinner, Button: A loading spinner at the icon sizes that takes the text color; Button's loading state shows it.
+- 631bca7: Dialog: Slash's simple modal look, a white card in a 4px gradient frame; dividers can be turned off, and the parts then sit closer; color danger tints the frame; size lg is 800px, md 512px and sm 352px.
+- b80aaee: New component, New pattern: Guides to adding a component, built from scratch to follow Slash's design, and a pattern made of the system's components.
+- 0b60e44: Filter pill: picks that don't fit read as +2 after the ones that do.
+- 545167f: Avatar: a borderless variant, for beside a title.
+- b633759: Avatar: In a group, each avatar has a 2px halo in the surface color; the count of the rest is an avatar of its own.
+- 89ceb19: Tabs: 48px tabs (36px small) 8px apart, the hover fill on the label, a darker underline, a divider, a danger color and a vertical orientation, as in Slash's UI kit. Counter: data-slot="counter".
+- 11c0a0b: Entity icon: card groups and accounts have a soft light from the top left, like the black card, and take a color and a tone.
+- a527fb0: Dialog: Header takes an avatar before the title.
+- 410538b: Collapsible: The caret points right by default at the start, down at the end.
+- 464819d: Avatar: A person or a company as a photo, initials or an icon, at six sizes, with Avatar.Group for several and a count of the rest.
+- 6eabfc4: Checkbox, Menu: Checkbox.Box is the box for looking only; Menu's checkbox items draw it instead of a box of their own.
+- f60aa0c: Counter: sizes sm (16px) and lg (24px) beside md, the 20px default. Input: a small field's counter is sm.
+- 3fb0864: Aggregations: Item takes progressCircle, a 16px Progress circle before the figure, and anything in leading sits 8px from it.
+- 61f3851: Select: Select.Trigger takes iconLeft (was icon) and prefix, text before the value like Sort by. Combobox: Combobox.Field's icon is now iconLeft.
+- 25086af: Colors, Icons, Select: Icon colors (fill-icon-*) are gone. Icons take the content colors, text-*, like text, through currentColor; Select's check is text-accent-normal-default.
+- 0af65e4: Icons: Phosphor's icons get Slash's 1.2px line from the system's styles, and the system has its own icons for what Phosphor doesn't: SVGs in icons/, imported from the system by name, with Phosphor's props.
+- 985889c: Page header: The top of a page card, with the title in Slash's icon box, actions, stats, tabs and a toolbar.
+- 314cf34: Truncate: new. One line of text cut at its end, start or middle, with characters kept at either side, filling the width it has or not.
+- a527fb0: Tabs: a segmented variant, SegmentedControl's look for a form's sections, and an icon before a tab's label.
+- 753839e: Skeleton: variant pixels, any shape as a grid of accent pixels that twinkle, in place of the gray fill.
+- 7b557ff: Table: Sortable header cells with useSort, a box column to pick rows, row actions, a name cell with an icon and a subtitle, and a section header.
+- c9294b4: Breadcrumbs: Five crumbs or more collapse to the first, an ellipsis with a menu of the ones between, and the last two.
+- a0a35e0: Icons, Select, Button: Icons' rules follow Slash's line: regular everywhere, fill for a selected state or a status mark, and no weight for emphasis. Select's check is regular, and ButtonIcon's weight is regular or fill.
+- 29e7589: Progress bar, Progress circle: How far a task has got, as a bar with a label, a value, tones, sizes and an indeterminate state, or as a ring in little room.
+- 2496dab: Drawer: placement bottom, a sheet as tall as its content, and full, the window below 64px, for a flow like sending money, 24px at the sides like a page; both put the close button in the header. The header is plain white unless dots is on, and dividers can be turned off.
+
+### Patch Changes
+
+- 26e4048: Segmented control, Sidebar, Select: Tooltips and the list check use the shared Tooltip and listIndicator; Checkbox, Button and Input name the components that now cover what they left out.
+- 828842f: Input: Input.Button is 24px tall in a large field too, 8px from the edge.
+- 1af21f9: Description list: Show more is a medium ghost Button.
+- c690d31: Button: Carries its variant as data-variant, so a Button group can draw a line between solid fills.
+- c9294b4: Badge: Icons in its slots and the remove × take the label's color.
+- cdb8774: Avatar: The medium size has 6px corners, and the extra small size's initials are 10px, so they clear its edges.
+- 8d4ec3a: Filter pill: a picked pill keeps its rest fill and border; only what's picked turns prominent.
+- 5df49db: Input, Select, Combobox: icons at the edges are neutral prominent; carets and clear buttons neutral normal. Combobox: once something is picked, the clear button takes the caret's place.
+- 88005c2: Filter pill: with no colon, the label, operator and value sit a word space apart.
+- 6d5867c: Avatar: A photo that fails to load looks like any initials avatar, the photo's white and lighter edge only once it loads.
+- 634fd42: Slash app: Origin notes, token descriptions and code comments name what each entry follows in Slash's design, not Slash's v2 code.
+- d2e306c: Counter: 4px sides, as in Slash's kit.
+- 314cf34: Description list, Icons, Typography: a value's icon takes the value's color, and an Action's hover fill covers it too; Icons and Typography say an icon beside text takes the text's color.
+- 38dfa70: Button group: In a full-width group, icon buttons keep their square.
+- 545167f: Payment card: a cleaner chip, its contact pads parted by hairlines.
+- db88a7a: Combobox: with multiple picks, clear or the caret centers on the first row of picks.
+- 4204682: Combobox: the field's icon is a leading icon, and the field's left padding tightens around it.
+- 775be51: Switch: its description is in the normal text color, as Checkbox's.
+- 9e468a7: Input: the clear X takes Input.Button's colors.
+- 3d8ca69: Collapsible: The caret points down while closed and up while open, like Sidebar's groups.
+- 89744ed: Alert: The description is the tone's normal text, not its subtle text.
+- ebbcaff: Table, Page header: Table.Empty is Empty state's table row and takes an icon; Page header shows its Breadcrumbs example.
+- a4a4fba: Toast: its viewport carries data-slot="toast-viewport", so a frame can tell toasts are showing.
+- 70a1fc8: Checkbox: The description is the normal text color; the check and dash are drawn for the 14px box.
+- 631bca7: Dialog: the close button is a ghost Icon button in the header, and the header has no dotted gradient.
+- 775be51: Popover: buttons inside it are md, the default size.
+- 422a98a: Payment card: the virtual card's chip is tinted to its warm gray.
+- 3d8ca69: Switch: In dark mode the thumb is a light gray, and a mid gray when disabled.
+- ed7bbfb: Dialog, Drawer: the blanket carries data-overlay, so a page showing one in a frame can cover the window while it's open.
+- 2df56ae: Select: the trigger's right padding tightens around the caret, like an icon at a field's edge. Input group: joins skip Select's hidden form input, so the last picker keeps its corners and edge.
+
+## 0.1.0 (2026-12-15)
 
 ### Minor Changes
 

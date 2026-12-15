@@ -1,436 +1,502 @@
 {
   "system": "@slash-universe/internal-app",
-  "version": "0.1.0",
-  "unreleased": {
-    "next": "0.2.0",
-    "bump": "minor",
-    "changes": [
-      {
-        "bump": "minor",
-        "names": [
-          "Collapsible"
-        ],
-        "text": "A new component for one section that opens and closes under its trigger, like resolved comments or advanced settings."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Button",
-          "Icon button"
-        ],
-        "text": "Toggles. With pressed or defaultPressed, a button stays on until it's clicked again."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Menu",
-          "Tabs"
-        ],
-        "text": "A disabled item or tab is described as it works: the arrow keys still reach it, so screen readers announce it, but it can't be picked."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Button"
-        ],
-        "text": "Loading shows the Spinner component in place of its own icon; it looks the same."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "App shell",
-          "Comments",
-          "Page header"
-        ],
-        "text": "Components now, not patterns, with their traits listed. Their code moved to src/components/; imports don't change."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Sidebar",
-          "App shell"
-        ],
-        "text": "Sidebar gets its own page, with the space switcher, nav and account box; App shell is the frame around it and the main panel."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Tables of records"
-        ],
-        "text": "A pattern for records people find, sort, pick and act on, page by page."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Select"
-        ],
-        "text": "A ghost variant with no frame until it's hovered, an icon or an avatar before each option and the value, and quiet meta text at the end of an option."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Hover card"
-        ],
-        "text": "A new component, a preview of what a link points to, shown while the pointer rests on it or it has focus."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Menu"
-        ],
-        "text": "MenuCheckboxItem turns an item on and off, and the menu stays open, like a table's columns."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Internal app"
-        ],
-        "text": "The package exports its changelog as `changelog`, built by ds:build from CHANGELOG.md and the pending changesets: each release with its date and bump, and each line with the entries it names."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Progress"
-        ],
-        "text": "New entry. How far a task has got, with a value or while its length isn't known."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Playground"
-        ],
-        "text": "fullBleed; expanded, the canvas drops its padding, dot grid and code, and its content fills it."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "A new component for one page of a prototype on a canvas's board, with its label, its asleep, selected, awake and loading states, and its caption."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Button",
-          "Icon button"
-        ],
-        "text": "A tone for a button on a surface in a status tone, like an alert. Default and ghost buttons, and ghost and secondary icon buttons, take the tone's color; buttons in an alert's actions get it on their own."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Accordion"
-        ],
-        "text": "A new component for a list of sections that each open to show their content, like a canvas's checks."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Form"
-        ],
-        "text": "A new component that checks its fields on submit, shows each error under its field, focuses the first, and takes a server's errors by field name."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Spinner"
-        ],
-        "text": "A new component for a short or unknown wait. It takes the text color around it, is announced as a status, and comes in sm and md."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Context menu"
-        ],
-        "text": "A new component, the actions on one thing opened with a right click or a long press. It holds Menu's items."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Button"
-        ],
-        "text": "An xs size, 24px with a 12px icon, for a chip of buttons beside xs IconButtons, like a frame's label."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Skeleton"
-        ],
-        "text": "A new component, a placeholder in the shape of content that's on its way, rect or circle, sized with className."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Radio group"
-        ],
-        "text": "A new component that picks one of a few options in a form, all in view, under a legend."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas toolbar",
-          "Playground"
-        ],
-        "text": "The canvas's components all start with Canvas, and the design system's own playground drops it. Toolbar is now CanvasToolbar, with CanvasToolbarTools, CanvasToolbarTool, CanvasToolbarSeparator and canvasToolbarStyles; CanvasPlayground is now Playground, with PlaygroundProps. Their pages moved to canvas-toolbar and playground; the old names stay as aliases, so earlier lines still lead to them."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Page header",
-          "Breadcrumbs"
-        ],
-        "text": "the header's title and trail are 14px, the size of the sidebar's space switcher, and its row lines up with the switcher."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "The label takes buttons in a chip of their own at its right end, like a playing prototype's width, dark theme, Restart, Full screen and Stop; the label then spans the frame."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Table",
-          "Menu"
-        ],
-        "text": "A spec tree, each case linked to the example that shows it, and a Rows that open example for Table."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Layers"
-        ],
-        "text": "A new component for what's on a canvas's board, as a tree with one Tab stop: rows that zoom the board, carets that fold topics and flows, step numbers and counts."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Slider"
-        ],
-        "text": "A new component that sets a number or a range by dragging, with its label and value above the track."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Icon button",
-          "Sizes",
-          "Breadcrumbs"
-        ],
-        "text": "Icon button gets a muted variant and an extra small size, 24px, a new control size; its icon is 16px at every size. Breadcrumbs' fold and caret are muted extra small icon buttons, 24px squares at both sizes."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Field"
-        ],
-        "text": "Fieldset groups fields under a legend. A Field shows the error a Form holds for its name, or its own when a check like required fails, and its hint steps aside."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Tabs",
-          "Select",
-          "Switch",
-          "Table",
-          "Spec tree",
-          "Canvas playground",
-          "App shell"
-        ],
-        "text": "Keyboard focus shows the focus ring again."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Combobox"
-        ],
-        "text": "New entry. Pick from a long list by typing to filter it, one option or several as chips."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Command menu"
-        ],
-        "text": "New entry. A search over the app's places and actions, opened with ⌘K."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Toast"
-        ],
-        "text": "A new component on Base UI's toast. ToastProvider renders a stack in the corner of the window; useToast() adds toasts by type, with an action, or from a promise."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Calendar"
-        ],
-        "text": "New entry. A month of days to pick a date or a range from, with the date helpers parseDate and today."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Separator"
-        ],
-        "text": "A new component for a line between groups of content, horizontal or vertical."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "With several rows to pick, a checkbox column starts the table, and the header's checkbox picks every row."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "App shell"
-        ],
-        "text": "SpaceSwitcher is a ghost Select of spaces now, with a label for its name, like \"System\"."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "A cell takes an icon or avatar before its text, which stays whole while a truncate column cuts the text."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "New component"
-        ],
-        "text": "A new guide to adding a component to the system. It covers the principles and terms, where a component's files go, and, topic by topic, examples and guidelines: when to create a component, a variant or a pattern; building on Base UI first, and on React Aria where Base UI has no primitive; parts, slots and props, with `className` and `children` on every part as a last resort for restyling; variants and sizes with `tv()`; states; accessibility; motion; the entry, examples and changeset; and a checklist."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Kbd"
-        ],
-        "text": "A new component for a key or a shortcut, like ⌘K, in a hint, a list of shortcuts or a search field."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "CanvasFrameFullScreen plays a frame's page over everything, filling the window at its real size, with its buttons and Exit in a small pill at the bottom. The caption's buttons sit in a chip like the label's, for a step's width, dark theme and Reset."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "Rows with an href open through RouterProvider, now exported, without reloading the page; ⌘ or Ctrl and a click opens a new tab."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Sidebar"
-        ],
-        "text": "a search field under the header, fixed while the nav scrolls."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Meter"
-        ],
-        "text": "New entry. An amount within a known range, like storage used, with a tone when it needs action."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Select"
-        ],
-        "text": "Points to Combobox for more than fifteen options."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Textarea",
-          "Toolbar",
-          "Comments"
-        ],
-        "text": "Textarea is a new component for text over more than one line, framed or bare, growing with its text. Toolbar is a new component, the floating bar of tools at the bottom of a canvas, with icon tools and their shortcuts. Comments is a new pattern: pins on a spot, the thread popup, a comment and a thread's row in a list."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Breadcrumbs",
-          "Page header"
-        ],
-        "text": "Breadcrumbs is a new component, a trail back up whose last crumb is the current page, with a caret on a crumb to switch to its siblings and a fold for the middle of a long trail. Page header builds its trail with it and makes the title the last crumb."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Dialog"
-        ],
-        "text": "An alert dialog, with alert, confirms something that can't be undone. It has no close button, and a click outside doesn't close it."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Drawer"
-        ],
-        "text": "A new component, a side sheet that slides in from the right over the page, for a canvas's details or a table's filters, in two widths. It swipes away on a touch screen."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas side panel"
-        ],
-        "text": "A new component for the cards that float over a canvas's board, in a column docked at either side, with a title row, a count, small buttons, and a scroll for the one that grows."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Page header",
-          "Typography"
-        ],
-        "text": "The page title is heading 18 medium, the same weight as the breadcrumbs' current crumb."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Pagination"
-        ],
-        "text": "Moves through a table's pages, with previous and next, the pages around the current one, and a compact form."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Alert"
-        ],
-        "text": "A new component, a message in the page about the page or a part of it, neutral or in a status tone, with an icon, title, actions and dismiss. Its buttons take its tone."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Checkbox"
-        ],
-        "text": "A new component that turns an option on or off in a form, alone or in a CheckboxGroup under a legend, with a parent checkbox for all of them."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Scroll area"
-        ],
-        "text": "A new component for a box of fixed size whose content scrolls, with thin scrollbars and an optional fade."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Date picker"
-        ],
-        "text": "New entry. A field for a date or a range, typed a part at a time or picked from a calendar."
-      }
-    ]
-  },
+  "version": "1.0.0",
+  "unreleased": null,
   "releases": [
     {
+      "version": "1.0.0",
+      "date": "2026-12-15",
+      "bump": "major",
+      "changes": [
+        {
+          "bump": "major",
+          "names": [
+            "Internal app"
+          ],
+          "text": "The first stable release."
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Collapsible"
+          ],
+          "text": "A new component for one section that opens and closes under its trigger, like resolved comments or advanced settings.",
+          "commit": "f595e29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Button",
+            "Icon button"
+          ],
+          "text": "Toggles. With pressed or defaultPressed, a button stays on until it's clicked again.",
+          "commit": "9a5bc9d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Sidebar",
+            "App shell"
+          ],
+          "text": "Sidebar gets its own page, with the space switcher, nav and account box; App shell is the frame around it and the main panel.",
+          "commit": "6bf5cc7"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tables of records"
+          ],
+          "text": "A pattern for records people find, sort, pick and act on, page by page.",
+          "commit": "6c59a29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Select"
+          ],
+          "text": "A ghost variant with no frame until it's hovered, an icon or an avatar before each option and the value, and quiet meta text at the end of an option.",
+          "commit": "00b57ee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Hover card"
+          ],
+          "text": "A new component, a preview of what a link points to, shown while the pointer rests on it or it has focus.",
+          "commit": "32b153b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Menu"
+          ],
+          "text": "MenuCheckboxItem turns an item on and off, and the menu stays open, like a table's columns.",
+          "commit": "6c59a29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Internal app"
+          ],
+          "text": "The package exports its changelog as `changelog`, built by ds:build from CHANGELOG.md and the pending changesets: each release with its date and bump, and each line with the entries it names.",
+          "commit": "e3dea23"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Progress"
+          ],
+          "text": "New entry. How far a task has got, with a value or while its length isn't known.",
+          "commit": "7291279"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Playground"
+          ],
+          "text": "fullBleed; expanded, the canvas drops its padding, dot grid and code, and its content fills it.",
+          "commit": "631bca7"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "A new component for one page of a prototype on a canvas's board, with its label, its asleep, selected, awake and loading states, and its caption.",
+          "commit": "a56d277"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Button",
+            "Icon button"
+          ],
+          "text": "A tone for a button on a surface in a status tone, like an alert. Default and ghost buttons, and ghost and secondary icon buttons, take the tone's color; buttons in an alert's actions get it on their own.",
+          "commit": "95445dd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Accordion"
+          ],
+          "text": "A new component for a list of sections that each open to show their content, like a canvas's checks.",
+          "commit": "f595e29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Form"
+          ],
+          "text": "A new component that checks its fields on submit, shows each error under its field, focuses the first, and takes a server's errors by field name.",
+          "commit": "00b57ee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Spinner"
+          ],
+          "text": "A new component for a short or unknown wait. It takes the text color around it, is announced as a status, and comes in sm and md.",
+          "commit": "95445dd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Context menu"
+          ],
+          "text": "A new component, the actions on one thing opened with a right click or a long press. It holds Menu's items.",
+          "commit": "32b153b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Button"
+          ],
+          "text": "An xs size, 24px with a 12px icon, for a chip of buttons beside xs IconButtons, like a frame's label.",
+          "commit": "c2336eb"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Skeleton"
+          ],
+          "text": "A new component, a placeholder in the shape of content that's on its way, rect or circle, sized with className.",
+          "commit": "95445dd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Radio group"
+          ],
+          "text": "A new component that picks one of a few options in a form, all in view, under a legend.",
+          "commit": "00b57ee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas toolbar",
+            "Playground"
+          ],
+          "text": "The canvas's components all start with Canvas, and the design system's own playground drops it. Toolbar is now CanvasToolbar, with CanvasToolbarTools, CanvasToolbarTool, CanvasToolbarSeparator and canvasToolbarStyles; CanvasPlayground is now Playground, with PlaygroundProps. Their pages moved to canvas-toolbar and playground; the old names stay as aliases, so earlier lines still lead to them.",
+          "commit": "e679769"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "The label takes buttons in a chip of their own at its right end, like a playing prototype's width, dark theme, Restart, Full screen and Stop; the label then spans the frame.",
+          "commit": "c2336eb"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Layers"
+          ],
+          "text": "A new component for what's on a canvas's board, as a tree with one Tab stop: rows that zoom the board, carets that fold topics and flows, step numbers and counts.",
+          "commit": "1f8f30c"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Slider"
+          ],
+          "text": "A new component that sets a number or a range by dragging, with its label and value above the track.",
+          "commit": "00b57ee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Icon button",
+            "Sizes",
+            "Breadcrumbs"
+          ],
+          "text": "Icon button gets a muted variant and an extra small size, 24px, a new control size; its icon is 16px at every size. Breadcrumbs' fold and caret are muted extra small icon buttons, 24px squares at both sizes.",
+          "commit": "5f3f639"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Field"
+          ],
+          "text": "Fieldset groups fields under a legend. A Field shows the error a Form holds for its name, or its own when a check like required fails, and its hint steps aside.",
+          "commit": "00b57ee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Combobox"
+          ],
+          "text": "New entry. Pick from a long list by typing to filter it, one option or several as chips.",
+          "commit": "9a5bc9d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Command menu"
+          ],
+          "text": "New entry. A search over the app's places and actions, opened with ⌘K.",
+          "commit": "9a5bc9d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Toast"
+          ],
+          "text": "A new component on Base UI's toast. ToastProvider renders a stack in the corner of the window; useToast() adds toasts by type, with an action, or from a promise.",
+          "commit": "95445dd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Calendar"
+          ],
+          "text": "New entry. A month of days to pick a date or a range from, with the date helpers parseDate and today.",
+          "commit": "7291279"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Separator"
+          ],
+          "text": "A new component for a line between groups of content, horizontal or vertical.",
+          "commit": "f595e29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "With several rows to pick, a checkbox column starts the table, and the header's checkbox picks every row.",
+          "commit": "6c59a29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "App shell"
+          ],
+          "text": "SpaceSwitcher is a ghost Select of spaces now, with a label for its name, like \"System\".",
+          "commit": "fa1e330"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "A cell takes an icon or avatar before its text, which stays whole while a truncate column cuts the text.",
+          "commit": "9df845f"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "New component"
+          ],
+          "text": "A new guide to adding a component to the system. It covers the principles and terms, where a component's files go, and, topic by topic, examples and guidelines: when to create a component, a variant or a pattern; building on Base UI first, and on React Aria where Base UI has no primitive; parts, slots and props, with `className` and `children` on every part as a last resort for restyling; variants and sizes with `tv()`; states; accessibility; motion; the entry, examples and changeset; and a checklist.",
+          "commit": "1408440"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Kbd"
+          ],
+          "text": "A new component for a key or a shortcut, like ⌘K, in a hint, a list of shortcuts or a search field.",
+          "commit": "f595e29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "CanvasFrameFullScreen plays a frame's page over everything, filling the window at its real size, with its buttons and Exit in a small pill at the bottom. The caption's buttons sit in a chip like the label's, for a step's width, dark theme and Reset.",
+          "commit": "971d95e"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "Rows with an href open through RouterProvider, now exported, without reloading the page; ⌘ or Ctrl and a click opens a new tab.",
+          "commit": "581d1cd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Sidebar"
+          ],
+          "text": "a search field under the header, fixed while the nav scrolls.",
+          "commit": "ed415d8"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Meter"
+          ],
+          "text": "New entry. An amount within a known range, like storage used, with a tone when it needs action.",
+          "commit": "7291279"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Textarea",
+            "Toolbar",
+            "Comments"
+          ],
+          "text": "Textarea is a new component for text over more than one line, framed or bare, growing with its text. Toolbar is a new component, the floating bar of tools at the bottom of a canvas, with icon tools and their shortcuts. Comments is a new pattern: pins on a spot, the thread popup, a comment and a thread's row in a list.",
+          "commit": "63f1cc3"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Breadcrumbs",
+            "Page header"
+          ],
+          "text": "Breadcrumbs is a new component, a trail back up whose last crumb is the current page, with a caret on a crumb to switch to its siblings and a fold for the middle of a long trail. Page header builds its trail with it and makes the title the last crumb.",
+          "commit": "48e8b0f"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Dialog"
+          ],
+          "text": "An alert dialog, with alert, confirms something that can't be undone. It has no close button, and a click outside doesn't close it.",
+          "commit": "32b153b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Drawer"
+          ],
+          "text": "A new component, a side sheet that slides in from the right over the page, for a canvas's details or a table's filters, in two widths. It swipes away on a touch screen.",
+          "commit": "32b153b"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas side panel"
+          ],
+          "text": "A new component for the cards that float over a canvas's board, in a column docked at either side, with a title row, a count, small buttons, and a scroll for the one that grows.",
+          "commit": "dc88fb6"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Page header",
+            "Typography"
+          ],
+          "text": "The page title is heading 18 medium, the same weight as the breadcrumbs' current crumb.",
+          "commit": "631a9ff"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Pagination"
+          ],
+          "text": "Moves through a table's pages, with previous and next, the pages around the current one, and a compact form.",
+          "commit": "6c59a29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Alert"
+          ],
+          "text": "A new component, a message in the page about the page or a part of it, neutral or in a status tone, with an icon, title, actions and dismiss. Its buttons take its tone.",
+          "commit": "95445dd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Checkbox"
+          ],
+          "text": "A new component that turns an option on or off in a form, alone or in a CheckboxGroup under a legend, with a parent checkbox for all of them.",
+          "commit": "00b57ee"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Scroll area"
+          ],
+          "text": "A new component for a box of fixed size whose content scrolls, with thin scrollbars and an optional fade.",
+          "commit": "f595e29"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Date picker"
+          ],
+          "text": "New entry. A field for a date or a range, typed a part at a time or picked from a calendar.",
+          "commit": "7291279"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Menu",
+            "Tabs"
+          ],
+          "text": "A disabled item or tab is described as it works: the arrow keys still reach it, so screen readers announce it, but it can't be picked.",
+          "commit": "b1d5cd3"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Button"
+          ],
+          "text": "Loading shows the Spinner component in place of its own icon; it looks the same.",
+          "commit": "95445dd"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "App shell",
+            "Comments",
+            "Page header"
+          ],
+          "text": "Components now, not patterns, with their traits listed. Their code moved to src/components/; imports don't change.",
+          "commit": "a2025f2"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Page header",
+            "Breadcrumbs"
+          ],
+          "text": "the header's title and trail are 14px, the size of the sidebar's space switcher, and its row lines up with the switcher.",
+          "commit": "98a801c"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Table",
+            "Menu"
+          ],
+          "text": "A spec tree, each case linked to the example that shows it, and a Rows that open example for Table.",
+          "commit": "ed6cb5f"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Tabs",
+            "Select",
+            "Switch",
+            "Table",
+            "Spec tree",
+            "Canvas playground",
+            "App shell"
+          ],
+          "text": "Keyboard focus shows the focus ring again.",
+          "commit": "e65cbda"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Select"
+          ],
+          "text": "Points to Combobox for more than fifteen options.",
+          "commit": "9a5bc9d"
+        }
+      ]
+    },
+    {
       "version": "0.1.0",
-      "date": null,
+      "date": "2026-12-15",
       "bump": "minor",
       "changes": [
         {
