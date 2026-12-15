@@ -2,7 +2,9 @@
 
 // Input: Slash's text field. Input.Root is the field: a label, the control, and a caption or a message
 // under it. Input.Field is the text box; Input.Left and Input.Right sit inside it, before and after
-// the text. A Select goes in an Input.Root too, and takes its label and state from it.
+// the text. Input.Field's icon and iconRight are icons at its edges; an Input.Button in Input.Left or
+// Input.Right is a button at an edge, like a currency picker or a copy button. A Select goes in an
+// Input.Root too, and takes its label and state from it.
 //
 //   <Input.Root validationState="error">
 //     <Input.Label required>Amount</Input.Label>
@@ -11,10 +13,21 @@
 //     </Input.Field>
 //     <Input.ErrorMessage>Enter an amount under the card's limit.</Input.ErrorMessage>
 //   </Input.Root>
+//
+//   <Input.Field placeholder="0.00">
+//     <Input.Left>
+//       <Menu.Trigger><Input.Button caret>USD</Input.Button></Menu.Trigger>
+//     </Input.Left>
+//     <Input.Right>
+//       <Input.Button icon={Copy} aria-label="Copy" />
+//     </Input.Right>
+//   </Input.Field>
 
 import { Children, createContext, forwardRef, isValidElement, useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { CaretDown, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { OptionIcon, type OptionIconValue } from "../lib/option";
-import { tv, type VariantProps } from "../lib/tv";
+import { focusRing } from "../lib/styles";
+import { cn, tv, type VariantProps } from "../lib/tv";
 
 /** The field's frame, shared with Select's trigger: Slash's field styles. */
 export const fieldStyles = tv({
@@ -65,10 +78,26 @@ export const fieldStyles = tv({
         control: "placeholder:text-success-subtle-default group-hover:placeholder:text-success-subtle-hover",
       },
     },
+    // An icon at an edge pulls the padding in a step; a button at an edge sits as far in as from the top.
     size: {
-      lg: { frame: "h-10 has-data-[slot=field-icon]:ps-2.5" },
-      md: { frame: "h-8 px-2.5 has-data-[slot=field-icon]:ps-2" },
-      sm: { frame: "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 [&_svg]:size-icons-sm" },
+      lg: {
+        frame: [
+          "h-10 has-data-[slot=field-icon]:ps-2.5 has-data-[slot=field-icon-right]:pe-2.5",
+          "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-1 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-1",
+        ],
+      },
+      md: {
+        frame: [
+          "h-8 px-2.5 has-data-[slot=field-icon]:ps-2 has-data-[slot=field-icon-right]:pe-2",
+          "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-1 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-1",
+        ],
+      },
+      sm: {
+        frame: [
+          "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 has-data-[slot=field-icon-right]:pe-1.5 [&_svg]:size-icons-sm",
+          "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-0.5 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-0.5",
+        ],
+      },
     },
     // Read only: it looks like a field but takes no input.
     readOnly: { true: { frame: "pointer-events-none shadow-none" } },
@@ -122,20 +151,79 @@ function Label({ required, className, children, htmlFor, id, ...props }: Compone
   );
 }
 
-/** Before the text, like an icon or a currency sign. */
+/** Before the text: a prefix, like a currency sign, or an Input.Button, like a currency picker. */
 function Left({ className, children }: { className?: string; children: ReactNode }) {
-  return <span className={fieldStyles().slot({ className })}>{children}</span>;
+  return (
+    <span data-slot="field-left" className={fieldStyles().slot({ className })}>
+      {children}
+    </span>
+  );
 }
 
-/** After the text, like a unit, a clear button or a hint. */
+/** After the text: a suffix, like a unit, or an Input.Button, like copy or show. */
 function Right({ className, children }: { className?: string; children: ReactNode }) {
-  return <span className={fieldStyles().slot({ className })}>{children}</span>;
+  return (
+    <span data-slot="field-right" className={fieldStyles().slot({ className })}>
+      {children}
+    </span>
+  );
 }
+
+// The field's size, for the buttons inside it.
+const FieldSizeContext = createContext<FieldSize>("lg");
+
+export const inputButtonStyles = tv({
+  base: [
+    "flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-sm text-neutral-normal-default",
+    "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-prominent-default hover:transition-none",
+    "data-[popup-open]:bg-interactive-neutral-normal-hover disabled:pointer-events-none disabled:text-neutral-subtle-disabled",
+    "[&_svg]:size-icons-sm!",
+    focusRing,
+  ],
+  variants: {
+    // A step shorter than the field, so it sits as far in from each edge as from the top.
+    size: {
+      lg: "h-8 px-2 typography-button-medium",
+      md: "h-6 px-1.5 typography-button-small",
+      sm: "h-5 rounded-xs px-1 typography-button-small",
+    },
+    iconOnly: { true: "aspect-square px-0" },
+  },
+  defaultVariants: { size: "lg", iconOnly: false },
+});
+
+export type InputButtonProps = Omit<ComponentPropsWithoutRef<"button">, "children"> & {
+  /** A Phosphor icon before the text, or alone; give an icon-only button an `aria-label`. */
+  icon?: PhosphorIcon;
+  /** A caret after the text, for a button that opens a menu, like a currency picker. */
+  caret?: boolean;
+  children?: ReactNode;
+};
+
+/** A button at the field's edge, in Input.Left or Input.Right. Wrap it in a Menu.Trigger to open a menu. */
+const Button = forwardRef<HTMLButtonElement, InputButtonProps>(function Button({ icon: Icon, caret, className, children, type, ...props }, ref) {
+  const size = useContext(FieldSizeContext);
+  return (
+    <button
+      ref={ref}
+      type={type ?? "button"}
+      data-slot="field-button"
+      className={cn(inputButtonStyles({ size, iconOnly: !children && !caret }), className)}
+      {...props}
+    >
+      {Icon ? <Icon aria-hidden /> : null}
+      {children}
+      {caret ? <CaretDown aria-hidden /> : null}
+    </button>
+  );
+});
 
 export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size"> &
   Partial<Pick<FieldVariants, "validationState" | "size">> & {
     /** A leading icon for what the field holds: a Phosphor icon, `icon={MagnifyingGlass}`, or an element. The field's left padding tightens around it. */
     icon?: OptionIconValue;
+    /** A trailing icon, like a lock on a field that can't change. The field's right padding tightens around it. */
+    iconRight?: OptionIconValue;
     /** Input.Left and Input.Right. */
     children?: ReactNode;
     /** Classes for the input element itself; className goes on the frame. */
@@ -143,16 +231,18 @@ export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size"> &
   };
 
 const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
-  { icon, validationState, size, readOnly, className, inputClassName, children, id, disabled, ...props },
+  { icon, iconRight, validationState, size, readOnly, className, inputClassName, children, id, disabled, ...props },
   ref,
 ) {
   const ctx = useInputRoot();
   const state = validationState ?? ctx?.validationState ?? "default";
-  const s = fieldStyles({ validationState: state, size: size ?? ctx?.size ?? "lg", readOnly: Boolean(readOnly) });
+  const fieldSize = size ?? ctx?.size ?? "lg";
+  const s = fieldStyles({ validationState: state, size: fieldSize, readOnly: Boolean(readOnly) });
   const parts = Children.toArray(children).filter(isValidElement);
   const left = parts.filter((c) => c.type === Left);
   const right = parts.filter((c) => c.type === Right);
   return (
+    <FieldSizeContext.Provider value={fieldSize}>
     <div className={s.frame({ className })}>
       {icon ? (
         <span data-slot="field-icon" className={s.icon()}>
@@ -171,7 +261,13 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
         {...props}
       />
       {right}
+      {iconRight ? (
+        <span data-slot="field-icon-right" className={s.icon()}>
+          <OptionIcon icon={iconRight} />
+        </span>
+      ) : null}
     </div>
+    </FieldSizeContext.Provider>
   );
 });
 
@@ -208,4 +304,4 @@ function SuccessMessage({ className, children }: { className?: string; children?
 }
 
 /** The text field, as compound parts. */
-export const Input = { Root, Label, Field, Left, Right, Caption, ErrorMessage, SuccessMessage };
+export const Input = { Root, Label, Field, Left, Right, Button, Caption, ErrorMessage, SuccessMessage };

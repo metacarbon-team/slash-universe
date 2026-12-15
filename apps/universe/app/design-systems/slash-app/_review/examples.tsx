@@ -210,6 +210,28 @@ const INPUT: Canvas[] = [
     ],
   },
   {
+    id: "buttons",
+    title: "Icons and buttons at the edges",
+    description: "An icon or a button at either edge. A button sits as far in from the edge as from the top: a currency picker on the left that opens a menu, a copy button on the right.",
+    minHeight: 200,
+    items: [
+      {
+        caption: "Input.Button · left",
+        width: 260,
+        tree: field(
+          "Amount",
+          h(
+            "Input.Field",
+            { placeholder: "0.00", inputMode: "decimal" },
+            h("Input.Left", null, h("Menu.Root", null, h("Menu.Trigger", null, h("Input.Button", { caret: true }, "USD")), h("Menu.Popup", null, h("Menu.Item", null, "USD"), h("Menu.Item", null, "EUR"), h("Menu.Item", null, "GBP")))),
+          ),
+        ),
+      },
+      { caption: "Input.Button · right", width: 260, tree: field("Account number", h("Input.Field", { defaultValue: "8829 1047 3365", readOnly: true }, h("Input.Right", null, h("Input.Button", { icon: icon("Copy"), "aria-label": "Copy" })))) },
+      { caption: "iconRight", width: 260, tree: field("Routing number", h("Input.Field", { defaultValue: "021000021", disabled: true, iconRight: icon("LockSimple") })) },
+    ],
+  },
+  {
     id: "parts",
     title: "Left, right, required, disabled",
     description: "A sign or an icon before the text, a unit after it, a required star, and a field that can't be changed.",

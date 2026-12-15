@@ -24,7 +24,7 @@ export {
 export { Collapsible, collapsibleStyles, type CollapsiblePanelProps, type CollapsibleRootProps, type CollapsibleTriggerProps } from "./components/collapsible";
 export { EmptyState, emptyStateStyles, type EmptyStateIconProps, type EmptyStateRootProps } from "./components/empty-state";
 export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";
-export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";
+export { fieldStyles, Input, inputButtonStyles, useInputRoot, type FieldSize, type InputButtonProps, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";
 export {
   Menu,
   menuStyles,

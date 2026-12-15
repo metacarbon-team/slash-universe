@@ -66,6 +66,13 @@
       {
         "bump": "minor",
         "names": [
+          "Input"
+        ],
+        "text": "Input.Button, a button at the field's edge in Input.Left or Input.Right, like a currency picker or copy; Input.Field takes iconRight."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Button group"
         ],
         "text": "Buttons joined into one control, like a split button or a set of related actions."

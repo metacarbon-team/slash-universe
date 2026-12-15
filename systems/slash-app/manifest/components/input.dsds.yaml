@@ -28,6 +28,16 @@ entries:
     traits:
       - kind: boolean
         traitType: variant
+        id: iconRight
+        name: Right icon
+        description: Input.Field's `iconRight` is a trailing icon, like a lock on a field that can't change. The right padding tightens around it.
+      - kind: boolean
+        traitType: variant
+        id: button
+        name: Button
+        description: An Input.Button in Input.Left or Input.Right is a button at the field's edge, a step shorter than the field so it sits as far in from the edge as from the top. On the left, a currency picker in a Menu.Trigger; on the right, copy or show. Give an icon-only one an `aria-label`.
+      - kind: boolean
+        traitType: variant
         id: icon
         name: Icon
         description: Input.Field's `icon` is a leading icon for what the field holds, like search. The field's left padding tightens around it so the icon sets the edge; Input.Left keeps the full padding, for a sign like $.
@@ -98,6 +108,8 @@ entries:
           - label: Options
             items:
               - { label: Icon, example: icon }
+              - { label: Right icon, example: buttons }
+              - { label: Button, example: buttons }
           - label: Validation states
             items:
               - { label: default }
