@@ -8,7 +8,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import { tv, type VariantProps } from "../lib/tv";
 
 export const counterStyles = tv({
-  base: "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-xs border px-1.5 whitespace-nowrap typography-counter-default tabular-nums antialiased",
+  base: "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-xs border px-1 whitespace-nowrap typography-counter-default tabular-nums antialiased",
   variants: {
     color: {
       neutral: "border-neutral-prominent-default bg-neutral-prominent-default text-neutral-prominent-default",

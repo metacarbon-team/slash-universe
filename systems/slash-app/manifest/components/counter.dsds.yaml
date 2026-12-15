@@ -56,7 +56,7 @@ entries:
         title: Anatomy
         items:
           - term: counter
-            definition: "20px tall and at least as wide, 6px sides, 4px corners, a border, the number in the counter style with even figures."
+            definition: "20px tall and at least as wide, 4px sides, 4px corners, a border, the number in the counter style with even figures."
       - kind: guidelines
         for: all
         title: How to use
