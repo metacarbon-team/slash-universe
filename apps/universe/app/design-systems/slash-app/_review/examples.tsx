@@ -1784,9 +1784,19 @@ const transactionDetails = (rootProps: Record<string, PropValue> | null) =>
     rootProps,
     detail("Status", h("Badge", { color: "success" }, "Settled")),
     detail("Transaction ID", copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
+    detail("Card", h("DescriptionList.Action", { label: "Open card" }, "Operations ••4821")),
+    detail("Merchant", "Figma"),
+    detail("Amount", "$14,250.00"),
+  );
+const iconDetails = (rootProps: Record<string, PropValue> | null) =>
+  h(
+    "DescriptionList.Root",
+    rootProps,
+    detail("Status", h("Badge", { color: "success" }, "Settled")),
+    detailWith("Transaction ID", { icon: icon("Hash") }, copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
     detailWith("Card", { icon: icon("CreditCard") }, h("DescriptionList.Action", { label: "Open card" }, "Operations ••4821")),
     detailWith("Merchant", { icon: icon("Storefront") }, "Figma"),
-    detail("Amount", "$14,250.00"),
+    detailWith("Posted", { icon: icon("CalendarBlank") }, "Dec 14, 2026"),
   );
 const vendorDetails = (rootProps: Record<string, PropValue> | null) =>
   h(
@@ -1829,10 +1839,10 @@ const DESCRIPTION_LIST: Canvas[] = [
   {
     id: "icons",
     title: "Icons",
-    description: "Once any value has an icon, every value keeps its space, so the text lines up down the list.",
+    description: "An icon before a value. Give text values none, one or all, so the text lines up down the list.",
     items: [
-      { caption: "row", width: 360, tree: transactionDetails({ dividers: true }) },
-      { caption: "stacked", width: 260, tree: transactionDetails({ layout: "stacked" }) },
+      { caption: "row", width: 360, tree: iconDetails({ dividers: true }) },
+      { caption: "stacked", width: 260, tree: iconDetails({ layout: "stacked" }) },
     ],
   },
   {
@@ -2755,7 +2765,7 @@ function RadioGroupPlayground({ version }: { version: string }) {
 
 const MENU_CONTROLS = {
   align: control.enum(["start", "center", "end"], { default: "start" }),
-  icons: control.boolean({ default: true, label: "Icons" }),
+  icons: control.boolean({ label: "Icons" }),
   shortcuts: control.boolean({ default: true, label: "Shortcuts" }),
   submenu: control.boolean({ default: true, label: "Submenu" }),
   danger: control.boolean({ default: true, label: "Danger item" }),
@@ -3187,7 +3197,7 @@ const DESCRIPTION_LIST_CONTROLS = {
   layout: control.enum(["row", "stacked"], { default: "row" }),
   align: control.enum(["start", "end"], { default: "end" }),
   dividers: control.boolean({ default: true }),
-  icons: control.boolean({ default: true, label: "Icons" }),
+  icons: control.boolean({ label: "Icons" }),
   sections: control.boolean({ label: "Sections" }),
   more: control.boolean({ label: "Show more" }),
   truncate: control.boolean({ label: "Truncate the memo" }),
@@ -3201,13 +3211,13 @@ function DescriptionListPlayground({ version }: { version: string }) {
     const main = [
       p.slot ? h("DescriptionList.Slot", null, balanceCard) : null,
       detail("Status", h("Badge", { color: "success" }, "Settled")),
-      detail("Transaction ID", copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
+      detailWith("Transaction ID", withIcon("Hash"), copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
       detailWith("Merchant", withIcon("Storefront"), "Figma"),
-      detailWith("Memo", p.truncate ? { truncate: true } : {}, "Team offsite in Lisbon: flights, hotel and two dinners"),
+      detailWith("Memo", { ...withIcon("Note"), ...(p.truncate ? { truncate: true } : {}) }, "Team offsite in Lisbon: flights, hotel and two dinners"),
     ];
     const card = [
       detailWith("Card", withIcon("CreditCard"), h("DescriptionList.Action", { label: "Open card" }, "Operations ••4821")),
-      detail("Cardholder", "Maya Chen"),
+      detailWith("Cardholder", withIcon("User"), "Maya Chen"),
     ];
     const body = p.sections
       ? [h("DescriptionList.Section", { title: "Main details" }, ...main), h("DescriptionList.Section", { title: "Card details" }, ...card)]

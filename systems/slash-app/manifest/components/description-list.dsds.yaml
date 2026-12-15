@@ -20,8 +20,7 @@ entries:
           Slash's title, subtitle, icon and slot parts and its Field shorthand; the label column is as wide as the
           widest label, and the equal and fixed widths are left out; one size, body text, where Slash's has three, and
           its five row gaps are one, 10px, or 12px with dividers; labels are neutral normal, as in the transaction
-          panel; a label and its value share their first line's baseline instead of centring; once one value has an
-          icon, every value keeps its space, side by side with values at the start; Section, More and Action are new
+          panel; a label and its value share their first line's baseline instead of centring; Section, More and Action are new
           as parts, Action following the transaction panel's clickable values; it's a real dl, with dt and dd.
     sourceFiles:
       - platform: react
@@ -60,7 +59,7 @@ entries:
         traitType: variant
         id: icon
         name: Icon
-        description: "`icon` on a Value: a Phosphor icon, or a 20px picture like an xs Avatar, in a 20px slot before the text, 8px from it. Side by side with values at the start, every value keeps that space once one has an icon, so the text lines up."
+        description: "`icon` on a Value: a Phosphor icon, or a 20px picture like an xs Avatar, in a 20px slot before the text, 8px from it. Values without one keep no space for it."
       - kind: boolean
         traitType: variant
         id: truncate
@@ -167,6 +166,8 @@ entries:
             statement: Make a value an action that copies when people paste it elsewhere, like ids, account and routing numbers; and one that opens what it names, like a card or a person.
           - level: should
             statement: Truncate values people recognize by their start, like a file name or a reference; let the rest wrap.
+          - level: should
+            statement: Give text values no icons, one, or all of them, so the text lines up and the list is easy to scan. A mix is allowed when some values have no fitting icon; badges and cards line up on their own edges, so they don't count.
           - level: should
             statement: Group a long record into sections, and put what people rarely need behind Show more.
           - level: should

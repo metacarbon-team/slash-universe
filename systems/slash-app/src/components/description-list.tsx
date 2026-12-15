@@ -3,7 +3,7 @@
 // Description list: a record's details as label-value pairs, like a transaction's in its panel.
 // Side by side, the labels in a column as wide as the widest; or stacked, each label above its value.
 // A label and its value share a text baseline, whatever the value holds. Values wrap, or truncate one by
-// one; a value can have an icon, and once one does, every value keeps the icon's space so the text lines up.
+// one, and can have an icon before them.
 // Sections group items under a title, More hides the rest behind Show more, a Slot is a whole row of
 // anything, and an Action makes a value one clickable area that copies it or does something.
 //
@@ -47,7 +47,7 @@ const edges = [
 
 export const descriptionListStyles = tv({
   slots: {
-    root: ["group/dl w-full min-w-0", ...edges, "[&>[data-slot=description-list-section]:first-child]:pt-0"],
+    root: ["w-full min-w-0", ...edges, "[&>[data-slot=description-list-section]:first-child]:pt-0"],
     item: "min-w-0 py-2.5",
     // Label and value line up by their first line's baseline, so a badge, an icon or a hover fill never
     // moves one against the other.
@@ -140,22 +140,14 @@ export type DescriptionListValueProps = ComponentPropsWithoutRef<"dd"> & {
 
 /** The value: text, a badge, a link, an avatar and a name, or an Action. Wraps unless it truncates. */
 function Value({ icon, truncate = false, className, children, ...props }: DescriptionListValueProps) {
-  const ctx = useContext(DescriptionListContext);
-  const s = descriptionListStyles({ ...ctx, truncate });
+  const s = descriptionListStyles({ ...useContext(DescriptionListContext), truncate });
   const art = icon == null ? null : isValidElement(icon) ? icon : typeof icon === "function" || typeof icon === "object" ? <IconOf icon={icon as PhosphorIcon} /> : icon;
-  // Side by side with values at the start, values line up by their start, so each keeps the space of other
-  // rows' icons. Values at the end, or under their label, don't.
-  const reserve = ctx.layout !== "stacked" && ctx.align !== "end";
   return (
     <dd className={s.value({ className })} {...props}>
       {art ? (
         <span data-slot="description-list-icon" className={s.icon()}>
           {"​"}
           <span className={s.iconArt()}>{art}</span>
-        </span>
-      ) : reserve ? (
-        <span aria-hidden className={s.icon({ className: "hidden group-has-[[data-slot=description-list-icon]]/dl:block" })}>
-          {"​"}
         </span>
       ) : null}
       <span className={s.content()} title={truncate && typeof children === "string" ? children : undefined}>
