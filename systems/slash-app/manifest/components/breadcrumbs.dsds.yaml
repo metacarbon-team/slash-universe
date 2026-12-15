@@ -23,7 +23,8 @@ entries:
           between crumbs, so there's no Separator part; earlier crumbs stop at 240px and truncate before the current
           one does; the current crumb is neutral prominent, the same value as Slash's normal active; the large size's
           icon is 20px. Slash's white tone for crumbs on a picture and its gold gradient icon box have no tokens here
-          and aren't here; Slash has no overflow menu, and neither does this.
+          and aren't here. Slash has no overflow menu; this one collapses five crumbs or more to the first, an ellipsis
+          with a menu of the ones between, and the last two, as Primer's and Atlassian's do.
     sourceFiles:
       - platform: react
         file: ../../src/components/breadcrumbs.tsx
@@ -69,6 +70,13 @@ entries:
         id: truncated
         name: Truncated
         description: Earlier crumbs stop at 240px and give up their room before the current one does, ending in an ellipsis.
+      - kind: boolean
+        traitType: state
+        id: collapsed
+        name: Collapsed
+        description: >-
+          Five crumbs or more show the first, an ellipsis button, and the last two. The ellipsis opens a menu of the
+          crumbs between, links and buttons as they were. `maxItems` moves the limit; 4 by default.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -88,10 +96,12 @@ entries:
             items:
               - { label: Current, example: default }
               - { label: Truncated, example: truncated }
+              - { label: Collapsed, example: collapsed }
           - label: Keyboard
             items:
               - { label: Tab to each link, example: default }
               - { label: Enter follows it, example: default }
+              - { label: "Enter or Space on the ellipsis opens its menu; arrows move through it", example: collapsed }
           - label: Errors
             items:
               - { label: None, none: true }
@@ -108,6 +118,8 @@ entries:
             definition: "Breadcrumbs.Icon: a 16px icon in a 24px box with 6px corners, 6px before the name; neutral prominent hover fill while current."
           - term: separator
             definition: A caret pointing right in neutral subtle, added between each two crumbs.
+          - term: ellipsis
+            definition: "A button with three dots in neutral subtle, as tall as a crumb's line, named \"Show N more\"; a neutral normal fill on hover and while its menu is open. The menu lists the hidden crumbs, top down."
       - kind: guidelines
         for: all
         title: How to use
@@ -123,6 +135,9 @@ entries:
             statement: Repeat the page's title under a trail that already ends in it.
           - level: must
             statement: Keep the names short and as the pages call themselves, in sentence case.
+          - id: collapse-long
+            level: should
+            statement: Let a trail of five crumbs or more collapse to the first, an ellipsis and the last two. Keep every crumb in the trail; the ellipsis holds the ones between.
       - kind: guidelines
         for: agent
         title: React
@@ -133,6 +148,10 @@ entries:
             refines:
               - to: breadcrumbs#icon-first
             statement: "Start the first item with `<Breadcrumbs.Icon icon={CreditCard} />`, then its name as text."
+          - level: should
+            refines:
+              - to: breadcrumbs#collapse-long
+            statement: "Pass every crumb, however many; the trail collapses itself. Leave `maxItems` alone unless the space is unusually wide or narrow."
           - level: should
             statement: "Write a page title as `<Breadcrumbs.Root><Breadcrumbs.Item><Breadcrumbs.Icon icon={CreditCard} />Cards</Breadcrumbs.Item></Breadcrumbs.Root>`."
     uses:

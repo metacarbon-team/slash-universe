@@ -2,7 +2,8 @@
 
 // Breadcrumbs: where a page sits, as links back up, with carets between. The last crumb is the
 // page you're on: darker, medium, and not a link. The first can start with an icon box, as Slash's
-// page titles do; a page title is a breadcrumb with one crumb.
+// page titles do; a page title is a breadcrumb with one crumb. Five crumbs or more collapse: the
+// first, an ellipsis that opens a menu of the ones between, and the last two.
 //
 //   <Breadcrumbs.Root>
 //     <Breadcrumbs.Item href="/cards">
@@ -13,10 +14,11 @@
 //     <Breadcrumbs.Item>Marketing</Breadcrumbs.Item>
 //   </Breadcrumbs.Root>
 
-import { CaretRight, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { CaretRight, DotsThree, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Children, createContext, Fragment, isValidElement, useContext, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { focusRing, hoverMotion } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
+import { Menu } from "./menu";
 
 export const breadcrumbsStyles = tv({
   slots: {
@@ -26,15 +28,21 @@ export const breadcrumbsStyles = tv({
     item: ["flex min-w-0 items-center gap-1.5 rounded-xs text-left text-neutral-subtle-default", focusRing],
     label: "min-w-0 truncate",
     icon: "flex shrink-0 items-center justify-center rounded-sm text-neutral-subtle-default group-hover/crumb:text-neutral-subtle-hover",
+    // The crumbs a long trail hides: a button the height of a line of crumbs, with a gray fill on hover and while open.
+    ellipsis: [
+      "flex shrink-0 cursor-pointer items-center justify-center rounded-xs text-neutral-subtle-default hover:bg-neutral-normal-default hover:text-neutral-subtle-hover data-popup-open:bg-neutral-normal-default",
+      focusRing,
+      hoverMotion,
+    ],
   },
   variants: {
     size: {
       // In a row of text, like a panel's header.
-      sm: { item: "typography-body-regular", separator: "size-icons-xs", icon: "size-6 [&_svg]:size-icons-md" },
+      sm: { item: "typography-body-regular", separator: "size-icons-xs", icon: "size-6 [&_svg]:size-icons-md", ellipsis: "h-5 w-6 [&_svg]:size-icons-md" },
       // The default, and a page's title: 16px.
-      md: { item: "typography-title-regular", separator: "size-icons-sm", icon: "size-6 [&_svg]:size-icons-md" },
+      md: { item: "typography-title-regular", separator: "size-icons-sm", icon: "size-6 [&_svg]:size-icons-md", ellipsis: "h-6 w-7 [&_svg]:size-icons-md" },
       // A large page title.
-      lg: { item: "gap-3 typography-h3-semibold", separator: "size-icons-md", icon: "size-7 [&_svg]:size-icons-lg" },
+      lg: { item: "gap-3 typography-h3-semibold", separator: "size-icons-md", icon: "size-7 [&_svg]:size-icons-lg", ellipsis: "h-7 w-8 [&_svg]:size-icons-lg" },
     },
     // Earlier crumbs stop at 240px, and give up their room long before the current one does.
     current: {
@@ -61,6 +69,11 @@ export type BreadcrumbsRootProps = {
   children: ReactNode;
   /** sm: body text. md: 16px, the default and a page's title. lg: an h3. */
   size?: Size;
+  /**
+   * How many crumbs show before the trail collapses to the first, an ellipsis and the last two. 4 by default, so five
+   * or more collapse; pass Infinity to never collapse.
+   */
+  maxItems?: number;
   /** The navigation landmark's name. Defaults to "Breadcrumb". */
   "aria-label"?: string;
   className?: string;
@@ -74,19 +87,62 @@ function crumbsOf(children: ReactNode): ReactElement[] {
   });
 }
 
+/** A crumb's name as text, without its icon box, for the collapsed menu. */
+function crumbLabel(children: ReactNode): ReactNode {
+  return Children.toArray(children).filter((child) => !(isValidElement(child) && child.type === Icon));
+}
+
+/** The crumbs a long trail hides, in a menu under an ellipsis: links and buttons as they were. */
+function Collapsed({ crumbs, size }: { crumbs: ReactElement<BreadcrumbsItemProps>[]; size: Size }) {
+  const s = breadcrumbsStyles({ size });
+  return (
+    <Menu.Root>
+      <Menu.Trigger>
+        <button type="button" aria-label={`Show ${crumbs.length} more`} className={s.ellipsis()}>
+          <DotsThree aria-hidden weight="bold" />
+        </button>
+      </Menu.Trigger>
+      <Menu.Popup>
+        {crumbs.map((crumb, i) => {
+          const { href, onClick, children } = crumb.props;
+          const label = crumbLabel(children);
+          return href ? (
+            <Menu.LinkItem key={crumb.key ?? i} href={href} onClick={onClick}>
+              {label}
+            </Menu.LinkItem>
+          ) : (
+            <Menu.Item key={crumb.key ?? i} onClick={onClick} disabled={!onClick}>
+              {label}
+            </Menu.Item>
+          );
+        })}
+      </Menu.Popup>
+    </Menu.Root>
+  );
+}
+
 /** The trail: a navigation landmark with a list of crumbs and a caret between each two. */
-function Root({ children, size = "md", "aria-label": label = "Breadcrumb", className }: BreadcrumbsRootProps) {
-  const crumbs = crumbsOf(children);
+function Root({ children, size = "md", maxItems = 4, "aria-label": label = "Breadcrumb", className }: BreadcrumbsRootProps) {
+  const crumbs = crumbsOf(children) as ReactElement<BreadcrumbsItemProps>[];
   const last = crumbs.length - 1;
+  // Five or more: the first, an ellipsis for the ones between, then the last two.
+  const collapse = crumbs.length > Math.max(maxItems, 3);
+  const shown: Array<ReactElement<BreadcrumbsItemProps> | "collapsed"> = collapse ? [crumbs[0], "collapsed", ...crumbs.slice(-2)] : crumbs;
+  const hidden = collapse ? crumbs.slice(1, -2) : [];
   return (
     <nav aria-label={label} className={className}>
       <ol className={breadcrumbsStyles().list()}>
-        {crumbs.map((crumb, i) => {
-          const s = breadcrumbsStyles({ size, current: i === last });
+        {shown.map((crumb, i) => {
+          const current = crumb !== "collapsed" && crumb === crumbs[last];
+          const s = breadcrumbsStyles({ size, current });
           return (
-            <li key={crumb.key ?? i} className={s.li()}>
+            <li key={crumb === "collapsed" ? "collapsed" : (crumb.key ?? i)} className={crumb === "collapsed" ? "flex shrink-0 items-center gap-1.5" : s.li()}>
               {i > 0 ? <CaretRight aria-hidden className={s.separator()} /> : null}
-              <CrumbContext.Provider value={{ size, current: i === last }}>{crumb}</CrumbContext.Provider>
+              {crumb === "collapsed" ? (
+                <Collapsed crumbs={hidden} size={size} />
+              ) : (
+                <CrumbContext.Provider value={{ size, current }}>{crumb}</CrumbContext.Provider>
+              )}
             </li>
           );
         })}

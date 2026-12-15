@@ -78,7 +78,7 @@ entries:
         traitType: variant
         id: leftSlot
         name: Left slot
-        description: An icon, avatar or dot before the label, sized by the badge.
+        description: An icon, avatar or dot before the label, sized by the badge. An icon takes the label's color.
       - kind: boolean
         traitType: variant
         id: rightSlot

@@ -50,6 +50,13 @@
         "text": "Carries its variant as data-variant, so a Button group can draw a line between solid fills."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Badge"
+        ],
+        "text": "Icons in its slots and the remove × take the label's color."
+      },
+      {
         "bump": "minor",
         "names": [
           "Button group"
@@ -407,6 +414,13 @@
           "Table"
         ],
         "text": "Sortable header cells with useSort, a box column to pick rows, row actions, a name cell with an icon and a subtitle, and a section header."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Breadcrumbs"
+        ],
+        "text": "Five crumbs or more collapse to the first, an ellipsis with a menu of the ones between, and the last two."
       },
       {
         "bump": "minor",

@@ -13,10 +13,11 @@ import { tv, type VariantProps } from "../lib/tv";
 
 export const badgeStyles = tv({
   slots: {
-    root: "inline-flex w-fit shrink-0 grow-0 items-center justify-center whitespace-nowrap antialiased [&_svg]:shrink-0",
+    // Icons before and after the label, and the remove ×, take the label's color, whatever they're passed.
+    root: "inline-flex w-fit shrink-0 grow-0 items-center justify-center whitespace-nowrap antialiased [&_svg]:shrink-0 [&_svg]:text-current",
     label: "min-w-0 truncate",
     remove: [
-      "-mr-0.5 flex size-4 cursor-pointer items-center justify-center rounded-xs text-neutral-subtle-default transition-colors hover:text-neutral-normal-default",
+      "-mr-0.5 flex size-4 cursor-pointer items-center justify-center rounded-xs text-current transition-colors hover:bg-current/10",
       focusRing,
     ],
   },

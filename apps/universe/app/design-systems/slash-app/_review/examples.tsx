@@ -123,9 +123,11 @@ const BADGE: Canvas[] = [
   {
     id: "slots",
     title: "Slots",
-    description: "Something before or after the label, and a remove button.",
+    description: "Something before or after the label, and a remove button. Icons and the × take the label's color.",
     items: [
       { caption: "leftSlot", tree: h("Badge", { color: "success", leftSlot: h("Icon.CheckCircle", { weight: "fill" }) }, "Approved") },
+      { caption: "rightSlot", tree: h("Badge", { color: "info", rightSlot: h("Icon.ArrowUpRight") }, "Processing") },
+      { caption: "removable · color", tree: h("Badge", { color: "warning", type: "outlined", removable: true }, "Over budget") },
       { caption: "removable", tree: h("Badge", { size: "md", type: "outlined", removable: true }, "Ops team") },
       { caption: "disabled", tree: h("Badge", { color: "neutral", disabled: true }, "Draft") },
     ],
@@ -1175,6 +1177,8 @@ const breadcrumbs = (rootProps: Record<string, PropValue> = {}, names = ["Cards"
     ),
   );
 
+const LONG_TRAIL = ["Accounts", "Operating account", "Statements", "2026", "November", "Statement for November 2026"];
+
 const BREADCRUMBS: Canvas[] = [
   {
     id: "default",
@@ -1205,6 +1209,17 @@ const BREADCRUMBS: Canvas[] = [
     title: "Truncated",
     description: "In a narrow space, earlier crumbs give up their room first and end in an ellipsis.",
     items: [{ caption: "320px", width: 320, tree: h("div", { style: { width: 320 } }, breadcrumbs({}, ["Accounts", "Operating account for Northwind Labs", "Statement for November 2026"], false)) }],
+  },
+  {
+    id: "collapsed",
+    title: "Collapsed",
+    description: "Five crumbs or more: the first, an ellipsis, and the last two. The ellipsis opens a menu of the crumbs between.",
+    minHeight: 320,
+    items: [
+      { caption: "4 · all shown", tree: breadcrumbs({}, LONG_TRAIL.slice(0, 4)) },
+      { caption: "6 · collapsed", tree: breadcrumbs({}, LONG_TRAIL) },
+      { caption: "sm · 6", tree: breadcrumbs({ size: "sm" }, LONG_TRAIL) },
+    ],
   },
 ];
 
@@ -2341,12 +2356,14 @@ const BADGE_CONTROLS = {
   type: control.enum(["filled", "outlined"], { default: "filled" }),
   size: control.enum(["xs", "small", "md"], { default: "small" }),
   rounded: control.boolean({ label: "Rounded" }),
+  leftIcon: control.boolean({ label: "Left icon" }),
+  rightIcon: control.boolean({ label: "Right icon" }),
   removable: control.boolean(),
   disabled: control.boolean(),
 };
 
 function BadgePlayground({ version }: { version: string }) {
-  const tree = (p: { children: string; color: string; type: string; size: string; rounded: boolean; removable: boolean; disabled: boolean }) =>
+  const tree = (p: { children: string; color: string; type: string; size: string; rounded: boolean; leftIcon: boolean; rightIcon: boolean; removable: boolean; disabled: boolean }) =>
     h(
       "Badge",
       {
@@ -2354,6 +2371,8 @@ function BadgePlayground({ version }: { version: string }) {
         type: p.type === "filled" ? undefined : p.type,
         size: p.size === "small" ? undefined : p.size,
         rounded: p.rounded || undefined,
+        leftSlot: p.leftIcon ? h("Icon.Clock") : undefined,
+        rightSlot: p.rightIcon ? h("Icon.CaretDown") : undefined,
         removable: p.removable || undefined,
         disabled: p.disabled || undefined,
       },
@@ -2750,16 +2769,16 @@ function EmptyStatePlayground({ version }: { version: string }) {
 
 const BREADCRUMBS_CONTROLS = {
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
-  crumbs: control.enum(["1", "2", "3"], { default: "3", label: "Crumbs" }),
+  crumbs: control.enum(["1", "2", "3", "4", "5", "6"], { default: "3", label: "Crumbs" }),
   icon: control.boolean({ default: true, label: "Breadcrumbs.Icon" }),
 };
 
 function BreadcrumbsPlayground({ version }: { version: string }) {
   const tree = (p: { size: string; crumbs: string; icon: boolean }) =>
-    breadcrumbs({ size: p.size === "md" ? undefined : p.size }, ["Cards", "Card groups", "Marketing"].slice(0, Number(p.crumbs)), p.icon);
+    breadcrumbs({ size: p.size === "md" ? undefined : p.size }, (Number(p.crumbs) > 3 ? LONG_TRAIL.slice(-Number(p.crumbs)) : ["Cards", "Card groups", "Marketing"].slice(0, Number(p.crumbs))), p.icon);
   return (
     <Playground title="Breadcrumbs" controls={BREADCRUMBS_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Breadcrumbs playground" items={[{ tree: tree(p) }]} />}
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Breadcrumbs playground" items={[{ tree: tree(p) }]} minHeight={240} />}
     </Playground>
   );
 }
