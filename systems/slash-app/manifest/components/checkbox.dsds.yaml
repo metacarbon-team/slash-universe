@@ -17,8 +17,8 @@ entries:
         note: >-
           Follows Slash's checkbox and the label row around it in its UI kit, built from scratch on Base UI's Checkbox.
           Drift: the row and its box are Checkbox.Root and Checkbox.Control, with Label and Description parts for the
-          text; hovering anywhere on the row hovers the box; a mixed state shows a minus; the check and the minus are
-          Phosphor's, in bold; focus uses the system's focus ring instead of an accent outline. Radio and Switch are
+          text; hovering anywhere on the row hovers the box; a mixed state shows a dash; the check and the dash are
+          drawn for the 14px box, 1.5px rounded strokes, where Phosphor's read thin and off-center at this size; focus uses the system's focus ring instead of an accent outline. Radio and Switch are
           Radio group and Switch; a box inside a menu is Menu's CheckboxItem, which draws Checkbox.Box, the box for looking only.
     sourceFiles:
       - platform: react
@@ -39,7 +39,7 @@ entries:
           - id: checked
             description: Slash's gold, with a check.
           - id: indeterminate
-            description: Gold, with a minus. Some of what it stands for is on, like a header box when some rows are picked.
+            description: Gold, with a dash. Some of what it stands for is on, like a header box when some rows are picked.
       - kind: boolean
         traitType: variant
         id: label
@@ -49,7 +49,7 @@ entries:
         traitType: variant
         id: description
         name: Description
-        description: Checkbox.Description under the label, in the subtle text color.
+        description: Checkbox.Description under the label, in the normal text color.
       - kind: boolean
         traitType: variant
         id: standalone
@@ -109,11 +109,11 @@ entries:
           - term: box
             definition: "Checkbox.Box: the same box for looking only, inside something that is the checkbox itself, like Menu.CheckboxItem. It takes `checked` or its control's data-checked."
           - term: indicator
-            definition: A bold check, or a minus when mixed, 12px.
+            definition: "A check, or a dash when mixed: 10px, 1.5px rounded strokes, drawn for the box."
           - term: label
             definition: "Checkbox.Label: body regular, neutral prominent."
           - term: description
-            definition: "Checkbox.Description: caption regular, neutral subtle, under the label."
+            definition: "Checkbox.Description: caption regular, neutral normal, under the label."
       - kind: guidelines
         for: all
         title: How to use

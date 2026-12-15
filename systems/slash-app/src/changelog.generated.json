@@ -379,6 +379,13 @@
         "text": "Checkbox.Box is the box for looking only; Menu's checkbox items draw it instead of a box of their own."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Checkbox"
+        ],
+        "text": "The description is the normal text color; the check and dash are drawn for the 14px box."
+      },
+      {
         "bump": "minor",
         "names": [
           "Aggregations"

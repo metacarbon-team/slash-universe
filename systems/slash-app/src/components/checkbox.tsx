@@ -12,10 +12,26 @@
 //   <Checkbox.Control aria-label="Select all" checked={all} indeterminate={some} onCheckedChange={toggleAll} />
 
 import { Checkbox as Base } from "@base-ui/react/checkbox";
-import { Check, Minus } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, useEffect, useId, useState, type ComponentPropsWithoutRef } from "react";
 import { focusRing } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
+
+// The marks, drawn for the 14px box: a check and a dash on a 10px grid, 1.5px rounded strokes in
+// currentColor, the box's 2px padding around them. Icon sets draw for 16px and up, and their check
+// reads thin and off-center at this size.
+function Mark({ indeterminate }: { indeterminate?: boolean }) {
+  return (
+    <svg viewBox="0 0 10 10" fill="none" aria-hidden className="size-2.5">
+      <path
+        d={indeterminate ? "M2.5 5h5" : "M2.25 5.25 4.25 7.25 7.75 3"}
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 // Base UI renders the box as a <span>, so :disabled never matches: states key off its data attributes.
 export const checkboxStyles = tv({
@@ -40,13 +56,13 @@ export const checkboxStyles = tv({
       "data-disabled:data-indeterminate:border-accent-bolder-disabled data-disabled:data-indeterminate:bg-accent-bold-disabled",
       focusRing,
     ],
-    indicator: "flex items-center justify-center text-accent-bold-default data-disabled:opacity-50 dark:text-neutral-prominent-active [&_svg]:size-icons-xs",
+    indicator: "flex items-center justify-center text-accent-bold-default data-disabled:opacity-50 dark:text-neutral-prominent-active",
     label: "col-start-2 min-w-0 typography-body-regular text-neutral-prominent-default",
-    description: "col-start-2 min-w-0 typography-caption-regular text-neutral-subtle-default",
+    description: "col-start-2 min-w-0 typography-caption-regular text-neutral-normal-default",
   },
   variants: {
     disabled: {
-      true: { root: "cursor-not-allowed", label: "text-neutral-prominent-disabled", description: "text-neutral-subtle-disabled" },
+      true: { root: "cursor-not-allowed", label: "text-neutral-prominent-disabled", description: "text-neutral-normal-disabled" },
     },
   },
   defaultVariants: { disabled: false },
@@ -95,7 +111,9 @@ const Control = forwardRef<HTMLSpanElement, CheckboxControlProps>(function Contr
       className={s.control({ className })}
       {...props}
     >
-      <Base.Indicator className={s.indicator()}>{indeterminate ? <Minus aria-hidden weight="bold" /> : <Check aria-hidden weight="bold" />}</Base.Indicator>
+      <Base.Indicator className={s.indicator()}>
+        <Mark indeterminate={indeterminate} />
+      </Base.Indicator>
     </Base.Root>
   );
 });
@@ -119,7 +137,7 @@ const Box = forwardRef<HTMLSpanElement, CheckboxBoxProps>(function Box({ checked
       className={cn(s.control(), "group/box cursor-[inherit]", className)}
     >
       <span className={cn(s.indicator(), "hidden group-data-checked/box:flex group-data-indeterminate/box:flex")}>
-        {indeterminate ? <Minus aria-hidden weight="bold" /> : <Check aria-hidden weight="bold" />}
+        <Mark indeterminate={indeterminate} />
       </span>
     </span>
   );
