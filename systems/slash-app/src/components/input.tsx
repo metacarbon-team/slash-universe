@@ -1,30 +1,25 @@
 "use client";
 
 // Input: Slash's text field. Input.Root is the field: a label, the control, and a caption or a message
-// under it. Input.Field is the text box; Input.Left and Input.Right sit inside it, before and after
-// the text. Input.Field's icon and iconRight are icons at its edges; an Input.Button in Input.Left or
-// Input.Right is a button at an edge, like a currency picker or a copy button. A Select goes in an
-// Input.Root too, and takes its label and state from it.
+// under it. Input.Field is the text box, and its props fill it in, left to right: iconLeft, prefix, the
+// text, a clear X (clearable), suffix, kbd, iconRight and a button, always last. An Input.Button as the
+// prefix, like a currency picker, or as the button sits close to the edge. Input.Left and Input.Right
+// take anything else. A Select goes in an Input.Root too, and takes its label and state from it.
 //
 //   <Input.Root validationState="error">
 //     <Input.Label required>Amount</Input.Label>
-//     <Input.Field placeholder="0.00" inputMode="decimal">
-//       <Input.Left>$</Input.Left>
-//     </Input.Field>
+//     <Input.Field placeholder="0.00" inputMode="decimal" prefix="$" suffix="USD" />
 //     <Input.ErrorMessage>Enter an amount under the card's limit.</Input.ErrorMessage>
 //   </Input.Root>
 //
-//   <Input.Field placeholder="0.00">
-//     <Input.Left>
-//       <Menu.Trigger><Input.Button caret>USD</Input.Button></Menu.Trigger>
-//     </Input.Left>
-//     <Input.Right>
-//       <Input.Button icon={Copy} aria-label="Copy" />
-//     </Input.Right>
-//   </Input.Field>
+//   <Input.Field iconLeft={MagnifyingGlass} placeholder="Search" clearable kbd="/" />
+//   <Input.Field
+//     prefix={<Menu.Trigger><Input.Button caret>USD</Input.Button></Menu.Trigger>}
+//     button={<Input.Button icon={Copy} aria-label="Copy" />}
+//   />
 
-import { Children, createContext, forwardRef, isValidElement, useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { CaretDown, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { Children, createContext, forwardRef, isValidElement, useContext, useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { CaretDown, X, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { OptionIcon, type OptionIconValue } from "../lib/option";
 import { Kbd } from "./kbd";
 import { focusRing } from "../lib/styles";
@@ -48,6 +43,13 @@ export const fieldStyles = tv({
     // A leading icon, for what the field holds, like a person or an account. The frame comes in closer on
     // its left, so the icon, not the padding, sets the edge.
     icon: "flex shrink-0 items-center text-neutral-normal-default [&_svg]:size-icons-md",
+    // The X that empties the field: quiet until hovered, like Combobox's.
+    clear: [
+      "-mx-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-neutral-subtle-default",
+      "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-normal-default hover:transition-none",
+      "[&_svg]:size-icons-sm!",
+      focusRing,
+    ],
     label: "flex items-baseline gap-0.5 typography-caption-regular text-neutral-normal-default",
     required: "text-danger-normal-default",
     caption: "typography-caption-regular text-neutral-normal-default",
@@ -219,22 +221,60 @@ const Button = forwardRef<HTMLButtonElement, InputButtonProps>(function Button({
   );
 });
 
-export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size"> &
+export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size" | "prefix"> &
   Partial<Pick<FieldVariants, "validationState" | "size">> & {
-    /** A leading icon for what the field holds: a Phosphor icon, `icon={MagnifyingGlass}`, or an element. The field's left padding tightens around it. */
-    icon?: OptionIconValue;
-    /** A trailing icon, like a lock on a field that can't change. The field's right padding tightens around it. */
+    /** Before the text, like `$`. An Input.Button here, like a currency picker in a Menu.Trigger, sits close to the edge. */
+    prefix?: ReactNode;
+    /** After the text, like a unit: `USD` or `%`. */
+    suffix?: ReactNode;
+    /** An icon at the left edge for what the field holds: a Phosphor icon, `iconLeft={MagnifyingGlass}`, or an element. The left padding tightens around it. */
+    iconLeft?: OptionIconValue;
+    /** An icon at the right edge, like a lock on a field that can't change. The right padding tightens around it. */
     iconRight?: OptionIconValue;
-    /** The shortcut that focuses it, at its right end: text, `kbd="/"`, or a Kbd, `kbd={<Kbd meta>K</Kbd>}`. Sized to the field. */
+    /** A button at the right edge, always last: an Input.Button, like copy or show. */
+    button?: ReactNode;
+    /** An X that empties the field, shown while it has text. Off by default. */
+    clearable?: boolean;
+    /** Called after the X empties the field. */
+    onClear?: () => void;
+    /** The shortcut that focuses it, at its right end: text, `kbd="/"`, or a Kbd, `kbd={<Kbd meta>K</Kbd>}`. Text is sized to the field. */
     kbd?: ReactNode;
-    /** Input.Left and Input.Right. */
+    /** Input.Left and Input.Right, for anything the props don't cover. */
     children?: ReactNode;
     /** Classes for the input element itself; className goes on the frame. */
     inputClassName?: string;
   };
 
+// Empties an input so React's onChange still hears it, controlled or not.
+function clearInput(input: HTMLInputElement) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.focus();
+}
+
 const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
-  { icon, iconRight, kbd, validationState, size, readOnly, className, inputClassName, children, id, disabled, ...props },
+  {
+    prefix,
+    suffix,
+    iconLeft,
+    iconRight,
+    button,
+    clearable,
+    onClear,
+    kbd,
+    validationState,
+    size,
+    readOnly,
+    className,
+    inputClassName,
+    children,
+    id,
+    disabled,
+    value,
+    defaultValue,
+    onChange,
+    ...props
+  },
   ref,
 ) {
   const ctx = useInputRoot();
@@ -244,37 +284,71 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
   const parts = Children.toArray(children).filter(isValidElement);
   const left = parts.filter((c) => c.type === Left);
   const right = parts.filter((c) => c.type === Right);
+
+  // Whether there's text, for the clear X: from value when controlled, tracked when not.
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [typed, setTyped] = useState(() => String(defaultValue ?? "").length > 0);
+  const hasText = value !== undefined ? String(value).length > 0 : typed;
+  const setRefs = (node: HTMLInputElement | null) => {
+    inputRef.current = node;
+    if (typeof ref === "function") ref(node);
+    else if (ref) ref.current = node;
+  };
+
   return (
     <FieldSizeContext.Provider value={fieldSize}>
-    <div className={s.frame({ className })}>
-      {icon ? (
-        <span data-slot="field-icon" className={s.icon()}>
-          <OptionIcon icon={icon} />
-        </span>
-      ) : null}
-      {left}
-      <input
-        ref={ref}
-        id={id ?? ctx?.id}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-invalid={state === "error" || undefined}
-        aria-describedby={ctx ? ctx.messageId : undefined}
-        className={s.control({ className: inputClassName })}
-        {...props}
-      />
-      {right}
-      {kbd ? (
-        <span data-slot="field-kbd" className="flex shrink-0 items-center">
-          {typeof kbd === "string" ? <Kbd size={fieldSize === "lg" ? "md" : "sm"}>{kbd}</Kbd> : kbd}
-        </span>
-      ) : null}
-      {iconRight ? (
-        <span data-slot="field-icon-right" className={s.icon()}>
-          <OptionIcon icon={iconRight} />
-        </span>
-      ) : null}
-    </div>
+      <div className={s.frame({ className })}>
+        {iconLeft ? (
+          <span data-slot="field-icon" className={s.icon()}>
+            <OptionIcon icon={iconLeft} />
+          </span>
+        ) : null}
+        {prefix != null ? <Left>{prefix}</Left> : null}
+        {left}
+        <input
+          ref={setRefs}
+          id={id ?? ctx?.id}
+          disabled={disabled}
+          readOnly={readOnly}
+          value={value}
+          defaultValue={defaultValue}
+          onChange={(event) => {
+            setTyped(event.currentTarget.value.length > 0);
+            onChange?.(event);
+          }}
+          aria-invalid={state === "error" || undefined}
+          aria-describedby={ctx ? ctx.messageId : undefined}
+          className={s.control({ className: inputClassName })}
+          {...props}
+        />
+        {clearable && hasText && !disabled && !readOnly ? (
+          <button
+            type="button"
+            aria-label="Clear"
+            className={s.clear()}
+            onClick={() => {
+              if (inputRef.current) clearInput(inputRef.current);
+              setTyped(false);
+              onClear?.();
+            }}
+          >
+            <X aria-hidden />
+          </button>
+        ) : null}
+        {suffix != null ? <Right>{suffix}</Right> : null}
+        {right}
+        {kbd ? (
+          <span data-slot="field-kbd" className="flex shrink-0 items-center">
+            {typeof kbd === "string" ? <Kbd size={fieldSize === "lg" ? "md" : "sm"}>{kbd}</Kbd> : kbd}
+          </span>
+        ) : null}
+        {iconRight ? (
+          <span data-slot="field-icon-right" className={s.icon()}>
+            <OptionIcon icon={iconRight} />
+          </span>
+        ) : null}
+        {button ? <Right>{button}</Right> : null}
+      </div>
     </FieldSizeContext.Provider>
   );
 });

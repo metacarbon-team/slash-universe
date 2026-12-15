@@ -31,6 +31,13 @@
       {
         "bump": "minor",
         "names": [
+          "Input"
+        ],
+        "text": "Input.Field takes prefix, suffix, iconLeft, iconRight, button and clearable; icon is now iconLeft, and Input.Left and Input.Right are for anything else."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Sidebar"
         ],
         "text": "Slash's nav, with the entity switcher, sections of items with icons, counts and the current page, groups, a footer, and a collapsed column of icons with tooltips."

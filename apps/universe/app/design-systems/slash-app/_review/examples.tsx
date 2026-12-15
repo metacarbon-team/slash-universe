@@ -202,7 +202,7 @@ const INPUT: Canvas[] = [
       {
         caption: "error",
         width: 240,
-        tree: field("Limit", h("Input.Field", { defaultValue: "250000" }, h("Input.Left", null, "$")), [h("Input.ErrorMessage", null, "Over the account's limit of $100,000.")], { validationState: "error" }),
+        tree: field("Limit", h("Input.Field", { defaultValue: "250000", prefix: "$" }), [h("Input.ErrorMessage", null, "Over the account's limit of $100,000.")], { validationState: "error" }),
       },
       {
         caption: "success",
@@ -218,16 +218,55 @@ const INPUT: Canvas[] = [
     items: (["lg", "md", "sm"] as const).map((size) => ({
       caption: size,
       width: 220,
-      tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search", icon: icon("MagnifyingGlass") })),
+      tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search", iconLeft: icon("MagnifyingGlass") })),
     })),
   },
   {
-    id: "icon",
-    title: "Leading icon",
-    description: "An icon for what the field holds. The field's left padding tightens around it, so the icon sets the edge; Input.Left keeps the full padding, for a sign like $.",
+    id: "prefix-suffix",
+    title: "Prefix and suffix",
+    description: "Text before and after the input, like a currency sign and its code. They keep the field's full padding.",
     items: [
-      { caption: "icon", width: 240, tree: field("Search", h("Input.Field", { placeholder: "Search transactions", icon: icon("MagnifyingGlass") })) },
-      { caption: "Input.Left", width: 240, tree: field("Amount", h("Input.Field", { placeholder: "0.00" }, h("Input.Left", null, "$"))) },
+      { caption: "prefix · suffix", width: 240, tree: field("Amount", h("Input.Field", { placeholder: "0.00", inputMode: "decimal", prefix: "$", suffix: "USD" })) },
+      { caption: "suffix", width: 240, tree: field("Cashback", h("Input.Field", { defaultValue: "1.5", inputMode: "decimal", suffix: "%" })) },
+    ],
+  },
+  {
+    id: "icon",
+    title: "Icons",
+    description: "An icon at either edge. The padding on that side tightens, so the icon sets the edge.",
+    items: [
+      { caption: "iconLeft", width: 240, tree: field("Search", h("Input.Field", { placeholder: "Search transactions", iconLeft: icon("MagnifyingGlass") })) },
+      { caption: "iconRight", width: 240, tree: field("Routing number", h("Input.Field", { defaultValue: "021000021", disabled: true, iconRight: icon("LockSimple") })) },
+    ],
+  },
+  {
+    id: "buttons",
+    title: "Buttons",
+    description: "A button always goes last, at the right edge, as far in as from the top. As the prefix, an Input.Button like a currency picker sits close to the left edge.",
+    minHeight: 200,
+    items: [
+      { caption: "button", width: 260, tree: field("Account number", h("Input.Field", { defaultValue: "8829 1047 3365", readOnly: true, button: h("Input.Button", { icon: icon("Copy"), "aria-label": "Copy" }) })) },
+      {
+        caption: "prefix picker",
+        width: 260,
+        tree: field(
+          "Amount",
+          h("Input.Field", {
+            placeholder: "0.00",
+            inputMode: "decimal",
+            prefix: h("Menu.Root", null, h("Menu.Trigger", null, h("Input.Button", { caret: true }, "USD")), h("Menu.Popup", null, h("Menu.Item", null, "USD"), h("Menu.Item", null, "EUR"), h("Menu.Item", null, "GBP"))),
+          }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "clearable",
+    title: "Clearable",
+    description: "An X that empties the field, shown while it has text. Off by default; turn it on for search and filters.",
+    items: [
+      { caption: "with text", width: 240, tree: field("Search", h("Input.Field", { defaultValue: "Figma", iconLeft: icon("MagnifyingGlass"), clearable: true })) },
+      { caption: "empty", width: 240, tree: field("Search", h("Input.Field", { placeholder: "Search", iconLeft: icon("MagnifyingGlass"), clearable: true })) },
     ],
   },
   {
@@ -237,37 +276,14 @@ const INPUT: Canvas[] = [
     items: (["lg", "md", "sm"] as const).map((size) => ({
       caption: size,
       width: 240,
-      tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search", icon: icon("MagnifyingGlass"), kbd: "/" })),
+      tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search", iconLeft: icon("MagnifyingGlass"), kbd: "/" })),
     })),
   },
   {
-    id: "buttons",
-    title: "Icons and buttons at the edges",
-    description: "An icon or a button at either edge. A button sits as far in from the edge as from the top: a currency picker on the left that opens a menu, a copy button on the right.",
-    minHeight: 200,
-    items: [
-      {
-        caption: "Input.Button · left",
-        width: 260,
-        tree: field(
-          "Amount",
-          h(
-            "Input.Field",
-            { placeholder: "0.00", inputMode: "decimal" },
-            h("Input.Left", null, h("Menu.Root", null, h("Menu.Trigger", null, h("Input.Button", { caret: true }, "USD")), h("Menu.Popup", null, h("Menu.Item", null, "USD"), h("Menu.Item", null, "EUR"), h("Menu.Item", null, "GBP")))),
-          ),
-        ),
-      },
-      { caption: "Input.Button · right", width: 260, tree: field("Account number", h("Input.Field", { defaultValue: "8829 1047 3365", readOnly: true }, h("Input.Right", null, h("Input.Button", { icon: icon("Copy"), "aria-label": "Copy" })))) },
-      { caption: "iconRight", width: 260, tree: field("Routing number", h("Input.Field", { defaultValue: "021000021", disabled: true, iconRight: icon("LockSimple") })) },
-    ],
-  },
-  {
     id: "parts",
-    title: "Left, right, required, disabled",
-    description: "A sign or an icon before the text, a unit after it, a required star, and a field that can't be changed.",
+    title: "Required, disabled, anything else",
+    description: "A required star and a field that can't be changed. Input.Left and Input.Right take what the props don't cover, like a stepper's buttons.",
     items: [
-      { caption: "Left · Right", width: 220, tree: field("Amount", h("Input.Field", { placeholder: "0.00" }, h("Input.Left", null, "$"), h("Input.Right", null, "USD"))) },
       { caption: "required", width: 220, tree: h("Input.Root", null, h("Input.Label", { required: true }, "Merchant"), h("Input.Field", { placeholder: "Figma" })) },
       { caption: "disabled", width: 220, tree: field("Account", h("Input.Field", { defaultValue: "Operating ••4821", disabled: true })) },
     ],
@@ -2892,18 +2908,36 @@ const INPUT_CONTROLS = {
   placeholder: control.text("0.00"),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   size: control.enum(["lg", "md", "sm"], { default: "lg" }),
-  left: control.boolean({ default: true, label: "Input.Left" }),
+  prefix: control.boolean({ default: true, label: "Prefix $" }),
+  suffix: control.boolean({ label: "Suffix USD" }),
+  iconLeft: control.boolean({ label: "Left icon" }),
+  iconRight: control.boolean({ label: "Right icon" }),
+  button: control.boolean({ label: "Button" }),
+  clearable: control.boolean({ label: "Clearable" }),
+  kbd: control.boolean({ label: "Shortcut" }),
   required: control.boolean(),
   disabled: control.boolean(),
 };
 
 function InputPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; placeholder: string; validationState: string; size: string; left: boolean; required: boolean; disabled: boolean }) =>
+  type P = { label: string; placeholder: string; validationState: string; size: string; required: boolean; disabled: boolean } & Record<"prefix" | "suffix" | "iconLeft" | "iconRight" | "button" | "clearable" | "kbd", boolean>;
+  const tree = (p: P) =>
     h(
       "Input.Root",
       { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "lg" ? undefined : p.size },
       h("Input.Label", { required: p.required || undefined }, p.label),
-      h("Input.Field", { placeholder: p.placeholder, disabled: p.disabled || undefined }, p.left ? h("Input.Left", null, "$") : null),
+      h("Input.Field", {
+        placeholder: p.placeholder,
+        defaultValue: p.clearable ? "1250" : undefined,
+        disabled: p.disabled || undefined,
+        prefix: p.prefix ? "$" : undefined,
+        suffix: p.suffix ? "USD" : undefined,
+        iconLeft: p.iconLeft ? icon("CurrencyDollar") : undefined,
+        iconRight: p.iconRight ? icon("Info") : undefined,
+        clearable: p.clearable || undefined,
+        kbd: p.kbd ? "/" : undefined,
+        button: p.button ? h("Input.Button", { icon: icon("Copy"), "aria-label": "Copy" }) : undefined,
+      }),
       p.validationState === "error" ? h("Input.ErrorMessage", null, "Over the account's limit.") : null,
       p.validationState === "success" ? h("Input.SuccessMessage", null, "Within the limit.") : null,
     );

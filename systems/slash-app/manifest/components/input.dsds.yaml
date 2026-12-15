@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: input
     name: Input
-    description: A text field. Input.Root is the field, with its label, the control, and a caption or a message under it; Input.Field is the text box, with Input.Left and Input.Right inside it. A Select goes in an Input.Root too.
+    description: A text field. Input.Root is the field, with its label, the control, and a caption or a message under it; Input.Field is the text box, filled in by its props, with icons at either edge, a prefix and suffix, a clear X, a shortcut and a button at the right end. A Select goes in an Input.Root too.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -28,6 +28,16 @@ entries:
     traits:
       - kind: boolean
         traitType: variant
+        id: affixes
+        name: Prefix and suffix
+        description: Input.Field's `prefix` and `suffix` are text before and after the input, like $ and USD, with the field's full padding.
+      - kind: boolean
+        traitType: variant
+        id: clearable
+        name: Clearable
+        description: Input.Field's `clearable` shows an X that empties the field while it has text, and `onClear` hears it. Off by default; for search and filters.
+      - kind: boolean
+        traitType: variant
         id: kbd
         name: Shortcut
         description: Input.Field's `kbd` is the shortcut that focuses it, at its right end, like / or ⌘K for search. Text becomes a Kbd sized to the field; or pass a Kbd.
@@ -40,12 +50,12 @@ entries:
         traitType: variant
         id: button
         name: Button
-        description: An Input.Button in Input.Left or Input.Right is a button at the field's edge, a step shorter than the field so it sits as far in from the edge as from the top. On the left, a currency picker in a Menu.Trigger; on the right, copy or show. Give an icon-only one an `aria-label`.
+        description: Input.Field's `button` is an Input.Button at the right edge, always last, a step shorter than the field so it sits as far in from the edge as from the top, like copy or show. An Input.Button as the prefix, like a currency picker in a Menu.Trigger, sits close to the left edge the same way. Give an icon-only one an `aria-label`.
       - kind: boolean
         traitType: variant
         id: icon
-        name: Icon
-        description: Input.Field's `icon` is a leading icon for what the field holds, like search. The field's left padding tightens around it so the icon sets the edge; Input.Left keeps the full padding, for a sign like $.
+        name: Left icon
+        description: Input.Field's `iconLeft` is an icon at the left edge for what the field holds, like search. The left padding tightens around it so the icon sets the edge.
       - kind: enum
         traitType: variant
         id: validationState
@@ -79,7 +89,7 @@ entries:
         traitType: variant
         id: slots
         name: Left and right
-        description: Input.Left and Input.Right inside the frame, like a currency sign, an icon or a unit.
+        description: Input.Left and Input.Right inside the frame, for anything the props don't cover, like a stepper's buttons.
       - kind: boolean
         traitType: variant
         id: caption
@@ -112,8 +122,10 @@ entries:
         items:
           - label: Options
             items:
-              - { label: Icon, example: icon }
-              - { label: Right icon, example: buttons }
+              - { label: Left icon, example: icon }
+              - { label: Prefix and suffix, example: prefix-suffix }
+              - { label: Clearable, example: clearable }
+              - { label: Right icon, example: icon }
               - { label: Shortcut, example: shortcut }
               - { label: Button, example: buttons }
           - label: Validation states
@@ -156,8 +168,8 @@ entries:
             definition: "Input.Label: caption regular, neutral normal. `required` adds a red star."
           - term: frame
             definition: "Input.Field: the box. Neutral subtle fill, a 1px border, small shadow, 8px corners."
-          - term: left and right
-            definition: Input.Left and Input.Right, inside the frame, in the subtle text color.
+          - term: inside the frame
+            definition: "Left to right: iconLeft, prefix, the text, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral normal; Input.Left and Input.Right for anything else."
           - term: caption or message
             definition: "Input.Caption, Input.ErrorMessage or Input.SuccessMessage: caption regular under the control."
       - kind: guidelines
@@ -184,6 +196,8 @@ entries:
             statement: "Write a field as `<Input.Root><Input.Label>…</Input.Label><Input.Field … /></Input.Root>`; the label and field link up by themselves. Put a Select.Root in place of Input.Field for a select."
           - level: should
             statement: "Set `validationState` on Input.Root, and render both messages; only the one for the state shows."
+          - level: should
+            statement: "Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover."
     uses:
       - to: color.bg.neutral.subtle.default
       - to: color.border.neutral.normal.default

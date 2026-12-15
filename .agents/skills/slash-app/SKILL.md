@@ -92,6 +92,8 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
+            Input.Field props: prefix, suffix, iconLeft, iconRight, button (right, last; an Input.Button),
+            clearable, kbd. Left / Right only for what the props don't cover. Kbd for shortcuts (meta, shift…)
             (Root holds validationState default · error · success and size lg 40 · md 32 · sm 24)
             Select.Root (items, value) / Trigger / Value / Icon / Popup / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label
