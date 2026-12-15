@@ -163,6 +163,15 @@
         "text": "A multi-line field for an Input.Root that grows to a few lines and counts characters against a limit."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Input",
+          "Select",
+          "Combobox"
+        ],
+        "text": "icons at the edges are neutral prominent; carets and clear buttons neutral normal. Combobox: once something is picked, the clear button takes the caret's place."
+      },
+      {
         "bump": "minor",
         "names": [
           "App shell"

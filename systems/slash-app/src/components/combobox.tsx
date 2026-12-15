@@ -31,11 +31,11 @@ export const comboboxStyles = tv({
     frame: "cursor-text",
     // The text after the picks starts where a single field's does.
     chips: "flex min-w-0 flex-1 flex-wrap items-center gap-1",
-    // Clear and the caret: quiet until hovered, like a ghost Icon button.
-    ends: "flex shrink-0 items-center",
+    // Clear and the caret, in Input.Button's colors. Once something is picked, Clear takes the caret's place.
+    ends: "flex shrink-0 items-center [&:has(>[data-slot=combobox-clear])>[data-slot=combobox-caret]]:hidden",
     end: [
-      "flex shrink-0 items-center justify-center rounded-sm text-neutral-subtle-default",
-      "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-normal-default hover:transition-none",
+      "flex shrink-0 items-center justify-center rounded-sm text-neutral-normal-default",
+      "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-prominent-default hover:transition-none",
       "data-disabled:pointer-events-none [&_svg]:size-icons-sm",
       focusRing,
     ],
@@ -191,10 +191,10 @@ function Field({ placeholder, iconLeft: icon, className, "aria-label": ariaLabel
 
   const ends = (
     <span className={s.ends()}>
-      <Base.Clear aria-label="Clear" className={s.end()}>
+      <Base.Clear data-slot="combobox-clear" aria-label="Clear" className={s.end()}>
         <X aria-hidden />
       </Base.Clear>
-      <Base.Trigger aria-label="Show options" className={s.end()}>
+      <Base.Trigger data-slot="combobox-caret" aria-label="Show options" className={s.end()}>
         <CaretUpDown aria-hidden />
       </Base.Trigger>
     </span>

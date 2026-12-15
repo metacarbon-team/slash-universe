@@ -189,7 +189,7 @@ entries:
           - term: frame
             definition: "Input.Field: the box. Neutral subtle fill, a 1px border, small shadow, 8px corners."
           - term: inside the frame
-            definition: "Left to right: iconLeft, prefix, the text, counter, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral normal; Input.Left and Input.Right for anything else."
+            definition: "Left to right: iconLeft, prefix, the text, counter, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral prominent; the clear X and buttons in neutral normal; Input.Left and Input.Right for anything else."
           - term: caption or message
             definition: "Input.Caption, Input.ErrorMessage or Input.SuccessMessage: caption regular under the control."
       - kind: guidelines

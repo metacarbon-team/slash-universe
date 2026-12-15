@@ -25,7 +25,7 @@ export function OptionIcon({ icon, className }: { icon?: OptionIconValue; classN
   if (!icon) return null;
   if (isValidElement(icon)) return <span className={cn("flex shrink-0 items-center", className)}>{icon}</span>;
   const Icon = icon as PhosphorIcon;
-  return <Icon aria-hidden className={cn("size-icons-md shrink-0 text-neutral-normal-default", className)} />;
+  return <Icon aria-hidden className={cn("size-icons-md shrink-0 text-neutral-prominent-default", className)} />;
 }
 
 /** The option's detail, in a Counter, as Slash shows a virtual account's balance. */

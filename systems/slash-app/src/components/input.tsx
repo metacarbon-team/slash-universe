@@ -41,7 +41,7 @@ export const fieldStyles = tv({
     slot: "flex shrink-0 items-center gap-1.5 text-neutral-subtle-default [&_svg]:size-icons-md",
     // A leading icon, for what the field holds, like a person or an account. The frame comes in closer on
     // its left, so the icon, not the padding, sets the edge.
-    icon: "flex shrink-0 items-center text-neutral-normal-default [&_svg]:size-icons-md",
+    icon: "flex shrink-0 items-center text-neutral-prominent-default [&_svg]:size-icons-md",
     // The X that empties the field, in Input.Button's colors.
     clear: [
       "-mx-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-neutral-normal-default",
