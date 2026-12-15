@@ -197,8 +197,17 @@ const INPUT: Canvas[] = [
     items: (["lg", "md", "sm"] as const).map((size) => ({
       caption: size,
       width: 220,
-      tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
+      tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search", icon: icon("MagnifyingGlass") })),
     })),
+  },
+  {
+    id: "icon",
+    title: "Leading icon",
+    description: "An icon for what the field holds. The field's left padding tightens around it, so the icon sets the edge; Input.Left keeps the full padding, for a sign like $.",
+    items: [
+      { caption: "icon", width: 240, tree: field("Search", h("Input.Field", { placeholder: "Search transactions", icon: icon("MagnifyingGlass") })) },
+      { caption: "Input.Left", width: 240, tree: field("Amount", h("Input.Field", { placeholder: "0.00" }, h("Input.Left", null, "$"))) },
+    ],
   },
   {
     id: "parts",
@@ -656,7 +665,10 @@ const SELECT_ICONS: Canvas = {
   title: "Icons and details",
   description: "Options with an icon for what they are and a detail like a balance. The field shows the picked one's.",
   minHeight: 230,
-  items: [{ width: 320, tree: selectField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary" }) }],
+  items: [
+    { caption: "picked", width: 360, tree: selectField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary" }) },
+    { caption: "empty", width: 300, tree: h("Input.Root", null, h("Input.Label", null, "Card group"), h("Select.Root", { items: CARD_GROUPS }, h("Select.Trigger", { icon: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) }, h("Select.Value", { placeholder: "No group" }), h("Select.Icon")), h("Select.Popup", null, ...CARD_GROUPS.map((o) => h("Select.Item", { value: o.value }, o.label))))) },
+  ],
 };
 
 const COMBOBOX_ICONS: Canvas = {

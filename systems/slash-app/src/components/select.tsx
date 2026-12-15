@@ -72,10 +72,15 @@ function Root({ size, validationState, children, ...props }: SelectRootProps) {
   );
 }
 
-export type SelectTriggerProps = Omit<ComponentProps<typeof Base.Trigger>, "className" | "children"> & { className?: string; children?: ReactNode };
+export type SelectTriggerProps = Omit<ComponentProps<typeof Base.Trigger>, "className" | "children"> & {
+  /** A leading icon for what it picks, shown while nothing is; the picked option's icon takes its place. */
+  icon?: OptionIconValue;
+  className?: string;
+  children?: ReactNode;
+};
 
 /** The field that opens the list. With no children, it shows the value and the caret. */
-const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigger({ className, children, id, ...props }, ref) {
+const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigger({ icon, className, children, id, ...props }, ref) {
   const ctx = useContext(SelectContext);
   const field = useInputRoot();
   const size = ctx.size ?? field?.size ?? "lg";
@@ -89,6 +94,7 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
       className={cn(f.frame(), selectStyles().trigger(), focusRing, className)}
       {...props}
     >
+      <LeadIcon icon={icon} className={f.icon()} />
       {children ?? (
         <>
           <Value />
@@ -99,7 +105,25 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
   );
 });
 
-/** The picked item's label, with its icon and detail if it has them; or the placeholder: what to pick, like "Pick a card". */
+/** The leading icon: the picked option's, or the trigger's own while nothing is picked. The field's left padding tightens around it. */
+function LeadIcon({ icon, className }: { icon?: OptionIconValue; className?: string }) {
+  const { options } = useContext(SelectContext);
+  if (!icon && ![...options.values()].some((o) => o.icon)) return null;
+  return (
+    <Base.Value>
+      {(value: string | null) => {
+        const shown = (value == null ? undefined : options.get(value)?.icon) ?? icon;
+        return shown ? (
+          <span data-slot="field-icon" className={className}>
+            <OptionIcon icon={shown} />
+          </span>
+        ) : null;
+      }}
+    </Base.Value>
+  );
+}
+
+/** The picked item's label, with its detail if it has one; or the placeholder: what to pick, like "Pick a card". */
 function Value({ placeholder, className }: { placeholder?: string; className?: string }) {
   const { options } = useContext(SelectContext);
   const s = selectStyles();
@@ -108,10 +132,9 @@ function Value({ placeholder, className }: { placeholder?: string; className?: s
     <Base.Value placeholder={placeholder} className={s.value({ className })}>
       {(value: string | null) => {
         const option = value == null ? undefined : options.get(value);
-        if (!option) return null;
+        if (!option) return placeholder ? <span className="text-neutral-subtle-default">{placeholder}</span> : null;
         return (
           <span className={s.rich()}>
-            <OptionIcon icon={option.icon} />
             <span className={s.label()}>{option.label}</span>
             <OptionDetail detail={option.detail} />
           </span>

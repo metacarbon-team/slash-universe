@@ -26,6 +26,11 @@ entries:
         code: import { Input } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: Input.Field's `icon` is a leading icon for what the field holds, like search. The field's left padding tightens around it so the icon sets the edge; Input.Left keeps the full padding, for a sign like $.
       - kind: enum
         traitType: variant
         id: validationState
@@ -90,6 +95,9 @@ entries:
         for: all
         title: Spec tree
         items:
+          - label: Options
+            items:
+              - { label: Icon, example: icon }
           - label: Validation states
             items:
               - { label: default }

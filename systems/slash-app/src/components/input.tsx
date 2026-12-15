@@ -13,6 +13,7 @@
 //   </Input.Root>
 
 import { Children, createContext, forwardRef, isValidElement, useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { OptionIcon, type OptionIconValue } from "../lib/option";
 import { tv, type VariantProps } from "../lib/tv";
 
 /** The field's frame, shared with Select's trigger: Slash's field styles. */
@@ -133,6 +134,8 @@ function Right({ className, children }: { className?: string; children: ReactNod
 
 export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size"> &
   Partial<Pick<FieldVariants, "validationState" | "size">> & {
+    /** A leading icon for what the field holds: a Phosphor icon, `icon={MagnifyingGlass}`, or an element. The field's left padding tightens around it. */
+    icon?: OptionIconValue;
     /** Input.Left and Input.Right. */
     children?: ReactNode;
     /** Classes for the input element itself; className goes on the frame. */
@@ -140,7 +143,7 @@ export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size"> &
   };
 
 const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
-  { validationState, size, readOnly, className, inputClassName, children, id, disabled, ...props },
+  { icon, validationState, size, readOnly, className, inputClassName, children, id, disabled, ...props },
   ref,
 ) {
   const ctx = useInputRoot();
@@ -151,6 +154,11 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
   const right = parts.filter((c) => c.type === Right);
   return (
     <div className={s.frame({ className })}>
+      {icon ? (
+        <span data-slot="field-icon" className={s.icon()}>
+          <OptionIcon icon={icon} />
+        </span>
+      ) : null}
       {left}
       <input
         ref={ref}

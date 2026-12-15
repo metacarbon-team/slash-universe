@@ -157,6 +157,14 @@
         "text": "A list of actions or choices from a button, with icons, shortcuts, destructive, link, checkbox and radio items, groups and a submenu."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Select",
+          "Input"
+        ],
+        "text": "a leading icon, with the field's left padding tightened around it; Select.Trigger and Input.Field take an icon."
+      },
+      {
         "bump": "patch",
         "names": [
           "Avatar"
