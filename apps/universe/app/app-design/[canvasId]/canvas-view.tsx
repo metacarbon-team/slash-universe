@@ -449,6 +449,7 @@ function useBoardKeys({ fitAll, fitSelection, escape, onTool, movedRef }: BoardK
 /**
  * Pins keep their size on screen as the board zooms: --pin-scale undoes the zoom, down to 0.6, below
  * which they shrink with the frames. Popups always keep theirs (--popup-scale), to stay readable.
+ * Titles, labels and captions keep theirs too (--label-scale), as frame names do in Figma.
  * Its own component, so a zoom doesn't render the board.
  */
 function PinScale({ box }: { box: RefObject<HTMLDivElement | null> }) {
@@ -456,6 +457,7 @@ function PinScale({ box }: { box: RefObject<HTMLDivElement | null> }) {
   useEffect(() => {
     box.current?.style.setProperty("--pin-scale", String(1 / Math.max(zoom, 0.6)));
     box.current?.style.setProperty("--popup-scale", String(1 / zoom));
+    box.current?.style.setProperty("--label-scale", String(1 / zoom));
   }, [box, zoom]);
   return null;
 }

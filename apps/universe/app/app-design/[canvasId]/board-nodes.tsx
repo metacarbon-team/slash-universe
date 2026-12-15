@@ -310,9 +310,11 @@ export function PrototypePlayer({ prototype, from, onClose }: { prototype: Proto
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
   return (
-    <div className="flex items-baseline gap-2 whitespace-nowrap">
-      <h2 className="text-heading-16-semibold text-primary">{data.title}</h2>
-      {data.note ? <p className="max-w-170 truncate text-label-14 text-tertiary">{data.note}</p> : null}
+    <div className="board-label-above flex h-full items-end [--label-size:1.25]">
+      <div className="flex items-baseline gap-2 whitespace-nowrap">
+        <h2 className="text-heading-16-semibold text-primary">{data.title}</h2>
+        {data.note ? <p className="max-w-170 truncate text-label-14 text-tertiary">{data.note}</p> : null}
+      </div>
     </div>
   );
 }
@@ -347,9 +349,11 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
       <CanvasFrameLabel
         icon={<MonitorPlay />}
         title={prototype.title}
+        // Playing, a row as wide as the frame with its buttons; asleep, a tag no wider than it.
+        className={cn("board-label-above", playing ? "board-label-span" : "board-label-fit")}
         actions={
           playing ? (
-            <span className="nodrag nopan contents">
+            <span className="board-actions nodrag nopan contents">
               <ViewControls id={id} />
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Restart" onClick={() => board.restart(id)} />
               {/* Full screen goes on from the step it's on. */}
@@ -387,11 +391,11 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
         ) : null}
       </FrameSlot>
       {playing ? (
-        <CanvasFrameCaption live meta={here ? board.stepTitle(here.flow, here.step) : null} className="h-6">
+        <CanvasFrameCaption live meta={here ? board.stepTitle(here.flow, here.step) : null} className="board-label-below board-label-span h-6 [--label-size:1.1]">
           Playing
         </CanvasFrameCaption>
       ) : (
-        <CanvasFrameCaption meta={`Live build · ${board.versionLabel}`} className="h-6" />
+        <CanvasFrameCaption meta={`Live build · ${board.versionLabel}`} className="board-label-below board-label-span h-6" />
       )}
     </CanvasFrame>
   );
@@ -401,7 +405,7 @@ export function SectionNodeView({ data }: NodeProps<SectionNode>) {
   const { section } = data;
   const count = section.flow ? `${section.flow.steps.length} ${section.flow.steps.length === 1 ? "step" : "steps"}` : section.file;
   return (
-    <div className="flex items-center gap-2">
+    <div className="board-label-above flex items-center gap-2 whitespace-nowrap">
       <CanvasFrameLabel icon={<FlowArrow />} title={section.title} meta={count} />
       {section.note ? <span className="min-w-0 truncate text-label-12 text-tertiary">{section.note}</span> : null}
     </div>
@@ -474,10 +478,11 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         index={step.index + 1}
         current={marked}
         title={step.route}
+        className="board-label-below board-label-span"
         style={{ height: SIZES.caption }}
         actions={
           awake ? (
-            <span className="nodrag nopan contents">
+            <span className="board-actions nodrag nopan contents">
               <ViewControls id={id} />
               <IconButton size="xs" icon={<ArrowCounterClockwise />} label="Reset" onClick={() => board.restart(id)} />
             </span>
@@ -494,7 +499,7 @@ export function WaitingNodeView({ data }: NodeProps<WaitingNode>) {
   return (
     <div className="flex h-6 items-center">
       <Handle type="target" position={Position.Left} id="in" isConnectable={false} style={{ ...hidden, top: HANDLE_TOP.waiting }} />
-      <p className="text-label-13 text-tertiary">{data.text}</p>
+      <p className="board-label-beside text-label-13 whitespace-nowrap text-tertiary">{data.text}</p>
     </div>
   );
 }

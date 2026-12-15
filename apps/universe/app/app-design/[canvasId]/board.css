@@ -46,6 +46,42 @@
   pointer-events: none;
 }
 
+/* Titles, labels and captions keep their size on screen as the board zooms, as frame names do in
+   Figma: --label-scale undoes the zoom. Each grows from the frame edge it sits on, a label up from
+   the frame's top, a caption down from its bottom. One spanning its frame stays as wide as the frame
+   on screen, so its buttons keep to the frame's right edge and its text truncates as the frame
+   gets small. */
+/* --label-size draws one a little larger than the rest, as a multiple: a flow's label, say. */
+.canvas-board .board-label-above,
+.canvas-board .board-label-below,
+.canvas-board .board-label-beside {
+  transform: scale(calc(var(--label-scale, 1) * var(--label-size, 1)));
+}
+.canvas-board .board-label-beside {
+  transform-origin: center left;
+}
+.canvas-board .board-label-above {
+  transform-origin: bottom left;
+}
+.canvas-board .board-label-below {
+  transform-origin: top left;
+}
+.canvas-board .board-label-span {
+  width: calc(100% / (var(--label-scale, 1) * var(--label-size, 1)));
+  max-width: none;
+  container-type: inline-size;
+}
+/* Zoomed out until the frame is too narrow on screen for its buttons, they go; the name's tag
+   shrinks first, down to its icon. Escape still stops a playing frame. */
+@container (max-width: 10rem) {
+  .canvas-board .board-label-span > :has(> .board-actions) {
+    display: none;
+  }
+}
+.canvas-board .board-label-fit {
+  max-width: calc(100% / (var(--label-scale, 1) * var(--label-size, 1)));
+}
+
 /* The marquee, in the select tool's color. */
 .canvas-board .react-flow__selection {
   background: color-mix(in oklab, var(--border-color-info) 12%, transparent);
