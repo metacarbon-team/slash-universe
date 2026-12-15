@@ -492,6 +492,13 @@
       {
         "bump": "patch",
         "names": [
+          "Input"
+        ],
+        "text": "the clear X takes Input.Button's colors."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Collapsible"
         ],
         "text": "The caret points down while closed and up while open, like Sidebar's groups."

@@ -43,10 +43,10 @@ export const fieldStyles = tv({
     // A leading icon, for what the field holds, like a person or an account. The frame comes in closer on
     // its left, so the icon, not the padding, sets the edge.
     icon: "flex shrink-0 items-center text-neutral-normal-default [&_svg]:size-icons-md",
-    // The X that empties the field: quiet until hovered, like Combobox's.
+    // The X that empties the field, in Input.Button's colors.
     clear: [
-      "-mx-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-neutral-subtle-default",
-      "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-normal-default hover:transition-none",
+      "-mx-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-neutral-normal-default",
+      "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-prominent-default hover:transition-none",
       "[&_svg]:size-icons-sm!",
       focusRing,
     ],
