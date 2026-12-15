@@ -7,6 +7,9 @@
 //   <Avatar name="Maya Chen" />
 //   <Avatar name="Figma" src="/logos/figma.png" />
 //   <Avatar icon={Bank} name="Operating account" color="info" />
+//   <Avatar name="Doordash" src={logo} badge={{ icon: ArrowDown, color: "danger", label: "Money out" }} />
+//   <Avatar name="USDC" icon={CurrencyCircleDollar} badge={{ crypto: "base" }} />
+//   <Avatar name="Maya Chen" badge={[{ icon: ArrowDown, color: "danger", label: "Money out" }, { crypto: "base" }]} />
 //
 //   <Avatar.Group size="xs" max={3}>
 //     {people.map((p) => <Avatar key={p.id} name={p.name} />)}
@@ -14,8 +17,10 @@
 
 import { Avatar as Base } from "@base-ui/react/avatar";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { Children, createContext, isValidElement, useContext, type ComponentPropsWithoutRef } from "react";
+import { Children, createContext, isValidElement, useContext, useState, type ComponentPropsWithoutRef } from "react";
 import { tv, type VariantProps } from "../lib/tv";
+import { CRYPTO_MARKS } from "./crypto-marks";
+import { CryptoIcon, type CryptoIconName } from "./crypto-icon";
 
 export const avatarStyles = tv({
   slots: {
@@ -72,6 +77,77 @@ export const avatarGroupStyles = tv({
   defaultVariants: { size: "md" },
 });
 
+/** A badge on an avatar's bottom right corner: a direction or state in a solid color, or a crypto network. */
+export const avatarBadgeStyles = tv({
+  slots: {
+    // The avatar clips its photo, so the badges sit on a wrapper beside it.
+    wrapper: "relative inline-flex shrink-0",
+    // A 2px halo in the surface color keeps a badge apart from the avatar under it.
+    badge: "absolute flex items-center justify-center rounded-full shadow-[0_0_0_2px_var(--background-color-surface-neutral)]",
+    icon: "shrink-0",
+  },
+  variants: {
+    // 16px on the 32px avatar, 6px past its corner, as in Slash's transactions; smaller and larger with it.
+    size: {
+      xs: { badge: "size-3 [--avatar-badge-offset:-4px]", icon: "size-icons-xxs" },
+      sm: { badge: "size-3 [--avatar-badge-offset:-4px]", icon: "size-icons-xxs" },
+      md: { badge: "size-4 [--avatar-badge-offset:-6px]", icon: "size-icons-xxs" },
+      lg: { badge: "size-5 [--avatar-badge-offset:-6px]", icon: "size-icons-xs" },
+      xl: { badge: "size-5 [--avatar-badge-offset:-6px]", icon: "size-icons-xs" },
+      "2xl": { badge: "size-6 [--avatar-badge-offset:-6px]", icon: "size-icons-md" },
+    },
+    // Which corner. Bottom right is the default, as in Slash's transactions; one badge to a corner.
+    corner: {
+      "bottom-right": { badge: "right-(--avatar-badge-offset) bottom-(--avatar-badge-offset)" },
+      "top-right": { badge: "top-(--avatar-badge-offset) right-(--avatar-badge-offset)" },
+      "top-left": { badge: "top-(--avatar-badge-offset) left-(--avatar-badge-offset)" },
+      "bottom-left": { badge: "bottom-(--avatar-badge-offset) left-(--avatar-badge-offset)" },
+    },
+    // A solid fill with a light icon, like money in and out.
+    color: {
+      neutral: { badge: "bg-neutral-bold-default text-neutral-bold-default" },
+      accent: { badge: "bg-accent-bold-default text-neutral-bold-default" },
+      info: { badge: "bg-info-bold-default text-neutral-bold-default" },
+      success: { badge: "bg-success-bold-default text-neutral-bold-default" },
+      warning: { badge: "bg-warning-bold-default text-neutral-bold-default" },
+      danger: { badge: "bg-danger-bold-default text-neutral-bold-default" },
+    },
+    // A network's mark fills the circle, on the surface color, clipped to it, so a square mark like Base's reads as a badge.
+    crypto: {
+      true: { badge: "overflow-hidden bg-surface-neutral", icon: "size-full" },
+    },
+  },
+  defaultVariants: { size: "md", corner: "bottom-right", color: "neutral", crypto: false },
+});
+
+export type AvatarBadgeCorner = NonNullable<VariantProps<typeof avatarBadgeStyles>["corner"]>;
+
+/** The corners in the order badges take them. */
+const CORNER_ORDER: AvatarBadgeCorner[] = ["bottom-right", "top-right", "bottom-left", "top-left"];
+
+export type AvatarBadge =
+  | {
+      /** A Phosphor icon, like `ArrowDown` for money out. */
+      icon: PhosphorIcon;
+      /** The fill. Danger and success for money out and in. Neutral by default. */
+      color?: NonNullable<VariantProps<typeof avatarBadgeStyles>["color"]>;
+      /** What it means, read after the name: "Money out". */
+      label: string;
+      /** Which corner. By default the first free one: bottom right, top right, bottom left, top left. */
+      corner?: AvatarBadgeCorner;
+      crypto?: never;
+    }
+  | {
+      /** The network it's on, like `base`. */
+      crypto: CryptoIconName;
+      /** Read after the name. The network's own name by default: "on Base". */
+      label?: string;
+      /** Which corner. By default the first free one: bottom right, top right, bottom left, top left. */
+      corner?: AvatarBadgeCorner;
+      icon?: never;
+      color?: never;
+    };
+
 type AvatarVariants = VariantProps<typeof avatarStyles>;
 type AvatarSize = NonNullable<AvatarVariants["size"]>;
 
@@ -93,17 +169,52 @@ export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "color" | "chil
     src?: string;
     /** A Phosphor icon in place of the initials, by its component: `icon={Bank}`. For a thing, like an account. */
     icon?: PhosphorIcon;
+    /**
+     * A badge on a corner: `{ icon, color, label }` for a direction or state, `{ crypto }` for a network. Bottom right
+     * by default; pass a list for several, and they take the corners in order: bottom right, top right, bottom left, top left.
+     */
+    badge?: AvatarBadge | AvatarBadge[];
   };
 
-function AvatarRoot({ name, src, icon: Icon, size, color, className, ...props }: AvatarProps) {
+function AvatarRoot({ name, src, icon: Icon, badge, size, color, className, ...props }: AvatarProps) {
   const group = useContext(AvatarGroupContext);
-  const s = avatarStyles({ size: size ?? group.size, color, image: Boolean(src) });
+  const resolved = size ?? group.size ?? "md";
+  // A photo's white and lighter edge only once it has loaded; until then, and if it fails, the initials look like any avatar's.
+  const [status, setStatus] = useState<"idle" | "loading" | "loaded" | "error">("idle");
+  const s = avatarStyles({ size: resolved, color, image: Boolean(src) && status === "loaded" });
   const halo = group.inGroup ? avatarGroupStyles().halo() : undefined;
-  return (
-    <Base.Root role="img" aria-label={name} className={s.root({ class: [halo, className] })} {...props}>
-      {src ? <Base.Image src={src} alt="" className={s.image()} /> : null}
+  // Badges without a corner take the free ones in order: bottom right, top right, bottom left, top left.
+  const listed = badge ? (Array.isArray(badge) ? badge : [badge]) : [];
+  const free = CORNER_ORDER.filter((c) => !listed.some((x) => x.corner === c));
+  const badges = listed.map((x) => ({ ...x, corner: x.corner ?? free.shift() ?? "bottom-right" }));
+  const labels = badges.map((x) => (x.crypto ? (x.label ?? `on ${CRYPTO_MARKS[x.crypto].label}`) : x.label)).filter(Boolean);
+  const hasBadges = badges.length > 0;
+  const avatar = (
+    <Base.Root
+      role="img"
+      aria-label={labels.length ? `${name}, ${labels.join(", ")}` : name}
+      className={s.root({ class: hasBadges ? halo : [halo, className] })}
+      {...(hasBadges ? {} : props)}
+    >
+      {src ? <Base.Image src={src} alt="" className={s.image()} onLoadingStatusChange={setStatus} /> : null}
       <Base.Fallback className={s.fallback()}>{Icon ? <Icon aria-hidden className={s.icon()} /> : initials(name)}</Base.Fallback>
     </Base.Root>
+  );
+  if (!hasBadges) return avatar;
+  return (
+    <span className={avatarBadgeStyles().wrapper({ className })} {...props}>
+      {avatar}
+      {badges.map((x) => {
+        const corner = x.corner;
+        const b = avatarBadgeStyles({ size: resolved, corner, color: x.color, crypto: Boolean(x.crypto) });
+        const BadgeIcon = x.icon;
+        return (
+          <span key={corner} aria-hidden data-slot="avatar-badge" data-corner={corner} className={b.badge()}>
+            {x.crypto ? <CryptoIcon name={x.crypto} className={b.icon()} /> : BadgeIcon ? <BadgeIcon weight="bold" className={b.icon()} /> : null}
+          </span>
+        );
+      })}
+    </span>
   );
 }
 

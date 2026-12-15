@@ -44,11 +44,22 @@ function propJsx(name: string, v: PropValue): string | null {
   if (typeof v === "string") return /["\n]/.test(v) ? `${name}={${JSON.stringify(v)}}` : `${name}="${v}"`;
   if (typeof v === "number" || v === false) return `${name}={${v}}`;
   if (isElement(v)) return `${name}={${toJsx(v)}}`;
-  if (Array.isArray(v)) return `${name}={[…]}`;
+  if (Array.isArray(v)) return v.some((x) => isElement(x)) ? `${name}={[…]}` : `${name}={${objectJsx(v)}}`;
   if ("$icon" in v) return `${name}={${v.$icon}}`;
   if ("$wait" in v) return `${name}={() => save()}`;
   if ("$noop" in v) return `${name}={() => open(row)}`;
-  return `${name}={${JSON.stringify(v).replace(/"([a-zA-Z]+)":/g, "$1: ").replace(/,/g, ", ")}}`;
+  return `${name}={${objectJsx(v)}}`;
+}
+
+// An object prop, like a badge, as a JS literal: icons by name, strings quoted.
+function objectJsx(v: PropValue): string {
+  if (v === null || v === undefined) return String(v);
+  if (typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(objectJsx).join(", ")}]`;
+  if (isElement(v)) return toJsx(v);
+  if ("$icon" in v) return String(v.$icon);
+  const entries = Object.entries(v).filter(([, x]) => x !== undefined);
+  return `{ ${entries.map(([k, x]) => `${k}: ${objectJsx(x as PropValue)}`).join(", ")} }`;
 }
 
 /** A tree as JSX, indented two spaces a level; short single children stay on one line. */

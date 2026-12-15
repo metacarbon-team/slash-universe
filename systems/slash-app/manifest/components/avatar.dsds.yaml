@@ -21,8 +21,8 @@ entries:
           them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra
           small size stays a 20px square with 10px initials, a pixel under the smallest text style, so two letters clear its edges, where Slash's widens to 24px; the medium size has 6px corners, where Slash's has 8px; the input and 28px sizes
           are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a
-          neutral edge on white, whatever the color; Avatar.Group is new as a component, with a halo around each avatar and
-          the count as one more avatar, read as "and 4 more". Slash draws people and companies alike, as rounded squares, so there is no round shape.
+          neutral edge on white, whatever the color, once it loads, and one that fails looks like any initials avatar; Avatar.Group is new as a component, with a halo around each avatar and
+          the count as one more avatar, read as "and 4 more". The badge's halo and its other corners are new. Slash draws people and companies alike, as rounded squares, so there is no round shape.
     sourceFiles:
       - platform: react
         file: ../../src/components/avatar.tsx
@@ -92,6 +92,15 @@ entries:
         id: max
         name: Max
         description: With `max`, a group shows that many and counts the rest in one more avatar, like +4, the same size and neutral.
+      - kind: boolean
+        traitType: variant
+        id: badge
+        name: Badge
+        description: >-
+          With `badge`, a circle on a corner, past it by 4 to 6px, with a 2px halo in the surface color: a Phosphor icon on
+          a solid color, like a red arrow down for money out, or a crypto network's mark, like Base under a USDC avatar.
+          Bottom right by default; in a list they take the corners in order, bottom right, top right, bottom left, top
+          left, unless one names its own. Their meanings are read after the name.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -123,6 +132,14 @@ entries:
             items:
               - { label: Group, example: group }
               - { label: Max, example: group }
+          - label: Badge
+            items:
+              - { label: Badge, example: badge }
+              - { label: Direction, example: badge }
+              - { label: Crypto network, example: badge }
+              - { label: Sizes, example: badge }
+              - { label: Corners, example: badge-corners }
+              - { label: Several at once, example: badge-corners }
           - label: Keyboard
             items:
               - { label: "None; it doesn't take focus", none: true }
@@ -155,6 +172,21 @@ entries:
             statement: Keep a group to three or so, then a count, like in a card group's row of cardholders.
           - level: should-not
             statement: Mix sizes in one row or group.
+          - id: one-badge
+            level: should
+            statement: >-
+              Use one badge. Add a second only when it says something else, like the network beside money out, and almost
+              never more than two.
+          - id: corner-order
+            level: should
+            statement: >-
+              Put the badge that matters most on the bottom right, then use the top right, the bottom left and the top left,
+              in that order.
+          - id: badge-means-one-thing
+            level: should
+            statement: >-
+              Give a badge one meaning per list: money in and out in a list of transactions, the network in a list of crypto
+              payments. Use danger for money out and success for money in.
       - kind: guidelines
         for: agent
         title: React
@@ -169,6 +201,12 @@ entries:
             statement: "For several, write `<Avatar.Group size=\"xs\" max={3} aria-label=\"Cardholders\">` around the avatars; leave their own sizes out."
           - level: should
             statement: Use mock photos only, like `/mock/avatar-photo.svg`.
+          - level: should
+            refines:
+              - to: avatar#badge-means-one-thing
+              - to: avatar#one-badge
+              - to: avatar#corner-order
+            statement: "Write `badge={{ icon: ArrowDown, color: \"danger\", label: \"Money out\" }}` for a direction, and `badge={{ crypto: \"base\" }}` for a network. For a second, pass a list, most important first, and leave `corner` out so they take the corners in order."
     uses:
       - to: color.bg.neutral.normal.default
       - to: color.border.neutral.normal.default
@@ -177,3 +215,4 @@ entries:
       - to: typography.body.medium
       - to: typography.caption.medium
       - to: radius.md
+      - to: crypto-icon

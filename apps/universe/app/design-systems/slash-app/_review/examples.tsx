@@ -1562,6 +1562,96 @@ const AVATAR: Canvas[] = [
       { caption: "xs · max", tree: avatarGroup(6, 3, "xs") },
     ],
   },
+  {
+    id: "badge",
+    title: "Badge",
+    description: "A circle on the bottom right corner: a direction on a solid color, like money in and out in a list of transactions, or the network a crypto payment is on.",
+    items: [
+      { caption: "money out", tree: h("Avatar", { name: "Doordash", badge: { icon: icon("ArrowDown"), color: "danger", label: "Money out" } }) },
+      { caption: "money in", tree: h("Avatar", { name: "Amazon Associates", badge: { icon: icon("ArrowUp"), color: "success", label: "Money in" } }) },
+      { caption: "scheduled", tree: h("Avatar", { name: "TechServ LLC", icon: icon("Bank"), badge: { icon: icon("Clock"), color: "neutral", label: "Scheduled" } }) },
+      { caption: "crypto · Base", tree: h("Avatar", { name: "Amazon Crypto Wallet", icon: icon("Wallet"), badge: { crypto: "base" } }) },
+      { caption: "crypto · Ethereum", tree: h("Avatar", { name: "Crypto wallet", icon: icon("Wallet"), badge: { crypto: "ethereum" } }) },
+      { caption: "xs", tree: h("Avatar", { name: "Doordash", size: "xs", badge: { icon: icon("ArrowDown"), color: "danger", label: "Money out" } }) },
+      { caption: "lg", tree: h("Avatar", { name: "Doordash", size: "lg", badge: { icon: icon("ArrowDown"), color: "danger", label: "Money out" } }) },
+      { caption: "xl · crypto", tree: h("Avatar", { name: "Amazon Crypto Wallet", size: "xl", icon: icon("Wallet"), badge: { crypto: "solana" } }) },
+    ],
+  },
+];
+
+const moneyOut = { icon: icon("ArrowDown"), color: "danger", label: "Money out" };
+const AVATAR_BADGE_CORNERS: Canvas = {
+  id: "badge-corners",
+  title: "Corners",
+  description: "One badge, on the bottom right. A badge can name its corner. A second goes only where it says something else, like the network beside money out: in a list, badges take the corners in order, bottom right, top right, bottom left, top left.",
+  items: [
+    { caption: "bottom right", tree: h("Avatar", { name: "Doordash", size: "lg", badge: moneyOut }) },
+    { caption: "top right", tree: h("Avatar", { name: "Doordash", size: "lg", badge: { ...moneyOut, corner: "top-right" } }) },
+    { caption: "top left", tree: h("Avatar", { name: "Doordash", size: "lg", badge: { ...moneyOut, corner: "top-left" } }) },
+    { caption: "bottom left", tree: h("Avatar", { name: "Doordash", size: "lg", badge: { ...moneyOut, corner: "bottom-left" } }) },
+    { caption: "two", tree: h("Avatar", { name: "Amazon Crypto Wallet", size: "lg", icon: icon("Wallet"), badge: [moneyOut, { crypto: "base" }] }) },
+    { caption: "two · md", tree: h("Avatar", { name: "Amazon Crypto Wallet", icon: icon("Wallet"), badge: [moneyOut, { crypto: "ethereum" }] }) },
+  ],
+};
+
+const CRYPTO_NETWORKS = ["ethereum", "base", "arbitrum", "polygon", "solana", "optimism", "avalanche", "tron", "stellar", "aptos", "sui", "celo", "hyperevm", "plasma", "tempo", "bitcoin"];
+const CRYPTO_TOKENS = ["usdc", "usdt", "eurc", "pyusd", "dai", "eth", "btc", "sol"];
+const cryptoLabel: Record<string, string> = {
+  ethereum: "Ethereum", base: "Base", arbitrum: "Arbitrum", polygon: "Polygon", solana: "Solana", optimism: "Optimism", avalanche: "Avalanche", tron: "Tron",
+  stellar: "Stellar", aptos: "Aptos", sui: "Sui", celo: "Celo", hyperevm: "HyperEVM", plasma: "Plasma", tempo: "Tempo", bitcoin: "Bitcoin",
+  usdc: "USDC", usdt: "USDT", eurc: "EURC", pyusd: "PYUSD", dai: "DAI", eth: "ETH", btc: "BTC", sol: "SOL",
+};
+const cryptoRow = (name: string) =>
+  h("span", { style: { display: "inline-flex", alignItems: "center", gap: 8, font: "inherit" } }, h("CryptoIcon", { name }), cryptoLabel[name]);
+
+const CRYPTO_ICON: Canvas[] = [
+  {
+    id: "marks",
+    title: "Networks and tokens",
+    description: "Each in its own colors, with its name beside it. The networks Slash pays on, its stablecoins and the networks' own coins.",
+    items: [
+      { caption: "networks", tree: h("div", { style: { display: "grid", gridTemplateColumns: "repeat(4, auto)", gap: "12px 24px" } }, ...CRYPTO_NETWORKS.map(cryptoRow)) },
+      { caption: "tokens", tree: h("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, auto)", gap: "12px 24px" } }, ...CRYPTO_TOKENS.map(cryptoRow)) },
+    ],
+  },
+  {
+    id: "colors",
+    title: "Colors",
+    description: "Brand keeps a mark's own colors. Every other color draws its one-color shape in a system text color; current takes the text around it.",
+    items: (["brand", "current", "neutral", "subtle", "accent", "info", "success", "warning", "danger"] as const).map((color) => ({
+      caption: color,
+      tree: h("span", { style: { display: "inline-flex", gap: 8 } }, ...["ethereum", "base", "solana", "usdc"].map((name) => h("CryptoIcon", { name, color: color === "brand" ? undefined : color, size: "lg" }))),
+    })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "The icon scale, 12 to 24px. 16px beside body text.",
+    items: (["xs", "sm", "md", "lg", "xl"] as const).map((size) => ({ caption: size, tree: h("span", { style: { display: "inline-flex", gap: 8 } }, h("CryptoIcon", { name: "ethereum", size }), h("CryptoIcon", { name: "usdc", size })) })),
+  },
+  {
+    id: "in-context",
+    title: "In context",
+    description: "Beside a wallet's network in a menu, beside an amount's token, and in an avatar's badge, where the avatar's label names it.",
+    items: [
+      {
+        caption: "network menu",
+        width: 240,
+        tree: h(
+          "div",
+          { style: { display: "grid", gap: 4 } },
+          ...["ethereum", "base", "arbitrum", "polygon"].map((name) =>
+            h("span", { style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 8px" }, className: "typography-body-regular text-neutral-prominent-default" }, h("CryptoIcon", { name }), cryptoLabel[name]),
+          ),
+        ),
+      },
+      {
+        caption: "token",
+        tree: h("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, className: "typography-body-regular text-neutral-prominent-default" }, h("CryptoIcon", { name: "usdc" }), "USDC", h("span", { className: "text-neutral-subtle-default tabular-nums" }, "999.00")),
+      },
+      { caption: "avatar badge", tree: h("Avatar", { name: "Amazon Crypto Wallet", icon: icon("Wallet"), badge: { crypto: "base" } }) },
+    ],
+  },
 ];
 
 const progressBar = (label: string, rootProps: Record<string, PropValue>, value: Tree = h("ProgressBar.Value")) =>
@@ -2023,6 +2113,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "icon-button": ICON_BUTTON,
   badge: BADGE,
   counter: COUNTER,
+  "crypto-icon": CRYPTO_ICON,
   input: INPUT,
   select: SELECT,
   tabs: TABS,
@@ -2044,7 +2135,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "filter-pill": FILTER_PILL,
   separator: SEPARATOR,
   spinner: SPINNER,
-  avatar: AVATAR,
+  avatar: [...AVATAR, AVATAR_BADGE_CORNERS],
   "progress-bar": PROGRESS_BAR,
   "progress-circle": PROGRESS_CIRCLE,
   "description-list": DESCRIPTION_LIST,
@@ -2830,21 +2921,54 @@ function SpinnerPlayground({ version }: { version: string }) {
   );
 }
 
+const AVATAR_BADGES = ["none", "money out", "money in", "scheduled", "Base", "Ethereum", "Solana"];
+const AVATAR_BADGE_TREE: Record<string, PropValue> = {
+  "money out": { icon: icon("ArrowDown"), color: "danger", label: "Money out" },
+  "money in": { icon: icon("ArrowUp"), color: "success", label: "Money in" },
+  scheduled: { icon: icon("Clock"), color: "neutral", label: "Scheduled" },
+  Base: { crypto: "base" },
+  Ethereum: { crypto: "ethereum" },
+  Solana: { crypto: "solana" },
+};
+// The corners in the order badges take them.
+const AVATAR_CORNERS = [
+  ["bottomRight", "bottom-right", "Bottom right badge"],
+  ["topRight", "top-right", "Top right badge"],
+  ["bottomLeft", "bottom-left", "Bottom left badge"],
+  ["topLeft", "top-left", "Top left badge"],
+] as const;
+
 const AVATAR_CONTROLS = {
   name: control.text("Maya Chen", { label: "Name" }),
   content: control.enum(["initials", "photo", "icon"], { default: "initials" }),
   size: control.enum(["xs", "sm", "md", "lg", "xl", "2xl"], { default: "md" }),
   color: control.enum(["neutral", "accent", "info", "success", "warning", "danger"], { default: "neutral", as: "select" }),
+  bottomRight: control.enum(AVATAR_BADGES, { default: "none", as: "select", label: "Bottom right badge" }),
+  topRight: control.enum(AVATAR_BADGES, { default: "none", as: "select", label: "Top right badge" }),
+  bottomLeft: control.enum(AVATAR_BADGES, { default: "none", as: "select", label: "Bottom left badge" }),
+  topLeft: control.enum(AVATAR_BADGES, { default: "none", as: "select", label: "Top left badge" }),
 };
 
+type AvatarPlaygroundProps = { name: string; content: string; size: string; color: string } & Record<(typeof AVATAR_CORNERS)[number][0], string>;
+
+/** The chosen badges, most important corner first; each names its corner unless it's on the bottom right. */
+function avatarBadges(p: AvatarPlaygroundProps): PropValue {
+  const badges = AVATAR_CORNERS.filter(([key]) => p[key] !== "none").map(([key, corner]) => {
+    const badge = AVATAR_BADGE_TREE[p[key]] as Record<string, PropValue>;
+    return corner === "bottom-right" ? badge : { ...badge, corner };
+  });
+  return badges.length === 0 ? undefined : badges.length === 1 ? badges[0] : badges;
+}
+
 function AvatarPlayground({ version }: { version: string }) {
-  const tree = (p: { name: string; content: string; size: string; color: string }) =>
+  const tree = (p: AvatarPlaygroundProps) =>
     h("Avatar", {
       name: p.name,
       src: p.content === "photo" ? MOCK_PHOTO : undefined,
       icon: p.content === "icon" ? icon("Bank") : undefined,
       size: p.size === "md" ? undefined : p.size,
       color: p.color === "neutral" ? undefined : p.color,
+      badge: avatarBadges(p),
     });
   return (
     <Playground title="Avatar" controls={AVATAR_CONTROLS} code={(p) => toJsx(tree(p))}>

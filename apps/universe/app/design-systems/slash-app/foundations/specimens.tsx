@@ -5,7 +5,7 @@
 
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Bell, Check, CreditCard, GearSix, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
-import { icons, tokens, type SystemIcon, type Token } from "@slash-universe/slash-app/data";
+import { cryptoMarks, icons, markParts, tokens, type SystemIcon, type Token } from "@slash-universe/slash-app/data";
 import type { CSSProperties, ReactNode, SVGProps } from "react";
 import { Part } from "../../_review/review";
 import { Group } from "../../internal-app/foundations/specimens";
@@ -517,7 +517,30 @@ function SystemIconTile({ name, icon }: { name: string; icon: SystemIcon }) {
   );
 }
 
+/** A crypto mark at 24px in its brand colors and in one color, its name, and the name CryptoIcon takes. */
+function CryptoMarkTile({ name, label, svg, mono }: { name: string; label: string; svg: string; mono: string }) {
+  // Prefix the mark's ids, so its gradients don't collide with another tile's.
+  const draw = (source: string, form: string) => {
+    const { viewBox, markup } = markParts(source);
+    const scoped = markup.replace(/(id="|url\(#|href="#)([^")]+)/g, (_m, pre, id) => `${pre}${name}-${form}-${id}`);
+    return <svg width={24} height={24} viewBox={viewBox} fill="none" aria-hidden dangerouslySetInnerHTML={{ __html: scoped }} />;
+  };
+  return (
+    <div className="flex items-center gap-3 rounded-md bg-muted p-3">
+      <div className="flex items-center gap-2">
+        {draw(svg, "brand")}
+        <span className="text-secondary">{draw(mono, "mono")}</span>
+      </div>
+      <div className="flex min-w-0 flex-col">
+        <span className="text-body-14 truncate">{label}</span>
+        <code className="text-body-13 text-secondary">{name}</code>
+      </div>
+    </div>
+  );
+}
+
 function IconsSpecimen() {
+  const marks = Object.entries(cryptoMarks);
   const own = Object.entries(icons);
   return (
     <>
@@ -551,13 +574,31 @@ function IconsSpecimen() {
           <p className="text-body-14 text-secondary">None yet. Add an SVG to systems/slash-app/icons/ and run pnpm ds:build.</p>
         )}
       </Part>
+      <Part
+        id="crypto"
+        title="Crypto marks"
+        description={'Networks\' and tokens\' own marks, in their brand colors, from web3icons (@web3icons/core, MIT). Each comes in its brand colors and as one shape in currentColor, so it can take a system text color. Draw one with Crypto icon by its name, like <CryptoIcon name="base" /> or <CryptoIcon name="base" color="subtle" />. To add a mark, import it from @web3icons/core\'s branded set in the system\'s crypto-marks.ts.'}
+      >
+        {(["network", "token"] as const).map((kind) => (
+          <div key={kind} className="flex flex-col gap-2">
+            <h3 className="text-body-14 text-secondary">{kind === "network" ? "Networks" : "Tokens"}</h3>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2">
+              {marks
+                .filter(([, m]) => m.kind === kind)
+                .map(([name, m]) => (
+                  <CryptoMarkTile key={name} name={name} label={m.label} svg={m.svg} mono={m.mono} />
+                ))}
+            </div>
+          </div>
+        ))}
+      </Part>
     </>
   );
 }
 
 // ---- by foundation --------------------------------------------------------------------
 
-/** A foundation's tokens, as the parts of its page. Icons have no tokens (their sizes are on Sizes): their page shows the line and the system's own icons. */
+/** A foundation's tokens, as the parts of its page. Icons have no tokens (their sizes are on Sizes): their page shows the line, the system's own icons and the crypto marks. */
 export function FoundationTokens({ id }: { id: string }) {
   switch (id) {
     case "color":

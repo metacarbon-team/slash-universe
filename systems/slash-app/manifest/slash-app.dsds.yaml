@@ -176,6 +176,9 @@ refs:
   - href: ./components/counter.dsds.yaml
     rel: file
     role: component
+  - href: ./components/crypto-icon.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/separator.dsds.yaml
     rel: file
     role: component

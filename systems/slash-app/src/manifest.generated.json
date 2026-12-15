@@ -791,7 +791,7 @@
     },
     {
       "path": "manifest/components/avatar.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: avatar\n    name: Avatar\n    description: A person or a company, as a photo, initials or an icon, on a bordered rounded square. Avatar.Group overlaps a few and counts the rest.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Avatar in its UI kit, built from scratch on Base UI's Avatar, and the overlapping avatars with a\n          +N count in Slash's card groups table. Drift: one component takes `name`, `src` and `icon` in place of five\n          types; `name` is required, so every avatar has its initials and an accessible name, and a photo falls back to\n          them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra\n          small size stays a 20px square with 10px initials, a pixel under the smallest text style, so two letters clear its edges, where Slash's widens to 24px; the medium size has 6px corners, where Slash's has 8px; the input and 28px sizes\n          are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a\n          neutral edge on white, whatever the color; Avatar.Group is new as a component, with a halo around each avatar and\n          the count as one more avatar, read as \"and 4 more\". Slash draws people and companies alike, as rounded squares, so there is no round shape.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/avatar.tsx\n    imports:\n      - platform: react\n        code: import { Avatar } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square, with corners and a text style that grow with it.\n        values:\n          - id: md\n            description: 32px, 6px corners, body medium. The default, in rows and lists.\n          - id: xs\n            description: 20px, 4px corners, tiny medium at 10px with no letter spacing. In dense table cells and groups.\n          - id: sm\n            description: 24px, 6px corners, tiny medium. Beside body text, like an account switcher.\n          - id: lg\n            description: 40px, 8px corners, title regular.\n          - id: xl\n            description: 48px, title regular. A record's header, like a bill's panel.\n          - id: 2xl\n            description: 56px, h3 medium. A profile.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: The fill, edge and content color. A family marks a state, never who someone is.\n        values:\n          - id: neutral\n            description: The default. People, companies and things.\n          - id: accent\n            description: Slash's gold, for a brand moment.\n          - id: info\n            description: Information, or work in progress.\n          - id: success\n            description: Done or verified, like a matched receipt.\n          - id: warning\n            description: Needs attention, like a policy flag.\n          - id: danger\n            description: Failed or declined.\n      - kind: boolean\n        traitType: variant\n        id: initials\n        name: Initials\n        description: Without `src` or `icon`, the first letters of the first and last words of `name`, in capitals.\n      - kind: boolean\n        traitType: variant\n        id: image\n        name: Photo\n        description: With `src`, a photo or a logo, on white with a neutral edge. The initials show while it loads and if it fails.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: With `icon`, a Phosphor icon in place of the initials, sized by the avatar. For things, like an account or a bill.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Group\n        description: Avatar.Group overlaps its avatars by 2px at extra small and small, 4px at medium and 6px from large up, rings each with a 2px halo in the surface color so they stay apart, and sets their size.\n      - kind: boolean\n        traitType: variant\n        id: max\n        name: Max\n        description: With `max`, a group shows that many and counts the rest in one more avatar, like +4, the same size and neutral.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Content\n            items:\n              - { label: Initials, example: content }\n              - { label: Photo, example: content }\n              - { label: Icon, example: content }\n              - { label: \"Photo that fails, showing initials\", example: content }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n              - { label: xl, example: sizes }\n              - { label: 2xl, example: sizes }\n          - label: Colors\n            items:\n              - { label: neutral, example: colors }\n              - { label: accent, example: colors }\n              - { label: info, example: colors }\n              - { label: success, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n          - label: Group\n            items:\n              - { label: Group, example: group }\n              - { label: Max, example: group }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"A photo that fails to load shows the initials, or the icon\", example: content }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: tile\n            definition: \"A square with a 1px edge and corners that grow with its size. Neutral: `bg-neutral-normal-default`, `border-neutral-normal-default`; a color takes its subtle fill and normal edge.\"\n          - term: content\n            definition: \"Initials in the size's text style, `text-neutral-subtle-default` or the color's; a photo covering the tile, on `bg-surface-neutral`; or an icon at the size's icon size.\"\n          - term: group\n            definition: \"Avatar.Group: avatars overlapping by 2, 4 or 6px with their size, each ringed by a 2px halo in `--background-color-surface-neutral`, then the rest as one more neutral avatar of the same size with +N in place of initials.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: color-is-state\n            level: must-not\n            statement: Color an avatar to tell people or companies apart. Names do that; a color marks a state, like a policy flag.\n          - level: should\n            statement: Show the name beside an avatar, except in a group, where a tooltip or the row carries the names.\n          - level: should\n            statement: Use a company's logo as its photo when there is one, and its initials otherwise. Use an icon for things that aren't people or companies, like an account.\n          - level: should\n            statement: Keep a group to three or so, then a count, like in a card group's row of cardholders.\n          - level: should-not\n            statement: Mix sizes in one row or group.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Pass `name` every time; it's the accessible name and the initials. Add `src` for a photo or a logo, or `icon={Bank}` for a thing.\"\n          - level: must\n            refines:\n              - to: avatar#color-is-state\n            statement: \"Set `color` only from a state, like `color=\\\"warning\\\"` beside a policy flag; never from a person's or a company's id, and never with `className`.\"\n          - level: should\n            statement: \"For several, write `<Avatar.Group size=\\\"xs\\\" max={3} aria-label=\\\"Cardholders\\\">` around the avatars; leave their own sizes out.\"\n          - level: should\n            statement: Use mock photos only, like `/mock/avatar-photo.svg`.\n    uses:\n      - to: color.bg.neutral.normal.default\n      - to: color.border.neutral.normal.default\n      - to: color.content.neutral.subtle.default\n      - to: typography.tiny.medium\n      - to: typography.body.medium\n      - to: typography.caption.medium\n      - to: radius.md\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: avatar\n    name: Avatar\n    description: A person or a company, as a photo, initials or an icon, on a bordered rounded square. Avatar.Group overlaps a few and counts the rest.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Avatar in its UI kit, built from scratch on Base UI's Avatar, and the overlapping avatars with a\n          +N count in Slash's card groups table. Drift: one component takes `name`, `src` and `icon` in place of five\n          types; `name` is required, so every avatar has its initials and an accessible name, and a photo falls back to\n          them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra\n          small size stays a 20px square with 10px initials, a pixel under the smallest text style, so two letters clear its edges, where Slash's widens to 24px; the medium size has 6px corners, where Slash's has 8px; the input and 28px sizes\n          are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a\n          neutral edge on white, whatever the color, once it loads, and one that fails looks like any initials avatar; Avatar.Group is new as a component, with a halo around each avatar and\n          the count as one more avatar, read as \"and 4 more\". The badge's halo and its other corners are new. Slash draws people and companies alike, as rounded squares, so there is no round shape.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/avatar.tsx\n    imports:\n      - platform: react\n        code: import { Avatar } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A square, with corners and a text style that grow with it.\n        values:\n          - id: md\n            description: 32px, 6px corners, body medium. The default, in rows and lists.\n          - id: xs\n            description: 20px, 4px corners, tiny medium at 10px with no letter spacing. In dense table cells and groups.\n          - id: sm\n            description: 24px, 6px corners, tiny medium. Beside body text, like an account switcher.\n          - id: lg\n            description: 40px, 8px corners, title regular.\n          - id: xl\n            description: 48px, title regular. A record's header, like a bill's panel.\n          - id: 2xl\n            description: 56px, h3 medium. A profile.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: The fill, edge and content color. A family marks a state, never who someone is.\n        values:\n          - id: neutral\n            description: The default. People, companies and things.\n          - id: accent\n            description: Slash's gold, for a brand moment.\n          - id: info\n            description: Information, or work in progress.\n          - id: success\n            description: Done or verified, like a matched receipt.\n          - id: warning\n            description: Needs attention, like a policy flag.\n          - id: danger\n            description: Failed or declined.\n      - kind: boolean\n        traitType: variant\n        id: initials\n        name: Initials\n        description: Without `src` or `icon`, the first letters of the first and last words of `name`, in capitals.\n      - kind: boolean\n        traitType: variant\n        id: image\n        name: Photo\n        description: With `src`, a photo or a logo, on white with a neutral edge. The initials show while it loads and if it fails.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: With `icon`, a Phosphor icon in place of the initials, sized by the avatar. For things, like an account or a bill.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Group\n        description: Avatar.Group overlaps its avatars by 2px at extra small and small, 4px at medium and 6px from large up, rings each with a 2px halo in the surface color so they stay apart, and sets their size.\n      - kind: boolean\n        traitType: variant\n        id: max\n        name: Max\n        description: With `max`, a group shows that many and counts the rest in one more avatar, like +4, the same size and neutral.\n      - kind: boolean\n        traitType: variant\n        id: badge\n        name: Badge\n        description: >-\n          With `badge`, a circle on a corner, past it by 4 to 6px, with a 2px halo in the surface color: a Phosphor icon on\n          a solid color, like a red arrow down for money out, or a crypto network's mark, like Base under a USDC avatar.\n          Bottom right by default; in a list they take the corners in order, bottom right, top right, bottom left, top\n          left, unless one names its own. Their meanings are read after the name.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Content\n            items:\n              - { label: Initials, example: content }\n              - { label: Photo, example: content }\n              - { label: Icon, example: content }\n              - { label: \"Photo that fails, showing initials\", example: content }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n              - { label: xl, example: sizes }\n              - { label: 2xl, example: sizes }\n          - label: Colors\n            items:\n              - { label: neutral, example: colors }\n              - { label: accent, example: colors }\n              - { label: info, example: colors }\n              - { label: success, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n          - label: Group\n            items:\n              - { label: Group, example: group }\n              - { label: Max, example: group }\n          - label: Badge\n            items:\n              - { label: Badge, example: badge }\n              - { label: Direction, example: badge }\n              - { label: Crypto network, example: badge }\n              - { label: Sizes, example: badge }\n              - { label: Corners, example: badge-corners }\n              - { label: Several at once, example: badge-corners }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"A photo that fails to load shows the initials, or the icon\", example: content }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: tile\n            definition: \"A square with a 1px edge and corners that grow with its size. Neutral: `bg-neutral-normal-default`, `border-neutral-normal-default`; a color takes its subtle fill and normal edge.\"\n          - term: content\n            definition: \"Initials in the size's text style, `text-neutral-subtle-default` or the color's; a photo covering the tile, on `bg-surface-neutral`; or an icon at the size's icon size.\"\n          - term: group\n            definition: \"Avatar.Group: avatars overlapping by 2, 4 or 6px with their size, each ringed by a 2px halo in `--background-color-surface-neutral`, then the rest as one more neutral avatar of the same size with +N in place of initials.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: color-is-state\n            level: must-not\n            statement: Color an avatar to tell people or companies apart. Names do that; a color marks a state, like a policy flag.\n          - level: should\n            statement: Show the name beside an avatar, except in a group, where a tooltip or the row carries the names.\n          - level: should\n            statement: Use a company's logo as its photo when there is one, and its initials otherwise. Use an icon for things that aren't people or companies, like an account.\n          - level: should\n            statement: Keep a group to three or so, then a count, like in a card group's row of cardholders.\n          - level: should-not\n            statement: Mix sizes in one row or group.\n          - id: one-badge\n            level: should\n            statement: >-\n              Use one badge. Add a second only when it says something else, like the network beside money out, and almost\n              never more than two.\n          - id: corner-order\n            level: should\n            statement: >-\n              Put the badge that matters most on the bottom right, then use the top right, the bottom left and the top left,\n              in that order.\n          - id: badge-means-one-thing\n            level: should\n            statement: >-\n              Give a badge one meaning per list: money in and out in a list of transactions, the network in a list of crypto\n              payments. Use danger for money out and success for money in.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            statement: \"Pass `name` every time; it's the accessible name and the initials. Add `src` for a photo or a logo, or `icon={Bank}` for a thing.\"\n          - level: must\n            refines:\n              - to: avatar#color-is-state\n            statement: \"Set `color` only from a state, like `color=\\\"warning\\\"` beside a policy flag; never from a person's or a company's id, and never with `className`.\"\n          - level: should\n            statement: \"For several, write `<Avatar.Group size=\\\"xs\\\" max={3} aria-label=\\\"Cardholders\\\">` around the avatars; leave their own sizes out.\"\n          - level: should\n            statement: Use mock photos only, like `/mock/avatar-photo.svg`.\n          - level: should\n            refines:\n              - to: avatar#badge-means-one-thing\n              - to: avatar#one-badge\n              - to: avatar#corner-order\n            statement: \"Write `badge={{ icon: ArrowDown, color: \\\"danger\\\", label: \\\"Money out\\\" }}` for a direction, and `badge={{ crypto: \\\"base\\\" }}` for a network. For a second, pass a list, most important first, and leave `corner` out so they take the corners in order.\"\n    uses:\n      - to: color.bg.neutral.normal.default\n      - to: color.border.neutral.normal.default\n      - to: color.content.neutral.subtle.default\n      - to: typography.tiny.medium\n      - to: typography.body.medium\n      - to: typography.caption.medium\n      - to: radius.md\n      - to: crypto-icon\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -813,7 +813,7 @@
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows Slash's Avatar in its UI kit, built from scratch on Base UI's Avatar, and the overlapping avatars with a +N count in Slash's card groups table. Drift: one component takes `name`, `src` and `icon` in place of five types; `name` is required, so every avatar has its initials and an accessible name, and a photo falls back to them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra small size stays a 20px square with 10px initials, a pixel under the smallest text style, so two letters clear its edges, where Slash's widens to 24px; the medium size has 6px corners, where Slash's has 8px; the input and 28px sizes are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a neutral edge on white, whatever the color; Avatar.Group is new as a component, with a halo around each avatar and the count as one more avatar, read as \"and 4 more\". Slash draws people and companies alike, as rounded squares, so there is no round shape."
+                "note": "Follows Slash's Avatar in its UI kit, built from scratch on Base UI's Avatar, and the overlapping avatars with a +N count in Slash's card groups table. Drift: one component takes `name`, `src` and `icon` in place of five types; `name` is required, so every avatar has its initials and an accessible name, and a photo falls back to them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra small size stays a 20px square with 10px initials, a pixel under the smallest text style, so two letters clear its edges, where Slash's widens to 24px; the medium size has 6px corners, where Slash's has 8px; the input and 28px sizes are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a neutral edge on white, whatever the color, once it loads, and one that fails looks like any initials avatar; Avatar.Group is new as a component, with a halo around each avatar and the count as one more avatar, read as \"and 4 more\". The badge's halo and its other corners are new. Slash draws people and companies alike, as rounded squares, so there is no round shape."
               }
             },
             "sourceFiles": [
@@ -930,6 +930,13 @@
                 "id": "max",
                 "name": "Max",
                 "description": "With `max`, a group shows that many and counts the rest in one more avatar, like +4, the same size and neutral."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "badge",
+                "name": "Badge",
+                "description": "With `badge`, a circle on a corner, past it by 4 to 6px, with a 2px halo in the surface color: a Phosphor icon on a solid color, like a red arrow down for money out, or a crypto network's mark, like Base under a USDC avatar. Bottom right by default; in a list they take the corners in order, bottom right, top right, bottom left, top left, unless one names its own. Their meanings are read after the name."
               }
             ],
             "sections": [
@@ -1031,6 +1038,35 @@
                     ]
                   },
                   {
+                    "label": "Badge",
+                    "items": [
+                      {
+                        "label": "Badge",
+                        "example": "badge"
+                      },
+                      {
+                        "label": "Direction",
+                        "example": "badge"
+                      },
+                      {
+                        "label": "Crypto network",
+                        "example": "badge"
+                      },
+                      {
+                        "label": "Sizes",
+                        "example": "badge"
+                      },
+                      {
+                        "label": "Corners",
+                        "example": "badge-corners"
+                      },
+                      {
+                        "label": "Several at once",
+                        "example": "badge-corners"
+                      }
+                    ]
+                  },
+                  {
                     "label": "Keyboard",
                     "items": [
                       {
@@ -1095,6 +1131,21 @@
                   {
                     "level": "should-not",
                     "statement": "Mix sizes in one row or group."
+                  },
+                  {
+                    "id": "one-badge",
+                    "level": "should",
+                    "statement": "Use one badge. Add a second only when it says something else, like the network beside money out, and almost never more than two."
+                  },
+                  {
+                    "id": "corner-order",
+                    "level": "should",
+                    "statement": "Put the badge that matters most on the bottom right, then use the top right, the bottom left and the top left, in that order."
+                  },
+                  {
+                    "id": "badge-means-one-thing",
+                    "level": "should",
+                    "statement": "Give a badge one meaning per list: money in and out in a list of transactions, the network in a list of crypto payments. Use danger for money out and success for money in."
                   }
                 ]
               },
@@ -1123,6 +1174,21 @@
                   {
                     "level": "should",
                     "statement": "Use mock photos only, like `/mock/avatar-photo.svg`."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "avatar#badge-means-one-thing"
+                      },
+                      {
+                        "to": "avatar#one-badge"
+                      },
+                      {
+                        "to": "avatar#corner-order"
+                      }
+                    ],
+                    "statement": "Write `badge={{ icon: ArrowDown, color: \"danger\", label: \"Money out\" }}` for a direction, and `badge={{ crypto: \"base\" }}` for a network. For a second, pass a list, most important first, and leave `corner` out so they take the corners in order."
                   }
                 ]
               }
@@ -1148,6 +1214,9 @@
               },
               {
                 "to": "radius.md"
+              },
+              {
+                "to": "crypto-icon"
               }
             ]
           }
@@ -3922,6 +3991,518 @@
             "alternatives": [
               {
                 "to": "badge"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/crypto-icon.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: crypto-icon\n    name: Crypto icon\n    description: A crypto network's or a token's own mark, in its brand colors, like Ethereum, Base or USDC. Beside a wallet's network, an amount's token, or in an avatar's badge.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the network and token marks in Slash's crypto send money flow, where a 16px mark sits beside a wallet's\n          network and an amount's token. The marks are @web3icons/core's branded set (MIT), a dependency, in place of Slash's own\n          logotypes; so Ethereum is in color where Slash's is gray. Drift: one component for networks and tokens, with a color prop that draws a mark's mono shape in a system color; the\n          sixteen networks Slash's logotypes cover, and eight tokens, its stablecoins and the networks' own coins.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/crypto-icon.tsx\n    imports:\n      - platform: react\n        code: import { CryptoIcon } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: name\n        name: Name\n        description: Which mark.\n        values:\n          - id: ethereum\n            description: Ethereum, a network.\n          - id: base\n            description: Base, a network.\n          - id: arbitrum\n            description: Arbitrum One, a network.\n          - id: polygon\n            description: Polygon, a network.\n          - id: solana\n            description: Solana, a network.\n          - id: optimism\n            description: Optimism, a network.\n          - id: avalanche\n            description: Avalanche, a network.\n          - id: tron\n            description: Tron, a network.\n          - id: stellar\n            description: Stellar, a network.\n          - id: aptos\n            description: Aptos, a network.\n          - id: sui\n            description: Sui, a network.\n          - id: celo\n            description: Celo, a network.\n          - id: hyperevm\n            description: HyperEVM, a network.\n          - id: plasma\n            description: Plasma, a network.\n          - id: tempo\n            description: Tempo, a network.\n          - id: bitcoin\n            description: Bitcoin, a network.\n          - id: usdc\n            description: USDC, a stablecoin.\n          - id: usdt\n            description: USDT, a stablecoin.\n          - id: eurc\n            description: EURC, a stablecoin.\n          - id: pyusd\n            description: PYUSD, a stablecoin.\n          - id: dai\n            description: DAI, a stablecoin.\n          - id: eth\n            description: ETH, Ethereum's coin.\n          - id: btc\n            description: BTC, Bitcoin's coin.\n          - id: sol\n            description: SOL, Solana's coin.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: The mark's own colors, or its one-color shape in a system text color.\n        values:\n          - id: brand\n            description: The default. The network's or token's own colors, where it's named, like a network menu.\n          - id: current\n            description: The text color around it, like inside a button or a selected row.\n          - id: neutral\n            description: Prominent neutral text, for a mark that sits with the content.\n          - id: subtle\n            description: Subtle neutral text, for a quiet mark, like in a table's meta or a disabled row.\n          - id: accent\n            description: Slash's gold, prominent.\n          - id: info\n            description: Info, prominent.\n          - id: success\n            description: Success, prominent.\n          - id: warning\n            description: Warning, prominent.\n          - id: danger\n            description: Danger, prominent.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The icon scale.\n        values:\n          - id: md\n            description: 16px. The default, beside body text, like a menu item or a field.\n          - id: xs\n            description: 12px. Beside caption text.\n          - id: sm\n            description: 14px.\n          - id: lg\n            description: 20px.\n          - id: xl\n            description: 24px.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Networks\n            items:\n              - { label: ethereum, example: marks }\n              - { label: base, example: marks }\n              - { label: arbitrum, example: marks }\n              - { label: polygon, example: marks }\n              - { label: solana, example: marks }\n              - { label: optimism, example: marks }\n              - { label: avalanche, example: marks }\n              - { label: tron, example: marks }\n              - { label: stellar, example: marks }\n              - { label: aptos, example: marks }\n              - { label: sui, example: marks }\n              - { label: celo, example: marks }\n              - { label: hyperevm, example: marks }\n              - { label: plasma, example: marks }\n              - { label: tempo, example: marks }\n              - { label: bitcoin, example: marks }\n          - label: Tokens\n            items:\n              - { label: usdc, example: marks }\n              - { label: usdt, example: marks }\n              - { label: eurc, example: marks }\n              - { label: pyusd, example: marks }\n              - { label: dai, example: marks }\n              - { label: eth, example: marks }\n              - { label: btc, example: marks }\n              - { label: sol, example: marks }\n          - label: Colors\n            items:\n              - { label: brand, example: colors }\n              - { label: current, example: colors }\n              - { label: neutral, example: colors }\n              - { label: subtle, example: colors }\n              - { label: accent, example: colors }\n              - { label: info, example: colors }\n              - { label: success, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n          - label: Sizes\n            items:\n              - { label: xs, example: sizes }\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n              - { label: xl, example: sizes }\n          - label: In context\n            items:\n              - { label: Beside a network's name, example: in-context }\n              - { label: Beside an amount's token, example: in-context }\n              - { label: \"In an avatar's badge\", example: in-context }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: mark\n            definition: \"The network's or token's logo on a 24px grid, in its own colors whatever the theme, scaled to the icon size.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: name-beside\n            level: must\n            statement: Show the network's or token's name beside its mark, except in an avatar's badge, where the avatar's label says it.\n          - level: should\n            statement: Use the mark at the size of the icons around it, 16px beside body text.\n          - id: brand-by-default\n            level: should\n            statement: >-\n              Keep a mark's brand colors where it names a network or a token, like a network menu or an amount's token. Use a\n              system color where a row of marks would be loud, like a dense table, or where the mark takes a state.\n          - level: should-not\n            statement: Recolor a mark with anything but its color prop, or draw a network that isn't in the set with another icon.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: crypto-icon#name-beside\n            statement: \"Write `<CryptoIcon name=\\\"base\\\" />` before the text `Base`; it's hidden from screen readers. Pass `label` only when no text names it.\"\n          - level: should\n            statement: \"On an avatar, write `badge={{ crypto: \\\"base\\\" }}` in place of a CryptoIcon.\"\n          - level: should\n            refines:\n              - to: crypto-icon#brand-by-default\n            statement: \"Leave `color` out for the brand colors. Write `color=\\\"subtle\\\"` for a quiet mark, and `color=\\\"current\\\"` inside a button or a selected row.\"\n    alternatives:\n      - to: avatar\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "crypto-icon",
+            "name": "Crypto icon",
+            "description": "A crypto network's or a token's own mark, in its brand colors, like Ethereum, Base or USDC. Beside a wallet's network, an amount's token, or in an avatar's badge.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows the network and token marks in Slash's crypto send money flow, where a 16px mark sits beside a wallet's network and an amount's token. The marks are @web3icons/core's branded set (MIT), a dependency, in place of Slash's own logotypes; so Ethereum is in color where Slash's is gray. Drift: one component for networks and tokens, with a color prop that draws a mark's mono shape in a system color; the sixteen networks Slash's logotypes cover, and eight tokens, its stablecoins and the networks' own coins."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/crypto-icon.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { CryptoIcon } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "name",
+                "name": "Name",
+                "description": "Which mark.",
+                "values": [
+                  {
+                    "id": "ethereum",
+                    "description": "Ethereum, a network."
+                  },
+                  {
+                    "id": "base",
+                    "description": "Base, a network."
+                  },
+                  {
+                    "id": "arbitrum",
+                    "description": "Arbitrum One, a network."
+                  },
+                  {
+                    "id": "polygon",
+                    "description": "Polygon, a network."
+                  },
+                  {
+                    "id": "solana",
+                    "description": "Solana, a network."
+                  },
+                  {
+                    "id": "optimism",
+                    "description": "Optimism, a network."
+                  },
+                  {
+                    "id": "avalanche",
+                    "description": "Avalanche, a network."
+                  },
+                  {
+                    "id": "tron",
+                    "description": "Tron, a network."
+                  },
+                  {
+                    "id": "stellar",
+                    "description": "Stellar, a network."
+                  },
+                  {
+                    "id": "aptos",
+                    "description": "Aptos, a network."
+                  },
+                  {
+                    "id": "sui",
+                    "description": "Sui, a network."
+                  },
+                  {
+                    "id": "celo",
+                    "description": "Celo, a network."
+                  },
+                  {
+                    "id": "hyperevm",
+                    "description": "HyperEVM, a network."
+                  },
+                  {
+                    "id": "plasma",
+                    "description": "Plasma, a network."
+                  },
+                  {
+                    "id": "tempo",
+                    "description": "Tempo, a network."
+                  },
+                  {
+                    "id": "bitcoin",
+                    "description": "Bitcoin, a network."
+                  },
+                  {
+                    "id": "usdc",
+                    "description": "USDC, a stablecoin."
+                  },
+                  {
+                    "id": "usdt",
+                    "description": "USDT, a stablecoin."
+                  },
+                  {
+                    "id": "eurc",
+                    "description": "EURC, a stablecoin."
+                  },
+                  {
+                    "id": "pyusd",
+                    "description": "PYUSD, a stablecoin."
+                  },
+                  {
+                    "id": "dai",
+                    "description": "DAI, a stablecoin."
+                  },
+                  {
+                    "id": "eth",
+                    "description": "ETH, Ethereum's coin."
+                  },
+                  {
+                    "id": "btc",
+                    "description": "BTC, Bitcoin's coin."
+                  },
+                  {
+                    "id": "sol",
+                    "description": "SOL, Solana's coin."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "color",
+                "name": "Color",
+                "description": "The mark's own colors, or its one-color shape in a system text color.",
+                "values": [
+                  {
+                    "id": "brand",
+                    "description": "The default. The network's or token's own colors, where it's named, like a network menu."
+                  },
+                  {
+                    "id": "current",
+                    "description": "The text color around it, like inside a button or a selected row."
+                  },
+                  {
+                    "id": "neutral",
+                    "description": "Prominent neutral text, for a mark that sits with the content."
+                  },
+                  {
+                    "id": "subtle",
+                    "description": "Subtle neutral text, for a quiet mark, like in a table's meta or a disabled row."
+                  },
+                  {
+                    "id": "accent",
+                    "description": "Slash's gold, prominent."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Info, prominent."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Success, prominent."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "Warning, prominent."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "Danger, prominent."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "The icon scale.",
+                "values": [
+                  {
+                    "id": "md",
+                    "description": "16px. The default, beside body text, like a menu item or a field."
+                  },
+                  {
+                    "id": "xs",
+                    "description": "12px. Beside caption text."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "14px."
+                  },
+                  {
+                    "id": "lg",
+                    "description": "20px."
+                  },
+                  {
+                    "id": "xl",
+                    "description": "24px."
+                  }
+                ]
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Networks",
+                    "items": [
+                      {
+                        "label": "ethereum",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "base",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "arbitrum",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "polygon",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "solana",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "optimism",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "avalanche",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "tron",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "stellar",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "aptos",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "sui",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "celo",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "hyperevm",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "plasma",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "tempo",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "bitcoin",
+                        "example": "marks"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Tokens",
+                    "items": [
+                      {
+                        "label": "usdc",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "usdt",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "eurc",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "pyusd",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "dai",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "eth",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "btc",
+                        "example": "marks"
+                      },
+                      {
+                        "label": "sol",
+                        "example": "marks"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Colors",
+                    "items": [
+                      {
+                        "label": "brand",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "current",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "neutral",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "subtle",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "accent",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "info",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "success",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "colors"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Sizes",
+                    "items": [
+                      {
+                        "label": "xs",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "xl",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "In context",
+                    "items": [
+                      {
+                        "label": "Beside a network's name",
+                        "example": "in-context"
+                      },
+                      {
+                        "label": "Beside an amount's token",
+                        "example": "in-context"
+                      },
+                      {
+                        "label": "In an avatar's badge",
+                        "example": "in-context"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it doesn't take focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "mark",
+                    "definition": "The network's or token's logo on a 24px grid, in its own colors whatever the theme, scaled to the icon size."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "name-beside",
+                    "level": "must",
+                    "statement": "Show the network's or token's name beside its mark, except in an avatar's badge, where the avatar's label says it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use the mark at the size of the icons around it, 16px beside body text."
+                  },
+                  {
+                    "id": "brand-by-default",
+                    "level": "should",
+                    "statement": "Keep a mark's brand colors where it names a network or a token, like a network menu or an amount's token. Use a system color where a row of marks would be loud, like a dense table, or where the mark takes a state."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Recolor a mark with anything but its color prop, or draw a network that isn't in the set with another icon."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "crypto-icon#name-beside"
+                      }
+                    ],
+                    "statement": "Write `<CryptoIcon name=\"base\" />` before the text `Base`; it's hidden from screen readers. Pass `label` only when no text names it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "On an avatar, write `badge={{ crypto: \"base\" }}` in place of a CryptoIcon."
+                  },
+                  {
+                    "level": "should",
+                    "refines": [
+                      {
+                        "to": "crypto-icon#brand-by-default"
+                      }
+                    ],
+                    "statement": "Leave `color` out for the brand colors. Write `color=\"subtle\"` for a quiet mark, and `color=\"current\"` inside a button or a selected row."
+                  }
+                ]
+              }
+            ],
+            "alternatives": [
+              {
+                "to": "avatar"
               }
             ]
           }
@@ -24347,7 +24928,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -24635,6 +25216,11 @@
           },
           {
             "href": "./components/counter.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/crypto-icon.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

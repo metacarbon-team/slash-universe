@@ -63,7 +63,8 @@ export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } f
 export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
 export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
-export { Avatar, avatarGroupStyles, avatarStyles, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
+export { Avatar, avatarBadgeStyles, avatarGroupStyles, avatarStyles, type AvatarBadge, type AvatarBadgeCorner, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
+export { CRYPTO_ICON_NAMES, CryptoIcon, cryptoIconStyles, type CryptoIconName, type CryptoIconProps } from "./components/crypto-icon";
 export { ProgressBar, progressBarStyles, type ProgressBarRootProps, type ProgressBarValueProps } from "./components/progress-bar";
 export { ProgressCircle, progressCircleStyles, type ProgressCircleProps } from "./components/progress-circle";
 export { DescriptionList, descriptionListStyles, type DescriptionListCopyProps, type DescriptionListRootProps } from "./components/description-list";

@@ -106,11 +106,12 @@ parent.postMessage({ source: "system", type: "ready" }, "*");
 `;
 }
 
-/** The frame's own layout: things in a row, 24px apart, wrapping, in the middle, captions along the bottom. */
+/** The frame's own layout: things in a row, 24px apart, wrapping, in the middle, captions along the bottom. 8px around
+ * the row leaves room for what sticks out of a thing, like an avatar's top badge with its halo. */
 export const SYSTEM_FRAME_CSS = `
   html, body { margin: 0; background: transparent !important; }
   body { overflow: hidden; }
-  #root.row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 24px; padding: 4px; }
+  #root.row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 24px; padding: 8px; }
   #root.fill { display: block; padding: 0; }
   figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
   figure > .thing { display: flex; flex: 1; align-items: center; justify-content: center; align-self: stretch; }

@@ -1,0 +1,224 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: crypto-icon
+    name: Crypto icon
+    description: A crypto network's or a token's own mark, in its brand colors, like Ethereum, Base or USDC. Beside a wallet's network, an amount's token, or in an avatar's badge.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the network and token marks in Slash's crypto send money flow, where a 16px mark sits beside a wallet's
+          network and an amount's token. The marks are @web3icons/core's branded set (MIT), a dependency, in place of Slash's own
+          logotypes; so Ethereum is in color where Slash's is gray. Drift: one component for networks and tokens, with a color prop that draws a mark's mono shape in a system color; the
+          sixteen networks Slash's logotypes cover, and eight tokens, its stablecoins and the networks' own coins.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/crypto-icon.tsx
+    imports:
+      - platform: react
+        code: import { CryptoIcon } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: name
+        name: Name
+        description: Which mark.
+        values:
+          - id: ethereum
+            description: Ethereum, a network.
+          - id: base
+            description: Base, a network.
+          - id: arbitrum
+            description: Arbitrum One, a network.
+          - id: polygon
+            description: Polygon, a network.
+          - id: solana
+            description: Solana, a network.
+          - id: optimism
+            description: Optimism, a network.
+          - id: avalanche
+            description: Avalanche, a network.
+          - id: tron
+            description: Tron, a network.
+          - id: stellar
+            description: Stellar, a network.
+          - id: aptos
+            description: Aptos, a network.
+          - id: sui
+            description: Sui, a network.
+          - id: celo
+            description: Celo, a network.
+          - id: hyperevm
+            description: HyperEVM, a network.
+          - id: plasma
+            description: Plasma, a network.
+          - id: tempo
+            description: Tempo, a network.
+          - id: bitcoin
+            description: Bitcoin, a network.
+          - id: usdc
+            description: USDC, a stablecoin.
+          - id: usdt
+            description: USDT, a stablecoin.
+          - id: eurc
+            description: EURC, a stablecoin.
+          - id: pyusd
+            description: PYUSD, a stablecoin.
+          - id: dai
+            description: DAI, a stablecoin.
+          - id: eth
+            description: ETH, Ethereum's coin.
+          - id: btc
+            description: BTC, Bitcoin's coin.
+          - id: sol
+            description: SOL, Solana's coin.
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: The mark's own colors, or its one-color shape in a system text color.
+        values:
+          - id: brand
+            description: The default. The network's or token's own colors, where it's named, like a network menu.
+          - id: current
+            description: The text color around it, like inside a button or a selected row.
+          - id: neutral
+            description: Prominent neutral text, for a mark that sits with the content.
+          - id: subtle
+            description: Subtle neutral text, for a quiet mark, like in a table's meta or a disabled row.
+          - id: accent
+            description: Slash's gold, prominent.
+          - id: info
+            description: Info, prominent.
+          - id: success
+            description: Success, prominent.
+          - id: warning
+            description: Warning, prominent.
+          - id: danger
+            description: Danger, prominent.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The icon scale.
+        values:
+          - id: md
+            description: 16px. The default, beside body text, like a menu item or a field.
+          - id: xs
+            description: 12px. Beside caption text.
+          - id: sm
+            description: 14px.
+          - id: lg
+            description: 20px.
+          - id: xl
+            description: 24px.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Networks
+            items:
+              - { label: ethereum, example: marks }
+              - { label: base, example: marks }
+              - { label: arbitrum, example: marks }
+              - { label: polygon, example: marks }
+              - { label: solana, example: marks }
+              - { label: optimism, example: marks }
+              - { label: avalanche, example: marks }
+              - { label: tron, example: marks }
+              - { label: stellar, example: marks }
+              - { label: aptos, example: marks }
+              - { label: sui, example: marks }
+              - { label: celo, example: marks }
+              - { label: hyperevm, example: marks }
+              - { label: plasma, example: marks }
+              - { label: tempo, example: marks }
+              - { label: bitcoin, example: marks }
+          - label: Tokens
+            items:
+              - { label: usdc, example: marks }
+              - { label: usdt, example: marks }
+              - { label: eurc, example: marks }
+              - { label: pyusd, example: marks }
+              - { label: dai, example: marks }
+              - { label: eth, example: marks }
+              - { label: btc, example: marks }
+              - { label: sol, example: marks }
+          - label: Colors
+            items:
+              - { label: brand, example: colors }
+              - { label: current, example: colors }
+              - { label: neutral, example: colors }
+              - { label: subtle, example: colors }
+              - { label: accent, example: colors }
+              - { label: info, example: colors }
+              - { label: success, example: colors }
+              - { label: warning, example: colors }
+              - { label: danger, example: colors }
+          - label: Sizes
+            items:
+              - { label: xs, example: sizes }
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+              - { label: xl, example: sizes }
+          - label: In context
+            items:
+              - { label: Beside a network's name, example: in-context }
+              - { label: Beside an amount's token, example: in-context }
+              - { label: "In an avatar's badge", example: in-context }
+          - label: Keyboard
+            items:
+              - { label: "None; it doesn't take focus", none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: mark
+            definition: "The network's or token's logo on a 24px grid, in its own colors whatever the theme, scaled to the icon size."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: name-beside
+            level: must
+            statement: Show the network's or token's name beside its mark, except in an avatar's badge, where the avatar's label says it.
+          - level: should
+            statement: Use the mark at the size of the icons around it, 16px beside body text.
+          - id: brand-by-default
+            level: should
+            statement: >-
+              Keep a mark's brand colors where it names a network or a token, like a network menu or an amount's token. Use a
+              system color where a row of marks would be loud, like a dense table, or where the mark takes a state.
+          - level: should-not
+            statement: Recolor a mark with anything but its color prop, or draw a network that isn't in the set with another icon.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: crypto-icon#name-beside
+            statement: "Write `<CryptoIcon name=\"base\" />` before the text `Base`; it's hidden from screen readers. Pass `label` only when no text names it."
+          - level: should
+            statement: "On an avatar, write `badge={{ crypto: \"base\" }}` in place of a CryptoIcon."
+          - level: should
+            refines:
+              - to: crypto-icon#brand-by-default
+            statement: "Leave `color` out for the brand colors. Write `color=\"subtle\"` for a quiet mark, and `color=\"current\"` inside a button or a selected row."
+    alternatives:
+      - to: avatar

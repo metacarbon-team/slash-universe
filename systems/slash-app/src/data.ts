@@ -7,6 +7,9 @@ import iconsJson from "./icons.generated.json";
 import manifestJson from "./manifest.generated.json";
 import tokensJson from "./tokens.generated.json";
 
+/** The crypto marks Crypto icon draws, as SVG strings, for the Icons page. */
+export { CRYPTO_MARKS as cryptoMarks, markParts } from "./components/crypto-marks";
+
 export type Token = {
   id: string;
   type: string;
