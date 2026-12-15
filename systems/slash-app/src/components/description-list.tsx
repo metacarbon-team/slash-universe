@@ -64,8 +64,8 @@ export const descriptionListStyles = tv({
     sectionTitle: "pb-1 typography-body-semibold text-neutral-prominent-default",
     more: "min-w-0",
     moreContent: ["min-w-0", ...edges.slice(1)],
-    // A small ghost button, pulled out by its padding so its text lines up with the labels.
-    moreToggle: "w-fit -ms-1.5",
+    // A medium ghost button, pulled out by its padding so its text lines up with the labels.
+    moreToggle: "w-fit -ms-2",
     slot: "min-w-0",
   },
   variants: {
@@ -101,7 +101,7 @@ export const descriptionListStyles = tv({
       false: { content: "wrap-anywhere" },
     },
   },
-  compoundVariants: [{ layout: "row", align: "end", class: { value: "justify-end text-right", moreToggle: "col-start-2 ms-0 -me-1.5 justify-self-end" } }],
+  compoundVariants: [{ layout: "row", align: "end", class: { value: "justify-end text-right", moreToggle: "col-start-2 ms-0 -me-2 justify-self-end" } }],
   defaultVariants: { layout: "row", align: "start", dividers: false, truncate: false },
 });
 
@@ -204,8 +204,8 @@ function More({ children, showLabel = "Show more", hideLabel = "Show less", defa
       <div id={id} hidden={!open} className={s.moreContent()}>
         {children}
       </div>
-      <div className="col-span-2 grid grid-cols-subgrid pt-2">
-        <Button variant="ghost-neutral" size="sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className={s.moreToggle()}>
+      <div className="col-span-2 grid grid-cols-subgrid pt-1.5">
+        <Button variant="ghost-neutral" size="md" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className={s.moreToggle()}>
           {open ? hideLabel : showLabel}
           <Button.Icon icon={CaretDown} className={`transition-transform duration-100 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
         </Button>

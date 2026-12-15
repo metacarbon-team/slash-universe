@@ -148,7 +148,7 @@ entries:
           - term: section
             definition: "DescriptionList.Section: a group, its title in body semibold, prominent, 4px above its first item."
           - term: more
-            definition: "DescriptionList.More: the hidden items, then a small ghost neutral Button with a caret that turns over, 8px under the list, its text in line with the labels, or under the values when they're at the end."
+            definition: "DescriptionList.More: the hidden items, then a medium ghost neutral Button with a caret that turns over, 6px under the list, its text in line with the labels, or under the values when they're at the end."
           - term: slot
             definition: "DescriptionList.Slot: a row the full width, with the item's spacing and divider."
       - kind: guidelines
