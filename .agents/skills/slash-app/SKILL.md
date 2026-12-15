@@ -128,7 +128,7 @@ navigation  Tabs.Root (size md · sm · content; indicator default · bold; valu
             inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root
             AppShell.Root (sidebar, collapsed, defaultCollapsed) / Page (scroll page · inside): every full
             screen; PageHeader.Root first in the Page
-overlay     Drawer.Root (placement right · left; open) / Trigger / Popup / XClose / Card /
+overlay     Drawer.Root (placement right · left · bottom · full; open) / Trigger / Popup / XClose / Card /
             Header / Title / Description / Body / Footer / Close; a side panel for one record
             Dialog.Root (alert; open) / Trigger / Popup (size md 512 · sm 352 · lg 800; color default · danger) /
             Header / Title / Description / Body / Footer / Close; a short task in the middle; alert, and

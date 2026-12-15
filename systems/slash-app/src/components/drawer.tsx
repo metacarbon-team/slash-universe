@@ -2,7 +2,9 @@
 
 // Drawer: Slash's side panel, over the page, like a request's details beside a list. A 400px
 // card that slides in from the right (or the left) over a blurred blanket, with a header, a body
-// that scrolls, and a footer of actions. For a short task in the middle of the page, use Dialog.
+// that scrolls, and a footer of actions. From the bottom it's a sheet as tall as its content; full,
+// it covers the window 64px down from the top, for a flow like sending money. For a short task in the
+// middle of the page, use Dialog.
 //
 //   <Drawer.Root open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>
 //     <Drawer.Popup>
@@ -33,24 +35,46 @@ export const drawerStyles = tv({
       "transition-opacity duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0",
     ],
     container: [
-      "fixed top-0 bottom-0 z-50 my-2 flex items-start gap-2 outline-none",
+      "fixed z-50 flex gap-2 outline-none",
       "transition-[opacity,translate] duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-opacity",
     ],
-    content: "flex h-full w-100 max-w-[calc(100vw-4rem)] flex-col overflow-auto rounded-xl border border-neutral-normal-default bg-neutral-subtle-default shadow-lg outline-none",
-    header: "flex flex-col gap-0.5 border-b border-neutral-normal-default bg-gradient-dots-subtle-top px-3 py-4",
+    content:
+      "group/drawer flex h-full w-100 max-w-[calc(100vw-4rem)] flex-col overflow-auto rounded-xl border border-neutral-normal-default bg-surface-neutral shadow-lg outline-none",
+    // Plain white; dots puts Slash's dotted gradient behind it, for a transaction's or a card's panel.
+    // Without dividers, no rule and the parts sit 16px apart.
+    header:
+      "flex flex-col gap-0.5 border-b border-neutral-normal-default bg-surface-neutral px-3 py-4 group-data-[dividers=false]/drawer:border-b-0 group-data-[dividers=false]/drawer:pb-0",
     title: "typography-title-semibold text-neutral-prominent-default",
     description: "typography-caption-regular text-neutral-normal-default",
     body: "flex-1 px-3 py-4",
-    footer: "flex justify-end gap-2 border-t border-neutral-normal-default bg-neutral-subtle-default px-3 py-3",
+    footer:
+      "flex justify-end gap-2 border-t border-neutral-normal-default bg-surface-neutral px-3 py-3 group-data-[dividers=false]/drawer:border-t-0 group-data-[dividers=false]/drawer:pt-0",
+    close: "",
   },
   variants: {
     placement: {
       // The close button comes first in the markup, so it sits on the page's side of the card either way.
-      right: { container: "right-0 mr-2 flex-row data-ending-style:translate-x-1/2 data-starting-style:translate-x-1/2" },
-      left: { container: "left-0 ml-2 flex-row-reverse data-ending-style:-translate-x-1/2 data-starting-style:-translate-x-1/2" },
+      right: { container: "inset-y-2 right-2 flex-row items-start data-ending-style:translate-x-1/2 data-starting-style:translate-x-1/2" },
+      left: { container: "inset-y-2 left-2 flex-row-reverse items-start data-ending-style:-translate-x-1/2 data-starting-style:-translate-x-1/2" },
+      // A sheet as tall as its content, 8px in from the window, that slides up; never taller than the window.
+      bottom: {
+        container: "inset-x-2 bottom-2 max-h-[calc(100dvh-1rem)] data-ending-style:translate-y-1/4 data-starting-style:translate-y-1/4",
+        content: "h-auto max-h-full w-full max-w-none",
+        header: "pe-14",
+        close: "absolute end-3 top-3 z-20",
+      },
+      // A flow over the whole window: 64px down from the top, edge to edge below, the top corners
+      // round; it slides up.
+      full: {
+        container: "inset-x-0 top-16 bottom-0 data-ending-style:translate-y-1/4 data-starting-style:translate-y-1/4",
+        content: "w-full max-w-none rounded-none rounded-t-xl border-x-0 border-b-0",
+        header: "pe-14",
+        close: "absolute end-3 top-3 z-20",
+      },
     },
     // Header and footer stay in view while the body scrolls.
     fixed: { true: { header: "sticky top-0 z-10", footer: "sticky bottom-0 z-10" } },
+    dots: { true: { header: "bg-gradient-dots-subtle-top" } },
   },
   defaultVariants: { placement: "right", fixed: true },
 });
@@ -59,7 +83,7 @@ type Placement = NonNullable<VariantProps<typeof drawerStyles>["placement"]>;
 const DrawerContext = createContext<{ placement: Placement }>({ placement: "right" });
 
 export type DrawerRootProps = ComponentProps<typeof Base.Root> & {
-  /** The edge it slides in from: the right (the default) or the left. */
+  /** The right (the default) or the left, beside the page; the bottom, a sheet as tall as its content; or full, the window below 64px. */
   placement?: Placement;
 };
 
@@ -96,13 +120,20 @@ function Popup({ className, children, initialFocus }: { className?: string; chil
   );
 }
 
-/** The drawer's card, 400px wide and as tall as the window, 8px in from its edges. */
-function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={drawerStyles().content({ className })}>{children}</div>;
+/** The drawer's card: 400px wide and as tall as the window, 8px in from its edges; from the bottom, as wide as the window and as tall as its content; full, the window below 64px. */
+function Card({ dividers = true, className, children }: { /** The rules under the header and over the footer; on by default. */ dividers?: boolean; className?: string; children: ReactNode }) {
+  const { placement } = useContext(DrawerContext);
+  return (
+    <div data-dividers={dividers} className={drawerStyles({ placement }).content({ className })}>
+      {children}
+    </div>
+  );
 }
 
-function Header({ fixed = true, className, children }: { fixed?: boolean; className?: string; children: ReactNode }) {
-  return <div className={drawerStyles({ fixed }).header({ className })}>{children}</div>;
+/** The title and description. Plain white; `dots` puts Slash's dotted gradient behind it, for a transaction's or a card's panel. */
+function Header({ fixed = true, dots = false, className, children }: { fixed?: boolean; dots?: boolean; className?: string; children: ReactNode }) {
+  const { placement } = useContext(DrawerContext);
+  return <div className={drawerStyles({ fixed, dots, placement }).header({ className })}>{children}</div>;
 }
 
 /** The drawer's name, for people and screen readers. */
@@ -128,11 +159,26 @@ function Close({ children }: { children: ReactElement }) {
   return <Base.Close render={children} />;
 }
 
-/** The close button that floats beside the card, on the page's side. Put it before Drawer.Card. */
+/**
+ * The close button. Beside a side drawer it floats on the page's side; from the bottom or full,
+ * there's no page beside it, so it's a ghost button in the header's corner. Put it before Drawer.Card.
+ */
 function XClose({ className }: { className?: string }) {
   const { placement } = useContext(DrawerContext);
+  const inside = placement === "bottom" || placement === "full";
   return (
-    <Base.Close render={<IconButton icon={X} label="Close" variant="solid-neutral" size="md" tooltipSide={placement === "left" ? "right" : "left"} className={className} />} />
+    <Base.Close
+      render={
+        <IconButton
+          icon={X}
+          label="Close"
+          variant={inside ? "ghost-neutral" : "solid-neutral"}
+          size="md"
+          tooltipSide={placement === "left" ? "right" : placement === "right" ? "left" : "bottom"}
+          className={drawerStyles({ placement }).close({ className })}
+        />
+      }
+    />
   );
 }
 

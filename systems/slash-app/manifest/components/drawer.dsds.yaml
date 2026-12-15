@@ -20,7 +20,8 @@ entries:
           UI's Dialog. Drift: it's named Drawer, Internal app's name; Slash's center placement is Dialog, a component of
           its own; Title and Description are parts of their own, for screen readers; the close button is a solid neutral
           Icon button with a "Close" tooltip, where Slash's is glass with "Esc"; on the left, the close button sits on the
-          card's page side, where Slash's sits against the window's edge. The top, bottom and full-page placements, a
+          card's page side, where Slash's sits against the window's edge; from the bottom it's a sheet as tall as its
+          content, and full it's the window below 64px, both with the close button in the header. The top placement, a
           drawer without its header and footer, and moving toasts out of its way aren't here yet.
     sourceFiles:
       - platform: react
@@ -40,6 +41,10 @@ entries:
             description: From the right edge, 8px in. The default, for a record's details.
           - id: left
             description: From the left edge, the close button on its right.
+          - id: bottom
+            description: A sheet from the bottom, 8px in, as tall as its content and never taller than the window; the close button in its header.
+          - id: full
+            description: A flow over the whole window, like sending money, 64px down from the top and edge to edge below; the close button in its header.
       - kind: boolean
         traitType: variant
         id: xclose
@@ -55,6 +60,16 @@ entries:
         id: open
         name: Open
         description: Slides and fades in over 200ms, the blanket fading with it.
+      - kind: boolean
+        traitType: variant
+        id: dots
+        name: Dots
+        description: On Drawer.Header. Slash's dotted gradient behind it, for a transaction's or a card's panel; other drawers keep it plain white.
+      - kind: boolean
+        traitType: variant
+        id: dividers
+        name: Dividers
+        description: On Drawer.Card, on by default. The rules under the header and over the footer; off, the parts sit 16px apart.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -64,6 +79,12 @@ entries:
             items:
               - { label: right, example: right }
               - { label: left, example: left }
+              - { label: bottom, example: bottom }
+              - { label: full, example: full }
+          - label: Header
+            items:
+              - { label: Dots, example: dots }
+              - { label: Dividers, example: right }
           - label: Parts
             items:
               - { label: Close button, example: right }
@@ -89,15 +110,15 @@ entries:
           - term: popup
             definition: "Drawer.Popup: the portal, the blurred blanket and the placement."
           - term: card
-            definition: "Drawer.Card: 400px, as tall as the window less 8px each side, neutral subtle, a border, 12px corners, the large shadow."
+            definition: "Drawer.Card: 400px, as tall as the window less 8px each side, white, a border, 12px corners, the large shadow; dividers, on by default, draws the rules under the header and over the footer. From the bottom, as wide as the window less 8px and as tall as its content; full, the window below 64px, its top corners round."
           - term: header
-            definition: "Drawer.Header with Drawer.Title and Drawer.Description, on Slash's dotted gradient, a rule under it."
+            definition: "Drawer.Header with Drawer.Title and Drawer.Description, plain white, a rule under it; dots puts Slash's dotted gradient behind it, for a transaction's or a card's panel."
           - term: body
             definition: "Drawer.Body: the record, 12px side padding."
           - term: footer
             definition: "Drawer.Footer: the actions at the end, the main one last. Drawer.Close wraps one that closes."
           - term: close button
-            definition: "Drawer.XClose: beside the card, on the page's side."
+            definition: "Drawer.XClose: beside the card, on the page's side; from the bottom or full, a ghost button in the header's top corner."
       - kind: guidelines
         for: all
         title: How to use
@@ -125,7 +146,7 @@ entries:
     uses:
       - to: icon-button
       - to: color.bg.blanket
-      - to: color.bg.neutral.subtle.default
+      - to: color.bg.surface.neutral
       - to: shadow.lg
       - to: radius.xl
       - to: space.unit

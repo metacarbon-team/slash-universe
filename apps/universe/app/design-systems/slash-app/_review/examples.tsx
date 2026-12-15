@@ -392,7 +392,7 @@ const TABLE: Canvas[] = [
   },
 ];
 
-const drawer = (placement: string, title: string) =>
+const drawer = (placement: string, title: string, opts: { dots?: boolean; dividers?: boolean } = {}) =>
   h(
     "Drawer.Root",
     placement === "right" ? null : { placement },
@@ -403,8 +403,8 @@ const drawer = (placement: string, title: string) =>
       h("Drawer.XClose"),
       h(
         "Drawer.Card",
-        null,
-        h("Drawer.Header", null, h("Drawer.Title", null, title), h("Drawer.Description", null, "Card request · requested by Maya Chen")),
+        opts.dividers === false ? { dividers: false } : null,
+        h("Drawer.Header", opts.dots ? { dots: true } : null, h("Drawer.Title", null, title), h("Drawer.Description", null, "Card request · requested by Maya Chen")),
         h(
           "Drawer.Body",
           null,
@@ -422,6 +422,9 @@ const drawer = (placement: string, title: string) =>
 const DRAWER: Canvas[] = [
   { id: "right", title: "From the right", description: "The default, for a record's details beside its list. Open it; Esc or the button beside it closes it.", minHeight: 480, items: [{ caption: "right", tree: drawer("right", "New card for Maya Chen") }] },
   { id: "left", title: "From the left", description: "The close button sits on the card's page side.", minHeight: 480, items: [{ caption: "left", tree: drawer("left", "New card for Maya Chen") }] },
+  { id: "bottom", title: "From the bottom", description: "A sheet as wide as the window and as tall as its content, the close button in its header.", minHeight: 480, items: [{ caption: "bottom", tree: drawer("bottom", "New card for Maya Chen") }] },
+  { id: "dots", title: "Dotted header", description: "For a transaction's or a card's panel; other drawers keep a plain header.", minHeight: 480, items: [{ caption: "dots", tree: drawer("right", "Figma · $14,250.00", { dots: true }) }] },
+  { id: "full", title: "Full", description: "A flow over the whole window, 64px down from the top, like sending money. The close button sits in its header.", minHeight: 480, items: [{ caption: "full", tree: drawer("full", "Send money") }] },
 ];
 
 const dialog = (p: { size?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; title: string }) =>
@@ -2665,12 +2668,14 @@ function TablePlayground({ version }: { version: string }) {
 }
 
 const DRAWER_CONTROLS = {
-  placement: control.enum(["right", "left"], { default: "right" }),
+  placement: control.enum(["right", "left", "bottom", "full"], { default: "right" }),
+  dots: control.boolean(),
+  dividers: control.boolean({ default: true }),
   title: control.text("New card for Maya Chen", { label: "Title" }),
 };
 
 function DrawerPlayground({ version }: { version: string }) {
-  const tree = (p: { placement: string; title: string }) => drawer(p.placement, p.title);
+  const tree = (p: { placement: string; dots: boolean; dividers: boolean; title: string }) => drawer(p.placement, p.title, { dots: p.dots, dividers: p.dividers });
   return (
     <Playground title="Drawer" controls={DRAWER_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Drawer playground" items={[{ tree: tree(p) }]} minHeight={480} />}
