@@ -26,6 +26,7 @@
 import { Children, createContext, forwardRef, isValidElement, useContext, useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { CaretDown, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { OptionIcon, type OptionIconValue } from "../lib/option";
+import { Kbd } from "./kbd";
 import { focusRing } from "../lib/styles";
 import { cn, tv, type VariantProps } from "../lib/tv";
 
@@ -82,19 +83,19 @@ export const fieldStyles = tv({
     size: {
       lg: {
         frame: [
-          "h-10 has-data-[slot=field-icon]:ps-2.5 has-data-[slot=field-icon-right]:pe-2.5",
+          "h-10 has-data-[slot=field-icon]:ps-2.5 has-data-[slot=field-icon-right]:pe-2.5 has-data-[slot=field-kbd]:pe-2.5",
           "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-1 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-1",
         ],
       },
       md: {
         frame: [
-          "h-8 px-2.5 has-data-[slot=field-icon]:ps-2 has-data-[slot=field-icon-right]:pe-2",
+          "h-8 px-2.5 has-data-[slot=field-icon]:ps-2 has-data-[slot=field-icon-right]:pe-2 has-data-[slot=field-kbd]:pe-2",
           "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-1 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-1",
         ],
       },
       sm: {
         frame: [
-          "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 has-data-[slot=field-icon-right]:pe-1.5 [&_svg]:size-icons-sm",
+          "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 has-data-[slot=field-icon-right]:pe-1.5 has-data-[slot=field-kbd]:pe-1 [&_svg]:size-icons-sm",
           "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-0.5 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-0.5",
         ],
       },
@@ -224,6 +225,8 @@ export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size"> &
     icon?: OptionIconValue;
     /** A trailing icon, like a lock on a field that can't change. The field's right padding tightens around it. */
     iconRight?: OptionIconValue;
+    /** The shortcut that focuses it, at its right end: text, `kbd="/"`, or a Kbd, `kbd={<Kbd meta>K</Kbd>}`. Sized to the field. */
+    kbd?: ReactNode;
     /** Input.Left and Input.Right. */
     children?: ReactNode;
     /** Classes for the input element itself; className goes on the frame. */
@@ -231,7 +234,7 @@ export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size"> &
   };
 
 const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
-  { icon, iconRight, validationState, size, readOnly, className, inputClassName, children, id, disabled, ...props },
+  { icon, iconRight, kbd, validationState, size, readOnly, className, inputClassName, children, id, disabled, ...props },
   ref,
 ) {
   const ctx = useInputRoot();
@@ -261,6 +264,11 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
         {...props}
       />
       {right}
+      {kbd ? (
+        <span data-slot="field-kbd" className="flex shrink-0 items-center">
+          {typeof kbd === "string" ? <Kbd size={fieldSize === "lg" ? "md" : "sm"}>{kbd}</Kbd> : kbd}
+        </span>
+      ) : null}
       {iconRight ? (
         <span data-slot="field-icon-right" className={s.icon()}>
           <OptionIcon icon={iconRight} />

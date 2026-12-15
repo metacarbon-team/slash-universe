@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: kbd
+    name: Kbd
+    description: A keyboard shortcut in one key cap, like ⌘K beside a search field or a menu item.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the common key cap, as in Geist's Kbd, in Slash's neutral colors. Slash shows shortcuts as plain
+          text in its menus; this gives them one look wherever they appear.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/kbd.tsx
+    imports:
+      - platform: react
+        code: import { Kbd } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: How big the key cap is.
+        values:
+          - id: md
+            description: 20px tall, the default. Beside body text and in a large field.
+          - id: sm
+            description: 16px tall. In a medium or small field, or beside a caption.
+      - kind: boolean
+        traitType: variant
+        id: modifiers
+        name: Modifiers
+        description: meta, shift, alt and ctrl add ⌘, ⇧, ⌥ and ⌃ before the key, in Apple's order, and screen readers hear their names, like "Command K".
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: md, example: sizes }
+              - { label: sm, example: sizes }
+          - label: Options
+            items:
+              - { label: Modifiers, example: keys }
+          - label: Keyboard
+            items:
+              - { label: None, none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: key cap
+            definition: "20px tall and at least as wide (16px at sm), 4px sides, 4px corners (2px at sm), a border, the modifiers' symbols and the key in medium caption text."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: real-shortcut
+            level: must
+            statement: Show only a shortcut that works on the screen it's on.
+          - level: should
+            statement: Put the modifiers in Apple's order, ⌃ ⌥ ⇧ ⌘, then the key, as one key cap.
+          - level: should
+            statement: Put a field's shortcut, like / or ⌘K for search, at the field's right end with Input.Field's kbd.
+          - level: should-not
+            statement: Use it for a count or a status. Those are Counter and Badge.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: kbd#real-shortcut
+            statement: "Write `<Kbd meta>K</Kbd>` with modifier props, not `<Kbd>⌘K</Kbd>`, so screen readers hear the keys' names. A single key is its child: `<Kbd>/</Kbd>`."
+          - level: should
+            statement: "In a field, pass it to Input.Field: `kbd=\"/\"` for one key, or `kbd={<Kbd meta size=\"sm\">K</Kbd>}`."
+    uses:
+      - to: typography.caption.medium
+      - to: radius.xs
+    alternatives:
+      - to: counter

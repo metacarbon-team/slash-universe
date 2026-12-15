@@ -134,6 +134,27 @@ const BADGE: Canvas[] = [
   },
 ];
 
+const KBD: Canvas[] = [
+  {
+    id: "keys",
+    title: "Keys",
+    description: "A single key, or modifiers as their symbols before it, in Apple's order. Screen readers hear the names, like Command K.",
+    items: [
+      { caption: "/", tree: h("Kbd", null, "/") },
+      { caption: "meta", tree: h("Kbd", { meta: true }, "K") },
+      { caption: "shift meta", tree: h("Kbd", { shift: true, meta: true }, "P") },
+      { caption: "ctrl alt", tree: h("Kbd", { ctrl: true, alt: true }, "Delete") },
+      { caption: "esc", tree: h("Kbd", null, "Esc") },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "md, 20px, the default; sm, 16px, in a medium or small field or beside a caption.",
+    items: (["md", "sm"] as const).map((size) => ({ caption: size, tree: h("Kbd", { meta: true, size: size === "md" ? undefined : size }, "K") })),
+  },
+];
+
 const COUNTER: Canvas[] = [
   {
     id: "default",
@@ -208,6 +229,16 @@ const INPUT: Canvas[] = [
       { caption: "icon", width: 240, tree: field("Search", h("Input.Field", { placeholder: "Search transactions", icon: icon("MagnifyingGlass") })) },
       { caption: "Input.Left", width: 240, tree: field("Amount", h("Input.Field", { placeholder: "0.00" }, h("Input.Left", null, "$"))) },
     ],
+  },
+  {
+    id: "shortcut",
+    title: "Shortcut",
+    description: "The key that focuses the field, at its right end. Text becomes a Kbd sized to the field.",
+    items: (["lg", "md", "sm"] as const).map((size) => ({
+      caption: size,
+      width: 240,
+      tree: h("Input.Root", { size }, h("Input.Field", { placeholder: "Search", "aria-label": "Search", icon: icon("MagnifyingGlass"), kbd: "/" })),
+    })),
   },
   {
     id: "buttons",
@@ -2595,6 +2626,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "icon-button": ICON_BUTTON,
   badge: BADGE,
   counter: COUNTER,
+  kbd: KBD,
   "payment-card": PAYMENT_CARD,
   "crypto-icon": CRYPTO_ICON,
   input: INPUT,

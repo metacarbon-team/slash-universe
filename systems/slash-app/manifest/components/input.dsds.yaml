@@ -28,6 +28,11 @@ entries:
     traits:
       - kind: boolean
         traitType: variant
+        id: kbd
+        name: Shortcut
+        description: Input.Field's `kbd` is the shortcut that focuses it, at its right end, like / or ⌘K for search. Text becomes a Kbd sized to the field; or pass a Kbd.
+      - kind: boolean
+        traitType: variant
         id: iconRight
         name: Right icon
         description: Input.Field's `iconRight` is a trailing icon, like a lock on a field that can't change. The right padding tightens around it.
@@ -109,6 +114,7 @@ entries:
             items:
               - { label: Icon, example: icon }
               - { label: Right icon, example: buttons }
+              - { label: Shortcut, example: shortcut }
               - { label: Button, example: buttons }
           - label: Validation states
             items:
