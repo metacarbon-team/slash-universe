@@ -33,6 +33,11 @@ entries:
         description: Input.Field's `prefix` and `suffix` are text before and after the input, like $ and USD, with the field's full padding.
       - kind: boolean
         traitType: variant
+        id: counter
+        name: Counter
+        description: Input.Field's `counter` is a Counter after the text, like the balance of the account a field draws from. Text becomes a neutral Counter; or pass a Counter.
+      - kind: boolean
+        traitType: variant
         id: clearable
         name: Clearable
         description: Input.Field's `clearable` shows an X that empties the field while it has text, and `onClear` hears it. Off by default; for search and filters.
@@ -50,7 +55,7 @@ entries:
         traitType: variant
         id: button
         name: Button
-        description: Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. An Input.Button as the prefix, like a currency picker in a Menu.Trigger, sits close to the left edge the same way. Give an icon-only one an `aria-label`.
+        description: Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. For a picker beside the field, like a currency, use Input group. Give an icon-only one an `aria-label`.
       - kind: boolean
         traitType: variant
         id: icon
@@ -125,6 +130,7 @@ entries:
               - { label: Left icon, example: icon }
               - { label: Prefix and suffix, example: prefix-suffix }
               - { label: Clearable, example: clearable }
+              - { label: Counter, example: counter }
               - { label: Right icon, example: icon }
               - { label: Shortcut, example: shortcut }
               - { label: Button, example: buttons }
@@ -169,7 +175,7 @@ entries:
           - term: frame
             definition: "Input.Field: the box. Neutral subtle fill, a 1px border, small shadow, 8px corners."
           - term: inside the frame
-            definition: "Left to right: iconLeft, prefix, the text, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral normal; Input.Left and Input.Right for anything else."
+            definition: "Left to right: iconLeft, prefix, the text, counter, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral normal; Input.Left and Input.Right for anything else."
           - term: caption or message
             definition: "Input.Caption, Input.ErrorMessage or Input.SuccessMessage: caption regular under the control."
       - kind: guidelines
@@ -197,7 +203,7 @@ entries:
           - level: should
             statement: "Set `validationState` on Input.Root, and render both messages; only the one for the state shows."
           - level: should
-            statement: "Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover."
+            statement: "Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `counter`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover."
     uses:
       - to: color.bg.neutral.subtle.default
       - to: color.border.neutral.normal.default

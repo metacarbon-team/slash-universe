@@ -134,6 +134,48 @@ const BADGE: Canvas[] = [
   },
 ];
 
+const CURRENCIES = [
+  { value: "usd", label: "USD" },
+  { value: "eur", label: "EUR" },
+  { value: "gbp", label: "GBP" },
+];
+const LIMIT_PERIODS = [
+  { value: "day", label: "per day" },
+  { value: "month", label: "per month" },
+  { value: "year", label: "per year" },
+];
+const picker = (items: { value: string; label: string }[], defaultValue: string, label: string) =>
+  h("Select.Root", { items, defaultValue }, h("Select.Trigger", { "aria-label": label }), h("Select.Popup", null, ...items.map((o) => h("Select.Item", { value: o.value }, o.label))));
+const grouped = (label: string, children: Tree[], rootProps: Record<string, string> = {}, extra: Tree[] = []) =>
+  h("Input.Root", Object.keys(rootProps).length ? rootProps : null, h("Input.Label", null, label), h("InputGroup", null, ...children), ...extra);
+
+const INPUT_GROUP: Canvas[] = [
+  {
+    id: "pickers",
+    title: "Pickers",
+    description: "A picker joined to the field it qualifies: a currency before an amount, a period after a limit. The picker keeps its width; the field takes the rest.",
+    minHeight: 220,
+    items: [
+      { caption: "before", width: 260, tree: grouped("Amount", [picker(CURRENCIES, "usd", "Currency"), h("Input.Field", { placeholder: "0.00", inputMode: "decimal" })]) },
+      { caption: "after", width: 260, tree: grouped("Spend limit", [h("Input.Field", { defaultValue: "5,000", inputMode: "decimal", prefix: "$" }), picker(LIMIT_PERIODS, "month", "Period")]) },
+    ],
+  },
+  {
+    id: "states",
+    title: "Sizes and states",
+    description: "The fields take the Input.Root's size and state together, like one field.",
+    minHeight: 220,
+    items: [
+      { caption: "md", width: 260, tree: grouped("Amount", [picker(CURRENCIES, "eur", "Currency"), h("Input.Field", { placeholder: "0.00" })], { size: "md" }) },
+      {
+        caption: "error",
+        width: 300,
+        tree: grouped("Amount", [picker(CURRENCIES, "usd", "Currency"), h("Input.Field", { defaultValue: "250000" })], { validationState: "error" }, [h("Input.ErrorMessage", null, "Over the account's limit of $100,000.")]),
+      },
+    ],
+  },
+];
+
 const KBD: Canvas[] = [
   {
     id: "keys",
@@ -242,23 +284,14 @@ const INPUT: Canvas[] = [
   {
     id: "buttons",
     title: "Buttons",
-    description: "A button always goes last, at the right edge, as far in as from the top. As the prefix, an Input.Button like a currency picker sits close to the left edge.",
-    minHeight: 200,
-    items: [
-      { caption: "button", width: 260, tree: field("Account number", h("Input.Field", { defaultValue: "8829 1047 3365", readOnly: true, button: h("Input.Button", { icon: icon("Copy"), "aria-label": "Copy" }) })) },
-      {
-        caption: "prefix picker",
-        width: 260,
-        tree: field(
-          "Amount",
-          h("Input.Field", {
-            placeholder: "0.00",
-            inputMode: "decimal",
-            prefix: h("Menu.Root", null, h("Menu.Trigger", null, h("Input.Button", { caret: true }, "USD")), h("Menu.Popup", null, h("Menu.Item", null, "USD"), h("Menu.Item", null, "EUR"), h("Menu.Item", null, "GBP"))),
-          }),
-        ),
-      },
-    ],
+    description: "A button always goes last, at the right edge, as far in as from the top. For a picker beside the field, like a currency, use Input group.",
+    items: [{ caption: "button", width: 260, tree: field("Account number", h("Input.Field", { defaultValue: "8829 1047 3365", readOnly: true, button: h("Input.Button", { icon: icon("Copy"), "aria-label": "Copy" }) })) }],
+  },
+  {
+    id: "counter",
+    title: "Counter",
+    description: "A Counter after the text, like the balance of the account a transfer draws from.",
+    items: [{ caption: "counter", width: 320, tree: field("Amount", h("Input.Field", { placeholder: "0.00", inputMode: "decimal", prefix: "$", counter: "$5,582,494.65" })) }],
   },
   {
     id: "clearable",
@@ -2643,6 +2676,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   badge: BADGE,
   counter: COUNTER,
   kbd: KBD,
+  "input-group": INPUT_GROUP,
   "payment-card": PAYMENT_CARD,
   "crypto-icon": CRYPTO_ICON,
   input: INPUT,
@@ -2908,19 +2942,20 @@ const INPUT_CONTROLS = {
   placeholder: control.text("0.00"),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   size: control.enum(["lg", "md", "sm"], { default: "lg" }),
-  prefix: control.boolean({ default: true, label: "Prefix $" }),
-  suffix: control.boolean({ label: "Suffix USD" }),
+  prefix: control.text("$", { label: "Prefix" }),
+  suffix: control.text("", { label: "Suffix" }),
   iconLeft: control.boolean({ label: "Left icon" }),
   iconRight: control.boolean({ label: "Right icon" }),
   button: control.boolean({ label: "Button" }),
   clearable: control.boolean({ label: "Clearable" }),
+  counter: control.text("", { label: "Counter" }),
   kbd: control.boolean({ label: "Shortcut" }),
   required: control.boolean(),
   disabled: control.boolean(),
 };
 
 function InputPlayground({ version }: { version: string }) {
-  type P = { label: string; placeholder: string; validationState: string; size: string; required: boolean; disabled: boolean } & Record<"prefix" | "suffix" | "iconLeft" | "iconRight" | "button" | "clearable" | "kbd", boolean>;
+  type P = { label: string; placeholder: string; validationState: string; size: string; prefix: string; suffix: string; counter: string; required: boolean; disabled: boolean } & Record<"iconLeft" | "iconRight" | "button" | "clearable" | "kbd", boolean>;
   const tree = (p: P) =>
     h(
       "Input.Root",
@@ -2930,8 +2965,9 @@ function InputPlayground({ version }: { version: string }) {
         placeholder: p.placeholder,
         defaultValue: p.clearable ? "1250" : undefined,
         disabled: p.disabled || undefined,
-        prefix: p.prefix ? "$" : undefined,
-        suffix: p.suffix ? "USD" : undefined,
+        prefix: p.prefix || undefined,
+        suffix: p.suffix || undefined,
+        counter: p.counter || undefined,
         iconLeft: p.iconLeft ? icon("CurrencyDollar") : undefined,
         iconRight: p.iconRight ? icon("Info") : undefined,
         clearable: p.clearable || undefined,

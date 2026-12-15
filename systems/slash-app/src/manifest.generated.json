@@ -7599,8 +7599,216 @@
       }
     },
     {
+      "path": "manifest/components/input-group.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: input-group\n    name: Input group\n    description: Fields joined into one control, like Button group for fields. A picker, like a currency Select, sits beside the text field it qualifies, with one line between them.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      aliases: [Currency picker]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Button group's joins, for fields, and the common input group pattern, as in Geist and Primer, built\n          from scratch. Slash puts a currency picker beside amounts; here it's a Select joined to the field, not a\n          button inside it.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/input-group.tsx\n    imports:\n      - platform: react\n        code: import { InputGroup } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: before\n        name: Picker before\n        description: A picker before the field, like a currency before an amount.\n      - kind: boolean\n        traitType: variant\n        id: after\n        name: Picker after\n        description: A picker after the field, like a period after a limit.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The focused or open field draws its edge over its neighbour's.\n      - kind: boolean\n        traitType: state\n        id: error\n        name: Error\n        description: Every field in the group takes the Input.Root's state together, like one field.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Uses\n            items:\n              - { label: Picker before, example: pickers }\n              - { label: Picker after, example: pickers }\n          - label: States\n            items:\n              - { label: Focus, example: pickers }\n              - { label: Error, example: states }\n          - label: Keyboard\n            items:\n              - { label: Tab moves from the picker to the field, example: pickers }\n          - label: Errors\n            items:\n              - { label: Error message under the group, example: states }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: group\n            definition: \"InputGroup: a row with the role group, inside an Input.Root, so its fields share a label, a size and a state.\"\n          - term: pickers\n            definition: Select triggers at their own width. The first keeps its start corners, the last its end corners; each after the first overlaps the one before by 1px.\n          - term: text field\n            definition: The Input.Field, which takes the rest of the width.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: labelled-picker\n            level: must\n            statement: Name each picker for what it picks, like Currency. The group's label names the text field.\n            tags: [accessibility]\n          - level: should\n            statement: Use it for a short pick that changes how the field reads, like a currency or a period. A longer choice is its own field.\n          - level: should\n            statement: Join one picker and one text field. More belong in separate fields.\n          - level: should-not\n            statement: Put a picker inside the field as a button. Join it with Input group.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: input-group#labelled-picker\n            statement: \"Write `<Input.Root><Input.Label>Amount</Input.Label><InputGroup><Select.Root items={CURRENCIES} defaultValue=\\\"usd\\\"><Select.Trigger aria-label=\\\"Currency\\\" /><Select.Popup>…</Select.Popup></Select.Root><Input.Field placeholder=\\\"0.00\\\" /></InputGroup></Input.Root>`.\"\n          - level: must\n            statement: \"Put the fields directly inside the group, not in wrappers: the joins are on its children. A Select.Root renders only its trigger there.\"\n    uses:\n      - to: input\n      - to: select\n      - to: button-group\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "input-group",
+            "name": "Input group",
+            "description": "Fields joined into one control, like Button group for fields. A picker, like a currency Select, sits beside the text field it qualifies, with one line between them.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "form",
+              "aliases": [
+                "Currency picker"
+              ],
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Button group's joins, for fields, and the common input group pattern, as in Geist and Primer, built from scratch. Slash puts a currency picker beside amounts; here it's a Select joined to the field, not a button inside it."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/input-group.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { InputGroup } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "before",
+                "name": "Picker before",
+                "description": "A picker before the field, like a currency before an amount."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "after",
+                "name": "Picker after",
+                "description": "A picker after the field, like a period after a limit."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Focus",
+                "description": "The focused or open field draws its edge over its neighbour's."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "error",
+                "name": "Error",
+                "description": "Every field in the group takes the Input.Root's state together, like one field."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Uses",
+                    "items": [
+                      {
+                        "label": "Picker before",
+                        "example": "pickers"
+                      },
+                      {
+                        "label": "Picker after",
+                        "example": "pickers"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Focus",
+                        "example": "pickers"
+                      },
+                      {
+                        "label": "Error",
+                        "example": "states"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves from the picker to the field",
+                        "example": "pickers"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "Error message under the group",
+                        "example": "states"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "group",
+                    "definition": "InputGroup: a row with the role group, inside an Input.Root, so its fields share a label, a size and a state."
+                  },
+                  {
+                    "term": "pickers",
+                    "definition": "Select triggers at their own width. The first keeps its start corners, the last its end corners; each after the first overlaps the one before by 1px."
+                  },
+                  {
+                    "term": "text field",
+                    "definition": "The Input.Field, which takes the rest of the width."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "labelled-picker",
+                    "level": "must",
+                    "statement": "Name each picker for what it picks, like Currency. The group's label names the text field.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use it for a short pick that changes how the field reads, like a currency or a period. A longer choice is its own field."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Join one picker and one text field. More belong in separate fields."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Put a picker inside the field as a button. Join it with Input group."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "input-group#labelled-picker"
+                      }
+                    ],
+                    "statement": "Write `<Input.Root><Input.Label>Amount</Input.Label><InputGroup><Select.Root items={CURRENCIES} defaultValue=\"usd\"><Select.Trigger aria-label=\"Currency\" /><Select.Popup>…</Select.Popup></Select.Root><Input.Field placeholder=\"0.00\" /></InputGroup></Input.Root>`."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Put the fields directly inside the group, not in wrappers: the joins are on its children. A Select.Root renders only its trigger there."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "input"
+              },
+              {
+                "to": "select"
+              },
+              {
+                "to": "button-group"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/input.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: input\n    name: Input\n    description: A text field. Input.Root is the field, with its label, the control, and a caption or a message under it; Input.Field is the text box, filled in by its props, with icons at either edge, a prefix and suffix, a clear X, a shortcut and a button at the right end. A Select goes in an Input.Root too.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can\n          sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric,\n          stepper, percent and password inputs aren't here yet; a date is Date picker, several lines Textarea.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/input.tsx\n    imports:\n      - platform: react\n        code: import { Input } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: affixes\n        name: Prefix and suffix\n        description: Input.Field's `prefix` and `suffix` are text before and after the input, like $ and USD, with the field's full padding.\n      - kind: boolean\n        traitType: variant\n        id: clearable\n        name: Clearable\n        description: Input.Field's `clearable` shows an X that empties the field while it has text, and `onClear` hears it. Off by default; for search and filters.\n      - kind: boolean\n        traitType: variant\n        id: kbd\n        name: Shortcut\n        description: Input.Field's `kbd` is the shortcut that focuses it, at its right end, like / or ⌘K for search. Text becomes a Kbd sized to the field; or pass a Kbd.\n      - kind: boolean\n        traitType: variant\n        id: iconRight\n        name: Right icon\n        description: Input.Field's `iconRight` is a trailing icon, like a lock on a field that can't change. The right padding tightens around it.\n      - kind: boolean\n        traitType: variant\n        id: button\n        name: Button\n        description: Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. An Input.Button as the prefix, like a currency picker in a Menu.Trigger, sits close to the left edge the same way. Give an icon-only one an `aria-label`.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Left icon\n        description: Input.Field's `iconLeft` is an icon at the left edge for what the field holds, like search. The left padding tightens around it so the icon sets the edge.\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: Colors the frame and says which message shows.\n        values:\n          - id: default\n            description: Neutral border; gold when focused.\n          - id: error\n            description: Red border and placeholder, and Input.ErrorMessage under it.\n          - id: success\n            description: Green border, and Input.SuccessMessage under it.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control's height.\n        values:\n          - id: lg\n            description: 40px, the shared scale's lg. The default, in forms and drawers.\n          - id: md\n            description: 32px. Search and filters in a toolbar.\n          - id: sm\n            description: 24px, small text. Inline in a row.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Input.Label above the control, tied to it. Optional `required` adds a red star.\n      - kind: boolean\n        traitType: variant\n        id: slots\n        name: Left and right\n        description: Input.Left and Input.Right inside the frame, for anything the props don't cover, like a stepper's buttons.\n      - kind: boolean\n        traitType: variant\n        id: caption\n        name: Caption\n        description: Input.Caption, helper text under the control.\n      - kind: boolean\n        traitType: variant\n        id: readOnly\n        name: Read only\n        description: Looks like a field, takes no input.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The border turns gold (accent bold), red in error.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, border and placeholder, no shadow.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Options\n            items:\n              - { label: Left icon, example: icon }\n              - { label: Prefix and suffix, example: prefix-suffix }\n              - { label: Clearable, example: clearable }\n              - { label: Right icon, example: icon }\n              - { label: Shortcut, example: shortcut }\n              - { label: Button, example: buttons }\n          - label: Validation states\n            items:\n              - { label: default }\n              - { label: error }\n              - { label: success }\n          - label: Sizes\n            items:\n              - { label: lg }\n              - { label: md }\n              - { label: sm }\n          - label: Parts\n            items:\n              - { label: Label }\n              - { label: Left and right }\n              - { label: Caption }\n              - { label: Read only }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the field }\n              - { label: Clicking the label focuses the field }\n          - label: Errors\n            items:\n              - { label: Error message }\n              - { label: Success message }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Input.Root: the field, a column with a 4px gap. Gives its parts one id, a size and a state.\"\n          - term: label\n            definition: \"Input.Label: caption regular, neutral normal. `required` adds a red star.\"\n          - term: frame\n            definition: \"Input.Field: the box. Neutral subtle fill, a 1px border, small shadow, 8px corners.\"\n          - term: inside the frame\n            definition: \"Left to right: iconLeft, prefix, the text, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral normal; Input.Left and Input.Right for anything else.\"\n          - term: caption or message\n            definition: \"Input.Caption, Input.ErrorMessage or Input.SuccessMessage: caption regular under the control.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: always-labelled\n            level: must\n            statement: Label every field, with Input.Label, or with an aria-label when a placeholder like Search says enough.\n            tags: [accessibility]\n          - level: should\n            statement: Say what's wrong and how to fix it in the error message, like \"Over the account's limit of $100,000.\"\n          - level: should\n            statement: Use lg, the default, in forms and drawers, and md in a toolbar. Next to a button, match heights by name; an lg field sits with an lg button.\n          - level: should-not\n            statement: Use a placeholder as the label. It goes away as people type.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: input#always-labelled\n            statement: \"Write a field as `<Input.Root><Input.Label>…</Input.Label><Input.Field … /></Input.Root>`; the label and field link up by themselves. Put a Select.Root in place of Input.Field for a select.\"\n          - level: should\n            statement: \"Set `validationState` on Input.Root, and render both messages; only the one for the state shows.\"\n          - level: should\n            statement: \"Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover.\"\n    uses:\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: color.border.danger.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.md\n      - to: shadow.sm\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: input\n    name: Input\n    description: A text field. Input.Root is the field, with its label, the control, and a caption or a message under it; Input.Field is the text box, filled in by its props, with icons at either edge, a prefix and suffix, a clear X, a shortcut and a button at the right end. A Select goes in an Input.Root too.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can\n          sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric,\n          stepper, percent and password inputs aren't here yet; a date is Date picker, several lines Textarea.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/input.tsx\n    imports:\n      - platform: react\n        code: import { Input } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: affixes\n        name: Prefix and suffix\n        description: Input.Field's `prefix` and `suffix` are text before and after the input, like $ and USD, with the field's full padding.\n      - kind: boolean\n        traitType: variant\n        id: counter\n        name: Counter\n        description: Input.Field's `counter` is a Counter after the text, like the balance of the account a field draws from. Text becomes a neutral Counter; or pass a Counter.\n      - kind: boolean\n        traitType: variant\n        id: clearable\n        name: Clearable\n        description: Input.Field's `clearable` shows an X that empties the field while it has text, and `onClear` hears it. Off by default; for search and filters.\n      - kind: boolean\n        traitType: variant\n        id: kbd\n        name: Shortcut\n        description: Input.Field's `kbd` is the shortcut that focuses it, at its right end, like / or ⌘K for search. Text becomes a Kbd sized to the field; or pass a Kbd.\n      - kind: boolean\n        traitType: variant\n        id: iconRight\n        name: Right icon\n        description: Input.Field's `iconRight` is a trailing icon, like a lock on a field that can't change. The right padding tightens around it.\n      - kind: boolean\n        traitType: variant\n        id: button\n        name: Button\n        description: Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. For a picker beside the field, like a currency, use Input group. Give an icon-only one an `aria-label`.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Left icon\n        description: Input.Field's `iconLeft` is an icon at the left edge for what the field holds, like search. The left padding tightens around it so the icon sets the edge.\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: Colors the frame and says which message shows.\n        values:\n          - id: default\n            description: Neutral border; gold when focused.\n          - id: error\n            description: Red border and placeholder, and Input.ErrorMessage under it.\n          - id: success\n            description: Green border, and Input.SuccessMessage under it.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control's height.\n        values:\n          - id: lg\n            description: 40px, the shared scale's lg. The default, in forms and drawers.\n          - id: md\n            description: 32px. Search and filters in a toolbar.\n          - id: sm\n            description: 24px, small text. Inline in a row.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Input.Label above the control, tied to it. Optional `required` adds a red star.\n      - kind: boolean\n        traitType: variant\n        id: slots\n        name: Left and right\n        description: Input.Left and Input.Right inside the frame, for anything the props don't cover, like a stepper's buttons.\n      - kind: boolean\n        traitType: variant\n        id: caption\n        name: Caption\n        description: Input.Caption, helper text under the control.\n      - kind: boolean\n        traitType: variant\n        id: readOnly\n        name: Read only\n        description: Looks like a field, takes no input.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The border turns gold (accent bold), red in error.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, border and placeholder, no shadow.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Options\n            items:\n              - { label: Left icon, example: icon }\n              - { label: Prefix and suffix, example: prefix-suffix }\n              - { label: Clearable, example: clearable }\n              - { label: Counter, example: counter }\n              - { label: Right icon, example: icon }\n              - { label: Shortcut, example: shortcut }\n              - { label: Button, example: buttons }\n          - label: Validation states\n            items:\n              - { label: default }\n              - { label: error }\n              - { label: success }\n          - label: Sizes\n            items:\n              - { label: lg }\n              - { label: md }\n              - { label: sm }\n          - label: Parts\n            items:\n              - { label: Label }\n              - { label: Left and right }\n              - { label: Caption }\n              - { label: Read only }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the field }\n              - { label: Clicking the label focuses the field }\n          - label: Errors\n            items:\n              - { label: Error message }\n              - { label: Success message }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Input.Root: the field, a column with a 4px gap. Gives its parts one id, a size and a state.\"\n          - term: label\n            definition: \"Input.Label: caption regular, neutral normal. `required` adds a red star.\"\n          - term: frame\n            definition: \"Input.Field: the box. Neutral subtle fill, a 1px border, small shadow, 8px corners.\"\n          - term: inside the frame\n            definition: \"Left to right: iconLeft, prefix, the text, counter, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral normal; Input.Left and Input.Right for anything else.\"\n          - term: caption or message\n            definition: \"Input.Caption, Input.ErrorMessage or Input.SuccessMessage: caption regular under the control.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: always-labelled\n            level: must\n            statement: Label every field, with Input.Label, or with an aria-label when a placeholder like Search says enough.\n            tags: [accessibility]\n          - level: should\n            statement: Say what's wrong and how to fix it in the error message, like \"Over the account's limit of $100,000.\"\n          - level: should\n            statement: Use lg, the default, in forms and drawers, and md in a toolbar. Next to a button, match heights by name; an lg field sits with an lg button.\n          - level: should-not\n            statement: Use a placeholder as the label. It goes away as people type.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: input#always-labelled\n            statement: \"Write a field as `<Input.Root><Input.Label>…</Input.Label><Input.Field … /></Input.Root>`; the label and field link up by themselves. Put a Select.Root in place of Input.Field for a select.\"\n          - level: should\n            statement: \"Set `validationState` on Input.Root, and render both messages; only the one for the state shows.\"\n          - level: should\n            statement: \"Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `counter`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover.\"\n    uses:\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: color.border.danger.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.md\n      - to: shadow.sm\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -7649,6 +7857,13 @@
               {
                 "kind": "boolean",
                 "traitType": "variant",
+                "id": "counter",
+                "name": "Counter",
+                "description": "Input.Field's `counter` is a Counter after the text, like the balance of the account a field draws from. Text becomes a neutral Counter; or pass a Counter."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
                 "id": "clearable",
                 "name": "Clearable",
                 "description": "Input.Field's `clearable` shows an X that empties the field while it has text, and `onClear` hears it. Off by default; for search and filters."
@@ -7672,7 +7887,7 @@
                 "traitType": "variant",
                 "id": "button",
                 "name": "Button",
-                "description": "Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. An Input.Button as the prefix, like a currency picker in a Menu.Trigger, sits close to the left edge the same way. Give an icon-only one an `aria-label`."
+                "description": "Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. For a picker beside the field, like a currency, use Input group. Give an icon-only one an `aria-label`."
               },
               {
                 "kind": "boolean",
@@ -7795,6 +8010,10 @@
                         "example": "clearable"
                       },
                       {
+                        "label": "Counter",
+                        "example": "counter"
+                      },
+                      {
                         "label": "Right icon",
                         "example": "icon"
                       },
@@ -7911,7 +8130,7 @@
                   },
                   {
                     "term": "inside the frame",
-                    "definition": "Left to right: iconLeft, prefix, the text, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral normal; Input.Left and Input.Right for anything else."
+                    "definition": "Left to right: iconLeft, prefix, the text, counter, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral normal; Input.Left and Input.Right for anything else."
                   },
                   {
                     "term": "caption or message",
@@ -7966,7 +8185,7 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover."
+                    "statement": "Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `counter`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover."
                   }
                 ]
               }
@@ -26379,7 +26598,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -26672,6 +26891,11 @@
           },
           {
             "href": "./components/kbd.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/input-group.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

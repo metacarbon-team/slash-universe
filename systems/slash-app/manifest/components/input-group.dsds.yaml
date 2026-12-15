@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: input-group
+    name: Input group
+    description: Fields joined into one control, like Button group for fields. A picker, like a currency Select, sits beside the text field it qualifies, with one line between them.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      aliases: [Currency picker]
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Button group's joins, for fields, and the common input group pattern, as in Geist and Primer, built
+          from scratch. Slash puts a currency picker beside amounts; here it's a Select joined to the field, not a
+          button inside it.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/input-group.tsx
+    imports:
+      - platform: react
+        code: import { InputGroup } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: before
+        name: Picker before
+        description: A picker before the field, like a currency before an amount.
+      - kind: boolean
+        traitType: variant
+        id: after
+        name: Picker after
+        description: A picker after the field, like a period after a limit.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The focused or open field draws its edge over its neighbour's.
+      - kind: boolean
+        traitType: state
+        id: error
+        name: Error
+        description: Every field in the group takes the Input.Root's state together, like one field.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Uses
+            items:
+              - { label: Picker before, example: pickers }
+              - { label: Picker after, example: pickers }
+          - label: States
+            items:
+              - { label: Focus, example: pickers }
+              - { label: Error, example: states }
+          - label: Keyboard
+            items:
+              - { label: Tab moves from the picker to the field, example: pickers }
+          - label: Errors
+            items:
+              - { label: Error message under the group, example: states }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: group
+            definition: "InputGroup: a row with the role group, inside an Input.Root, so its fields share a label, a size and a state."
+          - term: pickers
+            definition: Select triggers at their own width. The first keeps its start corners, the last its end corners; each after the first overlaps the one before by 1px.
+          - term: text field
+            definition: The Input.Field, which takes the rest of the width.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: labelled-picker
+            level: must
+            statement: Name each picker for what it picks, like Currency. The group's label names the text field.
+            tags: [accessibility]
+          - level: should
+            statement: Use it for a short pick that changes how the field reads, like a currency or a period. A longer choice is its own field.
+          - level: should
+            statement: Join one picker and one text field. More belong in separate fields.
+          - level: should-not
+            statement: Put a picker inside the field as a button. Join it with Input group.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: input-group#labelled-picker
+            statement: "Write `<Input.Root><Input.Label>Amount</Input.Label><InputGroup><Select.Root items={CURRENCIES} defaultValue=\"usd\"><Select.Trigger aria-label=\"Currency\" /><Select.Popup>…</Select.Popup></Select.Root><Input.Field placeholder=\"0.00\" /></InputGroup></Input.Root>`."
+          - level: must
+            statement: "Put the fields directly inside the group, not in wrappers: the joins are on its children. A Select.Root renders only its trigger there."
+    uses:
+      - to: input
+      - to: select
+      - to: button-group

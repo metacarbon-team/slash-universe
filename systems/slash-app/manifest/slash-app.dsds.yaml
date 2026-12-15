@@ -179,6 +179,9 @@ refs:
   - href: ./components/kbd.dsds.yaml
     rel: file
     role: component
+  - href: ./components/input-group.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/payment-card.dsds.yaml
     rel: file
     role: component

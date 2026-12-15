@@ -137,6 +137,13 @@
       {
         "bump": "minor",
         "names": [
+          "Input"
+        ],
+        "text": "Input.Field takes counter, a Counter after the text, like an account's balance; the playground's prefix and suffix take any text."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Kbd"
         ],
         "text": "a keyboard shortcut in one key cap, with modifiers as symbols. Input: Input.Field takes kbd, the shortcut that focuses it."
@@ -393,6 +400,13 @@
           "Button group"
         ],
         "text": "In a full-width group, icon buttons keep their square."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Input group"
+        ],
+        "text": "fields joined into one control, like a currency Select beside an amount. Select: in an Input group, the trigger leaves the label to the text field."
       },
       {
         "bump": "patch",
@@ -678,6 +692,13 @@
           "Drawer"
         ],
         "text": "the blanket carries data-overlay, so a page showing one in a frame can cover the window while it's open."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Select"
+        ],
+        "text": "the trigger's right padding tightens around the caret, like an icon at a field's edge. Input group: joins skip Select's hidden form input, so the last picker keeps its corners and edge."
       },
       {
         "bump": "minor",

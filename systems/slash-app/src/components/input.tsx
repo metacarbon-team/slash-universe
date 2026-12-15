@@ -2,9 +2,10 @@
 
 // Input: Slash's text field. Input.Root is the field: a label, the control, and a caption or a message
 // under it. Input.Field is the text box, and its props fill it in, left to right: iconLeft, prefix, the
-// text, a clear X (clearable), suffix, kbd, iconRight and a button, always last. An Input.Button as the
-// prefix, like a currency picker, or as the button sits close to the edge. Input.Left and Input.Right
-// take anything else. A Select goes in an Input.Root too, and takes its label and state from it.
+// text, a counter, a clear X (clearable), suffix, kbd, iconRight and a button, always last, as close to the edge as
+// it is to the top. Input.Left and Input.Right take anything else. A Select goes in an Input.Root too,
+// and takes its label and state from it; a picker beside the field, like a currency, joins it in an
+// InputGroup.
 //
 //   <Input.Root validationState="error">
 //     <Input.Label required>Amount</Input.Label>
@@ -13,14 +14,12 @@
 //   </Input.Root>
 //
 //   <Input.Field iconLeft={MagnifyingGlass} placeholder="Search" clearable kbd="/" />
-//   <Input.Field
-//     prefix={<Menu.Trigger><Input.Button caret>USD</Input.Button></Menu.Trigger>}
-//     button={<Input.Button icon={Copy} aria-label="Copy" />}
-//   />
+//   <Input.Field defaultValue="8829 1047 3365" readOnly button={<Input.Button icon={Copy} aria-label="Copy" />} />
 
 import { Children, createContext, forwardRef, isValidElement, useContext, useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { CaretDown, X, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { OptionIcon, type OptionIconValue } from "../lib/option";
+import { Counter } from "./counter";
 import { Kbd } from "./kbd";
 import { focusRing } from "../lib/styles";
 import { cn, tv, type VariantProps } from "../lib/tv";
@@ -85,19 +84,19 @@ export const fieldStyles = tv({
     size: {
       lg: {
         frame: [
-          "h-10 has-data-[slot=field-icon]:ps-2.5 has-data-[slot=field-icon-right]:pe-2.5 has-data-[slot=field-kbd]:pe-2.5",
+          "h-10 has-data-[slot=field-icon]:ps-2.5 has-data-[slot=field-icon-right]:pe-2.5 has-data-[slot=field-kbd]:pe-2.5 has-[>[data-slot=field-counter]:last-child]:pe-2.5",
           "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-2 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-2",
         ],
       },
       md: {
         frame: [
-          "h-8 px-2.5 has-data-[slot=field-icon]:ps-2 has-data-[slot=field-icon-right]:pe-2 has-data-[slot=field-kbd]:pe-2",
+          "h-8 px-2.5 has-data-[slot=field-icon]:ps-2 has-data-[slot=field-icon-right]:pe-2 has-data-[slot=field-kbd]:pe-2 has-[>[data-slot=field-counter]:last-child]:pe-2",
           "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-1 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-1",
         ],
       },
       sm: {
         frame: [
-          "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 has-data-[slot=field-icon-right]:pe-1.5 has-data-[slot=field-kbd]:pe-1 [&_svg]:size-icons-sm",
+          "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 has-data-[slot=field-icon-right]:pe-1.5 has-data-[slot=field-kbd]:pe-1 has-[>[data-slot=field-counter]:last-child]:pe-1.5 [&_svg]:size-icons-sm",
           "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-0.5 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-0.5",
         ],
       },
@@ -154,7 +153,7 @@ function Label({ required, className, children, htmlFor, id, ...props }: Compone
   );
 }
 
-/** Before the text: a prefix, like a currency sign, or an Input.Button, like a currency picker. */
+/** Before the text, for anything the prefix prop doesn't cover. */
 function Left({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <span data-slot="field-left" className={fieldStyles().slot({ className })}>
@@ -198,7 +197,7 @@ export const inputButtonStyles = tv({
 export type InputButtonProps = Omit<ComponentPropsWithoutRef<"button">, "children"> & {
   /** A Phosphor icon before the text, or alone; give an icon-only button an `aria-label`. */
   icon?: PhosphorIcon;
-  /** A caret after the text, for a button that opens a menu, like a currency picker. */
+  /** A caret after the text, for a button that opens a menu. */
   caret?: boolean;
   children?: ReactNode;
 };
@@ -223,7 +222,7 @@ const Button = forwardRef<HTMLButtonElement, InputButtonProps>(function Button({
 
 export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size" | "prefix"> &
   Partial<Pick<FieldVariants, "validationState" | "size">> & {
-    /** Before the text, like `$`. An Input.Button here, like a currency picker in a Menu.Trigger, sits close to the edge. */
+    /** Text before the input, like `$`. For a picker, like a currency, join a Select in an InputGroup. */
     prefix?: ReactNode;
     /** After the text, like a unit: `USD` or `%`. */
     suffix?: ReactNode;
@@ -233,6 +232,8 @@ export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size" | "
     iconRight?: OptionIconValue;
     /** A button at the right edge, always last: an Input.Button, like copy or show. */
     button?: ReactNode;
+    /** A Counter after the text, like an account's balance: text, `counter="$5,582,494.65"`, or a Counter. */
+    counter?: ReactNode;
     /** An X that empties the field, shown while it has text. Off by default. */
     clearable?: boolean;
     /** Called after the X empties the field. */
@@ -259,6 +260,7 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
     iconLeft,
     iconRight,
     button,
+    counter,
     clearable,
     onClear,
     kbd,
@@ -297,7 +299,7 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
 
   return (
     <FieldSizeContext.Provider value={fieldSize}>
-      <div className={s.frame({ className })}>
+      <div data-slot="field" className={s.frame({ className })}>
         {iconLeft ? (
           <span data-slot="field-icon" className={s.icon()}>
             <OptionIcon icon={iconLeft} />
@@ -321,6 +323,11 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
           className={s.control({ className: inputClassName })}
           {...props}
         />
+        {counter != null ? (
+          <span data-slot="field-counter" className="flex shrink-0 items-center">
+            {typeof counter === "string" || typeof counter === "number" ? <Counter>{counter}</Counter> : counter}
+          </span>
+        ) : null}
         {clearable && hasText && !disabled && !readOnly ? (
           <button
             type="button"

@@ -21,6 +21,7 @@ import { CaretUpDown, Check } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, useMemo, type ComponentProps, type ReactNode } from "react";
 import { floating, focusRing, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
+import { useInInputGroup } from "./input-group";
 import { fieldStyles, useInputRoot, type FieldSize, type ValidationState } from "./input";
 import { OptionDetail, OptionIcon, type ListOption, type OptionIconValue } from "../lib/option";
 
@@ -83,13 +84,15 @@ export type SelectTriggerProps = Omit<ComponentProps<typeof Base.Trigger>, "clas
 const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigger({ icon, className, children, id, ...props }, ref) {
   const ctx = useContext(SelectContext);
   const field = useInputRoot();
+  // In an InputGroup the label belongs to the text field; the trigger is named by its aria-label.
+  const inGroup = useInInputGroup();
   const size = ctx.size ?? field?.size ?? "lg";
   const validationState = ctx.validationState ?? field?.validationState ?? "default";
   const f = fieldStyles({ size, validationState });
   return (
     <Base.Trigger
       ref={ref}
-      id={id ?? field?.id}
+      id={id ?? (inGroup ? undefined : field?.id)}
       aria-invalid={validationState === "error" || undefined}
       className={cn(f.frame(), selectStyles().trigger(), focusRing, className)}
       {...props}
@@ -146,7 +149,12 @@ function Value({ placeholder, className }: { placeholder?: string; className?: s
 
 /** The caret at the end of the trigger. */
 function Icon({ className, children }: { className?: string; children?: ReactNode }) {
-  return <Base.Icon className={selectStyles().icon({ className })}>{children ?? <CaretUpDown aria-hidden />}</Base.Icon>;
+  // An icon at the right edge: the trigger's right padding tightens around it, as on a field.
+  return (
+    <Base.Icon data-slot="field-icon-right" className={selectStyles().icon({ className })}>
+      {children ?? <CaretUpDown aria-hidden />}
+    </Base.Icon>
+  );
 }
 
 /** The list: in a portal, under the trigger, at least as wide as it. */
