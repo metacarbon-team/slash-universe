@@ -17,7 +17,7 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { CalendarBlank, CaretDown, Check, MagnifyingGlass, X, type Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { forwardRef, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { forwardRef, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
 import { floating, listItem, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { buttonStyles } from "./button";
@@ -30,7 +30,11 @@ export const filterPillStyles = tv({
     trigger: "group/pill h-7 min-w-0 gap-1.5 px-2 typography-body-regular hover:shadow-none data-popup-open:border-neutral-normal-active",
     icon: "size-icons-md shrink-0",
     // Once something is picked, only what's picked turns prominent; the pill keeps its rest look.
-    value: "max-w-40 truncate text-neutral-prominent-default",
+    value: "relative flex max-w-40 min-w-0 items-baseline gap-1 text-neutral-prominent-default",
+    valueText: "min-w-0 truncate",
+    // How many picks didn't fit, after the ones that did.
+    more: "shrink-0",
+    measure: "invisible absolute whitespace-nowrap",
     caret: "size-icons-md shrink-0 transition-transform duration-200 ease-out group-data-popup-open/pill:rotate-180 motion-reduce:transition-none",
     // The clear button's left edge is the line between it and the pill.
     clear: "h-7 w-7 rounded-l-none p-0 hover:shadow-none",
@@ -68,13 +72,68 @@ type PillTriggerProps = Omit<ComponentPropsWithoutRef<"button">, "value"> & {
   icon?: PhosphorIcon;
   /** What's picked, as text; empty when nothing is. */
   value: string;
+  /** Each pick's label, for a multiple pill: the ones that don't fit read as "+2". */
+  picks?: string[];
   /** The pill is joined to its clear button. */
   clearable: boolean;
 };
 
+/** What's picked, at most 160px wide. With several picks, the ones that fit, then "+2" for the rest; the
+ *  first pick truncates when even it doesn't fit beside its "+N". */
+function PillValue({ value, picks }: { value: string; picks?: string[] }) {
+  const s = filterPillStyles();
+  const box = useRef<HTMLSpanElement>(null);
+  const measure = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(picks?.length ?? 0);
+  const key = picks?.join("\u0000") ?? "";
+  useLayoutEffect(() => {
+    if (!picks || picks.length < 2 || !box.current || !measure.current) return setShown(picks?.length ?? 0);
+    const max = parseFloat(getComputedStyle(box.current).maxWidth) || Infinity;
+    const [line, plus] = Array.from(measure.current.children) as HTMLElement[];
+    const width = (text: string, el: HTMLElement) => ((el.textContent = text), el.getBoundingClientRect().width);
+    const gap = 4;
+    let fit = 1;
+    for (let n = picks.length; n >= 1; n--) {
+      const rest = picks.length - n;
+      const w = width(picks.slice(0, n).join(", "), line) + (rest ? gap + width(`+${rest}`, plus) : 0);
+      if (w <= max) {
+        fit = n;
+        break;
+      }
+    }
+    setShown(fit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  const rest = picks ? picks.length - shown : 0;
+  return (
+    <span ref={box} className={s.value()}>
+      {rest > 0 ? (
+        <>
+          {/* Screen readers hear every pick; the eye gets the ones that fit and the count of the rest. */}
+          <span className="sr-only">{value}</span>
+          <span aria-hidden className={s.valueText()}>
+            {picks!.slice(0, shown).join(", ")}
+          </span>
+          <span aria-hidden className={s.more()}>
+            +{rest}
+          </span>
+        </>
+      ) : (
+        <span className={s.valueText()}>{value}</span>
+      )}
+      {picks && picks.length > 1 ? (
+        <span ref={measure} aria-hidden className={s.measure()}>
+          <span />
+          <span />
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 /** The pill's face: icon, "Label" or "Label: value", and the caret while there's nothing to clear. */
 const PillFace = forwardRef<HTMLButtonElement, PillTriggerProps & { as: "menu" | "popover" }>(function PillFace(
-  { as, label, icon: Icon, value, clearable, className, ...props },
+  { as, label, icon: Icon, value, picks, clearable, className, ...props },
   ref,
 ) {
   const s = filterPillStyles();
@@ -84,7 +143,7 @@ const PillFace = forwardRef<HTMLButtonElement, PillTriggerProps & { as: "menu" |
     <>
       {Icon ? <Icon aria-hidden className={s.icon()} /> : null}
       <span className="shrink-0">{picked ? `${label}:` : label}</span>
-      {picked ? <span className={s.value()}>{value}</span> : null}
+      {picked ? <PillValue value={value} picks={picks} /> : null}
       {clearable ? null : <CaretDown aria-hidden className={s.caret()} />}
     </>
   );
@@ -185,7 +244,16 @@ function ListPill(props: ListPillInternal) {
 
   const menu = (
     <BaseMenu.Root disabled={disabled}>
-      <PillFace as="menu" ref={trigger} label={label} icon={icon} value={text} clearable={clearable} disabled={disabled} />
+      <PillFace
+        as="menu"
+        ref={trigger}
+        label={label}
+        icon={icon}
+        value={text}
+        picks={props.multiple ? picked.map((o) => o.label) : undefined}
+        clearable={clearable}
+        disabled={disabled}
+      />
       <BaseMenu.Portal>
         <BaseMenu.Positioner side="bottom" align="start" sideOffset={4} className="z-50 outline-none">
           <BaseMenu.Popup className={s.popup()}>

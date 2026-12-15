@@ -1851,11 +1851,12 @@ const FILTER_PILL: Canvas[] = [
   {
     id: "list",
     title: "List pills",
-    description: "One pick or several. Once something is picked, the pill reads it and a button clears it. Over seven options, a search field narrows the list.",
+    description: "One pick or several. Once something is picked, the pill reads it and a button clears it; picks that don't fit read as +2. Over seven options, a search field narrows the list.",
     minHeight: 340,
     items: [
       { caption: "single", tree: h("FilterPill", { label: "Card", icon: icon("CreditCard"), options: [{ value: "ops", label: "Operations card" }, { value: "travel", label: "Travel card" }] }) },
       { caption: "multiple · picked", tree: h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES, defaultValue: ["settled", "pending"] }) },
+      { caption: "more than fit", tree: h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES, defaultValue: ["settled", "pending", "declined", "refunded"] }) },
       { caption: "searchable", tree: h("FilterPill", { label: "Merchant", icon: icon("Storefront"), multiple: true, options: MERCHANTS }) },
     ],
   },

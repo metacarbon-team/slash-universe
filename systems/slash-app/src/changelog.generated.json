@@ -558,6 +558,13 @@
       {
         "bump": "minor",
         "names": [
+          "Filter pill"
+        ],
+        "text": "picks that don't fit read as +2 after the ones that do."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Avatar"
         ],
         "text": "a borderless variant, for beside a title."

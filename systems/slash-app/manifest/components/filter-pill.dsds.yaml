@@ -67,7 +67,7 @@ entries:
         traitType: state
         id: picked
         name: Picked
-        description: The pill keeps its rest fill and border; it reads "Label:" with the picks in the prominent text color, and the clear button joins to its right.
+        description: The pill keeps its rest fill and border; it reads "Label:" with the picks in the prominent text color, up to 160px; picks that don't fit read as "+2" after the ones that do. The clear button joins to its right.
       - kind: boolean
         traitType: state
         id: open
