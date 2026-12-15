@@ -36,8 +36,9 @@ function Mark({ indeterminate }: { indeterminate?: boolean }) {
 // Base UI renders the box as a <span>, so :disabled never matches: states key off its data attributes.
 export const checkboxStyles = tv({
   slots: {
-    // Box in the first column; label, then description, in the second.
-    root: "group/checkbox grid w-fit cursor-pointer grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 select-none",
+    // A grid with a fixed cell for each part, so their order in the markup doesn't matter: the box
+    // beside the label's line, the description under the label.
+    root: "group/checkbox grid cursor-pointer items-center gap-x-2 gap-y-0.5 select-none",
     control: [
       "box-border flex size-3.5 shrink-0 cursor-pointer items-center justify-center rounded-xs border shadow-sm",
       "transition-colors duration-100 ease-out hover:transition-none",
@@ -57,35 +58,45 @@ export const checkboxStyles = tv({
       focusRing,
     ],
     indicator: "flex items-center justify-center text-accent-bold-default data-disabled:opacity-50 dark:text-neutral-prominent-active",
-    label: "col-start-2 min-w-0 typography-body-regular text-neutral-prominent-default",
-    description: "col-start-2 min-w-0 typography-caption-regular text-neutral-normal-default",
+    label: "min-w-0 typography-body-regular text-neutral-prominent-default",
+    description: "min-w-0 typography-caption-regular text-neutral-normal-default",
   },
   variants: {
+    labelPosition: {
+      // The default: the control, then its text.
+      end: { root: "w-fit grid-cols-[auto_1fr]", control: "col-start-1 row-start-1", label: "col-start-2 row-start-1", description: "col-start-2 row-start-2" },
+      // The text, then the control at the row's end, like a setting in a list or a toolbar.
+      start: { root: "w-full grid-cols-[1fr_auto]", control: "col-start-2 row-start-1 justify-self-end", label: "col-start-1 row-start-1", description: "col-start-1 row-start-2" },
+    },
     disabled: {
       true: { root: "cursor-not-allowed", label: "text-neutral-prominent-disabled", description: "text-neutral-normal-disabled" },
     },
   },
-  defaultVariants: { disabled: false },
+  defaultVariants: { labelPosition: "end", disabled: false },
 });
 
 // Base UI's box is a span with role="checkbox"; a wrapping <label> only names its hidden input. So
 // the row gives its label and description ids, and the box points at them.
-type CheckboxRootContext = { disabled: boolean; labelId: string; descriptionId: string; hasDescription: boolean; setHasDescription: (has: boolean) => void };
+export type LabelPosition = "end" | "start";
+type CheckboxRootContext = { disabled: boolean; labelPosition: LabelPosition; controlId: string; labelId: string; descriptionId: string; hasDescription: boolean; setHasDescription: (has: boolean) => void };
 const CheckboxContext = createContext<CheckboxRootContext | null>(null);
 
 export type CheckboxRootProps = ComponentPropsWithoutRef<"label"> & {
   /** Turns the box off and dims the label. The control's own `disabled` works too. */
   disabled?: boolean;
+  /** Where the text goes: after the control, the default, or at the start, with the control at the row's end. */
+  labelPosition?: LabelPosition;
 };
 
 /** The row: a label around the box and its text. Clicking anywhere on it toggles the box. */
-function Root({ disabled = false, className, children, ...props }: CheckboxRootProps) {
+function Root({ disabled = false, labelPosition = "end", className, children, ...props }: CheckboxRootProps) {
   const id = useId();
   const [hasDescription, setHasDescription] = useState(false);
-  const s = checkboxStyles({ disabled });
+  const s = checkboxStyles({ disabled, labelPosition });
   return (
-    <CheckboxContext.Provider value={{ disabled, labelId: `${id}-label`, descriptionId: `${id}-description`, hasDescription, setHasDescription }}>
-      <label data-disabled={disabled || undefined} className={s.root({ className })} {...props}>
+    <CheckboxContext.Provider value={{ disabled, labelPosition, controlId: `${id}-control`, labelId: `${id}-label`, descriptionId: `${id}-description`, hasDescription, setHasDescription }}>
+      {/* Pointed at the box, so a click on the text toggles it even with a button inside the label. */}
+      <label htmlFor={`${id}-control`} data-disabled={disabled || undefined} className={s.root({ className })} {...props}>
         {children}
       </label>
     </CheckboxContext.Provider>
@@ -99,11 +110,12 @@ export type CheckboxControlProps = Omit<ComponentPropsWithoutRef<typeof Base.Roo
 /** The box. Controlled with `checked` and `onCheckedChange`, or not, with `defaultChecked`. */
 const Control = forwardRef<HTMLSpanElement, CheckboxControlProps>(function Control({ disabled, indeterminate, className, ...props }, ref) {
   const ctx = useContext(CheckboxContext);
-  const s = checkboxStyles();
+  const s = checkboxStyles({ labelPosition: ctx?.labelPosition });
   const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
   return (
     <Base.Root
       ref={ref}
+      id={ctx?.controlId}
       disabled={disabled ?? ctx?.disabled}
       indeterminate={indeterminate}
       aria-labelledby={ctx && !named ? ctx.labelId : undefined}
@@ -146,7 +158,7 @@ const Box = forwardRef<HTMLSpanElement, CheckboxBoxProps>(function Box({ checked
 /** What the box turns on, in sentence case. */
 function Label({ className, ...props }: ComponentPropsWithoutRef<"span">) {
   const ctx = useContext(CheckboxContext);
-  return <span id={ctx?.labelId} className={checkboxStyles({ disabled: ctx?.disabled }).label({ className })} {...props} />;
+  return <span id={ctx?.labelId} className={checkboxStyles({ disabled: ctx?.disabled, labelPosition: ctx?.labelPosition }).label({ className })} {...props} />;
 }
 
 /** A line under the label: what turning it on does. After Checkbox.Label. */
@@ -157,7 +169,7 @@ function Description({ className, ...props }: ComponentPropsWithoutRef<"span">) 
     setHasDescription?.(true);
     return () => setHasDescription?.(false);
   }, [setHasDescription]);
-  return <span id={ctx?.descriptionId} className={checkboxStyles({ disabled: ctx?.disabled }).description({ className })} {...props} />;
+  return <span id={ctx?.descriptionId} className={checkboxStyles({ disabled: ctx?.disabled, labelPosition: ctx?.labelPosition }).description({ className })} {...props} />;
 }
 
 export const Checkbox = { Root, Control, Box, Label, Description };

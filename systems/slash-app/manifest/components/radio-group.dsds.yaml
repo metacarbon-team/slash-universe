@@ -21,7 +21,7 @@ entries:
           RadioGroup.Item row with Label and Description parts, Checkbox's shape, named through aria-labelledby;
           picked is a gold circle with a light dot, drawn with Base UI's indicator instead of a 4px border; picked and
           disabled stays gold, dimmed, where Slash turns it neutral; hovering anywhere on the row hovers the radio;
-          focus uses the system's focus ring. Options side by side, and an error state for the group, aren't here yet.
+          focus uses the system's focus ring. Options side by side, and an error state for the group, aren't here yet. The label can also go at the start, with the radio at the row's end, which Slash's settings use.
     sourceFiles:
       - platform: react
         file: ../../src/components/radio-group.tsx
@@ -55,6 +55,16 @@ entries:
         id: description
         name: Description
         description: RadioGroup.Description under the option's label, in the subtle text color.
+      - kind: enum
+        traitType: variant
+        id: label-position
+        name: Label position
+        description: Where the text goes, set with `labelPosition` on RadioGroup.Item. Each part has its own place, so the order they're written in doesn't matter.
+        values:
+          - id: end
+            description: The default. The radio, then its label, with the description under the label; the row is as wide as what's in it.
+          - id: start
+            description: The label, with the description under it, then the radio at the row's end; the row fills its width. For a setting in a list or a toolbar.
       - kind: boolean
         traitType: state
         id: hover
@@ -84,6 +94,10 @@ entries:
               - { label: Group label, example: default }
               - { label: Label, example: default }
               - { label: Description, example: descriptions }
+          - label: Label position
+            items:
+              - { label: end, example: label-position }
+              - { label: start, example: label-position }
           - label: States
             items:
               - { label: Hover, example: default }
@@ -131,6 +145,8 @@ entries:
             statement: Write options as short nouns in sentence case, like ACH or Wire, with what they mean in the description.
           - level: should-not
             statement: Use a radio group to switch what a view shows. That's a Segmented control.
+          - level: should
+            statement: Use labelPosition start for a setting in a list or a toolbar, so the radio lines up at the row's end.
       - kind: guidelines
         for: agent
         title: React
@@ -138,7 +154,7 @@ entries:
           - level: must
             refines:
               - to: radio-group#named
-            statement: "Write `<RadioGroup.Root label=\"…\" defaultValue=\"…\">`, then one `<RadioGroup.Item value=\"…\"><RadioGroup.Label>…</RadioGroup.Label></RadioGroup.Item>` per option. The radio is drawn by the item."
+            statement: "Write `<RadioGroup.Root label=\"…\" defaultValue=\"…\">`, then one `<RadioGroup.Item value=\"…\"><RadioGroup.Label>…</RadioGroup.Label></RadioGroup.Item>` per option. The radio is drawn by the item; for the label at the start, set `labelPosition=\"start\"` on the item."
           - level: should
             statement: "Control it with `value` and `onValueChange={(value) => …}` on RadioGroup.Root. Pass `disabled` on the root for the whole group, or on one item."
     uses:

@@ -27,8 +27,9 @@ export const radioGroupStyles = tv({
     // The group's name, like Input.Label.
     label: "typography-caption-regular text-neutral-normal-default",
     items: "flex flex-col gap-3",
-    // Radio in the first column; label, then description, in the second. Checkbox's row.
-    item: "group/radio grid w-fit cursor-pointer grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 select-none",
+    // A grid with a fixed cell for each part: the radio beside the label's line, the description under
+    // the label. Checkbox's row.
+    item: "group/radio grid cursor-pointer items-center gap-x-2 gap-y-0.5 select-none",
     control: [
       "box-border flex size-3.5 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm",
       "transition-colors duration-100 ease-out hover:transition-none",
@@ -45,10 +46,16 @@ export const radioGroupStyles = tv({
       focusRing,
     ],
     indicator: "size-1.5 rounded-full bg-neutral-subtle-hover",
-    itemLabel: "col-start-2 min-w-0 typography-body-regular text-neutral-prominent-default",
-    description: "col-start-2 min-w-0 typography-caption-regular text-neutral-subtle-default",
+    itemLabel: "min-w-0 typography-body-regular text-neutral-prominent-default",
+    description: "min-w-0 typography-caption-regular text-neutral-subtle-default",
   },
   variants: {
+    labelPosition: {
+      // The default: the control, then its text.
+      end: { item: "w-fit grid-cols-[auto_1fr]", control: "col-start-1 row-start-1", itemLabel: "col-start-2 row-start-1", description: "col-start-2 row-start-2" },
+      // The text, then the control at the row's end, like a setting in a list or a toolbar.
+      start: { item: "w-full grid-cols-[1fr_auto]", control: "col-start-2 row-start-1 justify-self-end", itemLabel: "col-start-1 row-start-1", description: "col-start-1 row-start-2" },
+    },
     disabled: {
       true: {
         label: "text-neutral-normal-disabled",
@@ -58,14 +65,15 @@ export const radioGroupStyles = tv({
       },
     },
   },
-  defaultVariants: { disabled: false },
+  defaultVariants: { labelPosition: "end", disabled: false },
 });
 
 const GroupContext = createContext<{ disabled: boolean }>({ disabled: false });
 
 // Base UI's radio is a span with role="radio"; a wrapping <label> only names its hidden input. So
 // each row gives its label and description ids, and the radio points at them.
-type ItemContext = { disabled: boolean; labelId: string; descriptionId: string; setHasDescription: (has: boolean) => void };
+export type LabelPosition = "end" | "start";
+type ItemContext = { disabled: boolean; labelPosition: LabelPosition; labelId: string; descriptionId: string; setHasDescription: (has: boolean) => void };
 const RadioItemContext = createContext<ItemContext | null>(null);
 
 export type RadioGroupRootProps<Value = string> = Omit<BaseGroup.Props<Value>, "className" | "render"> & {
@@ -96,23 +104,27 @@ function Root<Value = string>({ label, disabled = false, className, children, ..
 export type RadioGroupItemProps<Value = string> = Omit<BaseRadio.Root.Props<Value>, "className" | "children" | "render"> & {
   /** RadioGroup.Label and RadioGroup.Description. Without a label, pass aria-label. */
   children?: ReactNode;
+  /** Where the text goes: after the control, the default, or at the start, with the control at the row's end. */
+  labelPosition?: LabelPosition;
   className?: string;
 };
 
 /** One option: a label around the radio and its text. Clicking anywhere on it picks the option. */
-function Item<Value = string>({ disabled, className, children, ...props }: RadioGroupItemProps<Value>) {
+function Item<Value = string>({ disabled, labelPosition = "end", className, children, ...props }: RadioGroupItemProps<Value>) {
   const id = useId();
   const group = useContext(GroupContext);
   const [hasDescription, setHasDescription] = useState(false);
   const off = disabled ?? group.disabled;
-  const s = radioGroupStyles({ disabled: off });
+  const s = radioGroupStyles({ disabled: off, labelPosition });
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
   const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
   return (
-    <RadioItemContext.Provider value={{ disabled: off, labelId, descriptionId, setHasDescription }}>
-      <label data-disabled={off || undefined} className={s.item({ className })}>
+    <RadioItemContext.Provider value={{ disabled: off, labelPosition, labelId, descriptionId, setHasDescription }}>
+      {/* Pointed at the radio, so a click on the text picks it even with a button inside the label. */}
+      <label htmlFor={`${id}-control`} data-disabled={off || undefined} className={s.item({ className })}>
         <BaseRadio.Root<Value>
+          id={`${id}-control`}
           disabled={disabled}
           aria-labelledby={named ? undefined : labelId}
           aria-describedby={hasDescription ? descriptionId : undefined}
@@ -130,7 +142,7 @@ function Item<Value = string>({ disabled, className, children, ...props }: Radio
 /** The option, in sentence case. Inside a RadioGroup.Item. */
 function Label({ className, ...props }: ComponentPropsWithoutRef<"span">) {
   const ctx = useContext(RadioItemContext);
-  return <span id={ctx?.labelId} className={radioGroupStyles({ disabled: ctx?.disabled }).itemLabel({ className })} {...props} />;
+  return <span id={ctx?.labelId} className={radioGroupStyles({ disabled: ctx?.disabled, labelPosition: ctx?.labelPosition }).itemLabel({ className })} {...props} />;
 }
 
 /** A line under the option's label: what picking it means. After RadioGroup.Label. */
@@ -141,7 +153,7 @@ function Description({ className, ...props }: ComponentPropsWithoutRef<"span">) 
     setHasDescription?.(true);
     return () => setHasDescription?.(false);
   }, [setHasDescription]);
-  return <span id={ctx?.descriptionId} className={radioGroupStyles({ disabled: ctx?.disabled }).description({ className })} {...props} />;
+  return <span id={ctx?.descriptionId} className={radioGroupStyles({ disabled: ctx?.disabled, labelPosition: ctx?.labelPosition }).description({ className })} {...props} />;
 }
 
 export const RadioGroup = { Root, Item, Label, Description };

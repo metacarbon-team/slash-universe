@@ -475,6 +475,15 @@
         "text": "A box to turn something on or off, with a label, a description and a mixed state."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Switch",
+          "Checkbox",
+          "Radio group"
+        ],
+        "text": "a labelPosition for the label at the start, the control at the row's end; each part keeps its place whatever the order."
+      },
+      {
         "bump": "patch",
         "names": [
           "Combobox"

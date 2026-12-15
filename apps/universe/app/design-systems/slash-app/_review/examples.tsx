@@ -1240,6 +1240,18 @@ const PICK_ROWS = [
 
 const CHECKBOX: Canvas[] = [
   {
+    id: "label-position",
+    title: "Label at the start",
+    description: "labelPosition start puts the text first and the box at the row's end, for a setting in a list or a toolbar. Each part has its own place, so the order they're written in doesn't matter.",
+    layout: "fill",
+    items: [{ tree: h(
+          "div",
+          { style: { display: "flex", flexDirection: "column", gap: 16, maxWidth: 400, margin: "0 auto", padding: 16 } },
+          checkbox("Email me when a request needs approval", { labelPosition: "start" }, { defaultChecked: true }),
+          checkbox("Weekly summary", { labelPosition: "start" }, {}, "Every Monday, what was spent and what's waiting."),
+        ) }],
+  },
+  {
     id: "states",
     title: "States",
     description: "Off, on and mixed, each also disabled. Mixed is for a box that stands for several, when some are on.",
@@ -1315,6 +1327,23 @@ const AUTO_PAY = [
 
 const SWITCH: Canvas[] = [
   {
+    id: "label-position",
+    title: "Label at the start",
+    description: "labelPosition start puts the text first and the switch at the row's end, for a setting in a list or a toolbar. Each part has its own place, so the order they're written in doesn't matter.",
+    layout: "fill",
+    items: [{ tree: h(
+          "div",
+          { style: { display: "flex", flexDirection: "column", gap: 16, maxWidth: 400, margin: "0 auto", padding: 16 } },
+          switchRow("Lock cards abroad", { labelPosition: "start" }, { defaultChecked: true }, "Card payments outside the US are declined until you turn this off."),
+          h(
+            "Switch.Root",
+            { size: "sm", labelPosition: "start" },
+            h("Switch.Label", null, "Subsidiary dependent"),
+            h("Switch.Control", null),
+          ),
+        ) }],
+  },
+  {
     id: "states",
     title: "States",
     description: "Off and on, each also disabled. Medium, 28 by 16, is the default.",
@@ -1377,16 +1406,23 @@ const PAY_WITH = [
   ["check", "Check", "Mailed in 5 to 7 business days."],
 ] as const;
 
-const radioGroup = (rootProps: Record<string, PropValue> = {}, descriptions = false, disabledItem?: string) =>
+const radioGroup = (rootProps: Record<string, PropValue> = {}, descriptions = false, disabledItem?: string, labelPosition?: string) =>
   h(
     "RadioGroup.Root",
     { label: "Pay with", defaultValue: "ach", ...rootProps },
     ...PAY_WITH.map(([value, label, description]) =>
-      h("RadioGroup.Item", { value, disabled: disabledItem === value || undefined }, h("RadioGroup.Label", null, label), descriptions ? h("RadioGroup.Description", null, description) : null),
+      h("RadioGroup.Item", { value, disabled: disabledItem === value || undefined, labelPosition }, h("RadioGroup.Label", null, label), descriptions ? h("RadioGroup.Description", null, description) : null),
     ),
   );
 
 const RADIO_GROUP: Canvas[] = [
+  {
+    id: "label-position",
+    title: "Label at the start",
+    description: "labelPosition start puts the text first and the radio at the row's end, for a setting in a list or a toolbar. Each part has its own place, so the order they're written in doesn't matter.",
+    layout: "fill",
+    items: [{ tree: h("div", { style: { maxWidth: 400, margin: "0 auto", padding: 16 } }, radioGroup({}, true, undefined, "start")) }],
+  },
   {
     id: "default",
     title: "A group",
@@ -3374,20 +3410,21 @@ const CHECKBOX_CONTROLS = {
   label: control.text("Email me when a request needs approval", { label: "Label" }),
   description: control.text("", { label: "Description" }),
   checked: control.enum(["unchecked", "checked", "indeterminate"], { default: "checked" }),
+  labelPosition: control.enum(["end", "start"], { default: "end", label: "Label position" }),
   disabled: control.boolean(),
 };
 
 function CheckboxPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; description: string; checked: string; disabled: boolean }) =>
+  const tree = (p: { label: string; description: string; checked: string; labelPosition: string; disabled: boolean }) =>
     checkbox(
       p.label,
-      { disabled: p.disabled || undefined },
+      { labelPosition: p.labelPosition === "end" ? undefined : p.labelPosition, disabled: p.disabled || undefined },
       { defaultChecked: p.checked === "checked" || undefined, indeterminate: p.checked === "indeterminate" || undefined },
       p.description || undefined,
     );
   return (
-    <Playground title="Checkbox" controls={CHECKBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Checkbox playground" items={[{ tree: tree(p) }]} />}
+    <Playground title="Checkbox" resizable controls={CHECKBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Checkbox playground" layout="fill" items={[{ tree: tree(p) }]} />}
     </Playground>
   );
 }
@@ -3397,12 +3434,13 @@ const SWITCH_CONTROLS = {
   description: control.text("Card payments outside the US are declined until you turn this off.", { label: "Description" }),
   checked: control.boolean({ default: true, label: "On" }),
   size: control.enum(["md", "sm"], { default: "md" }),
+  labelPosition: control.enum(["end", "start"], { default: "end", label: "Label position" }),
   disabled: control.boolean(),
 };
 
 function SwitchPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; description: string; checked: boolean; size: string; disabled: boolean }) =>
-    switchRow(p.label, { size: p.size === "md" ? undefined : p.size, disabled: p.disabled || undefined }, { defaultChecked: p.checked || undefined }, p.description || undefined);
+  const tree = (p: { label: string; description: string; checked: boolean; size: string; labelPosition: string; disabled: boolean }) =>
+    switchRow(p.label, { size: p.size === "md" ? undefined : p.size, labelPosition: p.labelPosition === "end" ? undefined : p.labelPosition, disabled: p.disabled || undefined }, { defaultChecked: p.checked || undefined }, p.description || undefined);
   return (
     <Playground title="Switch" resizable controls={SWITCH_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Switch playground" layout="fill" items={[{ tree: tree(p) }]} />}
@@ -3436,15 +3474,16 @@ function PopoverPlayground({ version }: { version: string }) {
 const RADIO_GROUP_CONTROLS = {
   label: control.text("Pay with", { label: "Group label" }),
   descriptions: control.boolean({ label: "Descriptions" }),
+  labelPosition: control.enum(["end", "start"], { default: "end", label: "Label position" }),
   disabled: control.boolean(),
 };
 
 function RadioGroupPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; descriptions: boolean; disabled: boolean }) =>
-    radioGroup({ label: p.label || undefined, "aria-label": p.label ? undefined : "Pay with", disabled: p.disabled || undefined }, p.descriptions);
+  const tree = (p: { label: string; descriptions: boolean; labelPosition: string; disabled: boolean }) =>
+    radioGroup({ label: p.label || undefined, "aria-label": p.label ? undefined : "Pay with", disabled: p.disabled || undefined }, p.descriptions, undefined, p.labelPosition === "end" ? undefined : p.labelPosition);
   return (
-    <Playground title="Radio group" controls={RADIO_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Radio group playground" items={[{ tree: tree(p) }]} />}
+    <Playground title="Radio group" resizable controls={RADIO_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Radio group playground" layout="fill" items={[{ tree: tree(p) }]} />}
     </Playground>
   );
 }

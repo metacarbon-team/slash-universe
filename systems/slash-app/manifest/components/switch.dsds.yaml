@@ -21,7 +21,7 @@ entries:
           the row hovers the switch, without a groupHover prop; sizes are sm and md, Slash's small and medium; the off
           track is neutral muted, a step lighter than Slash's raw neutral 600, since no token sits there; focus uses
           the system's focus ring. Slash's mixed state, a thin line for a multi-select, is left out: a switch is on or
-          off, and a mixed state belongs to Checkbox.
+          off, and a mixed state belongs to Checkbox. The label can also go at the start, with the switch at the row's end, which Slash's settings use.
     sourceFiles:
       - platform: react
         file: ../../src/components/switch.tsx
@@ -65,6 +65,16 @@ entries:
         id: standalone
         name: Standalone
         description: Switch.Control on its own, with an aria-label, like in a table row.
+      - kind: enum
+        traitType: variant
+        id: label-position
+        name: Label position
+        description: Where the text goes, set with `labelPosition` on Switch.Root. Each part has its own place, so the order they're written in doesn't matter.
+        values:
+          - id: end
+            description: The default. The switch, then its label, with the description under the label; the row is as wide as what's in it.
+          - id: start
+            description: The label, with the description under it, then the switch at the row's end; the row fills its width. For a setting in a list or a toolbar.
       - kind: boolean
         traitType: state
         id: hover
@@ -98,6 +108,10 @@ entries:
               - { label: Label, example: labels }
               - { label: Description, example: labels }
               - { label: Standalone, example: in-a-table }
+          - label: Label position
+            items:
+              - { label: end, example: label-position }
+              - { label: start, example: label-position }
           - label: States
             items:
               - { label: Hover, example: labels }
@@ -140,6 +154,8 @@ entries:
             statement: Write the label as what turns on, like Lock cards abroad, not as a question or with on and off in it.
           - level: should-not
             statement: Use a switch to pick between two options that aren't on and off, like monthly or yearly. That's a Segmented control or a Radio group.
+          - level: should
+            statement: Use labelPosition start for a setting in a list or a toolbar, so the switch lines up at the row's end.
       - kind: guidelines
         for: agent
         title: React
@@ -147,7 +163,7 @@ entries:
           - level: must
             refines:
               - to: switch#always-named
-            statement: "Write a labelled switch as `<Switch.Root><Switch.Control /><Switch.Label>…</Switch.Label></Switch.Root>`, and a switch alone as `<Switch.Control aria-label=\"…\" />`."
+            statement: "Write a labelled switch as `<Switch.Root><Switch.Control /><Switch.Label>…</Switch.Label></Switch.Root>`, and a switch alone as `<Switch.Control aria-label=\"…\" />`. The parts can go in any order; for the label at the start, set `labelPosition=\"start\"` rather than reordering."
           - level: should
             statement: "Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. Save the change in the handler; there's no submit."
           - level: should

@@ -105,11 +105,11 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             Combobox.Root (items { value, label } or groups { label, items }; value; multiple, picks as Badges) /
             Field (placeholder) / Popup (empty text; renders the rows itself) / Item; a long list to search, in an
             Input.Root like Select
-            Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
+            Checkbox.Root (disabled, labelPosition end · start) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
             Label / Description; a Control alone needs an aria-label, like a table row's
-            Switch.Root (disabled, size md · sm) / Control (checked or defaultChecked, onCheckedChange) / Label /
+            Switch.Root (disabled, size md · sm, labelPosition end · start) / Control (checked or defaultChecked, onCheckedChange) / Label /
             Description; for a setting that takes effect at once, never a form's choice; alone needs an aria-label
-            RadioGroup.Root (label, value or defaultValue, onValueChange, disabled) / Item (value, disabled) / Label /
+            RadioGroup.Root (label, value or defaultValue, onValueChange, disabled) / Item (value, disabled, labelPosition end · start) / Label /
             Description; the item draws the radio; two to five options, more is a Select
             SegmentedControl.Root (aria-label, value or defaultValue, onValueChange, size sm · md · lg, fullWidth) /
             Item (value, icon, label for an icon alone); switches a view, never a form's choice; one is always on

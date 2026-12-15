@@ -19,7 +19,7 @@ entries:
           Drift: the row and its box are Checkbox.Root and Checkbox.Control, with Label and Description parts for the
           text; hovering anywhere on the row hovers the box; a mixed state shows a dash; the check and the dash are
           drawn for the 14px box, 1.5px rounded strokes, where Phosphor's read thin and off-center at this size; focus uses the system's focus ring instead of an accent outline. Radio and Switch are
-          Radio group and Switch; a box inside a menu is Menu's CheckboxItem, which draws Checkbox.Box, the box for looking only.
+          Radio group and Switch; a box inside a menu is Menu's CheckboxItem, which draws Checkbox.Box, the box for looking only. The label can also go at the start, with the box at the row's end, which Slash's settings use.
     sourceFiles:
       - platform: react
         file: ../../src/components/checkbox.tsx
@@ -55,6 +55,16 @@ entries:
         id: standalone
         name: Standalone
         description: Checkbox.Control on its own, with an aria-label, like in a table row.
+      - kind: enum
+        traitType: variant
+        id: label-position
+        name: Label position
+        description: Where the text goes, set with `labelPosition` on Checkbox.Root. Each part has its own place, so the order they're written in doesn't matter.
+        values:
+          - id: end
+            description: The default. The box, then its label, with the description under the label; the row is as wide as what's in it.
+          - id: start
+            description: The label, with the description under it, then the box at the row's end; the row fills its width. For a setting in a list or a toolbar.
       - kind: boolean
         traitType: state
         id: hover
@@ -85,6 +95,10 @@ entries:
               - { label: Label, example: labels }
               - { label: Description, example: labels }
               - { label: Standalone, example: in-a-table }
+          - label: Label position
+            items:
+              - { label: end, example: label-position }
+              - { label: start, example: label-position }
           - label: States
             items:
               - { label: Hover, example: labels }
@@ -130,6 +144,8 @@ entries:
             statement: Show a header box as mixed when some rows are picked; clicking it picks them all.
           - level: should-not
             statement: Use a checkbox to pick one of several. That's a Radio group, or a Select for a long list.
+          - level: should
+            statement: Use labelPosition start for a setting in a list or a toolbar, so the box lines up at the row's end.
       - kind: guidelines
         for: agent
         title: React
@@ -137,7 +153,7 @@ entries:
           - level: must
             refines:
               - to: checkbox#always-named
-            statement: "Write a labelled box as `<Checkbox.Root><Checkbox.Control /><Checkbox.Label>…</Checkbox.Label></Checkbox.Root>`, and a box alone as `<Checkbox.Control aria-label=\"…\" />`."
+            statement: "Write a labelled box as `<Checkbox.Root><Checkbox.Control /><Checkbox.Label>…</Checkbox.Label></Checkbox.Root>`, and a box alone as `<Checkbox.Control aria-label=\"…\" />`. The parts can go in any order; for the label at the start, set `labelPosition=\"start\"` rather than reordering."
           - level: should
             statement: "Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. For a mixed header box, pass `indeterminate` along with `checked`."
           - level: should
