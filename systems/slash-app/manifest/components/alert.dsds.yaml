@@ -21,8 +21,8 @@ entries:
           the tone's prominent text, like the icon, where Slash's is body regular in the tone's subtle text, and the
           description is the tone's subtle text; the icon lines up with the first line instead of centring on the whole
           card; Slash's link buttons in the tone's color are medium Alert.Action buttons in the tone, since Button has
-          no warning, info or success variants; Alert.Dismiss is new, and hides the alert; the column layout puts the actions under the text
-          instead of stacking the icon above it.
+          no warning, info or success variants; Alert.Dismiss is new, and hides the alert; the column layout, the default, puts the actions
+          under the text instead of stacking the icon above it.
     sourceFiles:
       - platform: react
         file: ../../src/components/alert.tsx
@@ -53,10 +53,10 @@ entries:
         name: Layout
         description: Where the actions go, set on Alert.Root.
         values:
-          - id: row
-            description: The default. Actions at the end, centred down the side.
           - id: column
-            description: Actions under the title and description, lined up with the text, not the icon. For a message longer than a line.
+            description: The default. Actions under the title and description, lined up with the text, not the icon.
+          - id: row
+            description: Actions at the end, centred down the side, for a short message. With a dismiss button they stay at the end, under it.
       - kind: boolean
         traitType: variant
         id: icon
@@ -96,8 +96,8 @@ entries:
               - { label: danger, example: tones }
           - label: Layouts
             items:
-              - { label: row, example: actions }
               - { label: column, example: actions }
+              - { label: row, example: actions }
           - label: Parts
             items:
               - { label: Icon, example: tones }
@@ -127,11 +127,11 @@ entries:
           - term: description
             definition: "Alert.Description: body regular, the tone's subtle text, the secondary one, 4px under the title."
           - term: actions
-            definition: "Alert.Actions: Alert.Action buttons, 8px apart. At the end in a row; in a column, 12px under the text and lined up with it."
+            definition: "Alert.Actions: Alert.Action buttons, 8px apart. In a column, 12px under the text and lined up with it; in a row, at the end, and under the dismiss button when there is one."
           - term: action
             definition: "Alert.Action: a 32px button, button medium, 6px corners, in the tone's normal fill and border with its prominent text; neutral is the neutral solid button."
           - term: dismiss
-            definition: "Alert.Dismiss: a 24px ghost Icon button with an X, named Dismiss, at the end of the title's line, in line with the icon, in both layouts."
+            definition: "Alert.Dismiss: a 24px X in the alert's tone, named Dismiss, at the end of the title's line, in line with the icon. It has a column of its own and never moves the actions."
       - kind: guidelines
         for: all
         title: How to use
@@ -161,14 +161,13 @@ entries:
               - to: alert#tone-is-state
             statement: "Set `tone` on Alert.Root from the state, and use `<Alert.Icon />` with no icon, so the icon says the same. Never color an alert with `className`."
           - level: should
-            statement: "Put buttons in Alert.Actions as `<Alert.Action>Upload receipts</Alert.Action>`, never a Button: they take the alert's tone. Pass `layout=\"column\"` when the description runs past a line."
+            statement: "Put buttons in Alert.Actions as `<Alert.Action>Upload receipts</Alert.Action>`, never a Button: they take the alert's tone. Leave `layout` as column; pass `layout=\"row\"` only for a one-line message."
           - level: should
             statement: "`<Alert.Dismiss />` hides the alert on its own; pass `onClick` to remember it was dismissed."
           - level: must
             statement: "When the alert appears after an action, give Alert.Root `role=\"alert\"` for warning or danger and `role=\"status\"` otherwise. Leave the role off for one that's there on load."
             tags: [accessibility]
     uses:
-      - to: icon-button
       - to: color.bg.warning.subtle.default
       - to: color.content.warning.normal.default
       - to: typography.body.medium

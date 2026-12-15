@@ -31,9 +31,14 @@ entries:
     traits:
       - kind: boolean
         traitType: variant
-        id: leading
+        id: progressCircle
         name: Progress circle
-        description: A small Progress circle before a figure that's a part of a whole, like 12 of 20 matched.
+        description: "Aggregations.Item's progressCircle: a 16px Progress circle before a figure that's a part of a whole, like 12 of 20 matched. Its size is fixed."
+      - kind: boolean
+        traitType: variant
+        id: leading
+        name: Leading
+        description: Aggregations.Item's leading, anything else before the figure, 8px from it.
       - kind: boolean
         traitType: variant
         id: wrap
@@ -47,6 +52,7 @@ entries:
           - label: Layout
             items:
               - { label: Progress circle, example: progress }
+              - { label: Leading, example: leading }
               - { label: Wrap, example: wrap }
           - label: Keyboard
             items:
@@ -62,7 +68,7 @@ entries:
           - term: root
             definition: "Aggregations.Root: a row of figures in body medium, 8px apart, that wraps; a group for screen readers."
           - term: item
-            definition: "Aggregations.Item: a small Progress circle if it has one, then 4px on the figure in neutral prominent, then 4px on what it counts in neutral subtle."
+            definition: "Aggregations.Item: a 16px Progress circle or a leading element if it has one, then 8px on the figure in neutral prominent, then 4px on what it counts in neutral subtle."
           - term: dot
             definition: "A subtle dot before every figure from the second on, 8px from each side."
       - kind: guidelines
@@ -91,6 +97,8 @@ entries:
             refines:
               - to: aggregations#in-toolbar
             statement: "Write `<Aggregations.Root><Aggregations.Item value=\"870\" label=\"count\" />…</Aggregations.Root>` as the first child of `<TableToolbar.Root>`, and work the figures out from the rows the filters leave. Don't write the dots."
+          - level: should
+            statement: "For a part of a whole, pass `progressCircle={{ value: 12, max: 20 }}` on the first item, never a ProgressCircle in `leading`: the prop fixes its size at 16px."
           - level: should
             statement: "Format money as the table does, like `$12,387,075.69`, and give a page with two the names of what they sum: `aria-label=\"Card totals\"`."
     uses:

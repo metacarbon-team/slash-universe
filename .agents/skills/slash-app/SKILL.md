@@ -64,7 +64,7 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             Row onClick + selected; Cell align="end" numeric for amounts)
             Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
             its own caret) / Panel (className lays out the content)
-feedback    Alert.Root (tone neutral · info · success · warning · danger; layout row · column) / Icon (the tone's
+feedback    Alert.Root (tone neutral · info · success · warning · danger; layout column, the default · row) / Icon (the tone's
             icon unless icon=) / Title / Description / Actions of Action (medium, in the tone; icon) / Dismiss (hides it); role="alert"
             only when it appears after an action
             EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
@@ -84,7 +84,7 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             ProgressBar.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;
             size sm md lg) / Label / Value (children for "2 of 5") / Track; no label means an aria-label on Root
             ProgressCircle (value required, min, max, tone, size sm 16 · md 20 · lg 24; no null: a Spinner): a ring; alone an
-            aria-label, beside a figure that says the same aria-hidden, like in Aggregations.Item's leading
+            aria-label, beside a figure that says the same aria-hidden; in aggregations use Item's progressCircle
             Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
             SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
@@ -118,7 +118,8 @@ navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Pan
             PageHeader.Root / Bar / Title (icon) / Actions / Tabs; a Tabs.Root goes inside PageHeader.Tabs
             TableToolbar.Root / Filters / Actions: between the header and the table it belongs to; Aggregations
             first, then a Filters row of FilterPills, with Actions (like Approve 3) at its end
-            Aggregations.Root / Item (value, label, leading): totals of the filtered list; an item with a ProgressCircle first
+            Aggregations.Root / Item (value, label, progressCircle { value, max, tone }, leading): totals of the
+            filtered list; the item with a progressCircle first
             Sidebar.Root / Header / AccountSwitcher (accounts, user) / CollapseButton / Nav / Section (label) /
             Item (icon, active, count, meta; a link, render for a router's) / Group (icon, label, active) / Footer;
             inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root

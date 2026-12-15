@@ -3,21 +3,22 @@
 // follows them: the figures are for the rows the filters leave.
 //
 //   <Aggregations.Root aria-label="Totals">
+//     <Aggregations.Item progressCircle={{ value: 12, max: 20 }} value="12 of 20" label="matched" />
 //     <Aggregations.Item value="870" label="count" />
 //     <Aggregations.Item value="$12,387,075.69" label="money in" />
-//     <Aggregations.Item leading={<ProgressCircle value={12} max={20} size="sm" aria-hidden />} value="12 of 20" label="matched" />
 //   </Aggregations.Root>
 
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { tv } from "../lib/tv";
+import { ProgressCircle, type ProgressCircleProps } from "./progress-circle";
 
 export const aggregationsStyles = tv({
   slots: {
     root: "flex min-w-0 flex-wrap items-center gap-2 typography-body-medium",
     // A dot before every figure from the second on, 8px from each side.
     item: "flex items-center gap-1 not-first:before:pr-1 not-first:before:text-neutral-subtle-default not-first:before:content-['·']",
-    // A progress circle before the figure, 4px from it as the label is.
-    leading: "flex shrink-0 items-center",
+    // A progress circle or anything else before the figure, 8px from it, a little farther than the label.
+    leading: "mr-1 flex shrink-0 items-center",
     value: "text-neutral-prominent-default tabular-nums",
     label: "text-neutral-subtle-default",
   },
@@ -35,15 +36,21 @@ export type AggregationsItemProps = Omit<ComponentPropsWithoutRef<"span">, "chil
   value: ReactNode;
   /** What it counts, after the figure, like to approve or money in. */
   label: ReactNode;
-  /** Before the figure: a small ProgressCircle for a part of a whole, like 12 of 20 receipts matched. */
+  /**
+   * A progress circle before the figure, for a part of a whole, like 12 of 20 receipts matched. Always
+   * 16px, and hidden from screen readers: the figure says the same. Put the item first.
+   */
+  progressCircle?: Pick<ProgressCircleProps, "value" | "min" | "max" | "tone">;
+  /** Anything else before the figure. progressCircle wins when both are set. */
   leading?: ReactNode;
 };
 
 /** One figure and what it counts. */
-function Item({ value, label, leading, className, ...props }: AggregationsItemProps) {
+function Item({ value, label, progressCircle, leading, className, ...props }: AggregationsItemProps) {
+  const before = progressCircle ? <ProgressCircle {...progressCircle} size="sm" aria-hidden /> : leading;
   return (
     <span className={s.item({ className })} {...props}>
-      {leading ? <span className={s.leading()}>{leading}</span> : null}
+      {before ? <span className={s.leading()}>{before}</span> : null}
       <span className={s.value()}>{value}</span>
       <span className={s.label()}>{label}</span>
     </span>

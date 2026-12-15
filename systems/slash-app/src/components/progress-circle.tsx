@@ -5,7 +5,7 @@
 // value: while how long something takes isn't known, use a Spinner.
 //
 //   <ProgressCircle value={60} aria-label="Receipts matched" />
-//   <Aggregations.Item leading={<ProgressCircle value={12} max={20} size="sm" aria-hidden />} value="12 of 20" label="matched" />
+//   In aggregations, Aggregations.Item's progressCircle={{ value: 12, max: 20 }} draws one at its size.
 
 import { Progress as Base } from "@base-ui/react/progress";
 import type { ComponentPropsWithoutRef } from "react";

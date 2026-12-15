@@ -1103,17 +1103,18 @@ const ALERT: Canvas[] = [
   {
     id: "actions",
     title: "Actions and dismiss",
-    description: "Medium buttons in the alert's tone: at the end of a row, or in a column under the title and description, lined up with the text. The X hides the alert; Tab reaches the buttons.",
+    description: "Medium buttons in the alert's tone: under the title and description, lined up with the text, or at the end of a row. The X, in the tone too, keeps its own spot on the title's line. Tab reaches the buttons.",
     items: [
-      { caption: "row · Actions · Dismiss", width: 640, tree: alert("warning", { actions: true, dismiss: true }) },
-      { caption: "column", width: 420, tree: alert("danger", { actions: true, dismiss: true, layout: "column" }) },
+      { caption: "column · Actions · Dismiss", width: 420, tree: alert("danger", { actions: true, dismiss: true }) },
+      { caption: "row", width: 640, tree: alert("warning", { actions: true, layout: "row" }) },
+      { caption: "row · Dismiss", width: 640, tree: alert("warning", { actions: true, dismiss: true, layout: "row" }) },
     ],
   },
   {
     id: "action-tones",
     title: "Actions in each tone",
-    description: "The buttons take the alert's tone, one step stronger than the card.",
-    items: ["neutral", "info", "success", "warning", "danger"].map((tone) => ({ caption: tone, width: 420, tree: alert(tone, { actions: true, layout: "column" }) })),
+    description: "The buttons and the X take the alert's tone.",
+    items: ["neutral", "info", "success", "warning", "danger"].map((tone) => ({ caption: tone, width: 420, tree: alert(tone, { actions: true, dismiss: true }) })),
   },
 ];
 
@@ -1626,7 +1627,7 @@ const PROGRESS_CIRCLE: Canvas[] = [
         tree: h(
           "Aggregations.Root",
           null,
-          h("Aggregations.Item", { leading: h("ProgressCircle", { value: 12, max: 20, size: "sm", "aria-hidden": true }), value: "12 of 20", label: "receipts matched" }),
+          h("Aggregations.Item", { progressCircle: { value: 12, max: 20 }, value: "12 of 20", label: "receipts matched" }),
           h("Aggregations.Item", { value: "$65,162.33", label: "to approve" }),
         ),
       },
@@ -1855,9 +1856,24 @@ const AGGREGATIONS: Canvas[] = [
         tree: h(
           "Aggregations.Root",
           null,
-          h("Aggregations.Item", { leading: h("ProgressCircle", { value: 3, max: 7, size: "sm", "aria-hidden": true }), value: "3 of 7", label: "approved" }),
+          h("Aggregations.Item", { progressCircle: { value: 3, max: 7 }, value: "3 of 7", label: "approved" }),
           h("Aggregations.Item", { value: "7", label: "bills" }),
           h("Aggregations.Item", { value: "$65,162.33", label: "to approve" }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "leading",
+    title: "Something else before a figure",
+    description: "Leading takes anything, like an avatar for whose figure it is, 8px from the figure.",
+    items: [
+      {
+        tree: h(
+          "Aggregations.Root",
+          null,
+          h("Aggregations.Item", { leading: h("Avatar", { name: "Maya Chen", size: "xs" }), value: "$12,400.00", label: "Maya's to approve" }),
+          h("Aggregations.Item", { value: "4", label: "bills" }),
         ),
       },
     ],
@@ -2601,7 +2617,7 @@ function ComboboxPlayground({ version }: { version: string }) {
 
 const ALERT_CONTROLS = {
   tone: control.enum(["neutral", "info", "success", "warning", "danger"], { default: "warning", as: "select" }),
-  layout: control.enum(["row", "column"], { default: "row" }),
+  layout: control.enum(["column", "row"], { default: "column" }),
   icon: control.boolean({ default: true, label: "Alert.Icon" }),
   title: control.boolean({ default: true, label: "Alert.Title" }),
   actions: control.boolean({ label: "Alert.Actions" }),
@@ -2610,7 +2626,7 @@ const ALERT_CONTROLS = {
 
 function AlertPlayground({ version }: { version: string }) {
   const tree = (p: { tone: string; layout: string; icon: boolean; title: boolean; actions: boolean; dismiss: boolean }) =>
-    alert(p.tone, { layout: p.layout === "row" ? undefined : p.layout, icon: p.icon, title: p.title, actions: p.actions, dismiss: p.dismiss });
+    alert(p.tone, { layout: p.layout === "column" ? undefined : p.layout, icon: p.icon, title: p.title, actions: p.actions, dismiss: p.dismiss });
   return (
     <Playground title="Alert" controls={ALERT_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Alert playground" items={[{ tree: tree(p), width: 480 }]} />}
@@ -2924,7 +2940,7 @@ function AggregationsPlayground({ version }: { version: string }) {
   const tree = (p: { count: string; progress: boolean }) => {
     const figures = AGGREGATION_FIGURES.slice(0, Number(p.count)).map(([value, label]) => h("Aggregations.Item", { value, label }));
     // The item with a progress circle comes first.
-    if (p.progress) figures.splice(0, 1, h("Aggregations.Item", { leading: h("ProgressCircle", { value: 3, max: 7, size: "sm", "aria-hidden": true }), value: "3 of 7", label: "approved" }));
+    if (p.progress) figures.splice(0, 1, h("Aggregations.Item", { progressCircle: { value: 3, max: 7 }, value: "3 of 7", label: "approved" }));
     return h("Aggregations.Root", null, ...figures);
   };
   return (

@@ -66,6 +66,13 @@
       {
         "bump": "minor",
         "names": [
+          "Alert"
+        ],
+        "text": "Column is the default layout; the dismiss button takes the alert's tone and keeps a column of its own, so it never moves the actions."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Date picker",
           "Input"
         ],
@@ -313,6 +320,13 @@
           "Menu"
         ],
         "text": "Checkbox.Box is the box for looking only; Menu's checkbox items draw it instead of a box of their own."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Aggregations"
+        ],
+        "text": "Item takes progressCircle, a 16px Progress circle before the figure, and anything in leading sits 8px from it."
       },
       {
         "bump": "minor",

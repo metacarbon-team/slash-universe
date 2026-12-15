@@ -16,13 +16,13 @@ import { CheckCircle, Info, Warning, X, XCircle, type Icon as PhosphorIcon } fro
 import { createContext, useContext, useState, type ComponentPropsWithoutRef, type MouseEvent } from "react";
 import { focusRing } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
-import { IconButton } from "./icon-button";
 
 // A grid, so the parts place themselves: the icon in the first column, the title and description
-// in the second, the actions and the dismiss button after them. Empty columns take no room.
+// in the second, and the end column for the dismiss button and, in a row, the actions. Empty
+// columns take no room, and the two in the end column never push each other.
 export const alertStyles = tv({
   slots: {
-    root: "grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-start rounded-md border p-3 shadow-sm",
+    root: "group/alert grid grid-cols-[auto_minmax(0,1fr)_auto] items-start rounded-md border p-3 shadow-sm",
     // As tall as a line of text, so the icon lines up with the first line.
     icon: "col-start-1 row-start-1 mr-2 flex h-5 items-center [&_svg]:size-icons-md [&_svg]:shrink-0",
     title: "col-start-2 typography-body-medium",
@@ -34,7 +34,11 @@ export const alertStyles = tv({
       "transition-all duration-100 ease-out hover:transition-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-icons-md",
       focusRing,
     ],
-    dismiss: "col-start-4 row-start-1 ml-2",
+    // A 24px X in the alert's tone, on the title's line at the end, pulled in to the line's 20px.
+    dismiss: [
+      "col-start-3 row-start-1 -my-0.5 ml-2 flex size-6 cursor-pointer items-center justify-center justify-self-end rounded-sm transition-colors [&_svg]:size-icons-md",
+      focusRing,
+    ],
   },
   variants: {
     tone: {
@@ -43,6 +47,7 @@ export const alertStyles = tv({
         icon: "text-neutral-prominent-default",
         title: "text-neutral-prominent-default",
         description: "text-neutral-subtle-default",
+        dismiss: "text-neutral-normal-default hover:bg-interactive-neutral-normal-hover hover:text-neutral-normal-hover active:bg-interactive-neutral-prominent-hover",
         action: "border-neutral-subtle-default bg-neutral-subtle-default text-neutral-normal-default shadow-sm hover:border-neutral-subtle-hover hover:bg-neutral-subtle-hover active:shadow-md",
       },
       info: {
@@ -50,6 +55,7 @@ export const alertStyles = tv({
         icon: "text-info-prominent-default",
         title: "text-info-prominent-default",
         description: "text-info-subtle-default",
+        dismiss: "text-info-prominent-default hover:bg-info-normal-default active:bg-info-normal-hover",
         action: "border-info-normal-default bg-info-normal-default text-info-prominent-default hover:border-info-normal-hover hover:bg-info-normal-hover active:bg-info-normal-active",
       },
       success: {
@@ -57,6 +63,7 @@ export const alertStyles = tv({
         icon: "text-success-prominent-default",
         title: "text-success-prominent-default",
         description: "text-success-subtle-default",
+        dismiss: "text-success-prominent-default hover:bg-success-normal-default active:bg-success-normal-hover",
         action: "border-success-normal-default bg-success-normal-default text-success-prominent-default hover:border-success-normal-hover hover:bg-success-normal-hover active:bg-success-normal-active",
       },
       warning: {
@@ -64,6 +71,7 @@ export const alertStyles = tv({
         icon: "text-warning-prominent-default",
         title: "text-warning-prominent-default",
         description: "text-warning-subtle-default",
+        dismiss: "text-warning-prominent-default hover:bg-warning-normal-default active:bg-warning-normal-hover",
         action: "border-warning-normal-default bg-warning-normal-default text-warning-prominent-default hover:border-warning-normal-hover hover:bg-warning-normal-hover active:bg-warning-normal-active",
       },
       danger: {
@@ -71,6 +79,7 @@ export const alertStyles = tv({
         icon: "text-danger-prominent-default",
         title: "text-danger-prominent-default",
         description: "text-danger-subtle-default",
+        dismiss: "text-danger-prominent-default hover:bg-danger-normal-default active:bg-danger-normal-hover",
         action: "border-danger-normal-default bg-danger-normal-default text-danger-prominent-default hover:border-danger-normal-hover hover:bg-danger-normal-hover active:bg-danger-normal-active",
       },
     },
@@ -78,13 +87,19 @@ export const alertStyles = tv({
       // Actions at the end, centred down the side. The 32px buttons and the 24px dismiss button are
       // pulled in to a line's 20px, so a one-line alert keeps its height. The dismiss button stays on
       // the title's line, with the icon.
-      row: { actions: "col-start-3 row-span-2 row-start-1 -my-1.5 ml-3 self-center", dismiss: "-my-0.5" },
+      // With a dismiss button, the actions keep the end and sit under it, level with the description.
+      row: {
+        actions: [
+          "col-start-3 row-span-2 row-start-1 -my-1.5 ml-3 self-center justify-self-end",
+          "group-has-[[data-slot=alert-dismiss]]/alert:row-span-1 group-has-[[data-slot=alert-dismiss]]/alert:row-start-2 group-has-[[data-slot=alert-dismiss]]/alert:my-0 group-has-[[data-slot=alert-dismiss]]/alert:mt-2 group-has-[[data-slot=alert-dismiss]]/alert:self-end",
+        ],
+      },
       // Actions under the title and description, starting where the text does, not under the icon;
       // the dismiss button stays on the title's line.
-      column: { actions: "col-start-2 mt-3", dismiss: "-my-0.5" },
+      column: { actions: "col-start-2 mt-3" },
     },
   },
-  defaultVariants: { tone: "neutral", layout: "row" },
+  defaultVariants: { tone: "neutral", layout: "column" },
 });
 
 type AlertVariants = VariantProps<typeof alertStyles>;
@@ -94,17 +109,17 @@ type Layout = NonNullable<AlertVariants["layout"]>;
 /** The icon each tone shows when Alert.Icon has none of its own. */
 const TONE_ICON: Record<Tone, PhosphorIcon> = { neutral: Info, info: Info, success: CheckCircle, warning: Warning, danger: XCircle };
 
-const AlertContext = createContext<{ tone: Tone; layout: Layout; dismiss: () => void }>({ tone: "neutral", layout: "row", dismiss: () => {} });
+const AlertContext = createContext<{ tone: Tone; layout: Layout; dismiss: () => void }>({ tone: "neutral", layout: "column", dismiss: () => {} });
 
 export type AlertRootProps = ComponentPropsWithoutRef<"div"> & {
   /** Neutral, or a state: info to know, success done, warning may go wrong, danger went wrong. */
   tone?: Tone;
-  /** row: actions at the end, the default. column: actions under the title and description, lined up with the text. */
+  /** column, the default: actions under the title and description, lined up with the text. row: actions at the end, for a short message. */
   layout?: Layout;
 };
 
 /** The card. Holds the icon, title, description, actions and dismiss button, in any order. */
-function Root({ tone = "neutral", layout = "row", className, children, ...props }: AlertRootProps) {
+function Root({ tone = "neutral", layout = "column", className, children, ...props }: AlertRootProps) {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   return (
@@ -177,19 +192,20 @@ export type AlertDismissProps = {
 
 /** An X that hides the alert. Leave it out when the alert has to stay until its cause is fixed. */
 function Dismiss({ onClick, label = "Dismiss", className }: AlertDismissProps) {
-  const { layout, dismiss } = useContext(AlertContext);
+  const { tone, dismiss } = useContext(AlertContext);
   return (
-    <IconButton
-      icon={X}
-      label={label}
-      size="sm"
-      tooltip={false}
+    <button
+      type="button"
+      aria-label={label}
+      data-slot="alert-dismiss"
       onClick={(event) => {
         dismiss();
         onClick?.(event);
       }}
-      className={alertStyles({ layout }).dismiss({ className })}
-    />
+      className={alertStyles({ tone }).dismiss({ className })}
+    >
+      <X aria-hidden />
+    </button>
   );
 }
 

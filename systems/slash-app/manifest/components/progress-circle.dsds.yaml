@@ -115,7 +115,7 @@ entries:
           - level: should
             refines:
               - to: progress-circle#in-aggregations
-            statement: "In aggregations, write `<Aggregations.Item leading={<ProgressCircle value={12} max={20} size=\"sm\" aria-hidden />} value=\"12 of 20\" label=\"matched\" />`."
+            statement: "In aggregations, don't write a ProgressCircle: pass Aggregations.Item's `progressCircle={{ value: 12, max: 20 }}`, which sets its size and hides it from screen readers."
     uses:
       - to: color.content.accent.subtle.default
     alternatives:
