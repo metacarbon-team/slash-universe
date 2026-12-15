@@ -19,7 +19,7 @@ entries:
           +N count in Slash's card groups table. Drift: one component takes `name`, `src` and `icon` in place of five
           types; `name` is required, so every avatar has its initials and an accessible name, and a photo falls back to
           them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra
-          small size stays a 20px square with 11px initials, where Slash's widens to 24px; the input and 28px sizes
+          small size stays a 20px square with 10px initials, a pixel under the smallest text style, so two letters clear its edges, where Slash's widens to 24px; the medium size has 6px corners, where Slash's has 8px; the input and 28px sizes
           are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a
           neutral edge on white, whatever the color; Avatar.Group is new as a component, with the count read as "and
           4 more". Slash draws people and companies alike, as rounded squares, so there is no round shape.
@@ -38,9 +38,9 @@ entries:
         description: A square, with corners and a text style that grow with it.
         values:
           - id: md
-            description: 32px, 8px corners, body medium. The default, in rows and lists.
+            description: 32px, 6px corners, body medium. The default, in rows and lists.
           - id: xs
-            description: 20px, 4px corners, tiny medium. In dense table cells and groups.
+            description: 20px, 4px corners, tiny medium at 10px with no letter spacing. In dense table cells and groups.
           - id: sm
             description: 24px, 6px corners, tiny medium. Beside body text, like an account switcher.
           - id: lg

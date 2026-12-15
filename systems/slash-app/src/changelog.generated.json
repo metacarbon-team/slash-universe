@@ -86,6 +86,13 @@
         "text": "Slash's quick filters above a table, for a list, a search, a date range and the sort."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Avatar"
+        ],
+        "text": "The medium size has 6px corners, and the extra small size's initials are 10px, so they clear its edges."
+      },
+      {
         "bump": "minor",
         "names": [
           "Combobox"
