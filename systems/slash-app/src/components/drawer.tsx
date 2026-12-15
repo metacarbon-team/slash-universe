@@ -87,7 +87,8 @@ function Popup({ className, children, initialFocus }: { className?: string; chil
   const popup = useRef<HTMLDivElement>(null);
   return (
     <Base.Portal>
-      <Base.Backdrop className={s.backdrop()} />
+      {/* data-overlay: a page showing this in a frame can cover the window while it's open. */}
+      <Base.Backdrop data-overlay="" className={s.backdrop()} />
       <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} className={s.container({ className })}>
         {children}
       </Base.Popup>

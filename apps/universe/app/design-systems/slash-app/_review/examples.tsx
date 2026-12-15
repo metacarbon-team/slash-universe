@@ -424,14 +424,14 @@ const DRAWER: Canvas[] = [
   { id: "left", title: "From the left", description: "The close button sits on the card's page side.", minHeight: 480, items: [{ caption: "left", tree: drawer("left", "New card for Maya Chen") }] },
 ];
 
-const dialog = (p: { size?: string; color?: string; alert?: boolean; body?: boolean; title: string }) =>
+const dialog = (p: { size?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; title: string }) =>
   h(
     "Dialog.Root",
     p.alert ? { alert: true } : null,
     h("Dialog.Trigger", null, h("Button", { variant: p.color === "danger" ? "solid-danger" : "solid-neutral" }, p.color === "danger" ? "Delete card" : "Rename card")),
     h(
       "Dialog.Popup",
-      p.size && p.size !== "md" ? { size: p.size, ...(p.color === "danger" ? { color: "danger" } : {}) } : p.color === "danger" ? { color: "danger" } : null,
+      popupProps(p),
       h(
         "Dialog.Header",
         null,
@@ -451,6 +451,14 @@ const dialog = (p: { size?: string; color?: string; alert?: boolean; body?: bool
       ),
     ),
   );
+
+function popupProps(p: { size?: string; color?: string; dividers?: boolean }) {
+  const props: Record<string, PropValue> = {};
+  if (p.size && p.size !== "md") props.size = p.size;
+  if (p.color === "danger") props.color = "danger";
+  if (p.dividers === false) props.dividers = false;
+  return Object.keys(props).length ? props : null;
+}
 
 const DIALOG: Canvas[] = [
   { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
@@ -2673,13 +2681,14 @@ function DrawerPlayground({ version }: { version: string }) {
 const DIALOG_CONTROLS = {
   size: control.enum(["md", "sm", "lg"], { default: "md" }),
   color: control.enum(["default", "danger"], { default: "default" }),
+  dividers: control.boolean({ default: true }),
   alert: control.boolean(),
   body: control.boolean({ default: true, label: "Dialog.Body" }),
   title: control.text("Rename card", { label: "Title" }),
 };
 
 function DialogPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; color: string; alert: boolean; body: boolean; title: string }) => dialog(p);
+  const tree = (p: { size: string; color: string; dividers: boolean; alert: boolean; body: boolean; title: string }) => dialog(p);
   return (
     <Playground fullBleed title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p, { expanded }) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} fill={expanded} />}

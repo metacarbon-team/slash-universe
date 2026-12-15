@@ -37,24 +37,24 @@ export const dialogStyles = tv({
       "transition-opacity duration-200 ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0",
     ],
     viewport: "fixed inset-0 z-50 flex items-center justify-center p-4",
-    // A frame around the card: 8px of a soft gradient, 16px corners, the large shadow.
+    // A frame around the card: 4px of a soft gradient, 12px corners, the large shadow.
     popup: [
-      "flex max-h-full max-w-full flex-col rounded-2xl p-2 shadow-lg outline-none",
+      "group/dialog flex max-h-full max-w-full flex-col rounded-xl p-1 shadow-lg outline-none",
       "transition-[opacity,scale] duration-200 ease-in-out data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-opacity",
     ],
-    card: "flex min-h-0 w-full flex-col overflow-hidden rounded-lg border border-neutral-normal-default bg-surface-neutral shadow-md",
+    card: "flex min-h-0 w-full flex-col overflow-hidden rounded-md border border-neutral-normal-default bg-surface-neutral shadow-md",
     // 56px with a title alone; a description under it makes it taller.
-    header: "flex min-h-14 shrink-0 items-start gap-5 border-b border-neutral-subtle-default px-5 py-4",
+    header: "flex min-h-14 shrink-0 items-start gap-5 border-b border-neutral-subtle-default px-5 py-4 group-data-[dividers=false]/dialog:border-b-0",
     heading: "flex min-w-0 flex-1 flex-col gap-0.5",
-    // A small ghost button on the title's line.
-    close: "shrink-0",
+    // A medium ghost button on the title's line, pulled in so it doesn't make the header taller.
+    close: "-my-1 -me-1 shrink-0",
     title: "typography-title-medium text-neutral-prominent-default",
     description: "typography-body-regular text-neutral-normal-default",
     body: "min-h-0 flex-1 overflow-y-auto p-5",
     // The main action last; with more than one button, the first, like Cancel, sits at the start.
     // Straight after the header, with no body between, the header's rule is enough.
     footer:
-      "flex shrink-0 items-center justify-end gap-3 border-t border-neutral-normal-default px-5 py-4 [&>:first-child:not(:only-child)]:me-auto [[data-dialog-header]+&]:border-t-0",
+      "flex shrink-0 items-center justify-end gap-3 border-t border-neutral-normal-default px-5 py-4 group-data-[dividers=false]/dialog:border-t-0 [&>:first-child:not(:only-child)]:me-auto [[data-dialog-header]+&]:border-t-0",
   },
   variants: {
     size: {
@@ -93,6 +93,8 @@ function Trigger({ children }: { children: ReactElement }) {
 export type DialogPopupProps = {
   /** Its width: 512px; 352px for a confirmation; 800px for a wide form or a preview. Never wider than the window. */
   size?: NonNullable<VariantProps<typeof dialogStyles>["size"]>;
+  /** The rules under the header and over the footer. Leave them off for a short dialog whose parts read apart without them. */
+  dividers?: boolean;
   /** Danger tints its frame red, for something that can't be undone; its main button is solid-danger. */
   color?: NonNullable<VariantProps<typeof dialogStyles>["color"]>;
   /** Dialog.Header, then Dialog.Body if there's more to say, then Dialog.Footer. */
@@ -103,14 +105,15 @@ export type DialogPopupProps = {
 };
 
 /** The portal, the blanket and the card, in the middle of the window. */
-function Popup({ size, color, children, initialFocus, className }: DialogPopupProps) {
+function Popup({ size, color, dividers = true, children, initialFocus, className }: DialogPopupProps) {
   const s = dialogStyles({ size, color });
   const popup = useRef<HTMLDivElement>(null);
   return (
     <Base.Portal>
-      <Base.Backdrop className={s.backdrop()} />
+      {/* data-overlay: a page showing this in a frame can cover the window while it's open. */}
+      <Base.Backdrop data-overlay="" className={s.backdrop()} />
       <Base.Viewport className={s.viewport()}>
-        <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} className={s.popup({ className })}>
+        <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} data-dividers={dividers} className={s.popup({ className })}>
           <div className={s.card()}>{children}</div>
         </Base.Popup>
       </Base.Viewport>
@@ -125,7 +128,7 @@ function Header({ className, children }: { className?: string; children: ReactNo
   return (
     <div data-dialog-header="" className={s.header({ className })}>
       <div className={s.heading()}>{children}</div>
-      {alert ? null : <Base.Close render={<IconButton icon={X} label="Close" size="sm" tooltipSide="left" className={s.close()} />} />}
+      {alert ? null : <Base.Close render={<IconButton icon={X} label="Close" size="md" tooltipSide="left" className={s.close()} />} />}
     </div>
   );
 }

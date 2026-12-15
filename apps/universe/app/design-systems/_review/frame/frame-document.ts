@@ -102,6 +102,13 @@ addEventListener("message", (event) => {
 
 const report = () => parent.postMessage({ source: "system", type: "size", height: Math.ceil(rootEl.getBoundingClientRect().height) }, "*");
 new ResizeObserver(report).observe(rootEl);
+// A modal's blanket (data-overlay, from a dialog or a drawer) is up: the page lets the frame cover
+// the window until it's gone, so the overlay opens over the whole page, not just the canvas.
+let overlay = false;
+new MutationObserver(() => {
+  const open = Boolean(document.querySelector("[data-overlay]"));
+  if (open !== overlay) parent.postMessage({ source: "system", type: "overlay", open: (overlay = open) }, "*");
+}).observe(document.body, { childList: true, subtree: true });
 parent.postMessage({ source: "system", type: "ready" }, "*");
 `;
 }

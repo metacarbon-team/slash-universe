@@ -59,6 +59,8 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [height, setHeight] = useState(0);
+  // A dialog or drawer open in the frame: the frame covers the window, over the page.
+  const [overlay, setOverlay] = useState(false);
   // The frame's document, and the icons its import map lists.
   const [doc, setDoc] = useState<{ html: string; icons: string } | null>(null);
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as Theme);
@@ -97,6 +99,7 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
       const { source, type } = event.data as { source?: string; type?: string; height?: number; message?: string };
       if (source === "system" && type === "ready") setReady(true);
       if (source === "system" && type === "size") setHeight(event.data.height);
+      if (source === "system" && type === "overlay") setOverlay(Boolean(event.data.open));
       if (source === "prototype" && type === "error") setFailed(String(event.data.message ?? "It didn't load."));
     };
     window.addEventListener("message", onMessage);
@@ -119,18 +122,29 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
       </p>
     );
   }
+  const frameHeight = fill ? undefined : Math.max(height, minHeight, ready ? 0 : 40);
   return (
-    <iframe
-      ref={ref}
-      title={title}
-      // No allow-same-origin: what runs here gets no origin of its own, so it can't reach the app's
-      // cookies, storage or pages. Its files come from signed links its policy lists.
-      sandbox="allow-scripts"
-      srcDoc={doc?.html}
-      // Transparent, so the canvas's dot grid shows through. Its color scheme follows the page's, and
-      // the frame's own follows the same theme, so the browser never paints it an opaque backdrop.
-      className={fill ? "block min-h-full w-full self-stretch border-0 bg-transparent" : "block w-full border-0 bg-transparent"}
-      style={fill ? undefined : { height: Math.max(height, minHeight, ready ? 0 : 40) }}
-    />
+    // The box keeps the frame's place while it covers the window, so the page under it doesn't move.
+    <div className={fill ? "flex min-h-full w-full self-stretch" : "w-full"} style={overlay && !fill ? { height: frameHeight } : undefined}>
+      <iframe
+        ref={ref}
+        title={title}
+        // No allow-same-origin: what runs here gets no origin of its own, so it can't reach the app's
+        // cookies, storage or pages. Its files come from signed links its policy lists.
+        sandbox="allow-scripts"
+        srcDoc={doc?.html}
+        // Transparent, so the canvas's dot grid shows through. Its color scheme follows the page's, and
+        // the frame's own follows the same theme, so the browser never paints it an opaque backdrop.
+        // With an overlay open it covers the window, above the app's own layers.
+        className={
+          overlay
+            ? "fixed inset-0 z-[100] block h-dvh w-screen border-0 bg-transparent"
+            : fill
+              ? "block min-h-full w-full self-stretch border-0 bg-transparent"
+              : "block w-full border-0 bg-transparent"
+        }
+        style={overlay || fill ? undefined : { height: frameHeight }}
+      />
+    </div>
   );
 }

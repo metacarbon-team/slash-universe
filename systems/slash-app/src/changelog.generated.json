@@ -400,7 +400,7 @@
         "names": [
           "Dialog"
         ],
-        "text": "Slash's simple modal look, a white card in a gradient frame; color danger tints the frame; size lg is 800px, md 512px and sm 352px."
+        "text": "Slash's simple modal look, a white card in a 4px gradient frame; dividers can be turned off; color danger tints the frame; size lg is 800px, md 512px and sm 352px."
       },
       {
         "bump": "patch",
@@ -541,6 +541,14 @@
           "Button"
         ],
         "text": "Icons' rules follow Slash's line: regular everywhere, fill for a selected state or a status mark, and no weight for emphasis. Select's check is regular, and ButtonIcon's weight is regular or fill."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Dialog",
+          "Drawer"
+        ],
+        "text": "the blanket carries data-overlay, so a page showing one in a frame can cover the window while it's open."
       },
       {
         "bump": "minor",

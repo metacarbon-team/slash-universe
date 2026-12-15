@@ -18,7 +18,7 @@ entries:
           Follows Slash's Panel at its center placement, the modal in its UI kit and screens, built from scratch on Base
           UI's Dialog and Alert Dialog. Drift: it's a component of its own, not a placement of the side panel, with one
           Dialog.Popup for the portal, blanket and card where Slash's has a container and a content; its
-          look follows Slash's simple modal: a white card in an 8px gradient frame, neutral or danger, its widths 352,
+          look follows Slash's simple modal: a white card in a gradient frame, 4px where Slash's is 8px, neutral or danger, its widths 352,
           512 and 800px; the footer's buttons are medium where Slash's are large; with no body, the header's rule stands
           alone; Slash's header can hold breadcrumbs, this one a title and a description; an alert dialog has no close
           button. Slash's two-column modal, with a form beside a preview, isn't here yet.
@@ -59,6 +59,11 @@ entries:
         description: On Dialog.Root. Confirms something that can't be undone; no close button, and a click outside doesn't close it.
       - kind: boolean
         traitType: variant
+        id: dividers
+        name: Dividers
+        description: On Dialog.Popup, on by default. The rules under the header and over the footer; off for a short dialog whose parts read apart without them.
+      - kind: boolean
+        traitType: variant
         id: body
         name: Body
         description: Dialog.Body, between the header and the footer. A confirmation can leave it out and say it all in the description.
@@ -88,6 +93,7 @@ entries:
             items:
               - { label: Body, example: form }
               - { label: Without a body, example: confirm }
+              - { label: Dividers, example: form }
           - label: States
             items:
               - { label: Open, example: form }
@@ -109,7 +115,7 @@ entries:
           - term: popup
             definition: "Dialog.Popup: the portal, the blurred blanket and the frame, in the middle of the window; size sets its width and color its tint."
           - term: card
-            definition: "8px of a gradient around the card, neutral subtle to muted, or danger subtle to prominent; 16px corners and the large shadow. The card inside is white, with a border, 10px corners and the medium shadow."
+            definition: "4px of a gradient around the card, neutral subtle to muted, or danger subtle to prominent; 12px corners and the large shadow. The card inside is white, with a border, 8px corners and the medium shadow."
           - term: header
             definition: "Dialog.Header with Dialog.Title in title medium and Dialog.Description, the close button at the end, a subtle rule under it; 56px tall with a title alone, 20px at the sides."
           - term: body
@@ -117,7 +123,7 @@ entries:
           - term: footer
             definition: "Dialog.Footer: medium buttons 12px apart, the main one last; with more than one, the first, like Cancel, sits at the start. Dialog.Close wraps one that closes."
           - term: close button
-            definition: "A small ghost Icon button with an X, on the title's line at the end. Not on an alert dialog."
+            definition: "A medium ghost Icon button with an X, on the title's line at the end, pulled in so the header keeps its height. Not on an alert dialog."
       - kind: guidelines
         for: all
         title: How to use
@@ -161,6 +167,6 @@ entries:
       - to: color.bg.surface.neutral
       - to: shadow.lg
       - to: shadow.md
-      - to: radius.2xl
-      - to: radius.lg
+      - to: radius.xl
+      - to: radius.md
       - to: space.unit
