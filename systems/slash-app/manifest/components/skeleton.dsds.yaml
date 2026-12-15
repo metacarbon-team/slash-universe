@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: skeleton
     name: Skeleton
-    description: A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently.
+    description: A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently, or a grid of accent pixels that twinkle.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -37,11 +37,16 @@ entries:
             description: An avatar or an entity icon, 32px unless given a size.
           - id: text
             description: Lines of body text, 12px bars on 20px lines, 4px corners; with several, the last is 60% wide.
-      - kind: boolean
+      - kind: enum
         traitType: variant
-        id: focused
-        name: Focused
-        description: The field being filled in now, like the one a form beside a live preview is on. A white field with an accent outline, in an 8px halo of 1px accent pixels that fades outward and twinkles. A rect only, 32px tall unless given a height.
+        id: variant
+        name: Variant
+        description: What the block is made of. Every shape takes either.
+        values:
+          - id: solid
+            description: The default. A neutral muted fill that pulses.
+          - id: pixels
+            description: A grid of 1px accent pixels, one every 2px, with nothing behind them, that twinkle. For a live preview, like an invoice filling in beside its form.
       - kind: boolean
         traitType: variant
         id: wrap
@@ -62,9 +67,12 @@ entries:
               - { label: rect, example: shapes }
               - { label: circle, example: shapes }
               - { label: text, example: shapes }
+          - label: Variant
+            items:
+              - { label: solid, example: shapes }
+              - { label: pixels, example: pixels }
           - label: Options
             items:
-              - { label: Focused, example: focused }
               - { label: Around content, example: wrap }
           - label: States
             items:
@@ -83,8 +91,8 @@ entries:
         items:
           - term: block
             definition: "The fill: neutral muted, its corners by shape, hidden from screen readers."
-          - term: halo
-            definition: "Focused only: 1px accent bold pixels, one every 2px, 8px around the field, fading out toward the edge; two offset grids trade places every 1.6s."
+          - term: pixels
+            definition: "The pixels variant: 1px accent bold pixels, one every 2px, nothing behind them; two offset grids trade places every 1.6s."
           - term: line
             definition: "In text, a 20px row with a 12px bar in its middle."
       - kind: guidelines
@@ -102,7 +110,7 @@ entries:
           - level: should-not
             statement: Show a skeleton for a load that takes under a second; it only flashes.
           - level: should
-            statement: Mark only one skeleton focused, the one matching the field people are filling in, so a live preview shows where their answer will go.
+            statement: Use one variant in a view. Pixels suit a live preview that fills in as people type; solid suits everything else.
       - kind: guidelines
         for: agent
         title: React

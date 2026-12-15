@@ -2,4 +2,4 @@
 "@slash-universe/slash-app": minor
 ---
 
-Skeleton: focused, the field being filled in now, an accent outline in a halo of accent pixels that twinkle.
+Skeleton: variant pixels, any shape as a grid of accent pixels that twinkle, in place of the gray fill.

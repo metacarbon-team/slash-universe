@@ -7,9 +7,7 @@
 //   <Skeleton shape="circle" size={32} />           an avatar
 //   <Skeleton shape="text" lines={3} />             a paragraph: 12px bars on 20px lines, the last shorter
 //   <Skeleton loading={!data}><Badge>…</Badge></Skeleton>   takes the content's own size, then shows it
-//   <Skeleton focused width={172} height={32} />     the field being filled in now, like the one a form
-//                                                     beside a preview is on: an accent outline in a halo
-//                                                     of accent pixels that twinkle
+//   <Skeleton variant="pixels" shape="text" lines={2} />   any shape, as a grid of accent pixels that twinkle
 //
 // The blocks are hidden from screen readers. Set aria-busy on the region that's loading.
 
@@ -18,14 +16,10 @@ import { tv, type VariantProps } from "../lib/tv";
 
 export const skeletonStyles = tv({
   slots: {
-    block: "block shrink-0 bg-neutral-muted-default motion-safe:animate-pulse",
+    block: "block shrink-0",
     lines: "flex flex-col",
     // A 12px bar in the middle of a 20px line, like body text.
     line: "flex h-5 items-center",
-    // Focused: the halo 8px around, under a white field with an accent outline.
-    focus: "relative isolate block shrink-0",
-    halo: "skeleton-pixels pointer-events-none absolute -inset-2 -z-10",
-    field: "absolute inset-0 rounded-xs border border-accent-bold-default bg-surface-neutral",
   },
   variants: {
     shape: {
@@ -33,8 +27,13 @@ export const skeletonStyles = tv({
       circle: { block: "rounded-full" },
       text: { block: "h-3 w-full rounded-xs" },
     },
+    // Solid, the default: the muted fill that pulses. Pixels: a grid of accent pixels that twinkle.
+    variant: {
+      solid: { block: "bg-neutral-muted-default motion-safe:animate-pulse" },
+      pixels: { block: "skeleton-pixels" },
+    },
   },
-  defaultVariants: { shape: "rect" },
+  defaultVariants: { shape: "rect", variant: "solid" },
 });
 
 type Size = number | string;
@@ -49,24 +48,14 @@ export type SkeletonProps = VariantProps<typeof skeletonStyles> & {
   size?: Size;
   /** How many lines of text. 1 by default; with more, the last is 60% wide. */
   lines?: number;
-  /** The field being filled in now: an accent outline in a halo of accent pixels that twinkle. A rect only. */
-  focused?: boolean;
   /** With children: the skeleton takes their size while true, and shows them once false. */
   loading?: boolean;
   children?: ReactNode;
   className?: string;
 };
 
-export function Skeleton({ shape = "rect", width, height, size = 32, lines = 1, focused, loading = true, children, className }: SkeletonProps) {
-  const s = skeletonStyles({ shape });
-  if (focused) {
-    return (
-      <span aria-hidden className={s.focus({ className })} style={{ width: px(width) ?? "100%", height: px(height) ?? "32px" }}>
-        <span className={s.halo()} />
-        <span className={s.field()} />
-      </span>
-    );
-  }
+export function Skeleton({ shape = "rect", variant, width, height, size = 32, lines = 1, loading = true, children, className }: SkeletonProps) {
+  const s = skeletonStyles({ shape, variant });
   // Around content: its own size, the content hidden inside until it has loaded.
   if (children != null) {
     if (!loading) return <>{children}</>;

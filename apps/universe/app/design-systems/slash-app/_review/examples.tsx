@@ -2021,23 +2021,33 @@ const SKELETON: Canvas[] = [
     items: [{ width: 400, tree: h("div", { className: "flex flex-col gap-4", "aria-busy": true }, skeletonRow(), skeletonRow(), skeletonRow()) }],
   },
   {
-    id: "focused",
-    title: "Focused",
-    description: "A live preview beside a form: the field being filled in now has an accent outline in a halo of pixels that twinkle; the rest wait in gray.",
+    id: "pixels",
+    title: "Pixels",
+    description: "The same shapes as a grid of accent pixels that twinkle, for a live preview that fills in as people type.",
+    items: [
+      { caption: "rect", width: 200, tree: h("Skeleton", { variant: "pixels", width: 160, height: 32 }) },
+      { caption: "circle", tree: h("Skeleton", { variant: "pixels", shape: "circle" }) },
+      { caption: "text", width: 240, tree: h("Skeleton", { variant: "pixels", shape: "text", lines: 3 }) },
+    ],
+  },
+  {
+    id: "preview",
+    title: "A live preview",
+    description: "An invoice filling in beside its form: what's still to come waits as pixels.",
     items: [
       {
         width: 560,
         tree: h(
           "div",
           { className: "rounded-md border border-neutral-normal-default bg-surface-neutral", style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, padding: 24 }, "aria-busy": true },
-          ...["Issued", "Billed to", "From"].map((label, i) =>
+          ...["Issued", "Billed to", "From"].map((label) =>
             h(
               "div",
               { className: "flex flex-col gap-3" },
               h("span", { className: "typography-caption-medium text-neutral-prominent-default" }, label),
-              i === 1 ? h("Skeleton", { focused: true, height: 24 }) : h("Skeleton", { height: 12, width: "80%" }),
-              h("Skeleton", { height: 12, width: "90%" }),
-              h("Skeleton", { height: 12, width: "60%" }),
+              h("Skeleton", { variant: "pixels", height: 12, width: "80%" }),
+              h("Skeleton", { variant: "pixels", height: 12, width: "90%" }),
+              h("Skeleton", { variant: "pixels", height: 12, width: "60%" }),
             ),
           ),
         ),
@@ -3796,12 +3806,19 @@ function SeparatorPlayground({ version }: { version: string }) {
 
 const SKELETON_CONTROLS = {
   shape: control.enum(["rect", "circle", "text"], { default: "rect" }),
+  variant: control.enum(["solid", "pixels"], { default: "solid" }),
   lines: control.enum(["1", "2", "3", "4"], { default: "3", label: "Lines (text)" }),
 };
 
 function SkeletonPlayground({ version }: { version: string }) {
-  const tree = (p: { shape: string; lines: string }) =>
-    p.shape === "text" ? h("Skeleton", { shape: "text", lines: Number(p.lines) }) : p.shape === "circle" ? h("Skeleton", { shape: "circle" }) : h("Skeleton", { width: 160, height: 32 });
+  const tree = (p: { shape: string; variant: string; lines: string }) => {
+    const variant = p.variant === "solid" ? undefined : p.variant;
+    return p.shape === "text"
+      ? h("Skeleton", { variant, shape: "text", lines: Number(p.lines) })
+      : p.shape === "circle"
+        ? h("Skeleton", { variant, shape: "circle" })
+        : h("Skeleton", { variant, width: 160, height: 32 });
+  };
   return (
     <Playground title="Skeleton" controls={SKELETON_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Skeleton playground" items={[{ tree: tree(p), width: 280 }]} />}
