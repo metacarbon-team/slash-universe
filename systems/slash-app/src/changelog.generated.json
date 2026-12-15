@@ -2,8 +2,8 @@
   "system": "@slash-universe/slash-app",
   "version": "0.1.0",
   "unreleased": {
-    "next": "0.2.0",
-    "bump": "minor",
+    "next": "1.0.0",
+    "bump": "major",
     "changes": [
       {
         "bump": "minor",
@@ -167,6 +167,17 @@
         "text": "Tag is now Badge, Internal app's name for the same thing. Select's rows use the system's shared list styles, which menus and comboboxes reuse."
       },
       {
+        "bump": "major",
+        "names": [
+          "Badge",
+          "Counter",
+          "Progress bar",
+          "Progress circle",
+          "Aggregations"
+        ],
+        "text": "Counter is its own component, not a Badge type; Badge drops radius for each size's own corners and rounded for a pill; Progress is now Progress bar and Progress circle, and an aggregation can lead with a Progress circle."
+      },
+      {
         "bump": "minor",
         "names": [
           "Alert"
@@ -246,6 +257,16 @@
           "Button"
         ],
         "text": "A loading spinner at the icon sizes that takes the text color; Button's loading state shows it."
+      },
+      {
+        "bump": "major",
+        "names": [
+          "Page header",
+          "Table toolbar",
+          "Aggregations",
+          "Table"
+        ],
+        "text": "Page header keeps the bar and tabs; its Stats and Toolbar are now Aggregations and Table toolbar, over the table they belong to, and the table's first and last columns sit 24px in, in line with them."
       },
       {
         "bump": "patch",
@@ -334,9 +355,10 @@
       {
         "bump": "minor",
         "names": [
-          "Progress"
+          "Progress bar",
+          "Progress circle"
         ],
-        "text": "How far a task has got, as a bar or a circle, with a label, a value, tones, sizes and an indeterminate state."
+        "text": "How far a task has got, as a bar with a label, a value, tones, sizes and an indeterminate state, or as a ring in little room."
       }
     ]
   },

@@ -20,8 +20,9 @@ entries:
           Enter and Space and a focus ring, and only keys on the row itself open it, so Space on a box or Enter on an
           action stays theirs; aria-sort is on the header cell, not on its button; the sort lives on Table.Root, with
           useSort to reorder rows; the box and action columns are their own cells that stop the click from opening the
-          row; Slash's entity cell is Table.Cell's icon, leftSlot and subtitle; the section header's sides are 16px,
-          in line with the cells' text, where Slash's are wider. Sticky columns and date splitters aren't here yet.
+          row; Slash's entity cell is Table.Cell's icon, leftSlot and subtitle; the first and last columns sit 24px
+          from the table's edges, as in Slash's views, so they line up with the page header and a Table toolbar, and the
+          section header's sides are 24px too. Sticky columns and date splitters aren't here yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/table.tsx
@@ -160,7 +161,7 @@ entries:
           - term: row
             definition: "Table.Row: body regular, the surface, the subtle surface on hover."
           - term: cell
-            definition: "Table.Cell: 16px side padding. `align` and `numeric` for amounts."
+            definition: "Table.Cell: 16px side padding, 24px at the table's edges. `align` and `numeric` for amounts."
           - term: empty
             definition: "Table.Empty: Empty state's table row with a title, a line and an optional icon, across every column."
           - term: sort header
@@ -172,7 +173,7 @@ entries:
           - term: name cell
             definition: "Table.Cell with icon, leftSlot or subtitle: a 24px box with 6px corners (neutral normal fill and border, a 14px icon in neutral subtle), the name in body regular, neutral prominent, and the subtitle in caption regular, neutral subtle."
           - term: section header
-            definition: "Table.SectionHeader: 16px padding, the title in title medium, neutral prominent, a body regular line under it, and actions 8px apart at the end."
+            definition: "Table.SectionHeader: 24px sides and 16px top and bottom, the title in title medium, neutral prominent, a body regular line under it, and actions 8px apart at the end."
       - kind: guidelines
         for: all
         title: How to use

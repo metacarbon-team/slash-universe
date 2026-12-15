@@ -60,10 +60,11 @@ export const tableStyles = tv({
     scroll: "w-full overflow-x-auto",
     table: "w-full min-w-fit border-collapse bg-surface-neutral",
     headerRow: "border-b border-neutral-normal-default bg-surface-neutral typography-caption-medium text-neutral-normal-default",
-    headerCell: "px-4 py-2 text-left whitespace-nowrap",
+    // 24px at the table's edges, as the page header and the table toolbar, so columns line up with them.
+    headerCell: "px-4 py-2 text-left whitespace-nowrap first:pl-6 last:pr-6",
     row: "bg-surface-neutral typography-body-regular text-neutral-normal-default transition-colors duration-100 ease-out hover:bg-surface-subtle hover:transition-none",
     // One line per cell, as in Slash's table views; a table wider than its space scrolls sideways.
-    cell: "px-4 text-left whitespace-nowrap",
+    cell: "px-4 text-left whitespace-nowrap first:pl-6 last:pr-6",
     // A sortable header's label and caret: a button that fills on hover, its text where the label was.
     sortButton: [
       "-mx-1 inline-flex cursor-pointer items-center gap-1 rounded-xs px-1 py-0.5 hover:bg-interactive-neutral-normal-hover",
@@ -81,7 +82,7 @@ export const tableStyles = tv({
     identityText: "flex min-w-0 flex-col",
     identityName: "truncate typography-body-regular text-neutral-prominent-default",
     identitySubtitle: "truncate typography-caption-regular text-neutral-subtle-default",
-    sectionHeader: "flex items-center justify-between gap-4 p-4",
+    sectionHeader: "flex items-center justify-between gap-4 px-6 py-4",
     sectionText: "flex min-w-0 flex-col gap-0.5",
     sectionTitle: "typography-title-medium text-neutral-prominent-default",
     sectionDescription: "typography-body-regular text-neutral-normal-default",

@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: counter
+    name: Counter
+    description: How many things are there, after a label, like a tab's 3 or a sidebar item's count. Accent when they need the person, neutral when they don't.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's counter in its UI kit and its tab counts, like the Action Center's, built from scratch.
+          Drift: it's its own component, where Slash's is a type of its Tag; its color is neutral or accent only.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/counter.tsx
+    imports:
+      - platform: react
+        code: import { Counter } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: Whether the things it counts need the person.
+        values:
+          - id: neutral
+            description: The default. A count to know, like a tab's completed items.
+          - id: accent
+            description: Slash's gold. Things that need the person, like requests to approve.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Colors
+            items:
+              - { label: neutral, example: default }
+              - { label: accent, example: default }
+          - label: Keyboard
+            items:
+              - { label: None, none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: counter
+            definition: "20px tall and at least as wide, 6px sides, 4px corners, a border, the number in the counter style with even figures."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: accent-needs-you
+            level: must
+            statement: Use accent only when the things counted need the person, like requests to approve. Neutral otherwise.
+          - level: should
+            statement: Put it right after the label it counts, in a tab, a sidebar item or a section's title.
+          - level: should-not
+            statement: Show a total of everything with it. Totals of a list are Aggregations.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: counter#accent-needs-you
+            statement: "Write `<Counter color=\"accent\">3</Counter>` after the label, and `<Counter>12</Counter>` when nothing needs attention. Pass the number as its child."
+    uses:
+      - to: typography.counter.default
+      - to: radius.xs
+    alternatives:
+      - to: badge

@@ -3,34 +3,29 @@ schemaVersion: 0.23.1
 name: Slash app
 entries:
   - kind: component
-    id: progress
-    name: Progress
-    description: Shows how far a task has got, like uploading receipts, as a bar or a circle, with a label and its value. When the length isn't known, a short bar slides across, or the circle's arc turns.
+    id: progress-bar
+    name: Progress bar
+    description: Shows how far a task has got, like uploading receipts, as a bar under a label and its value. When the length isn't known, a short bar slides across.
     metadata:
       status: { status: experimental }
       since: 0.2.0
       group: feedback
-      aliases: [Progress bar, Progress circle]
       tags: [component]
       origin:
         method: reconstructed
         author: generated
         note: >-
-          Follows Slash's Progress bar and Progress circle in its UI kit, built from scratch on Base UI's Progress; the
-          circle is a part of the same component. Drift: the track draws its own fill, so there are no stacked or
-          highlighted segments, and the extra large size is left out; the track is the muted fill, without Slash's 5%
-          border, so the fill keeps the bar's full height; the fill and the arc take the tone as one color, and the
-          circle's track is that color, faint, where Slash picks a separate light color per tone; the tones are
-          Slash's, with neutral at its darkest, and the violet and blue tones, raw colors, are left out; the circle's
-          sizes are the bar's, 16, 20 and 24px, and its partial arc and 200px size are left out; a value of null shows
-          a sliding bar or a turning arc instead of nothing; the label and value sit in one row above the bar, beside
-          the circle.
+          Follows Slash's Progress bar in its UI kit, built from scratch on Base UI's Progress. Drift: the track draws
+          its own fill, so there are no stacked or highlighted segments, and the extra large size is left out; the track
+          is the muted fill, without Slash's 5% border, so the fill keeps the bar's full height; the tones are Slash's,
+          with neutral at its darkest, and the violet and blue tones, raw colors, are left out; a value of null shows a
+          sliding bar instead of nothing; the label and value sit in one row above the bar.
     sourceFiles:
       - platform: react
-        file: ../../src/components/progress.tsx
+        file: ../../src/components/progress-bar.tsx
     imports:
       - platform: react
-        code: import { Progress } from "@slash-universe/slash-app";
+        code: import { ProgressBar } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
       - kind: enum
@@ -55,34 +50,24 @@ entries:
         traitType: variant
         id: size
         name: Size
-        description: The bar's height, or the circle's size.
+        description: The bar's height.
         values:
           - id: md
-            description: A 6px bar, a 20px circle. The default.
+            description: 6px. The default.
           - id: sm
-            description: A 4px bar, a 16px circle, in a table cell or a row.
+            description: 4px, in a table cell or a row.
           - id: lg
-            description: An 8px bar, a 24px circle.
+            description: 8px.
       - kind: boolean
         traitType: variant
         id: label
         name: Label
-        description: Progress.Label, what's running, at the start of the row. It names the progress for screen readers.
+        description: ProgressBar.Label, what's running, at the start of the row. It names the bar for screen readers.
       - kind: boolean
         traitType: variant
         id: value
         name: Value
-        description: Progress.Value, the percentage at the end of the row, or text like "2 of 5" in its place.
-      - kind: boolean
-        traitType: variant
-        id: track
-        name: Bar
-        description: Progress.Track, the bar under the label row, with its fill.
-      - kind: boolean
-        traitType: variant
-        id: circle
-        name: Circle
-        description: Progress.Circle, a ring that fills clockwise from the top, before the label or the value.
+        description: ProgressBar.Value, the percentage at the end of the row, or text like "2 of 5" in its place.
       - kind: boolean
         traitType: state
         id: progressing
@@ -97,7 +82,7 @@ entries:
         traitType: state
         id: indeterminate
         name: Indeterminate
-        description: With `value={null}`, a bar 40% wide slides across, or a quarter arc turns. With reduced motion, the bar fills the track and fades, and the arc stays still.
+        description: With `value={null}`, a bar 40% wide slides across. With reduced motion, it fills the track and fades.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -107,10 +92,6 @@ entries:
             items:
               - { label: Label, example: bar }
               - { label: Value, example: bar }
-              - { label: Bar, example: bar }
-              - { label: Circle, example: circle }
-              - { label: "Text in place of the percentage", example: circle }
-              - { label: "No label, with aria-label", example: circle }
           - label: Tones
             items:
               - { label: accent, example: tones }
@@ -142,26 +123,23 @@ entries:
         title: Anatomy
         items:
           - term: root
-            definition: "Progress.Root: a row that wraps, 8px between the label, the value and the circle, 6px above the bar. It holds the value, the tone and the size."
+            definition: "ProgressBar.Root: a row that wraps, 8px between the label and the value, 6px above the bar. It holds the value, the tone and the size."
           - term: label
-            definition: "Progress.Label: body medium, `text-neutral-normal-default`, at the start; it takes the row's spare width."
+            definition: "ProgressBar.Label: body medium, `text-neutral-normal-default`, at the start; it takes the row's spare width."
           - term: value
-            definition: "Progress.Value: body medium, `text-neutral-subtle-default`, tabular figures, at the end of the row."
+            definition: "ProgressBar.Value: body medium, `text-neutral-subtle-default`, tabular figures, at the end of the row."
           - term: track
-            definition: "Progress.Track: the full width, 4, 6 or 8px tall, 2px corners, `bg-neutral-muted-default`, with a fill in the tone's color from the start."
-          - term: circle
-            definition: "Progress.Circle: 16, 20 or 24px, a 2px ring in the tone's color at 20%, and an arc in the tone's color, from the top, clockwise, with round ends."
+            definition: "ProgressBar.Track: the full width, 4, 6 or 8px tall, 2px corners, `bg-neutral-muted-default`, with a fill in the tone's color from the start."
       - kind: guidelines
         for: all
         title: How to use
         items:
           - id: named
             level: must
-            statement: Name every progress, with Progress.Label, or with an aria-label on the root when it has none, like a circle in a table cell.
+            statement: Name every bar, with ProgressBar.Label, or with an aria-label on the root when it has none.
             tags: [accessibility]
-          - id: bar-or-circle
-            level: should
-            statement: Use a bar where there's room for a label, like a panel or an upload; use a circle in a tight spot, like a row or a card's limit beside its amount.
+          - level: should
+            statement: Use a bar where there's room for a label, like a panel or an upload. In a tight spot, like an aggregation or a row, use a Progress circle.
           - level: should
             statement: Show a value when you know one. Use indeterminate only while the length isn't known, and switch as soon as it is.
           - level: should
@@ -169,17 +147,17 @@ entries:
           - level: should
             statement: Use accent for most tasks, and a status tone only when the value means one, like danger over a limit.
           - level: should-not
-            statement: Use a progress for a short wait. Use a spinner.
+            statement: Use a progress bar for a short wait. Use a spinner.
       - kind: guidelines
         for: agent
         title: React
         items:
           - level: must
             refines:
-              - to: progress#named
-            statement: "Write `<Progress.Root value={40}><Progress.Label>Uploading 5 receipts</Progress.Label><Progress.Value /><Progress.Track /></Progress.Root>`; for a circle alone, `<Progress.Root value={60} aria-label=\"Limit used\"><Progress.Circle /></Progress.Root>`."
+              - to: progress-bar#named
+            statement: "Write `<ProgressBar.Root value={40}><ProgressBar.Label>Uploading 5 receipts</ProgressBar.Label><ProgressBar.Value /><ProgressBar.Track /></ProgressBar.Root>`."
           - level: should
-            statement: "Pass `value` from `min` to `max`, 0 to 100 by default, or `value={null}` while the length isn't known. For a count, pass `max`, `aria-valuetext=\"2 of 5\"` on the root and the same text as Progress.Value's children."
+            statement: "Pass `value` from `min` to `max`, 0 to 100 by default, or `value={null}` while the length isn't known. For a count, pass `max`, `aria-valuetext=\"2 of 5\"` on the root and the same text as ProgressBar.Value's children."
           - level: should
             statement: "Keep it mounted while the value changes, so the fill moves rather than jumps. Set `tone` and `size` on the root, never colors or heights with `className`."
     uses:
@@ -189,4 +167,5 @@ entries:
       - to: typography.body.medium
       - to: radius.2xs
     alternatives:
+      - to: progress-circle
       - to: spinner

@@ -109,26 +109,45 @@ const BADGE: Canvas[] = [
   },
   {
     id: "sizes",
-    title: "Sizes and counters",
-    description: "Extra small in dense rows, medium as a chip to act on, and counters for a tab's count, accent when it needs attention.",
+    title: "Sizes",
+    description: "Extra small in dense rows, with 4px corners; small and medium, a chip to act on, with 6px. Rounded makes any size a pill.",
     items: [
       { caption: "xs", tree: h("Badge", { size: "xs", color: "info" }, "Processing") },
       { caption: "small", tree: h("Badge", { color: "info" }, "Processing") },
       { caption: "md", tree: h("Badge", { size: "md", type: "outlined" }, "Maya Chen") },
-      { caption: "counter", tree: h("Badge", { size: "counter", type: "counter", color: "counter" }, "12") },
-      { caption: "counter · accent", tree: h("Badge", { size: "counter", type: "counter", color: "accent" }, "3") },
+      { caption: "xs · rounded", tree: h("Badge", { size: "xs", color: "info", rounded: true }, "Processing") },
+      { caption: "small · rounded", tree: h("Badge", { color: "info", rounded: true }, "Processing") },
+      { caption: "md · rounded", tree: h("Badge", { size: "md", type: "outlined", rounded: true }, "Maya Chen") },
     ],
   },
   {
     id: "slots",
-    title: "Slots and radius",
-    description: "Something before or after the label, a remove button, and a pill.",
+    title: "Slots",
+    description: "Something before or after the label, and a remove button.",
     items: [
       { caption: "leftSlot", tree: h("Badge", { color: "success", leftSlot: h("Icon.CheckCircle", { weight: "fill" }) }, "Approved") },
       { caption: "removable", tree: h("Badge", { size: "md", type: "outlined", removable: true }, "Ops team") },
-      { caption: "radius full", tree: h("Badge", { color: "warning", radius: "full" }, "Pending") },
       { caption: "disabled", tree: h("Badge", { color: "neutral", disabled: true }, "Draft") },
     ],
+  },
+];
+
+const COUNTER: Canvas[] = [
+  {
+    id: "default",
+    title: "Colors",
+    description: "Neutral for a count to know, accent for things that need the person.",
+    items: [
+      { caption: "neutral", tree: h("Counter", null, "12") },
+      { caption: "accent", tree: h("Counter", { color: "accent" }, "3") },
+      { caption: "wide", tree: h("Counter", { color: "accent" }, "128") },
+    ],
+  },
+  {
+    id: "in-tabs",
+    title: "After a tab's label",
+    description: "Where counters live: after a label, accent where something waits on the person.",
+    items: [{ tree: h("Tabs.Root", { defaultValue: "action" }, h("Tabs.List", null, h("Tabs.Tab", { value: "action" }, "Action required", h("Counter", { color: "accent" }, "3")), h("Tabs.Tab", { value: "done" }, "Completed", h("Counter", null, "48")))) }],
   },
 ];
 
@@ -217,8 +236,8 @@ const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled =
     h(
       "Tabs.List",
       null,
-      h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Badge", { size: "counter", type: "counter", color: "accent" }, "3") : null),
-      h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Badge", { size: "counter", type: "counter", color: "accent" }, "2") : null),
+      h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Counter", { color: "accent" }, "3") : null),
+      h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Counter", { color: "accent" }, "2") : null),
       h("Tabs.Tab", { value: "completed" }, "Completed"),
       disabled ? h("Tabs.Tab", { value: "archived", disabled: true }, "Archived") : null,
     ),
@@ -1527,10 +1546,12 @@ const AVATAR: Canvas[] = [
   },
 ];
 
-const progressBar = (label: string, rootProps: Record<string, PropValue>, value: Tree = h("Progress.Value")) =>
-  h("Progress.Root", rootProps, h("Progress.Label", null, label), value, h("Progress.Track"));
+const progressBar = (label: string, rootProps: Record<string, PropValue>, value: Tree = h("ProgressBar.Value")) =>
+  h("ProgressBar.Root", rootProps, h("ProgressBar.Label", null, label), value, h("ProgressBar.Track"));
 
-const PROGRESS: Canvas[] = [
+const PROGRESS_TONES = ["accent", "neutral", "info", "success", "warning", "danger"] as const;
+
+const PROGRESS_BAR: Canvas[] = [
   {
     id: "bar",
     title: "Bar",
@@ -1538,45 +1559,63 @@ const PROGRESS: Canvas[] = [
     items: [
       { caption: "progressing", width: 280, tree: progressBar("Uploading 5 receipts", { value: 40 }) },
       { caption: "complete", width: 280, tree: progressBar("Uploaded 5 receipts", { value: 100, tone: "success" }) },
-    ],
-  },
-  {
-    id: "circle",
-    title: "Circle",
-    description: "For a tight spot, like a row. Text can stand in for the percentage, and a circle alone takes an aria-label.",
-    items: [
-      { caption: "with a label", tree: h("Progress.Root", { value: 60 }, h("Progress.Circle"), h("Progress.Label", null, "Syncing transactions"), h("Progress.Value")) },
-      { caption: "2 of 5", tree: h("Progress.Root", { value: 2, max: 5, "aria-label": "Receipts matched", "aria-valuetext": "2 of 5" }, h("Progress.Circle"), h("Progress.Value", null, "2 of 5")) },
-      { caption: "alone", tree: h("Progress.Root", { value: 75, tone: "warning", "aria-label": "Limit used" }, h("Progress.Circle")) },
+      { caption: "2 of 5", width: 280, tree: progressBar("Matching receipts", { value: 2, max: 5, "aria-valuetext": "2 of 5" }, h("ProgressBar.Value", null, "2 of 5")) },
     ],
   },
   {
     id: "tones",
     title: "Tones",
     description: "Accent for most tasks; a status tone when the value means one, like danger over a limit.",
-    items: (["accent", "neutral", "info", "success", "warning", "danger"] as const).map((tone) => ({
+    items: PROGRESS_TONES.map((tone) => ({
       caption: tone,
       width: 200,
-      tree: h("Progress.Root", { value: 64, tone: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }, h("Progress.Circle"), h("Progress.Value"), h("Progress.Track")),
+      tree: h("ProgressBar.Root", { value: 64, tone: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }, h("ProgressBar.Value"), h("ProgressBar.Track")),
     })),
   },
   {
     id: "sizes",
     title: "Sizes",
-    description: "Bars of 4, 6 and 8px, and circles of 16, 20 and 24px.",
+    description: "Bars of 4, 6 and 8px.",
     items: (["sm", "md", "lg"] as const).map((size) => ({
       caption: size,
       width: 200,
-      tree: h("Progress.Root", { value: 48, size: size === "md" ? undefined : size, "aria-label": `Progress, ${size}` }, h("Progress.Circle"), h("Progress.Value"), h("Progress.Track")),
+      tree: h("ProgressBar.Root", { value: 48, size: size === "md" ? undefined : size, "aria-label": `Progress, ${size}` }, h("ProgressBar.Value"), h("ProgressBar.Track")),
     })),
   },
   {
     id: "indeterminate",
     title: "Indeterminate",
-    description: "With value null, a short bar slides across, and the circle's arc turns. With reduced motion, the bar fades and the arc stays still.",
+    description: "With value null, a short bar slides across. With reduced motion, it fills the track and fades.",
+    items: [{ caption: "bar", width: 280, tree: progressBar("Preparing the export", { value: null }) }],
+  },
+];
+
+const PROGRESS_CIRCLE: Canvas[] = [
+  {
+    id: "default",
+    title: "Tones",
+    description: "A ring that fills clockwise from the top. Accent for most; a status tone when the value means one. Alone, it takes an aria-label.",
+    items: PROGRESS_TONES.map((tone) => ({ caption: tone, tree: h("ProgressCircle", { value: 64, tone: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }) })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "16, 20 and 24px.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({ caption: size, tree: h("ProgressCircle", { value: 48, size: size === "md" ? undefined : size, "aria-label": `Progress, ${size}` }) })),
+  },
+  {
+    id: "in-aggregations",
+    title: "In aggregations",
+    description: "Small, before a figure that's a part of a whole. The figure says the same, so the circle is hidden from screen readers.",
     items: [
-      { caption: "bar", width: 280, tree: progressBar("Preparing the export", { value: null }) },
-      { caption: "circle", tree: h("Progress.Root", { value: null }, h("Progress.Circle"), h("Progress.Label", null, "Connecting to QuickBooks")) },
+      {
+        tree: h(
+          "Aggregations.Root",
+          null,
+          h("Aggregations.Item", { value: "$65,162.33", label: "to approve" }),
+          h("Aggregations.Item", { leading: h("ProgressCircle", { value: 12, max: 20, size: "sm", "aria-hidden": true }), value: "12 of 20", label: "receipts matched" }),
+        ),
+      },
     ],
   },
 ];
@@ -1680,9 +1719,9 @@ const ENTITY_ICON: Canvas[] = [
   },
 ];
 
-type PageHeaderParts = { title?: string; icon?: boolean; actions?: boolean; stats?: boolean; tabs?: boolean; toolbar?: boolean };
+type PageHeaderParts = { title?: string; icon?: boolean; actions?: boolean; tabs?: boolean };
 
-const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = false, stats = false, tabs: withTabs = false, toolbar = false }: PageHeaderParts) =>
+const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = false, tabs: withTabs = false }: PageHeaderParts) =>
   h(
     "PageHeader.Root",
     null,
@@ -1692,16 +1731,33 @@ const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = 
       h("PageHeader.Title", withIcon ? { icon: icon("Tray") } : null, title),
       actions ? h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, "Export"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New request")) : null,
     ),
-    stats ? h("PageHeader.Stats", null, h("PageHeader.Stat", { value: "$65,162.33", label: "to approve" }), h("PageHeader.Stat", { value: "3", label: "requests" }), h("PageHeader.Stat", { value: "1", label: "overdue" })) : null,
     withTabs ? h("PageHeader.Tabs", null, tabs()) : null,
-    toolbar
+  );
+
+const aggregations = () =>
+  h(
+    "Aggregations.Root",
+    null,
+    h("Aggregations.Item", { value: "$65,162.33", label: "to approve" }),
+    h("Aggregations.Item", { value: "3", label: "requests" }),
+    h("Aggregations.Item", { value: "1", label: "overdue" }),
+  );
+
+type TableToolbarParts = { aggregations?: boolean; filters?: boolean; sort?: boolean };
+
+const tableToolbar = ({ aggregations: withAggregations = true, filters = true, sort = true }: TableToolbarParts = {}) =>
+  h(
+    "TableToolbar.Root",
+    null,
+    withAggregations ? aggregations() : null,
+    filters || sort
       ? h(
-          "PageHeader.Toolbar",
+          "TableToolbar.Filters",
           null,
-          h("FilterPill.Search", { label: "Search" }),
-          h("FilterPill.Date", null),
-          h("FilterPill", { label: "Type", icon: icon("ListBullets"), multiple: true, options: REQUEST_TYPES }),
-          h("PageHeader.Actions", null, h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" })),
+          ...(filters
+            ? [h("FilterPill.Search", { label: "Search" }), h("FilterPill.Date", null), h("FilterPill", { label: "Type", icon: icon("ListBullets"), multiple: true, options: REQUEST_TYPES })]
+            : []),
+          sort ? h("TableToolbar.Actions", null, h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" })) : null,
         )
       : null,
   );
@@ -1709,11 +1765,10 @@ const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = 
 const PAGE_HEADER: Canvas[] = [
   {
     id: "default",
-    title: "Tabs and a toolbar",
-    description: "The Action center's header: the title, its tabs with counts, and a toolbar of search, filters and a sort at the end.",
+    title: "Tabs",
+    description: "The Action center's header: the title, then its tabs with counts. The bar tucks in over them, and the tabs draw the rule.",
     layout: "fill",
-    minHeight: 340,
-    items: [{ tree: pageHeader({ tabs: true, toolbar: true }) }],
+    items: [{ tree: pageHeader({ tabs: true }) }],
   },
   {
     id: "title",
@@ -1721,13 +1776,6 @@ const PAGE_HEADER: Canvas[] = [
     description: "The page's icon in Slash's box, its name, and its actions at the end, the main one last. Alone, the bar draws the rule.",
     layout: "fill",
     items: [{ tree: pageHeader({ title: "Bills", actions: true }) }],
-  },
-  {
-    id: "stats",
-    title: "Stats",
-    description: "Slash's aggregation row under the bar: a few figures about everything the page lists.",
-    layout: "fill",
-    items: [{ tree: pageHeader({ actions: true, stats: true, tabs: true }) }],
   },
   {
     id: "breadcrumbs",
@@ -1746,6 +1794,75 @@ const PAGE_HEADER: Canvas[] = [
             h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, "Freeze group"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New card")),
           ),
         ),
+      },
+    ],
+  },
+];
+
+const TABLE_TOOLBAR: Canvas[] = [
+  {
+    id: "default",
+    title: "Over its table",
+    description: "The Action center's list: aggregations, then search, filters and a sort, right over the table they belong to. The toolbar's sides line up with the table's first column.",
+    layout: "fill",
+    minHeight: 420,
+    items: [{ tree: h("div", null, pageHeader({ actions: true, tabs: true }), tableToolbar(), table()) }],
+  },
+  {
+    id: "filters",
+    title: "Filters only",
+    description: "A list without figures to sum up: the filter row alone.",
+    layout: "fill",
+    minHeight: 300,
+    items: [{ tree: tableToolbar({ aggregations: false }) }],
+  },
+  {
+    id: "aggregations",
+    title: "Aggregations only",
+    description: "A short list with nothing to filter: the figures alone.",
+    layout: "fill",
+    items: [{ tree: tableToolbar({ filters: false, sort: false }) }],
+  },
+];
+
+const AGGREGATIONS: Canvas[] = [
+  {
+    id: "default",
+    title: "Figures",
+    description: "What the list holds once it's filtered, each figure with what it counts, a dot between two.",
+    items: [{ tree: aggregations() }],
+  },
+  {
+    id: "progress",
+    title: "With a progress circle",
+    description: "A figure that's a part of a whole takes a small progress circle before it.",
+    items: [
+      {
+        tree: h(
+          "Aggregations.Root",
+          null,
+          h("Aggregations.Item", { value: "7", label: "bills" }),
+          h("Aggregations.Item", { leading: h("ProgressCircle", { value: 3, max: 7, size: "sm", "aria-hidden": true }), value: "3 of 7", label: "approved" }),
+          h("Aggregations.Item", { value: "$65,162.33", label: "to approve" }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "wrap",
+    title: "Wrapping",
+    description: "Figures that run out of room go on to a second line.",
+    items: [
+      {
+        tree: h(
+          "Aggregations.Root",
+          null,
+          h("Aggregations.Item", { value: "870", label: "count" }),
+          h("Aggregations.Item", { value: "$12,387,075.69", label: "money in" }),
+          h("Aggregations.Item", { value: "-$6,340,915.81", label: "money out" }),
+          h("Aggregations.Item", { value: "$6,046,159.88", label: "net change" }),
+        ),
+        width: 360,
       },
     ],
   },
@@ -1838,7 +1955,7 @@ const APP_SHELL: Canvas[] = [
         tree: h(
           "AppShell.Root",
           { sidebar: sidebar() },
-          h("AppShell.Page", null, pageHeader({ actions: true, tabs: true, toolbar: true }), table({}, { clickable: true, selected: 0 })),
+          h("AppShell.Page", null, pageHeader({ actions: true, tabs: true }), tableToolbar({ aggregations: false }), table({}, { clickable: true, selected: 0 })),
         ),
       },
     ],
@@ -1857,7 +1974,8 @@ const APP_SHELL: Canvas[] = [
           h(
             "AppShell.Page",
             { scroll: "inside" },
-            pageHeader({ title: "Bills", actions: true, stats: true }),
+            pageHeader({ title: "Bills", actions: true }),
+            tableToolbar({ filters: false, sort: false }),
             h("div", { className: "min-h-0 flex-1 overflow-y-auto" }, billsTable({ selection: true, actions: true, clickable: true }), billsTable({ actions: true, clickable: true })),
           ),
         ),
@@ -1871,6 +1989,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   checkbox: CHECKBOX,
   "icon-button": ICON_BUTTON,
   badge: BADGE,
+  counter: COUNTER,
   input: INPUT,
   select: SELECT,
   tabs: TABS,
@@ -1893,10 +2012,13 @@ const EXAMPLES: Record<string, Canvas[]> = {
   separator: SEPARATOR,
   spinner: SPINNER,
   avatar: AVATAR,
-  progress: PROGRESS,
+  "progress-bar": PROGRESS_BAR,
+  "progress-circle": PROGRESS_CIRCLE,
   "description-list": DESCRIPTION_LIST,
   "entity-icon": ENTITY_ICON,
   "page-header": PAGE_HEADER,
+  "table-toolbar": TABLE_TOOLBAR,
+  aggregations: AGGREGATIONS,
   sidebar: SIDEBAR,
   "app-shell": APP_SHELL,
   drawer: DRAWER,
@@ -1973,6 +2095,8 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
   calendar: { items: one(h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18" })), scale: 0.65 },
   table: { items: one(table({ rowHeight: "compact" })), layout: "fill", scale: 0.6 },
   "page-header": { items: one(pageHeader({ actions: true, tabs: true })), layout: "fill", scale: 0.55 },
+  "table-toolbar": { items: one(tableToolbar()), layout: "fill", scale: 0.55 },
+  aggregations: { items: one(aggregations()), scale: 0.9 },
   sidebar: { items: one(sidebarFrame()), scale: 0.4 },
   "app-shell": { items: APP_SHELL[0].items, layout: "fill", minHeight: 720, scale: 0.26 },
   "description-list": { items: one(transactionDetails({ align: "end", dividers: true }), 300), scale: 0.6 },
@@ -2089,23 +2213,23 @@ function IconButtonPlayground({ version }: { version: string }) {
 
 const BADGE_CONTROLS = {
   children: control.text("Needs approval", { label: "Label" }),
-  color: control.enum(["neutral", "accent", "info", "success", "warning", "danger", "muted", "counter"], { default: "neutral", as: "select" }),
-  type: control.enum(["filled", "outlined", "counter"], { default: "filled" }),
-  size: control.enum(["xs", "small", "md", "counter"], { default: "small" }),
-  radius: control.enum(["regular", "small", "full", "none"], { default: "regular", as: "select" }),
+  color: control.enum(["neutral", "accent", "info", "success", "warning", "danger", "muted"], { default: "neutral", as: "select" }),
+  type: control.enum(["filled", "outlined"], { default: "filled" }),
+  size: control.enum(["xs", "small", "md"], { default: "small" }),
+  rounded: control.boolean({ label: "Rounded" }),
   removable: control.boolean(),
   disabled: control.boolean(),
 };
 
 function BadgePlayground({ version }: { version: string }) {
-  const tree = (p: { children: string; color: string; type: string; size: string; radius: string; removable: boolean; disabled: boolean }) =>
+  const tree = (p: { children: string; color: string; type: string; size: string; rounded: boolean; removable: boolean; disabled: boolean }) =>
     h(
       "Badge",
       {
         color: p.color === "neutral" ? undefined : p.color,
         type: p.type === "filled" ? undefined : p.type,
         size: p.size === "small" ? undefined : p.size,
-        radius: p.radius === "regular" ? undefined : p.radius,
+        rounded: p.rounded || undefined,
         removable: p.removable || undefined,
         disabled: p.disabled || undefined,
       },
@@ -2696,28 +2820,26 @@ function AvatarPlayground({ version }: { version: string }) {
   );
 }
 
-const PROGRESS_CONTROLS = {
+const PROGRESS_BAR_CONTROLS = {
   label: control.text("Uploading 5 receipts", { label: "Label" }),
-  shape: control.enum(["bar", "circle"], { default: "bar" }),
   value: control.enum(["0", "25", "60", "100", "null"], { default: "60", label: "Value" }),
   tone: control.enum(["accent", "neutral", "info", "success", "warning", "danger"], { default: "accent", as: "select" }),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
-  showValue: control.boolean({ default: true, label: "Progress.Value" }),
+  showValue: control.boolean({ default: true, label: "ProgressBar.Value" }),
 };
 
-function ProgressPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; shape: string; value: string; tone: string; size: string; showValue: boolean }) =>
+function ProgressBarPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; value: string; tone: string; size: string; showValue: boolean }) =>
     h(
-      "Progress.Root",
+      "ProgressBar.Root",
       { value: p.value === "null" ? null : Number(p.value), tone: p.tone === "accent" ? undefined : p.tone, size: p.size === "md" ? undefined : p.size },
-      p.shape === "circle" ? h("Progress.Circle") : null,
-      h("Progress.Label", null, p.label),
-      p.showValue ? h("Progress.Value") : null,
-      p.shape === "bar" ? h("Progress.Track") : null,
+      h("ProgressBar.Label", null, p.label),
+      p.showValue ? h("ProgressBar.Value") : null,
+      h("ProgressBar.Track"),
     );
   return (
-    <Playground title="Progress" controls={PROGRESS_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Progress playground" items={[{ tree: tree(p), width: 300 }]} />}
+    <Playground title="Progress bar" controls={PROGRESS_BAR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Progress bar playground" items={[{ tree: tree(p), width: 300 }]} />}
     </Playground>
   );
 }
@@ -2769,10 +2891,23 @@ const PAGE_HEADER_CONTROLS = {
   title: control.text("Action center", { label: "Title" }),
   icon: control.boolean({ default: true, label: "Icon" }),
   actions: control.boolean({ default: true, label: "Actions" }),
-  stats: control.boolean({ label: "Stats" }),
   tabs: control.boolean({ default: true, label: "Tabs" }),
-  toolbar: control.boolean({ default: true, label: "Toolbar" }),
 };
+
+const TABLE_TOOLBAR_CONTROLS = {
+  aggregations: control.boolean({ default: true, label: "Aggregations" }),
+  filters: control.boolean({ default: true, label: "Filters" }),
+  sort: control.boolean({ default: true, label: "TableToolbar.Actions (sort)" }),
+};
+
+function TableToolbarPlayground({ version }: { version: string }) {
+  const tree = (p: Required<TableToolbarParts>) => tableToolbar(p);
+  return (
+    <Playground title="Table toolbar" controls={TABLE_TOOLBAR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Table toolbar playground" items={[{ tree: tree(p) }]} layout="fill" minHeight={300} />}
+    </Playground>
+  );
+}
 
 function PageHeaderPlayground({ version }: { version: string }) {
   const tree = (p: Required<PageHeaderParts>) => pageHeader(p);
@@ -2810,10 +2945,11 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   separator: SeparatorPlayground,
   spinner: SpinnerPlayground,
   avatar: AvatarPlayground,
-  progress: ProgressPlayground,
+  "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,
   "entity-icon": EntityIconPlayground,
   "page-header": PageHeaderPlayground,
+  "table-toolbar": TableToolbarPlayground,
   drawer: DrawerPlayground,
   dialog: DialogPlayground,
   toast: ToastPlayground,

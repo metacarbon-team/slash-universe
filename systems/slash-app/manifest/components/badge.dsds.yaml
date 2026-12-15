@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: badge
     name: Badge
-    description: A short label for a state or a count, like Needs approval or a tab's 3. Filled or outlined, in a color, at a size, with something before or after the label.
+    description: A short label for a state, like Needs approval or Settled. Filled or outlined, in a color, at a size, with something before or after the label. A count is a Counter.
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -16,9 +16,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          Follows Slash's Tag in its UI kit, built from scratch. Drift: the radius names map onto this system's radii
-          (regular is 6px, small 4px), and the counter size keeps its 4px corners; the accent counter in Slash's Action
-          Center is a compound of type counter and color accent.
+          Follows Slash's Tag in its UI kit, built from scratch. Drift: each size has its own corners (4px at xs, 6px
+          from small up) and rounded makes any size a pill, where Slash's Tag picks a radius from four; Slash's counter
+          is its own component here, Counter, not a type and size of the tag.
     sourceFiles:
       - platform: react
         file: ../../src/components/badge.tsx
@@ -31,14 +31,12 @@ entries:
         traitType: variant
         id: type
         name: Type
-        description: Filled, outlined, or a counter.
+        description: Filled or outlined.
         values:
           - id: filled
             description: The default. The color's prominent fill, no border.
           - id: outlined
             description: A normal border over the color's subtle fill. Quieter.
-          - id: counter
-            description: A number, with a border. With color accent, for counts that need attention.
       - kind: enum
         traitType: variant
         id: color
@@ -48,7 +46,7 @@ entries:
           - id: neutral
             description: The default. No state.
           - id: accent
-            description: Slash's gold. Brand moments and counts that need attention.
+            description: Slash's gold. Brand moments.
           - id: info
             description: Information, or work in progress, like Processing.
           - id: success
@@ -59,36 +57,23 @@ entries:
             description: Failed, declined or rejected.
           - id: muted
             description: Neutral without a border.
-          - id: counter
-            description: The neutral counter.
       - kind: enum
         traitType: variant
         id: size
         name: Size
-        description: Height and text style.
+        description: Height, text style and corners.
         values:
           - id: small
-            description: 24px, body regular. The default.
+            description: 24px, body regular, 6px corners. The default.
           - id: xs
-            description: 20px, caption regular, in dense rows.
+            description: 20px, caption regular, 4px corners, in dense rows.
           - id: md
-            description: 32px, body medium, a chip to act on.
-          - id: counter
-            description: 20px, the counter text style, at least as wide as tall.
-      - kind: enum
+            description: 32px, body medium, 6px corners, a chip to act on.
+      - kind: boolean
         traitType: variant
-        id: radius
-        name: Radius
-        description: Corners.
-        values:
-          - id: regular
-            description: 6px. The default.
-          - id: small
-            description: 4px.
-          - id: full
-            description: A pill.
-          - id: none
-            description: Square.
+        id: rounded
+        name: Rounded
+        description: A pill, at any size, with 2px more on each side so the label sits clear of the curve.
       - kind: boolean
         traitType: variant
         id: leftSlot
@@ -123,7 +108,6 @@ entries:
             items:
               - { label: filled }
               - { label: outlined }
-              - { label: counter }
           - label: Colors
             items:
               - { label: neutral }
@@ -133,21 +117,14 @@ entries:
               - { label: warning }
               - { label: danger }
               - { label: muted }
-              - { label: counter }
           - label: Sizes
             items:
               - { label: xs }
               - { label: small }
               - { label: md }
-              - { label: counter }
-          - label: Radii
-            items:
-              - { label: regular }
-              - { label: small }
-              - { label: full }
-              - { label: none }
           - label: Options
             items:
+              - { label: Rounded }
               - { label: Left slot }
               - { label: Right slot }
               - { label: Removable }
@@ -168,7 +145,7 @@ entries:
         title: Anatomy
         items:
           - term: container
-            definition: The badge's fill, border and corners, from its type, color and radius.
+            definition: The badge's fill and border, from its type and color, and its corners, from its size, or a pill when rounded.
           - term: left slot
             definition: Optional. An icon, avatar or dot.
           - term: label
@@ -186,8 +163,8 @@ entries:
             statement: Keep the label to a word or two, like Needs approval or Approved.
           - level: should
             statement: Use filled for a status in a table, outlined for something quieter, like a date beside it.
-          - level: may
-            statement: Show a count after a tab's label with a counter badge, accent when the items need attention.
+          - level: should-not
+            statement: Show a count with a badge. A count is a Counter.
       - kind: guidelines
         for: agent
         title: React
@@ -195,12 +172,13 @@ entries:
           - level: must
             refines:
               - to: badge#color-is-state
-            statement: "Set `color` from the record's state, like `color=\"warning\"` for pending approval. Never color a badge with `className`."
-          - level: should
-            statement: "A count is `<Badge size=\"counter\" type=\"counter\" color=\"accent\">3</Badge>`, or `color=\"counter\"` when nothing needs attention."
+            statement: "Set `color` from the record's state, like `color=\"warning\"` for pending approval. Never color a badge, or set its corners, with `className`."
     uses:
       - to: color.bg.warning.prominent.default
       - to: color.content.warning.normal.default
       - to: typography.body.regular
-      - to: typography.counter.default
+      - to: radius.xs
       - to: radius.sm
+      - to: radius.full
+    alternatives:
+      - to: counter

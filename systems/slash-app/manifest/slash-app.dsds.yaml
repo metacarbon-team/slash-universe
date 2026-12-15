@@ -125,6 +125,12 @@ refs:
   - href: ./components/page-header.dsds.yaml
     rel: file
     role: component
+  - href: ./components/table-toolbar.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/aggregations.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/drawer.dsds.yaml
     rel: file
     role: component
@@ -167,6 +173,9 @@ refs:
   - href: ./components/badge.dsds.yaml
     rel: file
     role: component
+  - href: ./components/counter.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/separator.dsds.yaml
     rel: file
     role: component
@@ -176,7 +185,10 @@ refs:
   - href: ./components/avatar.dsds.yaml
     rel: file
     role: component
-  - href: ./components/progress.dsds.yaml
+  - href: ./components/progress-bar.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/progress-circle.dsds.yaml
     rel: file
     role: component
   - href: ./components/description-list.dsds.yaml

@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: progress-circle
+    name: Progress circle
+    description: A part of a whole as a ring that fills clockwise from the top, in little room, like before an aggregation's figure or in a row. It always has a value; an unknown wait is a Spinner.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Progress circle in its UI kit, built from scratch on Base UI's Progress. Drift: one element,
+          with no label of its own: the figure beside it, or an aria-label, says what it measures; the arc takes the
+          tone and the track is that color, faint, where Slash picks a separate light color per tone; its sizes are 16,
+          20 and 24px, and its partial arc and 200px size are left out; there's no indeterminate state, since a Spinner
+          does that.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/progress-circle.tsx
+    imports:
+      - platform: react
+        code: import { ProgressCircle } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: The arc's color. Accent for most; a status color when the value means one.
+        values:
+          - id: accent
+            description: The default. Slash's gold.
+          - id: neutral
+            description: The darkest neutral.
+          - id: info
+            description: Blue, for work in progress.
+          - id: success
+            description: Green, for done or on track.
+          - id: warning
+            description: Orange, near a limit.
+          - id: danger
+            description: Red, over a limit or failing.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The ring's size.
+        values:
+          - id: md
+            description: 20px. The default.
+          - id: sm
+            description: 16px, beside body text, like an aggregation's figure.
+          - id: lg
+            description: 24px.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Tones
+            items:
+              - { label: accent, example: default }
+              - { label: neutral, example: default }
+              - { label: info, example: default }
+              - { label: success, example: default }
+              - { label: warning, example: default }
+              - { label: danger, example: default }
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+          - label: Keyboard
+            items:
+              - { label: "None; it doesn't take focus", none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: ring
+            definition: "16, 20 or 24px, a 2px track in the tone's color at 20%, and an arc in the tone's color, from the top, clockwise, with round ends."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: named
+            level: must
+            statement: Say what a circle measures, with a figure beside it that says the same, or an aria-label when it's alone.
+            tags: [accessibility]
+          - id: in-aggregations
+            level: should
+            statement: Put a small circle before an aggregation's figure when the figure is a part of a whole, like 12 of 20 receipts matched.
+          - level: should
+            statement: Use a Progress bar instead where there's room for a label, like a panel or an upload.
+          - level: should-not
+            statement: Use a circle while how long something takes isn't known. Use a Spinner.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: progress-circle#named
+            statement: "Alone, write `<ProgressCircle value={60} aria-label=\"Limit used\" />`. Beside a figure that says the same, add `aria-hidden`."
+          - level: should
+            refines:
+              - to: progress-circle#in-aggregations
+            statement: "In aggregations, write `<Aggregations.Item leading={<ProgressCircle value={12} max={20} size=\"sm\" aria-hidden />} value=\"12 of 20\" label=\"matched\" />`."
+    uses:
+      - to: color.content.accent.subtle.default
+    alternatives:
+      - to: progress-bar
+      - to: spinner

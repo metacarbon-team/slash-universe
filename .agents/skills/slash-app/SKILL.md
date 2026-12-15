@@ -57,8 +57,9 @@ action      Button (solid-cta · solid-neutral · solid-filter · solid-accent �
             shows as a tooltip; tooltip={false} to drop it)
             ButtonGroup (aria-label; fullWidth): buttons joined into one control, like a split button; same
             variant and size on each, as its direct children, no cutoffLeft/cutoffRight
-display     Badge (type filled · outlined · counter; color neutral accent info success warning danger muted
-            counter; size xs small md counter; radius; leftSlot rightSlot removable)
+display     Badge (type filled · outlined; color neutral accent info success warning danger muted; size xs small md,
+            each with its own corners; rounded for a pill; leftSlot rightSlot removable); a state, never a count
+            Counter (color neutral · accent; the number as its child): a count after a tab's or item's label
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
             Row onClick + selected; Cell align="end" numeric for amounts)
             Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
@@ -80,9 +81,10 @@ feedback    Alert.Root (tone neutral · info · success · warning · danger; la
             beside the name)
 feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
             aria-hidden beside text; in a button use Button's loading instead)
-            Progress.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;
-            size sm md lg) / Label / Value (children for "2 of 5") / Track (the bar) / Circle; no label
-            means an aria-label on Root
+            ProgressBar.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;
+            size sm md lg) / Label / Value (children for "2 of 5") / Track; no label means an aria-label on Root
+            ProgressCircle (value required, min, max, tone, size sm 16 · md 20 · lg 24; no null: a Spinner): a ring; alone an
+            aria-label, beside a figure that says the same aria-hidden, like in Aggregations.Item's leading
             Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
             SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
@@ -110,11 +112,13 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             FilterPill (label, icon, options { value, label }, multiple, value "" or [], searchable) / .Search
             (label, value) / .Date (value "7" "30" "90") / .Sort (always set); a row above a table, gap-2,
             Sort last with ml-auto; never in a form
-navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
+navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as Counters
             Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
             page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon
-            PageHeader.Root / Bar / Title (icon) / Actions / Stats / Stat (value, label) / Tabs / Toolbar;
-            rows in that order, each optional; a Tabs.Root goes inside PageHeader.Tabs, filters inside Toolbar
+            PageHeader.Root / Bar / Title (icon) / Actions / Tabs; a Tabs.Root goes inside PageHeader.Tabs
+            TableToolbar.Root / Filters / Actions: between the header and the table it belongs to; Aggregations
+            first, then a Filters row of FilterPills, with Actions (like Approve 3) at its end
+            Aggregations.Root / Item (value, label, leading): totals of the filtered list, a dot between two
             Sidebar.Root / Header / AccountSwitcher (accounts, user) / CollapseButton / Nav / Section (label) /
             Item (icon, active, count, meta; a link, render for a router's) / Group (icon, label, active) / Footer;
             inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root

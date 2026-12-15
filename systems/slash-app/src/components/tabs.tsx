@@ -1,12 +1,12 @@
 "use client";
 
 // Tabs: Slash's tabs. Views of the same thing, each in its own panel, under a row of tabs with an
-// underline on the current one. A count goes after a tab's label as a counter Badge.
+// underline on the current one. A count goes after a tab's label as a Counter.
 //
 //   <Tabs.Root defaultValue="action-required" size="md">
 //     <Tabs.List>
 //       <Tabs.Tab value="action-required">
-//         Action required <Badge size="counter" type="counter" color="accent">3</Badge>
+//         Action required <Counter color="accent">3</Counter>
 //       </Tabs.Tab>
 //       <Tabs.Tab value="completed">Completed</Tabs.Tab>
 //     </Tabs.List>

@@ -34,7 +34,7 @@ const PLAYGROUNDS = new Set([
   "menu",
   "page-header",
   "popover",
-  "progress",
+  "progress-bar",
   "radio-group",
   "segmented-control",
   "select",
@@ -42,13 +42,14 @@ const PLAYGROUNDS = new Set([
   "spinner",
   "switch",
   "table",
+  "table-toolbar",
   "tabs",
   "textarea",
   "toast",
   "tooltip",
 ]);
-// Sidebar and App shell are whole frames: examples, no playground.
-const EXAMPLES = new Set([...PLAYGROUNDS, "app-shell", "sidebar"]);
+// Sidebar and App shell are whole frames, and Aggregations has nothing to switch: examples, no playground.
+const EXAMPLES = new Set([...PLAYGROUNDS, "app-shell", "sidebar", "aggregations", "counter", "progress-circle"]);
 
 /** The version the frames load: the one these entries are. */
 const VERSION = system.metadata?.version ?? "0.1.0";

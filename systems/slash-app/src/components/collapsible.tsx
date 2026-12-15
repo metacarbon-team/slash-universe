@@ -35,7 +35,7 @@ function Root({ className, ...props }: CollapsibleRootProps) {
 }
 
 export type CollapsibleTriggerProps = Omit<Base.Trigger.Props, "className" | "children" | "render"> & {
-  /** What the section holds, in a few words. A count can follow it as a counter Badge. */
+  /** What the section holds, in a few words. A count can follow it as a Counter. */
   children: ReactNode;
   /** ghost-neutral, the default, for a section in a panel or a form; solid-neutral where it needs an edge. */
   variant?: "ghost-neutral" | "solid-neutral";

@@ -2,4 +2,4 @@
 "@slash-universe/slash-app": minor
 ---
 
-Progress: How far a task has got, as a bar or a circle, with a label, a value, tones, sizes and an indeterminate state.
+Progress bar, Progress circle: How far a task has got, as a bar with a label, a value, tones, sizes and an indeterminate state, or as a ring in little room.

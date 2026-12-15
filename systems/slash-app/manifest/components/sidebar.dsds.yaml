@@ -134,7 +134,7 @@ entries:
           - term: item
             definition: "Sidebar.Item: 36px tall, 8px sides, 8px corners, a 16px icon 8px from the label in body regular, neutral prominent. The neutral wash on hover; active, the neutral subtle fill with a subtle active border."
           - term: trailing
-            definition: "A count as an accent counter Badge, or meta in number small, neutral normal, at the item's end."
+            definition: "A count as an accent Counter, or meta in number small, neutral normal, at the item's end."
           - term: group
             definition: "Sidebar.Group: a parent item with a caret that turns when open, its items 32px in and 2px apart."
           - term: footer

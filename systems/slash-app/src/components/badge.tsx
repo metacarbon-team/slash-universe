@@ -1,15 +1,15 @@
 "use client";
 
-// Badge: Slash's Tag. A short label for a state or a count: filled or outlined, in a color, at a size.
-// Something before or after the label goes in leftSlot or rightSlot; removable adds a remove button.
+// Badge: Slash's Tag. A short label for a state: filled or outlined, in a color, at a size. Each size
+// has its own corners; rounded makes it a pill. Something before or after the label goes in leftSlot
+// or rightSlot; removable adds a remove button. A count is a Counter, not a badge.
 //
 //   <Badge color="success" leftSlot={<CheckCircle />}>Approved</Badge>
-//   <Badge size="counter" type="counter" color="accent">3</Badge>
 
 import { X } from "@phosphor-icons/react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { focusRing } from "../lib/styles";
-import { cn, tv, type VariantProps } from "../lib/tv";
+import { tv, type VariantProps } from "../lib/tv";
 
 export const badgeStyles = tv({
   slots: {
@@ -21,18 +21,17 @@ export const badgeStyles = tv({
     ],
   },
   variants: {
+    // Each size has its own corners, Slash's: 4px at xs, 6px from small up.
     size: {
       xs: { root: "h-5 gap-1 rounded-xs px-1.5 typography-caption-regular [&_svg]:size-icons-xs" },
-      small: { root: "h-6 gap-1 px-2 typography-body-regular [&_svg]:size-icons-sm" },
+      small: { root: "h-6 gap-1 rounded-sm px-2 typography-body-regular [&_svg]:size-icons-sm" },
       // Chip-sized, and medium: it reads as something to act on, not a passive label.
-      md: { root: "h-8 gap-1 px-2.5 typography-body-medium [&_svg]:size-icons-md" },
-      counter: { root: "h-5 min-w-5 rounded-xs px-1.5 typography-counter-default tabular-nums" },
+      md: { root: "h-8 gap-1 rounded-sm px-2.5 typography-body-medium [&_svg]:size-icons-md" },
     },
     type: {
       filled: { root: "border-0" },
       // A normal border over the color's subtle fill; the colors are set below.
       outlined: { root: "border" },
-      counter: { root: "border" },
     },
     color: {
       neutral: { root: "border-neutral-prominent-default bg-neutral-prominent-default text-neutral-normal-default" },
@@ -42,32 +41,26 @@ export const badgeStyles = tv({
       warning: { root: "border-warning-prominent-default bg-warning-prominent-default text-warning-normal-default" },
       danger: { root: "border-danger-prominent-default bg-danger-prominent-default text-danger-normal-default" },
       muted: { root: "bg-neutral-prominent-default text-neutral-normal-default" },
-      counter: { root: "border-neutral-prominent-default bg-neutral-prominent-default text-neutral-prominent-default" },
     },
-    radius: {
-      regular: { root: "rounded-sm" },
-      small: { root: "rounded-xs" },
-      full: { root: "rounded-full" },
-      none: { root: "rounded-none" },
-    },
+    // A pill, whatever the size.
+    rounded: { true: { root: "rounded-full" } },
     multiLine: { true: { root: "h-auto py-0.5 whitespace-normal", label: "break-words whitespace-normal" } },
     disabled: { true: { root: "opacity-50", remove: "pointer-events-none" } },
   },
   compoundVariants: [
     { type: "outlined", color: "neutral", class: { root: "border-neutral-normal-default bg-neutral-subtle-default" } },
     { type: "outlined", color: "muted", class: { root: "border-neutral-normal-default bg-neutral-subtle-default" } },
-    { type: "outlined", color: "counter", class: { root: "border-neutral-normal-default bg-neutral-subtle-default" } },
     { type: "outlined", color: "accent", class: { root: "border-accent-normal-default bg-accent-subtle-default" } },
     { type: "outlined", color: "info", class: { root: "border-info-normal-default bg-info-subtle-default" } },
     { type: "outlined", color: "success", class: { root: "border-success-normal-default bg-success-subtle-default" } },
     { type: "outlined", color: "warning", class: { root: "border-warning-normal-default bg-warning-subtle-default" } },
     { type: "outlined", color: "danger", class: { root: "border-danger-normal-default bg-danger-subtle-default" } },
-    // A counter in accent, like a tab's count of things that need attention.
-    { type: "counter", color: "accent", class: { root: "border-accent-normal-default bg-accent-normal-default text-accent-normal-default" } },
-    // The counter size keeps its small radius, whatever the radius.
-    { size: ["xs", "counter"], radius: "regular", class: { root: "rounded-xs" } },
+    // A pill's ends curve into the label's room: 2px more each side keeps it balanced.
+    { rounded: true, size: "xs", class: { root: "px-2" } },
+    { rounded: true, size: "small", class: { root: "px-2.5" } },
+    { rounded: true, size: "md", class: { root: "px-3" } },
   ],
-  defaultVariants: { size: "small", type: "filled", color: "neutral", radius: "regular" },
+  defaultVariants: { size: "small", type: "filled", color: "neutral" },
 });
 
 type TagVariants = VariantProps<typeof badgeStyles>;
@@ -85,8 +78,8 @@ export type BadgeProps = Omit<ComponentPropsWithoutRef<"span">, "color"> &
     removeAriaLabel?: string;
   };
 
-export function Badge({ size, type, color, radius, multiLine, disabled, leftSlot, rightSlot, removable, onRemove, removeAriaLabel, className, children, ...props }: BadgeProps) {
-  const s = badgeStyles({ size, type, color, radius, multiLine, disabled });
+export function Badge({ size, type, color, rounded, multiLine, disabled, leftSlot, rightSlot, removable, onRemove, removeAriaLabel, className, children, ...props }: BadgeProps) {
+  const s = badgeStyles({ size, type, color, rounded, multiLine, disabled });
   const trailing =
     rightSlot ??
     (removable ? (

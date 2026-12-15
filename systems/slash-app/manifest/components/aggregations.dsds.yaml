@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: aggregations
+    name: Aggregations
+    description: Slash's row of figures about everything a list holds, like a count and a total, each with what it counts and a dot between two. It goes first in a Table toolbar, over the filters.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      aliases: [Stats, Totals]
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the aggregation row of Slash's table views, like Transactions (870 count · $12,387,075.69 money in ·
+          …), built from scratch. Drift: it's a component of its own, where Slash writes it in each view; the dots are
+          drawn by the row, not written between the figures; the row is a group, so a page with two can name each.
+          Slash's aggregations can be picked from a list and come back from the server with the rows; here the
+          prototype passes the figures it wants.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/aggregations.tsx
+    imports:
+      - platform: react
+        code: import { Aggregations } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: leading
+        name: Progress circle
+        description: A small Progress circle before a figure that's a part of a whole, like 12 of 20 matched.
+      - kind: boolean
+        traitType: variant
+        id: wrap
+        name: Wrap
+        description: Figures that run out of room go on to a second line, with the dots kept before each.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Layout
+            items:
+              - { label: Progress circle, example: progress }
+              - { label: Wrap, example: wrap }
+          - label: Keyboard
+            items:
+              - { label: None, none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Aggregations.Root: a row of figures in body medium, 8px apart, that wraps; a group for screen readers."
+          - term: item
+            definition: "Aggregations.Item: a small Progress circle if it has one, then 4px on the figure in neutral prominent, then 4px on what it counts in neutral subtle."
+          - term: dot
+            definition: "A subtle dot before every figure from the second on, 8px from each side."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: in-toolbar
+            level: should
+            statement: Put aggregations first in the Table toolbar of the list they sum up, over its filters.
+          - level: should
+            statement: Show two to four figures about everything the list holds once it's filtered, like a count, money in and money out.
+          - level: should
+            statement: Name what each figure counts in a word or two, in lowercase after it, like to approve.
+          - level: may
+            statement: Put a small Progress circle before a figure that's a part of a whole, like 12 of 20 receipts matched.
+          - level: should-not
+            statement: Use aggregations for one record's details. Those go in a Description list.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: should
+            refines:
+              - to: aggregations#in-toolbar
+            statement: "Write `<Aggregations.Root><Aggregations.Item value=\"870\" label=\"count\" />…</Aggregations.Root>` as the first child of `<TableToolbar.Root>`, and work the figures out from the rows the filters leave. Don't write the dots."
+          - level: should
+            statement: "Format money as the table does, like `$12,387,075.69`, and give a page with two the names of what they sum: `aria-label=\"Card totals\"`."
+    uses:
+      - to: progress-circle
+      - to: typography.body.medium
+      - to: color.content.neutral.prominent.default
+      - to: color.content.neutral.subtle.default

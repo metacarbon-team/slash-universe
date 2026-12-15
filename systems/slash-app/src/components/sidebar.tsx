@@ -35,7 +35,7 @@ import { CaretDown, CaretUpDown, CheckCircle, SidebarSimple, type Icon as Phosph
 import { createContext, useContext, useId, useState, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import { floating, focusRing, hoverMotion, listGroupLabel, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
-import { Badge } from "./badge";
+import { Counter } from "./counter";
 import { buttonStyles } from "./button";
 import { iconButtonStyles } from "./icon-button";
 import { Tooltip } from "./tooltip";
@@ -312,9 +312,9 @@ function Item({ render, icon: Icon, active = false, count, meta, className, chil
   const trailing = meta ? (
     <span className={s.meta()}>{meta}</span>
   ) : count ? (
-    <Badge size="counter" type="counter" color="accent" className={s.trailing()}>
+    <Counter color="accent" className={s.trailing()}>
       {count}
-    </Badge>
+    </Counter>
   ) : null;
   const element = useRender({
     defaultTagName: "a",

@@ -39,7 +39,9 @@ export {
   type MenuSubmenuTriggerProps,
   type MenuTriggerProps,
 } from "./components/menu";
-export { PageHeader, pageHeaderStyles, type PageHeaderStatProps, type PageHeaderTitleProps } from "./components/page-header";
+export { PageHeader, pageHeaderStyles, type PageHeaderTitleProps } from "./components/page-header";
+export { Aggregations, aggregationsStyles, type AggregationsItemProps } from "./components/aggregations";
+export { TableToolbar, tableToolbarStyles } from "./components/table-toolbar";
 export { Popover, popoverStyles, type PopoverPopupProps, type PopoverRootProps, type PopoverTriggerProps } from "./components/popover";
 export { Drawer, drawerStyles, type DrawerRootProps } from "./components/drawer";
 export { Dialog, dialogStyles, type DialogPopupProps, type DialogRootProps } from "./components/dialog";
@@ -51,6 +53,7 @@ export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./c
 export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSectionHeaderProps, type TableSort } from "./components/table";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
+export { Counter, counterStyles, type CounterProps } from "./components/counter";
 export { RadioGroup, radioGroupStyles, type RadioGroupItemProps, type RadioGroupRootProps } from "./components/radio-group";
 export { SegmentedControl, segmentedControlStyles, type SegmentedControlItemProps, type SegmentedControlRootProps, type SegmentedControlSize } from "./components/segmented-control";
 export { Switch, switchStyles, type SwitchControlProps, type SwitchRootProps, type SwitchSize } from "./components/switch";
@@ -61,7 +64,8 @@ export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDatePro
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
 export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
 export { Avatar, avatarGroupStyles, avatarStyles, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
-export { Progress, progressStyles, type ProgressRootProps, type ProgressValueProps } from "./components/progress";
+export { ProgressBar, progressBarStyles, type ProgressBarRootProps, type ProgressBarValueProps } from "./components/progress-bar";
+export { ProgressCircle, progressCircleStyles, type ProgressCircleProps } from "./components/progress-circle";
 export { DescriptionList, descriptionListStyles, type DescriptionListCopyProps, type DescriptionListRootProps } from "./components/description-list";
 export { EntityIcon, entityIconStyles, type EntityIconProps } from "./components/entity-icon";
 

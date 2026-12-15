@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: table-toolbar
+    name: Table toolbar
+    description: The section right over a table that belongs to it. Aggregations first, then a row of search and filter pills with a sort at its end, 16px under them, and a rule under it all.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the section under the header bar in Slash's table views, like Transactions: the aggregation row over
+          the filter pills, 24px sides, 16px over and under and between, a rule under it. Built from scratch. Drift:
+          it's its own component over the table, where Slash builds it into each view's header and makes it sticky
+          with it; a page with two tables gets one over each. Its sides line up with the table's first column, which
+          sits 24px in.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/table-toolbar.tsx
+    imports:
+      - platform: react
+        code: import { TableToolbar } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: aggregations
+        name: Aggregations
+        description: An Aggregations row first, over the filters.
+      - kind: boolean
+        traitType: variant
+        id: filters
+        name: Filters
+        description: TableToolbar.Filters, a row of search and filter pills that wraps when it runs out of room.
+      - kind: boolean
+        traitType: variant
+        id: actions
+        name: Actions
+        description: TableToolbar.Actions at the end of the filters, like a sort or an action on the picked rows.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Parts
+            items:
+              - { label: Aggregations, example: default }
+              - { label: Filters, example: default }
+              - { label: Actions, example: default }
+          - label: Keyboard
+            items:
+              - { label: "Tab moves through the filters, then the actions", example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "TableToolbar.Root: the surface, 24px sides, 16px top and bottom, its rows 16px apart, a neutral normal rule under it."
+          - term: filters
+            definition: "TableToolbar.Filters: search and filter pills 8px apart, wrapping."
+          - term: actions
+            definition: "TableToolbar.Actions: at the end of the filters, 8px apart."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: over-its-table
+            level: should
+            statement: Put a table toolbar right over the table it filters. A page with two tables has one over each.
+          - level: should
+            statement: Put aggregations first, then search, then filter pills, and a sort at the end.
+          - level: should
+            statement: Show an action on picked rows, like Approve 3, at the end in place of the sort while rows are picked.
+          - level: should-not
+            statement: Put the page's actions in it. Those go in the page header's bar.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: table-toolbar#over-its-table
+            statement: "Write it right before its Table.Root: `<TableToolbar.Root><Aggregations.Root>…</Aggregations.Root><TableToolbar.Filters><FilterPill.Search …/>…<TableToolbar.Actions><FilterPill.Sort …/></TableToolbar.Actions></TableToolbar.Filters></TableToolbar.Root>`. Leave out the parts the list doesn't need."
+          - level: should
+            statement: "Filter the rows the table shows from the pills' values, and work the aggregations out from the same rows."
+    uses:
+      - to: aggregations
+      - to: filter-pill
+      - to: color.bg.surface.neutral
+      - to: color.border.neutral.normal.default
