@@ -7168,6 +7168,8 @@ function PageHeaderSpecimen() {
 const BUTTON_CONTROLS = {
   children: control.text("Save draft", { label: "Label" }),
   variant: control.enum(["default", "cta", "ghost", "danger", "danger-bold"]),
+  // For a button on a surface in a status tone, like an alert. Only default and ghost take it.
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"]),
   size: control.enum(["xs", "sm", "md", "lg"], { default: "md" }),
   icon: control.boolean({ label: "Leading icon", code: (on) => (on ? "icon={<Plus />}" : null) }),
   iconEnd: control.boolean({ label: "Trailing icon", code: (on) => (on ? "iconEnd={<CaretDown />}" : null) }),
@@ -7184,6 +7186,7 @@ function ButtonPlayground() {
         <Button
           key={String(p.toggle)}
           variant={p.variant}
+          tone={p.tone}
           size={p.size}
           icon={p.icon ? <Plus /> : undefined}
           iconEnd={p.iconEnd ? <CaretDown /> : undefined}
