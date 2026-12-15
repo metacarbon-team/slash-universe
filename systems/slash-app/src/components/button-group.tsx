@@ -23,12 +23,12 @@ export const buttonGroupStyles = tv({
     // The hovered or focused button draws its edge and focus ring over its neighbours'.
     "*:hover:z-10 *:focus-visible:z-20",
     // CTA and destructive fills: a line in the label's color, faint, at the start of each but the first.
-    "[&>:is([data-variant=solid-cta],[data-variant=solid-destructive]):not(:first-child)]:before:absolute",
-    "[&>:is([data-variant=solid-cta],[data-variant=solid-destructive]):not(:first-child)]:before:inset-y-0",
-    "[&>:is([data-variant=solid-cta],[data-variant=solid-destructive]):not(:first-child)]:before:left-0",
-    "[&>:is([data-variant=solid-cta],[data-variant=solid-destructive]):not(:first-child)]:before:w-px",
-    "[&>:is([data-variant=solid-cta],[data-variant=solid-destructive]):not(:first-child)]:before:bg-current",
-    "[&>:is([data-variant=solid-cta],[data-variant=solid-destructive]):not(:first-child)]:before:opacity-25",
+    "[&>:is([data-variant=solid-cta],[data-variant=solid-danger]):not(:first-child)]:before:absolute",
+    "[&>:is([data-variant=solid-cta],[data-variant=solid-danger]):not(:first-child)]:before:inset-y-0",
+    "[&>:is([data-variant=solid-cta],[data-variant=solid-danger]):not(:first-child)]:before:left-0",
+    "[&>:is([data-variant=solid-cta],[data-variant=solid-danger]):not(:first-child)]:before:w-px",
+    "[&>:is([data-variant=solid-cta],[data-variant=solid-danger]):not(:first-child)]:before:bg-current",
+    "[&>:is([data-variant=solid-cta],[data-variant=solid-danger]):not(:first-child)]:before:opacity-25",
   ],
   variants: {
     // Stretches across its container, the buttons sharing the width. Icon buttons keep their square.

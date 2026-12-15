@@ -28,14 +28,14 @@ const BUTTON: Canvas[] = [
   {
     id: "variants",
     title: "Solid",
-    description: "CTA for the one main action, neutral for most, filter in a toolbar, accent for a brand moment, destructive to delete or reject.",
+    description: "CTA for the one main action, neutral for most, filter in a toolbar, accent for a brand moment, danger to delete or reject.",
     items: [
       { caption: "solid-cta", tree: h("Button", { variant: "solid-cta" }, "Approve") },
       { caption: "solid-neutral", tree: h("Button", { variant: "solid-neutral" }, "Export") },
       { caption: "solid-filter", tree: h("Button", { variant: "solid-filter" }, "Created") },
       { caption: "solid-accent", tree: h("Button", { variant: "solid-accent" }, "Upgrade") },
-      { caption: "solid-destructive", tree: h("Button", { variant: "solid-destructive" }, "Delete card") },
-      { caption: "solid-destructive-subtle", tree: h("Button", { variant: "solid-destructive-subtle" }, "Reject") },
+      { caption: "solid-danger", tree: h("Button", { variant: "solid-danger" }, "Delete card") },
+      { caption: "solid-danger-subtle", tree: h("Button", { variant: "solid-danger-subtle" }, "Reject") },
     ],
   },
   {
@@ -45,10 +45,10 @@ const BUTTON: Canvas[] = [
     items: [
       { caption: "ghost-neutral", tree: h("Button", { variant: "ghost-neutral" }, "Clear filters") },
       { caption: "ghost-accent", tree: h("Button", { variant: "ghost-accent" }, "See all") },
-      { caption: "ghost-destructive", tree: h("Button", { variant: "ghost-destructive" }, "Remove") },
+      { caption: "ghost-danger", tree: h("Button", { variant: "ghost-danger" }, "Remove") },
       { caption: "link-neutral", tree: h("Button", { variant: "link-neutral" }, "Details") },
       { caption: "link-accent", tree: h("Button", { variant: "link-accent" }, "View the policy") },
-      { caption: "link-destructive", tree: h("Button", { variant: "link-destructive" }, "Cancel request") },
+      { caption: "link-danger", tree: h("Button", { variant: "link-danger" }, "Cancel request") },
     ],
   },
   {
@@ -80,7 +80,7 @@ const ICON_BUTTON: Canvas[] = [
       { caption: "solid-neutral", tree: h("IconButton", { icon: icon("X"), label: "Close", variant: "solid-neutral" }) },
       { caption: "solid-cta", tree: h("IconButton", { icon: icon("Plus"), label: "New request", variant: "solid-cta" }) },
       { caption: "solid-filter", tree: h("IconButton", { icon: icon("Funnel"), label: "Filters", variant: "solid-filter" }) },
-      { caption: "ghost-destructive", tree: h("IconButton", { icon: icon("Trash"), label: "Delete", variant: "ghost-destructive" }) },
+      { caption: "ghost-danger", tree: h("IconButton", { icon: icon("Trash"), label: "Delete", variant: "ghost-danger" }) },
     ],
   },
   {
@@ -263,7 +263,7 @@ const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled =
 const TABS: Canvas[] = [
   { id: "default", title: "Page tabs", description: "Medium, under a page header, with counts that need attention in accent. The underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ className: "border-b border-neutral-normal-default" }) }] },
   { id: "sizes", title: "Small", description: "Inside a drawer or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
-  { id: "tones", title: "Boldest underline, and a disabled tab", description: "The darkest neutral for the underline.", layout: "fill", items: [{ tree: tabs({ tone: "boldest" }, false, true) }] },
+  { id: "tones", title: "Bold underline, and a disabled tab", description: "The darkest neutral for the underline.", layout: "fill", items: [{ tree: tabs({ indicator: "bold" }, false, true) }] },
 ];
 
 const ROWS = [
@@ -333,7 +333,7 @@ const billsTable = (opts: { sortable?: boolean; selection?: boolean; actions?: b
                 "Table.ActionsCell",
                 null,
                 h("IconButton", { size: "sm", icon: icon("PencilSimple"), label: `Edit ${b.vendor} bill` }),
-                h("IconButton", { size: "sm", icon: icon("Trash"), label: `Delete ${b.vendor} bill`, variant: "ghost-destructive" }),
+                h("IconButton", { size: "sm", icon: icon("Trash"), label: `Delete ${b.vendor} bill`, variant: "ghost-danger" }),
               )
             : null,
         ),
@@ -414,7 +414,7 @@ const drawer = (placement: string, title: string) =>
             h("Input.Root", null, h("Input.Label", null, "Note to Maya"), h("Input.Field", { placeholder: "Optional" })),
           ),
         ),
-        h("Drawer.Footer", null, h("Drawer.Close", null, h("Button", { variant: "solid-destructive-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
+        h("Drawer.Footer", null, h("Drawer.Close", null, h("Button", { variant: "solid-danger-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
       ),
     ),
   );
@@ -428,7 +428,7 @@ const dialog = (p: { size?: string; alert?: boolean; body?: boolean; title: stri
   h(
     "Dialog.Root",
     p.alert ? { alert: true } : null,
-    h("Dialog.Trigger", null, h("Button", { variant: p.alert ? "solid-destructive" : "solid-neutral" }, p.alert ? "Delete card" : "Rename card")),
+    h("Dialog.Trigger", null, h("Button", { variant: p.alert ? "solid-danger" : "solid-neutral" }, p.alert ? "Delete card" : "Rename card")),
     h(
       "Dialog.Popup",
       p.size && p.size !== "md" ? { size: p.size } : null,
@@ -445,7 +445,7 @@ const dialog = (p: { size?: string; alert?: boolean; body?: boolean; title: stri
         "Dialog.Footer",
         null,
         h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")),
-        p.alert ? h("Button", { variant: "solid-destructive", onClick: wait(800) }, "Delete card") : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
+        p.alert ? h("Button", { variant: "solid-danger", onClick: wait(800) }, "Delete card") : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
       ),
     ),
   );
@@ -462,17 +462,17 @@ const toasts = (...triggers: Tree[]) => h("Toast.Provider", null, h("div", { sty
 const TOAST: Canvas[] = [
   {
     id: "types",
-    title: "Types",
+    title: "Colors",
     description: "Click a few: they stack, newest in front, and fan out on hover. Each closes after 5 seconds.",
     minHeight: 280,
     items: [
       {
         tree: toasts(
           toastTrigger("neutral", { title: "Link copied" }),
-          toastTrigger("success", { type: "success", title: "Card frozen", description: "Maya Chen's card ending 4242" }),
-          toastTrigger("info", { type: "info", title: "Syncing with QuickBooks", description: "New bills show up in a few minutes." }),
-          toastTrigger("warning", { type: "warning", title: "Request sent", description: "It's over the card's monthly limit. An admin approves it next." }),
-          toastTrigger("danger", { type: "danger", title: "Payment declined", description: "Figma invoice INV-2291" }),
+          toastTrigger("success", { color: "success", title: "Card frozen", description: "Maya Chen's card ending 4242" }),
+          toastTrigger("info", { color: "info", title: "Syncing with QuickBooks", description: "New bills show up in a few minutes." }),
+          toastTrigger("warning", { color: "warning", title: "Request sent", description: "It's over the card's monthly limit. An admin approves it next." }),
+          toastTrigger("danger", { color: "danger", title: "Payment declined", description: "Figma invoice INV-2291" }),
         ),
       },
     ],
@@ -489,7 +489,7 @@ const TOAST: Canvas[] = [
     title: "Loading",
     description: "A spinner while something runs. promise() shows it, then success or an error in danger's look.",
     minHeight: 240,
-    items: [{ tree: toasts(toastTrigger("Pay Figma", { type: "loading", title: "Paying Figma…", timeout: 3000 })) }],
+    items: [{ tree: toasts(toastTrigger("Pay Figma", { loading: true, title: "Paying Figma…", timeout: 3000 })) }],
   },
 ];
 
@@ -606,14 +606,14 @@ const menuActions = () => [
   ),
   h("Menu.Item", { icon: icon("Snowflake"), disabled: true }, "Freeze card"),
   h("Menu.Separator"),
-  h("Menu.Item", { icon: icon("Trash"), destructive: true }, "Delete card"),
+  h("Menu.Item", { icon: icon("Trash"), danger: true }, "Delete card"),
 ];
 
 const MENU: Canvas[] = [
   {
     id: "actions",
     title: "Actions",
-    description: "Icons and shortcuts, a submenu, a disabled item, and a destructive one last. Open it and use the arrow keys; Right opens the submenu.",
+    description: "Icons and shortcuts, a submenu, a disabled item, and a danger one last. Open it and use the arrow keys; Right opens the submenu.",
     minHeight: 300,
     items: [
       { caption: "icon button", tree: h("Menu.Root", null, h("Menu.Trigger", null, h("IconButton", { icon: icon("DotsThree"), label: "More actions", variant: "solid-neutral" })), h("Menu.Popup", null, ...menuActions())) },
@@ -1093,7 +1093,7 @@ const ALERT_ACTION: Record<string, string> = {
 const alert = (tone: string, opts: { description?: boolean; icon?: boolean; actions?: boolean; dismiss?: boolean; layout?: string } = {}) =>
   h(
     "Alert.Root",
-    { tone: tone === "neutral" ? undefined : tone, layout: opts.layout },
+    { color: tone === "neutral" ? undefined : tone, layout: opts.layout },
     opts.icon === false ? null : h("Alert.Icon"),
     h("Alert.Title", null, ALERT_TEXT[tone][0]),
     opts.description === false ? null : h("Alert.Description", null, ALERT_TEXT[tone][1]),
@@ -1104,8 +1104,8 @@ const alert = (tone: string, opts: { description?: boolean; icon?: boolean; acti
 const ALERT: Canvas[] = [
   {
     id: "tones",
-    title: "Tones",
-    description: "Neutral for a note; info, success, warning and danger for a state. The icon follows the tone.",
+    title: "Colors",
+    description: "Neutral for a note; info, success, warning and danger for a state. The icon follows the color.",
     items: ["neutral", "info", "success", "warning", "danger"].map((tone) => ({ caption: tone, width: 460, tree: alert(tone) })),
   },
   {
@@ -1121,7 +1121,7 @@ const ALERT: Canvas[] = [
   {
     id: "actions",
     title: "Actions and dismiss",
-    description: "Medium buttons in the alert's tone: under the title and description, lined up with the text, or at the end of a row. The X, in the tone too, keeps its own spot on the title's line. Tab reaches the buttons.",
+    description: "Medium buttons in the alert's color: under the title and description, lined up with the text, or at the end of a row. The X, in the color too, keeps its own spot on the title's line. Tab reaches the buttons.",
     items: [
       { caption: "column · Actions · Dismiss", width: 420, tree: alert("danger", { actions: true, dismiss: true }) },
       { caption: "row", width: 640, tree: alert("warning", { actions: true, layout: "row" }) },
@@ -1130,8 +1130,8 @@ const ALERT: Canvas[] = [
   },
   {
     id: "action-tones",
-    title: "Actions in each tone",
-    description: "The buttons and the X take the alert's tone.",
+    title: "Actions in each color",
+    description: "The buttons and the X take the alert's color.",
     items: ["neutral", "info", "success", "warning", "danger"].map((tone) => ({ caption: tone, width: 420, tree: alert(tone, { actions: true, dismiss: true }) })),
   },
 ];
@@ -1324,8 +1324,8 @@ const BUTTON_GROUP: Canvas[] = [
     items: [
       { caption: "solid-cta", tree: splitButton("solid-cta") },
       {
-        caption: "solid-destructive",
-        tree: h("ButtonGroup", { "aria-label": "Delete card" }, h("Button", { variant: "solid-destructive" }, "Delete card"), h("IconButton", { icon: icon("CaretDown"), label: "More ways to delete", variant: "solid-destructive", tooltip: false })),
+        caption: "solid-danger",
+        tree: h("ButtonGroup", { "aria-label": "Delete card" }, h("Button", { variant: "solid-danger" }, "Delete card"), h("IconButton", { icon: icon("CaretDown"), label: "More ways to delete", variant: "solid-danger", tooltip: false })),
       },
       {
         caption: "fullWidth",
@@ -1712,18 +1712,18 @@ const PROGRESS_BAR: Canvas[] = [
     description: "A label, its percentage, and the bar under them. The fill grows as the value rises, and reaches the end when it's done.",
     items: [
       { caption: "progressing", width: 280, tree: progressBar("Uploading 5 receipts", { value: 40 }) },
-      { caption: "complete", width: 280, tree: progressBar("Uploaded 5 receipts", { value: 100, tone: "success" }) },
+      { caption: "complete", width: 280, tree: progressBar("Uploaded 5 receipts", { value: 100, color: "success" }) },
       { caption: "2 of 5", width: 280, tree: progressBar("Matching receipts", { value: 2, max: 5, "aria-valuetext": "2 of 5" }, h("ProgressBar.Value", null, "2 of 5")) },
     ],
   },
   {
     id: "tones",
-    title: "Tones",
-    description: "Accent for most tasks; a status tone when the value means one, like danger over a limit.",
+    title: "Colors",
+    description: "Accent for most tasks; a status color when the value means one, like danger over a limit.",
     items: PROGRESS_TONES.map((tone) => ({
       caption: tone,
       width: 200,
-      tree: h("ProgressBar.Root", { value: 64, tone: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }, h("ProgressBar.Value"), h("ProgressBar.Track")),
+      tree: h("ProgressBar.Root", { value: 64, color: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }, h("ProgressBar.Value"), h("ProgressBar.Track")),
     })),
   },
   {
@@ -1747,9 +1747,9 @@ const PROGRESS_BAR: Canvas[] = [
 const PROGRESS_CIRCLE: Canvas[] = [
   {
     id: "default",
-    title: "Tones",
-    description: "A ring that fills clockwise from the top. Accent for most; a status tone when the value means one. Alone, it takes an aria-label.",
-    items: PROGRESS_TONES.map((tone) => ({ caption: tone, tree: h("ProgressCircle", { value: 64, tone: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }) })),
+    title: "Colors",
+    description: "A ring that fills clockwise from the top. Accent for most; a status color when the value means one. Alone, it takes an aria-label.",
+    items: PROGRESS_TONES.map((tone) => ({ caption: tone, tree: h("ProgressCircle", { value: 64, color: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }) })),
   },
   {
     id: "sizes",
@@ -2324,7 +2324,7 @@ export function SlashPreview({ id, version, fallback }: { id: string; version: s
 const BUTTON_CONTROLS = {
   children: control.text("Approve", { label: "Label" }),
   variant: control.enum(
-    ["solid-cta", "solid-neutral", "solid-filter", "solid-accent", "solid-destructive", "solid-destructive-subtle", "ghost-neutral", "ghost-accent", "ghost-destructive", "link-neutral", "link-accent", "link-destructive"],
+    ["solid-cta", "solid-neutral", "solid-filter", "solid-accent", "solid-danger", "solid-danger-subtle", "ghost-neutral", "ghost-accent", "ghost-danger", "link-neutral", "link-accent", "link-danger"],
     { default: "solid-neutral" },
   ),
   size: control.enum(["sm", "md", "lg", "xl"], { default: "md" }),
@@ -2358,7 +2358,7 @@ function ButtonPlayground({ version }: { version: string }) {
 const ICON_BUTTON_CONTROLS = {
   icon: control.enum(["DotsThree", "Plus", "X", "Check", "Gear", "Trash"], { default: "DotsThree", as: "select" }),
   label: control.text("More actions"),
-  variant: control.enum(["ghost-neutral", "solid-neutral", "solid-cta", "solid-filter", "ghost-destructive"], { default: "ghost-neutral" }),
+  variant: control.enum(["ghost-neutral", "solid-neutral", "solid-cta", "solid-filter", "ghost-danger"], { default: "ghost-neutral" }),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
   tooltip: control.boolean({ default: true }),
   disabled: control.boolean(),
@@ -2468,14 +2468,14 @@ function SelectPlayground({ version }: { version: string }) {
 
 const TABS_CONTROLS = {
   size: control.enum(["sm", "md", "content"], { default: "md" }),
-  tone: control.enum(["default", "boldest"], { default: "default" }),
+  indicator: control.enum(["default", "bold"], { default: "default" }),
   spacing: control.enum(["default", "compact"], { default: "default" }),
   counts: control.boolean({ default: true }),
 };
 
 function TabsPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; tone: string; spacing: string; counts: boolean }) =>
-    tabs({ size: p.size === "md" ? undefined : p.size, tone: p.tone === "default" ? undefined : p.tone, spacing: p.spacing === "default" ? undefined : p.spacing }, p.counts);
+  const tree = (p: { size: string; indicator: string; spacing: string; counts: boolean }) =>
+    tabs({ size: p.size === "md" ? undefined : p.size, indicator: p.indicator === "default" ? undefined : p.indicator, spacing: p.spacing === "default" ? undefined : p.spacing }, p.counts);
   return (
     <Playground title="Tabs" controls={TABS_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Tabs playground" items={[{ tree: tree(p) }]} layout="fill" />}
@@ -2531,17 +2531,19 @@ function DialogPlayground({ version }: { version: string }) {
 }
 
 const TOAST_CONTROLS = {
-  type: control.enum(["neutral", "success", "info", "warning", "danger", "loading"], { default: "success" }),
+  color: control.enum(["neutral", "success", "info", "warning", "danger"], { default: "success" }),
+  loading: control.boolean(),
   title: control.text("Card frozen", { label: "Title" }),
   description: control.text("Maya Chen's card ending 4242", { label: "Description" }),
   action: control.text("", { label: "Action" }),
 };
 
 function ToastPlayground({ version }: { version: string }) {
-  const tree = (p: { type: string; title: string; description: string; action: string }) =>
+  const tree = (p: { color: string; loading: boolean; title: string; description: string; action: string }) =>
     toasts(
       toastTrigger("Show the toast", {
-        type: p.type === "neutral" ? undefined : p.type,
+        color: p.color === "neutral" ? undefined : p.color,
+        loading: p.loading || undefined,
         title: p.title,
         description: p.description || undefined,
         actionProps: p.action ? { children: p.action } : undefined,
@@ -2656,11 +2658,11 @@ const MENU_CONTROLS = {
   icons: control.boolean({ default: true, label: "Icons" }),
   shortcuts: control.boolean({ default: true, label: "Shortcuts" }),
   submenu: control.boolean({ default: true, label: "Submenu" }),
-  destructive: control.boolean({ default: true, label: "Destructive item" }),
+  danger: control.boolean({ default: true, label: "Danger item" }),
 };
 
 function MenuPlayground({ version }: { version: string }) {
-  const tree = (p: { align: string; icons: boolean; shortcuts: boolean; submenu: boolean; destructive: boolean }) =>
+  const tree = (p: { align: string; icons: boolean; shortcuts: boolean; submenu: boolean; danger: boolean }) =>
     h(
       "Menu.Root",
       null,
@@ -2673,8 +2675,8 @@ function MenuPlayground({ version }: { version: string }) {
         p.submenu
           ? h("Menu.Submenu", null, h("Menu.SubmenuTrigger", { icon: p.icons ? icon("FolderSimple") : undefined }, "Move to"), h("Menu.Popup", null, h("Menu.Item", null, "Operations"), h("Menu.Item", null, "Travel")))
           : null,
-        p.destructive ? h("Menu.Separator") : null,
-        p.destructive ? h("Menu.Item", { icon: p.icons ? icon("Trash") : undefined, destructive: true }, "Delete card") : null,
+        p.danger ? h("Menu.Separator") : null,
+        p.danger ? h("Menu.Item", { icon: p.icons ? icon("Trash") : undefined, danger: true }, "Delete card") : null,
       ),
     );
   return (
@@ -2760,7 +2762,7 @@ function ComboboxPlayground({ version }: { version: string }) {
 }
 
 const ALERT_CONTROLS = {
-  tone: control.enum(["neutral", "info", "success", "warning", "danger"], { default: "warning", as: "select" }),
+  color: control.enum(["neutral", "info", "success", "warning", "danger"], { default: "warning", as: "select" }),
   layout: control.enum(["column", "row"], { default: "column" }),
   icon: control.boolean({ default: true, label: "Alert.Icon" }),
   description: control.boolean({ default: true, label: "Alert.Description" }),
@@ -2769,8 +2771,8 @@ const ALERT_CONTROLS = {
 };
 
 function AlertPlayground({ version }: { version: string }) {
-  const tree = (p: { tone: string; layout: string; icon: boolean; description: boolean; actions: boolean; dismiss: boolean }) =>
-    alert(p.tone, { layout: p.layout === "column" ? undefined : p.layout, icon: p.icon, description: p.description, actions: p.actions, dismiss: p.dismiss });
+  const tree = (p: { color: string; layout: string; icon: boolean; description: boolean; actions: boolean; dismiss: boolean }) =>
+    alert(p.color, { layout: p.layout === "column" ? undefined : p.layout, icon: p.icon, description: p.description, actions: p.actions, dismiss: p.dismiss });
   return (
     <Playground title="Alert" resizable controls={ALERT_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Alert playground" layout="fill" items={[{ tree: tree(p) }]} />}
@@ -2860,7 +2862,7 @@ function CollapsiblePlayground({ version }: { version: string }) {
 }
 
 const BUTTON_GROUP_CONTROLS = {
-  variant: control.enum(["solid-neutral", "solid-filter", "solid-cta", "solid-destructive"], { default: "solid-neutral", as: "select" }),
+  variant: control.enum(["solid-neutral", "solid-filter", "solid-cta", "solid-danger"], { default: "solid-neutral", as: "select" }),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
   fullWidth: control.boolean(),
 };
@@ -3060,16 +3062,16 @@ function AvatarPlayground({ version }: { version: string }) {
 const PROGRESS_BAR_CONTROLS = {
   label: control.text("Uploading 5 receipts", { label: "Label" }),
   value: control.enum(["0", "25", "60", "100", "null"], { default: "60", label: "Value" }),
-  tone: control.enum(["accent", "neutral", "info", "success", "warning", "danger"], { default: "accent", as: "select" }),
+  color: control.enum(["accent", "neutral", "info", "success", "warning", "danger"], { default: "accent", as: "select" }),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
   showValue: control.boolean({ default: true, label: "ProgressBar.Value" }),
 };
 
 function ProgressBarPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; value: string; tone: string; size: string; showValue: boolean }) =>
+  const tree = (p: { label: string; value: string; color: string; size: string; showValue: boolean }) =>
     h(
       "ProgressBar.Root",
-      { value: p.value === "null" ? null : Number(p.value), tone: p.tone === "accent" ? undefined : p.tone, size: p.size === "md" ? undefined : p.size },
+      { value: p.value === "null" ? null : Number(p.value), color: p.color === "accent" ? undefined : p.color, size: p.size === "md" ? undefined : p.size },
       h("ProgressBar.Label", null, p.label),
       p.showValue ? h("ProgressBar.Value") : null,
       h("ProgressBar.Track"),

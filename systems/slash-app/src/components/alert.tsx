@@ -1,10 +1,10 @@
 "use client";
 
 // Alert: Slash's Info card. A message in the page about the page or a part of it, like a card
-// that's frozen or a sync that failed. It stays until what it's about changes. Neutral, or a tone
-// when the message is a state; the icon follows the tone unless you pass one.
+// that's frozen or a sync that failed. It stays until what it's about changes. Neutral, or a color
+// when the message is a state; the icon follows the color unless you pass one.
 //
-//   <Alert.Root tone="warning">
+//   <Alert.Root color="warning">
 //     <Alert.Icon />
 //     <Alert.Title>Receipts are missing</Alert.Title>
 //     <Alert.Description>3 transactions over $75 need a receipt by Friday.</Alert.Description>
@@ -28,20 +28,20 @@ export const alertStyles = tv({
     title: "col-start-2 typography-body-medium",
     description: "col-start-2 typography-body-regular [[data-slot=alert-title]+&]:mt-1",
     actions: "flex flex-wrap items-center gap-2",
-    // A medium button in the alert's tone: one step stronger than the card, the title's text.
+    // A medium button in the alert's color: one step stronger than the card, the title's text.
     action: [
       "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-sm border px-2 whitespace-nowrap select-none typography-button-medium",
       "transition-all duration-100 ease-out hover:transition-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-icons-md",
       focusRing,
     ],
-    // A 24px X in the alert's tone, on the title's line at the end, pulled in to the line's 20px.
+    // A 24px X in the alert's color, on the title's line at the end, pulled in to the line's 20px.
     dismiss: [
       "col-start-3 row-start-1 -my-0.5 ml-2 flex size-6 cursor-pointer items-center justify-center justify-self-end rounded-sm transition-colors [&_svg]:size-icons-md",
       focusRing,
     ],
   },
   variants: {
-    tone: {
+    color: {
       neutral: {
         root: "border-neutral-subtle-default bg-neutral-subtle-default",
         icon: "text-neutral-prominent-default",
@@ -99,32 +99,32 @@ export const alertStyles = tv({
       column: { actions: "col-start-2 mt-3" },
     },
   },
-  defaultVariants: { tone: "neutral", layout: "column" },
+  defaultVariants: { color: "neutral", layout: "column" },
 });
 
 type AlertVariants = VariantProps<typeof alertStyles>;
-type Tone = NonNullable<AlertVariants["tone"]>;
+type Color = NonNullable<AlertVariants["color"]>;
 type Layout = NonNullable<AlertVariants["layout"]>;
 
-/** The icon each tone shows when Alert.Icon has none of its own. */
-const TONE_ICON: Record<Tone, PhosphorIcon> = { neutral: Info, info: Info, success: CheckCircle, warning: Warning, danger: XCircle };
+/** The icon each color shows when Alert.Icon has none of its own. */
+const COLOR_ICON: Record<Color, PhosphorIcon> = { neutral: Info, info: Info, success: CheckCircle, warning: Warning, danger: XCircle };
 
-const AlertContext = createContext<{ tone: Tone; layout: Layout; dismiss: () => void }>({ tone: "neutral", layout: "column", dismiss: () => {} });
+const AlertContext = createContext<{ color: Color; layout: Layout; dismiss: () => void }>({ color: "neutral", layout: "column", dismiss: () => {} });
 
-export type AlertRootProps = ComponentPropsWithoutRef<"div"> & {
+export type AlertRootProps = Omit<ComponentPropsWithoutRef<"div">, "color"> & {
   /** Neutral, or a state: info to know, success done, warning may go wrong, danger went wrong. */
-  tone?: Tone;
+  color?: Color;
   /** column, the default: actions under the title and description, lined up with the text. row: actions at the end, for a short message. */
   layout?: Layout;
 };
 
 /** The card. Holds the icon, title, description, actions and dismiss button, in any order. */
-function Root({ tone = "neutral", layout = "column", className, children, ...props }: AlertRootProps) {
+function Root({ color = "neutral", layout = "column", className, children, ...props }: AlertRootProps) {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   return (
-    <AlertContext.Provider value={{ tone, layout, dismiss: () => setDismissed(true) }}>
-      <div className={alertStyles({ tone, layout }).root({ className })} {...props}>
+    <AlertContext.Provider value={{ color, layout, dismiss: () => setDismissed(true) }}>
+      <div className={alertStyles({ color, layout }).root({ className })} {...props}>
         {children}
       </div>
     </AlertContext.Provider>
@@ -132,17 +132,17 @@ function Root({ tone = "neutral", layout = "column", className, children, ...pro
 }
 
 export type AlertIconProps = {
-  /** A Phosphor icon, by its component. Defaults to the tone's: Info, CheckCircle, Warning or XCircle. */
+  /** A Phosphor icon, by its component. Defaults to the color's: Info, CheckCircle, Warning or XCircle. */
   icon?: PhosphorIcon;
   className?: string;
 };
 
-/** A 16px icon that says the same as the tone. */
+/** A 16px icon that says the same as the color. */
 function Icon({ icon, className }: AlertIconProps) {
-  const { tone } = useContext(AlertContext);
-  const Shown = icon ?? TONE_ICON[tone];
+  const { color } = useContext(AlertContext);
+  const Shown = icon ?? COLOR_ICON[color];
   return (
-    <span className={alertStyles({ tone }).icon({ className })}>
+    <span className={alertStyles({ color }).icon({ className })}>
       <Shown aria-hidden />
     </span>
   );
@@ -150,14 +150,14 @@ function Icon({ icon, className }: AlertIconProps) {
 
 /** A few words in medium: what it's about. Every alert has one, and it can stand alone. */
 function Title({ className, ...props }: ComponentPropsWithoutRef<"p">) {
-  const { tone } = useContext(AlertContext);
-  return <p data-slot="alert-title" className={alertStyles({ tone }).title({ className })} {...props} />;
+  const { color } = useContext(AlertContext);
+  return <p data-slot="alert-title" className={alertStyles({ color }).title({ className })} {...props} />;
 }
 
 /** The message under the title: what happened and what to do, in one or two sentences. Never without a title. */
 function Description({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  const { tone } = useContext(AlertContext);
-  return <div data-slot="alert-description" className={alertStyles({ tone }).description({ className })} {...props} />;
+  const { color } = useContext(AlertContext);
+  return <div data-slot="alert-description" className={alertStyles({ color }).description({ className })} {...props} />;
 }
 
 /** Where the actions go: one or two Alert.Action buttons that fix or explain it, like Upload receipts. */
@@ -171,11 +171,11 @@ export type AlertActionProps = ComponentPropsWithoutRef<"button"> & {
   icon?: PhosphorIcon;
 };
 
-/** A medium button in the alert's tone. The first is what fixes it; a second explains it. */
+/** A medium button in the alert's color. The first is what fixes it; a second explains it. */
 function Action({ icon: ActionIcon, type = "button", className, children, ...props }: AlertActionProps) {
-  const { tone } = useContext(AlertContext);
+  const { color } = useContext(AlertContext);
   return (
-    <button type={type} className={alertStyles({ tone }).action({ className })} {...props}>
+    <button type={type} className={alertStyles({ color }).action({ className })} {...props}>
       {ActionIcon ? <ActionIcon aria-hidden /> : null}
       {children}
     </button>
@@ -192,7 +192,7 @@ export type AlertDismissProps = {
 
 /** An X that hides the alert. Leave it out when the alert has to stay until its cause is fixed. */
 function Dismiss({ onClick, label = "Dismiss", className }: AlertDismissProps) {
-  const { tone, dismiss } = useContext(AlertContext);
+  const { color, dismiss } = useContext(AlertContext);
   return (
     <button
       type="button"
@@ -202,7 +202,7 @@ function Dismiss({ onClick, label = "Dismiss", className }: AlertDismissProps) {
         dismiss();
         onClick?.(event);
       }}
-      className={alertStyles({ tone }).dismiss({ className })}
+      className={alertStyles({ color }).dismiss({ className })}
     >
       <X aria-hidden />
     </button>

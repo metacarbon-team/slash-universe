@@ -42,13 +42,13 @@ export const tabsStyles = tv({
       default: { tab: "px-2" },
       compact: { tab: "px-0" },
     },
-    tone: {
+    // The selected tab's underline: the default weight, or bold, the darkest neutral.
+    indicator: {
       default: { indicator: "bg-neutral-bold-active" },
-      // The darkest underline.
-      boldest: { indicator: "bg-neutral-boldest-default" },
+      bold: { indicator: "bg-neutral-boldest-default" },
     },
   },
-  defaultVariants: { size: "md", spacing: "default", tone: "default" },
+  defaultVariants: { size: "md", spacing: "default", indicator: "default" },
 });
 
 type TabsVariants = VariantProps<typeof tabsStyles>;
@@ -56,9 +56,9 @@ const TabsContext = createContext<TabsVariants>({});
 
 export type TabsRootProps = Omit<ComponentProps<typeof Base.Root>, "className" | "orientation"> & TabsVariants & { className?: string };
 
-function Root({ size, spacing, tone, className, children, ...props }: TabsRootProps) {
+function Root({ size, spacing, indicator, className, children, ...props }: TabsRootProps) {
   return (
-    <TabsContext.Provider value={{ size, spacing, tone }}>
+    <TabsContext.Provider value={{ size, spacing, indicator }}>
       <Base.Root className={tabsStyles().root({ className })} {...props}>
         {children}
       </Base.Root>

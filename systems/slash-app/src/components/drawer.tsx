@@ -13,7 +13,7 @@
 //         </Drawer.Header>
 //         <Drawer.Body>…</Drawer.Body>
 //         <Drawer.Footer>
-//           <Button variant="solid-destructive-subtle">Reject</Button>
+//           <Button variant="solid-danger-subtle">Reject</Button>
 //           <Button variant="solid-cta">Approve</Button>
 //         </Drawer.Footer>
 //       </Drawer.Card>

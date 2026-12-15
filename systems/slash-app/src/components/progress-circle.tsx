@@ -11,7 +11,7 @@ import { Progress as Base } from "@base-ui/react/progress";
 import type { ComponentPropsWithoutRef } from "react";
 import { tv, type VariantProps } from "../lib/tv";
 
-// The tone is a text color; the arc is currentColor, and the track the same color, faint.
+// The color is a text color; the arc is currentColor, and the track the same color, faint.
 export const progressCircleStyles = tv({
   slots: {
     root: "inline-flex shrink-0",
@@ -20,7 +20,7 @@ export const progressCircleStyles = tv({
     arc: "transition-[stroke-dashoffset] duration-300 ease-out motion-reduce:transition-none",
   },
   variants: {
-    tone: {
+    color: {
       accent: { root: "text-accent-subtle-default" },
       neutral: { root: "text-neutral-prominent-default" },
       info: { root: "text-info-subtle-default" },
@@ -34,13 +34,13 @@ export const progressCircleStyles = tv({
       lg: { svg: "size-6" },
     },
   },
-  defaultVariants: { tone: "accent", size: "md" },
+  defaultVariants: { color: "accent", size: "md" },
 });
 
 const PX = { sm: 16, md: 20, lg: 24 } as const;
 const STROKE = 2;
 
-export type ProgressCircleProps = Omit<ComponentPropsWithoutRef<typeof Base.Root>, "className" | "children" | "value"> &
+export type ProgressCircleProps = Omit<ComponentPropsWithoutRef<typeof Base.Root>, "className" | "children" | "value" | "color"> &
   VariantProps<typeof progressCircleStyles> & {
     /** How much is done, from `min` to `max` (0 to 100). */
     value: number;
@@ -48,8 +48,8 @@ export type ProgressCircleProps = Omit<ComponentPropsWithoutRef<typeof Base.Root
   };
 
 /** The ring, a progressbar for screen readers: give it an aria-label, or aria-hidden beside a figure that says the same. */
-export function ProgressCircle({ tone, size = "md", value, min = 0, max = 100, className, ...props }: ProgressCircleProps) {
-  const s = progressCircleStyles({ tone, size });
+export function ProgressCircle({ color, size = "md", value, min = 0, max = 100, className, ...props }: ProgressCircleProps) {
+  const s = progressCircleStyles({ color, size });
   const px = PX[size ?? "md"];
   const r = (px - STROKE) / 2;
   // The arc's length out of 100 (pathLength), so the offset is the part left to fill.

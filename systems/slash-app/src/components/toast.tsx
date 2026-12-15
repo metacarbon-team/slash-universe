@@ -1,7 +1,7 @@
 "use client";
 
 // Toast: a short message about something that just happened, like "Card frozen", in the bottom
-// right corner. A white card in a thin frame tinted by its type, with a status icon, a title, a
+// right corner. A white card in a thin frame tinted by its color, with a status icon, a title, a
 // line under it and an action. It closes by itself after five seconds, or when it's swiped or
 // dismissed; several stack, newest in front, and fan out on hover.
 //
@@ -9,7 +9,7 @@
 // it with useToast(), or from outside React with a manager from createToastManager():
 //
 //   const toast = useToast();
-//   toast.add({ type: "success", title: "Card frozen", description: "Maya Chen's card ending 4242" });
+//   toast.add({ color: "success", title: "Card frozen", description: "Maya Chen's card ending 4242" });
 //   toast.add({ title: "Bill archived", actionProps: { children: "Undo", onClick: restore } });
 //   toast.promise(pay(), { loading: "Paying Figma…", success: "Figma is paid", error: "Couldn't pay Figma" });
 //
@@ -23,19 +23,30 @@ import { tv } from "../lib/tv";
 import { Button } from "./button";
 import { IconButton } from "./icon-button";
 
+/** A toast's color: neutral when left out. */
+export type ToastColor = "neutral" | "info" | "success" | "warning" | "danger";
+
+/** What toast.add() takes: color, loading, title, description, actionProps, timeout, priority. */
+export type ToastOptions = Omit<ToastManagerAddOptions<object>, "type"> & {
+  color?: ToastColor;
+  /** A spinner in place of the icon, for something still running. promise() sets it on its own. */
+  loading?: boolean;
+};
+
+type Manager = ReturnType<typeof Base.useToastManager>;
+/** The manager, with add() and update() taking color and loading. Base UI keeps whatever a toast is given. */
+export type ToastManagerApi = Omit<Manager, "add" | "update"> & {
+  add: (toast: ToastOptions) => string;
+  update: (id: string, toast: Partial<ToastOptions>) => void;
+};
+
 /** Adds, updates and closes toasts: Base UI's toast manager. */
-export const useToast = Base.useToastManager;
+export const useToast = Base.useToastManager as () => ToastManagerApi;
 
 /** A manager for adding toasts from outside React, like a mock API. Pass it to Toast.Provider's toastManager. */
 export const createToastManager = Base.createToastManager;
 
 export type { ToastManager };
-
-/** A toast's `type`: neutral when left out. `loading` and `error` come from promise(); error looks like danger. */
-export type ToastType = "info" | "success" | "warning" | "danger" | "loading" | "error";
-
-/** What toast.add() takes: type, title, description, actionProps, timeout, priority. */
-export type ToastOptions = ToastManagerAddOptions<object> & { type?: ToastType };
 
 export const toastStyles = tv({
   slots: {
@@ -58,7 +69,7 @@ export const toastStyles = tv({
       "motion-safe:[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]",
       "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
       "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-      // The frame: 2px of the type's color around the card.
+      // The frame: 2px of the toast's color around the card.
       "rounded-lg border border-neutral-normal-default p-0.5 shadow-md backdrop-blur-xs",
       focusRing,
     ],
@@ -72,7 +83,7 @@ export const toastStyles = tv({
     actions: "flex h-6 shrink-0 items-center gap-1",
   },
   variants: {
-    type: {
+    look: {
       neutral: { root: "bg-neutral-muted-default", icon: "text-neutral-subtle-default" },
       info: { root: "bg-info-prominent-default", icon: "text-info-subtle-default" },
       success: { root: "bg-success-prominent-default", icon: "text-success-subtle-default" },
@@ -81,7 +92,7 @@ export const toastStyles = tv({
       loading: { root: "bg-neutral-muted-default", icon: "text-neutral-subtle-default" },
     },
   },
-  defaultVariants: { type: "neutral" },
+  defaultVariants: { look: "neutral" },
 });
 
 type Look = "neutral" | "info" | "success" | "warning" | "danger" | "loading";
@@ -95,16 +106,21 @@ const ICONS: Record<Look, ReactNode> = {
   loading: <CircleNotch aria-hidden className="motion-safe:animate-spin" />,
 };
 
-const look = (type: string | undefined): Look => (type === "error" ? "danger" : type && type in ICONS ? (type as Look) : "neutral");
+// Its look: loading first, then the color it was given; promise() sets type instead, loading, success or error.
+const lookOf = (toast: ToastObject<object> & ToastOptions): Look =>
+  toast.loading || toast.type === "loading"
+    ? "loading"
+    : (toast.color ?? (toast.type === "error" ? "danger" : toast.type === "success" ? "success" : "neutral"));
 
-function Item({ toast }: { toast: ToastObject<object> }) {
+function Item({ toast }: { toast: ToastObject<object> & ToastOptions }) {
   const { close } = Base.useToastManager();
-  const s = toastStyles({ type: look(toast.type) });
+  const look = lookOf(toast);
+  const s = toastStyles({ look });
   return (
     <Base.Root toast={toast} className={s.root()}>
       <div className={s.surface()}>
         <Base.Content className={s.content()}>
-          <span className={s.icon()}>{ICONS[look(toast.type)]}</span>
+          <span className={s.icon()}>{ICONS[look]}</span>
           <div className={s.text()}>
             <Base.Title className={s.title()} />
             {/* A description alone, like promise()'s strings, reads as the title. */}
@@ -153,7 +169,7 @@ function Provider({ children, limit, timeout, toastManager, className }: ToastPr
 
 /** Adds a toast when its child is clicked, after the child's own onClick. Inside Toast.Provider. */
 function Trigger({ toast, children }: { toast: ToastOptions; children: ReactElement<{ onClick?: (event: MouseEvent) => void }> }) {
-  const { add } = Base.useToastManager();
+  const { add } = useToast();
   return cloneElement(children, {
     onClick: (event: MouseEvent) => {
       children.props.onClick?.(event);

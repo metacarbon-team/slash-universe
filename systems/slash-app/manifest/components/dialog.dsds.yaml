@@ -129,7 +129,7 @@ entries:
           - level: must
             refines:
               - to: dialog#alert-for-undo
-            statement: "Write `<Dialog.Root alert>` and `<Dialog.Popup size=\"sm\">` for a confirmation; its Footer is `<Dialog.Close><Button variant=\"ghost-neutral\">Cancel</Button></Dialog.Close>` then the destructive button."
+            statement: "Write `<Dialog.Root alert>` and `<Dialog.Popup size=\"sm\">` for a confirmation; its Footer is `<Dialog.Close><Button variant=\"ghost-neutral\">Cancel</Button></Dialog.Close>` then the `solid-danger` button."
           - level: should
             statement: "Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles."
     uses:

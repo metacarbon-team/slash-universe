@@ -45,7 +45,7 @@ export { TableToolbar, tableToolbarStyles } from "./components/table-toolbar";
 export { Popover, popoverStyles, type PopoverPopupProps, type PopoverRootProps, type PopoverTriggerProps } from "./components/popover";
 export { Drawer, drawerStyles, type DrawerRootProps } from "./components/drawer";
 export { Dialog, dialogStyles, type DialogPopupProps, type DialogRootProps } from "./components/dialog";
-export { createToastManager, Toast, toastStyles, useToast, type ToastManager, type ToastOptions, type ToastProviderProps, type ToastType } from "./components/toast";
+export { createToastManager, Toast, toastStyles, useToast, type ToastManager, type ToastOptions, type ToastManagerApi, type ToastProviderProps, type ToastColor } from "./components/toast";
 export { Tooltip, tooltipStyles, type TooltipPopupProps, type TooltipProviderProps, type TooltipRootProps, type TooltipTriggerProps } from "./components/tooltip";
 export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
 export { Sidebar, sidebarStyles, type SidebarAccount, type SidebarAccountSwitcherProps, type SidebarGroupProps, type SidebarItemProps, type SidebarRootProps, type SidebarSectionProps } from "./components/sidebar";

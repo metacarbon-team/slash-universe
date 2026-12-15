@@ -39,13 +39,13 @@ entries:
             description: As tall as what's in it.
       - kind: enum
         traitType: variant
-        id: tone
-        name: Tone
-        description: The underline.
+        id: indicator
+        name: Indicator
+        description: The selected tab's underline.
         values:
           - id: default
             description: Neutral bold.
-          - id: boldest
+          - id: bold
             description: The darkest neutral.
       - kind: enum
         traitType: variant
@@ -92,10 +92,10 @@ entries:
               - { label: sm }
               - { label: md }
               - { label: content }
-          - label: Tones
+          - label: Indicator
             items:
               - { label: default }
-              - { label: boldest }
+              - { label: bold }
           - label: Spacing
             items:
               - { label: default }
@@ -123,7 +123,7 @@ entries:
         title: Anatomy
         items:
           - term: root
-            definition: "Tabs.Root: the value, and the size, tone and spacing its parts share."
+            definition: "Tabs.Root: the value, and the size, indicator and spacing its parts share."
           - term: list
             definition: "Tabs.List: the row, and the 2px underline under the current tab."
           - term: tab

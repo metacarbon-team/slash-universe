@@ -41,21 +41,21 @@ entries:
             description: A filter in a toolbar, with a stronger border. With isSelected, it shows it's on.
           - id: solid-accent
             description: A gold-tinted button for a brand moment.
-          - id: solid-destructive
+          - id: solid-danger
             description: Solid red with a bevel, for the last step of a delete or reject.
-          - id: solid-destructive-subtle
+          - id: solid-danger-subtle
             description: A red tint, for reject or remove among other actions.
           - id: ghost-neutral
             description: No fill until hovered. Quiet actions in rows and toolbars.
           - id: ghost-accent
             description: A ghost in gold.
-          - id: ghost-destructive
+          - id: ghost-danger
             description: A ghost in red, tinted on hover.
           - id: link-neutral
             description: Text that underlines on hover, with no height or padding.
           - id: link-accent
             description: A gold link, like "View the policy".
-          - id: link-destructive
+          - id: link-danger
             description: A red link.
       - kind: enum
         traitType: variant
@@ -142,14 +142,14 @@ entries:
               - { label: solid-neutral }
               - { label: solid-filter }
               - { label: solid-accent }
-              - { label: solid-destructive }
-              - { label: solid-destructive-subtle }
+              - { label: solid-danger }
+              - { label: solid-danger-subtle }
               - { label: ghost-neutral }
               - { label: ghost-accent }
-              - { label: ghost-destructive }
+              - { label: ghost-danger }
               - { label: link-neutral }
               - { label: link-accent }
-              - { label: link-destructive }
+              - { label: link-danger }
           - label: Sizes
             items:
               - { label: sm }
@@ -202,9 +202,9 @@ entries:
           - level: should
             statement: Put the main action last in a group, at the end of a row or a drawer's or dialog's footer.
           - level: must-not
-            statement: Use a destructive variant for something that can be undone.
+            statement: Use a danger variant for something that can be undone.
           - level: should
-            statement: Keep solid destructive for the last step, after people have seen what goes. Elsewhere, use solid destructive subtle.
+            statement: Keep solid-danger for the last step, after people have seen what goes. Elsewhere, use solid-danger-subtle.
           - level: may
             statement: Use sm in table rows and dense toolbars, and lg next to a field at its default lg; sizes share one height scale across the system.
       - kind: guidelines

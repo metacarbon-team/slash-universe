@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: alert
     name: Alert
-    description: A message in the page about the page or a part of it, like a frozen card or a sync that failed. It stays until what it's about changes. Neutral, or a tone when the message is a state, with an icon, a title, a description, actions and a dismiss button.
+    description: A message in the page about the page or a part of it, like a frozen card or a sync that failed. It stays until what it's about changes. Neutral, or a color when the message is a state, with an icon, a title, a description, actions and a dismiss button.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -18,9 +18,9 @@ entries:
         note: >-
           Follows Slash's Info card in its UI kit, built from scratch. Drift: it's called Alert, as in Internal app; the
           parts place themselves on a grid, so the title and description need no wrapper; the title is body medium in
-          the tone's prominent text, like the icon, where Slash's is body regular in the tone's subtle text, and the
-          description is the tone's normal text; the icon lines up with the first line instead of centring on the whole
-          card; Slash's link buttons in the tone's color are medium Alert.Action buttons in the tone, since Button has
+          the color's prominent text, like the icon, where Slash's is body regular in the color's subtle text, and the
+          description is the color's normal text; the icon lines up with the first line instead of centring on the whole
+          card; Slash's link buttons in the color's color are medium Alert.Action buttons in the color, since Button has
           no warning, info or success variants; Alert.Dismiss is new, and hides the alert; the column layout, the default, puts the actions
           under the text instead of stacking the icon above it.
     sourceFiles:
@@ -33,8 +33,8 @@ entries:
     traits:
       - kind: enum
         traitType: variant
-        id: tone
-        name: Tone
+        id: color
+        name: Color
         description: The fill, border and text color, set on Alert.Root. Neutral unless the message is a state.
         values:
           - id: neutral
@@ -61,7 +61,7 @@ entries:
         traitType: variant
         id: icon
         name: Icon
-        description: Alert.Icon, 16px, before the text. The tone's icon unless you pass one.
+        description: Alert.Icon, 16px, before the text. The color's icon unless you pass one.
       - kind: boolean
         traitType: variant
         id: title
@@ -76,7 +76,7 @@ entries:
         traitType: variant
         id: actions
         name: Actions
-        description: Alert.Actions, one or two Alert.Action buttons that fix or explain it, medium and in the alert's tone.
+        description: Alert.Actions, one or two Alert.Action buttons that fix or explain it, medium and in the alert's color.
       - kind: boolean
         traitType: variant
         id: dismiss
@@ -87,24 +87,24 @@ entries:
         for: all
         title: Spec tree
         items:
-          - label: Tones
+          - label: Colors
             items:
-              - { label: neutral, example: tones }
-              - { label: info, example: tones }
-              - { label: success, example: tones }
-              - { label: warning, example: tones }
-              - { label: danger, example: tones }
+              - { label: neutral, example: colors }
+              - { label: info, example: colors }
+              - { label: success, example: colors }
+              - { label: warning, example: colors }
+              - { label: danger, example: colors }
           - label: Layouts
             items:
               - { label: column, example: actions }
               - { label: row, example: actions }
           - label: Parts
             items:
-              - { label: Icon, example: tones }
+              - { label: Icon, example: colors }
               - { label: Title, example: parts }
-              - { label: Description, example: tones }
+              - { label: Description, example: colors }
               - { label: Actions, example: actions }
-              - { label: Actions in each tone, example: action-tones }
+              - { label: Actions in each color, example: action-colors }
               - { label: Dismiss, example: actions }
           - label: Keyboard
             items:
@@ -119,24 +119,24 @@ entries:
         title: Anatomy
         items:
           - term: root
-            definition: "Alert.Root: 12px padding, 8px corners, a 1px border and a small shadow, in the tone's subtle fill and border."
+            definition: "Alert.Root: 12px padding, 8px corners, a 1px border and a small shadow, in the color's subtle fill and border."
           - term: icon
-            definition: "Alert.Icon: 16px, in a slot as tall as a line, so it lines up with the first line. The tone's prominent text color, the title's."
+            definition: "Alert.Icon: 16px, in a slot as tall as a line, so it lines up with the first line. The color's prominent text color, the title's."
           - term: title
-            definition: "Alert.Title: body medium, the tone's prominent text, like the icon."
+            definition: "Alert.Title: body medium, the color's prominent text, like the icon."
           - term: description
-            definition: "Alert.Description: body regular, the tone's normal text, a step under the title's prominent, 4px under it."
+            definition: "Alert.Description: body regular, the color's normal text, a step under the title's prominent, 4px under it."
           - term: actions
             definition: "Alert.Actions: Alert.Action buttons, 8px apart. In a column, 12px under the text and lined up with it; in a row, at the end, and under the dismiss button when there is one."
           - term: action
-            definition: "Alert.Action: a 32px button, button medium, 6px corners, in the tone's normal fill and border with its prominent text; neutral is the neutral solid button."
+            definition: "Alert.Action: a 32px button, button medium, 6px corners, in the color's normal fill and border with its prominent text; neutral is the neutral solid button."
           - term: dismiss
-            definition: "Alert.Dismiss: a 24px X in the alert's tone, named Dismiss, at the end of the title's line, in line with the icon. It has a column of its own and never moves the actions."
+            definition: "Alert.Dismiss: a 24px X in the alert's color, named Dismiss, at the end of the title's line, in line with the icon. It has a column of its own and never moves the actions."
       - kind: guidelines
         for: all
         title: How to use
         items:
-          - id: tone-is-state
+          - id: color-is-state
             level: must
             statement: Use neutral unless the message is a state. Info is something to know, success is done, warning may go wrong, danger went wrong.
           - id: title-first
@@ -161,10 +161,10 @@ entries:
         items:
           - level: must
             refines:
-              - to: alert#tone-is-state
-            statement: "Set `tone` on Alert.Root from the state, and use `<Alert.Icon />` with no icon, so the icon says the same. Never color an alert with `className`."
+              - to: alert#color-is-state
+            statement: "Set `color` on Alert.Root from the state, and use `<Alert.Icon />` with no icon, so the icon says the same. Never color an alert with `className`."
           - level: should
-            statement: "Put buttons in Alert.Actions as `<Alert.Action>Upload receipts</Alert.Action>`, never a Button: they take the alert's tone. Leave `layout` as column; pass `layout=\"row\"` only for a one-line message."
+            statement: "Put buttons in Alert.Actions as `<Alert.Action>Upload receipts</Alert.Action>`, never a Button: they take the alert's color. Leave `layout` as column; pass `layout=\"row\"` only for a one-line message."
           - level: must
             refines:
               - to: alert#title-first

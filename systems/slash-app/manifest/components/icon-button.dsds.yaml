@@ -40,7 +40,7 @@ entries:
             description: The main action, as an icon.
           - id: solid-filter
             description: A filter toggle in a toolbar.
-          - id: ghost-destructive
+          - id: ghost-danger
             description: Removes or rejects, quietly.
       - kind: enum
         traitType: variant
@@ -95,7 +95,7 @@ entries:
               - { label: solid-neutral }
               - { label: solid-cta }
               - { label: solid-filter }
-              - { label: ghost-destructive }
+              - { label: ghost-danger }
           - label: Sizes
             items:
               - { label: sm }

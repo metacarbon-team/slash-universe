@@ -17,8 +17,8 @@ entries:
         note: >-
           Follows Slash's Progress bar in its UI kit, built from scratch on Base UI's Progress. Drift: the track draws
           its own fill, so there are no stacked or highlighted segments, and the extra large size is left out; the track
-          is the muted fill, without Slash's 5% border, so the fill keeps the bar's full height; the tones are Slash's,
-          with neutral at its darkest, and the violet and blue tones, raw colors, are left out; a value of null shows a
+          is the muted fill, without Slash's 5% border, so the fill keeps the bar's full height; the colors are Slash's,
+          with neutral at its darkest, and the violet and blue colors, raw colors, are left out; a value of null shows a
           sliding bar instead of nothing; the label and value sit in one row above the bar.
     sourceFiles:
       - platform: react
@@ -30,8 +30,8 @@ entries:
     traits:
       - kind: enum
         traitType: variant
-        id: tone
-        name: Tone
+        id: color
+        name: Color
         description: The fill's color. Accent for most tasks; a status color when the value means one.
         values:
           - id: accent
@@ -92,14 +92,14 @@ entries:
             items:
               - { label: Label, example: bar }
               - { label: Value, example: bar }
-          - label: Tones
+          - label: Colors
             items:
-              - { label: accent, example: tones }
-              - { label: neutral, example: tones }
-              - { label: info, example: tones }
-              - { label: success, example: tones }
-              - { label: warning, example: tones }
-              - { label: danger, example: tones }
+              - { label: accent, example: colors }
+              - { label: neutral, example: colors }
+              - { label: info, example: colors }
+              - { label: success, example: colors }
+              - { label: warning, example: colors }
+              - { label: danger, example: colors }
           - label: Sizes
             items:
               - { label: sm, example: sizes }
@@ -116,20 +116,20 @@ entries:
               - { label: "None; it doesn't take focus", none: true }
           - label: Errors
             items:
-              - { label: "None; a task that fails says so in its place, in a danger tone or a message", none: true }
+              - { label: "None; a task that fails says so in its place, in a danger color or a message", none: true }
       - kind: definitions
         context: anatomy
         for: all
         title: Anatomy
         items:
           - term: root
-            definition: "ProgressBar.Root: a row that wraps, 8px between the label and the value, 6px above the bar. It holds the value, the tone and the size."
+            definition: "ProgressBar.Root: a row that wraps, 8px between the label and the value, 6px above the bar. It holds the value, the color and the size."
           - term: label
             definition: "ProgressBar.Label: body medium, `text-neutral-normal-default`, at the start; it takes the row's spare width."
           - term: value
             definition: "ProgressBar.Value: body medium, `text-neutral-subtle-default`, tabular figures, at the end of the row."
           - term: track
-            definition: "ProgressBar.Track: the full width, 4, 6 or 8px tall, 2px corners, `bg-neutral-muted-default`, with a fill in the tone's color from the start."
+            definition: "ProgressBar.Track: the full width, 4, 6 or 8px tall, 2px corners, `bg-neutral-muted-default`, with a fill in the color's color from the start."
       - kind: guidelines
         for: all
         title: How to use
@@ -145,7 +145,7 @@ entries:
           - level: should
             statement: Count in the task's own units when they say more than a percentage, like 2 of 5 receipts.
           - level: should
-            statement: Use accent for most tasks, and a status tone only when the value means one, like danger over a limit.
+            statement: Use accent for most tasks, and a status color only when the value means one, like danger over a limit.
           - level: should-not
             statement: Use a progress bar for a short wait. Use a spinner.
       - kind: guidelines
@@ -159,7 +159,7 @@ entries:
           - level: should
             statement: "Pass `value` from `min` to `max`, 0 to 100 by default, or `value={null}` while the length isn't known. For a count, pass `max`, `aria-valuetext=\"2 of 5\"` on the root and the same text as ProgressBar.Value's children."
           - level: should
-            statement: "Keep it mounted while the value changes, so the fill moves rather than jumps. Set `tone` and `size` on the root, never colors or heights with `className`."
+            statement: "Keep it mounted while the value changes, so the fill moves rather than jumps. Set `color` and `size` on the root, never colors or heights with `className`."
     uses:
       - to: color.bg.neutral.muted.default
       - to: color.content.accent.subtle.default

@@ -22,7 +22,7 @@ entries:
           (8px vertical padding, where Slash's menu has 6px and its select 8px); the popup opens at the trigger's
           start and is at least 160px wide; radio items show the gold check at the end, as Select does, where Slash's
           show a radio button at the start; a checkbox item draws Checkbox.Box, Checkbox's own box for looking only,
-          filled from the item's state; a destructive item is a prop, with the danger wash for its highlight in
+          filled from the item's state; a danger item is a prop, `danger`, with the danger wash for its highlight in
           place of Slash's raw red; a submenu lines its first item up with its trigger. Slash's menubar, header,
           footer, loading and empty parts, its size variants (all three were the same) and its gradient wrapper
           aren't here; a list to search belongs in a Combobox.
@@ -46,9 +46,9 @@ entries:
         description: The keys that do the same, at the end of an item, caption regular, subtle.
       - kind: boolean
         traitType: variant
-        id: destructive
-        name: Destructive item
-        description: Red text and icon, and a red wash when highlighted, for deleting or revoking. Last, after a separator.
+        id: danger
+        name: Danger item
+        description: "`danger` on Menu.Item: red text and icon, and a red wash when highlighted, for deleting or revoking. Last, after a separator."
       - kind: boolean
         traitType: variant
         id: link
@@ -98,7 +98,7 @@ entries:
             items:
               - { label: Item icon, example: actions }
               - { label: Shortcut, example: actions }
-              - { label: Destructive item, example: actions }
+              - { label: Danger item, example: actions }
               - { label: Link item, example: groups }
               - { label: Checkbox items, example: choices }
               - { label: Radio items, example: choices }
@@ -154,7 +154,7 @@ entries:
           - level: should
             statement: Keep a menu under ten items. Group related ones under a label and split groups with a separator.
           - level: should
-            statement: Put a destructive item last, after a separator.
+            statement: Put a danger item last, after a separator.
           - level: should
             statement: Show a shortcut only when the keys work on the page.
           - level: should-not

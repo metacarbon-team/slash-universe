@@ -17,7 +17,7 @@ import { Progress as Base } from "@base-ui/react/progress";
 import { createContext, useContext, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { tv, type VariantProps } from "../lib/tv";
 
-// The tone is a text color on the track; the fill is currentColor.
+// The color is a text color on the track; the fill is currentColor.
 export const progressBarStyles = tv({
   slots: {
     root: "flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5",
@@ -32,7 +32,7 @@ export const progressBarStyles = tv({
     ],
   },
   variants: {
-    tone: {
+    color: {
       accent: { track: "text-accent-subtle-default" },
       neutral: { track: "text-neutral-prominent-default" },
       info: { track: "text-info-subtle-default" },
@@ -46,19 +46,19 @@ export const progressBarStyles = tv({
       lg: { track: "h-2" },
     },
   },
-  defaultVariants: { tone: "accent", size: "md" },
+  defaultVariants: { color: "accent", size: "md" },
 });
 
 type ProgressBarVariants = VariantProps<typeof progressBarStyles>;
 
-const ProgressBarContext = createContext<Required<ProgressBarVariants>>({ tone: "accent", size: "md" });
+const ProgressBarContext = createContext<Required<ProgressBarVariants>>({ color: "accent", size: "md" });
 
-export type ProgressBarRootProps = Omit<ComponentPropsWithoutRef<typeof Base.Root>, "className"> & ProgressBarVariants & { className?: string };
+export type ProgressBarRootProps = Omit<ComponentPropsWithoutRef<typeof Base.Root>, "className" | "color"> & ProgressBarVariants & { className?: string };
 
 /** The task: its value, from `min` to `max` (0 to 100), or `null` while its length isn't known. */
-function Root({ tone = "accent", size = "md", className, children, ...props }: ProgressBarRootProps) {
+function Root({ color = "accent", size = "md", className, children, ...props }: ProgressBarRootProps) {
   return (
-    <ProgressBarContext.Provider value={{ tone: tone ?? "accent", size: size ?? "md" }}>
+    <ProgressBarContext.Provider value={{ color: color ?? "accent", size: size ?? "md" }}>
       <Base.Root className={progressBarStyles().root({ className })} {...props}>
         {children}
       </Base.Root>
@@ -84,8 +84,8 @@ function Value({ children, className, ...props }: ProgressBarValueProps) {
 
 /** The bar: a track the width of the row, under the label, with its fill. */
 function Track({ className, ...props }: Omit<ComponentPropsWithoutRef<typeof Base.Track>, "className" | "children"> & { className?: string }) {
-  const { tone, size } = useContext(ProgressBarContext);
-  const s = progressBarStyles({ tone, size });
+  const { color, size } = useContext(ProgressBarContext);
+  const s = progressBarStyles({ color, size });
   return (
     <Base.Track className={s.track({ className })} {...props}>
       <Base.Indicator className={s.indicator()} />

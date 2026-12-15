@@ -49,9 +49,9 @@ Import components from the runtime. Each has an entry in `manifest/components/`;
 Patterns have no code. Each is an entry in `manifest/patterns/` on a situation screens keep meeting, like creating something: which of these components to use, and how, so every screen answers it the same way. Before you build a situation that has a pattern, read it.
 
 ```
-action      Button (solid-cta · solid-neutral · solid-filter · solid-accent · solid-destructive ·
-            solid-destructive-subtle · ghost-neutral · ghost-accent · ghost-destructive · link-neutral ·
-            link-accent · link-destructive; sm md lg xl; <Button.Icon icon={Check} />; isSelected for a
+action      Button (solid-cta · solid-neutral · solid-filter · solid-accent · solid-danger ·
+            solid-danger-subtle · ghost-neutral · ghost-accent · ghost-danger · link-neutral ·
+            link-accent · link-danger; sm md lg xl; <Button.Icon icon={Check} />; isSelected for a
             filter that's on; loading, or return a promise from onClick)
             IconButton (any Button variant, ghost-neutral by default; sm md lg squares; label required,
             shows as a tooltip; tooltip={false} to drop it)
@@ -64,8 +64,8 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             Row onClick + selected; Cell align="end" numeric for amounts)
             Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
             its own caret) / Panel (className lays out the content)
-feedback    Alert.Root (tone neutral · info · success · warning · danger; layout column, the default · row) / Icon (the tone's
-            icon unless icon=) / Title (always) / Description (optional, never alone) / Actions of Action (medium, in the tone; icon) / Dismiss (hides it); role="alert"
+feedback    Alert.Root (color neutral · info · success · warning · danger; layout column, the default · row) / Icon (the color's
+            icon unless icon=) / Title (always) / Description (optional, never alone) / Actions of Action (medium, in the color; icon) / Dismiss (hides it); role="alert"
             only when it appears after an action
             EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
             Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
@@ -81,9 +81,9 @@ feedback    Alert.Root (tone neutral · info · success · warning · danger; la
             beside the name)
 feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
             aria-hidden beside text; in a button use Button's loading instead)
-            ProgressBar.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;
+            ProgressBar.Root (value 0–100 or null; min max; color accent neutral info success warning danger;
             size sm md lg) / Label / Value (children for "2 of 5") / Track; no label means an aria-label on Root
-            ProgressCircle (value required, min, max, tone, size sm 16 · md 20 · lg 24; no null: a Spinner): a ring; alone an
+            ProgressCircle (value required, min, max, color, size sm 16 · md 20 · lg 24; no null: a Spinner): a ring; alone an
             aria-label, beside a figure that says the same aria-hidden; in aggregations use Item's progressCircle
             Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
             SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
@@ -112,13 +112,13 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             FilterPill (label, icon, options { value, label }, multiple, value "" or [], searchable) / .Search
             (label, value) / .Date (value "7" "30" "90") / .Sort (always set); a row above a table, gap-2,
             Sort last with ml-auto; never in a form
-navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as Counters
+navigation  Tabs.Root (size md · sm · content; indicator default · bold; value) / List / Tab / Panel; counts as Counters
             Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
             page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon
             PageHeader.Root / Bar / Title (icon) / Actions / Tabs; a Tabs.Root goes inside PageHeader.Tabs
             TableToolbar.Root / Filters / Actions: between the header and the table it belongs to; Aggregations
             first, then a Filters row of FilterPills, with Actions (like Approve 3) at its end
-            Aggregations.Root / Item (value, label, progressCircle { value, max, tone }, leading): totals of the
+            Aggregations.Root / Item (value, label, progressCircle { value, max, color }, leading): totals of the
             filtered list; the item with a progressCircle first
             Sidebar.Root / Header / AccountSwitcher (accounts, user) / CollapseButton / Nav / Section (label) /
             Item (icon, active, count, meta; a link, render for a router's) / Group (icon, label, active) / Footer;
@@ -129,14 +129,14 @@ overlay     Drawer.Root (placement right · left; open) / Trigger / Popup / XClo
             Header / Title / Description / Body / Footer / Close; a side panel for one record
             Dialog.Root (alert; open) / Trigger / Popup (size md 480 · sm 400) / Header / Title / Description /
             Body / Footer / Close; a short task in the middle; alert for what can't be undone
-            Toast.Provider (limit, timeout) once around the app, then useToast().add({ type success · info ·
-            warning · danger, title, description, actionProps }) or .promise(); Toast.Trigger toast={…} wraps a button
+            Toast.Provider (limit, timeout) once around the app, then useToast().add({ color success · info ·
+            warning · danger, loading, title, description, actionProps }) or .promise(); Toast.Trigger toast={…} wraps a button
             Tooltip.Root / Trigger (the control as its child) / Popup (side top · right · bottom · left; align);
             Tooltip.Provider around a toolbar opens the next at once; IconButton's label is already one
             Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md
             lg content · arrow) / Title / Description / Close; content to read, not a list of actions
             Menu.Root / Trigger (one element child) / Popup (side · align) / Item (icon={PencilSimple} shortcut="⌘E"
-            destructive disabled) / LinkItem (href) / CheckboxItem (checked, stays open) / RadioGroup (value) /
+            danger disabled) / LinkItem (href) / CheckboxItem (checked, stays open) / RadioGroup (value) /
             RadioItem / Group / GroupLabel / Separator / Submenu (SubmenuTrigger + its own Popup); actions, not content
 helpers     cn() and tv() for a prototype's own pieces
 ```
@@ -153,7 +153,7 @@ A list with a detail drawer and an approve action, in parts:
       <Drawer.Header><Drawer.Title>{request.title}</Drawer.Title></Drawer.Header>
       <Drawer.Body>…</Drawer.Body>
       <Drawer.Footer>
-        <Drawer.Close><Button variant="solid-destructive-subtle">Reject</Button></Drawer.Close>
+        <Drawer.Close><Button variant="solid-danger-subtle">Reject</Button></Drawer.Close>
         <Button variant="solid-cta" onClick={approve}><Button.Icon icon={Check} />Approve</Button>
       </Drawer.Footer>
     </Drawer.Card></Drawer.Popup>

@@ -53,14 +53,14 @@ export const buttonStyles = tv({
         "disabled:border-accent-subtle-disabled disabled:bg-accent-subtle-disabled disabled:text-accent-normal-disabled",
       ],
       // Deletes or rejects, as the last step: solid red with a bevel.
-      "solid-destructive": [
+      "solid-danger": [
         "border border-button-destructive-default bg-button-destructive-default text-button-destructive-default shadow-cta-destructive-default",
         "hover:bg-button-destructive-hover hover:text-button-destructive-hover",
         "active:bg-button-destructive-active active:text-button-destructive-active active:shadow-cta-destructive-active",
         "disabled:border-button-destructive-disabled disabled:bg-button-destructive-disabled disabled:text-button-destructive-disabled",
       ],
       // Rejects or removes among other actions: a red tint.
-      "solid-destructive-subtle": [
+      "solid-danger-subtle": [
         "border border-danger-normal-default bg-danger-subtle-default text-danger-normal-default",
         "hover:border-danger-normal-hover hover:bg-danger-subtle-hover hover:text-danger-normal-hover",
         "active:border-danger-normal-active active:bg-danger-subtle-active active:text-danger-normal-active",
@@ -76,7 +76,7 @@ export const buttonStyles = tv({
         "active:bg-interactive-neutral-prominent-hover active:text-accent-normal-active active:shadow-sm",
         "disabled:bg-transparent disabled:text-accent-normal-disabled",
       ],
-      "ghost-destructive": [
+      "ghost-danger": [
         "text-danger-normal-default hover:bg-danger-subtle-hover hover:text-danger-normal-hover",
         "active:bg-danger-subtle-active active:text-danger-normal-active active:shadow-sm",
         "disabled:bg-transparent disabled:text-danger-normal-disabled",
@@ -89,7 +89,7 @@ export const buttonStyles = tv({
         "underline-offset-2 text-accent-normal-default hover:text-accent-normal-hover hover:underline",
         "active:text-accent-normal-active disabled:text-accent-normal-disabled disabled:no-underline",
       ],
-      "link-destructive": [
+      "link-danger": [
         "underline-offset-2 text-danger-normal-default hover:text-danger-normal-hover hover:underline",
         "active:text-danger-normal-active disabled:text-danger-normal-disabled disabled:no-underline",
       ],
@@ -120,7 +120,7 @@ export const buttonStyles = tv({
       class: "border-accent-normal-hover bg-accent-subtle-default text-accent-normal-default hover:text-accent-normal-hover",
     },
     // A link is text: no height or padding from its size, only its type.
-    { variant: ["link-neutral", "link-accent", "link-destructive"], class: "h-auto rounded-none px-0" },
+    { variant: ["link-neutral", "link-accent", "link-danger"], class: "h-auto rounded-none px-0" },
     // Slash's CTA loses its border in dark, where the fill alone reads.
     { variant: "solid-cta", class: "dark:border-transparent dark:hover:border-transparent" },
   ],

@@ -1,7 +1,7 @@
 "use client";
 
 // Menu: Slash's menu. A list of actions or choices that opens from a button, like a row's more
-// actions or a table's columns. Items take an icon and a shortcut; a destructive item is red.
+// actions or a table's columns. Items take an icon and a shortcut; a danger item is red.
 // Checkbox items turn on and off and keep the menu open; radio items pick one and close it.
 //
 //   <Menu.Root>
@@ -15,7 +15,7 @@
 //         <Menu.Popup>…</Menu.Popup>
 //       </Menu.Submenu>
 //       <Menu.Separator />
-//       <Menu.Item icon={Trash} destructive>Delete</Menu.Item>
+//       <Menu.Item icon={Trash} danger>Delete</Menu.Item>
 //     </Menu.Popup>
 //   </Menu.Root>
 
@@ -42,13 +42,13 @@ export const menuStyles = tv({
   },
   variants: {
     // Deletes or revokes: red, with a red wash when highlighted.
-    destructive: {
+    danger: {
       true: { item: "text-danger-normal-default data-highlighted:bg-danger-subtle-hover", icon: "text-danger-normal-default" },
     },
     // A submenu's trigger keeps the wash while its submenu is open.
     submenu: { true: { item: "data-popup-open:bg-interactive-neutral-normal-hover" } },
   },
-  defaultVariants: { destructive: false, submenu: false },
+  defaultVariants: { danger: false, submenu: false },
 });
 
 // A popup inside Menu.Submenu opens beside its trigger, its first item level with it.
@@ -112,8 +112,8 @@ type ItemContent = {
   children: ReactNode;
 };
 
-function Content({ icon: Icon, shortcut, destructive, children }: ItemContent & { destructive?: boolean }) {
-  const s = menuStyles({ destructive });
+function Content({ icon: Icon, shortcut, danger, children }: ItemContent & { danger?: boolean }) {
+  const s = menuStyles({ danger });
   return (
     <>
       {Icon ? (
@@ -130,15 +130,15 @@ function Content({ icon: Icon, shortcut, destructive, children }: ItemContent & 
 export type MenuItemProps = Omit<ComponentProps<typeof Base.Item>, "children" | "className"> &
   ItemContent & {
     /** Deletes or revokes something. Red, and last in its menu, after a separator. */
-    destructive?: boolean;
+    danger?: boolean;
     className?: string;
   };
 
 /** An action. Closes the menu when picked. */
-function Item({ icon, shortcut, destructive = false, className, children, ...props }: MenuItemProps) {
+function Item({ icon, shortcut, danger = false, className, children, ...props }: MenuItemProps) {
   return (
-    <Base.Item className={menuStyles({ destructive }).item({ className })} {...props}>
-      <Content icon={icon} shortcut={shortcut} destructive={destructive}>
+    <Base.Item className={menuStyles({ danger }).item({ className })} {...props}>
+      <Content icon={icon} shortcut={shortcut} danger={danger}>
         {children}
       </Content>
     </Base.Item>

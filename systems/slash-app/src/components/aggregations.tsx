@@ -40,7 +40,7 @@ export type AggregationsItemProps = Omit<ComponentPropsWithoutRef<"span">, "chil
    * A progress circle before the figure, for a part of a whole, like 12 of 20 receipts matched. Always
    * 16px, and hidden from screen readers: the figure says the same. Put the item first.
    */
-  progressCircle?: Pick<ProgressCircleProps, "value" | "min" | "max" | "tone">;
+  progressCircle?: Pick<ProgressCircleProps, "value" | "min" | "max" | "color">;
   /** Anything else before the figure. progressCircle wins when both are set. */
   leading?: ReactNode;
 };
