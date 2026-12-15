@@ -56,6 +56,7 @@ export type SystemFrameProps = {
 
 export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill = false, title, icons: extraIcons }: SystemFrameProps) {
   const ref = useRef<HTMLIFrameElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [height, setHeight] = useState(0);
@@ -115,6 +116,15 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
     if (current) ref.current?.contentWindow?.postMessage({ type: "render", ...JSON.parse(payload) }, "*");
   }, [current, payload]);
 
+  // While it covers the window, the frame draws its things where they were on the page, so a trigger
+  // and what's around it don't jump, under a dialog's blanket or beside toasts.
+  useEffect(() => {
+    const frame = ref.current?.contentWindow;
+    if (!frame) return;
+    const rect = box.current?.getBoundingClientRect();
+    frame.postMessage({ type: "place", at: overlay && rect ? { top: rect.top, left: rect.left, width: rect.width } : null }, "*");
+  }, [overlay]);
+
   if (failed) {
     return (
       <p className="text-body-13 text-secondary">
@@ -125,7 +135,7 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
   const frameHeight = fill ? undefined : Math.max(height, minHeight, ready ? 0 : 40);
   return (
     // The box keeps the frame's place while it covers the window, so the page under it doesn't move.
-    <div className={fill ? "flex min-h-full w-full self-stretch" : "w-full"} style={overlay && !fill ? { height: frameHeight } : undefined}>
+    <div ref={box} className={fill ? "flex min-h-full w-full self-stretch" : "w-full"} style={overlay && !fill ? { height: frameHeight } : undefined}>
       <iframe
         ref={ref}
         title={title}

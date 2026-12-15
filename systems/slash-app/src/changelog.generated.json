@@ -658,6 +658,13 @@
       {
         "bump": "patch",
         "names": [
+          "Toast"
+        ],
+        "text": "its viewport carries data-slot=\"toast-viewport\", so a frame can tell toasts are showing."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Checkbox"
         ],
         "text": "The description is the normal text color; the check and dash are drawn for the 14px box."

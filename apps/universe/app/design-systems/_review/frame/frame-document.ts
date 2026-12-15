@@ -98,17 +98,51 @@ function draw({ items, layout, theme }) {
 addEventListener("message", (event) => {
   if (event.source !== parent || !event.data) return;
   if (event.data.type === "render") render(event.data);
+  // While the frame covers the window, what's drawn stays where it was on the page.
+  if (event.data.type === "place") {
+    const at = event.data.at;
+    rootEl.style.position = at ? "absolute" : "";
+    rootEl.style.top = at ? at.top + "px" : "";
+    rootEl.style.left = at ? at.left + "px" : "";
+    rootEl.style.width = at ? at.width + "px" : "";
+    rootEl.style.boxSizing = at ? "border-box" : "";
+  }
 });
 
 const report = () => parent.postMessage({ source: "system", type: "size", height: Math.ceil(rootEl.getBoundingClientRect().height) }, "*");
 new ResizeObserver(report).observe(rootEl);
-// A modal's blanket (data-overlay, from a dialog or a drawer) is up: the page lets the frame cover
-// the window until it's gone, so the overlay opens over the whole page, not just the canvas.
+// A modal's blanket (data-overlay, from a dialog or a drawer) is up, or toasts are showing: the page
+// lets the frame cover the window until they're gone, so they open over the whole page, as in an app,
+// not just the canvas. Toasts have no blanket, so the page under them can't be clicked while they
+// show: a click outside them hides them and gives the page back.
 let overlay = false;
-new MutationObserver(() => {
-  const open = Boolean(document.querySelector("[data-overlay]"));
+let toastCount = 0;
+const toastViewport = () => document.querySelector("[data-slot=toast-viewport]");
+const toastsShowing = () => {
+  const viewport = toastViewport();
+  return Boolean(viewport && viewport.childElementCount > 0 && !document.body.hasAttribute("data-toasts-hidden"));
+};
+const sync = () => {
+  const count = toastViewport()?.childElementCount ?? 0;
+  // A new toast shows the toasts again after a click outside hid them.
+  if (count > toastCount) document.body.removeAttribute("data-toasts-hidden");
+  if (count === 0) document.body.removeAttribute("data-toasts-hidden");
+  toastCount = count;
+  const open = Boolean(document.querySelector("[data-overlay]")) || toastsShowing();
   if (open !== overlay) parent.postMessage({ source: "system", type: "overlay", open: (overlay = open) }, "*");
-}).observe(document.body, { childList: true, subtree: true });
+};
+new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-toasts-hidden"] });
+// Toasts only, no modal: a press outside them and outside what's drawn hides them.
+addEventListener(
+  "pointerdown",
+  (event) => {
+    if (!toastsShowing() || document.querySelector("[data-overlay]")) return;
+    const target = event.target;
+    if (target instanceof Element && (target.closest("[data-slot=toast-viewport]") || target.closest("figure > .thing > *, #root.fill > *"))) return;
+    document.body.setAttribute("data-toasts-hidden", "");
+  },
+  true,
+);
 parent.postMessage({ source: "system", type: "ready" }, "*");
 `;
 }
@@ -117,6 +151,7 @@ parent.postMessage({ source: "system", type: "ready" }, "*");
  * the row leaves room for what sticks out of a thing, like an avatar's top badge with its halo. */
 export const SYSTEM_FRAME_CSS = `
   html, body { margin: 0; background: transparent !important; }
+  body[data-toasts-hidden] [data-slot=toast-viewport] { visibility: hidden; }
   body { overflow: hidden; }
   #root.row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 24px; padding: 8px; }
   #root.fill { display: block; padding: 0; }

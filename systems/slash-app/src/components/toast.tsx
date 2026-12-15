@@ -159,7 +159,7 @@ function Provider({ children, limit, timeout, toastManager, className }: ToastPr
     <Base.Provider limit={limit} timeout={timeout} toastManager={toastManager}>
       {children}
       <Base.Portal>
-        <Base.Viewport className={toastStyles().viewport({ className })}>
+        <Base.Viewport data-slot="toast-viewport" className={toastStyles().viewport({ className })}>
           <List />
         </Base.Viewport>
       </Base.Portal>
