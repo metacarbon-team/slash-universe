@@ -12152,6 +12152,222 @@
       }
     },
     {
+      "path": "manifest/components/skeleton.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: skeleton\n    name: Skeleton\n    description: A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Slash's UI kit has no skeleton; this one follows the common pattern (Geist's and Primer's), built from\n          scratch in Slash's neutral muted fill and corners. The pulse stops with reduced motion.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/skeleton.tsx\n    imports:\n      - platform: react\n        code: import { Skeleton } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: shape\n        name: Shape\n        description: What it stands in for.\n        values:\n          - id: rect\n            description: The default. A block with 6px corners, like a button, a figure or a card; fills its container's width unless given one, 20px tall unless given a height.\n          - id: circle\n            description: An avatar or an entity icon, 32px unless given a size.\n          - id: text\n            description: Lines of body text, 12px bars on 20px lines, 4px corners; with several, the last is 60% wide.\n      - kind: boolean\n        traitType: variant\n        id: wrap\n        name: Around content\n        description: With children and `loading`, it takes the content's own size while it loads, then shows the content.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: The fill pulses, from full to half and back, every 2 seconds; it holds still with reduced motion.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Shapes\n            items:\n              - { label: rect, example: shapes }\n              - { label: circle, example: shapes }\n              - { label: text, example: shapes }\n          - label: Options\n            items:\n              - { label: Around content, example: wrap }\n          - label: States\n            items:\n              - { label: Loading, example: shapes }\n              - { label: Reduced motion holds still }\n          - label: Keyboard\n            items:\n              - { label: None; it takes no focus, none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: block\n            definition: \"The fill: neutral muted, its corners by shape, hidden from screen readers.\"\n          - term: line\n            definition: \"In text, a 20px row with a 12px bar in its middle.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: shape\n            level: should\n            statement: Match the shape and size of what's coming, like a row of a table or a card's title and figure, so nothing moves when it loads.\n          - level: should\n            statement: Use a spinner instead for a short wait in one place, like saving a setting, and a progress bar when the wait can be measured.\n          - level: must\n            statement: Set aria-busy on the region that's loading. The blocks themselves say nothing to screen readers.\n            tags: [accessibility]\n          - level: should-not\n            statement: Show a skeleton for a load that takes under a second; it only flashes.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: skeleton#shape\n            statement: \"Write `<Skeleton width={120} height={20} />`, `<Skeleton shape=\\\"circle\\\" size={32} />` or `<Skeleton shape=\\\"text\\\" lines={3} />`; around a component, `<Skeleton loading={!data}>…</Skeleton>`.\"\n    uses:\n      - to: spinner\n      - to: radius.sm\n      - to: radius.xs\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "skeleton",
+            "name": "Skeleton",
+            "description": "A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "feedback",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Slash's UI kit has no skeleton; this one follows the common pattern (Geist's and Primer's), built from scratch in Slash's neutral muted fill and corners. The pulse stops with reduced motion."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/skeleton.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { Skeleton } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "shape",
+                "name": "Shape",
+                "description": "What it stands in for.",
+                "values": [
+                  {
+                    "id": "rect",
+                    "description": "The default. A block with 6px corners, like a button, a figure or a card; fills its container's width unless given one, 20px tall unless given a height."
+                  },
+                  {
+                    "id": "circle",
+                    "description": "An avatar or an entity icon, 32px unless given a size."
+                  },
+                  {
+                    "id": "text",
+                    "description": "Lines of body text, 12px bars on 20px lines, 4px corners; with several, the last is 60% wide."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "wrap",
+                "name": "Around content",
+                "description": "With children and `loading`, it takes the content's own size while it loads, then shows the content."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "loading",
+                "name": "Loading",
+                "description": "The fill pulses, from full to half and back, every 2 seconds; it holds still with reduced motion."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Shapes",
+                    "items": [
+                      {
+                        "label": "rect",
+                        "example": "shapes"
+                      },
+                      {
+                        "label": "circle",
+                        "example": "shapes"
+                      },
+                      {
+                        "label": "text",
+                        "example": "shapes"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Options",
+                    "items": [
+                      {
+                        "label": "Around content",
+                        "example": "wrap"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Loading",
+                        "example": "shapes"
+                      },
+                      {
+                        "label": "Reduced motion holds still"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "None; it takes no focus",
+                        "none": true
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "block",
+                    "definition": "The fill: neutral muted, its corners by shape, hidden from screen readers."
+                  },
+                  {
+                    "term": "line",
+                    "definition": "In text, a 20px row with a 12px bar in its middle."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "shape",
+                    "level": "should",
+                    "statement": "Match the shape and size of what's coming, like a row of a table or a card's title and figure, so nothing moves when it loads."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a spinner instead for a short wait in one place, like saving a setting, and a progress bar when the wait can be measured."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Set aria-busy on the region that's loading. The blocks themselves say nothing to screen readers.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Show a skeleton for a load that takes under a second; it only flashes."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "skeleton#shape"
+                      }
+                    ],
+                    "statement": "Write `<Skeleton width={120} height={20} />`, `<Skeleton shape=\"circle\" size={32} />` or `<Skeleton shape=\"text\" lines={3} />`; around a component, `<Skeleton loading={!data}>…</Skeleton>`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "spinner"
+              },
+              {
+                "to": "radius.sm"
+              },
+              {
+                "to": "radius.xs"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/spinner.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: spinner\n    name: Spinner\n    description: A half circle that turns while something runs and the wait is short or unknown, like saving a setting. At an icon's size, in the text color around it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Spinner in its icon set, built from scratch. Drift: it has no color of its own and takes the\n          text color around it, where Slash's sets gold, neutral or red; its sizes are the icon sizes, 14, 16, 20 and\n          24px, where Slash's has 16 and 24; the arc sits a little inside its box, like a Phosphor icon, with one line\n          weight at every size; the right margin and absolute centering props are left out, since the parent places\n          it; it's a status that screen readers announce, with a label, or hidden beside text that says the same.\n          Button's loading state uses it in place of Phosphor's CircleNotch.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/spinner.tsx\n    imports:\n      - platform: react\n        code: import { Spinner } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The icon sizes, so it can stand in for an icon.\n        values:\n          - id: md\n            description: 16px. The default, beside body text.\n          - id: sm\n            description: 14px. Beside caption text, and in small buttons.\n          - id: lg\n            description: 20px. In large buttons and empty panels.\n          - id: xl\n            description: 24px. Alone in a larger space, like a table that's loading.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: What's running, for screen readers. \"Loading\" by default; never shown.\n      - kind: boolean\n        traitType: state\n        id: hidden\n        name: Hidden\n        description: With aria-hidden, a picture only, beside text that already says what's running.\n      - kind: boolean\n        traitType: state\n        id: reducedMotion\n        name: Reduced motion\n        description: With reduced motion, the arc stays still.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n              - { label: xl, example: sizes }\n          - label: Color\n            items:\n              - { label: Takes the text color, example: color }\n          - label: Accessibility\n            items:\n              - { label: Label, example: with-text }\n              - { label: Hidden, example: with-text }\n              - { label: Reduced motion, example: sizes }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: \"None; a task that fails says so in its place\", none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: box\n            definition: \"`size-icons-*`, inline, centered. A status, unless hidden.\"\n          - term: arc\n            definition: A half circle, a 2.5-unit round line on a 24-unit grid, in currentColor, turning once a second.\n          - term: label\n            definition: Visually hidden text that screen readers announce.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a spinner for a short wait or one whose length isn't known, like saving a setting. For a task that reports how far it's got, use Progress.\n          - id: in-buttons\n            level: must\n            statement: Show a button's wait with its loading state, not a spinner beside it.\n          - level: should\n            statement: Put a word beside it when the wait could be long, like Loading transactions, and hide the spinner from screen readers then.\n          - level: should\n            statement: Color it with the text around it. Gold, info or danger only where the text there is.\n          - level: should-not\n            statement: Show a spinner in place of a page or a table's rows for long. Show what's known, and spin only where data is still coming.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: spinner#in-buttons\n            statement: \"For a button, pass `loading` or return a promise from `onClick`; never put a `<Spinner />` inside a Button.\"\n          - level: should\n            statement: \"Write `<Spinner label=\\\"Loading transactions\\\" />` alone, or `<Spinner size=\\\"sm\\\" aria-hidden />` beside text that says the same, like `<span className=\\\"flex items-center gap-2\\\"><Spinner size=\\\"sm\\\" aria-hidden />Saving</span>`.\"\n          - level: must-not\n            statement: \"Color it with `className`. Put it inside text of the color you want; it takes `currentColor`.\"\n    uses:\n      - to: size.icons.sm\n      - to: size.icons.md\n      - to: size.icons.lg\n      - to: size.icons.xl\n",
       "doc": {
@@ -27154,7 +27370,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -27477,6 +27693,11 @@
           },
           {
             "href": "./components/separator.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/skeleton.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

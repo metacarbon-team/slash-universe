@@ -60,6 +60,8 @@ action      Button (solid-cta · solid-neutral · solid-filter · solid-accent �
 display     Badge (type filled · outlined; color neutral accent info success warning danger muted; size xs 20 · sm 24 · md 32,
             each with its own corners; rounded for a pill; leftSlot rightSlot removable); a state, never a count
             Counter (color neutral · accent; the number as its child): a count after a tab's or item's label
+            Skeleton (shape rect · circle · text; width height size lines; loading around children): content
+            still loading, in its shape; set aria-busy on the region
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
             Row onClick + selected; Cell align="end" numeric for amounts)
             Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws

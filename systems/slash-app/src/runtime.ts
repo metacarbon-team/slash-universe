@@ -67,6 +67,7 @@ export { Calendar, calendarStyles, type CalendarProps, type DateRange, type Unav
 export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } from "./components/date-picker";
 export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
+export { Skeleton, skeletonStyles, type SkeletonProps } from "./components/skeleton";
 export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
 export { Avatar, avatarBadgeStyles, avatarGroupStyles, avatarStyles, type AvatarBadge, type AvatarBadgeCorner, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
 export { CRYPTO_ICON_NAMES, CryptoIcon, cryptoIconStyles, type CryptoIconName, type CryptoIconProps } from "./components/crypto-icon";

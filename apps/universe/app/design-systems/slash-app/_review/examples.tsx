@@ -1994,6 +1994,44 @@ const SEPARATOR: Canvas[] = [
   },
 ];
 
+const skeletonRow = () =>
+  h(
+    "div",
+    { className: "flex items-center gap-3" },
+    h("Skeleton", { shape: "circle", size: 32 }),
+    h("div", { className: "flex flex-1 flex-col" }, h("Skeleton", { shape: "text", width: "60%" }), h("Skeleton", { shape: "text", width: "40%" })),
+    h("Skeleton", { width: 72, height: 20 }),
+  );
+
+const SKELETON: Canvas[] = [
+  {
+    id: "shapes",
+    title: "Shapes",
+    description: "A block, here 160 by 32px (it fills its width and is 20px tall unless given a size); a 32px circle; three lines of text, the last shorter. Each pulses gently.",
+    items: [
+      { caption: "rect", width: 200, tree: h("Skeleton", { width: 160, height: 32 }) },
+      { caption: "circle", tree: h("Skeleton", { shape: "circle" }) },
+      { caption: "text", width: 240, tree: h("Skeleton", { shape: "text", lines: 3 }) },
+    ],
+  },
+  {
+    id: "rows",
+    title: "A list, loading",
+    description: "Rows in the shape of what's coming: an avatar, a name and a line, an amount. The list sets aria-busy.",
+    items: [{ width: 400, tree: h("div", { className: "flex flex-col gap-4", "aria-busy": true }, skeletonRow(), skeletonRow(), skeletonRow()) }],
+  },
+  {
+    id: "wrap",
+    title: "Around content",
+    description: "Around a component, it takes the component's own size while loading, then shows it.",
+    items: [
+      { caption: "loading", tree: h("Skeleton", null, h("Badge", { color: "success" }, "Paid")) },
+      { caption: "loaded", tree: h("Skeleton", { loading: false }, h("Badge", { color: "success" }, "Paid")) },
+      { caption: "loading", tree: h("Skeleton", null, h("Button", { variant: "solid-neutral" }, "Export")) },
+    ],
+  },
+];
+
 const SPINNER: Canvas[] = [
   {
     id: "sizes",
@@ -2833,6 +2871,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "filter-pill": FILTER_PILL,
   separator: SEPARATOR,
   spinner: SPINNER,
+  skeleton: SKELETON,
   avatar: [...AVATAR, AVATAR_BADGE_CORNERS],
   "progress-bar": PROGRESS_BAR,
   "progress-circle": PROGRESS_CIRCLE,
@@ -2891,6 +2930,7 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
   avatar: { items: one(inline(h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }), h("Avatar", { name: "Figma" }), h("Avatar", { name: "Operating account", icon: icon("Bank") }))), scale: 1.4 },
   "entity-icon": { items: one(inline(...CARD_ARTS.slice(0, 4).map((variant) => h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant })))), scale: 1.6 },
   spinner: { items: one(inline(h("Spinner", { size: "sm" }), h("Spinner"), h("Spinner", { size: "lg" }))) },
+  skeleton: { items: one(skeletonRow(), 260) },
   checkbox: { items: one(column(checkbox("Email me when a request needs approval", {}, { defaultChecked: true }), checkbox("Weekly summary"))) },
   switch: { items: one(column(switchRow("Lock cards abroad", {}, { defaultChecked: true }), switchRow("Online purchases"))) },
   "filter-pill": {
@@ -3730,6 +3770,21 @@ function SeparatorPlayground({ version }: { version: string }) {
   );
 }
 
+const SKELETON_CONTROLS = {
+  shape: control.enum(["rect", "circle", "text"], { default: "rect" }),
+  lines: control.enum(["1", "2", "3", "4"], { default: "3", label: "Lines (text)" }),
+};
+
+function SkeletonPlayground({ version }: { version: string }) {
+  const tree = (p: { shape: string; lines: string }) =>
+    p.shape === "text" ? h("Skeleton", { shape: "text", lines: Number(p.lines) }) : p.shape === "circle" ? h("Skeleton", { shape: "circle" }) : h("Skeleton", { width: 160, height: 32 });
+  return (
+    <Playground title="Skeleton" controls={SKELETON_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Skeleton playground" items={[{ tree: tree(p), width: 280 }]} />}
+    </Playground>
+  );
+}
+
 const SPINNER_CONTROLS = {
   size: control.enum(["sm", "md", "lg", "xl"], { default: "md" }),
   label: control.text("Loading", { label: "Label" }),
@@ -4009,6 +4064,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   "filter-pill": FilterPillPlayground,
   separator: SeparatorPlayground,
   spinner: SpinnerPlayground,
+  skeleton: SkeletonPlayground,
   avatar: AvatarPlayground,
   "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,

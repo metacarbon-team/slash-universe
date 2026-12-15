@@ -44,6 +44,7 @@ const PLAYGROUNDS = new Set([
   "select",
   "separator",
   "spinner",
+  "skeleton",
   "switch",
   "table",
   "table-toolbar",

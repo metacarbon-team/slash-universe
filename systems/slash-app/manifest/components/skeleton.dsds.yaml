@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: skeleton
+    name: Skeleton
+    description: A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: feedback
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Slash's UI kit has no skeleton; this one follows the common pattern (Geist's and Primer's), built from
+          scratch in Slash's neutral muted fill and corners. The pulse stops with reduced motion.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/skeleton.tsx
+    imports:
+      - platform: react
+        code: import { Skeleton } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: shape
+        name: Shape
+        description: What it stands in for.
+        values:
+          - id: rect
+            description: The default. A block with 6px corners, like a button, a figure or a card; fills its container's width unless given one, 20px tall unless given a height.
+          - id: circle
+            description: An avatar or an entity icon, 32px unless given a size.
+          - id: text
+            description: Lines of body text, 12px bars on 20px lines, 4px corners; with several, the last is 60% wide.
+      - kind: boolean
+        traitType: variant
+        id: wrap
+        name: Around content
+        description: With children and `loading`, it takes the content's own size while it loads, then shows the content.
+      - kind: boolean
+        traitType: state
+        id: loading
+        name: Loading
+        description: The fill pulses, from full to half and back, every 2 seconds; it holds still with reduced motion.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Shapes
+            items:
+              - { label: rect, example: shapes }
+              - { label: circle, example: shapes }
+              - { label: text, example: shapes }
+          - label: Options
+            items:
+              - { label: Around content, example: wrap }
+          - label: States
+            items:
+              - { label: Loading, example: shapes }
+              - { label: Reduced motion holds still }
+          - label: Keyboard
+            items:
+              - { label: None; it takes no focus, none: true }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: block
+            definition: "The fill: neutral muted, its corners by shape, hidden from screen readers."
+          - term: line
+            definition: "In text, a 20px row with a 12px bar in its middle."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: shape
+            level: should
+            statement: Match the shape and size of what's coming, like a row of a table or a card's title and figure, so nothing moves when it loads.
+          - level: should
+            statement: Use a spinner instead for a short wait in one place, like saving a setting, and a progress bar when the wait can be measured.
+          - level: must
+            statement: Set aria-busy on the region that's loading. The blocks themselves say nothing to screen readers.
+            tags: [accessibility]
+          - level: should-not
+            statement: Show a skeleton for a load that takes under a second; it only flashes.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: skeleton#shape
+            statement: "Write `<Skeleton width={120} height={20} />`, `<Skeleton shape=\"circle\" size={32} />` or `<Skeleton shape=\"text\" lines={3} />`; around a component, `<Skeleton loading={!data}>…</Skeleton>`."
+    uses:
+      - to: spinner
+      - to: radius.sm
+      - to: radius.xs
