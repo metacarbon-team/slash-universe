@@ -106,6 +106,7 @@ addEventListener("message", (event) => {
     rootEl.style.left = at ? at.left + "px" : "";
     rootEl.style.width = at ? at.width + "px" : "";
     rootEl.style.boxSizing = at ? "border-box" : "";
+    sync();
   }
 });
 
@@ -113,36 +114,30 @@ const report = () => parent.postMessage({ source: "system", type: "size", height
 new ResizeObserver(report).observe(rootEl);
 // A modal's blanket (data-overlay, from a dialog or a drawer) is up, or toasts are showing: the page
 // lets the frame cover the window until they're gone, so they open over the whole page, as in an app,
-// not just the canvas. Toasts have no blanket, so the page under them can't be clicked while they
-// show: a click outside them hides them and gives the page back.
+// not just the canvas. Toasts have no blanket, so the page stays usable under them: the frame tells it
+// where its toasts and its things are, and a pointer anywhere else goes through to the page.
 let overlay = false;
-let toastCount = 0;
+let modal = false;
 const toastViewport = () => document.querySelector("[data-slot=toast-viewport]");
-const toastsShowing = () => {
-  const viewport = toastViewport();
-  return Boolean(viewport && viewport.childElementCount > 0 && !document.body.hasAttribute("data-toasts-hidden"));
+const hits = () => {
+  const els = [...(toastViewport()?.children ?? []), ...rootEl.children];
+  return els.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, left: r.left, right: r.right, bottom: r.bottom };
+  });
 };
+const inside = (x, y) => hits().some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
 const sync = () => {
-  const count = toastViewport()?.childElementCount ?? 0;
-  // A new toast shows the toasts again after a click outside hid them.
-  if (count > toastCount) document.body.removeAttribute("data-toasts-hidden");
-  if (count === 0) document.body.removeAttribute("data-toasts-hidden");
-  toastCount = count;
-  const open = Boolean(document.querySelector("[data-overlay]")) || toastsShowing();
-  if (open !== overlay) parent.postMessage({ source: "system", type: "overlay", open: (overlay = open) }, "*");
+  const isModal = Boolean(document.querySelector("[data-overlay]"));
+  const open = isModal || (toastViewport()?.childElementCount ?? 0) > 0;
+  if (open !== overlay || isModal !== modal) parent.postMessage({ source: "system", type: "overlay", open: (overlay = open), modal: (modal = isModal) }, "*");
+  if (overlay && !modal) parent.postMessage({ source: "system", type: "hits", rects: hits() }, "*");
 };
-new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-toasts-hidden"] });
-// Toasts only, no modal: a press outside them and outside what's drawn hides them.
-addEventListener(
-  "pointerdown",
-  (event) => {
-    if (!toastsShowing() || document.querySelector("[data-overlay]")) return;
-    const target = event.target;
-    if (target instanceof Element && (target.closest("[data-slot=toast-viewport]") || target.closest("figure > .thing > *, #root.fill > *"))) return;
-    document.body.setAttribute("data-toasts-hidden", "");
-  },
-  true,
-);
+new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true });
+addEventListener("pointermove", (event) => {
+  if (!overlay || modal) return;
+  if (!inside(event.clientX, event.clientY)) parent.postMessage({ source: "system", type: "pass", rects: hits() }, "*");
+});
 parent.postMessage({ source: "system", type: "ready" }, "*");
 `;
 }
@@ -151,7 +146,6 @@ parent.postMessage({ source: "system", type: "ready" }, "*");
  * the row leaves room for what sticks out of a thing, like an avatar's top badge with its halo. */
 export const SYSTEM_FRAME_CSS = `
   html, body { margin: 0; background: transparent !important; }
-  body[data-toasts-hidden] [data-slot=toast-viewport] { visibility: hidden; }
   body { overflow: hidden; }
   #root.row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 24px; padding: 8px; }
   #root.fill { display: block; padding: 0; }

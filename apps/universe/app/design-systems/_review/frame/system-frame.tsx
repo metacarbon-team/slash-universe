@@ -62,6 +62,13 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
   const [height, setHeight] = useState(0);
   // A dialog or drawer open in the frame: the frame covers the window, over the page.
   const [overlay, setOverlay] = useState(false);
+  // Toasts with no modal: where the frame's toasts and things are. A pointer anywhere else goes
+  // through the frame to the page, so the page stays usable while toasts show.
+  const modal = useRef(false);
+  const hits = useRef<{ top: number; left: number; right: number; bottom: number }[]>([]);
+  const pass = (through: boolean) => {
+    if (ref.current) ref.current.style.pointerEvents = through ? "none" : "";
+  };
   // The frame's document, and the icons its import map lists.
   const [doc, setDoc] = useState<{ html: string; icons: string } | null>(null);
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as Theme);
@@ -100,7 +107,13 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
       const { source, type } = event.data as { source?: string; type?: string; height?: number; message?: string };
       if (source === "system" && type === "ready") setReady(true);
       if (source === "system" && type === "size") setHeight(event.data.height);
-      if (source === "system" && type === "overlay") setOverlay(Boolean(event.data.open));
+      if (source === "system" && type === "overlay") {
+        setOverlay(Boolean(event.data.open));
+        modal.current = Boolean(event.data.modal);
+        if (!event.data.open || modal.current) pass(false);
+      }
+      if (source === "system" && (type === "hits" || type === "pass")) hits.current = event.data.rects ?? [];
+      if (source === "system" && type === "pass" && !modal.current) pass(true);
       if (source === "prototype" && type === "error") setFailed(String(event.data.message ?? "It didn't load."));
     };
     window.addEventListener("message", onMessage);
@@ -118,11 +131,27 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill
 
   // While it covers the window, the frame draws its things where they were on the page, so a trigger
   // and what's around it don't jump, under a dialog's blanket or beside toasts.
+  // The page can scroll under toasts, so the frame follows it. Over a toast or a thing, the frame
+  // takes the pointer back.
   useEffect(() => {
-    const frame = ref.current?.contentWindow;
-    if (!frame) return;
-    const rect = box.current?.getBoundingClientRect();
-    frame.postMessage({ type: "place", at: overlay && rect ? { top: rect.top, left: rect.left, width: rect.width } : null }, "*");
+    const place = () => {
+      const rect = box.current?.getBoundingClientRect();
+      ref.current?.contentWindow?.postMessage({ type: "place", at: overlay && rect ? { top: rect.top, left: rect.left, width: rect.width } : null }, "*");
+    };
+    place();
+    if (!overlay) return;
+    const onMove = (event: PointerEvent) => {
+      if (ref.current?.style.pointerEvents !== "none") return;
+      const { clientX: x, clientY: y } = event;
+      if (hits.current.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)) pass(false);
+    };
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("pointermove", onMove);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("pointermove", onMove);
+      pass(false);
+    };
   }, [overlay]);
 
   if (failed) {
