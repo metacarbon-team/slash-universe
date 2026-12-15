@@ -7,7 +7,7 @@
 //   prototype   plays the whole flow from a step; the ▶ follows the person's clicks
 //   step        one step's screen at its scenario; it can't leave that screen
 
-import { createElement, type ComponentType } from "react";
+import { createElement, Fragment, useEffect, useState, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import { isFlow, type Flow, type Step } from "./flow";
 import { installFetch, isHandler, type Handler } from "./http";
@@ -108,7 +108,36 @@ function App({ onError }: { onError: (error: Error, file: string | null) => void
       detail: `Routes: ${session.routes.map((r) => r.pattern).join(", ") || "none yet"}. A screen says where it lives with export const route = "…".`,
     });
   }
-  return createElement(ScreenBoundary, { file: found.route.file, onError }, createElement(found.route.component as ComponentType<{ params: Record<string, string> }>, { params: found.params }));
+  return createElement(
+    Fragment,
+    null,
+    createElement(ScreenBoundary, { file: found.route.file, onError }, createElement(found.route.component as ComponentType<{ params: Record<string, string> }>, { params: found.params })),
+    createElement(Uncovered),
+  );
+}
+
+/** A short notice, for a few seconds, when a link goes somewhere the prototype has no screen for. */
+function Uncovered() {
+  useRoute();
+  const uncovered = session.uncovered;
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    if (!uncovered) return;
+    setShown(uncovered.at);
+    const timer = setTimeout(() => setShown(null), 3000);
+    return () => clearTimeout(timer);
+  }, [uncovered]);
+  if (!uncovered || shown !== uncovered.at) return null;
+  return createElement(
+    "div",
+    {
+      role: "status",
+      "data-theme": "dark",
+      className: "bg-surface-neutral text-neutral-prominent-default typography-body-regular shadow-lg rounded-lg",
+      style: { position: "fixed", left: "50%", top: 16, transform: "translateX(-50%)", zIndex: 2147483647, padding: "10px 16px", whiteSpace: "nowrap", pointerEvents: "none" },
+    },
+    `This prototype doesn't cover ${uncovered.path}`,
+  );
 }
 
 /**

@@ -23,7 +23,7 @@ react                          hooks and the rest (react/jsx-runtime is automati
 ./ and ../                     the draft's own files, without or with their extension
 ```
 
-No network, cookies, storage or `window.location`: the frame has none. Use the mock API for data and `Link` or `navigate` to move between screens.
+No network, cookies, storage or `window.location`: the frame has none. Use the mock API for data and `Link` or `navigate` to move between screens. A link to a page no screen covers, like a sidebar item outside the work, keeps the person where they are and says the prototype doesn't cover it, so link the rest of the app freely.
 
 ## Screens
 

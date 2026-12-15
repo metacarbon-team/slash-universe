@@ -18,6 +18,8 @@ export class Session {
   path = "/";
   version = 0;
   routes: Route[] = [];
+  /** The last page someone tried to open that no screen covers, and when. */
+  uncovered: { path: string; at: number } | null = null;
   /** Returns false to stop a move, as a flow step's frame does when it would leave its screen. */
   guard: Guard | null = null;
   private listeners = new Set<() => void>();
@@ -54,6 +56,15 @@ export class Session {
     const next = normalize(to, this.path);
     if (next === this.path) return;
     if (this.guard && !this.guard(next, this.path)) return;
+    // A link to a page the prototype has no screen for keeps the person where they are, and says so,
+    // instead of leaving them on an error. Only from a screen: a step's own route, set at the start,
+    // still goes, so a route nothing covers shows as the build error it is.
+    const pathname = new URL(next, API_ORIGIN).pathname;
+    if (!this.route(pathname) && this.route(new URL(this.path, API_ORIGIN).pathname)) {
+      this.uncovered = { path: pathname, at: Date.now() };
+      this.emit();
+      return;
+    }
     void replace; // one entry of history is all a frame keeps for now
     this.path = next;
     this.emit();
