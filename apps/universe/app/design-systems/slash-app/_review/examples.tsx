@@ -1306,6 +1306,11 @@ const BUTTON_GROUP: Canvas[] = [
         width: 320,
         tree: h("ButtonGroup", { "aria-label": "Review", fullWidth: true }, h("Button", { variant: "solid-neutral" }, "Reject"), h("Button", { variant: "solid-neutral" }, "Approve")),
       },
+      {
+        caption: "fullWidth · icon button",
+        width: 320,
+        tree: h("ButtonGroup", { "aria-label": "Export", fullWidth: true }, h("Button", { variant: "solid-neutral" }, "Export CSV"), h("IconButton", { icon: icon("CaretDown"), label: "More export options", variant: "solid-neutral", tooltip: false })),
+      },
     ],
   },
 ];

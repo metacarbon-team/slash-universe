@@ -31,8 +31,8 @@ export const buttonGroupStyles = tv({
     "[&>:is([data-variant=solid-cta],[data-variant=solid-destructive]):not(:first-child)]:before:opacity-25",
   ],
   variants: {
-    // Stretches across its container, the buttons sharing the width.
-    fullWidth: { true: "flex w-full *:flex-1" },
+    // Stretches across its container, the buttons sharing the width. Icon buttons keep their square.
+    fullWidth: { true: "flex w-full *:flex-1 [&>[data-slot=icon-button]]:flex-none" },
   },
   defaultVariants: { fullWidth: false },
 });

@@ -51,7 +51,7 @@ entries:
         traitType: variant
         id: fullWidth
         name: Full width
-        description: Stretches across its container, the buttons sharing the width.
+        description: Stretches across its container, the buttons sharing the width. Icon buttons keep their square.
       - kind: boolean
         traitType: state
         id: hover

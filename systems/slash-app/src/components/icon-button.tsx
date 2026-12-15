@@ -52,6 +52,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       loading={loading}
       shouldLoadingReplaceChildren
       aria-label={label}
+      data-slot="icon-button"
       className={cn(iconButtonStyles({ size }), className)}
       {...props}
     >
