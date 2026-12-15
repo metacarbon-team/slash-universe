@@ -1516,8 +1516,8 @@ const MOCK_PHOTO = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d6c1"/><stop offset="1" stop-color="#8496cc"/></linearGradient><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter></defs><rect width="128" height="128" fill="url(#sky)"/><g filter="url(#soft)"><circle cx="28" cy="30" r="32" fill="#f7b48f"/><circle cx="104" cy="36" r="28" fill="#c7abe3"/><circle cx="72" cy="106" r="36" fill="#5f7cc9"/></g></svg>`,
 )}`;
 const CARD_PEOPLE = ["Maya Chen", "Sam Ortiz", "Priya Nair", "Leo Brandt", "Ava Kim", "Noah Park"];
-const avatarGroup = (count: number, max?: number) =>
-  h("Avatar.Group", { size: "xs", max, "aria-label": "Cardholders" }, ...CARD_PEOPLE.slice(0, count).map((name) => h("Avatar", { name })));
+const avatarGroup = (count: number, max?: number, size?: string) =>
+  h("Avatar.Group", { size, max, "aria-label": "Cardholders" }, ...CARD_PEOPLE.slice(0, count).map((name) => h("Avatar", { name })));
 
 const AVATAR: Canvas[] = [
   {
@@ -1554,10 +1554,12 @@ const AVATAR: Canvas[] = [
   {
     id: "group",
     title: "Group",
-    description: "Overlapping by 4px, at one size. With max, the rest become a count.",
+    description: "At one size, each with a halo so they stay apart, overlapping more as they grow. With max, the rest become one more avatar, +N. Medium by default; extra small in a table row.",
     items: [
-      { caption: "Group", tree: avatarGroup(3) },
-      { caption: "Max", tree: avatarGroup(6, 3) },
+      { caption: "md", tree: avatarGroup(3) },
+      { caption: "md · max", tree: avatarGroup(6, 3) },
+      { caption: "xs", tree: avatarGroup(3, undefined, "xs") },
+      { caption: "xs · max", tree: avatarGroup(6, 3, "xs") },
     ],
   },
 ];

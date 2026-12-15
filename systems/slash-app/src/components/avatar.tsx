@@ -49,20 +49,34 @@ export const avatarStyles = tv({
   defaultVariants: { size: "md", color: "neutral", image: false },
 });
 
-/** The group's count of the rest, and its overlap. */
+/** The group's overlap, and the halo that keeps each avatar apart from the one under it. */
 export const avatarGroupStyles = tv({
   slots: {
     root: "inline-flex items-center",
-    stack: "flex -space-x-1",
-    more: "ml-1 typography-caption-medium text-neutral-subtle-default tabular-nums",
+    // A 2px ring in the page's surface color around each avatar, the count included. A box shadow,
+    // so the avatar's own clipping doesn't hide it.
+    halo: "shadow-[0_0_0_2px_var(--background-color-surface-neutral)]",
   },
+  variants: {
+    // Each avatar overlaps the one before it, more as they grow; with the halo's 2px on top, the
+    // initials stay clear.
+    size: {
+      xs: { root: "-space-x-0.5" },
+      sm: { root: "-space-x-0.5" },
+      md: { root: "-space-x-1" },
+      lg: { root: "-space-x-1.5" },
+      xl: { root: "-space-x-1.5" },
+      "2xl": { root: "-space-x-1.5" },
+    },
+  },
+  defaultVariants: { size: "md" },
 });
 
 type AvatarVariants = VariantProps<typeof avatarStyles>;
 type AvatarSize = NonNullable<AvatarVariants["size"]>;
 
-// A group sets its avatars' size; an avatar's own size wins.
-const AvatarGroupContext = createContext<{ size?: AvatarSize }>({});
+// A group sets its avatars' size and gives them a halo; an avatar's own size wins.
+const AvatarGroupContext = createContext<{ size?: AvatarSize; inGroup: boolean }>({ inGroup: false });
 
 /** First letters of the first and last words: "Maya Chen" is MC, "Figma" is F. */
 function initials(name: string) {
@@ -84,8 +98,9 @@ export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "color" | "chil
 function AvatarRoot({ name, src, icon: Icon, size, color, className, ...props }: AvatarProps) {
   const group = useContext(AvatarGroupContext);
   const s = avatarStyles({ size: size ?? group.size, color, image: Boolean(src) });
+  const halo = group.inGroup ? avatarGroupStyles().halo() : undefined;
   return (
-    <Base.Root role="img" aria-label={name} className={s.root({ className })} {...props}>
+    <Base.Root role="img" aria-label={name} className={s.root({ class: [halo, className] })} {...props}>
       {src ? <Base.Image src={src} alt="" className={s.image()} /> : null}
       <Base.Fallback className={s.fallback()}>{Icon ? <Icon aria-hidden className={s.icon()} /> : initials(name)}</Base.Fallback>
     </Base.Root>
@@ -99,19 +114,23 @@ export type AvatarGroupProps = ComponentPropsWithoutRef<"div"> & {
   size?: AvatarSize;
 };
 
-/** A few avatars, overlapping by 4px, then a count of the rest. Name it with aria-label, like "Cardholders". */
+/** A few avatars, overlapping by 2 to 6px with their size, each with a halo, then the rest as a count in an avatar. Name it with aria-label, like "Cardholders". */
 function AvatarGroup({ max, size, className, children, ...props }: AvatarGroupProps) {
-  const s = avatarGroupStyles();
+  const s = avatarGroupStyles({ size });
+  // The count is an avatar of the same size, neutral, with +N in place of initials.
+  const more = avatarStyles({ size: size ?? "md", color: "neutral" });
   const avatars = Children.toArray(children).filter(isValidElement);
   const shown = max !== undefined ? avatars.slice(0, Math.max(0, max)) : avatars;
   const rest = avatars.length - shown.length;
   return (
-    <AvatarGroupContext.Provider value={{ size }}>
+    <AvatarGroupContext.Provider value={{ size, inGroup: true }}>
       <div role="group" className={s.root({ className })} {...props}>
-        <div className={s.stack()}>{shown}</div>
+        {shown}
         {rest > 0 ? (
-          <span className={s.more()}>
-            <span aria-hidden>+{rest}</span>
+          <span className={more.root({ class: s.halo() })}>
+            <span aria-hidden className={more.fallback({ class: "normal-case tabular-nums" })}>
+              +{rest}
+            </span>
             <span className="sr-only">and {rest} more</span>
           </span>
         ) : null}

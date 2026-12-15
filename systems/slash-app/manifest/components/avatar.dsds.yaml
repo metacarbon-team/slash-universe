@@ -21,8 +21,8 @@ entries:
           them while it loads and if it fails; initials come from the first and last words, as in Slash's; the extra
           small size stays a 20px square with 10px initials, a pixel under the smallest text style, so two letters clear its edges, where Slash's widens to 24px; the medium size has 6px corners, where Slash's has 8px; the input and 28px sizes
           are left out; it isn't a button, so its hover, pressed and disabled states are left out; a photo takes a
-          neutral edge on white, whatever the color; Avatar.Group is new as a component, with the count read as "and
-          4 more". Slash draws people and companies alike, as rounded squares, so there is no round shape.
+          neutral edge on white, whatever the color; Avatar.Group is new as a component, with a halo around each avatar and
+          the count as one more avatar, read as "and 4 more". Slash draws people and companies alike, as rounded squares, so there is no round shape.
     sourceFiles:
       - platform: react
         file: ../../src/components/avatar.tsx
@@ -86,12 +86,12 @@ entries:
         traitType: variant
         id: group
         name: Group
-        description: Avatar.Group overlaps its avatars by 4px and sets their size.
+        description: Avatar.Group overlaps its avatars by 2px at extra small and small, 4px at medium and 6px from large up, rings each with a 2px halo in the surface color so they stay apart, and sets their size.
       - kind: boolean
         traitType: variant
         id: max
         name: Max
-        description: With `max`, a group shows that many and counts the rest, like +4.
+        description: With `max`, a group shows that many and counts the rest in one more avatar, like +4, the same size and neutral.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -139,7 +139,7 @@ entries:
           - term: content
             definition: "Initials in the size's text style, `text-neutral-subtle-default` or the color's; a photo covering the tile, on `bg-surface-neutral`; or an icon at the size's icon size."
           - term: group
-            definition: "Avatar.Group: avatars overlapping by 4px, then the count of the rest in `typography-caption-medium`, `text-neutral-subtle-default`, 4px after them."
+            definition: "Avatar.Group: avatars overlapping by 2, 4 or 6px with their size, each ringed by a 2px halo in `--background-color-surface-neutral`, then the rest as one more neutral avatar of the same size with +N in place of initials."
       - kind: guidelines
         for: all
         title: How to use

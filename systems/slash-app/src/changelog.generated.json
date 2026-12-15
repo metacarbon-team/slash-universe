@@ -313,6 +313,13 @@
         "text": "Guides to adding a component, built from scratch to follow Slash's design, and a pattern made of the system's components."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Avatar"
+        ],
+        "text": "In a group, each avatar has a 2px halo in the surface color; the count of the rest is an avatar of its own."
+      },
+      {
         "bump": "patch",
         "names": [
           "Alert"
