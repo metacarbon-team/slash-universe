@@ -61,7 +61,7 @@ entries:
         traitType: variant
         id: dividers
         name: Dividers
-        description: On Dialog.Popup, on by default. The rules under the header and over the footer; off for a short dialog whose parts read apart without them.
+        description: On Dialog.Popup, on by default. The rules under the header and over the footer; off for a short dialog whose parts read apart without them. Off, the header, body and footer sit 16px apart.
       - kind: boolean
         traitType: variant
         id: body

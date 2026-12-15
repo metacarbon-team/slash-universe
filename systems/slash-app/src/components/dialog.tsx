@@ -44,17 +44,18 @@ export const dialogStyles = tv({
     ],
     card: "flex min-h-0 w-full flex-col overflow-hidden rounded-md border border-neutral-normal-default bg-surface-neutral shadow-md",
     // 56px with a title alone; a description under it makes it taller.
-    header: "flex min-h-14 shrink-0 items-start gap-5 border-b border-neutral-subtle-default px-5 py-4 group-data-[dividers=false]/dialog:border-b-0",
+    header: "flex min-h-14 shrink-0 items-start gap-5 border-b border-neutral-subtle-default px-5 py-4 group-data-[dividers=false]/dialog:border-b-0 group-data-[dividers=false]/dialog:pb-0",
     heading: "flex min-w-0 flex-1 flex-col gap-0.5",
     // A medium ghost button on the title's line, pulled in so it doesn't make the header taller.
     close: "-my-1 -me-1 shrink-0",
     title: "typography-title-medium text-neutral-prominent-default",
     description: "typography-body-regular text-neutral-normal-default",
-    body: "min-h-0 flex-1 overflow-y-auto p-5",
+    // Without dividers the parts sit 16px apart: the header and footer drop their inner padding.
+    body: "min-h-0 flex-1 overflow-y-auto p-5 group-data-[dividers=false]/dialog:py-4",
     // The main action last; with more than one button, the first, like Cancel, sits at the start.
     // Straight after the header, with no body between, the header's rule is enough.
     footer:
-      "flex shrink-0 items-center justify-end gap-3 border-t border-neutral-normal-default px-5 py-4 group-data-[dividers=false]/dialog:border-t-0 [&>:first-child:not(:only-child)]:me-auto [[data-dialog-header]+&]:border-t-0",
+      "flex shrink-0 items-center justify-end gap-3 border-t border-neutral-normal-default px-5 py-4 group-data-[dividers=false]/dialog:border-t-0 group-data-[dividers=false]/dialog:pt-0 group-data-[dividers=false]/dialog:[[data-dialog-header]+&]:pt-4 [&>:first-child:not(:only-child)]:me-auto [[data-dialog-header]+&]:border-t-0",
   },
   variants: {
     size: {
