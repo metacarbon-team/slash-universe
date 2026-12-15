@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: tooltip
     name: Tooltip
-    description: A few words about a control, on hover and keyboard focus, like an icon button's name or what a figure means. Small caption text on the floating surface, 8px from the control, after 150ms.
+    description: A few words about a control, on hover and keyboard focus, like an icon button's name or what a figure means. A white card in a thin frame tinted by its color, 8px from the control, after 150ms.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -15,11 +15,10 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          Follows Slash's Tooltip in its UI kit, its simple look, built from scratch on Base UI's Tooltip. Drift: one
-          Tooltip.Popup for the portal, position and popup, where Slash's has those three and a gradient-wrapped
-          content too; one look, the floating surface menus and selects use, with caption text, where Slash's has an
-          unstyled default and a tinted gradient frame; it wraps at 320px, where Slash's has small, medium and large
-          widths; following the cursor and setting the hoverable popup aren't here. Icon button's tooltip is this one.
+          Follows Slash's tooltip-simple in its UI kit (Dash Web Components, Label type), built from scratch on Base
+          UI's Tooltip. Drift: the frame is a flat tint of its color with a border, where Slash's is a gradient image;
+          one Tooltip.Popup for the portal, position and popup; it wraps at 320px; custom content goes in HoverCard,
+          which stays open under the pointer. Icon button's tooltip is this one.
     sourceFiles:
       - platform: react
         file: ../../src/components/tooltip.tsx
@@ -54,6 +53,27 @@ entries:
             description: At the control's start edge.
           - id: end
             description: At the control's end edge.
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: The frame's tint, set on Tooltip.Popup.
+        values:
+          - id: neutral
+            description: The default, for a name or a definition.
+          - id: info
+            description: Something to know.
+          - id: success
+            description: Something that went through.
+          - id: warning
+            description: Something to watch, like a limit close to running out.
+          - id: danger
+            description: Something that failed, like a declined payment.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: The color's status icon before the words, with `icon`.
       - kind: boolean
         traitType: variant
         id: group
@@ -80,8 +100,16 @@ entries:
               - { label: center, example: sides }
               - { label: start, example: text }
               - { label: end }
+          - label: Colors
+            items:
+              - { label: neutral, example: colors }
+              - { label: info, example: colors }
+              - { label: success, example: colors }
+              - { label: warning, example: colors }
+              - { label: danger, example: colors }
           - label: Parts
             items:
+              - { label: Icon, example: colors }
               - { label: Group, example: group }
           - label: States
             items:
@@ -104,7 +132,9 @@ entries:
           - term: trigger
             definition: "Tooltip.Trigger: the control, passed as its child; it gets the hover, focus and aria-describedby."
           - term: popup
-            definition: "Tooltip.Popup: 8px off the control, the floating surface (white, a border, 8px corners, the large shadow), 4px by 8px padding, caption regular in neutral normal."
+            definition: "Tooltip.Popup: 8px off the control. The frame: 2px of its color, a border, 8px corners, a blur behind and the medium shadow. Inside, the card: white, 6px corners, 4px by 6px padding, body medium in neutral prominent."
+          - term: icon
+            definition: "The color's status icon, 16px, 6px before the words."
           - term: provider
             definition: "Tooltip.Provider: groups tooltips, and sets the wait."
       - kind: guidelines
@@ -116,6 +146,10 @@ entries:
             statement: Say a few words that aren't on the control already, like an icon button's name or what a figure counts.
           - level: must-not
             statement: Put something people need to act on, like an error or a link, in a tooltip. Touch screens never show it.
+          - level: should
+            statement: Use a hover card for more than a line, like a title and a sentence, or a figure with a link.
+          - level: should
+            statement: Leave it neutral, unless it's about a status, like why a payment was declined.
           - level: must
             statement: Give a tooltip only to something that takes focus, like a button, so keyboards reach it.
             tags: [accessibility]
@@ -132,6 +166,8 @@ entries:
           - level: should
             statement: "Don't wrap an IconButton in a Tooltip: its label is already one. Set `tooltipSide` on it instead."
     uses:
-      - to: shadow.lg
+      - to: hover-card
+      - to: shadow.md
       - to: radius.md
+      - to: radius.sm
       - to: space.unit

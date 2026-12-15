@@ -7352,6 +7352,305 @@
       }
     },
     {
+      "path": "manifest/components/hover-card.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: hover-card\n    name: Hover card\n    description: More than a tooltip holds, on hover and keyboard focus, like a figure explained with a link to follow. Tooltip's look, a white card in a thin frame tinted by its color, and it stays open while the pointer is on it.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's tooltip-simple in its UI kit (Dash Web Components, Custom type), built from scratch on Base\n          UI's Preview Card. Drift: the frame is a flat tint of its color with a border, where Slash's is a gradient\n          image; a separate component from Tooltip, since it stays open under the pointer.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/hover-card.tsx\n    imports:\n      - platform: react\n        code: import { HoverCard } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: Where it opens from the trigger, set on HoverCard.Popup. It flips when there's no room.\n        values:\n          - id: bottom\n            description: Below. The default.\n          - id: top\n            description: Above.\n          - id: left\n            description: To the left.\n          - id: right\n            description: To the right.\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Align\n        description: How it lines up along that side.\n        values:\n          - id: center\n            description: Centered on the trigger. The default.\n          - id: start\n            description: At the trigger's start edge.\n          - id: end\n            description: At the trigger's end edge.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: The frame's tint, set on HoverCard.Popup.\n        values:\n          - id: neutral\n            description: The default.\n          - id: info\n            description: Something to know.\n          - id: success\n            description: Something that went through.\n          - id: warning\n            description: Something to watch, like a payment waiting on approval.\n          - id: danger\n            description: Something that failed, like why a payment was declined.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: After 300ms of hover, or on keyboard focus; it stays open while the pointer is on it, and closes 200ms after it leaves.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sides\n            items:\n              - { label: bottom, example: default }\n              - { label: top }\n              - { label: left }\n              - { label: right }\n          - label: Alignment\n            items:\n              - { label: center, example: default }\n              - { label: start }\n              - { label: end }\n          - label: Colors\n            items:\n              - { label: neutral, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n              - { label: info }\n              - { label: success }\n          - label: States\n            items:\n              - { label: Open, example: default }\n          - label: Keyboard\n            items:\n              - { label: Tab to the trigger opens it }\n              - { label: Escape closes it }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"HoverCard.Root: one hover card and its open state.\"\n          - term: trigger\n            definition: \"HoverCard.Trigger: what it's about, passed as its child, like a link Button; it sets the waits.\"\n          - term: popup\n            definition: \"HoverCard.Popup: 8px off the trigger. The frame: 2px of its color, a border, 10px corners, a blur behind and the medium shadow. Inside, the card: white, 8px corners, 10px padding, what's in it 8px apart, up to 384px wide.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: preview\n            level: should\n            statement: Show a preview of what the trigger points to, like a balance's parts or a payment's reason.\n          - level: must-not\n            statement: Put the only way to do something in a hover card. Touch screens never show it; the trigger must work on its own.\n          - level: must\n            statement: Give it a trigger that takes focus, like a link Button, so keyboards reach it.\n            tags: [accessibility]\n          - level: should\n            statement: Use a tooltip for a few words, and a popover for something people open on purpose and work in.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: hover-card#preview\n            statement: \"Write `<HoverCard.Root><HoverCard.Trigger><Button variant=\\\"link-neutral\\\">…</Button></HoverCard.Trigger><HoverCard.Popup>…</HoverCard.Popup></HoverCard.Root>`. The trigger's child must be one element that takes a ref.\"\n    uses:\n      - to: tooltip\n      - to: shadow.md\n      - to: radius.lg\n      - to: radius.md\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "hover-card",
+            "name": "Hover card",
+            "description": "More than a tooltip holds, on hover and keyboard focus, like a figure explained with a link to follow. Tooltip's look, a white card in a thin frame tinted by its color, and it stays open while the pointer is on it.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "0.2.0",
+              "group": "overlay",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Follows Slash's tooltip-simple in its UI kit (Dash Web Components, Custom type), built from scratch on Base UI's Preview Card. Drift: the frame is a flat tint of its color with a border, where Slash's is a gradient image; a separate component from Tooltip, since it stays open under the pointer."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/hover-card.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { HoverCard } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "side",
+                "name": "Side",
+                "description": "Where it opens from the trigger, set on HoverCard.Popup. It flips when there's no room.",
+                "values": [
+                  {
+                    "id": "bottom",
+                    "description": "Below. The default."
+                  },
+                  {
+                    "id": "top",
+                    "description": "Above."
+                  },
+                  {
+                    "id": "left",
+                    "description": "To the left."
+                  },
+                  {
+                    "id": "right",
+                    "description": "To the right."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "align",
+                "name": "Align",
+                "description": "How it lines up along that side.",
+                "values": [
+                  {
+                    "id": "center",
+                    "description": "Centered on the trigger. The default."
+                  },
+                  {
+                    "id": "start",
+                    "description": "At the trigger's start edge."
+                  },
+                  {
+                    "id": "end",
+                    "description": "At the trigger's end edge."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "color",
+                "name": "Color",
+                "description": "The frame's tint, set on HoverCard.Popup.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "The default."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Something to know."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Something that went through."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "Something to watch, like a payment waiting on approval."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "Something that failed, like why a payment was declined."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "open",
+                "name": "Open",
+                "description": "After 300ms of hover, or on keyboard focus; it stays open while the pointer is on it, and closes 200ms after it leaves."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Sides",
+                    "items": [
+                      {
+                        "label": "bottom",
+                        "example": "default"
+                      },
+                      {
+                        "label": "top"
+                      },
+                      {
+                        "label": "left"
+                      },
+                      {
+                        "label": "right"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Alignment",
+                    "items": [
+                      {
+                        "label": "center",
+                        "example": "default"
+                      },
+                      {
+                        "label": "start"
+                      },
+                      {
+                        "label": "end"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Colors",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "info"
+                      },
+                      {
+                        "label": "success"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Open",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the trigger opens it"
+                      },
+                      {
+                        "label": "Escape closes it"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "root",
+                    "definition": "HoverCard.Root: one hover card and its open state."
+                  },
+                  {
+                    "term": "trigger",
+                    "definition": "HoverCard.Trigger: what it's about, passed as its child, like a link Button; it sets the waits."
+                  },
+                  {
+                    "term": "popup",
+                    "definition": "HoverCard.Popup: 8px off the trigger. The frame: 2px of its color, a border, 10px corners, a blur behind and the medium shadow. Inside, the card: white, 8px corners, 10px padding, what's in it 8px apart, up to 384px wide."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "preview",
+                    "level": "should",
+                    "statement": "Show a preview of what the trigger points to, like a balance's parts or a payment's reason."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Put the only way to do something in a hover card. Touch screens never show it; the trigger must work on its own."
+                  },
+                  {
+                    "level": "must",
+                    "statement": "Give it a trigger that takes focus, like a link Button, so keyboards reach it.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a tooltip for a few words, and a popover for something people open on purpose and work in."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "hover-card#preview"
+                      }
+                    ],
+                    "statement": "Write `<HoverCard.Root><HoverCard.Trigger><Button variant=\"link-neutral\">…</Button></HoverCard.Trigger><HoverCard.Popup>…</HoverCard.Popup></HoverCard.Root>`. The trigger's child must be one element that takes a ref."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "tooltip"
+              },
+              {
+                "to": "shadow.md"
+              },
+              {
+                "to": "radius.lg"
+              },
+              {
+                "to": "radius.md"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/icon-button.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: icon-button\n    name: Icon button\n    description: An action as an icon alone, in any Button variant. Always square, 24, 32 or 40px with a 14, 16 or 20px icon; its label is required, and a tooltip shows it.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: action\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's icon-only buttons in its UI kit, built from scratch. Drift: the label is required and shows\n          as a tooltip on hover and focus, as Internal app's does. Sizes are sm, md and lg, Slash's small, medium and\n          large icon buttons.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/icon-button.tsx\n    imports:\n      - platform: react\n        code: import { IconButton } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Any Button variant; these are the ones that suit an icon.\n        values:\n          - id: ghost-neutral\n            description: The default. No fill until hovered, for row and toolbar actions.\n          - id: solid-neutral\n            description: Light and bordered, like the close button beside a drawer.\n          - id: solid-cta\n            description: The main action, as an icon.\n          - id: solid-filter\n            description: A filter toggle in a toolbar.\n          - id: ghost-danger\n            description: Removes or rejects, quietly.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: A fixed square, never padding.\n        values:\n          - id: md\n            description: 32px with a 16px icon. The default.\n          - id: sm\n            description: 24px with a 14px icon. In rows, tags and fields.\n          - id: lg\n            description: 40px with a 20px icon.\n      - kind: boolean\n        traitType: variant\n        id: tooltip\n        name: Tooltip\n        description: The label in a tooltip on hover and focus. On by default; off where it would cover what's beside it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The variant's hover tokens.\n      - kind: boolean\n        traitType: state\n        id: pressed\n        name: Pressed\n        description: The variant's active tokens.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring, and the tooltip.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The variant's disabled tokens.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: The spinner in place of the icon.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variants\n            items:\n              - { label: ghost-neutral }\n              - { label: solid-neutral }\n              - { label: solid-cta }\n              - { label: solid-filter }\n              - { label: ghost-danger }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: lg }\n          - label: Options\n            items:\n              - { label: Tooltip }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Pressed }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n              - { label: Loading }\n          - label: Keyboard\n            items:\n              - { label: Enter }\n              - { label: Space }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: container\n            definition: A square Button at its size.\n          - term: icon\n            definition: \"`icon={DotsThree}`, sized by the button.\"\n          - term: tooltip\n            definition: The label, on hover and focus, in a Tooltip. A Tooltip.Provider around a toolbar opens the next one at once.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: label-required\n            level: must\n            statement: Give every icon button a label that says what it does, like \"More actions\" or \"Close\".\n            tags: [accessibility]\n          - level: should\n            statement: Use an icon people know for the action, like an X to close or three dots for more.\n          - level: should-not\n            statement: Put the main action of a view behind an icon alone. Use a Button with a label.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: icon-button#label-required\n            statement: \"Pass `icon` as the Phosphor component and `label` in words: `<IconButton icon={DotsThree} label=\\\"More actions\\\" />`.\"\n          - level: should\n            statement: \"To open or close something, make it the trigger's child: `<Drawer.Close><IconButton … /></Drawer.Close>` passes the ref and props through.\"\n    uses:\n      - to: button\n      - to: tooltip\n      - to: size.icons.md\n",
       "doc": {
@@ -14164,7 +14463,7 @@
     },
     {
       "path": "manifest/components/tooltip.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: tooltip\n    name: Tooltip\n    description: A few words about a control, on hover and keyboard focus, like an icon button's name or what a figure means. Small caption text on the floating surface, 8px from the control, after 150ms.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's Tooltip in its UI kit, its simple look, built from scratch on Base UI's Tooltip. Drift: one\n          Tooltip.Popup for the portal, position and popup, where Slash's has those three and a gradient-wrapped\n          content too; one look, the floating surface menus and selects use, with caption text, where Slash's has an\n          unstyled default and a tinted gradient frame; it wraps at 320px, where Slash's has small, medium and large\n          widths; following the cursor and setting the hoverable popup aren't here. Icon button's tooltip is this one.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tooltip.tsx\n    imports:\n      - platform: react\n        code: import { Tooltip } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: Where it opens from the control, set on Tooltip.Popup. It flips when there's no room.\n        values:\n          - id: top\n            description: Above. The default.\n          - id: bottom\n            description: Below, like under a toolbar at the top of the page.\n          - id: left\n            description: To the left, like beside a drawer's close button.\n          - id: right\n            description: To the right, like beside a sidebar item.\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Align\n        description: How it lines up along that side.\n        values:\n          - id: center\n            description: Centered on the control. The default.\n          - id: start\n            description: At the control's start edge.\n          - id: end\n            description: At the control's end edge.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Group\n        description: Tooltip.Provider around several. Once one is open, the next opens at once.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: After 150ms of hover, or on keyboard focus; fades and grows in over 150ms.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sides\n            items:\n              - { label: top, example: sides }\n              - { label: bottom, example: sides }\n              - { label: left, example: sides }\n              - { label: right, example: sides }\n          - label: Alignment\n            items:\n              - { label: center, example: sides }\n              - { label: start, example: text }\n              - { label: end }\n          - label: Parts\n            items:\n              - { label: Group, example: group }\n          - label: States\n            items:\n              - { label: Open, example: sides }\n              - { label: \"Wraps past 320px\", example: text }\n          - label: Keyboard\n            items:\n              - { label: Tab to the control opens it }\n              - { label: Escape closes it }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Tooltip.Root: one tooltip, its open state, and disabled.\"\n          - term: trigger\n            definition: \"Tooltip.Trigger: the control, passed as its child; it gets the hover, focus and aria-describedby.\"\n          - term: popup\n            definition: \"Tooltip.Popup: 8px off the control, the floating surface (white, a border, 8px corners, the large shadow), 4px by 8px padding, caption regular in neutral normal.\"\n          - term: provider\n            definition: \"Tooltip.Provider: groups tooltips, and sets the wait.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: few-words\n            level: should\n            statement: Say a few words that aren't on the control already, like an icon button's name or what a figure counts.\n          - level: must-not\n            statement: Put something people need to act on, like an error or a link, in a tooltip. Touch screens never show it.\n          - level: must\n            statement: Give a tooltip only to something that takes focus, like a button, so keyboards reach it.\n            tags: [accessibility]\n          - level: should\n            statement: Wrap a toolbar of icon buttons in a provider, so moving along it shows each name at once.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: tooltip#few-words\n            statement: \"Write `<Tooltip.Root><Tooltip.Trigger><Button …/></Tooltip.Trigger><Tooltip.Popup>…</Tooltip.Popup></Tooltip.Root>`. The trigger's child must be one element that takes a ref, like Button.\"\n          - level: should\n            statement: \"Don't wrap an IconButton in a Tooltip: its label is already one. Set `tooltipSide` on it instead.\"\n    uses:\n      - to: shadow.lg\n      - to: radius.md\n      - to: space.unit\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: tooltip\n    name: Tooltip\n    description: A few words about a control, on hover and keyboard focus, like an icon button's name or what a figure means. A white card in a thin frame tinted by its color, 8px from the control, after 150ms.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: overlay\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's tooltip-simple in its UI kit (Dash Web Components, Label type), built from scratch on Base\n          UI's Tooltip. Drift: the frame is a flat tint of its color with a border, where Slash's is a gradient image;\n          one Tooltip.Popup for the portal, position and popup; it wraps at 320px; custom content goes in HoverCard,\n          which stays open under the pointer. Icon button's tooltip is this one.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tooltip.tsx\n    imports:\n      - platform: react\n        code: import { Tooltip } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: side\n        name: Side\n        description: Where it opens from the control, set on Tooltip.Popup. It flips when there's no room.\n        values:\n          - id: top\n            description: Above. The default.\n          - id: bottom\n            description: Below, like under a toolbar at the top of the page.\n          - id: left\n            description: To the left, like beside a drawer's close button.\n          - id: right\n            description: To the right, like beside a sidebar item.\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Align\n        description: How it lines up along that side.\n        values:\n          - id: center\n            description: Centered on the control. The default.\n          - id: start\n            description: At the control's start edge.\n          - id: end\n            description: At the control's end edge.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: The frame's tint, set on Tooltip.Popup.\n        values:\n          - id: neutral\n            description: The default, for a name or a definition.\n          - id: info\n            description: Something to know.\n          - id: success\n            description: Something that went through.\n          - id: warning\n            description: Something to watch, like a limit close to running out.\n          - id: danger\n            description: Something that failed, like a declined payment.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: The color's status icon before the words, with `icon`.\n      - kind: boolean\n        traitType: variant\n        id: group\n        name: Group\n        description: Tooltip.Provider around several. Once one is open, the next opens at once.\n      - kind: boolean\n        traitType: state\n        id: open\n        name: Open\n        description: After 150ms of hover, or on keyboard focus; fades and grows in over 150ms.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Sides\n            items:\n              - { label: top, example: sides }\n              - { label: bottom, example: sides }\n              - { label: left, example: sides }\n              - { label: right, example: sides }\n          - label: Alignment\n            items:\n              - { label: center, example: sides }\n              - { label: start, example: text }\n              - { label: end }\n          - label: Colors\n            items:\n              - { label: neutral, example: colors }\n              - { label: info, example: colors }\n              - { label: success, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n          - label: Parts\n            items:\n              - { label: Icon, example: colors }\n              - { label: Group, example: group }\n          - label: States\n            items:\n              - { label: Open, example: sides }\n              - { label: \"Wraps past 320px\", example: text }\n          - label: Keyboard\n            items:\n              - { label: Tab to the control opens it }\n              - { label: Escape closes it }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Tooltip.Root: one tooltip, its open state, and disabled.\"\n          - term: trigger\n            definition: \"Tooltip.Trigger: the control, passed as its child; it gets the hover, focus and aria-describedby.\"\n          - term: popup\n            definition: \"Tooltip.Popup: 8px off the control. The frame: 2px of its color, a border, 8px corners, a blur behind and the medium shadow. Inside, the card: white, 6px corners, 4px by 6px padding, body medium in neutral prominent.\"\n          - term: icon\n            definition: \"The color's status icon, 16px, 6px before the words.\"\n          - term: provider\n            definition: \"Tooltip.Provider: groups tooltips, and sets the wait.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: few-words\n            level: should\n            statement: Say a few words that aren't on the control already, like an icon button's name or what a figure counts.\n          - level: must-not\n            statement: Put something people need to act on, like an error or a link, in a tooltip. Touch screens never show it.\n          - level: should\n            statement: Use a hover card for more than a line, like a title and a sentence, or a figure with a link.\n          - level: should\n            statement: Leave it neutral, unless it's about a status, like why a payment was declined.\n          - level: must\n            statement: Give a tooltip only to something that takes focus, like a button, so keyboards reach it.\n            tags: [accessibility]\n          - level: should\n            statement: Wrap a toolbar of icon buttons in a provider, so moving along it shows each name at once.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: tooltip#few-words\n            statement: \"Write `<Tooltip.Root><Tooltip.Trigger><Button …/></Tooltip.Trigger><Tooltip.Popup>…</Tooltip.Popup></Tooltip.Root>`. The trigger's child must be one element that takes a ref, like Button.\"\n          - level: should\n            statement: \"Don't wrap an IconButton in a Tooltip: its label is already one. Set `tooltipSide` on it instead.\"\n    uses:\n      - to: hover-card\n      - to: shadow.md\n      - to: radius.md\n      - to: radius.sm\n      - to: space.unit\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -14173,7 +14472,7 @@
             "kind": "component",
             "id": "tooltip",
             "name": "Tooltip",
-            "description": "A few words about a control, on hover and keyboard focus, like an icon button's name or what a figure means. Small caption text on the floating surface, 8px from the control, after 150ms.",
+            "description": "A few words about a control, on hover and keyboard focus, like an icon button's name or what a figure means. A white card in a thin frame tinted by its color, 8px from the control, after 150ms.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -14186,7 +14485,7 @@
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows Slash's Tooltip in its UI kit, its simple look, built from scratch on Base UI's Tooltip. Drift: one Tooltip.Popup for the portal, position and popup, where Slash's has those three and a gradient-wrapped content too; one look, the floating surface menus and selects use, with caption text, where Slash's has an unstyled default and a tinted gradient frame; it wraps at 320px, where Slash's has small, medium and large widths; following the cursor and setting the hoverable popup aren't here. Icon button's tooltip is this one."
+                "note": "Follows Slash's tooltip-simple in its UI kit (Dash Web Components, Label type), built from scratch on Base UI's Tooltip. Drift: the frame is a flat tint of its color with a border, where Slash's is a gradient image; one Tooltip.Popup for the portal, position and popup; it wraps at 320px; custom content goes in HoverCard, which stays open under the pointer. Icon button's tooltip is this one."
               }
             },
             "sourceFiles": [
@@ -14250,6 +14549,42 @@
                 ]
               },
               {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "color",
+                "name": "Color",
+                "description": "The frame's tint, set on Tooltip.Popup.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "The default, for a name or a definition."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Something to know."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Something that went through."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "Something to watch, like a limit close to running out."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "Something that failed, like a declined payment."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Icon",
+                "description": "The color's status icon before the words, with `icon`."
+              },
+              {
                 "kind": "boolean",
                 "traitType": "variant",
                 "id": "group",
@@ -14308,8 +14643,37 @@
                     ]
                   },
                   {
+                    "label": "Colors",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "info",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "success",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "colors"
+                      }
+                    ]
+                  },
+                  {
                     "label": "Parts",
                     "items": [
+                      {
+                        "label": "Icon",
+                        "example": "colors"
+                      },
                       {
                         "label": "Group",
                         "example": "group"
@@ -14367,7 +14731,11 @@
                   },
                   {
                     "term": "popup",
-                    "definition": "Tooltip.Popup: 8px off the control, the floating surface (white, a border, 8px corners, the large shadow), 4px by 8px padding, caption regular in neutral normal."
+                    "definition": "Tooltip.Popup: 8px off the control. The frame: 2px of its color, a border, 8px corners, a blur behind and the medium shadow. Inside, the card: white, 6px corners, 4px by 6px padding, body medium in neutral prominent."
+                  },
+                  {
+                    "term": "icon",
+                    "definition": "The color's status icon, 16px, 6px before the words."
                   },
                   {
                     "term": "provider",
@@ -14388,6 +14756,14 @@
                   {
                     "level": "must-not",
                     "statement": "Put something people need to act on, like an error or a link, in a tooltip. Touch screens never show it."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Use a hover card for more than a line, like a title and a sentence, or a figure with a link."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Leave it neutral, unless it's about a status, like why a payment was declined."
                   },
                   {
                     "level": "must",
@@ -14425,10 +14801,16 @@
             ],
             "uses": [
               {
-                "to": "shadow.lg"
+                "to": "hover-card"
+              },
+              {
+                "to": "shadow.md"
               },
               {
                 "to": "radius.md"
+              },
+              {
+                "to": "radius.sm"
               },
               {
                 "to": "space.unit"
@@ -26772,7 +27154,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 0.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -27005,6 +27387,11 @@
           },
           {
             "href": "./components/tooltip.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/hover-card.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

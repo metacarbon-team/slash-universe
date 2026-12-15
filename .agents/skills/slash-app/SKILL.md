@@ -118,7 +118,8 @@ form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage /
             FilterPill (label, icon, options { value, label }, multiple, value "" or [], searchable) / .Search
             (label, value) / .Date (value "7" "30" "90") / .Sort (always set); a row above a table, gap-2,
             Sort last with ml-auto; never in a form
-navigation  Tabs.Root (size md · sm · content; indicator default · bold; value) / List / Tab / Panel; counts as Counters
+navigation  Tabs.Root (size md 48 · sm 36 · content; indicator default · bold; orientation horizontal · vertical;
+            divider; value) / List / Tab (icon; color neutral · danger) / Panel; counts as Counters
             Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
             page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon
             PageHeader.Root / Bar / Title (icon) / Actions / Tabs; a Tabs.Root goes inside PageHeader.Tabs
@@ -139,8 +140,11 @@ overlay     Drawer.Root (placement right · left · bottom · full; open) / Trig
             color danger, for what can't be undone
             Toast.Provider (limit, timeout) once around the app, then useToast().add({ color success · info ·
             warning · danger, loading, title, description, actionProps }) or .promise(); Toast.Trigger toast={…} wraps a button
-            Tooltip.Root / Trigger (the control as its child) / Popup (side top · right · bottom · left; align);
-            Tooltip.Provider around a toolbar opens the next at once; IconButton's label is already one
+            Tooltip.Root / Trigger (the control as its child) / Popup (side top · right · bottom · left; align;
+            color neutral info success warning danger; icon for the color's status icon); Tooltip.Provider around a
+            toolbar opens the next at once; IconButton's label is already one
+            HoverCard.Root / Trigger (one focusable child, like a link Button; delay closeDelay) / Popup (side · align
+            · color): more than a tooltip holds, like a figure explained; stays open under the pointer
             Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md
             lg content · arrow) / Title / Description / Close; content to read, not a list of actions
             Menu.Root / Trigger (one element child) / Popup (side · align) / Item (icon={PencilSimple} shortcut="⌘E"
@@ -154,7 +158,7 @@ A list with a detail drawer and an approve action, in parts:
 ```tsx
 <main className="flex flex-col">
   <h1 className="typography-h3-semibold text-neutral-prominent-default px-6 py-4">Action center</h1>
-  <Tabs.Root value={tab} onValueChange={setTab} className="px-6 border-b border-neutral-normal-default">…</Tabs.Root>
+  <Tabs.Root value={tab} onValueChange={setTab} divider className="px-6">…</Tabs.Root>
   <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
   <Drawer.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
     <Drawer.Popup><Drawer.XClose /><Drawer.Card>

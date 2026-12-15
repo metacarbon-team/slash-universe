@@ -35,3 +35,17 @@ export const popupMotion =
 
 /** Hover is instant; leaving eases out over 100ms. */
 export const hoverMotion = "transition-colors duration-100 ease-out hover:transition-none";
+
+/** Tooltip's and Hover card's frame: a white card in 2px of their color, blurred behind, like a toast's. */
+export const tintFrame = "border border-neutral-normal-default p-0.5 shadow-md backdrop-blur-xs";
+/** The white card inside a tinted frame. */
+export const tintCard = "overflow-hidden bg-surface-neutral shadow-sm";
+/** A tinted frame's colors: the frame, and its status icon. */
+export const tints = {
+  neutral: { frame: "bg-neutral-muted-default", icon: "text-neutral-subtle-default" },
+  info: { frame: "bg-info-prominent-default", icon: "text-info-subtle-default" },
+  success: { frame: "bg-success-prominent-default", icon: "text-success-subtle-default" },
+  warning: { frame: "bg-warning-prominent-default", icon: "text-warning-subtle-default" },
+  danger: { frame: "bg-danger-prominent-default", icon: "text-danger-subtle-default" },
+} as const;
+export type TintColor = keyof typeof tints;

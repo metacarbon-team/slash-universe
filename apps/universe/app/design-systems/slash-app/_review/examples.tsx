@@ -901,10 +901,57 @@ const TOAST: Canvas[] = [
   },
 ];
 
+const opened = (tree: TreeElement): TreeElement => ({ ...tree, p: { ...tree.p, defaultOpen: true } });
 const tooltip = (trigger: Tree, content: string, contentProps: Record<string, PropValue> | null = null) =>
   h("Tooltip.Root", null, h("Tooltip.Trigger", null, trigger), h("Tooltip.Popup", contentProps, content));
 
+const TINTS = ["neutral", "info", "success", "warning", "danger"] as const;
+const hoverCard = (trigger: Tree, content: Tree[], popupProps: Record<string, PropValue> | null = null) =>
+  h("HoverCard.Root", null, h("HoverCard.Trigger", null, trigger), h("HoverCard.Popup", popupProps, ...content));
+const balanceParts = () => [
+  h("div", { className: "flex flex-col gap-0.5" }, h("span", { className: "typography-caption-regular text-neutral-normal-default" }, "Available balance"), h("span", { className: "typography-title-semibold text-neutral-prominent-default" }, "$48,912.33")),
+  h("p", { className: "typography-body-regular text-neutral-normal-default" }, "The account's balance less $1,204.10 in card charges that haven't settled yet."),
+  h("div", { className: "flex justify-end" }, h("Button", { variant: "ghost-neutral", size: "sm" }, "See pending")),
+];
+
+const HOVER_CARD: Canvas[] = [
+  {
+    id: "default",
+    title: "A figure, explained",
+    description: "Hover the link, or Tab to it. Under it by default, 10px inside; it stays open while the pointer is on it, so its button can be clicked.",
+    minHeight: 260,
+    items: [{ tree: hoverCard(h("Button", { variant: "link-neutral" }, "Available balance"), balanceParts()) }],
+  },
+  {
+    id: "colors",
+    title: "Colors",
+    description: "The frame takes a color to match what it's about, like a declined payment's reason in danger.",
+    minHeight: 200,
+    items: (["neutral", "warning", "danger"] as const).map((color) => ({
+      caption: color,
+      tree: hoverCard(
+        h("Button", { variant: "link-neutral" }, color === "danger" ? "Declined" : color === "warning" ? "Needs approval" : "Pending"),
+        [
+          h("span", { className: "typography-body-medium text-neutral-prominent-default" }, color === "danger" ? "Over the card's limit" : color === "warning" ? "Waiting on Maya Chen" : "Settles in 1–2 days"),
+          h("p", { className: "typography-body-regular text-neutral-normal-default" }, color === "danger" ? "$2,140.00 at Figma, over the $2,000.00 monthly limit." : color === "warning" ? "Payments over $10,000.00 need a second approver." : "Card charges settle once the merchant confirms them."),
+        ],
+        color === "neutral" ? null : { color },
+      ),
+    })),
+  },
+];
+
 const TOOLTIP: Canvas[] = [
+  {
+    id: "colors",
+    title: "Colors, with an icon",
+    description: "Hover each. A white card in a frame tinted by its color, the color's status icon before the words. Neutral by default, with no icon.",
+    minHeight: 120,
+    items: TINTS.map((color) => ({
+      caption: color,
+      tree: tooltip(h("Button", { variant: "solid-neutral" }, color[0].toUpperCase() + color.slice(1)), color === "danger" ? "Declined: over the card's limit" : color === "warning" ? "Close to the monthly limit" : color === "success" ? "Paid" : color === "info" ? "Settles in 1–2 days" : "Download as CSV", { color, icon: true }),
+    })),
+  },
   {
     id: "sides",
     title: "Sides",
@@ -2801,6 +2848,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   dialog: DIALOG,
   toast: TOAST,
   tooltip: TOOLTIP,
+  "hover-card": HOVER_CARD,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -2824,7 +2872,6 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
 
 type Preview = { items: FrameItem[]; layout?: "row" | "fill"; minHeight?: number; scale?: number };
 
-const opened = (tree: TreeElement): TreeElement => ({ ...tree, p: { ...tree.p, defaultOpen: true } });
 const one = (tree: Tree, width?: number): FrameItem[] => [{ tree, width }];
 
 const inline = (...children: Tree[]) => h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 8 } }, ...children);
@@ -2861,6 +2908,7 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
   "payment-card": { items: one(h("PaymentCard")), scale: 0.7 },
   alert: { items: one(alert("info"), 300), scale: 0.85 },
   tooltip: { items: one(opened(tooltip(h("Button", { variant: "solid-neutral" }, "Available"), "What you can spend now"))), minHeight: 96 },
+  "hover-card": { items: one(opened(hoverCard(h("Button", { variant: "link-neutral" }, "Available balance"), balanceParts()))), minHeight: 240, scale: 0.75 },
   popover: { items: one(opened(popover("Waiting on Maya"))), minHeight: 220, scale: 0.75 },
   menu: {
     items: one(opened(h("Menu.Root", null, h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))), h("Menu.Popup", null, ...menuActions())))),
@@ -3213,17 +3261,37 @@ function ToastPlayground({ version }: { version: string }) {
 const TOOLTIP_CONTROLS = {
   side: control.enum(["top", "right", "bottom", "left"], { default: "top" }),
   align: control.enum(["center", "start", "end"], { default: "center" }),
+  color: control.enum([...TINTS], { default: "neutral" }),
+  icon: control.boolean({ label: "Icon" }),
   content: control.text("Download as CSV", { label: "Content" }),
 };
 
 function TooltipPlayground({ version }: { version: string }) {
-  const tree = (p: { side: string; align: string; content: string }) => {
-    const props = { side: p.side === "top" ? undefined : p.side, align: p.align === "center" ? undefined : p.align };
-    return tooltip(h("Button", { variant: "solid-neutral" }, "Export"), p.content, props.side || props.align ? props : null);
+  const tree = (p: { side: string; align: string; color: string; icon: boolean; content: string }) => {
+    const props = { side: p.side === "top" ? undefined : p.side, align: p.align === "center" ? undefined : p.align, color: p.color === "neutral" ? undefined : p.color, icon: p.icon || undefined };
+    return tooltip(h("Button", { variant: "solid-neutral" }, "Export"), p.content, Object.values(props).some((v) => v !== undefined) ? props : null);
   };
   return (
     <Playground title="Tooltip" controls={TOOLTIP_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Tooltip playground" items={[{ tree: tree(p) }]} minHeight={160} />}
+    </Playground>
+  );
+}
+
+const HOVER_CARD_CONTROLS = {
+  side: control.enum(["bottom", "top", "right", "left"], { default: "bottom" }),
+  align: control.enum(["center", "start", "end"], { default: "center" }),
+  color: control.enum([...TINTS], { default: "neutral" }),
+};
+
+function HoverCardPlayground({ version }: { version: string }) {
+  const tree = (p: { side: string; align: string; color: string }) => {
+    const props = { side: p.side === "bottom" ? undefined : p.side, align: p.align === "center" ? undefined : p.align, color: p.color === "neutral" ? undefined : p.color };
+    return hoverCard(h("Button", { variant: "link-neutral" }, "Available balance"), balanceParts(), Object.values(props).some((v) => v !== undefined) ? props : null);
+  };
+  return (
+    <Playground title="Hover card" controls={HOVER_CARD_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Hover card playground" items={[{ tree: tree(p) }]} minHeight={260} />}
     </Playground>
   );
 }
@@ -3953,6 +4021,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   dialog: DialogPlayground,
   toast: ToastPlayground,
   tooltip: TooltipPlayground,
+  "hover-card": HoverCardPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

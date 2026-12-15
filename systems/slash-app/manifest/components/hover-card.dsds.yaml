@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: hover-card
+    name: Hover card
+    description: More than a tooltip holds, on hover and keyboard focus, like a figure explained with a link to follow. Tooltip's look, a white card in a thin frame tinted by its color, and it stays open while the pointer is on it.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's tooltip-simple in its UI kit (Dash Web Components, Custom type), built from scratch on Base
+          UI's Preview Card. Drift: the frame is a flat tint of its color with a border, where Slash's is a gradient
+          image; a separate component from Tooltip, since it stays open under the pointer.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/hover-card.tsx
+    imports:
+      - platform: react
+        code: import { HoverCard } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: side
+        name: Side
+        description: Where it opens from the trigger, set on HoverCard.Popup. It flips when there's no room.
+        values:
+          - id: bottom
+            description: Below. The default.
+          - id: top
+            description: Above.
+          - id: left
+            description: To the left.
+          - id: right
+            description: To the right.
+      - kind: enum
+        traitType: variant
+        id: align
+        name: Align
+        description: How it lines up along that side.
+        values:
+          - id: center
+            description: Centered on the trigger. The default.
+          - id: start
+            description: At the trigger's start edge.
+          - id: end
+            description: At the trigger's end edge.
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: The frame's tint, set on HoverCard.Popup.
+        values:
+          - id: neutral
+            description: The default.
+          - id: info
+            description: Something to know.
+          - id: success
+            description: Something that went through.
+          - id: warning
+            description: Something to watch, like a payment waiting on approval.
+          - id: danger
+            description: Something that failed, like why a payment was declined.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: After 300ms of hover, or on keyboard focus; it stays open while the pointer is on it, and closes 200ms after it leaves.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sides
+            items:
+              - { label: bottom, example: default }
+              - { label: top }
+              - { label: left }
+              - { label: right }
+          - label: Alignment
+            items:
+              - { label: center, example: default }
+              - { label: start }
+              - { label: end }
+          - label: Colors
+            items:
+              - { label: neutral, example: colors }
+              - { label: warning, example: colors }
+              - { label: danger, example: colors }
+              - { label: info }
+              - { label: success }
+          - label: States
+            items:
+              - { label: Open, example: default }
+          - label: Keyboard
+            items:
+              - { label: Tab to the trigger opens it }
+              - { label: Escape closes it }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "HoverCard.Root: one hover card and its open state."
+          - term: trigger
+            definition: "HoverCard.Trigger: what it's about, passed as its child, like a link Button; it sets the waits."
+          - term: popup
+            definition: "HoverCard.Popup: 8px off the trigger. The frame: 2px of its color, a border, 10px corners, a blur behind and the medium shadow. Inside, the card: white, 8px corners, 10px padding, what's in it 8px apart, up to 384px wide."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: preview
+            level: should
+            statement: Show a preview of what the trigger points to, like a balance's parts or a payment's reason.
+          - level: must-not
+            statement: Put the only way to do something in a hover card. Touch screens never show it; the trigger must work on its own.
+          - level: must
+            statement: Give it a trigger that takes focus, like a link Button, so keyboards reach it.
+            tags: [accessibility]
+          - level: should
+            statement: Use a tooltip for a few words, and a popover for something people open on purpose and work in.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: hover-card#preview
+            statement: "Write `<HoverCard.Root><HoverCard.Trigger><Button variant=\"link-neutral\">…</Button></HoverCard.Trigger><HoverCard.Popup>…</HoverCard.Popup></HoverCard.Root>`. The trigger's child must be one element that takes a ref."
+    uses:
+      - to: tooltip
+      - to: shadow.md
+      - to: radius.lg
+      - to: radius.md
