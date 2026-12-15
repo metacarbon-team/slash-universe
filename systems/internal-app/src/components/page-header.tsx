@@ -32,15 +32,17 @@ export type PageHeaderProps = {
 
 export function PageHeader({ title, count, breadcrumbs, meta, actions, children, className }: PageHeaderProps) {
   return (
-    <header className={cn("flex shrink-0 flex-col gap-3 px-4 py-3", className)}>
+    // 10px top and bottom, as the sidebar's padding: beside an app shell's sidebar, the header's row
+    // lines up with the space switcher.
+    <header className={cn("flex shrink-0 flex-col gap-3 px-4 py-2.5", className)}>
       <div className="flex min-h-control-md min-w-0 items-center gap-2">
         {breadcrumbs?.length ? (
-          <Breadcrumbs size="lg">
+          <Breadcrumbs>
             {breadcrumbs}
             <Breadcrumb render={<h1 />}>{title}</Breadcrumb>
           </Breadcrumbs>
         ) : (
-          <h1 className="truncate text-heading-18-medium text-primary">{title}</h1>
+          <h1 className="truncate px-1 text-label-14-medium text-primary">{title}</h1>
         )}
         {count !== undefined ? <span className="text-label-14 text-tertiary tabular-nums">{count}</span> : null}
         {meta ? <div className="flex items-center gap-1.5">{meta}</div> : null}

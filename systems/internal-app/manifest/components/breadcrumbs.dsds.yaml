@@ -30,9 +30,9 @@ entries:
         description: The text style of the whole trail.
         values:
           - id: md
-            description: "`text-label-14-medium`. The default, on its own above content or in a panel."
+            description: "`text-label-14-medium`. The default: in the page header, on its own above content, or in a panel."
           - id: lg
-            description: "`text-label-16-medium`. Beside a page's title, in the page header."
+            description: "`text-label-16-medium`. For a trail that needs more weight than the page header's."
       - kind: boolean
         traitType: variant
         id: switcher

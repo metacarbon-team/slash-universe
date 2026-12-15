@@ -167,6 +167,14 @@
         "text": "The canvas's components all start with Canvas, and the design system's own playground drops it. Toolbar is now CanvasToolbar, with CanvasToolbarTools, CanvasToolbarTool, CanvasToolbarSeparator and canvasToolbarStyles; CanvasPlayground is now Playground, with PlaygroundProps. Their pages moved to canvas-toolbar and playground; the old names stay as aliases, so earlier lines still lead to them."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Page header",
+          "Breadcrumbs"
+        ],
+        "text": "the header's title and trail are 14px, the size of the sidebar's space switcher, and its row lines up with the switcher."
+      },
+      {
         "bump": "minor",
         "names": [
           "Canvas frame"

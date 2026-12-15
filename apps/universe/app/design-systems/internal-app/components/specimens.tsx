@@ -1017,7 +1017,7 @@ function BreadcrumbsSpecimen() {
       <Playground
         id="example-sizes"
         title="Sizes"
-        description="Both medium weight. md, label-14, is the default, on its own above content or in a panel. lg, label-16, sits beside a page's title; the page header uses it."
+        description="Both medium weight. md, label-14, is the default: the page header uses it, at the size of the sidebar's space switcher. lg, label-16, is for a trail that needs more weight."
         code={[`<Breadcrumbs>…</Breadcrumbs>`, `<Breadcrumbs size="lg">…</Breadcrumbs>`].join("\n")}
       >
         <Playground.Item caption="md">

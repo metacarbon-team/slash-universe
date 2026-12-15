@@ -61,7 +61,7 @@ export function ThemeSwitcher() {
   const current = useSyncExternalStore(subscribe, read, () => "light" as Choice);
   // A full page load is covered by the inline script; this covers arriving by client-side navigation.
   useEffect(() => apply(read()), []);
-  return <SegmentedControl label="Theme" iconOnly options={OPTIONS} value={current} onValueChange={choose} />;
+  return <SegmentedControl label="Theme" size="sm" iconOnly options={OPTIONS} value={current} onValueChange={choose} />;
 }
 
 /**
