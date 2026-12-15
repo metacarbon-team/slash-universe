@@ -44,7 +44,7 @@ entries:
           - id: bottom
             description: A sheet from the bottom, 8px in, as tall as its content and never taller than the window; the close button in its header.
           - id: full
-            description: A flow over the whole window, like sending money, 64px down from the top and edge to edge below; the close button in its header.
+            description: A flow over the whole window, like sending money, 64px down from the top and edge to edge below, 24px at the sides inside like a page; the close button in its header.
       - kind: boolean
         traitType: variant
         id: xclose

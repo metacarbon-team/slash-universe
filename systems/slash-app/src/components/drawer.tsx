@@ -68,8 +68,11 @@ export const drawerStyles = tv({
       full: {
         container: "inset-x-0 top-16 bottom-0 data-ending-style:translate-y-1/4 data-starting-style:translate-y-1/4",
         content: "w-full max-w-none rounded-none rounded-t-xl border-x-0 border-b-0",
-        header: "pe-14",
-        close: "absolute end-3 top-3 z-20",
+        // 24px at the sides, like a page.
+        header: "ps-6 pe-16",
+        body: "px-6",
+        footer: "px-6",
+        close: "absolute end-5 top-3 z-20",
       },
     },
     // Header and footer stay in view while the body scrolls.
@@ -146,12 +149,14 @@ function Description({ className, children }: { className?: string; children: Re
 }
 
 function Body({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={drawerStyles().body({ className })}>{children}</div>;
+  const { placement } = useContext(DrawerContext);
+  return <div className={drawerStyles({ placement }).body({ className })}>{children}</div>;
 }
 
 /** The drawer's actions, at the end, the main one last. */
 function Footer({ fixed = true, className, children }: { fixed?: boolean; className?: string; children: ReactNode }) {
-  return <div className={drawerStyles({ fixed }).footer({ className })}>{children}</div>;
+  const { placement } = useContext(DrawerContext);
+  return <div className={drawerStyles({ fixed, placement }).footer({ className })}>{children}</div>;
 }
 
 /** Closes the drawer. Pass the control as its child: `<Drawer.Close><Button>Cancel</Button></Drawer.Close>`. */
