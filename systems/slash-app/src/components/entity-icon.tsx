@@ -2,13 +2,15 @@
 
 // Entity icon: the small picture Slash puts before a card, a card group or a virtual account, in a
 // row, a select or a panel's header. A card shows its art (black, gold, silver, virtual or a partner's)
-// with the network's mark, or a pause mark when it's paused; a group and an account are drawn in the
-// text colors, darker when active or selected.
+// with the network's mark, or a pause mark when it's paused; a group and an account are drawn in a
+// text color with a soft light from the top left, like the black card: neutral and prominent by default,
+// subtle when disabled or unselected, or any color and tone.
 //
 //   <EntityIcon type="card" variant="gold" />
 //   <EntityIcon type="card" variant="virtual" state="paused" />
 //   <EntityIcon type="card-group" state="disabled" />
 //   <EntityIcon type="account" state="unselected" size="sm" />
+//   <EntityIcon type="account" color="success" tone="normal" />
 
 import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { tv, type VariantProps } from "../lib/tv";
@@ -22,15 +24,22 @@ export const entityIconStyles = tv({
       md: "w-5.5",
       lg: "w-8",
     },
-    // A group and an account take the text colors, so they follow the theme.
-    tone: {
-      art: "",
-      on: "text-neutral-prominent-default",
-      off: "text-neutral-subtle-default",
-    },
   },
-  defaultVariants: { size: "md", tone: "art" },
+  defaultVariants: { size: "md" },
 });
+
+export type EntityIconColor = "neutral" | "accent" | "info" | "success" | "warning" | "danger";
+export type EntityIconTone = "subtle" | "normal" | "prominent";
+
+// A group's and an account's color: the text colors, as icons take, so they follow the theme.
+const TEXT: Record<EntityIconColor, Record<EntityIconTone, string>> = {
+  neutral: { subtle: "text-neutral-subtle-default", normal: "text-neutral-normal-default", prominent: "text-neutral-prominent-default" },
+  accent: { subtle: "text-accent-subtle-default", normal: "text-accent-normal-default", prominent: "text-accent-prominent-default" },
+  info: { subtle: "text-info-subtle-default", normal: "text-info-normal-default", prominent: "text-info-prominent-default" },
+  success: { subtle: "text-success-subtle-default", normal: "text-success-normal-default", prominent: "text-success-prominent-default" },
+  warning: { subtle: "text-warning-subtle-default", normal: "text-warning-normal-default", prominent: "text-warning-prominent-default" },
+  danger: { subtle: "text-danger-subtle-default", normal: "text-danger-normal-default", prominent: "text-danger-prominent-default" },
+};
 
 type CardVariant ="black" | "gold" | "silver" | "virtual" | "partner";
 
@@ -61,9 +70,32 @@ export type EntityIconProps = Common &
         /** Paused covers the mark with a pause sign; a closed card shows paused too. */
         state?: "active" | "paused";
       }
-    | { type: "card-group"; variant?: never; state?: "active" | "disabled" }
-    | { type: "account"; variant?: never; state?: "selected" | "unselected" }
+    | ({ type: "card-group"; variant?: never; state?: "active" | "disabled" } & Tinted)
+    | ({ type: "account"; variant?: never; state?: "selected" | "unselected" } & Tinted)
   );
+
+type Tinted = {
+  /** A group's or an account's color family. Neutral by default. */
+  color?: EntityIconColor;
+  /** How strong its color is. Prominent by default; subtle when disabled or unselected. */
+  tone?: EntityIconTone;
+};
+
+/** A shape in the current color with a soft light from its top left, like the black card's. */
+function Lit({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-light`} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.32" />
+          <stop offset="0.65" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <g fill="currentColor">{children}</g>
+      <g fill={`url(#${id}-light)`}>{children}</g>
+    </>
+  );
+}
 
 /** A card's art: a rounded card with a light from its top left, the network's mark, or a pause sign. */
 function CardArt({ variant, paused, id }: { variant: CardVariant; paused: boolean; id: string }) {
@@ -98,12 +130,14 @@ function CardArt({ variant, paused, id }: { variant: CardVariant; paused: boolea
   );
 }
 
-export function EntityIcon({ type, variant, state, size, label, className, ...props }: EntityIconProps) {
+export function EntityIcon(all: EntityIconProps) {
+  const { type, variant, state, size, label, className, ...rest } = all;
+  const { color, tone: toneProp, ...props } = rest as typeof rest & Tinted;
   const id = `entity-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const hidden = props["aria-hidden"] === true || props["aria-hidden"] === "true";
 
   let viewBox = "0 0 22 16";
-  let tone: "art" | "on" | "off" = "art";
+  let tint: string | undefined;
   let name: string;
   let picture: ReactNode;
 
@@ -114,23 +148,24 @@ export function EntityIcon({ type, variant, state, size, label, className, ...pr
     picture = <CardArt variant={v} paused={paused} id={id} />;
   } else if (type === "card-group") {
     const disabled = state === "disabled";
-    tone = disabled ? "off" : "on";
+    tint = TEXT[color ?? "neutral"][toneProp ?? (disabled ? "subtle" : "prominent")];
     name = `Card group${disabled ? ", disabled" : ""}`;
     // A card holder, 20 by 14 in the card's 22 by 16 box, with a pocket cut across its top.
     picture = (
+      <Lit id={id}>
       <path
-        fill="currentColor"
         fillRule="evenodd"
         d="M3 1h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Zm1 2a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h2.5a4.5 3 0 0 0 9 0H18a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1Z"
       />
+      </Lit>
     );
   } else {
     viewBox = "0 0 22 22";
-    tone = state === "unselected" ? "off" : "on";
+    tint = TEXT[color ?? "neutral"][toneProp ?? (state === "unselected" ? "subtle" : "prominent")];
     name = "Virtual account";
     // Four rounded diamonds in a ring.
     picture = (
-      <g fill="currentColor">
+      <Lit id={id}>
         {[
           [5, 11],
           [11, 5],
@@ -139,7 +174,7 @@ export function EntityIcon({ type, variant, state, size, label, className, ...pr
         ].map(([cx, cy]) => (
           <rect key={`${cx}-${cy}`} x={cx - 2.8} y={cy - 2.8} width="5.6" height="5.6" rx="0.9" transform={`rotate(45 ${cx} ${cy})`} />
         ))}
-      </g>
+      </Lit>
     );
   }
 
@@ -149,7 +184,7 @@ export function EntityIcon({ type, variant, state, size, label, className, ...pr
       fill="none"
       role={hidden ? undefined : "img"}
       aria-label={hidden ? undefined : (label ?? name)}
-      className={entityIconStyles({ size, tone, className })}
+      className={entityIconStyles({ size, className: [tint, className] })}
       {...props}
     >
       {picture}

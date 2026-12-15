@@ -18,12 +18,11 @@
 
 import { Select as Base } from "@base-ui/react/select";
 import { CaretUpDown, Check } from "@phosphor-icons/react";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, useMemo, type ComponentProps, type ReactNode } from "react";
 import { floating, focusRing, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { fieldStyles, useInputRoot, type FieldSize, type ValidationState } from "./input";
-import { OptionDetail, OptionIcon, type ListOption } from "../lib/option";
+import { OptionDetail, OptionIcon, type ListOption, type OptionIconValue } from "../lib/option";
 
 export const selectStyles = tv({
   slots: {
@@ -142,7 +141,7 @@ function Popup({ className, children, sideOffset = 4 }: { className?: string; ch
 
 export type SelectItemProps = Omit<ComponentProps<typeof Base.Item>, "className" | "children"> & {
   /** A Phosphor icon before the label. Defaults to the option's in Select.Root's `items`. */
-  icon?: PhosphorIcon;
+  icon?: OptionIconValue;
   /** A short figure after the label, like a balance. Defaults to the option's in `items`. */
   detail?: string;
   className?: string;

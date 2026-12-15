@@ -19,13 +19,12 @@
 
 import { Combobox as Base } from "@base-ui/react/combobox";
 import { CaretUpDown, Check, X } from "@phosphor-icons/react";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { floating, focusRing, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { Badge, badgeStyles } from "./badge";
 import { fieldStyles, useInputRoot, type FieldSize, type ValidationState } from "./input";
-import { OptionDetail, OptionIcon, type ListOption } from "../lib/option";
+import { OptionDetail, OptionIcon, type ListOption, type OptionIconValue } from "../lib/option";
 
 export const comboboxStyles = tv({
   slots: {
@@ -169,7 +168,7 @@ export type ComboboxFieldProps = {
   /** What to search for, like "Search vendors". Shown until there's a pick or text. */
   placeholder?: string;
   /** A Phosphor icon before the text, for what kind of thing it picks: `icon={User}`. The picked option's own icon takes its place. */
-  icon?: PhosphorIcon;
+  icon?: OptionIconValue;
   /** Needed when it isn't in an Input.Root with an Input.Label. */
   "aria-label"?: string;
   className?: string;
@@ -326,7 +325,7 @@ export type ComboboxItemProps = {
   /** The option's `value`. */
   value: string;
   /** A Phosphor icon before the label. */
-  icon?: PhosphorIcon;
+  icon?: OptionIconValue;
   /** A short figure after the label, like a balance. */
   detail?: string;
   disabled?: boolean;

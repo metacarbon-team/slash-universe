@@ -511,14 +511,14 @@ function formTabs(...panels: Tree[]) {
 }
 
 const VIRTUAL_ACCOUNTS = [
-  { value: "primary", label: "Primary account", icon: icon("DiamondsFour"), detail: "$5,582,494.65" },
-  { value: "slope", label: "Slope virtual account", icon: icon("DiamondsFour"), detail: "$248,120.00" },
-  { value: "creative", label: "Creative team", icon: icon("DiamondsFour"), detail: "$36,904.18" },
+  { value: "primary", label: "Primary account", icon: h("EntityIcon", { type: "account", size: "sm", "aria-hidden": true }), detail: "$5,582,494.65" },
+  { value: "slope", label: "Slope virtual account", icon: h("EntityIcon", { type: "account", size: "sm", "aria-hidden": true }), detail: "$248,120.00" },
+  { value: "creative", label: "Creative team", icon: h("EntityIcon", { type: "account", size: "sm", "aria-hidden": true }), detail: "$36,904.18" },
 ];
 const CARD_GROUPS = [
-  { value: "affiliate", label: "Affiliate platforms", icon: icon("EnvelopeSimple") },
-  { value: "team", label: "Team expenses", icon: icon("EnvelopeSimple") },
-  { value: "design", label: "Design resources", icon: icon("EnvelopeSimple") },
+  { value: "affiliate", label: "Affiliate platforms", icon: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) },
+  { value: "team", label: "Team expenses", icon: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) },
+  { value: "design", label: "Design resources", icon: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) },
 ];
 const NEW_CARD_HOLDERS = [
   { value: "maya", label: "Maya Chen", icon: icon("User") },
@@ -540,12 +540,12 @@ const selectField = (label: string, items: ExampleOption[], rootProps: Record<st
     ),
   );
 
-const comboField = (label: string, items: ExampleOption[], opts: { required?: boolean; defaultValue?: string; placeholder: string; caption?: string; icon?: string }) =>
+const comboField = (label: string, items: ExampleOption[], opts: { required?: boolean; defaultValue?: string; placeholder: string; caption?: string; icon?: string | PropValue }) =>
   h(
     "Input.Root",
     null,
     h("Input.Label", opts.required ? { required: true } : null, label),
-    h("Combobox.Root", { items, ...(opts.defaultValue ? { defaultValue: opts.defaultValue } : {}) }, h("Combobox.Field", { placeholder: opts.placeholder, ...(opts.icon ? { icon: icon(opts.icon) } : {}) }), h("Combobox.Popup", { empty: "No matches" })),
+    h("Combobox.Root", { items, ...(opts.defaultValue ? { defaultValue: opts.defaultValue } : {}) }, h("Combobox.Field", { placeholder: opts.placeholder, ...(opts.icon ? { icon: typeof opts.icon === "string" ? icon(opts.icon) : opts.icon } : {}) }), h("Combobox.Popup", { empty: "No matches" })),
     opts.caption ? h("Input.Caption", null, opts.caption) : null,
   );
 
@@ -574,8 +574,8 @@ const limitRow = (label: string, options: string[]) =>
     ),
   );
 
-const summaryRow = (label: string, value: string, valueIcon?: string) =>
-  h("DescriptionList.Item", null, h("DescriptionList.Label", null, label), h("DescriptionList.Value", valueIcon ? { icon: icon(valueIcon) } : null, value));
+const summaryRow = (label: string, value: string, valueIcon?: string | PropValue) =>
+  h("DescriptionList.Item", null, h("DescriptionList.Label", null, label), h("DescriptionList.Value", valueIcon ? { icon: typeof valueIcon === "string" ? icon(valueIcon) : valueIcon } : null, value));
 
 const newVirtualCard = () =>
   h(
@@ -600,7 +600,7 @@ const newVirtualCard = () =>
               stepper("No. of cards", { required: true }),
             ),
             selectField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary" }),
-            comboField("Card group", CARD_GROUPS, { placeholder: "No group", icon: "EnvelopeSimple" }),
+            comboField("Card group", CARD_GROUPS, { placeholder: "No group", icon: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) }),
             comboField("Cardholder", NEW_CARD_HOLDERS, { required: true, defaultValue: "maya", placeholder: "Pick a person", icon: "User", caption: "The cardholder gets the card's emails and texts." }),
           ),
           h(
@@ -642,8 +642,8 @@ const newVirtualCard = () =>
             summaryRow("Card type", "Virtual"),
             summaryRow("Card name", "—"),
             summaryRow("No. of cards", "1"),
-            summaryRow("Virtual account", "Primary account", "DiamondsFour"),
-            summaryRow("Card group", "No group", "EnvelopeSimple"),
+            summaryRow("Virtual account", "Primary account", h("EntityIcon", { type: "account", size: "sm", "aria-hidden": true })),
+            summaryRow("Card group", "No group", h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true })),
             summaryRow("Cardholder", "Maya Chen", "User"),
           ),
         ),
@@ -666,7 +666,7 @@ const COMBOBOX_ICONS: Canvas = {
   minHeight: 230,
   items: [
     { caption: "picked", width: 320, tree: comboField("Cardholder", NEW_CARD_HOLDERS, { defaultValue: "maya", placeholder: "Pick a person", icon: "User" }) },
-    { caption: "empty", width: 320, tree: comboField("Card group", CARD_GROUPS, { placeholder: "No group", icon: "EnvelopeSimple" }) },
+    { caption: "empty", width: 320, tree: comboField("Card group", CARD_GROUPS, { placeholder: "No group", icon: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) }) },
     { caption: "detail", width: 320, tree: comboField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary", placeholder: "Pick an account" }) },
   ],
 };
@@ -2234,13 +2234,29 @@ const ENTITY_ICON: Canvas[] = [
   {
     id: "groups-and-accounts",
     title: "Card groups and accounts",
-    description: "Drawn in the text colors, so they follow the theme: darker when active or selected.",
+    description: "In a text color with a soft light from the top left, like the black card: prominent when active or selected, subtle when not.",
     items: [
       { caption: "card-group · active", tree: h("EntityIcon", { type: "card-group" }) },
       { caption: "card-group · disabled", tree: h("EntityIcon", { type: "card-group", state: "disabled" }) },
       { caption: "account · selected", tree: h("EntityIcon", { type: "account" }) },
       { caption: "account · unselected", tree: h("EntityIcon", { type: "account", state: "unselected" }) },
     ],
+  },
+  {
+    id: "colors",
+    title: "Colors and tones",
+    description: "Any color family, in the three text tones: subtle, normal and prominent, the default.",
+    items: (["neutral", "accent", "info", "success", "warning", "danger"] as const).map((color) => ({
+      caption: color,
+      tree: h(
+        "div",
+        { style: { display: "flex", gap: 8, alignItems: "center" } },
+        ...(["subtle", "normal", "prominent"] as const).flatMap((tone) => [
+          h("EntityIcon", { type: "account", color: color === "neutral" ? undefined : color, tone: tone === "prominent" ? undefined : tone, size: "lg" }),
+        ]),
+        ...(["subtle", "normal", "prominent"] as const).map((tone) => h("EntityIcon", { type: "card-group", color: color === "neutral" ? undefined : color, tone: tone === "prominent" ? undefined : tone, size: "lg" })),
+      ),
+    })),
   },
   {
     id: "sizes",
@@ -3566,19 +3582,24 @@ const ENTITY_ICON_CONTROLS = {
   variant: control.enum([...CARD_ARTS], { default: "virtual", as: "select", label: "Card art" }),
   state: control.enum(["active", "paused", "disabled", "selected", "unselected"], { default: "active", as: "select" }),
   size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  color: control.enum(["neutral", "accent", "info", "success", "warning", "danger"], { default: "neutral", as: "select", label: "Color (group, account)" }),
+  tone: control.enum(["prominent", "subtle", "normal"], { default: "prominent", as: "select", label: "Tone (group, account)" }),
 };
 
 // Each type takes only some states; one it doesn't take falls back to its default.
 const ENTITY_STATES: Record<string, string[]> = { card: ["active", "paused"], "card-group": ["active", "disabled"], account: ["selected", "unselected"] };
 
 function EntityIconPlayground({ version }: { version: string }) {
-  const tree = (p: { type: string; variant: string; state: string; size: string }) => {
+  const tree = (p: { type: string; variant: string; state: string; size: string; color: string; tone: string }) => {
     const states = ENTITY_STATES[p.type] ?? [];
+    const tinted = p.type !== "card";
     return h("EntityIcon", {
       type: p.type,
       variant: p.type === "card" && p.variant !== "virtual" ? p.variant : undefined,
       state: states.includes(p.state) && p.state !== states[0] ? p.state : undefined,
       size: p.size === "md" ? undefined : p.size,
+      color: tinted && p.color !== "neutral" ? p.color : undefined,
+      tone: tinted && p.tone !== "prominent" ? p.tone : undefined,
     });
   };
   return (

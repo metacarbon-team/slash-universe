@@ -6512,7 +6512,7 @@
     },
     {
       "path": "manifest/components/entity-icon.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: entity-icon\n    name: Entity icon\n    description: The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in the text colors.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's entity icons in its UI kit (small card, small group and small virtual account), redrawn from\n          scratch as simple SVG. Drift: one component, with `type`, `variant` and `state`, in place of a picture per\n          card and state; the card art is a two-stop gradient with a light from the top left, where Slash's layers\n          several radial gradients, and its colors are fixed values in one place; the network's mark is the word\n          Visa in the system's font; the partner card is a generic blue card, where Slash's is Ticketmaster's, and a\n          disabled partner card is paused like the others; the card group and the virtual account take the text\n          colors, so they follow the theme, and drop Slash's faint sheen; the group sits in the card's 22 by 16 box,\n          so cards and groups line up in a list; sizes are 16, 22 and 32px wide; each has an accessible name, like\n          \"Gold card, paused\". Other networks than Visa aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/entity-icon.tsx\n    imports:\n      - platform: react\n        code: import { EntityIcon } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: What it stands for.\n        values:\n          - id: card\n            description: A card, with its art and the network's mark.\n          - id: card-group\n            description: A card group, a card holder with a pocket.\n          - id: account\n            description: A virtual account, four diamonds in a ring.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: A card's art. Cards only.\n        values:\n          - id: virtual\n            description: The default. Warm gray, for a virtual card.\n          - id: black\n            description: Black, with a white mark. Slash's physical card.\n          - id: gold\n            description: Gold, for a metal card.\n          - id: silver\n            description: Silver, for a metal card.\n          - id: partner\n            description: Blue, for a partner's card.\n      - kind: enum\n        traitType: state\n        id: state\n        name: State\n        description: A card's or a group's status, or whether an account is picked.\n        values:\n          - id: active\n            description: The default for cards and groups. A card shows its mark; a group is neutral prominent.\n          - id: paused\n            description: A card that's paused or closed. Its art fades and a pause sign takes the mark's place.\n          - id: disabled\n            description: A group that's off. Neutral subtle.\n          - id: selected\n            description: The default for accounts. Neutral prominent, like the account a select has picked.\n          - id: unselected\n            description: An account that isn't picked. Neutral subtle.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width; the height follows its shape.\n        values:\n          - id: md\n            description: 22px wide. The default, beside body text.\n          - id: sm\n            description: 16px wide, in dense rows and badges.\n          - id: lg\n            description: 32px wide, in a panel's header.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Types\n            items:\n              - { label: card, example: cards }\n              - { label: card-group, example: groups-and-accounts }\n              - { label: account, example: groups-and-accounts }\n          - label: Card art\n            items:\n              - { label: virtual, example: cards }\n              - { label: black, example: cards }\n              - { label: gold, example: cards }\n              - { label: silver, example: cards }\n              - { label: partner, example: cards }\n          - label: States\n            items:\n              - { label: active, example: cards }\n              - { label: paused, example: paused }\n              - { label: disabled, example: groups-and-accounts }\n              - { label: selected, example: groups-and-accounts }\n              - { label: unselected, example: groups-and-accounts }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: card\n            definition: \"A 22 by 16 card with 3px corners, its art's gradient, a light from the top left and a faint edge; the word Visa at the bottom right, or, paused, a lighter wash and a pause sign in the middle.\"\n          - term: card group\n            definition: \"A 20 by 14 card holder, in the card's box, with a pocket cut across its top. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when disabled.\"\n          - term: account\n            definition: \"Four rounded diamonds in a ring, 22 by 22. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when unselected.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: match-the-record\n            level: must\n            statement: Show the card's real art and state, like a paused gold card, so people can tell their cards apart at a glance.\n          - level: should\n            statement: Put it before the card's, group's or account's name, like Operations card ••4821, in rows, selects and a panel's header.\n          - level: should\n            statement: Use virtual for a virtual card and black for a physical one, unless the card has another art.\n          - level: should-not\n            statement: Use it for anything but a card, a card group or a virtual account. Use an Avatar for people, companies and other things.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: entity-icon#match-the-record\n            statement: \"Set `variant` and `state` from the record: `<EntityIcon type=\\\"card\\\" variant={card.art} state={card.paused ? \\\"paused\\\" : \\\"active\\\"} />`.\"\n          - level: should\n            statement: \"Beside a name that says the same, pass `aria-hidden`; alone, it's named for what it shows, or pass `label`.\"\n          - level: should\n            statement: \"Write a group as `<EntityIcon type=\\\"card-group\\\" />` and an account as `<EntityIcon type=\\\"account\\\" />`, with `state` for disabled or unselected.\"\n    uses:\n      - to: color.content.neutral.prominent.default\n      - to: color.content.neutral.subtle.default\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: entity-icon\n    name: Entity icon\n    description: The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in a text color with a soft light from the top left, like the black card, in any color and tone.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's entity icons in its UI kit (small card, small group and small virtual account), redrawn from\n          scratch as simple SVG. Drift: one component, with `type`, `variant` and `state`, in place of a picture per\n          card and state; the card art is a two-stop gradient with a light from the top left, where Slash's layers\n          several radial gradients, and its colors are fixed values in one place; the network's mark is the word\n          Visa in the system's font; the partner card is a generic blue card, where Slash's is Ticketmaster's, and a\n          disabled partner card is paused like the others; the card group and the virtual account take the text\n          colors, so they follow the theme, and drop Slash's faint sheen; the group sits in the card's 22 by 16 box,\n          so cards and groups line up in a list; sizes are 16, 22 and 32px wide; each has an accessible name, like\n          \"Gold card, paused\". Other networks than Visa aren't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/entity-icon.tsx\n    imports:\n      - platform: react\n        code: import { EntityIcon } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: A card group's or an account's color family. Cards keep their art.\n        values:\n          - id: neutral\n            description: The default.\n          - id: accent\n            description: Slash's gold.\n          - id: info\n            description: Blue.\n          - id: success\n            description: Green.\n          - id: warning\n            description: Orange.\n          - id: danger\n            description: Red.\n      - kind: enum\n        traitType: variant\n        id: tone\n        name: Tone\n        description: How strong a card group's or an account's color is.\n        values:\n          - id: subtle\n            description: The lightest, and the default when disabled or unselected.\n          - id: normal\n            description: A step darker.\n          - id: prominent\n            description: The darkest, and the default when active or selected.\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: What it stands for.\n        values:\n          - id: card\n            description: A card, with its art and the network's mark.\n          - id: card-group\n            description: A card group, a card holder with a pocket.\n          - id: account\n            description: A virtual account, four diamonds in a ring.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: A card's art. Cards only.\n        values:\n          - id: virtual\n            description: The default. Warm gray, for a virtual card.\n          - id: black\n            description: Black, with a white mark. Slash's physical card.\n          - id: gold\n            description: Gold, for a metal card.\n          - id: silver\n            description: Silver, for a metal card.\n          - id: partner\n            description: Blue, for a partner's card.\n      - kind: enum\n        traitType: state\n        id: state\n        name: State\n        description: A card's or a group's status, or whether an account is picked.\n        values:\n          - id: active\n            description: The default for cards and groups. A card shows its mark; a group is neutral prominent.\n          - id: paused\n            description: A card that's paused or closed. Its art fades and a pause sign takes the mark's place.\n          - id: disabled\n            description: A group that's off. Neutral subtle.\n          - id: selected\n            description: The default for accounts. Neutral prominent, like the account a select has picked.\n          - id: unselected\n            description: An account that isn't picked. Neutral subtle.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its width; the height follows its shape.\n        values:\n          - id: md\n            description: 22px wide. The default, beside body text.\n          - id: sm\n            description: 16px wide, in dense rows and badges.\n          - id: lg\n            description: 32px wide, in a panel's header.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Types\n            items:\n              - { label: card, example: cards }\n              - { label: card-group, example: groups-and-accounts }\n              - { label: account, example: groups-and-accounts }\n          - label: Card art\n            items:\n              - { label: virtual, example: cards }\n              - { label: black, example: cards }\n              - { label: gold, example: cards }\n              - { label: silver, example: cards }\n              - { label: partner, example: cards }\n          - label: States\n            items:\n              - { label: active, example: cards }\n              - { label: paused, example: paused }\n              - { label: disabled, example: groups-and-accounts }\n              - { label: selected, example: groups-and-accounts }\n              - { label: unselected, example: groups-and-accounts }\n          - label: Colors\n            items:\n              - { label: neutral, example: colors }\n              - { label: accent, example: colors }\n              - { label: info, example: colors }\n              - { label: success, example: colors }\n              - { label: warning, example: colors }\n              - { label: danger, example: colors }\n          - label: Tones\n            items:\n              - { label: subtle, example: colors }\n              - { label: normal, example: colors }\n              - { label: prominent, example: colors }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: sizes }\n              - { label: lg, example: sizes }\n          - label: Keyboard\n            items:\n              - { label: \"None; it doesn't take focus\", none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: card\n            definition: \"A 22 by 16 card with 3px corners, its art's gradient, a light from the top left and a faint edge; the word Visa at the bottom right, or, paused, a lighter wash and a pause sign in the middle.\"\n          - term: card group\n            definition: \"A 20 by 14 card holder, in the card's box, with a pocket cut across its top. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when disabled.\"\n          - term: account\n            definition: \"Four rounded diamonds in a ring, 22 by 22. `text-neutral-prominent-default`, or `text-neutral-subtle-default` when unselected.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: match-the-record\n            level: must\n            statement: Show the card's real art and state, like a paused gold card, so people can tell their cards apart at a glance.\n          - level: should\n            statement: Put it before the card's, group's or account's name, like Operations card ••4821, in rows, selects and a panel's header.\n          - level: should\n            statement: Use virtual for a virtual card and black for a physical one, unless the card has another art.\n          - level: should-not\n            statement: Use it for anything but a card, a card group or a virtual account. Use an Avatar for people, companies and other things.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: entity-icon#match-the-record\n            statement: \"Set `variant` and `state` from the record: `<EntityIcon type=\\\"card\\\" variant={card.art} state={card.paused ? \\\"paused\\\" : \\\"active\\\"} />`.\"\n          - level: should\n            statement: \"Beside a name that says the same, pass `aria-hidden`; alone, it's named for what it shows, or pass `label`.\"\n          - level: should\n            statement: \"Write a group as `<EntityIcon type=\\\"card-group\\\" />` and an account as `<EntityIcon type=\\\"account\\\" />`, with `state` for disabled or unselected.\"\n    uses:\n      - to: color.content.neutral.prominent.default\n      - to: color.content.neutral.subtle.default\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -6521,7 +6521,7 @@
             "kind": "component",
             "id": "entity-icon",
             "name": "Entity icon",
-            "description": "The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in the text colors.",
+            "description": "The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in a text color with a soft light from the top left, like the black card, in any color and tone.",
             "metadata": {
               "status": {
                 "status": "experimental"
@@ -6551,6 +6551,60 @@
               }
             ],
             "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "color",
+                "name": "Color",
+                "description": "A card group's or an account's color family. Cards keep their art.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "The default."
+                  },
+                  {
+                    "id": "accent",
+                    "description": "Slash's gold."
+                  },
+                  {
+                    "id": "info",
+                    "description": "Blue."
+                  },
+                  {
+                    "id": "success",
+                    "description": "Green."
+                  },
+                  {
+                    "id": "warning",
+                    "description": "Orange."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "Red."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "tone",
+                "name": "Tone",
+                "description": "How strong a card group's or an account's color is.",
+                "values": [
+                  {
+                    "id": "subtle",
+                    "description": "The lightest, and the default when disabled or unselected."
+                  },
+                  {
+                    "id": "normal",
+                    "description": "A step darker."
+                  },
+                  {
+                    "id": "prominent",
+                    "description": "The darkest, and the default when active or selected."
+                  }
+                ]
+              },
               {
                 "kind": "enum",
                 "traitType": "variant",
@@ -6722,6 +6776,52 @@
                       {
                         "label": "unselected",
                         "example": "groups-and-accounts"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Colors",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "accent",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "info",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "success",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "warning",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "colors"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Tones",
+                    "items": [
+                      {
+                        "label": "subtle",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "normal",
+                        "example": "colors"
+                      },
+                      {
+                        "label": "prominent",
+                        "example": "colors"
                       }
                     ]
                   },

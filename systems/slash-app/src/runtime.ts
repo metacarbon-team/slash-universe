@@ -70,7 +70,7 @@ export { CRYPTO_ICON_NAMES, CryptoIcon, cryptoIconStyles, type CryptoIconName, t
 export { ProgressBar, progressBarStyles, type ProgressBarRootProps, type ProgressBarValueProps } from "./components/progress-bar";
 export { ProgressCircle, progressCircleStyles, type ProgressCircleProps } from "./components/progress-circle";
 export { DescriptionList, descriptionListStyles, type DescriptionListActionProps, type DescriptionListMoreProps, type DescriptionListRootProps, type DescriptionListSectionProps, type DescriptionListValueProps } from "./components/description-list";
-export { EntityIcon, entityIconStyles, type EntityIconProps } from "./components/entity-icon";
+export { EntityIcon, entityIconStyles, type EntityIconColor, type EntityIconProps, type EntityIconTone } from "./components/entity-icon";
 
 // ---- Icons ------------------------------------------------------------------------
 // The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from

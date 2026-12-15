@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: entity-icon
     name: Entity icon
-    description: The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in the text colors.
+    description: The small picture before a card, a card group or a virtual account, in a row, a select or a panel's header. A card shows its art and state; a group and an account are drawn in a text color with a soft light from the top left, like the black card, in any color and tone.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -32,6 +32,36 @@ entries:
         code: import { EntityIcon } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: A card group's or an account's color family. Cards keep their art.
+        values:
+          - id: neutral
+            description: The default.
+          - id: accent
+            description: Slash's gold.
+          - id: info
+            description: Blue.
+          - id: success
+            description: Green.
+          - id: warning
+            description: Orange.
+          - id: danger
+            description: Red.
+      - kind: enum
+        traitType: variant
+        id: tone
+        name: Tone
+        description: How strong a card group's or an account's color is.
+        values:
+          - id: subtle
+            description: The lightest, and the default when disabled or unselected.
+          - id: normal
+            description: A step darker.
+          - id: prominent
+            description: The darkest, and the default when active or selected.
       - kind: enum
         traitType: variant
         id: type
@@ -112,6 +142,19 @@ entries:
               - { label: disabled, example: groups-and-accounts }
               - { label: selected, example: groups-and-accounts }
               - { label: unselected, example: groups-and-accounts }
+          - label: Colors
+            items:
+              - { label: neutral, example: colors }
+              - { label: accent, example: colors }
+              - { label: info, example: colors }
+              - { label: success, example: colors }
+              - { label: warning, example: colors }
+              - { label: danger, example: colors }
+          - label: Tones
+            items:
+              - { label: subtle, example: colors }
+              - { label: normal, example: colors }
+              - { label: prominent, example: colors }
           - label: Sizes
             items:
               - { label: sm, example: sizes }

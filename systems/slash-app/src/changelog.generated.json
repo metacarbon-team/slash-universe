@@ -382,6 +382,14 @@
       {
         "bump": "minor",
         "names": [
+          "Select",
+          "Combobox"
+        ],
+        "text": "an option's icon can be an element, like an Entity icon."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Drawer"
         ],
         "text": "Panel is now Drawer, Internal app's name, from the right or left; its center placement is Dialog's now."
@@ -473,6 +481,13 @@
           "Alert"
         ],
         "text": "The description is the tone's normal text, not its subtle text."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Entity icon"
+        ],
+        "text": "card groups and accounts have a soft light from the top left, like the black card, and take a color and a tone."
       },
       {
         "bump": "minor",
