@@ -96,7 +96,7 @@ type PillTriggerProps = Omit<ComponentPropsWithoutRef<"button">, "value"> & {
 
 /** What's picked, at most 160px wide. With several picks, the ones that fit, then "+2" for the rest; the
  *  first pick truncates when even it doesn't fit beside its "+N". */
-function PillValue({ value, picks }: { value: string; picks?: string[] }) {
+function PillValue({ value, picks, className }: { value: string; picks?: string[]; className?: string }) {
   const s = filterPillStyles();
   const box = useRef<HTMLSpanElement>(null);
   const measure = useRef<HTMLSpanElement>(null);
@@ -122,7 +122,7 @@ function PillValue({ value, picks }: { value: string; picks?: string[] }) {
   }, [key]);
   const rest = picks ? picks.length - shown : 0;
   return (
-    <span ref={box} className={s.value()}>
+    <span ref={box} className={s.value({ className })}>
       {rest > 0 ? (
         <>
           {/* Screen readers hear every pick; the eye gets the ones that fit and the count of the rest. */}
@@ -159,8 +159,9 @@ const PillFace = forwardRef<HTMLButtonElement, PillTriggerProps & { as: "menu" |
     <>
       {Icon ? <Icon aria-hidden className={s.icon()} /> : null}
       <span className="shrink-0">{picked && !operator && !bare ? `${label}:` : label}</span>
-      {picked && operator ? <span className={s.operatorText()}>{operator}</span> : null}
-      {picked ? <PillValue value={value} picks={picks} /> : null}
+      {picked && operator ? <span className={cn(s.operatorText(), "-ms-0.5")}>{operator}</span> : null}
+      {/* With no colon, the label and value read as one phrase, a word space apart: Sort by Newest. */}
+      {picked ? <PillValue value={value} picks={picks} className={bare || operator ? "-ms-0.5" : undefined} /> : null}
       {clearable ? null : <CaretDown aria-hidden className={s.caret()} />}
     </>
   );

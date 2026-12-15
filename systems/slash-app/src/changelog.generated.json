@@ -179,6 +179,13 @@
         "text": "icons at the edges are neutral prominent; carets and clear buttons neutral normal. Combobox: once something is picked, the clear button takes the caret's place."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Filter pill"
+        ],
+        "text": "with no colon, the label, operator and value sit a word space apart."
+      },
+      {
         "bump": "minor",
         "names": [
           "App shell"
