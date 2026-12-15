@@ -57,7 +57,7 @@ entries:
         traitType: variant
         id: conditional
         name: Conditional
-        description: is or is not, in a small segmented control above the list. The pill reads "Type is not Card request", the operator in the normal text color.
+        description: is or is not, in a medium Select above the list. The pill reads "Type is not Card request", the operator in the normal text color.
       - kind: boolean
         traitType: variant
         id: searchable
@@ -177,7 +177,7 @@ entries:
       - to: button
       - to: calendar
       - to: checkbox
-      - to: segmented-control
+      - to: select
       - to: input
       - to: typography.body.regular
       - to: radius.sm

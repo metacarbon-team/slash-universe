@@ -24,7 +24,7 @@ import { buttonStyles } from "./button";
 import { Calendar, type DateRange } from "./calendar";
 import { Checkbox } from "./checkbox";
 import { Input } from "./input";
-import { SegmentedControl } from "./segmented-control";
+import { Select } from "./select";
 
 export const filterPillStyles = tv({
   slots: {
@@ -48,7 +48,7 @@ export const filterPillStyles = tv({
     // The shared row, as a grid so the check keeps its column; a multiple list's checkbox comes first.
     item: [listItem, "grid grid-cols-[1fr_0.75rem]"],
     checkItem: [listItem, "grid grid-cols-[auto_1fr] gap-2"],
-    // A conditional pill's is / is not, above the list.
+    // A conditional pill's is / is not, a medium Select above the list.
     operator: "shrink-0 border-b border-neutral-normal-default p-1.5",
     operatorText: "shrink-0 text-neutral-normal-default",
     // The date pill: ranges beside a month.
@@ -205,6 +205,7 @@ type ListPillCommon = {
 /** A conditional pill's operator. */
 export type FilterOperator = "is" | "is-not";
 const OPERATORS: Record<FilterOperator, string> = { is: "is", "is-not": "is not" };
+const OPERATOR_ITEMS = (Object.keys(OPERATORS) as FilterOperator[]).map((value) => ({ value, label: OPERATORS[value] }));
 
 export type FilterPillProps =
   | (ListPillCommon & {
@@ -288,10 +289,16 @@ function ListPill(props: ListPillInternal) {
           <BaseMenu.Popup className={s.popup()}>
             {props.conditional ? (
               <div className={s.operator()}>
-                <SegmentedControl.Root size="sm" fullWidth aria-label={`${label} condition`} value={operator} onValueChange={(v) => setOperator(v as FilterOperator)}>
-                  <SegmentedControl.Item value="is">is</SegmentedControl.Item>
-                  <SegmentedControl.Item value="is-not">is not</SegmentedControl.Item>
-                </SegmentedControl.Root>
+                <Select.Root size="md" items={OPERATOR_ITEMS} value={operator} onValueChange={(v) => v && setOperator(v as FilterOperator)}>
+                  <Select.Trigger aria-label={`${label} condition`} />
+                  <Select.Popup>
+                    {OPERATOR_ITEMS.map((o) => (
+                      <Select.Item key={o.value} value={o.value}>
+                        {o.label}
+                      </Select.Item>
+                    ))}
+                  </Select.Popup>
+                </Select.Root>
               </div>
             ) : null}
             {searchable ? (
