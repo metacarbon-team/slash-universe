@@ -421,13 +421,6 @@
       {
         "bump": "patch",
         "names": [
-          "Date picker"
-        ],
-        "text": "The date's parts are in body text, without tabular figures."
-      },
-      {
-        "bump": "patch",
-        "names": [
           "Checkbox"
         ],
         "text": "The description is the normal text color; the check and dash are drawn for the 14px box."

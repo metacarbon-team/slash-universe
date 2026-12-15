@@ -135,7 +135,7 @@ entries:
         title: Anatomy
         items:
           - term: field
-            definition: "Input's frame, holding the date's parts in body text, like any field. The slashes between them are neutral subtle, and so are empty parts."
+            definition: "Input's frame, holding the date's parts in tabular figures. The slashes between them are neutral subtle, and so are empty parts."
           - term: part
             definition: "A month, day or year, 4px corners, 2px either side. The one being typed in takes the neutral prominent fill."
           - term: calendar button

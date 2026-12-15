@@ -70,7 +70,7 @@ export const datePickerStyles = tv({
 // slashes between parts are subtle, and so are empty parts, which show their format (mm/dd/yyyy).
 const segment = ({ isFocused, isPlaceholder, isDisabled, type }: DateSegmentRenderProps) =>
   cn(
-    "rounded-xs px-0.5 caret-transparent outline-none",
+    "rounded-xs px-0.5 tabular-nums caret-transparent outline-none",
     type === "literal" && "px-0 text-neutral-subtle-default",
     isPlaceholder && "text-neutral-subtle-default",
     isFocused && "bg-neutral-prominent-default text-neutral-prominent-default",
