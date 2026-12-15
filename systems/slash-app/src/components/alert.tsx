@@ -148,13 +148,13 @@ function Icon({ icon, className }: AlertIconProps) {
   );
 }
 
-/** A few words in medium: what it's about. */
+/** A few words in medium: what it's about. Every alert has one, and it can stand alone. */
 function Title({ className, ...props }: ComponentPropsWithoutRef<"p">) {
   const { tone } = useContext(AlertContext);
   return <p data-slot="alert-title" className={alertStyles({ tone }).title({ className })} {...props} />;
 }
 
-/** The message: what happened and what to do, in one or two sentences. */
+/** The message under the title: what happened and what to do, in one or two sentences. Never without a title. */
 function Description({ className, ...props }: ComponentPropsWithoutRef<"div">) {
   const { tone } = useContext(AlertContext);
   return <div data-slot="alert-description" className={alertStyles({ tone }).description({ className })} {...props} />;

@@ -65,7 +65,7 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
             its own caret) / Panel (className lays out the content)
 feedback    Alert.Root (tone neutral · info · success · warning · danger; layout column, the default · row) / Icon (the tone's
-            icon unless icon=) / Title / Description / Actions of Action (medium, in the tone; icon) / Dismiss (hides it); role="alert"
+            icon unless icon=) / Title (always) / Description (optional, never alone) / Actions of Action (medium, in the tone; icon) / Dismiss (hides it); role="alert"
             only when it appears after an action
             EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
             Actions; in a table it's the Table.Body's only child, with colSpan = the header cells

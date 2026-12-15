@@ -1073,13 +1073,13 @@ const ALERT_ACTION: Record<string, string> = {
   danger: "Raise the limit",
 };
 
-const alert = (tone: string, opts: { title?: boolean; icon?: boolean; actions?: boolean; dismiss?: boolean; layout?: string } = {}) =>
+const alert = (tone: string, opts: { description?: boolean; icon?: boolean; actions?: boolean; dismiss?: boolean; layout?: string } = {}) =>
   h(
     "Alert.Root",
     { tone: tone === "neutral" ? undefined : tone, layout: opts.layout },
     opts.icon === false ? null : h("Alert.Icon"),
-    opts.title === false ? null : h("Alert.Title", null, ALERT_TEXT[tone][0]),
-    h("Alert.Description", null, ALERT_TEXT[tone][1]),
+    h("Alert.Title", null, ALERT_TEXT[tone][0]),
+    opts.description === false ? null : h("Alert.Description", null, ALERT_TEXT[tone][1]),
     opts.actions ? h("Alert.Actions", null, h("Alert.Action", null, ALERT_ACTION[tone]), h("Alert.Action", null, "Learn more")) : null,
     opts.dismiss ? h("Alert.Dismiss") : null,
   );
@@ -1093,11 +1093,12 @@ const ALERT: Canvas[] = [
   },
   {
     id: "parts",
-    title: "Description alone",
-    description: "Without a title the description sits beside the icon; without an icon it starts at the edge.",
+    title: "Title alone",
+    description: "A title is enough when there's nothing more to say. There's always a title: a description never goes without one.",
     items: [
-      { caption: "Icon · Description", width: 460, tree: alert("info", { title: false }) },
-      { caption: "Description", width: 460, tree: alert("neutral", { title: false, icon: false }) },
+      { caption: "Icon · Title", width: 460, tree: alert("success", { description: false }) },
+      { caption: "Title", width: 460, tree: alert("neutral", { description: false, icon: false }) },
+      { caption: "Icon · Title · Dismiss", width: 460, tree: alert("info", { description: false, dismiss: true }) },
     ],
   },
   {
@@ -2619,17 +2620,17 @@ const ALERT_CONTROLS = {
   tone: control.enum(["neutral", "info", "success", "warning", "danger"], { default: "warning", as: "select" }),
   layout: control.enum(["column", "row"], { default: "column" }),
   icon: control.boolean({ default: true, label: "Alert.Icon" }),
-  title: control.boolean({ default: true, label: "Alert.Title" }),
+  description: control.boolean({ default: true, label: "Alert.Description" }),
   actions: control.boolean({ label: "Alert.Actions" }),
   dismiss: control.boolean({ label: "Alert.Dismiss" }),
 };
 
 function AlertPlayground({ version }: { version: string }) {
-  const tree = (p: { tone: string; layout: string; icon: boolean; title: boolean; actions: boolean; dismiss: boolean }) =>
-    alert(p.tone, { layout: p.layout === "column" ? undefined : p.layout, icon: p.icon, title: p.title, actions: p.actions, dismiss: p.dismiss });
+  const tree = (p: { tone: string; layout: string; icon: boolean; description: boolean; actions: boolean; dismiss: boolean }) =>
+    alert(p.tone, { layout: p.layout === "column" ? undefined : p.layout, icon: p.icon, description: p.description, actions: p.actions, dismiss: p.dismiss });
   return (
-    <Playground title="Alert" controls={ALERT_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Alert playground" items={[{ tree: tree(p), width: 480 }]} />}
+    <Playground title="Alert" resizable controls={ALERT_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Alert playground" layout="fill" items={[{ tree: tree(p) }]} />}
     </Playground>
   );
 }
