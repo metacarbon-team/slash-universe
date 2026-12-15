@@ -1265,12 +1265,12 @@ const COLLAPSIBLE: Canvas[] = [
   {
     id: "caret",
     title: "Caret",
-    description: "Down at the end, the default, flips up open. Right turns down open; at the start it sits before the label, for a section heading.",
+    description: "At the start, the caret points right and turns down open; at the end, it points down and flips up. caret overrides either.",
     items: [
-      { caption: "right · end", width: 320, tree: collapsible({}, { caret: "right" }) },
-      { caption: "down · start", width: 320, tree: collapsible({}, { caretPosition: "start" }) },
-      { caption: "right · start", width: 320, tree: collapsible({}, { caret: "right", caretPosition: "start" }) },
-      { caption: "right · start · open", width: 320, tree: collapsible({ defaultOpen: true }, { caret: "right", caretPosition: "start" }) },
+      { caption: "start", width: 320, tree: collapsible({}, { caretPosition: "start" }) },
+      { caption: "start · open", width: 320, tree: collapsible({ defaultOpen: true }, { caretPosition: "start" }) },
+      { caption: "end · caret right", width: 320, tree: collapsible({}, { caret: "right" }) },
+      { caption: "start · caret down", width: 320, tree: collapsible({}, { caretPosition: "start", caret: "down" }) },
     ],
   },
 ];
@@ -2801,8 +2801,8 @@ function BreadcrumbsPlayground({ version }: { version: string }) {
 
 const COLLAPSIBLE_CONTROLS = {
   variant: control.enum(["ghost-neutral", "solid-neutral"], { default: "ghost-neutral" }),
-  caret: control.enum(["down", "right"], { default: "down" }),
   caretPosition: control.enum(["end", "start"], { default: "end", label: "Caret position" }),
+  caret: control.enum(["auto", "down", "right"], { default: "auto" }),
   disabled: control.boolean(),
 };
 
@@ -2812,7 +2812,7 @@ function CollapsiblePlayground({ version }: { version: string }) {
       { disabled: p.disabled || undefined },
       {
         variant: p.variant === "ghost-neutral" ? undefined : p.variant,
-        caret: p.caret === "down" ? undefined : p.caret,
+        caret: p.caret === "auto" ? undefined : p.caret,
         caretPosition: p.caretPosition === "end" ? undefined : p.caretPosition,
       },
     );

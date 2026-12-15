@@ -58,12 +58,12 @@ entries:
         traitType: variant
         id: caret
         name: Caret
-        description: On Collapsible.Trigger, which way the caret points while closed.
+        description: On Collapsible.Trigger, which way the caret points while closed. By default it follows the caret position, down at the end and right at the start.
         values:
           - id: down
-            description: The default. Flips to point up while open.
+            description: The default at the end. Flips to point up while open.
           - id: right
-            description: Turns a quarter to point down while open, like a tree or a list of sections.
+            description: The default at the start. Turns a quarter to point down while open, like a tree or a list of sections.
       - kind: enum
         traitType: variant
         id: caretPosition
@@ -145,7 +145,7 @@ entries:
           - level: should
             refines:
               - to: collapsible#one-caret-style
-            statement: "Set the caret on Collapsible.Trigger: `caret=\"right\" caretPosition=\"start\"` for a section heading. Leave both off in a form."
+            statement: "Pass `caretPosition=\"start\"` on Collapsible.Trigger for a section heading; the caret points right on its own. Leave both off in a form, and set `caret` only to break the default."
           - level: should
             statement: "Lay out the panel's content with its `className`, like `className=\"flex flex-col gap-4\"`. Pass `defaultOpen` on Collapsible.Root to start it open."
     uses:

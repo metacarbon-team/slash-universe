@@ -52,7 +52,10 @@ export type CollapsibleTriggerProps = Omit<Base.Trigger.Props, "className" | "ch
   children: ReactNode;
   /** ghost-neutral, the default, for a section in a panel or a form; solid-neutral where it needs an edge. */
   variant?: "ghost-neutral" | "solid-neutral";
-  /** Which way the caret points while closed. Down by default, flipping up open; right turns down open. */
+  /**
+   * Which way the caret points while closed: down flips up open, right turns down open. By default it follows
+   * caretPosition: down at the end, right at the start.
+   */
   caret?: "down" | "right";
   /** Where the caret sits: at the end, the default, or at the start, before the label. */
   caretPosition?: "end" | "start";
@@ -60,7 +63,7 @@ export type CollapsibleTriggerProps = Omit<Base.Trigger.Props, "className" | "ch
 };
 
 /** A full-width button: the label, and a caret at the end that turns down while the section is open. */
-function Trigger({ children, variant = "ghost-neutral", caret = "down", caretPosition = "end", className, ...props }: CollapsibleTriggerProps) {
+function Trigger({ children, variant = "ghost-neutral", caretPosition = "end", caret = caretPosition === "start" ? "right" : "down", className, ...props }: CollapsibleTriggerProps) {
   const s = collapsibleStyles({ caret, caretPosition });
   const Caret = caret === "right" ? CaretRight : CaretDown;
   const mark = <Caret aria-hidden className={s.caret()} />;
