@@ -427,7 +427,21 @@ const DRAWER: Canvas[] = [
   { id: "full", title: "Full", description: "A flow over the whole window, 64px down from the top, like sending money. The close button sits in its header.", minHeight: 480, items: [{ caption: "full", tree: drawer("full", "Send money") }] },
 ];
 
-const dialog = (p: { size?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; title: string }) =>
+// A card as the preview column shows it: what the form makes, as it'll look.
+const cardPreview = () =>
+  h(
+    "div",
+    { className: "flex flex-1 flex-col items-center justify-center gap-3" },
+    h(
+      "div",
+      { className: "flex w-full flex-col justify-between rounded-xl bg-neutral-boldest-default p-4 text-button-cta-default shadow-lg", style: { aspectRatio: "1.586" } },
+      h("span", { className: "typography-body-semibold" }, "Marketing ads"),
+      h("span", { className: "typography-body-medium tabular-nums" }, "•• 4242"),
+    ),
+    h("span", { className: "typography-caption-regular text-neutral-subtle-default" }, "Virtual card · Maya Chen"),
+  );
+
+const dialog = (p: { size?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; preview?: boolean; title: string }) =>
   h(
     "Dialog.Root",
     p.alert ? { alert: true } : null,
@@ -452,6 +466,7 @@ const dialog = (p: { size?: string; color?: string; dividers?: boolean; alert?: 
           ? h("Button", { variant: "solid-danger", onClick: wait(800) }, "Delete card")
           : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
       ),
+      p.preview ? h("Dialog.Preview", null, cardPreview()) : null,
     ),
   );
 
@@ -465,6 +480,7 @@ function popupProps(p: { size?: string; color?: string; dividers?: boolean }) {
 
 const DIALOG: Canvas[] = [
   { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
+  { id: "preview", title: "Two columns", description: "A Dialog.Preview beside the form shows what it makes. The header moves into the frame, over both columns.", minHeight: 480, items: [{ caption: "md · preview", tree: dialog({ body: true, preview: true, title: "New card" }) }] },
   { id: "confirm", title: "Danger", description: "An alert dialog at 352px in a red frame, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 360, items: [{ caption: "alert · danger · sm", tree: dialog({ alert: true, color: "danger", size: "sm", title: "Delete this card?" }) }] },
 ];
 
@@ -2689,11 +2705,12 @@ const DIALOG_CONTROLS = {
   dividers: control.boolean({ default: true }),
   alert: control.boolean(),
   body: control.boolean({ default: true, label: "Dialog.Body" }),
+  preview: control.boolean({ label: "Dialog.Preview" }),
   title: control.text("Rename card", { label: "Title" }),
 };
 
 function DialogPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; color: string; dividers: boolean; alert: boolean; body: boolean; title: string }) => dialog(p);
+  const tree = (p: { size: string; color: string; dividers: boolean; alert: boolean; body: boolean; preview: boolean; title: string }) => dialog(p);
   return (
     <Playground fullBleed title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p, { expanded }) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} fill={expanded} />}

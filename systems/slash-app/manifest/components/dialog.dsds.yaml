@@ -21,7 +21,8 @@ entries:
           look follows Slash's simple modal: a white card in a gradient frame, 4px where Slash's is 8px, neutral or danger, its widths 352,
           512 and 800px; the footer's buttons are medium where Slash's are large; with no body, the header's rule stands
           alone; Slash's header can hold breadcrumbs, this one a title and a description; an alert dialog has no close
-          button. Slash's two-column modal, with a form beside a preview, isn't here yet.
+          button. Slash's two-column modal is Dialog.Preview, part of Dialog rather than a component of its own, so its
+          root, trigger, alert, color and dividers stay the same.
     sourceFiles:
       - platform: react
         file: ../../src/components/dialog.tsx
@@ -64,6 +65,11 @@ entries:
         description: On Dialog.Popup, on by default. The rules under the header and over the footer; off for a short dialog whose parts read apart without them. Off, the header, body and footer sit 16px apart.
       - kind: boolean
         traitType: variant
+        id: preview
+        name: Preview
+        description: Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 360px preview of what it makes sits beside it; 800, 960 or 1024px wide in all.
+      - kind: boolean
+        traitType: variant
         id: body
         name: Body
         description: Dialog.Body, between the header and the footer. A confirmation can leave it out and say it all in the description.
@@ -94,6 +100,7 @@ entries:
               - { label: Body, example: form }
               - { label: Without a body, example: confirm }
               - { label: Dividers, example: form }
+              - { label: Preview, example: preview }
           - label: States
             items:
               - { label: Open, example: form }
@@ -122,6 +129,8 @@ entries:
             definition: "Dialog.Body: the fields, 20px padding. Scrolls when the dialog is taller than the window."
           - term: footer
             definition: "Dialog.Footer: medium buttons 12px apart, the main one last; with more than one, the first, like Cancel, sits at the start. Dialog.Close wraps one that closes."
+          - term: preview
+            definition: "Dialog.Preview: a 360px column on the frame beside the card, 16px from it, for a preview of what the form makes. With it, the header sits in the frame over both columns, without a rule."
           - term: close button
             definition: "A medium ghost Icon button with an X, on the title's line at the end, pulled in so the header keeps its height. Not on an alert dialog."
       - kind: guidelines

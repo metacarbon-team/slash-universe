@@ -26,7 +26,7 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Dialog as Base } from "@base-ui/react/dialog";
 import { X } from "@phosphor-icons/react";
-import { createContext, useContext, useRef, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, useRef, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { tv, type VariantProps } from "../lib/tv";
 import { IconButton } from "./icon-button";
 
@@ -56,6 +56,12 @@ export const dialogStyles = tv({
     // Straight after the header, with no body between, the header's rule is enough.
     footer:
       "flex shrink-0 items-center justify-end gap-3 border-t border-neutral-normal-default px-5 py-4 group-data-[dividers=false]/dialog:border-t-0 group-data-[dividers=false]/dialog:pt-0 group-data-[dividers=false]/dialog:[[data-dialog-header]+&]:pt-4 [&>:first-child:not(:only-child)]:me-auto [[data-dialog-header]+&]:border-t-0",
+    // With a Dialog.Preview: the header sits in the frame over both columns, the card holds the
+    // form and footer, and the preview is a 360px column on the frame beside it.
+    columns: "flex min-h-0 flex-1",
+    // In the frame the card's edge parts it from the body, so it keeps its padding without dividers too.
+    framedHeader: "border-b-0 px-4 group-data-[dividers=false]/dialog:pb-4",
+    preview: "flex w-90 shrink-0 flex-col overflow-y-auto ps-4 pe-2 pb-3",
   },
   variants: {
     size: {
@@ -63,15 +69,24 @@ export const dialogStyles = tv({
       md: { popup: "w-128" },
       lg: { popup: "w-200" },
     },
+    // Two columns are wider: the preview adds 376px or so to the card.
+    previewed: { true: {} },
     color: {
       default: { popup: "bg-[linear-gradient(to_bottom,var(--background-color-neutral-subtle-default),var(--background-color-neutral-muted-default))]" },
       danger: { popup: "bg-[linear-gradient(to_bottom,var(--background-color-danger-subtle-default),var(--background-color-danger-prominent-default))]" },
     },
   },
+  compoundVariants: [
+    { previewed: true, size: "sm", class: { popup: "w-200" } },
+    { previewed: true, size: "md", class: { popup: "w-240" } },
+    { previewed: true, size: "lg", class: { popup: "w-256" } },
+  ],
   defaultVariants: { size: "md", color: "default" },
 });
 
 const AlertContext = createContext(false);
+// Whether the header sits in the frame, over a card and a preview.
+const FramedContext = createContext(false);
 
 export type DialogRootProps = ComponentProps<typeof Base.Root> & {
   /** Confirms something that can't be undone: role="alertdialog", no close button, and a click outside doesn't close it. */
@@ -98,7 +113,7 @@ export type DialogPopupProps = {
   dividers?: boolean;
   /** Danger tints its frame red, for something that can't be undone; its main button is solid-danger. */
   color?: NonNullable<VariantProps<typeof dialogStyles>["color"]>;
-  /** Dialog.Header, then Dialog.Body if there's more to say, then Dialog.Footer. */
+  /** Dialog.Header, then Dialog.Body if there's more to say, then Dialog.Footer; and Dialog.Preview for two columns. */
   children: ReactNode;
   /** Focuses the dialog itself by default, so the close button's tooltip doesn't open with it; pass a field's ref to focus it instead. */
   initialFocus?: ComponentProps<typeof Base.Popup>["initialFocus"];
@@ -109,13 +124,28 @@ export type DialogPopupProps = {
 function Popup({ size, color, dividers = true, children, initialFocus, className }: DialogPopupProps) {
   const s = dialogStyles({ size, color });
   const popup = useRef<HTMLDivElement>(null);
+  // A Dialog.Preview among the parts makes two columns: the header comes out of the card.
+  const parts = Children.toArray(children);
+  const preview = parts.find((part) => isValidElement(part) && part.type === Preview);
+  const header = preview ? parts.find((part) => isValidElement(part) && part.type === Header) : undefined;
+  const rest = preview ? parts.filter((part) => part !== preview && part !== header) : parts;
   return (
     <Base.Portal>
       {/* data-overlay: a page showing this in a frame can cover the window while it's open. */}
       <Base.Backdrop data-overlay="" className={s.backdrop()} />
       <Base.Viewport className={s.viewport()}>
-        <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} data-dividers={dividers} className={s.popup({ className })}>
-          <div className={s.card()}>{children}</div>
+        <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} data-dividers={dividers} className={dialogStyles({ size, color, previewed: Boolean(preview) }).popup({ className })}>
+          {preview ? (
+            <FramedContext.Provider value={true}>
+              {header}
+              <div className={s.columns()}>
+                <div className={s.card()}>{rest}</div>
+                {preview}
+              </div>
+            </FramedContext.Provider>
+          ) : (
+            <div className={s.card()}>{children}</div>
+          )}
         </Base.Popup>
       </Base.Viewport>
     </Base.Portal>
@@ -125,9 +155,10 @@ function Popup({ size, color, dividers = true, children, initialFocus, className
 /** The title, a description under it, and the close button at the end; an alert has no close button. */
 function Header({ className, children }: { className?: string; children: ReactNode }) {
   const alert = useContext(AlertContext);
+  const framed = useContext(FramedContext);
   const s = dialogStyles();
   return (
-    <div data-dialog-header="" className={s.header({ className })}>
+    <div data-dialog-header="" className={s.header({ className: [framed && s.framedHeader(), className] })}>
       <div className={s.heading()}>{children}</div>
       {alert ? null : <Base.Close render={<IconButton icon={X} label="Close" size="md" tooltipSide="left" className={s.close()} />} />}
     </div>
@@ -154,10 +185,15 @@ function Footer({ className, children }: { className?: string; children: ReactNo
   return <div className={dialogStyles().footer({ className })}>{children}</div>;
 }
 
+/** The second column: a preview of what the form makes, like a card or a document, on the frame beside the card. 360px. */
+function Preview({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={dialogStyles().preview({ className })}>{children}</div>;
+}
+
 /** Closes the dialog. Pass the control as its child: `<Dialog.Close><Button>Cancel</Button></Dialog.Close>`. */
 function Close({ children }: { children: ReactElement }) {
   return <Base.Close render={children} />;
 }
 
 /** The centered modal, as compound parts. */
-export const Dialog = { Root, Trigger, Popup, Header, Title, Description, Body, Footer, Close };
+export const Dialog = { Root, Trigger, Popup, Header, Title, Description, Body, Footer, Preview, Close };
