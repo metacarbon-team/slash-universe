@@ -30,6 +30,9 @@ export const fieldStyles = tv({
       "disabled:cursor-not-allowed",
     ],
     slot: "flex shrink-0 items-center gap-1.5 text-neutral-subtle-default [&_svg]:size-icons-md",
+    // A leading icon, for what the field holds, like a person or an account. The frame comes in closer on
+    // its left, so the icon, not the padding, sets the edge.
+    icon: "flex shrink-0 items-center text-neutral-normal-default [&_svg]:size-icons-md",
     label: "flex items-baseline gap-0.5 typography-caption-regular text-neutral-normal-default",
     required: "text-danger-normal-default",
     caption: "typography-caption-regular text-neutral-normal-default",
@@ -62,9 +65,9 @@ export const fieldStyles = tv({
       },
     },
     size: {
-      lg: { frame: "h-10" },
-      md: { frame: "h-8 px-2.5" },
-      sm: { frame: "h-6 gap-1 rounded-sm px-2 typography-button-small [&_svg]:size-icons-sm" },
+      lg: { frame: "h-10 has-data-[slot=field-icon]:ps-2.5" },
+      md: { frame: "h-8 px-2.5 has-data-[slot=field-icon]:ps-2" },
+      sm: { frame: "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 [&_svg]:size-icons-sm" },
     },
     // Read only: it looks like a field but takes no input.
     readOnly: { true: { frame: "pointer-events-none shadow-none" } },

@@ -47,8 +47,7 @@ export const comboboxStyles = tv({
     // An option's icon, label and detail in a row.
     rich: "flex min-w-0 items-center gap-2",
     label: "min-w-0 flex-1 truncate",
-    // The picked option's icon before the text, and its detail after it.
-    lead: "-me-0.5 flex shrink-0 items-center",
+    // The picked option's detail after the text.
     trail: "ms-2 flex shrink-0 items-center",
     indicator: listIndicator,
     group: "group/combobox-group",
@@ -212,7 +211,7 @@ function Field({ placeholder, icon, className, "aria-label": ariaLabel }: Combob
               const option = value == null ? undefined : ctx.options.get(value);
               const Icon = option?.icon ?? icon;
               return Icon ? (
-                <span className={cn(f.slot(), s.lead())}>
+                <span data-slot="field-icon" className={f.icon()}>
                   <OptionIcon icon={Icon} />
                 </span>
               ) : null;

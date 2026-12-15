@@ -667,7 +667,7 @@ const COMBOBOX_ICONS: Canvas = {
   items: [
     { caption: "picked", width: 320, tree: comboField("Cardholder", NEW_CARD_HOLDERS, { defaultValue: "maya", placeholder: "Pick a person", icon: "User" }) },
     { caption: "empty", width: 320, tree: comboField("Card group", CARD_GROUPS, { placeholder: "No group", icon: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) }) },
-    { caption: "detail", width: 320, tree: comboField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary", placeholder: "Pick an account" }) },
+    { caption: "detail", width: 420, tree: comboField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary", placeholder: "Pick an account" }) },
   ],
 };
 
