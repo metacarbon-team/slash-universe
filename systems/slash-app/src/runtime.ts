@@ -67,7 +67,7 @@ export { Avatar, avatarBadgeStyles, avatarGroupStyles, avatarStyles, type Avatar
 export { CRYPTO_ICON_NAMES, CryptoIcon, cryptoIconStyles, type CryptoIconName, type CryptoIconProps } from "./components/crypto-icon";
 export { ProgressBar, progressBarStyles, type ProgressBarRootProps, type ProgressBarValueProps } from "./components/progress-bar";
 export { ProgressCircle, progressCircleStyles, type ProgressCircleProps } from "./components/progress-circle";
-export { DescriptionList, descriptionListStyles, type DescriptionListCopyProps, type DescriptionListRootProps } from "./components/description-list";
+export { DescriptionList, descriptionListStyles, type DescriptionListActionProps, type DescriptionListMoreProps, type DescriptionListRootProps, type DescriptionListSectionProps, type DescriptionListValueProps } from "./components/description-list";
 export { EntityIcon, entityIconStyles, type EntityIconProps } from "./components/entity-icon";
 
 // ---- Icons ------------------------------------------------------------------------

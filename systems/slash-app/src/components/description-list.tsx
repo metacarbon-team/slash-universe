@@ -2,38 +2,91 @@
 
 // Description list: a record's details as label-value pairs, like a transaction's in its panel.
 // Side by side, the labels in a column as wide as the widest; or stacked, each label above its value.
-// A value holds text, a badge or a link; DescriptionList.Copy after it copies an id or a number.
+// A label and its value share a text baseline, whatever the value holds. Values wrap, or truncate one by
+// one; a value can have an icon, and once one does, every value keeps the icon's space so the text lines up.
+// Sections group items under a title, More hides the rest behind Show more, a Slot is a whole row of
+// anything, and an Action makes a value one clickable area that copies it or does something.
 //
-//   <DescriptionList.Root dividers>
+//   <DescriptionList.Root align="end" dividers>
 //     <DescriptionList.Item>
 //       <DescriptionList.Label>Status</DescriptionList.Label>
 //       <DescriptionList.Value><Badge color="success">Settled</Badge></DescriptionList.Value>
 //     </DescriptionList.Item>
 //     <DescriptionList.Item>
 //       <DescriptionList.Label>Transaction ID</DescriptionList.Label>
-//       <DescriptionList.Value>txn_8KQ2M4<DescriptionList.Copy value="txn_8KQ2M4" /></DescriptionList.Value>
+//       <DescriptionList.Value>
+//         <DescriptionList.Action copy="txn_8KQ2M4" label="Copy transaction ID">txn_8KQ2M4</DescriptionList.Action>
+//       </DescriptionList.Value>
 //     </DescriptionList.Item>
+//     <DescriptionList.Section title="Card">…</DescriptionList.Section>
+//     <DescriptionList.More>…</DescriptionList.More>
 //   </DescriptionList.Root>
 
-import { Check, Copy as CopyIcon } from "@phosphor-icons/react";
-import { createContext, useContext, useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { CaretDown, CaretRight, Check, Copy as CopyIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import {
+  createContext,
+  isValidElement,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { focusRing } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
-import { IconButton } from "./icon-button";
+
+// The first item of a list or section has nothing above it, the last nothing below it nor a divider.
+const edges = [
+  "[&>[data-slot=description-list-item]:first-child]:pt-0",
+  "[&>[data-slot=description-list-item]:last-child]:pb-0",
+  "[&>[data-slot=description-list-item]:last-child]:border-b-0",
+];
 
 export const descriptionListStyles = tv({
   slots: {
-    root: "w-full min-w-0",
-    item: "min-w-0 first:pt-0 last:pb-0",
-    // A row's label and value are at least 24px tall, centered in it, so a line of text, a badge and a
-    // copy button line up; a value that wraps grows down, and its label stays at the top.
-    label: "flex min-h-6 min-w-0 items-center typography-body-regular text-neutral-normal-default",
-    value: "flex min-h-6 min-w-0 flex-wrap items-center gap-x-1 typography-body-medium wrap-anywhere text-neutral-prominent-default",
+    root: ["group/dl w-full min-w-0", ...edges, "[&>[data-slot=description-list-section]:first-child]:pt-0"],
+    item: "min-w-0 py-2.5",
+    // Label and value line up by their first line's baseline, so a badge, an icon or a hover fill never
+    // moves one against the other.
+    label: "min-w-0 typography-body-regular text-neutral-normal-default",
+    value: "flex min-w-0 items-baseline gap-2 typography-body-medium text-neutral-prominent-default",
+    // A 20px slot as tall as a line, the icon centred in it: a zero-width space gives it the text's baseline.
+    icon: "relative w-5 shrink-0",
+    iconArt: "absolute inset-0 flex items-center justify-center text-neutral-subtle-default [&>svg]:size-4",
+    content: "min-w-0",
+    section: ["min-w-0 pt-6", ...edges, "[&>[data-slot=description-list-item]:nth-child(2)]:pt-1.5"],
+    sectionTitle: "pb-1 typography-body-semibold text-neutral-prominent-default",
+    more: "min-w-0",
+    moreContent: ["min-w-0", ...edges.slice(1)],
+    moreToggle: [
+      "inline-flex items-center gap-1 rounded-xs typography-body-medium text-neutral-normal-default hover:text-neutral-normal-hover",
+      "cursor-pointer",
+      focusRing,
+    ],
+    slot: "min-w-0",
   },
   variants: {
     layout: {
-      // Labels in a column as wide as the widest; values take the rest.
-      row: { root: "grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4", item: "col-span-2 grid grid-cols-subgrid items-start py-2" },
-      stacked: { root: "flex flex-col", item: "flex flex-col gap-0.5 py-2" },
+      // Labels in a column as wide as the widest; values take the rest. Sections, More and Slots span both.
+      row: {
+        root: "grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4",
+        item: "col-span-2 grid grid-cols-subgrid items-baseline",
+        section: "col-span-2 grid grid-cols-subgrid",
+        sectionTitle: "col-span-2",
+        more: "col-span-2 grid grid-cols-subgrid",
+        moreContent: "col-span-2 grid grid-cols-subgrid",
+        slot: "col-span-2",
+      },
+      stacked: {
+        root: "flex flex-col",
+        item: "flex flex-col gap-0.5",
+        section: "flex flex-col",
+        more: "flex flex-col",
+        moreContent: "flex flex-col",
+      },
     },
     align: {
       start: {},
@@ -41,16 +94,21 @@ export const descriptionListStyles = tv({
       end: {},
     },
     dividers: {
-      true: { item: "border-b border-neutral-subtle-default py-3 last:border-b-0" },
+      true: { item: "border-b border-neutral-subtle-default py-3" },
+    },
+    truncate: {
+      true: { content: "truncate has-[[data-slot=description-list-action]]:overflow-visible" },
+      false: { content: "wrap-anywhere" },
     },
   },
-  compoundVariants: [{ layout: "row", align: "end", class: { value: "justify-end text-right" } }],
-  defaultVariants: { layout: "row", align: "start", dividers: false },
+  compoundVariants: [{ layout: "row", align: "end", class: { value: "justify-end text-right", moreToggle: "col-start-2 justify-self-end" } }],
+  defaultVariants: { layout: "row", align: "start", dividers: false, truncate: false },
 });
 
-type DescriptionListVariants = VariantProps<typeof descriptionListStyles>;
+type DescriptionListVariants = Omit<VariantProps<typeof descriptionListStyles>, "truncate">;
 
 const DescriptionListContext = createContext<DescriptionListVariants>({});
+const ValueContext = createContext<{ truncate: boolean }>({ truncate: false });
 
 export type DescriptionListRootProps = ComponentPropsWithoutRef<"dl"> & DescriptionListVariants;
 
@@ -65,7 +123,7 @@ function Root({ layout, align, dividers, className, ...props }: DescriptionListR
 
 /** One pair: a Label, then its Value. */
 function Item({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  return <div className={descriptionListStyles(useContext(DescriptionListContext)).item({ className })} {...props} />;
+  return <div data-slot="description-list-item" className={descriptionListStyles(useContext(DescriptionListContext)).item({ className })} {...props} />;
 }
 
 /** What the value is, in sentence case: "Transaction ID". */
@@ -73,27 +131,142 @@ function Label({ className, ...props }: ComponentPropsWithoutRef<"dt">) {
   return <dt className={descriptionListStyles(useContext(DescriptionListContext)).label({ className })} {...props} />;
 }
 
-/** The value: text, a badge, a link, an avatar and a name, and a copy button after it. */
-function Value({ className, ...props }: ComponentPropsWithoutRef<"dd">) {
-  return <dd className={descriptionListStyles(useContext(DescriptionListContext)).value({ className })} {...props} />;
+export type DescriptionListValueProps = ComponentPropsWithoutRef<"dd"> & {
+  /** A Phosphor icon by its component, or a 20px picture like an xs Avatar or Entity icon, before the text. */
+  icon?: PhosphorIcon | ReactNode;
+  /** One line, cut with an ellipsis, instead of wrapping. The full text shows on hover when it's plain text. */
+  truncate?: boolean;
+};
+
+/** The value: text, a badge, a link, an avatar and a name, or an Action. Wraps unless it truncates. */
+function Value({ icon, truncate = false, className, children, ...props }: DescriptionListValueProps) {
+  const ctx = useContext(DescriptionListContext);
+  const s = descriptionListStyles({ ...ctx, truncate });
+  const art = icon == null ? null : isValidElement(icon) ? icon : typeof icon === "function" || typeof icon === "object" ? <IconOf icon={icon as PhosphorIcon} /> : icon;
+  // Side by side with values at the start, values line up by their start, so each keeps the space of other
+  // rows' icons. Values at the end, or under their label, don't.
+  const reserve = ctx.layout !== "stacked" && ctx.align !== "end";
+  return (
+    <dd className={s.value({ className })} {...props}>
+      {art ? (
+        <span data-slot="description-list-icon" className={s.icon()}>
+          {"​"}
+          <span className={s.iconArt()}>{art}</span>
+        </span>
+      ) : reserve ? (
+        <span aria-hidden className={s.icon({ className: "hidden group-has-[[data-slot=description-list-icon]]/dl:block" })}>
+          {"​"}
+        </span>
+      ) : null}
+      <span className={s.content()} title={truncate && typeof children === "string" ? children : undefined}>
+        <ValueContext.Provider value={{ truncate }}>{children}</ValueContext.Provider>
+      </span>
+    </dd>
+  );
 }
 
-export type DescriptionListCopyProps = {
-  /** The text it copies, like the id the value shows. */
-  value: string;
-  /** Its name, for screen readers and its tooltip. "Copy" by default; say what, like "Copy transaction ID". */
-  label?: string;
+function IconOf({ icon: Shown }: { icon: PhosphorIcon }) {
+  return <Shown aria-hidden />;
+}
+
+export type DescriptionListSectionProps = ComponentPropsWithoutRef<"div"> & {
+  /** What the items under it are about: "Card details". */
+  title: ReactNode;
+};
+
+/** A group of items under a title, in the same list, so the label column stays one width. */
+function Section({ title, className, children, ...props }: DescriptionListSectionProps) {
+  const s = descriptionListStyles(useContext(DescriptionListContext));
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} data-slot="description-list-section" className={s.section({ className })} {...props}>
+      <div id={id} className={s.sectionTitle()}>
+        {title}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export type DescriptionListMoreProps = {
+  /** The items, or sections, hidden until Show more. */
+  children: ReactNode;
+  /** The button while they're hidden. "Show more" by default; say how many, like "Show 4 more". */
+  showLabel?: string;
+  /** The button once they show. "Show less" by default. */
+  hideLabel?: string;
+  /** Shown from the start. */
+  defaultOpen?: boolean;
   className?: string;
 };
 
-/** A small copy button, after a value's text. It shows a check for a moment once it has copied. */
-function Copy({ value, label = "Copy", className }: DescriptionListCopyProps) {
+/** The rest of the list, behind a Show more button at its end. Last in the root. */
+function More({ children, showLabel = "Show more", hideLabel = "Show less", defaultOpen = false, className }: DescriptionListMoreProps) {
+  const s = descriptionListStyles(useContext(DescriptionListContext));
+  const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
+  return (
+    <div data-slot="description-list-more" className={s.more({ className })}>
+      <div id={id} hidden={!open} className={s.moreContent()}>
+        {children}
+      </div>
+      <div className="col-span-2 grid grid-cols-subgrid pt-3">
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className={s.moreToggle({ className: "w-fit" })}>
+          {open ? hideLabel : showLabel}
+          <CaretDown aria-hidden className={`size-4 transition-transform duration-100 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** A whole row of anything, like a balance card or a chart, with the list's spacing and dividers. */
+function Slot({ className, children, ...props }: ComponentPropsWithoutRef<"div">) {
+  const s = descriptionListStyles(useContext(DescriptionListContext));
+  return (
+    <div data-slot="description-list-item" className={s.item({ className: "block" })} {...props}>
+      <dd className={s.slot({ className })}>{children}</dd>
+    </div>
+  );
+}
+
+export type DescriptionListActionProps = Omit<ComponentPropsWithoutRef<"button">, "children"> & {
+  children: ReactNode;
+  /** Text to copy on click, like the id the value shows. Shows a copy icon, then a check for 1.5s. */
+  copy?: string;
+  /** For screen readers, after the value: "Copy transaction ID", or what a click does, like "Open card". */
+  label?: string;
+  /** The icon at the end. A copy icon when it copies; a caret otherwise; null for none. */
+  icon?: PhosphorIcon | null;
+};
+
+const actionStyles = tv({
+  slots: {
+    // A fill 6px around the value, pulled back with negative margins so nothing moves.
+    root: [
+      "relative -mx-1.5 -my-0.5 inline-flex max-w-[calc(100%+0.75rem)] cursor-pointer items-baseline gap-1.5 rounded-sm px-1.5 py-0.5 text-start align-baseline",
+      "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover active:bg-interactive-neutral-prominent-hover",
+      "group/action",
+      focusRing,
+    ],
+    text: "min-w-0",
+    icon: "size-4 shrink-0 self-center text-neutral-subtle-default group-hover/action:text-neutral-normal-default",
+  },
+  variants: { truncate: { true: { text: "truncate" }, false: { text: "wrap-anywhere" } } },
+});
+
+/** The value as one button: a fill on hover, a copy icon or a caret at its end. Copies, or runs onClick. */
+function Action({ copy, label, icon, onClick, className, children, type = "button", ...props }: DescriptionListActionProps) {
+  const { truncate } = useContext(ValueContext);
+  const s = actionStyles({ truncate });
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const copy = async () => {
+  const click = async (event: MouseEvent<HTMLButtonElement>) => {
+    onClick?.(event);
+    if (copy == null || event.defaultPrevented) return;
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(copy);
     } catch {
       // A frame without clipboard access still shows the check: the value is on screen to select.
     }
@@ -101,8 +274,17 @@ function Copy({ value, label = "Copy", className }: DescriptionListCopyProps) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 1500);
   };
-  // Not the promise itself: Button would spin while it runs.
-  return <IconButton icon={copied ? Check : CopyIcon} label={copied ? "Copied" : label} size="sm" onClick={() => void copy()} className={className} />;
+  const Shown = icon === null ? null : copied ? Check : (icon ?? (copy != null ? CopyIcon : CaretRight));
+  return (
+    <button type={type} data-slot="description-list-action" onClick={(e) => void click(e)} className={s.root({ className })} {...props}>
+      <span className={s.text()}>{children}</span>
+      {label ?? (copy != null ? "Copy" : null) ? <span className="sr-only">, {label ?? "Copy"}</span> : null}
+      {Shown ? <Shown aria-hidden className={s.icon()} /> : null}
+      <span className="sr-only" aria-live="polite">
+        {copied ? "Copied" : ""}
+      </span>
+    </button>
+  );
 }
 
-export const DescriptionList = { Root, Item, Label, Value, Copy };
+export const DescriptionList = { Root, Item, Label, Value, Section, More, Slot, Action };

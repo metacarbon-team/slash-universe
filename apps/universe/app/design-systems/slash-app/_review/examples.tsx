@@ -1775,14 +1775,17 @@ const PROGRESS_CIRCLE: Canvas[] = [
 ];
 
 const detail = (label: string, ...value: Tree[]) => h("DescriptionList.Item", null, h("DescriptionList.Label", null, label), h("DescriptionList.Value", null, ...value));
+const detailWith = (label: string, valueProps: Record<string, PropValue>, ...value: Tree[]) =>
+  h("DescriptionList.Item", null, h("DescriptionList.Label", null, label), h("DescriptionList.Value", valueProps, ...value));
+const copyAction = (value: string, label: string) => h("DescriptionList.Action", { copy: value, label }, value);
 const transactionDetails = (rootProps: Record<string, PropValue> | null) =>
   h(
     "DescriptionList.Root",
     rootProps,
     detail("Status", h("Badge", { color: "success" }, "Settled")),
-    detail("Transaction ID", "txn_8KQ2M4XR", h("DescriptionList.Copy", { value: "txn_8KQ2M4XR", label: "Copy transaction ID" })),
-    detail("Card", h("Button", { variant: "link-accent" }, "Operations card ••4821")),
-    detail("Merchant", "Figma"),
+    detail("Transaction ID", copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
+    detailWith("Card", { icon: icon("CreditCard") }, h("DescriptionList.Action", { label: "Open card" }, "Operations ••4821")),
+    detailWith("Merchant", { icon: icon("Storefront") }, "Figma"),
     detail("Amount", "$14,250.00"),
   );
 const vendorDetails = (rootProps: Record<string, PropValue> | null) =>
@@ -1791,14 +1794,27 @@ const vendorDetails = (rootProps: Record<string, PropValue> | null) =>
     rootProps,
     detail("Vendor", "Northwind Office Supply"),
     detail("Remit to", "1200 Harbor Blvd, Suite 400, Oakland, CA 94607"),
-    detail("Routing number", "021000021", h("DescriptionList.Copy", { value: "021000021", label: "Copy routing number" })),
+    detail("Routing number", copyAction("021000021", "Copy routing number")),
   );
+const cardDetails = h(
+  "DescriptionList.Section",
+  { title: "Card details" },
+  detailWith("Card", { icon: icon("CreditCard") }, "Operations ••4821"),
+  detail("Cardholder", "Maya Chen"),
+  detail("Spend limit", "$20,000.00 a month"),
+);
+const balanceCard = h(
+  "div",
+  { className: "flex items-baseline justify-between rounded-lg border border-neutral-subtle-default bg-neutral-subtle-default px-3 py-2.5" },
+  h("span", { className: "typography-body-regular text-neutral-normal-default" }, "Available balance"),
+  h("span", { className: "typography-title-semibold text-neutral-prominent-default" }, "$248,310.52"),
+);
 
 const DESCRIPTION_LIST: Canvas[] = [
   {
     id: "in-a-panel",
     title: "In a panel",
-    description: "Side by side, values at the end, with dividers, like a transaction's panel. A status badge, a link to the card and a copy button line up with their labels.",
+    description: "Side by side, values at the end, with dividers, like a transaction's panel. A badge, an icon and an action share their label's baseline.",
     items: [{ width: 380, tree: transactionDetails({ align: "end", dividers: true }) }],
   },
   {
@@ -1811,9 +1827,75 @@ const DESCRIPTION_LIST: Canvas[] = [
     ],
   },
   {
+    id: "icons",
+    title: "Icons",
+    description: "Once any value has an icon, every value keeps its space, so the text lines up down the list.",
+    items: [
+      { caption: "row", width: 360, tree: transactionDetails({ dividers: true }) },
+      { caption: "stacked", width: 260, tree: transactionDetails({ layout: "stacked" }) },
+    ],
+  },
+  {
+    id: "actions",
+    title: "Actions",
+    description: "The whole value is one button: a fill on hover that moves nothing, and an icon at its end. It copies, or does something, like open the card.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "DescriptionList.Root",
+          { align: "end", dividers: true },
+          detail("Transaction ID", copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
+          detail("Account number", copyAction("8273 6451 0093", "Copy account number")),
+          detail("Submitted by", h("DescriptionList.Action", { label: "Open Maya Chen" }, "Maya Chen")),
+        ),
+      },
+    ],
+  },
+  {
+    id: "sections",
+    title: "Sections",
+    description: "Items under a title in the same list: the label column stays one width across sections.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "DescriptionList.Root",
+          { align: "end", dividers: true },
+          h("DescriptionList.Section", { title: "Main details" }, detail("Status", h("Badge", { color: "success" }, "Settled")), detail("Merchant", "Figma"), detail("Amount", "$14,250.00")),
+          cardDetails,
+        ),
+      },
+    ],
+  },
+  {
+    id: "more",
+    title: "Show more",
+    description: "The first few items, then the rest behind a button at the end.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "DescriptionList.Root",
+          { align: "end", dividers: true },
+          detail("Status", h("Badge", { color: "success" }, "Settled")),
+          detail("Merchant", "Figma"),
+          detail("Amount", "$14,250.00"),
+          h(
+            "DescriptionList.More",
+            { showLabel: "Show 3 more" },
+            detail("Category", "Software"),
+            detail("Posted", "Dec 14, 2026"),
+            detail("Transaction ID", copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
+          ),
+        ),
+      },
+    ],
+  },
+  {
     id: "wrapping",
-    title: "Wrapping",
-    description: "A long value wraps, anywhere if it must, and its label stays at the top.",
+    title: "Wrap or truncate",
+    description: "Values wrap by default, anywhere if they must, and the label stays on the first line. Any one can truncate instead; its full text shows on hover.",
     items: [
       {
         width: 300,
@@ -1821,7 +1903,25 @@ const DESCRIPTION_LIST: Canvas[] = [
           "DescriptionList.Root",
           { dividers: true },
           detail("Memo", "Team offsite in Lisbon: flights, hotel and two dinners for the design team"),
-          detail("Reference", "ACH-2026-12-14-0000918273645"),
+          detailWith("Reference", { truncate: true }, "ACH-2026-12-14-0000918273645-NORTHWIND"),
+          detailWith("Receipt", { truncate: true }, h("DescriptionList.Action", { label: "Open receipt" }, "northwind-office-supply-invoice-2291.pdf")),
+        ),
+      },
+    ],
+  },
+  {
+    id: "slot",
+    title: "A row of anything",
+    description: "A slot takes the whole row, like a balance card, with the list's spacing and dividers around it.",
+    items: [
+      {
+        width: 380,
+        tree: h(
+          "DescriptionList.Root",
+          { align: "end", dividers: true },
+          h("DescriptionList.Slot", null, balanceCard),
+          detail("Account", "Operating ••0093"),
+          detail("Routing number", copyAction("021000021", "Copy routing number")),
         ),
       },
     ],
@@ -3087,14 +3187,39 @@ const DESCRIPTION_LIST_CONTROLS = {
   layout: control.enum(["row", "stacked"], { default: "row" }),
   align: control.enum(["start", "end"], { default: "end" }),
   dividers: control.boolean({ default: true }),
+  icons: control.boolean({ default: true, label: "Icons" }),
+  sections: control.boolean({ label: "Sections" }),
+  more: control.boolean({ label: "Show more" }),
+  truncate: control.boolean({ label: "Truncate the memo" }),
+  slot: control.boolean({ label: "Slot row" }),
 };
 
 function DescriptionListPlayground({ version }: { version: string }) {
-  const tree = (p: { layout: string; align: string; dividers: boolean }) =>
-    transactionDetails({ layout: p.layout === "row" ? undefined : p.layout, align: p.align === "start" ? undefined : p.align, dividers: p.dividers || undefined });
+  type P = { layout: string; align: string; dividers: boolean; icons: boolean; sections: boolean; more: boolean; truncate: boolean; slot: boolean };
+  const tree = (p: P) => {
+    const withIcon = (name: string) => (p.icons ? { icon: icon(name) } : {});
+    const main = [
+      p.slot ? h("DescriptionList.Slot", null, balanceCard) : null,
+      detail("Status", h("Badge", { color: "success" }, "Settled")),
+      detail("Transaction ID", copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
+      detailWith("Merchant", withIcon("Storefront"), "Figma"),
+      detailWith("Memo", p.truncate ? { truncate: true } : {}, "Team offsite in Lisbon: flights, hotel and two dinners"),
+    ];
+    const card = [
+      detailWith("Card", withIcon("CreditCard"), h("DescriptionList.Action", { label: "Open card" }, "Operations ••4821")),
+      detail("Cardholder", "Maya Chen"),
+    ];
+    const body = p.sections
+      ? [h("DescriptionList.Section", { title: "Main details" }, ...main), h("DescriptionList.Section", { title: "Card details" }, ...card)]
+      : [...main, ...card];
+    const rootProps = { layout: p.layout === "row" ? undefined : p.layout, align: p.align === "start" ? undefined : p.align, dividers: p.dividers || undefined };
+    return p.more
+      ? h("DescriptionList.Root", rootProps, body[0], h("DescriptionList.More", null, ...body.slice(1)))
+      : h("DescriptionList.Root", rootProps, ...body);
+  };
   return (
     <Playground title="Description list" controls={DESCRIPTION_LIST_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Description list playground" items={[{ tree: tree(p), width: 380 }]} />}
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Description list playground" items={[{ tree: tree(p), width: 380 }]} minHeight={420} />}
     </Playground>
   );
 }

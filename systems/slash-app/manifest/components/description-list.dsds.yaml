@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: description-list
     name: Description list
-    description: A record's details as label-value pairs, like a transaction's in its panel. Side by side or stacked; a value holds text, a badge or a link, and can have a copy button.
+    description: A record's details as label-value pairs, like a transaction's in its panel. Side by side or stacked, in sections, with the rest behind Show more; a value wraps or truncates, can have an icon, and can be an action that copies it or does something.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -16,14 +16,13 @@ entries:
         author: generated
         note: >-
           Follows Slash's Description list in its UI kit, built from scratch, and the detail rows in Slash's transaction
-          panel. Drift: four parts, Root, Item, Label and Value, take children, in place of Slash's title, subtitle,
-          icon and slot parts and its Field shorthand; the label column is as wide as the widest label, and the equal
-          and fixed widths are left out; one size, body text, where Slash's has three, and its five row gaps are one,
-          8px, or 12px with dividers; labels are neutral normal, as in the transaction panel; every label and value
-          is at least 24px tall and centered in it, so text, badges and copy buttons line up, and a label stays at the
-          top of a value that wraps; long values wrap anywhere instead of overflowing; it's a real dl, with dt and dd;
-          DescriptionList.Copy is new as a part, a small copy button after the value, where the transaction panel
-          makes the value itself a button; clickable values and per-item sizes and directions are left out.
+          panel. Drift: parts that take children, Root, Item, Label, Value, Section, More, Slot and Action, in place of
+          Slash's title, subtitle, icon and slot parts and its Field shorthand; the label column is as wide as the
+          widest label, and the equal and fixed widths are left out; one size, body text, where Slash's has three, and
+          its five row gaps are one, 10px, or 12px with dividers; labels are neutral normal, as in the transaction
+          panel; a label and its value share their first line's baseline instead of centring; once one value has an
+          icon, every value keeps its space, side by side with values at the start; Section, More and Action are new
+          as parts, Action following the transaction panel's clickable values; it's a real dl, with dt and dd.
     sourceFiles:
       - platform: react
         file: ../../src/components/description-list.tsx
@@ -56,27 +55,42 @@ entries:
         traitType: variant
         id: dividers
         name: Dividers
-        description: A subtle line between items, none after the last, and 12px above and below each instead of 8px.
+        description: A subtle line between items, none after the last in a list or section, and 12px above and below each instead of 10px.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: "`icon` on a Value: a Phosphor icon, or a 20px picture like an xs Avatar, in a 20px slot before the text, 8px from it. Side by side with values at the start, every value keeps that space once one has an icon, so the text lines up."
+      - kind: boolean
+        traitType: variant
+        id: truncate
+        name: Truncate
+        description: "`truncate` on a Value: one line, cut with an ellipsis, the full text on hover. Values wrap by default, anywhere if they must."
+      - kind: boolean
+        traitType: variant
+        id: action
+        name: Action
+        description: "DescriptionList.Action in a Value: the value as one button, with a fill on hover that moves nothing and an icon at its end. With `copy`, it copies and shows a check for 1.5s; otherwise it runs onClick, like opening a drawer, with a caret."
+      - kind: boolean
+        traitType: variant
+        id: section
+        name: Section
+        description: DescriptionList.Section, items under a title in the same list, so the label column stays one width. 24px above it, none above the first.
+      - kind: boolean
+        traitType: variant
+        id: more
+        name: Show more
+        description: DescriptionList.More, last in the list, hides the items in it behind a Show more button at the end, which turns to Show less.
+      - kind: boolean
+        traitType: variant
+        id: slot
+        name: Slot
+        description: DescriptionList.Slot, a whole row of anything, like a balance card, with the list's spacing and dividers.
       - kind: boolean
         traitType: variant
         id: badgeValue
         name: Badge value
-        description: A Badge as the value, like a status. It lines up with the label.
-      - kind: boolean
-        traitType: variant
-        id: linkValue
-        name: Link value
-        description: A link as the value, like the card a transaction was on.
-      - kind: boolean
-        traitType: variant
-        id: copy
-        name: Copy
-        description: DescriptionList.Copy after the value, a small copy button that shows a check for a moment once it has copied.
-      - kind: boolean
-        traitType: state
-        id: wrapping
-        name: Wrapping
-        description: A long value wraps, anywhere if it must; its label stays at the top.
+        description: A Badge as the value, like a status, on its label's baseline.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -93,19 +107,30 @@ entries:
           - label: Values
             items:
               - { label: Badge value, example: in-a-panel }
-              - { label: Link value, example: in-a-panel }
-              - { label: Copy, example: in-a-panel }
-              - { label: Wrapping, example: wrapping }
+              - { label: Icon, example: icons }
+              - { label: Action, example: actions }
+              - { label: Wrap, example: wrapping }
+              - { label: Truncate, example: wrapping }
+          - label: Structure
+            items:
+              - { label: Section, example: sections }
+              - { label: Show more, example: more }
+              - { label: Slot, example: slot }
           - label: Options
             items:
               - { label: Dividers, example: in-a-panel }
+          - label: States
+            items:
+              - { label: Action hovered, example: actions }
+              - { label: Copied, example: actions }
+              - { label: Shown more, example: more }
           - label: Keyboard
             items:
-              - { label: Tab to a copy button or a link, example: in-a-panel }
-              - { label: Enter or Space copies, example: in-a-panel }
+              - { label: Tab to an action or the Show more button, example: actions }
+              - { label: "Enter or Space copies, or runs the action", example: actions }
           - label: Errors
             items:
-              - { label: "Copying where the clipboard is blocked still shows the check; the value stays on screen to select", example: in-a-panel }
+              - { label: "Copying where the clipboard is blocked still shows the check; the value stays on screen to select", example: actions }
       - kind: definitions
         context: anatomy
         for: all
@@ -114,13 +139,19 @@ entries:
           - term: root
             definition: "DescriptionList.Root: a `dl`. Side by side, a grid of two columns, the labels' as wide as the widest, 16px apart; stacked, a column."
           - term: item
-            definition: "DescriptionList.Item: one pair, 8px above and below, none above the first or below the last. With dividers, 12px and a `border-neutral-subtle-default` line under it, except the last."
+            definition: "DescriptionList.Item: one pair, 10px above and below, none above the first or below the last. With dividers, 12px and a `border-neutral-subtle-default` line under it, except the last. Label and value share their first line's baseline."
           - term: label
-            definition: "DescriptionList.Label: a `dt`, body regular, `text-neutral-normal-default`, at least 24px tall."
+            definition: "DescriptionList.Label: a `dt`, body regular, `text-neutral-normal-default`."
           - term: value
-            definition: "DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`, at least 24px tall; its pieces 4px apart."
-          - term: copy
-            definition: "DescriptionList.Copy: a small ghost Icon button, 24px, with a copy icon, then a check for 1.5s."
+            definition: "DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`; an icon slot, 20px wide and a line tall, 8px before the text, its icon 16px in `text-neutral-subtle-default`."
+          - term: action
+            definition: "DescriptionList.Action: a button over the value, 6px of `bg-interactive-neutral-normal-hover` around it on hover, 6px corners, pulled back with negative margins; a 16px copy icon, check or caret at its end, `text-neutral-subtle-default`."
+          - term: section
+            definition: "DescriptionList.Section: a group, its title in body semibold, prominent, 4px above its first item."
+          - term: more
+            definition: "DescriptionList.More: the hidden items, then a body medium button in neutral normal with a caret that turns over, 12px under the list, under the values when they're at the end."
+          - term: slot
+            definition: "DescriptionList.Slot: a row the full width, with the item's spacing and divider."
       - kind: guidelines
         for: all
         title: How to use
@@ -133,9 +164,13 @@ entries:
           - level: should
             statement: Use row, with values at the end and dividers, in a record's panel; stacked where the space is narrow or values are long, like an address.
           - level: should
-            statement: Add a copy button to values people paste elsewhere, like ids, account and routing numbers.
+            statement: Make a value an action that copies when people paste it elsewhere, like ids, account and routing numbers; and one that opens what it names, like a card or a person.
           - level: should
-            statement: Show a status as a Badge, and what a value points at, like a card, as a link.
+            statement: Truncate values people recognize by their start, like a file name or a reference; let the rest wrap.
+          - level: should
+            statement: Group a long record into sections, and put what people rarely need behind Show more.
+          - level: should
+            statement: Show a status as a Badge.
           - level: should-not
             statement: Leave a value empty. Write None, or a dash, in `text-neutral-subtle-default`.
       - kind: guidelines
@@ -145,16 +180,20 @@ entries:
           - level: must
             refines:
               - to: description-list#details
-            statement: "Write `<DescriptionList.Root>` with one `<DescriptionList.Item>` per pair, each holding a `<DescriptionList.Label>` and a `<DescriptionList.Value>`. Nothing else goes directly in the root."
+            statement: "Write `<DescriptionList.Root>` with one `<DescriptionList.Item>` per pair, each holding a `<DescriptionList.Label>` and a `<DescriptionList.Value>`. Only Items, Sections, Slots and one More, last, go directly in the root."
           - level: should
-            statement: "In a panel, write `<DescriptionList.Root align=\"end\" dividers>`. Put `<DescriptionList.Copy value={id} label=\"Copy transaction ID\" />` inside the value, after its text."
+            statement: "In a panel, write `<DescriptionList.Root align=\"end\" dividers>`. To copy, write `<DescriptionList.Action copy={id} label=\"Copy transaction ID\">{id}</DescriptionList.Action>` as the value; to open something, `<DescriptionList.Action label=\"Open card\" onClick={open}>`."
           - level: should
-            statement: "Put a `<Badge>` or a `<Button variant=\"link-accent\">` straight in the value; it lines up with the label on its own."
+            statement: "Give a Value `icon={CreditCard}` for an icon, and `truncate` to keep it to one line."
+          - level: should
+            statement: "Write `<DescriptionList.Section title=\"Card details\">` around its items, `<DescriptionList.More showLabel=\"Show 3 more\">` around the hidden ones, and `<DescriptionList.Slot>` around anything that takes a whole row."
     uses:
       - to: badge
-      - to: icon-button
       - to: color.border.neutral.subtle.default
       - to: color.content.neutral.normal.default
       - to: color.content.neutral.prominent.default
+      - to: color.content.neutral.subtle.default
+      - to: color.bg.interactive.neutral.normal.hover
       - to: typography.body.regular
       - to: typography.body.medium
+      - to: typography.body.semibold

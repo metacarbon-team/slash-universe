@@ -75,7 +75,8 @@ feedback    Alert.Root (color neutral · info · success · warning · danger; l
             thing; size xs 20 · sm 24 · md 32 · lg 40 · xl 48 · 2xl 56; color only for a state) /
             Avatar.Group (size, max: overlaps, then +N)
             DescriptionList.Root (layout row · stacked; align start · end; dividers) / Item / Label /
-            Value / Copy (value, label); in a panel align="end" dividers; a Badge or link goes in a Value
+            Value (icon, truncate) / Action (copy or onClick, label) / Section (title) / More (showLabel), last /
+            Slot, a whole row of anything; in a panel align="end" dividers; a Badge goes in a Value
             EntityIcon (type card · card-group · account; variant virtual black gold silver partner for
             cards; state active paused · active disabled · selected unselected; size sm md lg; aria-hidden
             beside the name)

@@ -100,6 +100,13 @@
         "text": "The medium size has 6px corners, and the extra small size's initials are 10px, so they clear its edges."
       },
       {
+        "bump": "major",
+        "names": [
+          "Description list"
+        ],
+        "text": "label and value share a baseline; Value takes icon, with every value keeping its space, and truncate; Action makes a value one button that copies or runs onClick, in place of DescriptionList.Copy, which is removed; Section, More and Slot are new parts."
+      },
+      {
         "bump": "minor",
         "names": [
           "Combobox"
