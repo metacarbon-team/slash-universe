@@ -54,6 +54,7 @@ export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSect
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Counter, counterStyles, type CounterProps } from "./components/counter";
+export { Truncate, truncateStyles, type TruncateProps } from "./components/truncate";
 export { RadioGroup, radioGroupStyles, type RadioGroupItemProps, type RadioGroupRootProps } from "./components/radio-group";
 export { SegmentedControl, segmentedControlStyles, type SegmentedControlItemProps, type SegmentedControlRootProps, type SegmentedControlSize } from "./components/segmented-control";
 export { Switch, switchStyles, type SwitchControlProps, type SwitchRootProps, type SwitchSize } from "./components/switch";

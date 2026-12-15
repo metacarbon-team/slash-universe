@@ -1938,6 +1938,49 @@ const DESCRIPTION_LIST: Canvas[] = [
   },
 ];
 
+const text = (child: Tree) => h("div", { className: "typography-body-medium text-neutral-prominent-default" }, child);
+const FILE = "northwind-office-supply-invoice-2291-december.pdf";
+const TRUNCATE: Canvas[] = [
+  {
+    id: "positions",
+    title: "Positions",
+    description: "Cut at the end for text read from the start, the middle for a file name, the start for text known by its end. Each fills the width it has; hover for the full text.",
+    items: [
+      { caption: "end", width: 220, tree: text(h("Truncate", null, FILE)) },
+      { caption: "middle", width: 220, tree: text(h("Truncate", { position: "middle" }, FILE)) },
+      { caption: "start", width: 220, tree: text(h("Truncate", { position: "start" }, FILE)) },
+      { caption: "fits", width: 220, tree: text(h("Truncate", { position: "middle" }, "invoice-2291.pdf")) },
+    ],
+  },
+  {
+    id: "kept",
+    title: "Kept characters",
+    description: "Characters at either side that always show, the rest filling the width; or, with fill off, only them, whatever the width.",
+    items: [
+      { caption: "keepEnd 4", width: 140, tree: text(h("Truncate", { keepEnd: 4 }, "Operations and travel card ••4821")) },
+      { caption: "keepStart 4 · keepEnd 4", width: 110, tree: text(h("Truncate", { keepStart: 4, keepEnd: 4 }, "txn_8KQ2M4XR7TW9")) },
+      { caption: "fill off", width: 140, tree: text(h("Truncate", { keepStart: 6, keepEnd: 4, fill: false }, "txn_8KQ2M4XR7TW9")) },
+    ],
+  },
+  {
+    id: "in-a-description-list",
+    title: "In a description list",
+    description: "A Truncate in a value: the label column stays put, and the value cuts where it reads best.",
+    items: [
+      {
+        width: 320,
+        tree: h(
+          "DescriptionList.Root",
+          { dividers: true },
+          detail("Receipt", h("Truncate", { position: "middle" }, FILE)),
+          detail("Card", h("Truncate", { keepEnd: 4 }, "Operations and travel card ••4821")),
+          detail("Transaction ID", h("DescriptionList.Action", { copy: "txn_8KQ2M4XR7TW9", label: "Copy transaction ID" }, h("Truncate", { keepStart: 6, keepEnd: 4, fill: false }, "txn_8KQ2M4XR7TW9"))),
+        ),
+      },
+    ],
+  },
+];
+
 const CARD_ARTS = ["virtual", "black", "gold", "silver", "partner"] as const;
 const named = (picture: Tree, name: string) =>
   h("span", { className: "typography-body-medium text-neutral-prominent-default", style: { display: "inline-flex", alignItems: "center", gap: 8 } }, picture, name);
@@ -2295,6 +2338,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "progress-bar": PROGRESS_BAR,
   "progress-circle": PROGRESS_CIRCLE,
   "description-list": DESCRIPTION_LIST,
+  truncate: TRUNCATE,
   "entity-icon": ENTITY_ICON,
   "page-header": PAGE_HEADER,
   "table-toolbar": TABLE_TOOLBAR,
@@ -3195,7 +3239,7 @@ function ProgressBarPlayground({ version }: { version: string }) {
 
 const DESCRIPTION_LIST_CONTROLS = {
   layout: control.enum(["row", "stacked"], { default: "row" }),
-  align: control.enum(["start", "end"], { default: "end" }),
+  align: control.enum(["start", "end"], { default: "start" }),
   dividers: control.boolean({ default: true }),
   icons: control.boolean({ label: "Icons" }),
   sections: control.boolean({ label: "Sections" }),
@@ -3230,6 +3274,31 @@ function DescriptionListPlayground({ version }: { version: string }) {
   return (
     <Playground title="Description list" controls={DESCRIPTION_LIST_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Description list playground" items={[{ tree: tree(p), width: 380 }]} minHeight={420} />}
+    </Playground>
+  );
+}
+
+const TRUNCATE_CONTROLS = {
+  text: control.text(FILE, { label: "Text" }),
+  position: control.enum(["end", "middle", "start"], { default: "end" }),
+  keepStart: control.enum(["0", "4", "6"], { default: "0", label: "Keep start" }),
+  keepEnd: control.enum(["0", "4", "8"], { default: "0", label: "Keep end" }),
+  fill: control.boolean({ default: true, label: "Fill" }),
+  width: control.enum(["120", "200", "320"], { default: "200", label: "Width" }),
+};
+
+function TruncatePlayground({ version }: { version: string }) {
+  type P = { text: string; position: string; keepStart: string; keepEnd: string; fill: boolean; width: string };
+  const tree = (p: P) =>
+    h("Truncate", {
+      position: p.position === "end" ? undefined : p.position,
+      keepStart: p.keepStart === "0" ? undefined : Number(p.keepStart),
+      keepEnd: p.keepEnd === "0" ? undefined : Number(p.keepEnd),
+      fill: p.fill ? undefined : false,
+    }, p.text);
+  return (
+    <Playground title="Truncate" controls={TRUNCATE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Truncate playground" items={[{ tree: text(tree(p)), width: Number(p.width) }]} />}
     </Playground>
   );
 }
@@ -3348,6 +3417,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   avatar: AvatarPlayground,
   "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,
+  truncate: TruncatePlayground,
   "entity-icon": EntityIconPlayground,
   "page-header": PageHeaderPlayground,
   "table-toolbar": TableToolbarPlayground,

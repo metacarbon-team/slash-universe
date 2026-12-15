@@ -316,6 +316,15 @@
       {
         "bump": "patch",
         "names": [
+          "Description list",
+          "Icons",
+          "Typography"
+        ],
+        "text": "a value's icon takes the value's color, and an Action's hover fill covers it too; Icons and Typography say an icon beside text takes the text's color."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Button group"
         ],
         "text": "In a full-width group, icon buttons keep their square."
@@ -474,6 +483,13 @@
           "Page header"
         ],
         "text": "The top of a page card, with the title in Slash's icon box, actions, stats, tabs and a toolbar."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Truncate"
+        ],
+        "text": "new. One line of text cut at its end, start or middle, with characters kept at either side, filling the width it has or not."
       },
       {
         "bump": "patch",

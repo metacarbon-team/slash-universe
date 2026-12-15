@@ -142,7 +142,7 @@ entries:
           - term: label
             definition: "DescriptionList.Label: a `dt`, body regular, `text-neutral-normal-default`."
           - term: value
-            definition: "DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`; an icon slot, 20px wide and a line tall, 8px before the text, its icon 16px in `text-neutral-subtle-default`."
+            definition: "DescriptionList.Value: a `dd`, body medium, `text-neutral-prominent-default`; an icon slot, 20px wide and a line tall, 8px before the text, its icon 16px in the value's color."
           - term: action
             definition: "DescriptionList.Action: a button over the value, 6px of `bg-interactive-neutral-normal-hover` around it on hover, 6px corners, pulled back with negative margins; a 16px copy icon, check or caret at its end, `text-neutral-subtle-default`."
           - term: section

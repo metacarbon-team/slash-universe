@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: truncate
+    name: Truncate
+    description: One line of text cut to fit, at its end, its start or its middle, with characters at either side that always show, like a card's last 4. For a description list value, a table cell or a title.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: >-
+          New: Slash's UI kit truncates with CSS at the end only. It fills the width it has and follows it as it
+          changes, in a resizing panel or column: the end and start cuts in CSS, the middle by measuring the space
+          and keeping as many whole characters at each side as fit, with one ellipsis.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/truncate.tsx
+    imports:
+      - platform: react
+        code: import { Truncate } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: position
+        name: Position
+        description: Where the cut goes once the text doesn't fit.
+        values:
+          - id: end
+            description: The default. For text people read from the start, like a memo or a name.
+          - id: middle
+            description: For text people know by both ends, like a file name and its extension.
+          - id: start
+            description: For text people know by its end, like a long path or a reference's last digits.
+      - kind: boolean
+        traitType: variant
+        id: keepStart
+        name: Keep start
+        description: "`keepStart={n}`: the first n characters always show, like an id's prefix; the rest fills the width."
+      - kind: boolean
+        traitType: variant
+        id: keepEnd
+        name: Keep end
+        description: "`keepEnd={n}`: the last n characters always show, like a card's last 4; the rest fills the width."
+      - kind: boolean
+        traitType: variant
+        id: fill
+        name: Fill
+        description: "On by default: the text between the kept characters fills the width. With `fill={false}`, only the kept characters show, an ellipsis between them, whatever the width, like txn_8K…M4XR."
+      - kind: boolean
+        traitType: state
+        id: cut
+        name: Cut
+        description: The text doesn't fit and is cut; the full text shows on hover.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Position
+            items:
+              - { label: end, example: positions }
+              - { label: middle, example: positions }
+              - { label: start, example: positions }
+          - label: Kept characters
+            items:
+              - { label: Keep start, example: kept }
+              - { label: Keep end, example: kept }
+              - { label: Fill, example: kept }
+          - label: States
+            items:
+              - { label: Fits, example: positions }
+              - { label: Cut, example: positions }
+          - label: Keyboard
+            items:
+              - { label: None; it isn't interactive, none: true }
+          - label: Errors
+            items:
+              - { label: "Kept characters longer than the text show the text whole", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "An inline span on the text's baseline, as wide as its text and never wider than its box. It takes the text style and color around it."
+          - term: kept
+            definition: "The characters kept at either side, which never shrink."
+          - term: cut
+            definition: "The part that gives way, with an ellipsis where it's cut: at its end, at its start, or in its middle, whole characters on each side."
+          - term: full text
+            definition: "On hover as the title, and for screen readers in place of what shows."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: fit-one-line
+            level: should
+            statement: Truncate text that must stay on one line, like a table cell, a title in a bar or a value in a narrow panel. Let the rest wrap.
+          - level: should
+            statement: Pick the cut by how people know the text. The end for most text; the middle for file names; the start, or keep the end, for numbers people know by their last digits.
+          - level: should
+            statement: Keep the characters people check, like a card's last 4 or an id's prefix, so a cut value still says which it is.
+          - level: should
+            statement: Turn fill off only for an id or address whose length doesn't help, and offer the full text another way, like a copy action.
+          - level: must-not
+            statement: Truncate a sentence people need to read whole, like an error or a warning.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: truncate#fit-one-line
+            statement: "Write `<Truncate>{text}</Truncate>` with plain text, and give it a box with a width: a Description list value, a table cell, or a flex child with `min-w-0`."
+          - level: should
+            statement: "Write `position=\"middle\"` for a file name, `keepEnd={4}` for a card or account, and `keepStart={6} keepEnd={4} fill={false}` for an id shown short."
+          - level: should
+            statement: "In a Description list value, use `truncate` on the Value for an end cut; put a `<Truncate>` in the Value for any other."
+    uses:
+      - to: description-list
+      - to: table

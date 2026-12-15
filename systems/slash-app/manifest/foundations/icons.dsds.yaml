@@ -45,8 +45,9 @@ entries:
             statement: Use fill only for a selected or active state, like the current item in a sidebar or a toggled filter, or for a status mark, like the check in an approved badge.
           - level: should
             statement: Size icons at 16px beside body text and in buttons, inputs and nav items, 14px in small buttons and menu items, and 20px in large buttons.
-          - level: should
-            statement: Let an icon take the color of the text beside it. Color it on its own only when it carries a state, like a warning.
+          - id: text-color
+            level: should
+            statement: Give an icon the color of the text beside it, like a value's icon in a description list or an item's in a menu. Color it on its own only when it carries a state, like a warning, or when it's a quiet affordance after the text, like a copy icon.
           - level: must
             statement: Give an icon-only control an accessible name.
             tags:

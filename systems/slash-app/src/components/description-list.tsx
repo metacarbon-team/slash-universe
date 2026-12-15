@@ -52,10 +52,13 @@ export const descriptionListStyles = tv({
     // Label and value line up by their first line's baseline, so a badge, an icon or a hover fill never
     // moves one against the other.
     label: "min-w-0 typography-body-regular text-neutral-normal-default",
-    value: "flex min-w-0 items-baseline gap-2 typography-body-medium text-neutral-prominent-default",
+    value: "flex min-w-0 items-baseline typography-body-medium text-neutral-prominent-default",
+    // The icon and the text together; an Action's hover fill is drawn around all of it.
+    box: "relative isolate flex min-w-0 items-baseline gap-2",
     // A 20px slot as tall as a line, the icon centred in it: a zero-width space gives it the text's baseline.
-    icon: "relative w-5 shrink-0",
-    iconArt: "absolute inset-0 flex items-center justify-center text-neutral-subtle-default [&>svg]:size-4",
+    icon: "pointer-events-none relative w-5 shrink-0",
+    // The icon takes the value's color, like any icon beside text.
+    iconArt: "absolute inset-0 flex items-center justify-center [&>svg]:size-4",
     content: "min-w-0",
     section: ["min-w-0 pt-6", ...edges, "[&>[data-slot=description-list-item]:nth-child(2)]:pt-1.5"],
     sectionTitle: "pb-1 typography-body-semibold text-neutral-prominent-default",
@@ -144,14 +147,16 @@ function Value({ icon, truncate = false, className, children, ...props }: Descri
   const art = icon == null ? null : isValidElement(icon) ? icon : typeof icon === "function" || typeof icon === "object" ? <IconOf icon={icon as PhosphorIcon} /> : icon;
   return (
     <dd className={s.value({ className })} {...props}>
-      {art ? (
-        <span data-slot="description-list-icon" className={s.icon()}>
-          {"​"}
-          <span className={s.iconArt()}>{art}</span>
+      <span className={s.box()}>
+        {art ? (
+          <span data-slot="description-list-icon" className={s.icon()}>
+            {"​"}
+            <span className={s.iconArt()}>{art}</span>
+          </span>
+        ) : null}
+        <span className={s.content()} title={truncate && typeof children === "string" ? children : undefined}>
+          <ValueContext.Provider value={{ truncate }}>{children}</ValueContext.Provider>
         </span>
-      ) : null}
-      <span className={s.content()} title={truncate && typeof children === "string" ? children : undefined}>
-        <ValueContext.Provider value={{ truncate }}>{children}</ValueContext.Provider>
       </span>
     </dd>
   );
@@ -234,12 +239,13 @@ export type DescriptionListActionProps = Omit<ComponentPropsWithoutRef<"button">
 
 const actionStyles = tv({
   slots: {
-    // A fill 6px around the value, pulled back with negative margins so nothing moves.
+    // The fill is drawn 6px around the whole value, its icon too, behind it, so nothing moves; the icon lets
+    // clicks through to it, so the icon is part of the button.
     root: [
-      "relative -mx-1.5 -my-0.5 inline-flex max-w-[calc(100%+0.75rem)] cursor-pointer items-baseline gap-1.5 rounded-sm px-1.5 py-0.5 text-start align-baseline",
-      "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover active:bg-interactive-neutral-prominent-hover",
-      "group/action",
-      focusRing,
+      "group/action inline-flex max-w-full cursor-pointer items-baseline gap-1.5 text-start align-baseline outline-none",
+      "before:absolute before:-inset-x-1.5 before:-inset-y-0.5 before:-z-10 before:rounded-sm before:transition-colors before:duration-100 before:ease-out",
+      "hover:before:bg-interactive-neutral-normal-hover active:before:bg-interactive-neutral-prominent-hover",
+      "focus-visible:before:outline-2 focus-visible:before:outline-offset-1 focus-visible:before:outline-focus",
     ],
     text: "min-w-0",
     icon: "size-4 shrink-0 self-center text-neutral-subtle-default group-hover/action:text-neutral-normal-default",

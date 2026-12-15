@@ -71,6 +71,10 @@ entries:
             statement: Put amounts and figures that line up in a column in a number style, so digits align.
           - level: should
             statement: Write labels and headings in sentence case. Only the uppercase styles are uppercase, and they do it themselves.
+          - level: should
+            refines:
+              - to: icons#text-color
+            statement: Give an icon beside text the text's color, so the two read as one.
       - kind: guidelines
         for: agent
         title: Tailwind
