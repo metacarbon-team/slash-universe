@@ -66,9 +66,10 @@ export const comboboxStyles = tv({
   },
   compoundVariants: [
     // Picks sit as far in from the left as from the top and bottom.
-    { multiple: true, size: "lg", class: { frame: "min-h-10 py-1.5 pl-1.5" } },
-    { multiple: true, size: "md", class: { frame: "min-h-8 py-0.5 pl-1" } },
-    { multiple: true, size: "sm", class: { frame: "min-h-6 py-0 pl-0.5" } },
+    // Clear or the caret centers on the first row of picks, as tall as a pick.
+    { multiple: true, size: "lg", class: { frame: "min-h-10 py-1.5 pl-1.5", ends: "h-6" } },
+    { multiple: true, size: "md", class: { frame: "min-h-8 py-0.5 pl-1", ends: "h-5 mt-0.5" } },
+    { multiple: true, size: "sm", class: { frame: "min-h-6 py-0 pl-0.5", ends: "h-5 mt-0.5" } },
   ],
   defaultVariants: { size: "lg", multiple: false },
 });

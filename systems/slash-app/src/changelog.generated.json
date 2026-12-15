@@ -432,6 +432,13 @@
         "text": "a cleaner chip, its contact pads parted by hairlines."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Combobox"
+        ],
+        "text": "with multiple picks, clear or the caret centers on the first row of picks."
+      },
+      {
         "bump": "minor",
         "names": [
           "Checkbox"
