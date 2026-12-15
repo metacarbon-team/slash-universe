@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: counter
     name: Counter
-    description: How many things are there, after a label, like a tab's 3 or a sidebar item's count. Accent when they need the person, neutral when they don't.
+    description: How many things are there, after a label, like a tab's 3 or a sidebar item's count. Accent when they need the person, neutral when they don't, a status color for things in that state.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -16,7 +16,8 @@ entries:
         author: generated
         note: >-
           Follows Slash's counter in its UI kit and its tab counts, like the Action Center's, built from scratch.
-          Drift: it's its own component, where Slash's is a type of its Tag; its color is neutral or accent only.
+          Drift: it's its own component, where Slash's is a type of its Tag; its hover and disabled follow the control
+          it sits in, where Slash's kit draws them as states of the counter.
     sourceFiles:
       - platform: react
         file: ../../src/components/counter.tsx
@@ -35,6 +36,24 @@ entries:
             description: The default. A count to know, like a tab's completed items.
           - id: accent
             description: Slash's gold. Things that need the person, like requests to approve.
+          - id: success
+            description: Things that went through, like paid bills.
+          - id: warning
+            description: Things at risk, like cards near their limit.
+          - id: danger
+            description: Things that failed, like declined payments.
+          - id: info
+            description: Things in progress, like transfers on their way.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: While the control it sits in, like a tab, a link or a menu item, is hovered or focused from the keyboard, its border darkens; neutral and the prominent colors also take a step darker fill.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Faded fill, border and number, when the control it sits in is disabled, or with the disabled prop.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -44,6 +63,14 @@ entries:
             items:
               - { label: neutral, example: default }
               - { label: accent, example: default }
+              - { label: success, example: default }
+              - { label: warning, example: default }
+              - { label: danger, example: default }
+              - { label: info, example: default }
+          - label: States
+            items:
+              - { label: Hover, example: in-tabs }
+              - { label: Disabled, example: disabled }
           - label: Keyboard
             items:
               - { label: None, none: true }
@@ -66,6 +93,8 @@ entries:
             statement: Use accent only when the things counted need the person, like requests to approve. Neutral otherwise.
           - level: should
             statement: Put it right after the label it counts, in a tab, a sidebar item or a section's title.
+          - level: should
+            statement: Use a status color only when every thing counted is in that state, like 2 failed payments. A tab's mix of states stays neutral or accent.
           - level: should-not
             statement: Show a total of everything with it. Totals of a list are Aggregations.
       - kind: guidelines
@@ -76,6 +105,8 @@ entries:
             refines:
               - to: counter#accent-needs-you
             statement: "Write `<Counter color=\"accent\">3</Counter>` after the label, and `<Counter>12</Counter>` when nothing needs attention. Pass the number as its child."
+          - level: should
+            statement: "Let it follow the control it sits in: its hover and disabled come from a hovered or disabled tab, link or menu item. Pass `disabled` only when it stands beside something turned off that isn't its parent."
     uses:
       - to: typography.counter.default
       - to: radius.xs

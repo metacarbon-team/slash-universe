@@ -12,6 +12,11 @@
 /* dark: follows data-theme="dark" on any ancestor, not the OS setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* For a part that isn't a control, like a Counter: the control it sits in (a link, a button, a tab, a
+   menu item, an option) is hovered or focused from the keyboard, and isn't disabled; or it's disabled. */
+@custom-variant hover-in (:where(a, button, [role="tab"], [role="menuitem"], [role="option"]):is(:hover, :focus-visible):not(:disabled, [data-disabled], [aria-disabled="true"]) &:not([data-disabled]));
+@custom-variant disabled-in (:where(:disabled, [data-disabled], [aria-disabled="true"]) &);
+
 /* Slash's dotted gradient, behind a drawer's header and the sidebar: a 4px dot grid that fades into
    the subtle surface. The wash over the dots is white at 60% in light, 80% in dark. */
 :root {

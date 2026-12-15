@@ -18,6 +18,7 @@ const PLAYGROUNDS = new Set([
   "badge",
   "breadcrumbs",
   "button",
+  "counter",
   "button-group",
   "calendar",
   "checkbox",
@@ -50,7 +51,7 @@ const PLAYGROUNDS = new Set([
   "tooltip",
 ]);
 // Sidebar and App shell are whole frames, and Aggregations has nothing to switch: examples, no playground.
-const EXAMPLES = new Set([...PLAYGROUNDS, "app-shell", "sidebar", "counter", "progress-circle", "crypto-icon"]);
+const EXAMPLES = new Set([...PLAYGROUNDS, "app-shell", "sidebar", "progress-circle", "crypto-icon"]);
 
 /** The version the frames load: the one these entries are. */
 const VERSION = system.metadata?.version ?? "0.1.0";

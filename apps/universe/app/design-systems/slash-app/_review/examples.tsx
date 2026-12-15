@@ -138,18 +138,33 @@ const COUNTER: Canvas[] = [
   {
     id: "default",
     title: "Colors",
-    description: "Neutral for a count to know, accent for things that need the person.",
+    description: "Neutral for a count to know, accent for things that need the person, a status color for things all in that state. Its width follows the number.",
     items: [
       { caption: "neutral", tree: h("Counter", null, "12") },
       { caption: "accent", tree: h("Counter", { color: "accent" }, "3") },
+      { caption: "success", tree: h("Counter", { color: "success" }, "24") },
+      { caption: "warning", tree: h("Counter", { color: "warning" }, "5") },
+      { caption: "danger", tree: h("Counter", { color: "danger" }, "2") },
+      { caption: "info", tree: h("Counter", { color: "info" }, "7") },
       { caption: "wide", tree: h("Counter", { color: "accent" }, "128") },
     ],
   },
   {
     id: "in-tabs",
     title: "After a tab's label",
-    description: "Where counters live: after a label, accent where something waits on the person.",
+    description: "Where counters live: after a label, accent where something waits on the person. Hover a tab: its counter's border darkens.",
     items: [{ tree: h("Tabs.Root", { defaultValue: "action" }, h("Tabs.List", null, h("Tabs.Tab", { value: "action" }, "Action required", h("Counter", { color: "accent" }, "3")), h("Tabs.Tab", { value: "done" }, "Completed", h("Counter", null, "48")))) }],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "In a disabled tab it fades on its own; the disabled prop does the same beside something else that's off.",
+    items: [
+      { caption: "in a disabled tab", tree: h("Tabs.Root", { defaultValue: "action" }, h("Tabs.List", null, h("Tabs.Tab", { value: "action" }, "Action required", h("Counter", { color: "accent" }, "3")), h("Tabs.Tab", { value: "failed", disabled: true }, "Failed", h("Counter", { color: "danger" }, "2")))) },
+      { caption: "neutral", tree: h("Counter", { disabled: true }, "12") },
+      { caption: "accent", tree: h("Counter", { color: "accent", disabled: true }, "3") },
+      { caption: "info", tree: h("Counter", { color: "info", disabled: true }, "7") },
+    ],
   },
 ];
 
@@ -2799,6 +2814,27 @@ function BreadcrumbsPlayground({ version }: { version: string }) {
   );
 }
 
+const COUNTER_CONTROLS = {
+  children: control.text("3", { label: "Number" }),
+  color: control.enum(["neutral", "accent", "success", "warning", "danger", "info"], { default: "accent", as: "select" }),
+  inTab: control.boolean({ default: true, label: "In a tab" }),
+  disabled: control.boolean(),
+};
+
+function CounterPlayground({ version }: { version: string }) {
+  const tree = (p: { children: string; color: string; inTab: boolean; disabled: boolean }) => {
+    const counter = h("Counter", { color: p.color === "neutral" ? undefined : p.color }, p.children);
+    return p.inTab
+      ? h("Tabs.Root", { defaultValue: "action" }, h("Tabs.List", null, h("Tabs.Tab", { value: "action", disabled: p.disabled || undefined }, "Action required", counter)))
+      : h("Counter", { color: p.color === "neutral" ? undefined : p.color, disabled: p.disabled || undefined }, p.children);
+  };
+  return (
+    <Playground title="Counter" controls={COUNTER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Counter playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
 const COLLAPSIBLE_CONTROLS = {
   variant: control.enum(["ghost-neutral", "solid-neutral"], { default: "ghost-neutral" }),
   caretPosition: control.enum(["end", "start"], { default: "end", label: "Caret position" }),
@@ -3164,6 +3200,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   alert: AlertPlayground,
   "empty-state": EmptyStatePlayground,
   breadcrumbs: BreadcrumbsPlayground,
+  counter: CounterPlayground,
   collapsible: CollapsiblePlayground,
   "button-group": ButtonGroupPlayground,
   calendar: CalendarPlayground,

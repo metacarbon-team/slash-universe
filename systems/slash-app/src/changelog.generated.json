@@ -288,6 +288,13 @@
       {
         "bump": "minor",
         "names": [
+          "Counter"
+        ],
+        "text": "Success, warning, danger and info colors; hover and disabled follow the control it sits in."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Empty state"
         ],
         "text": "What a list, table or panel shows when there's nothing in it, with an icon, a title, a description and actions, and a table variant."
@@ -410,6 +417,13 @@
           "Menu"
         ],
         "text": "Checkbox.Box is the box for looking only; Menu's checkbox items draw it instead of a box of their own."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Date picker"
+        ],
+        "text": "The date's parts are in body text, without tabular figures."
       },
       {
         "bump": "patch",
