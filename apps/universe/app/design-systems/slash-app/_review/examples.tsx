@@ -288,6 +288,16 @@ const INPUT: Canvas[] = [
     items: [{ caption: "button", width: 260, tree: field("Account number", h("Input.Field", { defaultValue: "8829 1047 3365", readOnly: true, button: h("Input.Button", { icon: icon("Copy"), "aria-label": "Copy" }) })) }],
   },
   {
+    id: "ghost",
+    title: "Ghost",
+    description: "No edge, fill or shadow, so its container is the frame: a filter pill's search popover is one field. Open the pill to see it.",
+    minHeight: 200,
+    items: [
+      { caption: "in a popover", width: 288, tree: h("FilterPill.Search", { label: "Merchant", placeholder: "Search merchants" }) },
+      { caption: "ghost", width: 288, tree: h("Input.Field", { variant: "ghost", iconLeft: icon("MagnifyingGlass"), placeholder: "Search", "aria-label": "Search" }) },
+    ],
+  },
+  {
     id: "counter",
     title: "Counter",
     description: "A Counter after the text, like the balance of the account a transfer draws from.",

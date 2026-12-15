@@ -373,6 +373,13 @@
       {
         "bump": "minor",
         "names": [
+          "Input"
+        ],
+        "text": "a ghost variant, no edge, fill or shadow, for a field whose container is its frame. Filter pill: the search popover is one ghost field."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Collapsible"
         ],
         "text": "The caret can point right, and sit before the label."

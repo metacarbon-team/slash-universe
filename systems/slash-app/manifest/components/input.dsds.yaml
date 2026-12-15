@@ -26,6 +26,16 @@ entries:
         code: import { Input } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: Whether the field draws its own frame.
+        values:
+          - id: default
+            description: An edge, a fill and a small shadow. Every field in a form.
+          - id: ghost
+            description: No edge, fill or shadow, for a field whose container is its frame, like the search popover of a filter pill.
       - kind: boolean
         traitType: variant
         id: affixes
@@ -134,6 +144,10 @@ entries:
               - { label: Right icon, example: icon }
               - { label: Shortcut, example: shortcut }
               - { label: Button, example: buttons }
+          - label: Variants
+            items:
+              - { label: default, example: states }
+              - { label: ghost, example: ghost }
           - label: Validation states
             items:
               - { label: default }

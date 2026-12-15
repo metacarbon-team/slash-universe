@@ -101,10 +101,21 @@ export const fieldStyles = tv({
         ],
       },
     },
+    // Ghost: no edge, fill or shadow, for a field whose container is the frame, like a search popover.
+    variant: {
+      default: {},
+      ghost: {
+        frame: [
+          "border-transparent bg-transparent shadow-none hover:bg-transparent",
+          "hover:not-focus-within:border-transparent focus-within:border-transparent data-[popup-open]:border-transparent",
+          "has-[:disabled]:border-transparent has-[:disabled]:bg-transparent",
+        ],
+      },
+    },
     // Read only: it looks like a field but takes no input.
     readOnly: { true: { frame: "pointer-events-none shadow-none" } },
   },
-  defaultVariants: { validationState: "default", size: "lg", readOnly: false },
+  defaultVariants: { validationState: "default", size: "lg", variant: "default", readOnly: false },
 });
 
 type FieldVariants = VariantProps<typeof fieldStyles>;
@@ -221,7 +232,7 @@ const Button = forwardRef<HTMLButtonElement, InputButtonProps>(function Button({
 });
 
 export type InputFieldProps = Omit<ComponentPropsWithoutRef<"input">, "size" | "prefix"> &
-  Partial<Pick<FieldVariants, "validationState" | "size">> & {
+  Partial<Pick<FieldVariants, "validationState" | "size" | "variant">> & {
     /** Text before the input, like `$`. For a picker, like a currency, join a Select in an InputGroup. */
     prefix?: ReactNode;
     /** After the text, like a unit: `USD` or `%`. */
@@ -259,6 +270,7 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
     suffix,
     iconLeft,
     iconRight,
+    variant,
     button,
     counter,
     clearable,
@@ -282,7 +294,7 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
   const ctx = useInputRoot();
   const state = validationState ?? ctx?.validationState ?? "default";
   const fieldSize = size ?? ctx?.size ?? "lg";
-  const s = fieldStyles({ validationState: state, size: fieldSize, readOnly: Boolean(readOnly) });
+  const s = fieldStyles({ validationState: state, size: fieldSize, variant, readOnly: Boolean(readOnly) });
   const parts = Children.toArray(children).filter(isValidElement);
   const left = parts.filter((c) => c.type === Left);
   const right = parts.filter((c) => c.type === Right);

@@ -41,7 +41,8 @@ export const filterPillStyles = tv({
     item: [listItem, "grid grid-cols-[1fr_0.75rem]"],
     indicator: "flex items-center justify-center text-accent-normal-default [&_svg]:size-icons-xs",
     empty: "px-2.5 py-2 typography-body-regular text-neutral-subtle-default",
-    field: "w-72 p-2",
+    // The popover is the search field's frame; the field inside is ghost.
+    field: "w-72",
   },
 });
 
@@ -283,6 +284,8 @@ function Search({ label, value, defaultValue = "", onValueChange, placeholder = 
             <BasePopover.Popup className={cn(s.popup(), s.field())}>
               <Input.Root size="md">
                 <Input.Field
+                  variant="ghost"
+                  iconLeft={MagnifyingGlass}
                   aria-label={label}
                   placeholder={placeholder}
                   value={text}
@@ -290,11 +293,7 @@ function Search({ label, value, defaultValue = "", onValueChange, placeholder = 
                   onKeyDown={(e) => {
                     if (e.key === "Enter") setOpen(false);
                   }}
-                >
-                  <Input.Left>
-                    <MagnifyingGlass aria-hidden />
-                  </Input.Left>
-                </Input.Field>
+                />
               </Input.Root>
             </BasePopover.Popup>
           </BasePopover.Positioner>
