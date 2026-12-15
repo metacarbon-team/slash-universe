@@ -7,6 +7,9 @@
 //   <Skeleton shape="circle" size={32} />           an avatar
 //   <Skeleton shape="text" lines={3} />             a paragraph: 12px bars on 20px lines, the last shorter
 //   <Skeleton loading={!data}><Badge>…</Badge></Skeleton>   takes the content's own size, then shows it
+//   <Skeleton focused width={172} height={32} />     the field being filled in now, like the one a form
+//                                                     beside a preview is on: an accent outline in a halo
+//                                                     of accent pixels that twinkle
 //
 // The blocks are hidden from screen readers. Set aria-busy on the region that's loading.
 
@@ -19,6 +22,10 @@ export const skeletonStyles = tv({
     lines: "flex flex-col",
     // A 12px bar in the middle of a 20px line, like body text.
     line: "flex h-5 items-center",
+    // Focused: the halo 8px around, under a white field with an accent outline.
+    focus: "relative isolate block shrink-0",
+    halo: "skeleton-pixels pointer-events-none absolute -inset-2 -z-10",
+    field: "absolute inset-0 rounded-xs border border-accent-bold-default bg-surface-neutral",
   },
   variants: {
     shape: {
@@ -42,14 +49,24 @@ export type SkeletonProps = VariantProps<typeof skeletonStyles> & {
   size?: Size;
   /** How many lines of text. 1 by default; with more, the last is 60% wide. */
   lines?: number;
+  /** The field being filled in now: an accent outline in a halo of accent pixels that twinkle. A rect only. */
+  focused?: boolean;
   /** With children: the skeleton takes their size while true, and shows them once false. */
   loading?: boolean;
   children?: ReactNode;
   className?: string;
 };
 
-export function Skeleton({ shape = "rect", width, height, size = 32, lines = 1, loading = true, children, className }: SkeletonProps) {
+export function Skeleton({ shape = "rect", width, height, size = 32, lines = 1, focused, loading = true, children, className }: SkeletonProps) {
   const s = skeletonStyles({ shape });
+  if (focused) {
+    return (
+      <span aria-hidden className={s.focus({ className })} style={{ width: px(width) ?? "100%", height: px(height) ?? "32px" }}>
+        <span className={s.halo()} />
+        <span className={s.field()} />
+      </span>
+    );
+  }
   // Around content: its own size, the content hidden inside until it has loaded.
   if (children != null) {
     if (!loading) return <>{children}</>;

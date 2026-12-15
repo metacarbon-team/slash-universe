@@ -2021,6 +2021,30 @@ const SKELETON: Canvas[] = [
     items: [{ width: 400, tree: h("div", { className: "flex flex-col gap-4", "aria-busy": true }, skeletonRow(), skeletonRow(), skeletonRow()) }],
   },
   {
+    id: "focused",
+    title: "Focused",
+    description: "A live preview beside a form: the field being filled in now has an accent outline in a halo of pixels that twinkle; the rest wait in gray.",
+    items: [
+      {
+        width: 560,
+        tree: h(
+          "div",
+          { className: "rounded-md border border-neutral-normal-default bg-surface-neutral", style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, padding: 24 }, "aria-busy": true },
+          ...["Issued", "Billed to", "From"].map((label, i) =>
+            h(
+              "div",
+              { className: "flex flex-col gap-3" },
+              h("span", { className: "typography-caption-medium text-neutral-prominent-default" }, label),
+              i === 1 ? h("Skeleton", { focused: true, height: 24 }) : h("Skeleton", { height: 12, width: "80%" }),
+              h("Skeleton", { height: 12, width: "90%" }),
+              h("Skeleton", { height: 12, width: "60%" }),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+  {
     id: "wrap",
     title: "Around content",
     description: "Around a component, it takes the component's own size while loading, then shows it.",

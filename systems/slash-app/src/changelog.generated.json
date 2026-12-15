@@ -773,6 +773,13 @@
       {
         "bump": "minor",
         "names": [
+          "Skeleton"
+        ],
+        "text": "focused, the field being filled in now, an accent outline in a halo of accent pixels that twinkle."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Table"
         ],
         "text": "Sortable header cells with useSort, a box column to pick rows, row actions, a name cell with an icon and a subtitle, and a section header."
