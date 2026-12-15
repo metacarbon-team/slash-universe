@@ -614,6 +614,13 @@
         "text": "Checkbox.Box is the box for looking only; Menu's checkbox items draw it instead of a box of their own."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Counter"
+        ],
+        "text": "sizes sm (16px) and lg (24px) beside md, the 20px default. Input: a small field's counter is sm."
+      },
+      {
         "bump": "patch",
         "names": [
           "Checkbox"

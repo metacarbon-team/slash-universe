@@ -337,7 +337,7 @@ const Field = forwardRef<HTMLInputElement, InputFieldProps>(function Field(
         />
         {counter != null ? (
           <span data-slot="field-counter" className="flex shrink-0 items-center">
-            {typeof counter === "string" || typeof counter === "number" ? <Counter>{counter}</Counter> : counter}
+            {typeof counter === "string" || typeof counter === "number" ? <Counter size={fieldSize === "sm" ? "sm" : "md"}>{counter}</Counter> : counter}
           </span>
         ) : null}
         {clearable && hasText && !disabled && !readOnly ? (

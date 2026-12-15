@@ -28,6 +28,18 @@ entries:
     traits:
       - kind: enum
         traitType: variant
+        id: size
+        name: Size
+        description: How tall it is, to sit beside the text around it.
+        values:
+          - id: sm
+            description: 16px tall, 3px sides, 11px mono figures. Beside small text, like a small field's.
+          - id: md
+            description: The default. 20px tall, 4px sides, the counter text style. On a tab, an item or a field.
+          - id: lg
+            description: 24px tall, 6px sides, the counter text style. Beside large text, like a page title.
+      - kind: enum
+        traitType: variant
         id: color
         name: Color
         description: Whether the things it counts need the person.
@@ -59,6 +71,11 @@ entries:
         for: all
         title: Spec tree
         items:
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
           - label: Colors
             items:
               - { label: neutral, example: default }

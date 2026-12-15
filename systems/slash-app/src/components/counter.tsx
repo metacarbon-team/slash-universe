@@ -1,5 +1,5 @@
 // Counter: how many things are there, after a label, like a tab's or a sidebar item's. Slash's counter:
-// 20px tall and at least as wide, 4px sides, the counter text style. Accent when the things need the
+// 20px tall and at least as wide, 4px sides, the counter text style; sm is 16px and lg 24px. Accent when the things need the
 // person, neutral when they don't; success, warning, danger and info for a count of things in that state.
 // Its border darkens while what it sits in is hovered or focused, and it fades when that's disabled.
 //
@@ -9,8 +9,14 @@ import type { ComponentPropsWithoutRef } from "react";
 import { tv, type VariantProps } from "../lib/tv";
 
 export const counterStyles = tv({
-  base: "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-xs border px-1 whitespace-nowrap typography-counter-default tabular-nums antialiased transition-colors duration-100 ease-out",
+  base: "inline-flex shrink-0 items-center justify-center border whitespace-nowrap tabular-nums antialiased transition-colors duration-100 ease-out",
   variants: {
+    // md is the counter on a tab or an item; sm sits beside small text; lg beside large text, like a large field's.
+    size: {
+      sm: "h-4 min-w-4 rounded-2xs px-0.75 typography-number-extra-small",
+      md: "h-5 min-w-5 rounded-xs px-1 typography-counter-default",
+      lg: "h-6 min-w-6 rounded-sm px-1.5 typography-counter-default",
+    },
     // Each color: its rest, its hover (hover-in: the control it sits in is hovered or focused), its disabled.
     color: {
       neutral: [
@@ -45,7 +51,7 @@ export const counterStyles = tv({
       ],
     },
   },
-  defaultVariants: { color: "neutral" },
+  defaultVariants: { size: "md", color: "neutral" },
 });
 
 export type CounterProps = Omit<ComponentPropsWithoutRef<"span">, "color"> &
@@ -55,6 +61,6 @@ export type CounterProps = Omit<ComponentPropsWithoutRef<"span">, "color"> &
   };
 
 /** A count after a label. Its children are the number. */
-export function Counter({ color, disabled, className, ...props }: CounterProps) {
-  return <span data-disabled={disabled || undefined} className={counterStyles({ color, className })} {...props} />;
+export function Counter({ size, color, disabled, className, ...props }: CounterProps) {
+  return <span data-disabled={disabled || undefined} className={counterStyles({ size, color, className })} {...props} />;
 }

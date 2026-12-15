@@ -213,6 +213,19 @@ const COUNTER: Canvas[] = [
     ],
   },
   {
+    id: "sizes",
+    title: "Sizes",
+    description: "md on a tab or an item, sm beside small text, lg beside large text. The width follows the number at every size.",
+    items: [
+      { caption: "sm", tree: h("Counter", { size: "sm", color: "accent" }, "3") },
+      { caption: "md", tree: h("Counter", { color: "accent" }, "3") },
+      { caption: "lg", tree: h("Counter", { size: "lg", color: "accent" }, "3") },
+      { caption: "sm", tree: h("Counter", { size: "sm" }, "$5,582,494.65") },
+      { caption: "md", tree: h("Counter", null, "$5,582,494.65") },
+      { caption: "lg", tree: h("Counter", { size: "lg" }, "$5,582,494.65") },
+    ],
+  },
+  {
     id: "in-tabs",
     title: "After a tab's label",
     description: "Where counters live: after a label, accent where something waits on the person. Hover a tab: its counter's border darkens.",
@@ -3427,16 +3440,18 @@ function PaymentCardPlayground({ version }: { version: string }) {
 const COUNTER_CONTROLS = {
   children: control.text("3", { label: "Number" }),
   color: control.enum(["neutral", "accent", "success", "warning", "danger", "info"], { default: "accent", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
   inTab: control.boolean({ default: true, label: "In a tab" }),
   disabled: control.boolean(),
 };
 
 function CounterPlayground({ version }: { version: string }) {
-  const tree = (p: { children: string; color: string; inTab: boolean; disabled: boolean }) => {
-    const counter = h("Counter", { color: p.color === "neutral" ? undefined : p.color }, p.children);
+  const tree = (p: { children: string; color: string; size: string; inTab: boolean; disabled: boolean }) => {
+    const size = p.size === "md" ? undefined : p.size;
+    const counter = h("Counter", { size, color: p.color === "neutral" ? undefined : p.color }, p.children);
     return p.inTab
       ? h("Tabs.Root", { defaultValue: "action" }, h("Tabs.List", null, h("Tabs.Tab", { value: "action", disabled: p.disabled || undefined }, "Action required", counter)))
-      : h("Counter", { color: p.color === "neutral" ? undefined : p.color, disabled: p.disabled || undefined }, p.children);
+      : h("Counter", { size, color: p.color === "neutral" ? undefined : p.color, disabled: p.disabled || undefined }, p.children);
   };
   return (
     <Playground title="Counter" controls={COUNTER_CONTROLS} code={(p) => toJsx(tree(p))}>
