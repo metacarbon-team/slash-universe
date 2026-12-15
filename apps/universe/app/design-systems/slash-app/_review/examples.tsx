@@ -424,19 +424,19 @@ const DRAWER: Canvas[] = [
   { id: "left", title: "From the left", description: "The close button sits on the card's page side.", minHeight: 480, items: [{ caption: "left", tree: drawer("left", "New card for Maya Chen") }] },
 ];
 
-const dialog = (p: { size?: string; alert?: boolean; body?: boolean; title: string }) =>
+const dialog = (p: { size?: string; color?: string; alert?: boolean; body?: boolean; title: string }) =>
   h(
     "Dialog.Root",
     p.alert ? { alert: true } : null,
-    h("Dialog.Trigger", null, h("Button", { variant: p.alert ? "solid-danger" : "solid-neutral" }, p.alert ? "Delete card" : "Rename card")),
+    h("Dialog.Trigger", null, h("Button", { variant: p.color === "danger" ? "solid-danger" : "solid-neutral" }, p.color === "danger" ? "Delete card" : "Rename card")),
     h(
       "Dialog.Popup",
-      p.size && p.size !== "md" ? { size: p.size } : null,
+      p.size && p.size !== "md" ? { size: p.size, ...(p.color === "danger" ? { color: "danger" } : {}) } : p.color === "danger" ? { color: "danger" } : null,
       h(
         "Dialog.Header",
         null,
         h("Dialog.Title", null, p.title),
-        h("Dialog.Description", null, p.alert ? "Maya Chen's card ending 4242 stops working right away. You can't undo this." : "Card ending 4242 · Maya Chen"),
+        h("Dialog.Description", null, p.color === "danger" ? "Maya Chen's card ending 4242 stops working right away. You can't undo this." : "Card ending 4242 · Maya Chen"),
       ),
       p.body
         ? h("Dialog.Body", null, h("Input.Root", null, h("Input.Label", null, "Card name"), h("Input.Field", { defaultValue: "Marketing ads" })))
@@ -445,14 +445,16 @@ const dialog = (p: { size?: string; alert?: boolean; body?: boolean; title: stri
         "Dialog.Footer",
         null,
         h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")),
-        p.alert ? h("Button", { variant: "solid-danger", onClick: wait(800) }, "Delete card") : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
+        p.color === "danger"
+          ? h("Button", { variant: "solid-danger", onClick: wait(800) }, "Delete card")
+          : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
       ),
     ),
   );
 
 const DIALOG: Canvas[] = [
-  { id: "form", title: "A short form", description: "480px, with a body for the fields. Open it; Esc, Cancel or the button above it closes it.", minHeight: 400, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
-  { id: "confirm", title: "Confirm", description: "An alert dialog at 400px, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 320, items: [{ caption: "alert · sm", tree: dialog({ alert: true, size: "sm", title: "Delete this card?" }) }] },
+  { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
+  { id: "confirm", title: "Danger", description: "An alert dialog at 352px in a red frame, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 360, items: [{ caption: "alert · danger · sm", tree: dialog({ alert: true, color: "danger", size: "sm", title: "Delete this card?" }) }] },
 ];
 
 // Each button adds its toast; one provider, so they stack.
@@ -2669,17 +2671,18 @@ function DrawerPlayground({ version }: { version: string }) {
 }
 
 const DIALOG_CONTROLS = {
-  size: control.enum(["md", "sm"], { default: "md" }),
+  size: control.enum(["md", "sm", "lg"], { default: "md" }),
+  color: control.enum(["default", "danger"], { default: "default" }),
   alert: control.boolean(),
   body: control.boolean({ default: true, label: "Dialog.Body" }),
   title: control.text("Rename card", { label: "Title" }),
 };
 
 function DialogPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; alert: boolean; body: boolean; title: string }) => dialog(p);
+  const tree = (p: { size: string; color: string; alert: boolean; body: boolean; title: string }) => dialog(p);
   return (
-    <Playground title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} />}
+    <Playground fullBleed title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p, { expanded }) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} fill={expanded} />}
     </Playground>
   );
 }

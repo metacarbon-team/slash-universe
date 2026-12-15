@@ -396,6 +396,13 @@
         "text": "color props are color everywhere. Alert's and Progress's tone and Toast's type become color, with loading its own prop; Tabs' tone becomes indicator, default or bold; Button's destructive variants and Menu.Item's destructive become danger."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Dialog"
+        ],
+        "text": "Slash's simple modal look, a white card in a gradient frame; color danger tints the frame; size lg is 800px, md 512px and sm 352px."
+      },
+      {
         "bump": "patch",
         "names": [
           "Collapsible"
@@ -460,6 +467,13 @@
           "Checkbox"
         ],
         "text": "The description is the normal text color; the check and dash are drawn for the 14px box."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Dialog"
+        ],
+        "text": "the close button is a ghost Icon button in the header, and the header has no dotted gradient."
       },
       {
         "bump": "minor",

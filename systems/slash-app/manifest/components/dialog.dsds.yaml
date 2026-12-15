@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: dialog
     name: Dialog
-    description: A short task in the middle of the page, like confirming a delete or naming a card. A card over a blurred blanket, with a header, a body that scrolls, and a footer of actions; a close button floats above it.
+    description: A short task in the middle of the page, like confirming a delete or naming a card. A card over a blurred blanket, with a header and its close button, a body that scrolls, and a footer of actions.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -17,11 +17,11 @@ entries:
         note: >-
           Follows Slash's Panel at its center placement, the modal in its UI kit and screens, built from scratch on Base
           UI's Dialog and Alert Dialog. Drift: it's a component of its own, not a placement of the side panel, with one
-          Dialog.Popup for the portal, blanket, card and close button where Slash's has a container and a content; its
-          width is set, 480px or 400px, after Slash's condensed modal, where Slash's center panel takes its content's
-          width; the large shadow is the extra large one, as the shadow foundation has it for dialogs; with no body, the
-          header's rule stands alone; an alert dialog has no close button. Slash's two-column modal, with a form beside
-          a preview, isn't here yet.
+          Dialog.Popup for the portal, blanket and card where Slash's has a container and a content; its
+          look follows Slash's simple modal: a white card in an 8px gradient frame, neutral or danger, its widths 352,
+          512 and 800px; the footer's buttons are medium where Slash's are large; with no body, the header's rule stands
+          alone; Slash's header can hold breadcrumbs, this one a title and a description; an alert dialog has no close
+          button. Slash's two-column modal, with a form beside a preview, isn't here yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/dialog.tsx
@@ -37,9 +37,21 @@ entries:
         description: Its width, set on Dialog.Popup. Never wider than the window.
         values:
           - id: md
-            description: 480px. The default, for a short form.
+            description: 512px. The default, for a short form.
           - id: sm
-            description: 400px. For a confirmation.
+            description: 352px. For a confirmation.
+          - id: lg
+            description: 800px. For a wider form or a preview.
+      - kind: enum
+        traitType: variant
+        id: color
+        name: Color
+        description: The frame's tint, set on Dialog.Popup.
+        values:
+          - id: default
+            description: A neutral gradient. The default.
+          - id: danger
+            description: A red gradient, for something that can't be undone; its main button is solid-danger.
       - kind: boolean
         traitType: variant
         id: alert
@@ -64,6 +76,11 @@ entries:
             items:
               - { label: md, example: form }
               - { label: sm, example: confirm }
+              - { label: lg }
+          - label: Colors
+            items:
+              - { label: default, example: form }
+              - { label: danger, example: confirm }
           - label: Kinds
             items:
               - { label: Alert, example: confirm }
@@ -90,17 +107,17 @@ entries:
           - term: root
             definition: "Dialog.Root: open state, and alert. Dialog.Trigger opens it."
           - term: popup
-            definition: "Dialog.Popup: the portal, the blurred blanket, the close button and the card, in the middle of the window; size sets its width."
+            definition: "Dialog.Popup: the portal, the blurred blanket and the frame, in the middle of the window; size sets its width and color its tint."
           - term: card
-            definition: "Neutral subtle, a border, 12px corners, the extra large shadow."
+            definition: "8px of a gradient around the card, neutral subtle to muted, or danger subtle to prominent; 16px corners and the large shadow. The card inside is white, with a border, 10px corners and the medium shadow."
           - term: header
-            definition: "Dialog.Header with Dialog.Title and Dialog.Description, on Slash's dotted gradient, a rule under it."
+            definition: "Dialog.Header with Dialog.Title in title medium and Dialog.Description, the close button at the end, a subtle rule under it; 56px tall with a title alone, 20px at the sides."
           - term: body
-            definition: "Dialog.Body: the fields, 12px side padding. Scrolls when the dialog is taller than the window."
+            definition: "Dialog.Body: the fields, 20px padding. Scrolls when the dialog is taller than the window."
           - term: footer
-            definition: "Dialog.Footer: the actions at the end, the main one last. Dialog.Close wraps one that closes."
+            definition: "Dialog.Footer: medium buttons 12px apart, the main one last; with more than one, the first, like Cancel, sits at the start. Dialog.Close wraps one that closes."
           - term: close button
-            definition: "Above the card, at its end. Not on an alert dialog."
+            definition: "A small ghost Icon button with an X, on the title's line at the end. Not on an alert dialog."
       - kind: guidelines
         for: all
         title: How to use
@@ -129,7 +146,7 @@ entries:
           - level: must
             refines:
               - to: dialog#alert-for-undo
-            statement: "Write `<Dialog.Root alert>` and `<Dialog.Popup size=\"sm\">` for a confirmation; its Footer is `<Dialog.Close><Button variant=\"ghost-neutral\">Cancel</Button></Dialog.Close>` then the `solid-danger` button."
+            statement: "Write `<Dialog.Root alert>` and `<Dialog.Popup size=\"sm\" color=\"danger\">` for a confirmation that destroys something; its Footer is `<Dialog.Close><Button variant=\"ghost-neutral\">Cancel</Button></Dialog.Close>` then the `solid-danger` button."
           - level: should
             statement: "Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles."
     uses:
@@ -138,6 +155,12 @@ entries:
       - to: button
       - to: color.bg.blanket
       - to: color.bg.neutral.subtle.default
-      - to: shadow.xl
-      - to: radius.xl
+      - to: color.bg.neutral.muted.default
+      - to: color.bg.danger.subtle.default
+      - to: color.bg.danger.prominent.default
+      - to: color.bg.surface.neutral
+      - to: shadow.lg
+      - to: shadow.md
+      - to: radius.2xl
+      - to: radius.lg
       - to: space.unit

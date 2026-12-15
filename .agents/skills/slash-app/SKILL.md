@@ -130,8 +130,9 @@ navigation  Tabs.Root (size md · sm · content; indicator default · bold; valu
             screen; PageHeader.Root first in the Page
 overlay     Drawer.Root (placement right · left; open) / Trigger / Popup / XClose / Card /
             Header / Title / Description / Body / Footer / Close; a side panel for one record
-            Dialog.Root (alert; open) / Trigger / Popup (size md 480 · sm 400) / Header / Title / Description /
-            Body / Footer / Close; a short task in the middle; alert for what can't be undone
+            Dialog.Root (alert; open) / Trigger / Popup (size md 512 · sm 352 · lg 800; color default · danger) /
+            Header / Title / Description / Body / Footer / Close; a short task in the middle; alert, and
+            color danger, for what can't be undone
             Toast.Provider (limit, timeout) once around the app, then useToast().add({ color success · info ·
             warning · danger, loading, title, description, actionProps }) or .promise(); Toast.Trigger toast={…} wraps a button
             Tooltip.Root / Trigger (the control as its child) / Popup (side top · right · bottom · left; align);

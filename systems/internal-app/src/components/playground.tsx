@@ -297,8 +297,13 @@ type Shell = {
 type WithProperties<C extends Record<string, PlaygroundControl>> = Shell & {
   /** One control per property, built with `control.enum`, `control.boolean` or `control.text`. */
   controls: C;
-  /** Draws the component from the current values. */
-  children: (values: PlaygroundValues<C>) => ReactNode;
+  /** Draws the component from the current values; `expanded` says whether the playground covers the pane. */
+  children: (values: PlaygroundValues<C>, view: { expanded: boolean }) => ReactNode;
+  /**
+   * Expanded, the canvas drops its padding and its code, and what's on it fills it, like a frame
+   * showing a dialog over a whole page.
+   */
+  fullBleed?: boolean;
   /** The component's name, for the code in the footer. Leave it out for no footer. */
   name?: string;
   /**
@@ -316,6 +321,7 @@ type CanvasOnly = Shell & {
   /** Code for the footer. Leave it out for no footer. */
   code?: string;
   name?: never;
+  fullBleed?: never;
 };
 
 export type PlaygroundProps<C extends Record<string, PlaygroundControl> = Record<string, never>> = WithProperties<C> | CanvasOnly;
@@ -378,7 +384,8 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [Boolean(expanded)]);
 
-  const content = typeof children === "function" ? children(values as PlaygroundValues<C>) : children;
+  const bleed = Boolean(expanded) && Boolean(props.fullBleed);
+  const content = typeof children === "function" ? children(values as PlaygroundValues<C>, { expanded: Boolean(expanded) }) : children;
   const code =
     typeof props.code === "function"
       ? props.code(values as PlaygroundValues<C>)
@@ -434,8 +441,10 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
             inside the canvas and scrolls with it, rather than stretching the page. */}
         <div
           className={cn(
-            "relative flex min-w-0 flex-1 overflow-auto bg-primary bg-[radial-gradient(var(--border-color-divider-secondary)_1px,transparent_1px)] bg-size-[16px_16px] p-8",
-            resizable ? "justify-center-safe" : CANVAS_LAYOUT,
+            // Full bleed, it's a page: no dot grid.
+            "relative flex min-w-0 flex-1 overflow-auto bg-primary",
+            !bleed && "bg-[radial-gradient(var(--border-color-divider-secondary)_1px,transparent_1px)] bg-size-[16px_16px]",
+            bleed ? "items-stretch" : resizable ? "justify-center-safe p-8" : cn(CANVAS_LAYOUT, "p-8"),
           )}
         >
           {resizable ? <Stage>{content}</Stage> : content}
@@ -452,7 +461,7 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
           </div>
         ) : null}
       </div>
-      {code ? (
+      {code && !bleed ? (
         // p-1 plus the code block's own row padding: 8px top and bottom, 16px left, 8px right, like the header.
         <div className="shrink-0 border-t border-divider-secondary p-1">
           <CodeBlock frame={false} language="tsx" code={code} />

@@ -46,13 +46,15 @@ export type SystemFrameProps = {
   layout?: "row" | "fill";
   /** At least this tall, for things that open over the frame, like a select's list or a panel. */
   minHeight?: number;
+  /** As tall as the box it's in, like an expanded playground's canvas, so a dialog opens over all of it. */
+  fill?: boolean;
   /** What the frame shows, for screen readers. */
   title: string;
   /** Icons to list besides the ones the items name, so frames that list the same set share one load. */
   icons?: string[];
 };
 
-export function SystemFrame({ system, items, layout = "row", minHeight = 0, title, icons: extraIcons }: SystemFrameProps) {
+export function SystemFrame({ system, items, layout = "row", minHeight = 0, fill = false, title, icons: extraIcons }: SystemFrameProps) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -127,8 +129,8 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, titl
       srcDoc={doc?.html}
       // Transparent, so the canvas's dot grid shows through. Its color scheme follows the page's, and
       // the frame's own follows the same theme, so the browser never paints it an opaque backdrop.
-      className="block w-full border-0 bg-transparent"
-      style={{ height: Math.max(height, minHeight, ready ? 0 : 40) }}
+      className={fill ? "block min-h-full w-full self-stretch border-0 bg-transparent" : "block w-full border-0 bg-transparent"}
+      style={fill ? undefined : { height: Math.max(height, minHeight, ready ? 0 : 40) }}
     />
   );
 }
