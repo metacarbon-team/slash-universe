@@ -30,6 +30,16 @@ entries:
         code: import { Combobox } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: An option's `icon` shows before its label in the list and in the field once it's picked, and Combobox.Field's `icon` stands in while nothing is. For what kind of thing each option is, like an account or a person.
+      - kind: boolean
+        traitType: variant
+        id: detail
+        name: Detail
+        description: An option's `detail`, a short figure like an account's balance, shows after its label in a Counter, in the list and in the field.
       - kind: enum
         traitType: variant
         id: size
@@ -94,6 +104,10 @@ entries:
         for: all
         title: Spec tree
         items:
+          - label: Options
+            items:
+              - { label: Icon, example: icons }
+              - { label: Detail, example: icons }
           - label: Sizes
             items:
               - { label: lg, example: sizes }

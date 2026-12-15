@@ -40,9 +40,11 @@ type Material = {
 };
 
 // The Figma fills of physical-card-expanded and the virtual Card, as the brand kit's Card lab draws them.
-const CHIPS: Record<"gold" | "silver" | "graphite", Stop[]> = {
+const CHIPS: Record<"gold" | "silver" | "warm" | "graphite", Stop[]> = {
   gold: [[0.1, "#cbad6f"], [0.25, "#eedaa9"], [0.42, "#d3b77c"], [0.72, "#f3dca4"], [1, "#d6bc7e"]],
   silver: [[0.1, "#a9a9a9"], [0.25, "#ececec"], [0.42, "#bdbdbd"], [0.72, "#f2f2f2"], [1, "#c4c4c4"]],
+  // The virtual card's warm gray, a step darker than the card so the chip reads on it.
+  warm: [[0.1, "#a9a294"], [0.25, "#e6e1d6"], [0.42, "#bab3a4"], [0.72, "#ece7dc"], [1, "#b3ac9d"]],
   graphite: [[0.1, "#5a5a5a"], [0.25, "#9a9a9a"], [0.42, "#6b6b6b"], [0.72, "#a6a6a6"], [1, "#717171"]],
 };
 
@@ -54,7 +56,7 @@ const MATERIALS: Record<PaymentCardMaterial, Material> = {
     border: ["#4b3a1c", 0.15],
     ink: ["#7d776b", 0.85],
     inkLight: ["#ffffff", 0.6],
-    chip: CHIPS.silver,
+    chip: CHIPS.warm,
     virtual: true,
   },
   silver: {

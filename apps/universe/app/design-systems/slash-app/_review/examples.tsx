@@ -511,22 +511,23 @@ function formTabs(...panels: Tree[]) {
 }
 
 const VIRTUAL_ACCOUNTS = [
-  { value: "primary", label: "Primary account" },
-  { value: "slope", label: "Slope virtual account" },
-  { value: "creative", label: "Creative team" },
+  { value: "primary", label: "Primary account", icon: icon("DiamondsFour"), detail: "$5,582,494.65" },
+  { value: "slope", label: "Slope virtual account", icon: icon("DiamondsFour"), detail: "$248,120.00" },
+  { value: "creative", label: "Creative team", icon: icon("DiamondsFour"), detail: "$36,904.18" },
 ];
 const CARD_GROUPS = [
-  { value: "affiliate", label: "Affiliate platforms" },
-  { value: "team", label: "Team expenses" },
-  { value: "design", label: "Design resources" },
+  { value: "affiliate", label: "Affiliate platforms", icon: icon("EnvelopeSimple") },
+  { value: "team", label: "Team expenses", icon: icon("EnvelopeSimple") },
+  { value: "design", label: "Design resources", icon: icon("EnvelopeSimple") },
 ];
 const NEW_CARD_HOLDERS = [
-  { value: "maya", label: "Maya Chen" },
-  { value: "jordan", label: "Jordan Patel" },
-  { value: "liam", label: "Liam O'Connor" },
+  { value: "maya", label: "Maya Chen", icon: icon("User") },
+  { value: "jordan", label: "Jordan Patel", icon: icon("User") },
+  { value: "liam", label: "Liam O'Connor", icon: icon("User") },
 ];
 
-const selectField = (label: string, items: { value: string; label: string }[], rootProps: Record<string, PropValue> = {}, placeholder?: string) =>
+type ExampleOption = { value: string; label: string; icon?: PropValue; detail?: string };
+const selectField = (label: string, items: ExampleOption[], rootProps: Record<string, PropValue> = {}, placeholder?: string) =>
   h(
     "Input.Root",
     null,
@@ -539,12 +540,12 @@ const selectField = (label: string, items: { value: string; label: string }[], r
     ),
   );
 
-const comboField = (label: string, items: { value: string; label: string }[], opts: { required?: boolean; defaultValue?: string; placeholder: string; caption?: string }) =>
+const comboField = (label: string, items: ExampleOption[], opts: { required?: boolean; defaultValue?: string; placeholder: string; caption?: string; icon?: string }) =>
   h(
     "Input.Root",
     null,
     h("Input.Label", opts.required ? { required: true } : null, label),
-    h("Combobox.Root", { items, ...(opts.defaultValue ? { defaultValue: opts.defaultValue } : {}) }, h("Combobox.Field", { placeholder: opts.placeholder }), h("Combobox.Popup", { empty: "No matches" })),
+    h("Combobox.Root", { items, ...(opts.defaultValue ? { defaultValue: opts.defaultValue } : {}) }, h("Combobox.Field", { placeholder: opts.placeholder, ...(opts.icon ? { icon: icon(opts.icon) } : {}) }), h("Combobox.Popup", { empty: "No matches" })),
     opts.caption ? h("Input.Caption", null, opts.caption) : null,
   );
 
@@ -599,8 +600,8 @@ const newVirtualCard = () =>
               stepper("No. of cards", { required: true }),
             ),
             selectField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary" }),
-            comboField("Card group", CARD_GROUPS, { placeholder: "No group" }),
-            comboField("Cardholder", NEW_CARD_HOLDERS, { required: true, defaultValue: "maya", placeholder: "Pick a person", caption: "The cardholder gets the card's emails and texts." }),
+            comboField("Card group", CARD_GROUPS, { placeholder: "No group", icon: "EnvelopeSimple" }),
+            comboField("Cardholder", NEW_CARD_HOLDERS, { required: true, defaultValue: "maya", placeholder: "Pick a person", icon: "User", caption: "The cardholder gets the card's emails and texts." }),
           ),
           h(
             "Tabs.Panel",
@@ -633,7 +634,7 @@ const newVirtualCard = () =>
         h(
           "div",
           { className: "flex flex-col items-center pt-5" },
-          h("PaymentCard", { className: "w-full" }),
+          h("PaymentCard"),
           h("Badge", { type: "outlined", size: "xs", className: "relative", style: { marginTop: -10 } }, "1 new card"),
           h(
             "DescriptionList.Root",
@@ -641,7 +642,7 @@ const newVirtualCard = () =>
             summaryRow("Card type", "Virtual"),
             summaryRow("Card name", "—"),
             summaryRow("No. of cards", "1"),
-            summaryRow("Virtual account", "Primary account", "Vault"),
+            summaryRow("Virtual account", "Primary account", "DiamondsFour"),
             summaryRow("Card group", "No group", "EnvelopeSimple"),
             summaryRow("Cardholder", "Maya Chen", "User"),
           ),
@@ -649,6 +650,26 @@ const newVirtualCard = () =>
       ),
     ),
   );
+
+const SELECT_ICONS: Canvas = {
+  id: "icons",
+  title: "Icons and details",
+  description: "Options with an icon for what they are and a detail like a balance. The field shows the picked one's.",
+  minHeight: 230,
+  items: [{ width: 320, tree: selectField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary" }) }],
+};
+
+const COMBOBOX_ICONS: Canvas = {
+  id: "icons",
+  title: "Icons and details",
+  description: "Options with icons, and the field's own icon while nothing is picked. A picked option's detail shows after its label.",
+  minHeight: 230,
+  items: [
+    { caption: "picked", width: 320, tree: comboField("Cardholder", NEW_CARD_HOLDERS, { defaultValue: "maya", placeholder: "Pick a person", icon: "User" }) },
+    { caption: "empty", width: 320, tree: comboField("Card group", CARD_GROUPS, { placeholder: "No group", icon: "EnvelopeSimple" }) },
+    { caption: "detail", width: 320, tree: comboField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary", placeholder: "Pick an account" }) },
+  ],
+};
 
 const DIALOG: Canvas[] = [
   { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
@@ -2527,7 +2548,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "payment-card": PAYMENT_CARD,
   "crypto-icon": CRYPTO_ICON,
   input: INPUT,
-  select: SELECT,
+  select: [...SELECT, SELECT_ICONS],
   tabs: TABS,
   table: TABLE,
   switch: SWITCH,
@@ -2536,7 +2557,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "segmented-control": SEGMENTED_CONTROL,
   popover: POPOVER,
   menu: MENU,
-  combobox: COMBOBOX,
+  combobox: [...COMBOBOX, COMBOBOX_ICONS],
   alert: ALERT,
   "empty-state": EMPTY_STATE,
   breadcrumbs: BREADCRUMBS,

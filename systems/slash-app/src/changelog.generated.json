@@ -344,6 +344,14 @@
         "text": "a value's icon takes the value's color, and an Action's hover fill covers it too; Icons and Typography say an icon beside text takes the text's color."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Select",
+          "Combobox"
+        ],
+        "text": "options take an icon and a detail, like an account's balance, and the field shows the picked one's; Combobox.Field takes an icon for while nothing is picked."
+      },
+      {
         "bump": "patch",
         "names": [
           "Button group"
@@ -539,6 +547,13 @@
           "Icons"
         ],
         "text": "Phosphor's icons get Slash's 1.2px line from the system's styles, and the system has its own icons for what Phosphor doesn't: SVGs in icons/, imported from the system by name, with Phosphor's props."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Payment card"
+        ],
+        "text": "the virtual card's chip is tinted to its warm gray."
       },
       {
         "bump": "minor",

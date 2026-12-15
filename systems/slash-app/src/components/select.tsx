@@ -18,15 +18,20 @@
 
 import { Select as Base } from "@base-ui/react/select";
 import { CaretUpDown, Check } from "@phosphor-icons/react";
-import { createContext, forwardRef, useContext, type ComponentProps, type ReactNode } from "react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { createContext, forwardRef, useContext, useMemo, type ComponentProps, type ReactNode } from "react";
 import { floating, focusRing, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { fieldStyles, useInputRoot, type FieldSize, type ValidationState } from "./input";
+import { OptionDetail, OptionIcon, type ListOption } from "../lib/option";
 
 export const selectStyles = tv({
   slots: {
     trigger: "cursor-default justify-between text-left select-none",
     value: "min-w-0 flex-1 truncate data-placeholder:text-neutral-subtle-default",
+    // The picked option with its icon and detail.
+    rich: "flex min-w-0 items-center gap-2",
+    label: "min-w-0 flex-1 truncate",
     icon: "flex text-neutral-normal-default [&_svg]:size-icons-sm",
     popup: [floating, popupMotion, listPopup, "min-w-(--anchor-width)"],
     // The shared row, as a grid so the check keeps its column.
@@ -45,8 +50,11 @@ export const selectStyles = tv({
   defaultVariants: { size: "lg" },
 });
 
-type SelectContextValue = { size?: FieldSize; validationState?: ValidationState };
-const SelectContext = createContext<SelectContextValue>({});
+type SelectContextValue = { size?: FieldSize; validationState?: ValidationState; options: Map<string, ListOption> };
+const SelectContext = createContext<SelectContextValue>({ options: new Map() });
+
+/** An option: `{ value, label }`, and an icon and a detail, like an account's balance, if they help. */
+export type SelectOption = ListOption;
 
 export type SelectRootProps = ComponentProps<typeof Base.Root> & {
   /** The trigger's height, if it isn't in an Input.Root: lg 40px, md 32px, sm 24px. */
@@ -55,8 +63,11 @@ export type SelectRootProps = ComponentProps<typeof Base.Root> & {
 };
 
 function Root({ size, validationState, children, ...props }: SelectRootProps) {
+  // Options with an icon or a detail: the trigger and each item show them.
+  const items = props.items;
+  const options = useMemo(() => new Map(Array.isArray(items) ? (items as ListOption[]).filter((o) => o.icon || o.detail).map((o) => [o.value, o]) : []), [items]);
   return (
-    <SelectContext.Provider value={{ size, validationState }}>
+    <SelectContext.Provider value={{ size, validationState, options }}>
       <Base.Root {...props}>{children}</Base.Root>
     </SelectContext.Provider>
   );
@@ -89,9 +100,26 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
   );
 });
 
-/** The picked item's label, or the placeholder: what to pick, like "Pick a card". */
+/** The picked item's label, with its icon and detail if it has them; or the placeholder: what to pick, like "Pick a card". */
 function Value({ placeholder, className }: { placeholder?: string; className?: string }) {
-  return <Base.Value placeholder={placeholder} className={selectStyles().value({ className })} />;
+  const { options } = useContext(SelectContext);
+  const s = selectStyles();
+  if (options.size === 0) return <Base.Value placeholder={placeholder} className={s.value({ className })} />;
+  return (
+    <Base.Value placeholder={placeholder} className={s.value({ className })}>
+      {(value: string | null) => {
+        const option = value == null ? undefined : options.get(value);
+        if (!option) return null;
+        return (
+          <span className={s.rich()}>
+            <OptionIcon icon={option.icon} />
+            <span className={s.label()}>{option.label}</span>
+            <OptionDetail detail={option.detail} />
+          </span>
+        );
+      }}
+    </Base.Value>
+  );
 }
 
 /** The caret at the end of the trigger. */
@@ -112,15 +140,29 @@ function Popup({ className, children, sideOffset = 4 }: { className?: string; ch
   );
 }
 
-export type SelectItemProps = Omit<ComponentProps<typeof Base.Item>, "className" | "children"> & { className?: string; children: ReactNode };
+export type SelectItemProps = Omit<ComponentProps<typeof Base.Item>, "className" | "children"> & {
+  /** A Phosphor icon before the label. Defaults to the option's in Select.Root's `items`. */
+  icon?: PhosphorIcon;
+  /** A short figure after the label, like a balance. Defaults to the option's in `items`. */
+  detail?: string;
+  className?: string;
+  children: ReactNode;
+};
 
-/** One option: its label, and a check when it's picked. */
-function Item({ className, children, ...props }: SelectItemProps) {
-  const { size } = useContext(SelectContext);
+/** One option: its icon, label and detail, and a check when it's picked. */
+function Item({ icon, detail, className, children, ...props }: SelectItemProps) {
+  const { size, options } = useContext(SelectContext);
   const s = selectStyles({ size: size ?? "lg" });
+  const option = typeof props.value === "string" ? options.get(props.value) : undefined;
+  const Icon = icon ?? option?.icon;
+  const figure = detail ?? option?.detail;
   return (
     <Base.Item className={s.item({ className })} {...props}>
-      <Base.ItemText className="min-w-0 truncate">{children}</Base.ItemText>
+      <span className={s.rich()}>
+        <OptionIcon icon={Icon} />
+        <Base.ItemText className={s.label()}>{children}</Base.ItemText>
+        <OptionDetail detail={figure} />
+      </span>
       <Base.ItemIndicator className={s.indicator()}>
         <Check aria-hidden />
       </Base.ItemIndicator>
