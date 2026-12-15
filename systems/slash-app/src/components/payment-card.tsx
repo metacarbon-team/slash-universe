@@ -134,7 +134,6 @@ export function PaymentCard({ material = "virtual", size, label, className }: Pa
         <radialGradient id={`${id}h`} cx=".3" cy=".18" r=".62">{stops(m.hi.stops)}</radialGradient>
         <linearGradient id={`${id}ch`} x1="0" y1="0" x2="1" y2="1">{stops(m.chip)}</linearGradient>
         <linearGradient id={`${id}sp`} x1="0" y1="0" x2="1" y2="1">{stops([[0, "#bdb7aa"], [0.5, "#6d685f"], [1, "#32312c"]])}</linearGradient>
-        <clipPath id={`${id}chc`}><path d={PATHS.chipBody} /></clipPath>
         <clipPath id={`${id}clip`}><path d={OUTLINE} /></clipPath>
       </defs>
       <g clipPath={url("clip")}>
@@ -157,10 +156,15 @@ export function PaymentCard({ material = "virtual", size, label, className }: Pa
           </>
         ) : null}
 
+        {/* The chip: a metal body, its contact pads parted by hairlines around a rounded center pad. */}
         <g transform="translate(38 66)">
-          <path d={PATHS.chipBody} fill={url("ch")} />
-          <g clipPath={url("chc")}><path d={PATHS.chipLines} fill="#000" fillOpacity=".38" /></g>
-          <path d={PATHS.chipBody} fill="none" stroke="#000" strokeOpacity=".25" strokeWidth=".6" />
+          <rect width="34" height="26" rx="4.5" fill={url("ch")} />
+          <g fill="none" stroke="#000" strokeOpacity=".28" strokeWidth=".6" strokeLinecap="round">
+            <path d="M0 9h11.5M0 17h11.5M22.5 9H34M22.5 17H34M17 0v6.5M17 19.5V26" />
+            <rect x="11.5" y="6.5" width="11" height="13" rx="3" />
+          </g>
+          <rect x=".5" y=".5" width="33" height="25" rx="4" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth=".6" />
+          <rect width="34" height="26" rx="4.5" fill="none" stroke="#000" strokeOpacity=".22" strokeWidth=".6" />
         </g>
 
         <g transform="translate(14 13)">{emboss(PATHS.logo, 0.6)}</g>

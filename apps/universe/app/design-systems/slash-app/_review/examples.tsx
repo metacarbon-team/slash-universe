@@ -437,7 +437,7 @@ const cardPreview = () =>
     h("span", { className: "typography-caption-regular text-neutral-subtle-default" }, "Marketing ads · Maya Chen"),
   );
 
-const dialog = (p: { size?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; preview?: boolean; title: string }) =>
+const dialog = (p: { size?: string; height?: string; color?: string; dividers?: boolean; alert?: boolean; body?: boolean; preview?: boolean; title: string }) =>
   h(
     "Dialog.Root",
     p.alert ? { alert: true } : null,
@@ -466,9 +466,10 @@ const dialog = (p: { size?: string; color?: string; dividers?: boolean; alert?: 
     ),
   );
 
-function popupProps(p: { size?: string; color?: string; dividers?: boolean }) {
+function popupProps(p: { size?: string; height?: string; color?: string; dividers?: boolean }) {
   const props: Record<string, PropValue> = {};
   if (p.size && p.size !== "md") props.size = p.size;
+  if (p.height && p.height !== "auto") props.height = p.height;
   if (p.color === "danger") props.color = "danger";
   if (p.dividers === false) props.dividers = false;
   return Object.keys(props).length ? props : null;
@@ -582,8 +583,8 @@ const newVirtualCard = () =>
     h("Dialog.Trigger", null, h("Button", { variant: "solid-neutral" }, h("Button.Icon", { icon: icon("Plus") }), "New virtual card")),
     h(
       "Dialog.Popup",
-      { size: "sm" },
-      h("Dialog.Header", { avatar: h("Avatar", { size: "sm", name: "New virtual card", icon: icon("CreditCard") }) }, h("Dialog.Title", null, "New virtual card")),
+      { height: "lg" },
+      h("Dialog.Header", { avatar: h("Avatar", { size: "sm", variant: "borderless", name: "New virtual card", icon: icon("CreditCard") }) }, h("Dialog.Title", null, "New virtual card")),
       h(
         "Dialog.Body",
         null,
@@ -632,8 +633,8 @@ const newVirtualCard = () =>
         h(
           "div",
           { className: "flex flex-col items-center pt-5" },
-          h("PaymentCard", { size: "sm" }),
-          h("Counter", { className: "relative", style: { marginTop: -10 } }, "1 new card"),
+          h("PaymentCard", { className: "w-full" }),
+          h("Badge", { type: "outlined", size: "xs", className: "relative", style: { marginTop: -10 } }, "1 new card"),
           h(
             "DescriptionList.Root",
             { dividers: true, className: "w-full", style: { marginTop: 20 } },
@@ -652,7 +653,7 @@ const newVirtualCard = () =>
 const DIALOG: Canvas[] = [
   { id: "form", title: "A short form", description: "512px, with a body for the fields. Open it; Esc, Cancel or the close button closes it.", minHeight: 440, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
   { id: "preview", title: "Two columns", description: "A Dialog.Preview beside the form shows what it makes. The header moves into the frame, over both columns.", minHeight: 480, items: [{ caption: "md · preview", tree: dialog({ body: true, preview: true, title: "New card" }) }] },
-  { id: "new-virtual-card", title: "New virtual card", description: "Slash's own two-column dialog, rebuilt: an avatar by the title, segmented tabs over the form, and the card it makes with a summary beside it.", minHeight: 640, items: [{ tree: newVirtualCard() }] },
+  { id: "new-virtual-card", title: "New virtual card", description: "Slash's own two-column dialog, rebuilt: a borderless avatar by the title, segmented tabs over the form, and the card it makes with a summary beside it. 960px wide and 800px tall, so switching tabs doesn't move it.", minHeight: 640, items: [{ tree: newVirtualCard() }] },
   { id: "confirm", title: "Danger", description: "An alert dialog at 352px in a red frame, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 360, items: [{ caption: "alert · danger · sm", tree: dialog({ alert: true, color: "danger", size: "sm", title: "Delete this card?" }) }] },
 ];
 
@@ -1768,6 +1769,16 @@ const avatarGroup = (count: number, max?: number, size?: string) =>
 
 const AVATAR: Canvas[] = [
   {
+    id: "borderless",
+    title: "Borderless",
+    description: "The fill alone, beside a title, like a dialog's.",
+    items: [
+      { caption: "sm · borderless", tree: h("Avatar", { size: "sm", variant: "borderless", name: "New virtual card", icon: icon("CreditCard") }) },
+      { caption: "md · borderless", tree: h("Avatar", { variant: "borderless", name: "Operating account", icon: icon("Bank") }) },
+      { caption: "md · bordered", tree: h("Avatar", { name: "Operating account", icon: icon("Bank") }) },
+    ],
+  },
+  {
     id: "content",
     title: "Content",
     description: "Initials from the name, a photo or a logo, or an icon for a thing. A photo that fails shows the initials.",
@@ -2880,11 +2891,12 @@ const DIALOG_CONTROLS = {
   alert: control.boolean(),
   body: control.boolean({ default: true, label: "Dialog.Body" }),
   preview: control.boolean({ label: "Dialog.Preview" }),
+  height: control.enum(["auto", "sm", "md", "lg"], { default: "auto" }),
   title: control.text("Rename card", { label: "Title" }),
 };
 
 function DialogPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; color: string; dividers: boolean; alert: boolean; body: boolean; preview: boolean; title: string }) => dialog(p);
+  const tree = (p: { size: string; height: string; color: string; dividers: boolean; alert: boolean; body: boolean; preview: boolean; title: string }) => dialog(p);
   return (
     <Playground fullBleed title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p, { expanded }) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} fill={expanded} />}
@@ -3401,6 +3413,7 @@ const AVATAR_CONTROLS = {
   name: control.text("Maya Chen", { label: "Name" }),
   content: control.enum(["initials", "photo", "icon"], { default: "initials" }),
   size: control.enum(["xs", "sm", "md", "lg", "xl", "2xl"], { default: "md" }),
+  variant: control.enum(["bordered", "borderless"], { default: "bordered" }),
   color: control.enum(["neutral", "accent", "info", "success", "warning", "danger"], { default: "neutral", as: "select" }),
   bottomRight: control.enum(AVATAR_BADGES, { default: "none", as: "select", label: "Bottom right badge" }),
   topRight: control.enum(AVATAR_BADGES, { default: "none", as: "select", label: "Top right badge" }),
@@ -3408,7 +3421,7 @@ const AVATAR_CONTROLS = {
   topLeft: control.enum(AVATAR_BADGES, { default: "none", as: "select", label: "Top left badge" }),
 };
 
-type AvatarPlaygroundProps = { name: string; content: string; size: string; color: string } & Record<(typeof AVATAR_CORNERS)[number][0], string>;
+type AvatarPlaygroundProps = { name: string; content: string; size: string; variant: string; color: string } & Record<(typeof AVATAR_CORNERS)[number][0], string>;
 
 /** The chosen badges, most important corner first; each names its corner unless it's on the bottom right. */
 function avatarBadges(p: AvatarPlaygroundProps): PropValue {
@@ -3426,6 +3439,7 @@ function AvatarPlayground({ version }: { version: string }) {
       src: p.content === "photo" ? MOCK_PHOTO : undefined,
       icon: p.content === "icon" ? icon("Bank") : undefined,
       size: p.size === "md" ? undefined : p.size,
+      variant: p.variant === "bordered" ? undefined : p.variant,
       color: p.color === "neutral" ? undefined : p.color,
       badge: avatarBadges(p),
     });

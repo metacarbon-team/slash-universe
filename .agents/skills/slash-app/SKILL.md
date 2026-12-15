@@ -130,7 +130,7 @@ navigation  Tabs.Root (size md · sm · content; indicator default · bold; valu
             screen; PageHeader.Root first in the Page
 overlay     Drawer.Root (placement right · left · bottom · full; open) / Trigger / Popup / XClose / Card /
             Header / Title / Description / Body / Footer / Close; a side panel for one record
-            Dialog.Root (alert; open) / Trigger / Popup (size md 512 · sm 352 · lg 800; color default · danger) /
+            Dialog.Root (alert; open) / Trigger / Popup (size md 512 · sm 352 · lg 800; height auto · sm 480 · md 640 · lg 800; color default · danger) /
             Header / Title / Description / Body / Footer / Preview / Close; a short task in the middle, Preview
             for two columns, a form beside what it makes; alert, and
             color danger, for what can't be undone

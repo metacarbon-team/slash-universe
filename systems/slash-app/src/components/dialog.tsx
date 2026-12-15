@@ -42,7 +42,7 @@ export const dialogStyles = tv({
       "group/dialog flex max-h-full max-w-full flex-col rounded-xl p-1 shadow-lg outline-none",
       "transition-[opacity,scale] duration-200 ease-in-out data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-opacity",
     ],
-    card: "flex min-h-0 w-full flex-col overflow-hidden rounded-md border border-neutral-normal-default bg-surface-neutral shadow-md",
+    card: "flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-md border border-neutral-normal-default bg-surface-neutral shadow-md",
     // 56px with a title alone; a description under it makes it taller.
     header: "flex min-h-14 shrink-0 items-start gap-5 border-b border-neutral-subtle-default px-5 py-4 group-data-[dividers=false]/dialog:border-b-0 group-data-[dividers=false]/dialog:pb-0",
     heading: "flex min-w-0 flex-1 flex-col gap-0.5",
@@ -63,7 +63,7 @@ export const dialogStyles = tv({
     columns: "flex min-h-0 flex-1",
     // In the frame the card's edge parts it from the body, so it keeps its padding without dividers too.
     framedHeader: "border-b-0 px-4 group-data-[dividers=false]/dialog:pb-4",
-    preview: "flex w-90 shrink-0 flex-col overflow-y-auto ps-4 pe-2 pb-3",
+    preview: "flex w-95 shrink-0 flex-col overflow-y-auto ps-4 pe-2 pb-3",
   },
   variants: {
     size: {
@@ -71,8 +71,16 @@ export const dialogStyles = tv({
       md: { popup: "w-128" },
       lg: { popup: "w-200" },
     },
-    // Two columns are wider: the preview adds 376px or so to the card.
+    // Two columns are wider: the preview adds 396px or so to the card.
     previewed: { true: {} },
+    // Auto fits the content. A fixed height keeps the dialog still while its content changes, like
+    // tabs over a form: the body scrolls and the footer stays put. Never taller than the window.
+    height: {
+      auto: {},
+      sm: { popup: "h-120" },
+      md: { popup: "h-160" },
+      lg: { popup: "h-200" },
+    },
     color: {
       default: { popup: "bg-[linear-gradient(to_bottom,var(--background-color-neutral-subtle-default),var(--background-color-neutral-muted-default))]" },
       danger: { popup: "bg-[linear-gradient(to_bottom,var(--background-color-danger-subtle-default),var(--background-color-danger-prominent-default))]" },
@@ -83,7 +91,7 @@ export const dialogStyles = tv({
     { previewed: true, size: "md", class: { popup: "w-240" } },
     { previewed: true, size: "lg", class: { popup: "w-256" } },
   ],
-  defaultVariants: { size: "md", color: "default" },
+  defaultVariants: { size: "md", color: "default", height: "auto" },
 });
 
 const AlertContext = createContext(false);
@@ -111,6 +119,8 @@ function Trigger({ children }: { children: ReactElement }) {
 export type DialogPopupProps = {
   /** Its width: 512px; 352px for a confirmation; 800px for a wide form or a preview. Never wider than the window. */
   size?: NonNullable<VariantProps<typeof dialogStyles>["size"]>;
+  /** Auto, the default, fits the content. sm 480px, md 640px or lg 800px keeps it still while its content changes, like tabs over a form. */
+  height?: NonNullable<VariantProps<typeof dialogStyles>["height"]>;
   /** The rules under the header and over the footer. Leave them off for a short dialog whose parts read apart without them. */
   dividers?: boolean;
   /** Danger tints its frame red, for something that can't be undone; its main button is solid-danger. */
@@ -123,7 +133,7 @@ export type DialogPopupProps = {
 };
 
 /** The portal, the blanket and the card, in the middle of the window. */
-function Popup({ size, color, dividers = true, children, initialFocus, className }: DialogPopupProps) {
+function Popup({ size, height, color, dividers = true, children, initialFocus, className }: DialogPopupProps) {
   const s = dialogStyles({ size, color });
   const popup = useRef<HTMLDivElement>(null);
   // A Dialog.Preview among the parts makes two columns: the header comes out of the card.
@@ -136,7 +146,7 @@ function Popup({ size, color, dividers = true, children, initialFocus, className
       {/* data-overlay: a page showing this in a frame can cover the window while it's open. */}
       <Base.Backdrop data-overlay="" className={s.backdrop()} />
       <Base.Viewport className={s.viewport()}>
-        <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} data-dividers={dividers} className={dialogStyles({ size, color, previewed: Boolean(preview) }).popup({ className })}>
+        <Base.Popup ref={popup} initialFocus={initialFocus ?? popup} data-dividers={dividers} className={dialogStyles({ size, height, color, previewed: Boolean(preview) }).popup({ className })}>
           {preview ? (
             <FramedContext.Provider value={true}>
               {header}

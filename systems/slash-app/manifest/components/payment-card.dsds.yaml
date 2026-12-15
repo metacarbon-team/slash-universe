@@ -87,7 +87,7 @@ entries:
           - term: art
             definition: "The virtual card's golden spiral on a dashed grid; a metal card's engraved wave."
           - term: marks
-            definition: "The chip at 38, 66; Slash's wordmark top left, embossed; Visa bottom right, with Business under it on a metal card; VIRTUAL bottom left on the virtual card."
+            definition: "The chip at 38, 66, a 34 by 26 metal body with hairlines parting its contact pads around a rounded center pad; Slash's wordmark top left, embossed; Visa bottom right, with Business under it on a metal card; VIRTUAL bottom left on the virtual card."
       - kind: guidelines
         for: all
         title: How to use

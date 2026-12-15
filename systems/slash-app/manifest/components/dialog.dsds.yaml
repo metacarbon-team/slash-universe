@@ -63,6 +63,20 @@ entries:
         id: dividers
         name: Dividers
         description: On Dialog.Popup, on by default. The rules under the header and over the footer; off for a short dialog whose parts read apart without them. Off, the header, body and footer sit 16px apart.
+      - kind: enum
+        traitType: variant
+        id: height
+        name: Height
+        description: How tall it is.
+        values:
+          - id: auto
+            description: The default. It fits its content.
+          - id: sm
+            description: 480px. Fixed heights keep the dialog still while its content changes, like tabs over a form; the body scrolls and the footer stays put. Never taller than the window.
+          - id: md
+            description: 640px.
+          - id: lg
+            description: 800px, like New virtual card.
       - kind: boolean
         traitType: variant
         id: avatar
@@ -72,7 +86,7 @@ entries:
         traitType: variant
         id: preview
         name: Preview
-        description: Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 360px preview of what it makes sits beside it; 800, 960 or 1024px wide in all.
+        description: Dialog.Preview makes two columns. The header moves into the frame over both, the card holds the form and footer, and a 380px preview of what it makes sits beside it; 800, 960 or 1024px wide in all.
       - kind: boolean
         traitType: variant
         id: body
@@ -107,6 +121,12 @@ entries:
               - { label: Dividers, example: form }
               - { label: Preview, example: preview }
               - { label: Avatar, example: new-virtual-card }
+          - label: Height
+            items:
+              - { label: auto, example: form }
+              - { label: sm, example: new-virtual-card }
+              - { label: md, example: new-virtual-card }
+              - { label: lg, example: new-virtual-card }
           - label: States
             items:
               - { label: Open, example: form }
@@ -138,7 +158,7 @@ entries:
           - term: avatar
             definition: "Dialog.Header's avatar: a 24px Avatar on the title's line, 8px before it."
           - term: preview
-            definition: "Dialog.Preview: a 360px column on the frame beside the card, 16px from it, for a preview of what the form makes. With it, the header sits in the frame over both columns, without a rule."
+            definition: "Dialog.Preview: a 380px column on the frame beside the card, 16px from it, for a preview of what the form makes. With it, the header sits in the frame over both columns, without a rule."
           - term: close button
             definition: "A medium ghost Icon button with an X, on the title's line at the end, pulled in so the header keeps its height. Not on an alert dialog."
       - kind: guidelines

@@ -33,6 +33,16 @@ entries:
     traits:
       - kind: enum
         traitType: variant
+        id: variant
+        name: Variant
+        description: Whether it has a border.
+        values:
+          - id: bordered
+            description: The default. The fill inside a border, in a list or beside a name.
+          - id: borderless
+            description: The fill alone, beside a title, like a dialog's.
+      - kind: enum
+        traitType: variant
         id: size
         name: Size
         description: A square, with corners and a text style that grow with it.
@@ -112,6 +122,10 @@ entries:
               - { label: Photo, example: content }
               - { label: Icon, example: content }
               - { label: "Photo that fails, showing initials", example: content }
+          - label: Variant
+            items:
+              - { label: bordered, example: borderless }
+              - { label: borderless, example: borderless }
           - label: Sizes
             items:
               - { label: xs, example: sizes }

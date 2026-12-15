@@ -7,6 +7,7 @@
 //   <Avatar name="Maya Chen" />
 //   <Avatar name="Figma" src="/logos/figma.png" />
 //   <Avatar icon={Bank} name="Operating account" color="info" />
+//   <Avatar icon={CreditCard} name="New virtual card" size="sm" variant="borderless" />   // beside a title
 //   <Avatar name="Doordash" src={logo} badge={{ icon: ArrowDown, color: "danger", label: "Money out" }} />
 //   <Avatar name="USDC" icon={CurrencyCircleDollar} badge={{ crypto: "base" }} />
 //   <Avatar name="Maya Chen" badge={[{ icon: ArrowDown, color: "danger", label: "Money out" }, { crypto: "base" }]} />
@@ -50,8 +51,13 @@ export const avatarStyles = tv({
     },
     // A photo or a logo: white behind it, for transparent logos, and a neutral edge, whatever the color.
     image: { true: { root: "border-neutral-subtle-default bg-surface-neutral" } },
+    // Bordered, the default; or borderless, the fill alone, beside a title like a dialog's.
+    variant: {
+      bordered: {},
+      borderless: { root: "border-0" },
+    },
   },
-  defaultVariants: { size: "md", color: "neutral", image: false },
+  defaultVariants: { size: "md", color: "neutral", image: false, variant: "bordered" },
 });
 
 /** The group's overlap, and the halo that keeps each avatar apart from the one under it. */
@@ -176,12 +182,12 @@ export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "color" | "chil
     badge?: AvatarBadge | AvatarBadge[];
   };
 
-function AvatarRoot({ name, src, icon: Icon, badge, size, color, className, ...props }: AvatarProps) {
+function AvatarRoot({ name, src, icon: Icon, badge, size, color, variant, className, ...props }: AvatarProps) {
   const group = useContext(AvatarGroupContext);
   const resolved = size ?? group.size ?? "md";
   // A photo's white and lighter edge only once it has loaded; until then, and if it fails, the initials look like any avatar's.
   const [status, setStatus] = useState<"idle" | "loading" | "loaded" | "error">("idle");
-  const s = avatarStyles({ size: resolved, color, image: Boolean(src) && status === "loaded" });
+  const s = avatarStyles({ size: resolved, color, variant, image: Boolean(src) && status === "loaded" });
   const halo = group.inGroup ? avatarGroupStyles().halo() : undefined;
   // Badges without a corner take the free ones in order: bottom right, top right, bottom left, top left.
   const listed = badge ? (Array.isArray(badge) ? badge : [badge]) : [];
