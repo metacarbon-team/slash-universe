@@ -13079,7 +13079,7 @@
     },
     {
       "path": "manifest/components/tabs.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: tabs\n    name: Tabs\n    description: Views of the same thing, each in its own panel, under a row of tabs with an underline that slides to the current one, like Action required, Pending and Completed.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's tabs in its UI kit, built from scratch on Base UI. Drift: hover is a fill on the tab itself\n          rather than one that slides between tabs; horizontal only, and no transparent tone, yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tabs.tsx\n    imports:\n      - platform: react\n        code: import { Tabs } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How the row looks.\n        values:\n          - id: underline\n            description: The default. A row of tabs with an underline on the current one, for a page's or a panel's views.\n          - id: segmented\n            description: SegmentedControl's look, a 40px track the tabs share evenly with the current one raised, for the sections of a form in a dialog. Size and spacing don't apply.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A Phosphor icon before a tab's label, with `icon`.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The tab's height.\n        values:\n          - id: md\n            description: 36px tabs in a 48px row. The default, under a page header.\n          - id: sm\n            description: 28px. Inside a drawer or a card.\n          - id: content\n            description: As tall as what's in it.\n      - kind: enum\n        traitType: variant\n        id: indicator\n        name: Indicator\n        description: The selected tab's underline.\n        values:\n          - id: default\n            description: Neutral bold.\n          - id: bold\n            description: The darkest neutral.\n      - kind: enum\n        traitType: variant\n        id: spacing\n        name: Spacing\n        description: Padding inside each tab.\n        values:\n          - id: default\n            description: 8px each side.\n          - id: compact\n            description: None, so the label lines up with what's above it.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A Counter after the label, accent when the items need attention.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A neutral fill behind the tab and a darker label.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Current\n        description: The prominent label color and the underline.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled label color, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variant\n            items:\n              - { label: underline }\n              - { label: segmented, example: segmented }\n          - label: Sizes\n            items:\n              - { label: sm }\n              - { label: md }\n              - { label: content }\n          - label: Indicator\n            items:\n              - { label: default }\n              - { label: bold }\n          - label: Spacing\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Count }\n              - { label: Icon, example: segmented }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Current }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Left and right arrows move }\n              - { label: Home and End }\n              - { label: Tab leaves the row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Tabs.Root: the value, and the size, indicator and spacing its parts share.\"\n          - term: list\n            definition: \"Tabs.List: the row, and the 2px underline under the current tab.\"\n          - term: tab\n            definition: \"Tabs.Tab: body medium, subtle until current, then prominent.\"\n          - term: count\n            definition: Optional. A Counter after the label.\n          - term: panel\n            definition: \"Tabs.Panel: the view for one tab.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: views-not-filters\n            level: should\n            statement: Use tabs for views of the same thing, like requests by state. Use filters to narrow a view.\n          - level: should\n            statement: Name tabs in a word or two, and show a count when it helps people decide where to go.\n          - level: should\n            statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: tabs#views-not-filters\n            statement: \"Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value.\"\n          - level: should\n            statement: \"For page tabs, give Tabs.Root `className=\\\"px-6 border-b border-neutral-normal-default\\\"`.\"\n    uses:\n      - to: badge\n      - to: typography.body.medium\n      - to: color.content.neutral.subtle.default\n      - to: color.bg.neutral.bold.active\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: tabs\n    name: Tabs\n    description: Views of the same thing, each in its own panel, under a row of tabs with an underline that slides to the current one, like Action required, Pending and Completed.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's tabs in its UI kit (Dash Web Components, TabItem and Tabs), built from scratch on Base UI.\n          Drift: the vertical orientation is ours, with the line on the left; no transparent tone yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tabs.tsx\n    imports:\n      - platform: react\n        code: import { Tabs } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How the row looks.\n        values:\n          - id: underline\n            description: The default. A row of tabs with an underline on the current one, for a page's or a panel's views.\n          - id: segmented\n            description: SegmentedControl's look, a 40px track the tabs share evenly with the current one raised, for the sections of a form in a dialog. Size and spacing don't apply.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A Phosphor icon before a tab's label, with `icon`.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The tab's height.\n        values:\n          - id: md\n            description: 48px. The default, under a page header.\n          - id: sm\n            description: 36px. Inside a drawer or a card.\n          - id: content\n            description: As tall as what's in it.\n      - kind: enum\n        traitType: variant\n        id: indicator\n        name: Indicator\n        description: The selected tab's underline.\n        values:\n          - id: default\n            description: 2px, neutral bolder.\n          - id: bold\n            description: The darkest neutral.\n      - kind: enum\n        traitType: variant\n        id: spacing\n        name: Spacing\n        description: Room around each label.\n        values:\n          - id: default\n            description: 4px around the label, where the hover fill shows, and 8px between tabs.\n          - id: compact\n            description: No side padding, so the label lines up with what's above it, and 16px between tabs.\n      - kind: enum\n        traitType: variant\n        id: orientation\n        name: Orientation\n        description: Which way the tabs run.\n        values:\n          - id: horizontal\n            description: The default. A row with the underline under the current tab.\n          - id: vertical\n            description: A column beside its panel, 36px tabs, the line on the left of the current one.\n      - kind: boolean\n        traitType: variant\n        id: divider\n        name: Divider\n        description: A hairline under the row, or beside a vertical column, that the current tab's line covers. PageHeader.Tabs draws its own.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: A tab's color, with Tabs.Tab's `color`.\n        values:\n          - id: neutral\n            description: The default. Subtle labels, the current one in neutral normal.\n          - id: danger\n            description: For things that failed, like Declined. Danger labels, a danger hover fill, and a danger underline when current.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A Counter after the label, accent when the items need attention.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A neutral fill behind the label, 4px around it with 4px corners, and a darker label.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Current\n        description: The label in neutral normal active, with the 2px line under it.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled label color, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variant\n            items:\n              - { label: underline }\n              - { label: segmented, example: segmented }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: default }\n              - { label: content }\n          - label: Orientation\n            items:\n              - { label: horizontal, example: default }\n              - { label: vertical, example: vertical }\n          - label: Color\n            items:\n              - { label: neutral, example: default }\n              - { label: danger, example: tones }\n          - label: Indicator\n            items:\n              - { label: default }\n              - { label: bold }\n          - label: Spacing\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Count, example: default }\n              - { label: Divider, example: default }\n              - { label: Icon, example: segmented }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Current }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Left and right arrows move }\n              - { label: Up and down arrows move in a vertical column }\n              - { label: Home and End }\n              - { label: Tab leaves the row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Tabs.Root: the value, and the size, indicator and spacing its parts share.\"\n          - term: list\n            definition: \"Tabs.List: the row, and the 2px underline under the current tab.\"\n          - term: tab\n            definition: \"Tabs.Tab: body medium, subtle until current, then prominent.\"\n          - term: count\n            definition: Optional. A Counter after the label.\n          - term: panel\n            definition: \"Tabs.Panel: the view for one tab.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: views-not-filters\n            level: should\n            statement: Use tabs for views of the same thing, like requests by state. Use filters to narrow a view.\n          - level: should\n            statement: Name tabs in a word or two, and show a count when it helps people decide where to go.\n          - level: should\n            statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: tabs#views-not-filters\n            statement: \"Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value.\"\n          - level: should\n            statement: \"For page tabs, give Tabs.Root `className=\\\"px-6 border-b border-neutral-normal-default\\\"`.\"\n    uses:\n      - to: badge\n      - to: typography.body.medium\n      - to: color.content.neutral.subtle.default\n      - to: color.bg.neutral.bold.active\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -13101,7 +13101,7 @@
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows Slash's tabs in its UI kit, built from scratch on Base UI. Drift: hover is a fill on the tab itself rather than one that slides between tabs; horizontal only, and no transparent tone, yet."
+                "note": "Follows Slash's tabs in its UI kit (Dash Web Components, TabItem and Tabs), built from scratch on Base UI. Drift: the vertical orientation is ours, with the line on the left; no transparent tone yet."
               }
             },
             "sourceFiles": [
@@ -13151,11 +13151,11 @@
                 "values": [
                   {
                     "id": "md",
-                    "description": "36px tabs in a 48px row. The default, under a page header."
+                    "description": "48px. The default, under a page header."
                   },
                   {
                     "id": "sm",
-                    "description": "28px. Inside a drawer or a card."
+                    "description": "36px. Inside a drawer or a card."
                   },
                   {
                     "id": "content",
@@ -13172,7 +13172,7 @@
                 "values": [
                   {
                     "id": "default",
-                    "description": "Neutral bold."
+                    "description": "2px, neutral bolder."
                   },
                   {
                     "id": "bold",
@@ -13185,15 +13185,56 @@
                 "traitType": "variant",
                 "id": "spacing",
                 "name": "Spacing",
-                "description": "Padding inside each tab.",
+                "description": "Room around each label.",
                 "values": [
                   {
                     "id": "default",
-                    "description": "8px each side."
+                    "description": "4px around the label, where the hover fill shows, and 8px between tabs."
                   },
                   {
                     "id": "compact",
-                    "description": "None, so the label lines up with what's above it."
+                    "description": "No side padding, so the label lines up with what's above it, and 16px between tabs."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "orientation",
+                "name": "Orientation",
+                "description": "Which way the tabs run.",
+                "values": [
+                  {
+                    "id": "horizontal",
+                    "description": "The default. A row with the underline under the current tab."
+                  },
+                  {
+                    "id": "vertical",
+                    "description": "A column beside its panel, 36px tabs, the line on the left of the current one."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "divider",
+                "name": "Divider",
+                "description": "A hairline under the row, or beside a vertical column, that the current tab's line covers. PageHeader.Tabs draws its own."
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "color",
+                "name": "Color",
+                "description": "A tab's color, with Tabs.Tab's `color`.",
+                "values": [
+                  {
+                    "id": "neutral",
+                    "description": "The default. Subtle labels, the current one in neutral normal."
+                  },
+                  {
+                    "id": "danger",
+                    "description": "For things that failed, like Declined. Danger labels, a danger hover fill, and a danger underline when current."
                   }
                 ]
               },
@@ -13209,14 +13250,14 @@
                 "traitType": "state",
                 "id": "hover",
                 "name": "Hover",
-                "description": "A neutral fill behind the tab and a darker label."
+                "description": "A neutral fill behind the label, 4px around it with 4px corners, and a darker label."
               },
               {
                 "kind": "boolean",
                 "traitType": "state",
                 "id": "active",
                 "name": "Current",
-                "description": "The prominent label color and the underline."
+                "description": "The label in neutral normal active, with the 2px line under it."
               },
               {
                 "kind": "boolean",
@@ -13255,13 +13296,41 @@
                     "label": "Sizes",
                     "items": [
                       {
-                        "label": "sm"
+                        "label": "sm",
+                        "example": "sizes"
                       },
                       {
-                        "label": "md"
+                        "label": "md",
+                        "example": "default"
                       },
                       {
                         "label": "content"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Orientation",
+                    "items": [
+                      {
+                        "label": "horizontal",
+                        "example": "default"
+                      },
+                      {
+                        "label": "vertical",
+                        "example": "vertical"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Color",
+                    "items": [
+                      {
+                        "label": "neutral",
+                        "example": "default"
+                      },
+                      {
+                        "label": "danger",
+                        "example": "tones"
                       }
                     ]
                   },
@@ -13291,7 +13360,12 @@
                     "label": "Options",
                     "items": [
                       {
-                        "label": "Count"
+                        "label": "Count",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Divider",
+                        "example": "default"
                       },
                       {
                         "label": "Icon",
@@ -13321,6 +13395,9 @@
                     "items": [
                       {
                         "label": "Left and right arrows move"
+                      },
+                      {
+                        "label": "Up and down arrows move in a vertical column"
                       },
                       {
                         "label": "Home and End"

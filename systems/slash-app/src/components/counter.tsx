@@ -62,5 +62,5 @@ export type CounterProps = Omit<ComponentPropsWithoutRef<"span">, "color"> &
 
 /** A count after a label. Its children are the number. */
 export function Counter({ size, color, disabled, className, ...props }: CounterProps) {
-  return <span data-disabled={disabled || undefined} className={counterStyles({ size, color, className })} {...props} />;
+  return <span data-slot="counter" data-disabled={disabled || undefined} className={counterStyles({ size, color, className })} {...props} />;
 }

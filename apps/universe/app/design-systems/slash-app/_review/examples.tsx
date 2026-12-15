@@ -380,7 +380,7 @@ const SELECT: Canvas[] = [
   },
 ];
 
-const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled = false) =>
+const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled = false, danger = false) =>
   h(
     "Tabs.Root",
     { defaultValue: "action", ...rootProps },
@@ -390,14 +390,33 @@ const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled =
       h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Counter", { color: "accent" }, "3") : null),
       h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Counter", { color: "accent" }, "2") : null),
       h("Tabs.Tab", { value: "completed" }, "Completed"),
+      danger ? h("Tabs.Tab", { value: "declined", color: "danger" }, "Declined", counts ? h("Counter", { color: "danger" }, "4") : null) : null,
       disabled ? h("Tabs.Tab", { value: "archived", disabled: true }, "Archived") : null,
     ),
   );
+const settingsTabs = (rootProps: Record<string, unknown> = {}) =>
+  h(
+    "Tabs.Root",
+    { defaultValue: "general", orientation: "vertical", divider: true, ...rootProps },
+    h(
+      "Tabs.List",
+      null,
+      h("Tabs.Tab", { value: "general", icon: icon("Gear") }, "General"),
+      h("Tabs.Tab", { value: "members", icon: icon("Users") }, "Members", h("Counter", null, "12")),
+      h("Tabs.Tab", { value: "cards", icon: icon("CreditCard") }, "Cards"),
+      h("Tabs.Tab", { value: "billing", icon: icon("Receipt") }, "Billing"),
+    ),
+    h("Tabs.Panel", { value: "general" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Company name, address and time zone.")),
+    h("Tabs.Panel", { value: "members" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Who can sign in, and what they can do.")),
+    h("Tabs.Panel", { value: "cards" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Default limits for new cards.")),
+    h("Tabs.Panel", { value: "billing" }, h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Statements and the plan.")),
+  );
 
 const TABS: Canvas[] = [
-  { id: "default", title: "Page tabs", description: "Medium, under a page header, with counts that need attention in accent. The underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ className: "border-b border-neutral-normal-default" }) }] },
-  { id: "sizes", title: "Small", description: "Inside a drawer or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
-  { id: "tones", title: "Bold underline, and a disabled tab", description: "The darkest neutral for the underline.", layout: "fill", items: [{ tree: tabs({ indicator: "bold" }, false, true) }] },
+  { id: "default", title: "Page tabs", description: "48px, 8px apart, over a divider, with counts that need attention in accent. Hovering fills the label; the underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ divider: true }) }] },
+  { id: "sizes", title: "Small", description: "36px, inside a drawer or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm", divider: true }, false) }] },
+  { id: "tones", title: "Danger, and a disabled tab", description: "A danger tab for things that failed, with a danger counter and underline. A disabled tab fades.", layout: "fill", items: [{ tree: tabs({ divider: true }, true, true, true) }] },
+  { id: "vertical", title: "Vertical", description: "A column beside its panel, the line on the left, like settings' sections.", minHeight: 200, items: [{ width: 480, tree: settingsTabs() }] },
   { id: "segmented", title: "Segmented", description: "The sections of a form in a dialog: a track the tabs share evenly, the current one raised, each with an icon.", items: [{ width: 400, tree: formTabs() }] },
 ];
 
@@ -3085,12 +3104,26 @@ const TABS_CONTROLS = {
   size: control.enum(["sm", "md", "content"], { default: "md" }),
   indicator: control.enum(["default", "bold"], { default: "default" }),
   spacing: control.enum(["default", "compact"], { default: "default" }),
+  orientation: control.enum(["horizontal", "vertical"], { default: "horizontal" }),
+  divider: control.boolean({ default: true }),
   counts: control.boolean({ default: true }),
+  danger: control.boolean({ label: "Danger tab" }),
 };
 
 function TabsPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; indicator: string; spacing: string; counts: boolean }) =>
-    tabs({ size: p.size === "md" ? undefined : p.size, indicator: p.indicator === "default" ? undefined : p.indicator, spacing: p.spacing === "default" ? undefined : p.spacing }, p.counts);
+  const tree = (p: { size: string; indicator: string; spacing: string; orientation: string; divider: boolean; counts: boolean; danger: boolean }) =>
+    tabs(
+      {
+        size: p.size === "md" ? undefined : p.size,
+        indicator: p.indicator === "default" ? undefined : p.indicator,
+        spacing: p.spacing === "default" ? undefined : p.spacing,
+        orientation: p.orientation === "horizontal" ? undefined : p.orientation,
+        divider: p.divider || undefined,
+      },
+      p.counts,
+      false,
+      p.danger,
+    );
   return (
     <Playground title="Tabs" controls={TABS_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => <SystemFrame system={SYSTEM} version={version} title="Tabs playground" items={[{ tree: tree(p) }]} layout="fill" />}
