@@ -84,7 +84,7 @@ entries:
         traitType: variant
         id: close
         name: Close part
-        description: Popover.Close wraps a button inside that closes it, like Done.
+        description: Popover.Close wraps a button inside that closes it, like Done. Buttons in a popover are md, the default size.
       - kind: boolean
         traitType: state
         id: open

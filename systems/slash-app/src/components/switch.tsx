@@ -43,7 +43,7 @@ export const switchStyles = tv({
       "dark:bg-neutral-boldest-default dark:data-disabled:bg-neutral-bold-default",
     ],
     label: "col-start-2 min-w-0 typography-body-regular text-neutral-prominent-default",
-    description: "col-start-2 min-w-0 typography-caption-regular text-neutral-subtle-default",
+    description: "col-start-2 min-w-0 typography-caption-regular text-neutral-normal-default",
   },
   variants: {
     size: {
@@ -53,7 +53,7 @@ export const switchStyles = tv({
       md: { control: "h-4 w-7", thumb: "size-3 data-checked:translate-x-3" },
     },
     disabled: {
-      true: { root: "cursor-not-allowed", label: "text-neutral-prominent-disabled", description: "text-neutral-subtle-disabled" },
+      true: { root: "cursor-not-allowed", label: "text-neutral-prominent-disabled", description: "text-neutral-normal-disabled" },
     },
   },
   defaultVariants: { size: "md", disabled: false },

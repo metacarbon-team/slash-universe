@@ -946,7 +946,7 @@ const popover = (trigger: string, popupProps: Record<string, PropValue> = {}, ti
       Object.keys(popupProps).length ? popupProps : null,
       h("Popover.Title", null, title),
       description ? h("Popover.Description", null, description) : null,
-      close ? h("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 } }, h("Popover.Close", null, h("Button", { size: "sm" }, "Got it"))) : null,
+      close ? h("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 } }, h("Popover.Close", null, h("Button", null, "Got it"))) : null,
     ),
   );
 

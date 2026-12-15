@@ -541,6 +541,13 @@
         "text": "color props are color everywhere. Alert's and Progress's tone and Toast's type become color, with loading its own prop; Tabs' tone becomes indicator, default or bold; Button's destructive variants and Menu.Item's destructive become danger."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Switch"
+        ],
+        "text": "its description is in the normal text color, as Checkbox's."
+      },
+      {
         "bump": "minor",
         "names": [
           "Dialog"
@@ -675,6 +682,13 @@
           "Select"
         ],
         "text": "Select.Trigger takes iconLeft (was icon) and prefix, text before the value like Sort by. Combobox: Combobox.Field's icon is now iconLeft."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Popover"
+        ],
+        "text": "buttons inside it are md, the default size."
       },
       {
         "bump": "minor",

@@ -59,7 +59,7 @@ entries:
         traitType: variant
         id: description
         name: Description
-        description: Switch.Description under the label, in the subtle text color.
+        description: Switch.Description under the label, in the normal text color, as Checkbox's.
       - kind: boolean
         traitType: variant
         id: standalone
@@ -124,7 +124,7 @@ entries:
           - term: label
             definition: "Switch.Label: body regular, neutral prominent."
           - term: description
-            definition: "Switch.Description: caption regular, neutral subtle, under the label."
+            definition: "Switch.Description: caption regular, neutral normal, under the label."
       - kind: guidelines
         for: all
         title: How to use

@@ -11,7 +11,7 @@
 //       <Popover.Title>Waiting on Maya Chen</Popover.Title>
 //       <Popover.Description>Cards over $1,000 need an admin's approval.</Popover.Description>
 //       <Popover.Close>
-//         <Button size="sm">Got it</Button>
+//         <Button>Got it</Button>
 //       </Popover.Close>
 //     </Popover.Popup>
 //   </Popover.Root>
