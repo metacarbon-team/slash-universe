@@ -67,7 +67,7 @@ entries:
         traitType: state
         id: picked
         name: Picked
-        description: The prominent fill and the boldest border, "Label:" and the picks, and the clear button joined to its right.
+        description: The pill keeps its rest fill and border; it reads "Label:" with the picks in the prominent text color, and the clear button joins to its right.
       - kind: boolean
         traitType: state
         id: open
@@ -168,8 +168,6 @@ entries:
     uses:
       - to: button
       - to: input
-      - to: color.bg.neutral.prominent.default
-      - to: color.border.neutral.boldest.default
       - to: typography.body.regular
       - to: radius.sm
       - to: radius.md

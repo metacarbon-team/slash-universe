@@ -29,7 +29,8 @@ export const filterPillStyles = tv({
     // Button's solid-filter, at Slash's 28px filter size: body text and no shadow.
     trigger: "group/pill h-7 min-w-0 gap-1.5 px-2 typography-body-regular hover:shadow-none data-popup-open:border-neutral-normal-active",
     icon: "size-icons-md shrink-0",
-    value: "max-w-40 truncate",
+    // Once something is picked, only what's picked turns prominent; the pill keeps its rest look.
+    value: "max-w-40 truncate text-neutral-prominent-default",
     caret: "size-icons-md shrink-0 transition-transform duration-200 ease-out group-data-popup-open/pill:rotate-180 motion-reduce:transition-none",
     // The clear button's left edge is the line between it and the pill.
     clear: "h-7 w-7 rounded-l-none p-0 hover:shadow-none",
@@ -78,7 +79,7 @@ const PillFace = forwardRef<HTMLButtonElement, PillTriggerProps & { as: "menu" |
 ) {
   const s = filterPillStyles();
   const picked = value !== "";
-  const classes = cn(buttonStyles({ variant: "solid-filter", isSelected: picked, cutoffRight: clearable }), s.trigger(), className);
+  const classes = cn(buttonStyles({ variant: "solid-filter", cutoffRight: clearable }), s.trigger(), className);
   const face = (
     <>
       {Icon ? <Icon aria-hidden className={s.icon()} /> : null}
@@ -100,7 +101,7 @@ const PillFace = forwardRef<HTMLButtonElement, PillTriggerProps & { as: "menu" |
 
 function Clear({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <button type="button" aria-label={`Clear ${label}`} onClick={onClear} className={cn(buttonStyles({ variant: "solid-filter", isSelected: true }), filterPillStyles().clear())}>
+    <button type="button" aria-label={`Clear ${label}`} onClick={onClear} className={cn(buttonStyles({ variant: "solid-filter" }), filterPillStyles().clear())}>
       <X aria-hidden className="size-icons-md" />
     </button>
   );

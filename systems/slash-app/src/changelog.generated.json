@@ -128,6 +128,13 @@
         "text": "The medium size has 6px corners, and the extra small size's initials are 10px, so they clear its edges."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Filter pill"
+        ],
+        "text": "a picked pill keeps its rest fill and border; only what's picked turns prominent."
+      },
+      {
         "bump": "major",
         "names": [
           "Description list"
