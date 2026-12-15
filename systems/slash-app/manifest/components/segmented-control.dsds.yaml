@@ -1,0 +1,172 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: segmented-control
+    name: Segmented control
+    description: Pick one of two to five options that change what a view shows, like a list or a board. One is always on. SegmentedControl.Root is the track; each SegmentedControl.Item is an option, with text, an icon, or an icon alone.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Toggle group, its segmented control variant, in its UI kit, built from scratch on Base UI's
+          ToggleGroup and Toggle. Drift: it's called Segmented control, Internal app's name, and has one look, Slash's
+          default color; the accent, accent soft and glass colors and the plain toggle group variant are left out;
+          small keeps the raised segment of medium and large instead of a bordered strip with rules between options,
+          so every size reads the same; icon-only options are squares named by a label that also shows as a tooltip;
+          one option staying on and arrow keys come from Base UI's group instead of index props and cloned children;
+          Slash's layout grow is `fullWidth`; a disabled option dims its text instead of the whole option at 40%; focus
+          uses the system's focus ring.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/segmented-control.tsx
+    imports:
+      - platform: react
+        code: import { SegmentedControl } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The track's height. Set on SegmentedControl.Root.
+        values:
+          - id: md
+            description: 32px, options 28px, body medium. The default, in a page's toolbar.
+          - id: sm
+            description: 24px, options 20px, caption medium. Inside a card or a panel's header.
+          - id: lg
+            description: 40px, options 32px, body medium. Beside 40px inputs.
+      - kind: enum
+        traitType: state
+        id: pressed
+        name: Pressed
+        description: Whether an option is the one that's on. The root holds `value` and `onValueChange`, or `defaultValue`.
+        values:
+          - id: "off"
+            description: Text on the track, neutral normal. Hover gives it a wash.
+          - id: "on"
+            description: A raised neutral segment with a border and a small shadow, neutral prominent text.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A Phosphor icon before the option's text, from `icon`.
+      - kind: boolean
+        traitType: variant
+        id: iconOnly
+        name: Icon only
+        description: An icon with no text, in a square option, named by `label`, which also shows as a tooltip.
+      - kind: boolean
+        traitType: variant
+        id: fullWidth
+        name: Full width
+        description: The track fills its container, and the options share it evenly.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: An off option takes a wash and darker text; the on one, a step darker fill.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The system's gold focus ring, on the focused option, from the keyboard only.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Dimmed text and no hover. Set on the root for every option, or on one item.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: md, example: default }
+              - { label: sm, example: sizes }
+              - { label: lg, example: sizes }
+          - label: Pressed
+            items:
+              - { label: "off", example: default }
+              - { label: "on", example: default }
+          - label: Content
+            items:
+              - { label: Icon, example: icons }
+              - { label: Icon only, example: icons }
+              - { label: Full width, example: full-width }
+          - label: States
+            items:
+              - { label: Hover, example: default }
+              - { label: Focus, example: default }
+              - { label: Disabled, example: disabled }
+          - label: Keyboard
+            items:
+              - { label: Tab to the group, example: default }
+              - { label: Arrow keys move between options, example: default }
+              - { label: Space or Enter turns the focused option on, example: default }
+          - label: Errors
+            items:
+              - { label: Clicking the option that's on keeps it on, example: default }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "SegmentedControl.Root: the track. Neutral prominent fill, a small inner shadow, 8px corners (6px small), 2px inside (4px large)."
+          - term: item
+            definition: "SegmentedControl.Item: an option with 6px sides and 6px corners (4px small). Off, neutral normal text; on, neutral subtle fill, a 1px border and a small shadow."
+          - term: icon
+            definition: A Phosphor icon before the text, 16px (14px small), or alone in a square option.
+          - term: tooltip
+            definition: An icon-only option's label, in a floating surface above it, on hover and focus.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a segmented control to switch what a view shows, like a list or a board, or a chart's period. The change shows at once.
+          - id: named
+            level: must
+            statement: Name the group with an aria-label, like View or Period, and every icon-only option with a label.
+            tags: [accessibility]
+          - level: should
+            statement: Keep it to two to five short options, a word or two each. For more, use a Select or Tabs.
+          - level: should
+            statement: Use icons alone only where they're familiar, like a list and a board, and keep text or icons the same for every option.
+          - level: should-not
+            statement: Use a segmented control for a choice in a form that's saved later. That's a Radio group.
+          - level: should-not
+            statement: Use it to move between sections of a page. That's Tabs.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: segmented-control#named
+            statement: "Write `<SegmentedControl.Root aria-label=\"…\" defaultValue=\"…\">` with a `<SegmentedControl.Item value=\"…\">…</SegmentedControl.Item>` per option; an icon alone is `<SegmentedControl.Item value=\"board\" icon={Kanban} label=\"Board\" />`."
+          - level: must
+            statement: "Always set `value` or `defaultValue`, so one option is on from the start."
+          - level: should
+            statement: "Control it with `value` and `onValueChange={(value) => setView(value)}`; it's called with the option turned on, never with nothing."
+    uses:
+      - to: color.bg.neutral.prominent.default
+      - to: color.bg.neutral.subtle.default
+      - to: color.bg.interactive.neutral.prominent.hover
+      - to: color.border.neutral.normal.default
+      - to: typography.body.medium
+      - to: typography.caption.medium
+      - to: radius.md
+      - to: radius.sm
+      - to: shadow.inner.sm
+      - to: shadow.sm

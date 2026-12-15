@@ -3,8 +3,10 @@
 // light and dark values both rendered and the page's theme showing one. Only Slash app's fonts load
 // (in the layout), for the type samples. Live components wait for the frame.
 
-import { tokens, type Token } from "@slash-universe/slash-app/data";
-import type { CSSProperties, ReactNode } from "react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { Bell, Check, CreditCard, GearSix, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
+import { icons, tokens, type SystemIcon, type Token } from "@slash-universe/slash-app/data";
+import type { CSSProperties, ReactNode, SVGProps } from "react";
 import { Part } from "../../_review/review";
 import { Group } from "../../internal-app/foundations/specimens";
 import { TokenTable, type TokenRow } from "../../internal-app/foundations/token-table";
@@ -67,19 +69,14 @@ function ColorSample({ t, mode }: { t: Named; mode: Mode }) {
   const v = valueIn(t, mode);
   const box = "h-8 w-full rounded-xs";
   const area = t.id.split(".")[1];
+  // Content colors text and icons alike: a star, filled with currentColor, beside the text.
   if (area === "content") {
     return (
-      <span className={`${box} flex items-center justify-center`} style={{ ...SANS, background: groundFor(t, mode), color: v, fontWeight: 600, fontSize: 14, boxShadow: `inset 0 0 0 1px ${edge(mode)}` }}>
-        Aa
-      </span>
-    );
-  }
-  if (area === "icon") {
-    return (
-      <span className={`${box} flex items-center justify-center`} style={{ background: surface(mode), boxShadow: `inset 0 0 0 1px ${edge(mode)}` }}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-          <path d="M8 1.5 9.9 6.1l4.6.4-3.5 3 1.1 4.6L8 11.6l-4.1 2.5 1.1-4.6-3.5-3 4.6-.4z" style={{ fill: v }} />
+      <span className={`${box} flex items-center justify-center gap-1`} style={{ ...SANS, background: groundFor(t, mode), color: v, fontWeight: 600, fontSize: 14, boxShadow: `inset 0 0 0 1px ${edge(mode)}` }}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+          <path d="M8 1.5 9.9 6.1l4.6.4-3.5 3 1.1 4.6L8 11.6l-4.1 2.5 1.1-4.6-3.5-3 4.6-.4z" fill="currentColor" />
         </svg>
+        Aa
       </span>
     );
   }
@@ -124,7 +121,7 @@ const BUCKETS: Array<{ key: string; title: string; description?: string }> = [
   { key: "warning", title: "Warning" },
   { key: "danger", title: "Danger" },
   { key: "interactive", title: "Interactive", description: "Transparent washes, clear until hovered or pressed, for rows and ghost controls over any surface." },
-  { key: "overlay", title: "Overlays and blanket", description: "White (normal) or black (reversed) washes over content, and the scrim behind a panel." },
+  { key: "overlay", title: "Overlays and blanket", description: "White (normal) or black (reversed) washes over content, and the scrim behind a drawer or dialog." },
   { key: "transparent", title: "Translucent", description: "Edges over images or color." },
   { key: "link", title: "Links" },
   { key: "button", title: "Solid buttons", description: "The CTA and destructive buttons' own fills, text and edges." },
@@ -358,16 +355,13 @@ function SpaceSpecimen() {
   return (
     <Part id="tokens" title="Tokens">
       <div className="flex flex-col gap-6">
-        <Group title="The 4px step" description="Tailwind's own, as Slash's components use it: p-4 is 16px.">
+        <Group title="The 4px step" description="Tailwind's own, for every padding, gap and margin: p-4 is 16px.">
           <TokenTable label="Spacing unit" rows={unit ? [{ ...plainRow(unit, <Slot />), utility: unit.cssVar ?? undefined }] : []} />
         </Group>
-        <Group title="General" description="Slash's t-shirt scale, for layout between things.">
-          <TokenTable label="General spacing" rows={under("space.general").map((t) => plainRow(t, bar(t)))} />
-        </Group>
-        <Group title="List items, content, panel and page">
+        <Group title="Scale" description="The steps to stick to. The same number works with every spacing utility: p-4, gap-4, mt-4, px-4.">
           <TokenTable
-            label="Other named spacing"
-            rows={[...under("space.list-item"), ...under("space.content"), ...under("space.panel"), ...under("space.page")].map((t) => plainRow(t, bar(t)))}
+            label="Spacing scale"
+            rows={under("space.scale").map((t) => ({ ...plainRow(t, bar(t)), utility: `p-${px(t) / 4}`, use: t.description ?? "None." }))}
           />
         </Group>
       </div>
@@ -467,9 +461,103 @@ function MotionSpecimen() {
   );
 }
 
+// ---- icons ------------------------------------------------------------------------
+
+// Menu rows, where an icon sits beside text and a wrong line shows.
+const LINE_ROWS: Array<[PhosphorIcon, string]> = [
+  [MagnifyingGlass, "Search"],
+  [CreditCard, "Cards"],
+  [Bell, "Notifications"],
+  [GearSix, "Settings"],
+];
+
+type LineProps = SVGProps<SVGSVGElement> & { weight?: "regular" | "bold" };
+
+/** A do or don't: menu rows in Slash's type, their icons at one line. */
+function LineCase({ dont, title, why, svgProps }: { dont?: boolean; title: string; why: string; svgProps: LineProps }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3 rounded-md bg-muted p-4">
+        {LINE_ROWS.map(([Icon, label]) => (
+          <span key={label} className="flex items-center gap-2" style={{ ...SANS, fontSize: 14, lineHeight: "20px", fontWeight: 500 }}>
+            <Icon size={16} aria-hidden {...svgProps} />
+            {label}
+          </span>
+        ))}
+      </div>
+      <div className="flex flex-col gap-0.5">
+        <span className="flex items-center gap-1.5">
+          {dont ? <X aria-hidden className="size-icon-sm text-danger" /> : <Check aria-hidden className="size-icon-sm text-success" />}
+          <span className="text-label-12-medium">{dont ? "Don't" : "Do"}</span>
+          <span className="text-label-12">{title}</span>
+        </span>
+        <p className="text-body-13 text-secondary">{why}</p>
+      </div>
+    </div>
+  );
+}
+
+/** One of the system's own icons: its regular weight at 16px and 24px, and its fill if it has one. */
+function SystemIconTile({ name, icon }: { name: string; icon: SystemIcon }) {
+  const draw = (markup: string, size: number) => (
+    <svg width={size} height={size} viewBox={icon.viewBox} fill="none" aria-hidden dangerouslySetInnerHTML={{ __html: markup }} />
+  );
+  return (
+    <div className="flex flex-col gap-3 rounded-md bg-muted p-3">
+      <div className="flex items-end gap-3">
+        {draw(icon.weights.regular, 16)}
+        {draw(icon.weights.regular, 24)}
+        {icon.weights.fill ? draw(icon.weights.fill, 24) : null}
+      </div>
+      <div className="flex flex-col gap-0.5">
+        <span className="text-mono-label-13">{name}</span>
+        <span className="text-body-13 text-secondary">{icon.weights.fill ? "regular, fill" : "regular"}</span>
+      </div>
+    </div>
+  );
+}
+
+function IconsSpecimen() {
+  const own = Object.entries(icons);
+  return (
+    <>
+      <Part
+        id="line"
+        title="Line"
+        description="An icon's line should weigh what the text beside it does. Slash's medium text needs a 1.2px line at 16px, between Phosphor's regular and bold, so the system's styles give every Phosphor icon that line. Import Phosphor's icons as they are."
+      >
+        <div className="grid gap-4 md:grid-cols-3">
+          <LineCase
+            title="Slash's line, 1.2px"
+            why="The icons weigh what the labels do, so each row reads as one thing."
+            svgProps={{ weight: "regular", stroke: "currentColor", strokeWidth: 3.2, strokeLinejoin: "round" }}
+          />
+          <LineCase dont title="Phosphor's regular, 1px" why="Lighter than the labels: the icons fade next to them." svgProps={{ weight: "regular", stroke: "none" }} />
+          <LineCase dont title="Bold for weight, 1.5px" why="Heavier than the labels: the icons pull the eye from them." svgProps={{ weight: "bold", stroke: "none" }} />
+        </div>
+      </Part>
+      <Part
+        id="system-icons"
+        title="System icons"
+        description="Icons Phosphor doesn't have, from systems/slash-app/icons/. Import them from the system by name; they take Phosphor's props."
+      >
+        {own.length ? (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2">
+            {own.map(([name, icon]) => (
+              <SystemIconTile key={name} name={name} icon={icon} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-body-14 text-secondary">None yet. Add an SVG to systems/slash-app/icons/ and run pnpm ds:build.</p>
+        )}
+      </Part>
+    </>
+  );
+}
+
 // ---- by foundation --------------------------------------------------------------------
 
-/** A foundation's tokens, as the parts of its page. Icons have none; their sizes are on Sizes. */
+/** A foundation's tokens, as the parts of its page. Icons have no tokens (their sizes are on Sizes): their page shows the line and the system's own icons. */
 export function FoundationTokens({ id }: { id: string }) {
   switch (id) {
     case "color":
@@ -479,11 +567,8 @@ export function FoundationTokens({ id }: { id: string }) {
           <Part id="backgrounds" title="Backgrounds" description="bg-{family}-{emphasis}-{state}, plus surfaces, washes, overlays and the solid buttons' fills.">
             <SemanticArea area="bg" label="Backgrounds" />
           </Part>
-          <Part id="text" title="Text" description="text-{family}-{emphasis}-{state}. Bold, bolder and boldest text is for a bold fill, and shows on one.">
-            <SemanticArea area="content" label="Text" />
-          </Part>
-          <Part id="icons" title="Icons" description="fill-icon-{family}-{emphasis}-{state}, for an icon that shouldn't follow the text beside it.">
-            <SemanticArea area="icon" label="Icons" />
+          <Part id="content" title="Content" description="text-{family}-{emphasis}-{state}, for text and icons alike: an icon takes the color through currentColor. Bold, bolder and boldest are for a bold fill, and show on one.">
+            <SemanticArea area="content" label="Content" />
           </Part>
           <Part id="focus" title="Focus">
             <TokenTable label="Focus" rows={under("color.focus").map(colorRow)} />
@@ -508,6 +593,8 @@ export function FoundationTokens({ id }: { id: string }) {
       return <ShadowSpecimen />;
     case "motion":
       return <MotionSpecimen />;
+    case "icons":
+      return <IconsSpecimen />;
     default:
       return null;
   }

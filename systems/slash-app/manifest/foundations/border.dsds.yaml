@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: border
     name: Borders
-    description: Edges and dividers. Slash draws a 1px border in a semantic border color around controls, tags, tables and panels, and lifts controls with a small shadow on top of it.
+    description: Edges and dividers. Slash draws a 1px border in a semantic border color around controls, tags, tables and drawers, and lifts controls with a small shadow on top of it.
     metadata:
       status:
         status: experimental
@@ -16,17 +16,16 @@ entries:
         method: extracted
         author: generated
         note: >-
-          Border colors copied as data from Slash's design system v2 (border-color-*); divide, outline and ring colors
-          there are copies of the border colors, so here dividers use divide-* on the same tokens and focus has its own
-          token. Slash's border widths (border-1, border-2 in its spacing tokens) are Tailwind's border and border-2,
-          so they have no tokens.
+          Values from Slash's border color tokens. Slash's divide, outline and ring colors are copies of its border
+          colors, so here dividers use divide-* on the same tokens and focus has its own token. Slash's 1px and 2px
+          borders are Tailwind's border and border-2, so they have no tokens.
     sections:
       - kind: definitions
         for: all
         title: Widths
         items:
           - term: "1px"
-            definition: "`border`. Every control, tag, table and panel edge."
+            definition: "`border`. Every control, tag, table and drawer edge."
           - term: "2px"
             definition: "`border-2`, or `outline-2` for focus. The selected tab's underline is 2px too."
       - kind: guidelines
@@ -35,7 +34,7 @@ entries:
         items:
           - id: border-normal
             level: should
-            statement: Edge inputs, selects, tables and panels with neutral normal (`border-neutral-normal-default`), and step to hover with the control.
+            statement: Edge inputs, selects, tables and drawers with neutral normal (`border-neutral-normal-default`), and step to hover with the control.
           - level: should
             statement: Use subtle for the edge of a filled control, like a solid neutral button, so it reads as one shape.
           - level: should

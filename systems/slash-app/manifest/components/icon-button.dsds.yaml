@@ -15,9 +15,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's IconButton (web-components/atoms/button-v2), written fresh. Drift: the label is required and
-          shows as a tooltip on hover and focus, as Internal app's does; Slash's IconButton had neither. Sizes are
-          sm, md and lg, Slash's smIcon, mdIcon and lgIcon.
+          Follows Slash's icon-only buttons in its UI kit, built from scratch. Drift: the label is required and shows
+          as a tooltip on hover and focus, as Internal app's does. Sizes are sm, md and lg, Slash's small, medium and
+          large icon buttons.
     sourceFiles:
       - platform: react
         file: ../../src/components/icon-button.tsx
@@ -35,7 +35,7 @@ entries:
           - id: ghost-neutral
             description: The default. No fill until hovered, for row and toolbar actions.
           - id: solid-neutral
-            description: Light and bordered, like the close button beside a panel.
+            description: Light and bordered, like the close button beside a drawer.
           - id: solid-cta
             description: The main action, as an icon.
           - id: solid-filter
@@ -128,7 +128,7 @@ entries:
           - term: icon
             definition: "`icon={DotsThree}`, sized by the button."
           - term: tooltip
-            definition: The label, on hover and focus, in a small floating surface.
+            definition: The label, on hover and focus, in a Tooltip. A Tooltip.Provider around a toolbar opens the next one at once.
       - kind: guidelines
         for: all
         title: How to use
@@ -150,7 +150,8 @@ entries:
               - to: icon-button#label-required
             statement: "Pass `icon` as the Phosphor component and `label` in words: `<IconButton icon={DotsThree} label=\"More actions\" />`."
           - level: should
-            statement: "To open something, render it as the trigger: `<Panel.Close render={<IconButton … />} />` passes the ref and props through."
+            statement: "To open or close something, make it the trigger's child: `<Drawer.Close><IconButton … /></Drawer.Close>` passes the ref and props through."
     uses:
       - to: button
+      - to: tooltip
       - to: size.icons.md

@@ -9,10 +9,11 @@
 //   7. the generated files in src/ are up to date (run pnpm ds:build)
 //   8. every OKLCH color fits in sRGB and its hex fallback matches it
 //   9. each theme overrides every semantic color and material, and each theme entry's source exists
-//  10. every component and pattern in src/ is exported from src/runtime.ts and has an entry pointing
-//      at it (a component's sourceFiles, a pattern's rel: source ref), every such file exists, and
-//      each component or pattern entry has traits (components), guidelines for all and for agent,
-//      and an anatomy
+//  10. every component in src/components/ is exported from src/runtime.ts and has an entry whose
+//      sourceFiles point at it, every such file exists, and each component entry has traits; a
+//      pattern has no code (no src/patterns/, and its entry has no sourceFiles, traits, imports or
+//      rel: source ref); each component or pattern entry has guidelines for all and for agent, and
+//      an anatomy
 //  11. a slash.spec-tree section is a tree of labelled branches and cases; a case links to an
 //      example on its page and a test file that exists, or is marked none; the tree has Keyboard
 //      and Errors branches, and every trait shows up in it as cases
@@ -20,7 +21,11 @@
 //      changeset version writes: a release for that version, newest first, each one dated or marked
 //      (unreleased), its lines under Major, Minor or Patch Changes
 //  13. every line, in CHANGELOG.md or a pending changeset, starts with the entries it changes by
-//      name, like "Table: …" or "Spacing, Sizes: …", or the system's own name for no single entry
+//      name, like "Table: …" or "Spacing, Sizes: …", or the system's own name for no single entry. A
+//      pending changeset names entries that exist; CHANGELOG.md is history, so it may name one
+//      removed since (its lines were checked as changesets before ds:version wrote them)
+//  14. a system's own icons (icons/*.svg) build cleanly, the runtime exports them, and none takes a
+//      Phosphor icon's name
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve as resolvePath } from "node:path";
@@ -41,6 +46,15 @@ const validate = ajv.compile(schema);
 
 const problems = [];
 const report = (file, msg) => problems.push(`${relative(root, file)}: ${msg}`);
+
+// Phosphor's icon names, from the package the systems depend on: one module each in dist/csr.
+let phosphorCache;
+const phosphorNames = () => {
+  if (phosphorCache) return phosphorCache;
+  const csr = join(root, "systems", "slash-app", "node_modules", "@phosphor-icons", "react", "dist", "csr");
+  phosphorCache = new Set(existsSync(csr) ? readdirSync(csr).filter((f) => f.endsWith(".es.js")).map((f) => f.slice(0, -".es.js".length)) : []);
+  return phosphorCache;
+};
 
 // The id DSDS derives for an item without one (common/id.schema.yaml).
 const deriveId = (text = "") => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -71,12 +85,14 @@ const systems = readdirSync(join(root, "systems")).filter((s) => existsSync(join
 
 // 13. A line names entries that have a page (not tokens or themes), or the system itself.
 const namesByPackage = new Map();
-const checkNames = (file, where, line, names, systemName) => {
+const checkNames = (file, where, line, names, systemName, { history = false } = {}) => {
   const parsed = parseLine(line);
   if (!parsed) {
     report(file, `${where}: start with the entries it changes, like "Table: …", or "${systemName}: …" for the whole system`);
     return;
   }
+  // History can name an entry that's gone since; what's pending names what's there.
+  if (history) return;
   for (const name of parsed.names) {
     if (!names.has(name)) report(file, `${where}: "${name}" isn't an entry; use an entry's name, like Table or Canvas side panel, or "${systemName}"`);
   }
@@ -155,10 +171,26 @@ for (const system of systems) {
     if (tw.vars.length && !documented.has(token.id)) report(join(dir, token.file), `${token.id} becomes ${tw.utility} but has no DSDS entry`);
   }
 
-  // 7. Generated files are current
-  for (const [file, expected] of Object.entries(buildOutputs(dir, system))) {
+  // 7. Generated files are current (building them also checks each icon's SVG)
+  let outputs = {};
+  try {
+    outputs = buildOutputs(dir, system);
+  } catch (error) {
+    report(dir, error.message);
+  }
+  for (const [file, expected] of Object.entries(outputs)) {
     const current = existsSync(file) ? readFileSync(file, "utf8") : "";
     if (current !== expected) report(file, "out of date: run pnpm ds:build");
+  }
+
+  // 14. The system's own icons: the runtime exports them, and none takes a Phosphor icon's name
+  const iconsJson = outputs[join(dir, "src", "icons.generated.json")];
+  if (iconsJson) {
+    const runtimeFile = join(dir, "src", "runtime.ts");
+    if (!readFileSync(runtimeFile, "utf8").includes('export * from "./icons.generated"')) report(runtimeFile, 'export the system\'s icons: export * from "./icons.generated"');
+    for (const [name, icon] of Object.entries(JSON.parse(iconsJson))) {
+      if (phosphorNames().has(name)) report(join(dir, icon.files[0]), `${name} is a Phosphor icon's name; use Phosphor's, or name this one for what's different`);
+    }
   }
 
   // 8. OKLCH colors: in sRGB, hex fallback matches
@@ -189,12 +221,13 @@ for (const system of systems) {
     if (!source || !existsSync(resolvePath(dirname(file), source))) report(file, `theme ${entry.id}: source ${source} doesn't exist`);
   }
 
-  // 10. Components and patterns: code and entries match
+  // 10. Components: code and entries match. Patterns: no code (DSDS: a pattern is a generic entry
+  // on how existing components answer a recurring situation; anything with code is a component).
   const src = join(dir, "src");
   // The runtime entry, what a published version's runtime.js bundles; index.ts re-exports it.
   const index = existsSync(join(src, "runtime.ts")) ? join(src, "runtime.ts") : join(src, "index.ts");
-  const codeDirs = ["components", "patterns"].filter((d) => existsSync(join(src, d)));
-  const codeFiles = codeDirs.flatMap((d) => listFiles(join(src, d), ".tsx"));
+  if (existsSync(join(src, "patterns"))) report(join(src, "patterns"), "a pattern has no code; anything with code is a component, in src/components/");
+  const codeFiles = existsSync(join(src, "components")) ? listFiles(join(src, "components"), ".tsx") : [];
   const exported = new Set();
   if (existsSync(index)) {
     for (const m of readFileSync(index, "utf8").matchAll(/from\s+["']\.\/((?:components|patterns)\/[\w-]+)["']/g)) {
@@ -222,6 +255,11 @@ for (const system of systems) {
       else pointedAt.add(path);
     }
     const isPattern = entry.kind === "entry" && relative(manifest, file).startsWith("patterns");
+    if (isPattern) {
+      const codeFields = ["sourceFiles", "traits", "imports"].filter((k) => entry[k] !== undefined);
+      if ((entry.refs ?? []).some((r) => r.rel === "source")) codeFields.push("a rel: source ref");
+      if (codeFields.length) report(file, `${entry.id}: a pattern has no code, so no ${codeFields.join(", ")}; anything with code is a component`);
+    }
     if (entry.kind === "component" || isPattern) {
       const sections = entry.sections ?? [];
       if (entry.kind === "component" && !entry.traits?.length) report(file, `${entry.id}: a component needs traits for its variants, sizes and states`);
@@ -235,7 +273,7 @@ for (const system of systems) {
   }
   for (const f of codeFiles) {
     if (!exported.has(f)) report(f, `isn't exported from src/${relative(src, index)}`);
-    if (!pointedAt.has(f)) report(f, "has no DSDS entry pointing at it (sourceFiles for a component, a rel: source ref for a pattern)");
+    if (!pointedAt.has(f)) report(f, "has no DSDS entry pointing at it (a component's sourceFiles)");
   }
   for (const f of exported) if (!existsSync(f)) report(index, `exports ./${relative(src, f).replace(/\.tsx$/, "")}, which doesn't exist`);
 
@@ -309,11 +347,11 @@ for (const system of systems) {
       const above = releases[i - 1];
       if (above && compareVersions(above.version, r.version) <= 0) report(changelog, `line ${r.line}: ${r.version} goes above ${above.version}; newest first`);
       if (!r.changes.length) report(changelog, `line ${r.line}: ${r.version} lists no changes`);
-      for (const c of r.changes) checkNames(changelog, `line ${c.line}`, c.raw, names, systemName);
+      for (const c of r.changes) checkNames(changelog, `line ${c.line}`, c.raw, names, systemName, { history: true });
     }
   }
 
-  console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens, ${codeFiles.length} components and patterns, ${pkg.version} with ${releaseCount} release${releaseCount === 1 ? "" : "s"} in its changelog`);
+  console.log(`${system}: ${files.length} files, ${entries.size} entries, ${tokens.size} tokens, ${codeFiles.length} components, ${pkg.version} with ${releaseCount} release${releaseCount === 1 ? "" : "s"} in its changelog`);
 }
 
 // 13. Pending changesets

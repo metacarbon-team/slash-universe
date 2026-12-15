@@ -1,28 +1,74 @@
-// Slash app's runtime: every component, pattern and helper, and nothing else. It's what a
-// published version's runtime.js bundles (pnpm ds:publish), which prototypes on App design
-// canvases load, and what src/index.ts re-exports. Every component and pattern exported here has
-// a DSDS entry in manifest/ whose sourceFiles (or rel: source ref) points at its file; pnpm
-// ds:check enforces it.
+// Slash app's runtime: every component, icon and helper, and nothing else. It's what a published
+// version's runtime.js bundles (pnpm ds:publish), which prototypes on App design canvases load,
+// and what src/index.ts re-exports. Every component exported here has a DSDS entry in manifest/
+// whose sourceFiles point at its file; pnpm ds:check enforces it. Patterns have no code: they're
+// entries on how to use these components together.
 
 // ---- Components -------------------------------------------------------------------
+export { Alert, alertStyles, type AlertDismissProps, type AlertIconProps, type AlertRootProps } from "./components/alert";
+export { Breadcrumbs, breadcrumbsStyles, type BreadcrumbsIconProps, type BreadcrumbsItemProps, type BreadcrumbsRootProps } from "./components/breadcrumbs";
+export { AppShell, appShellStyles, type AppShellPageProps, type AppShellRootProps } from "./components/app-shell";
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
-export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";
-export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";
-export { Panel, panelStyles, type PanelRootProps } from "./components/panel";
-export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
-export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
-export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
-export { Tag, tagStyles, type TagProps } from "./components/tag";
-
-// ---- Patterns ---------------------------------------------------------------------
-export { PageHeader, pageHeaderStyles, type PageHeaderRootProps } from "./patterns/page-header";
+export { ButtonGroup, buttonGroupStyles, type ButtonGroupProps } from "./components/button-group";
+export { Checkbox, checkboxStyles, type CheckboxBoxProps, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
 export {
-  SidebarShell,
-  sidebarShellStyles,
-  type SidebarShellItemProps,
-  type SidebarShellRootProps,
-  type SidebarShellSectionProps,
-} from "./patterns/sidebar-shell";
+  Combobox,
+  comboboxStyles,
+  type ComboboxPopupProps,
+  type ComboboxFieldProps,
+  type ComboboxItemProps,
+  type ComboboxOption,
+  type ComboboxOptionGroup,
+  type ComboboxRootProps,
+} from "./components/combobox";
+export { Collapsible, collapsibleStyles, type CollapsiblePanelProps, type CollapsibleRootProps, type CollapsibleTriggerProps } from "./components/collapsible";
+export { EmptyState, emptyStateStyles, type EmptyStateIconProps, type EmptyStateRootProps } from "./components/empty-state";
+export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";
+export { fieldStyles, Input, useInputRoot, type FieldSize, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";
+export {
+  Menu,
+  menuStyles,
+  type MenuCheckboxItemProps,
+  type MenuItemProps,
+  type MenuLinkItemProps,
+  type MenuPopupProps,
+  type MenuRadioGroupProps,
+  type MenuRadioItemProps,
+  type MenuRootProps,
+  type MenuSubmenuProps,
+  type MenuSubmenuTriggerProps,
+  type MenuTriggerProps,
+} from "./components/menu";
+export { PageHeader, pageHeaderStyles, type PageHeaderStatProps, type PageHeaderTitleProps } from "./components/page-header";
+export { Popover, popoverStyles, type PopoverPopupProps, type PopoverRootProps, type PopoverTriggerProps } from "./components/popover";
+export { Drawer, drawerStyles, type DrawerRootProps } from "./components/drawer";
+export { Dialog, dialogStyles, type DialogPopupProps, type DialogRootProps } from "./components/dialog";
+export { createToastManager, Toast, toastStyles, useToast, type ToastManager, type ToastOptions, type ToastProviderProps, type ToastType } from "./components/toast";
+export { Tooltip, tooltipStyles, type TooltipPopupProps, type TooltipProviderProps, type TooltipRootProps, type TooltipTriggerProps } from "./components/tooltip";
+export { Select, selectStyles, type SelectItemProps, type SelectRootProps, type SelectTriggerProps } from "./components/select";
+export { Sidebar, sidebarStyles, type SidebarAccount, type SidebarAccountSwitcherProps, type SidebarGroupProps, type SidebarItemProps, type SidebarRootProps, type SidebarSectionProps } from "./components/sidebar";
+export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
+export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSectionHeaderProps, type TableSort } from "./components/table";
+export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
+export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
+export { RadioGroup, radioGroupStyles, type RadioGroupItemProps, type RadioGroupRootProps } from "./components/radio-group";
+export { SegmentedControl, segmentedControlStyles, type SegmentedControlItemProps, type SegmentedControlRootProps, type SegmentedControlSize } from "./components/segmented-control";
+export { Switch, switchStyles, type SwitchControlProps, type SwitchRootProps, type SwitchSize } from "./components/switch";
+export { Textarea, textareaStyles, type TextareaProps } from "./components/textarea";
+export { Calendar, calendarStyles, type CalendarProps, type DateRange, type UnavailableDates } from "./components/calendar";
+export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } from "./components/date-picker";
+export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
+export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
+export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";
+export { Avatar, avatarGroupStyles, avatarStyles, type AvatarGroupProps, type AvatarProps } from "./components/avatar";
+export { Progress, progressStyles, type ProgressRootProps, type ProgressValueProps } from "./components/progress";
+export { DescriptionList, descriptionListStyles, type DescriptionListCopyProps, type DescriptionListRootProps } from "./components/description-list";
+export { EntityIcon, entityIconStyles, type EntityIconProps } from "./components/entity-icon";
+
+// ---- Icons ------------------------------------------------------------------------
+// The system's own icons, from icons/*.svg, for what Phosphor doesn't have. Phosphor's come from
+// @phosphor-icons/react; these take the same props.
+export * from "./icons.generated";
 
 // ---- Helpers ----------------------------------------------------------------------
 export { cn, tv, type VariantProps } from "./lib/tv";

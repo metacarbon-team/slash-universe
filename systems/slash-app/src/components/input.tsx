@@ -1,6 +1,6 @@
 "use client";
 
-// Input: Slash's InputV2. Input.Root is the field: a label, the control, and a caption or a message
+// Input: Slash's text field. Input.Root is the field: a label, the control, and a caption or a message
 // under it. Input.Field is the text box; Input.Left and Input.Right sit inside it, before and after
 // the text. A Select goes in an Input.Root too, and takes its label and state from it.
 //
@@ -102,11 +102,12 @@ function Root({ id, validationState = "default", size = "regular", className, ch
   );
 }
 
-function Label({ required, className, children, htmlFor, ...props }: ComponentPropsWithoutRef<"label"> & { required?: boolean }) {
+function Label({ required, className, children, htmlFor, id, ...props }: ComponentPropsWithoutRef<"label"> & { required?: boolean }) {
   const ctx = useInputRoot();
   const s = fieldStyles();
+  // The id names a control that isn't an input, like a date field's parts, through aria-labelledby.
   return (
-    <label htmlFor={htmlFor ?? ctx?.id} className={s.label({ className })} {...props}>
+    <label id={id ?? (ctx ? `${ctx.id}-label` : undefined)} htmlFor={htmlFor ?? ctx?.id} className={s.label({ className })} {...props}>
       {children}
       {required ? (
         <span aria-hidden className={s.required()}>
@@ -195,5 +196,5 @@ function SuccessMessage({ className, children }: { className?: string; children?
   );
 }
 
-/** Slash's InputV2, as compound parts. */
+/** The text field, as compound parts. */
 export const Input = { Root, Label, Field, Left, Right, Caption, ErrorMessage, SuccessMessage };

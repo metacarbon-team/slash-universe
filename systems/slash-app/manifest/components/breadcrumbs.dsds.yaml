@@ -1,0 +1,143 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: breadcrumbs
+    name: Breadcrumbs
+    description: Where a page sits, as links back up, with carets between. The last crumb is the page you're on; the first can start with an icon box, as Slash's page titles do, and a page title is a trail of one.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: navigation
+      aliases: [Breadcrumb, Page title]
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Breadcrumb in its UI kit and its page titles in its screens (an icon box and a name, as one
+          crumb), built from scratch. Drift: it's a navigation landmark with a list, and the current crumb is marked as
+          the page and never a link, where Slash's are buttons in a div and the current one stays clickable; one Item
+          part is a link with href, a button with onClick, or text, where Slash has Item and Link; carets are added
+          between crumbs, so there's no Separator part; earlier crumbs stop at 240px and truncate before the current
+          one does; the current crumb is neutral prominent, the same value as Slash's normal active; the large size's
+          icon is 20px. Slash's white tone for crumbs on a picture and its gold gradient icon box have no tokens here
+          and aren't here; Slash has no overflow menu, and neither does this.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/breadcrumbs.tsx
+    imports:
+      - platform: react
+        code: import { Breadcrumbs } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Text style, caret and icon box, set on Breadcrumbs.Root.
+        values:
+          - id: md
+            description: The default, and a page's title. Title regular, the current crumb title medium; a 14px caret and a 24px icon box.
+          - id: sm
+            description: In a row of body text, like a panel's header. Body regular, the current crumb body medium; a 12px caret.
+          - id: lg
+            description: A large page title. H3 semibold; a 16px caret and a 28px icon box.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: Breadcrumbs.Icon, an icon box before the first crumb's name. On a gray fill while that crumb is the current one.
+      - kind: boolean
+        traitType: variant
+        id: link
+        name: Link
+        description: An item with href is a link; with onClick, a button. Both darken and underline on hover.
+      - kind: boolean
+        traitType: variant
+        id: pageTitle
+        name: Page title
+        description: One crumb with an icon box, as the title of a page.
+      - kind: boolean
+        traitType: state
+        id: current
+        name: Current
+        description: The last crumb. Darker and medium, marked as the page, never a link.
+      - kind: boolean
+        traitType: state
+        id: truncated
+        name: Truncated
+        description: Earlier crumbs stop at 240px and give up their room before the current one does, ending in an ellipsis.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: default }
+              - { label: lg, example: sizes }
+          - label: Parts
+            items:
+              - { label: Icon, example: default }
+              - { label: Link, example: default }
+              - { label: Page title, example: page-title }
+          - label: States
+            items:
+              - { label: Current, example: default }
+              - { label: Truncated, example: truncated }
+          - label: Keyboard
+            items:
+              - { label: Tab to each link, example: default }
+              - { label: Enter follows it, example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Breadcrumbs.Root: a navigation landmark named Breadcrumb, with an ordered list; crumbs and carets 6px apart."
+          - term: item
+            definition: "Breadcrumbs.Item: the name in neutral subtle; the current one in neutral prominent and medium."
+          - term: icon
+            definition: "Breadcrumbs.Icon: a 16px icon in a 24px box with 6px corners, 6px before the name; neutral prominent hover fill while current."
+          - term: separator
+            definition: A caret pointing right in neutral subtle, added between each two crumbs.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Show the trail from the section down to the page you're on, like Cards › Card groups › Marketing.
+          - id: icon-first
+            level: should
+            statement: Put an icon box on the first crumb only, the section's icon from the sidebar.
+          - level: should
+            statement: Use a trail of one crumb with an icon box as a page's title, like Cards with its credit card.
+          - level: should-not
+            statement: Repeat the page's title under a trail that already ends in it.
+          - level: must
+            statement: Keep the names short and as the pages call themselves, in sentence case.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Write the trail as `<Breadcrumbs.Root><Breadcrumbs.Item href=\"…\">…</Breadcrumbs.Item>…</Breadcrumbs.Root>`, with the current page last and without href. In a prototype, navigate with `onClick` instead of `href`."
+          - level: should
+            refines:
+              - to: breadcrumbs#icon-first
+            statement: "Start the first item with `<Breadcrumbs.Icon icon={CreditCard} />`, then its name as text."
+          - level: should
+            statement: "Write a page title as `<Breadcrumbs.Root><Breadcrumbs.Item><Breadcrumbs.Icon icon={CreditCard} />Cards</Breadcrumbs.Item></Breadcrumbs.Root>`."
+    uses:
+      - to: color.content.neutral.subtle.default
+      - to: color.content.neutral.prominent.default
+      - to: typography.title.regular
+      - to: typography.title.medium
+      - to: radius.sm

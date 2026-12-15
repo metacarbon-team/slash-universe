@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: motion
     name: Motion
-    description: Quick and eased out. 100ms for hover, press and tabs, 200ms for panels and the sidebar.
+    description: Quick and eased out. 100ms for hover, press and tabs, 200ms for drawers, dialogs and the sidebar.
     metadata:
       status:
         status: experimental
@@ -15,7 +15,7 @@ entries:
       origin:
         method: extracted
         author: generated
-        note: Read from Slash's components (duration-100, duration-200, ease-out, ease-in-out), which use Tailwind's own durations and easings. Drift-free in effect; the values are named here so they exist when Tailwind's defaults are off.
+        note: Follows Slash's motion, which is Tailwind's own durations and easings (duration-100, duration-200, ease-out, ease-in-out). Drift-free in effect; the values are named here so they exist when Tailwind's defaults are off.
     sections:
       - kind: guidelines
         for: all
@@ -25,7 +25,7 @@ entries:
             level: should
             statement: Ease hover in over 100ms, and drop the transition while hovered, so leaving fades but arriving is instant, as Slash's buttons do.
           - level: should
-            statement: Slide panels in over 200ms, eased in and out, with the backdrop fading alongside.
+            statement: Slide drawers in over 200ms, eased in and out, with the backdrop fading alongside.
           - level: must
             statement: Keep motion off when reduced motion is on, past a color change.
       - kind: guidelines
@@ -35,7 +35,7 @@ entries:
           - level: must
             refines:
               - to: motion#hover-is-instant
-            statement: "Write `transition-colors duration-100 ease-out hover:transition-none` on interactive things, and `duration-200 ease-in-out` on panels. `transition` alone is 100ms."
+            statement: "Write `transition-colors duration-100 ease-out hover:transition-none` on interactive things, and `duration-200 ease-in-out` on drawers and dialogs. `transition` alone is 100ms."
 
   # Tokens
   - kind: token
@@ -49,7 +49,7 @@ entries:
   - kind: token
     id: motion.duration.base
     name: Duration base
-    description: "Panels, the backdrop and the sidebar."
+    description: "Drawers, dialogs, the backdrop and the sidebar."
     tokenType: duration
     source: ../tokens/motion.tokens.json#/motion/duration/base
     metadata: { group: motion.duration, since: 0.1.0, status: { status: experimental } }
@@ -73,7 +73,7 @@ entries:
   - kind: token
     id: motion.easing.in-out
     name: Easing in-out
-    description: "Panels sliding in and out: ease-in-out."
+    description: "Drawers sliding in and out: ease-in-out."
     tokenType: cubicBezier
     source: ../tokens/motion.tokens.json#/motion/easing/in-out
     metadata: { group: motion.easing, since: 0.1.0, status: { status: experimental } }

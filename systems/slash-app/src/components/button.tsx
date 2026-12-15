@@ -1,6 +1,6 @@
 "use client";
 
-// Button: Slash's ButtonV2. A variant (solid, ghost or link, in a family) and a size; icons go in
+// Button: Slash's button. A variant (solid, ghost or link, in a family) and a size; icons go in
 // as Button.Icon, which takes its size from the button through context.
 //
 //   <Button variant="solid-cta" size="md">
@@ -10,10 +10,11 @@
 //
 // An onClick that returns a promise shows the spinner until it settles, so an action can't run twice.
 
-import { CircleNotch, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, useState, type ComponentPropsWithoutRef, type MouseEvent } from "react";
 import { focusRing } from "../lib/styles";
 import { cn, tv, type VariantProps } from "../lib/tv";
+import { Spinner } from "./spinner";
 
 export const buttonStyles = tv({
   base: [
@@ -139,6 +140,9 @@ export const ICON_SIZE: Record<ButtonSize, string> = {
   xl: "size-icons-lg",
 };
 
+/** The loading spinner's size by button size: the icon's. */
+const SPINNER_SIZE = { sm: "sm", md: "md", lg: "lg", xl: "lg" } as const satisfies Record<ButtonSize, string>;
+
 export type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "onClick"> &
   ButtonVariants & {
     /** Shows a spinner before the label and blocks clicks. Also on while a promise from onClick runs. */
@@ -176,11 +180,14 @@ const ButtonRoot = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
         aria-busy={busy || undefined}
         aria-pressed={variant === "solid-filter" && isSelected !== undefined ? Boolean(isSelected) : undefined}
         data-loading={busy || undefined}
+        // So a ButtonGroup can draw a line between solid fills, which have no edge of their own.
+        data-variant={variant ?? "solid-neutral"}
         onClick={handleClick}
         className={buttonStyles({ variant, size, isSelected, fullWidth, cutoffLeft, cutoffRight, className })}
         {...props}
       >
-        {busy ? <CircleNotch aria-hidden className={cn(ICON_SIZE[size ?? "md"], "shrink-0 motion-safe:animate-spin")} /> : null}
+        {/* The button says it's busy with aria-busy, so the spinner is only a picture. */}
+        {busy ? <Spinner aria-hidden size={SPINNER_SIZE[size ?? "md"]} /> : null}
         {busy && shouldLoadingReplaceChildren ? null : children}
       </button>
     </ButtonContext.Provider>
@@ -190,7 +197,8 @@ const ButtonRoot = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
 export type ButtonIconProps = {
   /** A Phosphor icon, by its component: `icon={Check}`. */
   icon: PhosphorIcon;
-  weight?: "regular" | "fill" | "bold";
+  /** Regular, or fill for a selected or active state. */
+  weight?: "regular" | "fill";
   className?: string;
 };
 
@@ -200,5 +208,5 @@ export function ButtonIcon({ icon: Icon, weight = "regular", className }: Button
   return <Icon aria-hidden weight={weight} className={cn(ICON_SIZE[size], "shrink-0", className)} />;
 }
 
-/** Slash's ButtonV2, with its icon as Button.Icon. */
+/** Slash's button, with its icon as Button.Icon. */
 export const Button = Object.assign(ButtonRoot, { Icon: ButtonIcon });

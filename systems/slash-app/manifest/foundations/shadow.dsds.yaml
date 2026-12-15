@@ -16,10 +16,9 @@ entries:
         method: extracted
         author: generated
         note: >-
-          Copied as data from Slash's design system v2 (--shadow-drop-shadow-*, --shadow-inner-shadow-sm,
-          --shadow-cta-*). Drift: the drop shadows lose Slash's doubled name, so shadow-drop-shadow-sm is shadow-sm
-          here; Tailwind's own shadow-lg, which Slash's panel used, is this lg. The table, alert, chart and select
-          shadows are left out until a component needs them.
+          Values from Slash's shadow tokens: its drop shadows, its small inner shadow and its CTA shadows. Drift: the drop
+          shadows lose Slash's doubled name, so shadow-drop-shadow-sm is shadow-sm here, and a drawer's shadow is this lg.
+          The table, alert, chart and select shadows are left out until a component needs them.
     sections:
       - kind: guidelines
         for: all
@@ -27,7 +26,7 @@ entries:
         items:
           - id: shadow-by-height
             level: should
-            statement: Lift controls with sm, menus, popovers and panels with lg, dialogs with xl. A shadow sits on top of a border, not instead of one.
+            statement: Lift controls with sm, menus, popovers and drawers with lg, dialogs with xl. A shadow sits on top of a border, not instead of one.
           - level: should
             statement: Leave the CTA bevels to the Button component.
           - level: must-not
@@ -63,7 +62,7 @@ entries:
   - kind: token
     id: shadow.lg
     name: Shadow lg
-    description: "Panels, menus and popovers."
+    description: "Drawers, menus and popovers."
     tokenType: shadow
     source: ../tokens/shadow.tokens.json#/shadow/lg
     metadata: { group: shadow, since: 0.1.0, status: { status: experimental } }

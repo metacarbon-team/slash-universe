@@ -1,20 +1,19 @@
 "use client";
 
-// IconButton: Slash's IconButton, an action as an icon alone, in any Button variant. Always square:
+// IconButton: Slash's icon-only button, an action as an icon alone, in any Button variant. Always square:
 // 24, 32 or 40px, with a 14, 16 or 20px icon. Its label is required: it's the accessible name, and
 // a tooltip shows it on hover and focus.
 //
 //   <IconButton icon={DotsThree} label="More actions" variant="ghost-neutral" />
 //
-// To make it another component's trigger, render it there; its ref and props reach the button:
-//   <Panel.Close render={<IconButton icon={X} label="Close" />} />
+// To make it another component's trigger, make it the trigger's child; its ref and props reach the button:
+//   <Drawer.Close><IconButton icon={X} label="Close" /></Drawer.Close>
 
-import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { forwardRef } from "react";
-import { floating, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { Button, ICON_SIZE, type ButtonProps } from "./button";
+import { Tooltip } from "./tooltip";
 
 export const iconButtonStyles = tv({
   // Fixed squares, never padding.
@@ -61,15 +60,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   );
   if (!tooltip) return button;
   return (
-    <BaseTooltip.Root>
-      <BaseTooltip.Trigger delay={150} render={button} />
-      <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={tooltipSide} sideOffset={6} className="z-50">
-          <BaseTooltip.Popup className={cn(floating, popupMotion, "px-2 py-1 typography-caption-regular text-neutral-normal-default data-instant:transition-none")}>
-            {label}
-          </BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
-    </BaseTooltip.Root>
+    <Tooltip.Root>
+      <Tooltip.Trigger>{button}</Tooltip.Trigger>
+      <Tooltip.Popup side={tooltipSide}>{label}</Tooltip.Popup>
+    </Tooltip.Root>
   );
 });

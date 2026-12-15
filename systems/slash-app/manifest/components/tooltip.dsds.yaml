@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: tooltip
+    name: Tooltip
+    description: A few words about a control, on hover and keyboard focus, like an icon button's name or what a figure means. Small caption text on the floating surface, 8px from the control, after 150ms.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Tooltip in its UI kit, its simple look, built from scratch on Base UI's Tooltip. Drift: one
+          Tooltip.Popup for the portal, position and popup, where Slash's has those three and a gradient-wrapped
+          content too; one look, the floating surface menus and selects use, with caption text, where Slash's has an
+          unstyled default and a tinted gradient frame; it wraps at 320px, where Slash's has small, medium and large
+          widths; following the cursor and setting the hoverable popup aren't here. Icon button's tooltip is this one.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/tooltip.tsx
+    imports:
+      - platform: react
+        code: import { Tooltip } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: side
+        name: Side
+        description: Where it opens from the control, set on Tooltip.Popup. It flips when there's no room.
+        values:
+          - id: top
+            description: Above. The default.
+          - id: bottom
+            description: Below, like under a toolbar at the top of the page.
+          - id: left
+            description: To the left, like beside a drawer's close button.
+          - id: right
+            description: To the right, like beside a sidebar item.
+      - kind: enum
+        traitType: variant
+        id: align
+        name: Align
+        description: How it lines up along that side.
+        values:
+          - id: center
+            description: Centered on the control. The default.
+          - id: start
+            description: At the control's start edge.
+          - id: end
+            description: At the control's end edge.
+      - kind: boolean
+        traitType: variant
+        id: group
+        name: Group
+        description: Tooltip.Provider around several. Once one is open, the next opens at once.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: After 150ms of hover, or on keyboard focus; fades and grows in over 150ms.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sides
+            items:
+              - { label: top, example: sides }
+              - { label: bottom, example: sides }
+              - { label: left, example: sides }
+              - { label: right, example: sides }
+          - label: Alignment
+            items:
+              - { label: center, example: sides }
+              - { label: start, example: text }
+              - { label: end }
+          - label: Parts
+            items:
+              - { label: Group, example: group }
+          - label: States
+            items:
+              - { label: Open, example: sides }
+              - { label: "Wraps past 320px", example: text }
+          - label: Keyboard
+            items:
+              - { label: Tab to the control opens it }
+              - { label: Escape closes it }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Tooltip.Root: one tooltip, its open state, and disabled."
+          - term: trigger
+            definition: "Tooltip.Trigger: the control, passed as its child; it gets the hover, focus and aria-describedby."
+          - term: popup
+            definition: "Tooltip.Popup: 8px off the control, the floating surface (white, a border, 8px corners, the large shadow), 4px by 8px padding, caption regular in neutral normal."
+          - term: provider
+            definition: "Tooltip.Provider: groups tooltips, and sets the wait."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: few-words
+            level: should
+            statement: Say a few words that aren't on the control already, like an icon button's name or what a figure counts.
+          - level: must-not
+            statement: Put something people need to act on, like an error or a link, in a tooltip. Touch screens never show it.
+          - level: must
+            statement: Give a tooltip only to something that takes focus, like a button, so keyboards reach it.
+            tags: [accessibility]
+          - level: should
+            statement: Wrap a toolbar of icon buttons in a provider, so moving along it shows each name at once.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: tooltip#few-words
+            statement: "Write `<Tooltip.Root><Tooltip.Trigger><Button …/></Tooltip.Trigger><Tooltip.Popup>…</Tooltip.Popup></Tooltip.Root>`. The trigger's child must be one element that takes a ref, like Button."
+          - level: should
+            statement: "Don't wrap an IconButton in a Tooltip: its label is already one. Set `tooltipSide` on it instead."
+    uses:
+      - to: shadow.lg
+      - to: radius.md
+      - to: space.unit

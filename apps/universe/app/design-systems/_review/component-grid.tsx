@@ -1,5 +1,5 @@
-// A design system's components page: every component as a card, with its name, what it is in a
-// line, and a small preview on a canvas. The name is the card's link and covers the whole card, so
+// A design system's components page: every component as a card, under its kind (actions, forms,
+// overlays…), with its name, what it is in a line, and a small preview on a canvas. The name is the card's link and covers the whole card, so
 // a preview's own controls never sit inside a link; previews are inert, for looking only. Each
 // system passes its own previews; one without them shows each component's initial.
 
@@ -14,17 +14,55 @@ function Initial({ name }: { name: string }) {
   return <span className="text-heading-32-medium text-tertiary">{name[0]}</span>;
 }
 
-export function ComponentGrid({
-  entries,
-  hrefFor,
-  preview,
-}: {
+type GridProps = {
   entries: Entry[];
   hrefFor: (id: string) => string;
   /** What a component's canvas shows. Drawn small, inert, in the middle of the canvas. Gets the
    *  component's initial, for one without a preview yet. */
   preview?: (id: string, initial: ReactNode) => ReactNode;
-}) {
+};
+
+/** The kinds a component's `metadata.group` names, in the order the page shows them. */
+const KINDS: Array<{ id: string; title: string; description: string }> = [
+  { id: "action", title: "Actions", description: "Start something: buttons and the controls built from them." },
+  { id: "form", title: "Forms", description: "Take input: fields, pickers and choices." },
+  { id: "overlay", title: "Overlays", description: "Open above the page: dialogs, drawers, menus and popups." },
+  { id: "navigation", title: "Navigation", description: "Find your way: the page's frame, its header, tabs and trails." },
+  { id: "feedback", title: "Feedback", description: "Say what's happening: messages, progress and empty places." },
+  { id: "display", title: "Display", description: "Show records and their details: tables, lists, labels and people." },
+];
+
+/**
+ * Every component, under its kind (its entry's `metadata.group`), each kind alphabetical. A
+ * component without a kind goes under Other; with no kinds at all, it's one grid.
+ */
+export function ComponentGrid(props: GridProps) {
+  const { entries } = props;
+  const groupOf = (e: Entry) => e.metadata?.group;
+  if (!entries.some(groupOf)) return <Cards {...props} />;
+  const known = new Set(KINDS.map((k) => k.id));
+  const sections = [
+    ...KINDS.map((k) => ({ ...k, entries: entries.filter((e) => groupOf(e) === k.id) })),
+    { id: "other", title: "Other", description: "", entries: entries.filter((e) => !known.has(groupOf(e) ?? "")) },
+  ].filter((s) => s.entries.length);
+  return (
+    <div className="flex flex-col gap-10">
+      {sections.map((s) => (
+        <section key={s.id} id={s.id} aria-labelledby={`kind-${s.id}`} className="flex scroll-mt-6 flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id={`kind-${s.id}`} className="text-heading-18-semibold">
+              {s.title} <span className="text-tertiary">{s.entries.length}</span>
+            </h2>
+            {s.description ? <p className="text-body-14 text-secondary">{s.description}</p> : null}
+          </div>
+          <Cards {...props} entries={s.entries} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function Cards({ entries, hrefFor, preview }: GridProps) {
   return (
     // Columns of at least 16rem, at most four: a card is never narrower than a quarter of the row,
     // less the gaps, so wide screens stretch the cards instead of adding a fifth column.

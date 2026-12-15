@@ -15,11 +15,10 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's ButtonV2 and ButtonIcon (web-components/atoms/button-v2), written fresh on their structure.
-          Drift: twelve of Slash's variants (no warning, success or info ghosts, glass, dropdown-trigger, menu-item,
-          button-group or unstyled yet) and four sizes (the filter, menuItem, dropdownTrigger and auto sizes are left
-          out; icon sizes are IconButton's). The hover and pressed overlays are gone, since they used a class that
-          doesn't exist; each state has its token instead. The CTA and destructive buttons keep their bevels.
+          Follows Slash's button in its UI kit and Styleguide, built from scratch. Drift: the warning, success and info
+          ghosts, glass and unstyled buttons aren't here yet; an icon-only button is Icon button, a menu item is Menu's
+          Item, a filter is Filter pill, and joined buttons are Button group. Hover and pressed each take a color
+          token rather than an overlay. The CTA and destructive buttons keep their bevels.
     sourceFiles:
       - platform: react
         file: ../../src/components/button.tsx
@@ -86,7 +85,7 @@ entries:
         traitType: variant
         id: fullWidth
         name: Full width
-        description: Fills its container, like in a narrow panel.
+        description: Fills its container, like in a narrow drawer.
       - kind: boolean
         traitType: variant
         id: cutoffLeft
@@ -190,7 +189,7 @@ entries:
           - term: label
             definition: A verb, in sentence case. The size's button text style.
           - term: spinner
-            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren.
+            definition: While loading, before the label, or in its place with shouldLoadingReplaceChildren. The system's Spinner, at the icon's size, in the label's color.
       - kind: guidelines
         for: all
         title: How to use
@@ -201,7 +200,7 @@ entries:
           - level: should
             statement: Label with the result, like "Approve" or "Reject request", not "OK" or "Submit".
           - level: should
-            statement: Put the main action last in a group, at the end of a row or a panel's footer.
+            statement: Put the main action last in a group, at the end of a row or a drawer's or dialog's footer.
           - level: must-not
             statement: Use a destructive variant for something that can be undone.
           - level: should
@@ -229,4 +228,5 @@ entries:
       - to: typography.button.medium
       - to: radius.sm
       - to: color.focus
+      - to: spinner
       - to: icons

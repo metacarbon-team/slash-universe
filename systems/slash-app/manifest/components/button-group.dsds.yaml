@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: button-group
+    name: Button group
+    description: Buttons joined into one control, like a split button or a set of related actions. Each button keeps its variant and size; the group squares their inner corners and leaves one line between each two.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: action
+      aliases: [Split button]
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the joined buttons in Slash's filter pills (a button cut off on the right, a divider, and a button cut
+          off on the left) and its Button's cutoff props, built from scratch. Drift: the group joins any buttons it holds,
+          so nobody sets cutoffs or places a divider by hand; edges overlap by a pixel, so the line between bordered
+          buttons is their own border, and the hovered or focused one draws over its neighbour; CTA and destructive
+          fills, which Slash gives no divider, get a faint line in their label's color; Button now carries its variant
+          as data-variant for this. Slash's ButtonGroupV2 is a different thing, a stacked list of options with a radio
+          or a checkbox each; that belongs to a radio group or checkbox cards, not here. A vertical group isn't here
+          yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/button-group.tsx
+    imports:
+      - platform: react
+        code: import { ButtonGroup } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: split
+        name: Split button
+        description: An action and an Icon button with a caret that opens related ones.
+      - kind: boolean
+        traitType: variant
+        id: related
+        name: Related actions
+        description: Two or three buttons for actions on the same thing, like previous and next.
+      - kind: boolean
+        traitType: variant
+        id: solidFill
+        name: Solid fill
+        description: CTA or destructive buttons, which have no edge of their own; a faint line in the label's color sits between them.
+      - kind: boolean
+        traitType: variant
+        id: fullWidth
+        name: Full width
+        description: Stretches across its container, the buttons sharing the width.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The hovered button's edge draws over its neighbour's.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The focused button's ring draws over its neighbours.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Uses
+            items:
+              - { label: Split button, example: default }
+              - { label: Related actions, example: default }
+              - { label: Solid fill, example: variants }
+              - { label: Full width, example: variants }
+          - label: States
+            items:
+              - { label: Hover, example: default }
+              - { label: Focus, example: default }
+          - label: Keyboard
+            items:
+              - { label: Tab moves from button to button, example: default }
+              - { label: Enter or Space presses one, example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: group
+            definition: "ButtonGroup: an inline row named with aria-label, with the role group."
+          - term: buttons
+            definition: Buttons or Icon buttons. The first keeps its start corners, the last its end corners; each after the first overlaps the one before by 1px.
+          - term: line
+            definition: Between bordered buttons, their border. Between CTA or destructive ones, a 1px line in the label's color at 25%.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: same-look
+            level: must
+            statement: Give every button in a group the same variant and size.
+          - level: should
+            statement: Use a split button when one action is the usual one and a few others are related, like Export CSV with Export PDF in its menu.
+          - level: should
+            statement: Join two or three buttons at most. More actions belong in a menu.
+          - level: should-not
+            statement: Join ghost or link buttons. They have no edge to join.
+          - level: should-not
+            statement: Use a group to pick one of several options. That's a segmented control.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: button-group#same-look
+            statement: "Write `<ButtonGroup aria-label=\"Export\"><Button variant=\"solid-neutral\">Export CSV</Button><IconButton icon={CaretDown} label=\"More export options\" variant=\"solid-neutral\" tooltip={false} /></ButtonGroup>`, with the same `variant` and `size` on every button."
+          - level: must
+            statement: "Put the buttons directly inside the group, not in wrappers: the joins are on its children. A menu or tooltip trigger that renders the button is fine."
+          - level: should-not
+            statement: "Set `cutoffLeft` or `cutoffRight` on buttons in a group; the group joins them."
+    uses:
+      - to: button
+      - to: icon-button
+      - to: color.border.neutral.normal.default

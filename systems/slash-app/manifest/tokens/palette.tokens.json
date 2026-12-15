@@ -1,5 +1,5 @@
 {
-  "$description": "Base palette, from Slash's design system v2: six product hues (neutral, gold, red, blue, orange, green) with steps 100 to 1200 (neutral starts at 000), in a light and a dark version, and the alpha steps the semantic colors use, named by percent. OKLCH with a hex fallback inside sRGB. Never used directly: semantic tokens point at it.",
+  "$description": "Base palette, with values from Slash's palette tokens: six product hues (neutral, gold, red, blue, orange, green) with steps 100 to 1200 (neutral starts at 000), in a light and a dark version, and the alpha steps the semantic colors use, named by percent. OKLCH with a hex fallback inside sRGB. Never used directly: semantic tokens point at it.",
   "neutral": {
     "$type": "color",
     "$description": "Warm gray. Light version: 000 is white, 100 to 400 surfaces and fills, 500 to 900 borders, 1000 to 1200 text.",

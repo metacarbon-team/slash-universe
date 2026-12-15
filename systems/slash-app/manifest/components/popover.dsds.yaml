@@ -1,0 +1,178 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: popover
+    name: Popover
+    description: A small card that opens from a button and holds content, like why a request is pending or a short form. It sits beside the trigger on the floating surface, and closes on Escape or a click outside.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's PopoverV2 in its UI kit, built from scratch on Base UI's Popover. Drift: one Popover.Popup
+          part takes the portal, the positioner and the card, where Slash's has Portal, Positioner, Popup and Content
+          to combine; the card is the system's floating surface (8px corners, the large shadow, 16px padding built
+          in), where Slash's has 12px corners, the 2xl shadow and no padding, so every use added its own; the arrow is
+          a prop that also widens the gap to 8px, so it never touches the trigger; sizes are sm, md and lg; Slash's
+          modal backdrop, auto close, menu and gradient colors aren't here, since Menu covers lists and nothing else
+          used them.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/popover.tsx
+    imports:
+      - platform: react
+        code: import { Popover } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The card's width, on Popover.Popup.
+        values:
+          - id: sm
+            description: 320px.
+          - id: md
+            description: 384px. The default.
+          - id: lg
+            description: 448px, for a short form.
+          - id: content
+            description: As wide as its content, like a one-line note.
+      - kind: enum
+        traitType: variant
+        id: side
+        name: Side
+        description: Which side of the trigger it opens on, on Popover.Popup. It flips when there's no room.
+        values:
+          - id: bottom
+            description: Under the trigger. The default.
+          - id: top
+            description: Over the trigger.
+          - id: left
+            description: Before the trigger.
+          - id: right
+            description: After the trigger.
+      - kind: enum
+        traitType: variant
+        id: align
+        name: Align
+        description: Where it lines up along that side.
+        values:
+          - id: center
+            description: Centered on the trigger. The default.
+          - id: start
+            description: Lined up with the trigger's start.
+          - id: end
+            description: Lined up with the trigger's end.
+      - kind: boolean
+        traitType: variant
+        id: arrow
+        name: Arrow
+        description: A small arrow pointing at the trigger, with an 8px gap instead of 4px.
+      - kind: boolean
+        traitType: variant
+        id: title
+        name: Title and description
+        description: Popover.Title names it for screen readers; Popover.Description reads out with it.
+      - kind: boolean
+        traitType: variant
+        id: close
+        name: Close part
+        description: Popover.Close wraps a button inside that closes it, like Done.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Fades and scales in from the trigger over 150ms.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: sm, example: sizes }
+              - { label: md, example: sizes }
+              - { label: lg, example: sizes }
+              - { label: content, example: sizes }
+          - label: Sides
+            items:
+              - { label: bottom, example: sides }
+              - { label: top, example: sides }
+              - { label: left, example: sides }
+              - { label: right, example: sides }
+          - label: Alignment
+            items:
+              - { label: center, example: default }
+              - { label: start, example: default }
+              - { label: end, example: default }
+          - label: Parts
+            items:
+              - { label: Arrow, example: default }
+              - { label: Title and description, example: default }
+              - { label: Close part, example: default }
+          - label: States
+            items:
+              - { label: Open, example: default }
+          - label: Keyboard
+            items:
+              - { label: "Enter or Space on the trigger opens it and moves focus in", example: default }
+              - { label: Tab moves through what's inside, example: default }
+              - { label: "Escape closes it and puts focus back on the trigger", example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Popover.Root: open state. Popover.Trigger renders the button that opens it."
+          - term: popup
+            definition: "Popover.Popup: the floating surface, a neutral border, 8px corners, the large shadow, 16px padding."
+          - term: arrow
+            definition: "Optional. A 10px square turned 45°, in the surface's fill and border, half over the edge."
+          - term: title
+            definition: "Popover.Title: title semibold, prominent."
+          - term: description
+            definition: "Popover.Description: body regular, normal, 4px under the title."
+          - term: close
+            definition: "Popover.Close: wraps a button that closes it."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: content-not-actions
+            level: should
+            statement: Use a popover for something to read or a quick input next to what it's about. For a list of actions, use a Menu; for a task of its own, a Dialog.
+          - level: must
+            statement: Give it a title, or an aria-label on the popup, so screen readers name it.
+            tags: [accessibility]
+          - level: should
+            statement: Keep it short. If it needs to scroll, it belongs in a Dialog or a Drawer.
+          - level: should-not
+            statement: Open a popover on hover alone. People on touch screens and keyboards can't reach it; use the trigger's tooltip for a hint.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: popover#content-not-actions
+            statement: "Write `<Popover.Root><Popover.Trigger><Button>…</Button></Popover.Trigger><Popover.Popup>…</Popover.Popup></Popover.Root>`. Pass the trigger as Popover.Trigger's only child, never a string."
+          - level: should
+            statement: "Start the popup with `<Popover.Title>` and `<Popover.Description>`; space what follows with a wrapper like `<div className=\"mt-3 flex justify-end gap-2\">`."
+          - level: should
+            statement: "Set `side`, `align`, `size` and `arrow` on Popover.Popup, not Root. To control it, pass `open` and `onOpenChange` to Popover.Root."
+    uses:
+      - to: button
+      - to: color.bg.surface.neutral
+      - to: shadow.lg
+      - to: radius.md

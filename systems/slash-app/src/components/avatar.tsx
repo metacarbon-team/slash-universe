@@ -1,0 +1,123 @@
+"use client";
+
+// Avatar: a person or a company, as a photo, initials or an icon, on Slash's bordered rounded square.
+// A photo shows when it loads; until then, and if it fails, the initials or the icon do. Avatar.Group
+// overlaps a few and counts the rest.
+//
+//   <Avatar name="Maya Chen" />
+//   <Avatar name="Figma" src="/logos/figma.png" />
+//   <Avatar icon={Bank} name="Operating account" color="info" />
+//
+//   <Avatar.Group size="xs" max={3}>
+//     {people.map((p) => <Avatar key={p.id} name={p.name} />)}
+//   </Avatar.Group>
+
+import { Avatar as Base } from "@base-ui/react/avatar";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { Children, createContext, isValidElement, useContext, type ComponentPropsWithoutRef } from "react";
+import { tv, type VariantProps } from "../lib/tv";
+
+export const avatarStyles = tv({
+  slots: {
+    root: "relative inline-flex shrink-0 items-center justify-center overflow-hidden border select-none",
+    image: "size-full object-cover object-center",
+    fallback: "flex size-full items-center justify-center uppercase",
+    icon: "shrink-0",
+  },
+  variants: {
+    size: {
+      xs: { root: "size-5 rounded-xs typography-tiny-medium", icon: "size-icons-xs" },
+      sm: { root: "size-6 rounded-sm typography-tiny-medium", icon: "size-icons-sm" },
+      md: { root: "size-8 rounded-md typography-body-medium", icon: "size-icons-md" },
+      lg: { root: "size-10 rounded-md typography-title-regular", icon: "size-icons-lg" },
+      xl: { root: "size-12 rounded-md typography-title-regular", icon: "size-icons-xl" },
+      "2xl": { root: "size-14 rounded-md typography-h3-medium", icon: "size-icons-xl" },
+    },
+    // The fill, border and content color. A family marks a state, never who it is.
+    color: {
+      neutral: { root: "border-neutral-normal-default bg-neutral-normal-default text-neutral-subtle-default" },
+      accent: { root: "border-accent-normal-default bg-accent-subtle-default text-accent-subtle-default" },
+      info: { root: "border-info-normal-default bg-info-subtle-default text-info-subtle-default" },
+      success: { root: "border-success-normal-default bg-success-subtle-default text-success-subtle-default" },
+      warning: { root: "border-warning-normal-default bg-warning-subtle-default text-warning-normal-default" },
+      danger: { root: "border-danger-normal-default bg-danger-subtle-default text-danger-normal-default" },
+    },
+    // A photo or a logo: white behind it, for transparent logos, and a neutral edge, whatever the color.
+    image: { true: { root: "border-neutral-subtle-default bg-surface-neutral" } },
+  },
+  defaultVariants: { size: "md", color: "neutral", image: false },
+});
+
+/** The group's count of the rest, and its overlap. */
+export const avatarGroupStyles = tv({
+  slots: {
+    root: "inline-flex items-center",
+    stack: "flex -space-x-1",
+    more: "ml-1 typography-caption-medium text-neutral-subtle-default tabular-nums",
+  },
+});
+
+type AvatarVariants = VariantProps<typeof avatarStyles>;
+type AvatarSize = NonNullable<AvatarVariants["size"]>;
+
+// A group sets its avatars' size; an avatar's own size wins.
+const AvatarGroupContext = createContext<{ size?: AvatarSize }>({});
+
+/** First letters of the first and last words: "Maya Chen" is MC, "Figma" is F. */
+function initials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  return words.length === 1 ? words[0][0] : words[0][0] + words[words.length - 1][0];
+}
+
+export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "color" | "children"> &
+  Omit<AvatarVariants, "image"> & {
+    /** Who or what it is: a person or a company. The initials and the accessible name come from it. */
+    name: string;
+    /** A photo or a logo. The initials, or the icon, show while it loads and if it fails. */
+    src?: string;
+    /** A Phosphor icon in place of the initials, by its component: `icon={Bank}`. For a thing, like an account. */
+    icon?: PhosphorIcon;
+  };
+
+function AvatarRoot({ name, src, icon: Icon, size, color, className, ...props }: AvatarProps) {
+  const group = useContext(AvatarGroupContext);
+  const s = avatarStyles({ size: size ?? group.size, color, image: Boolean(src) });
+  return (
+    <Base.Root role="img" aria-label={name} className={s.root({ className })} {...props}>
+      {src ? <Base.Image src={src} alt="" className={s.image()} /> : null}
+      <Base.Fallback className={s.fallback()}>{Icon ? <Icon aria-hidden className={s.icon()} /> : initials(name)}</Base.Fallback>
+    </Base.Root>
+  );
+}
+
+export type AvatarGroupProps = ComponentPropsWithoutRef<"div"> & {
+  /** How many avatars show before the rest become a count, like +4. All of them by default. */
+  max?: number;
+  /** The size of every avatar in the group. Slash's tables use xs. */
+  size?: AvatarSize;
+};
+
+/** A few avatars, overlapping by 4px, then a count of the rest. Name it with aria-label, like "Cardholders". */
+function AvatarGroup({ max, size, className, children, ...props }: AvatarGroupProps) {
+  const s = avatarGroupStyles();
+  const avatars = Children.toArray(children).filter(isValidElement);
+  const shown = max !== undefined ? avatars.slice(0, Math.max(0, max)) : avatars;
+  const rest = avatars.length - shown.length;
+  return (
+    <AvatarGroupContext.Provider value={{ size }}>
+      <div role="group" className={s.root({ className })} {...props}>
+        <div className={s.stack()}>{shown}</div>
+        {rest > 0 ? (
+          <span className={s.more()}>
+            <span aria-hidden>+{rest}</span>
+            <span className="sr-only">and {rest} more</span>
+          </span>
+        ) : null}
+      </div>
+    </AvatarGroupContext.Provider>
+  );
+}
+
+/** Slash's avatar, with Avatar.Group for several. */
+export const Avatar = Object.assign(AvatarRoot, { Group: AvatarGroup });

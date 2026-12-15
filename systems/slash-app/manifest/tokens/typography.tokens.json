@@ -1,5 +1,5 @@
 {
-  "$description": "Inter and IBM Plex Mono, as Slash's design system v2 sets them. Every text style is a whole style, family and weight included, and one class: typography-body-medium, typography-number-small. lineHeight is a multiplier of fontSize, as DTCG requires; each lands on a whole pixel.",
+  "$description": "Inter and IBM Plex Mono, as Slash's type tokens set them. Every text style is a whole style, family and weight included, and one class: typography-body-medium, typography-number-small. lineHeight is a multiplier of fontSize, as DTCG requires; each lands on a whole pixel.",
   "font": {
     "family": {
       "$type": "fontFamily",
@@ -37,12 +37,12 @@
       "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 24, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.1667 }, "$description": "H2 at semibold. 24 / 28." }
     },
     "h3": {
-      "$description": "Section titles and panel headings. 20 / 24.",
+      "$description": "Section titles and drawer headings. 20 / 24.",
       "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 20, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.2 }, "$description": "H3 at medium. 20 / 24." },
       "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 20, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.2 }, "$description": "H3 at semibold. 20 / 24." }
     },
     "title": {
-      "$description": "Card and panel titles, and a row's main line. 16 / 24.",
+      "$description": "Card, drawer and dialog titles, and a row's main line. 16 / 24.",
       "regular": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.regular}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.5 }, "$description": "Title at regular. 16 / 24." },
       "medium": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.medium}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.5 }, "$description": "Title at medium. 16 / 24." },
       "semibold": { "$value": { "fontFamily": "{font.family.sans}", "fontSize": { "value": 16, "unit": "px" }, "fontWeight": "{font.weight.semibold}", "letterSpacing": "{font.letter-spacing.tight}", "lineHeight": 1.5 }, "$description": "Title at semibold. 16 / 24." },
@@ -86,7 +86,7 @@
     },
     "number": {
       "$description": "Amounts, ids and figures that line up in a column, in IBM Plex Mono.",
-      "medium": { "$value": { "fontFamily": "{font.family.mono}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": 400, "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.4286 }, "$description": "Amounts in a table or a detail panel. 14 / 20." },
+      "medium": { "$value": { "fontFamily": "{font.family.mono}", "fontSize": { "value": 14, "unit": "px" }, "fontWeight": 400, "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.4286 }, "$description": "Amounts in a table or a drawer. 14 / 20." },
       "small": { "$value": { "fontFamily": "{font.family.mono}", "fontSize": { "value": 12, "unit": "px" }, "fontWeight": 400, "letterSpacing": "{font.letter-spacing.wide}", "lineHeight": 1.3333 }, "$description": "Small figures, like a count beside a nav item. 12 / 16." },
       "extra-small": { "$value": { "fontFamily": "{font.family.mono}", "fontSize": { "value": 11, "unit": "px" }, "fontWeight": 500, "letterSpacing": "{font.letter-spacing.normal}", "lineHeight": 1.2727 }, "$description": "The smallest figures. 11 / 14, at 500." }
     },

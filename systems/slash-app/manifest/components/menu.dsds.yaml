@@ -1,0 +1,191 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: menu
+    name: Menu
+    description: A list of actions or choices that opens from a button, like a row's more actions or a table's columns. Items take an icon and a shortcut; checkbox items turn on and off, radio items pick one, and a submenu opens beside its item.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's MenuV2 and ListItemV2 in its UI kit, built from scratch on Base UI's Menu. Drift: one
+          Menu.Popup part takes the portal, the positioner and the popup, where Slash's has Portal, Positioner, Popup
+          and Content to combine; items take `icon` and `shortcut` props, so every row lines up the same way, where
+          Slash's rows are laid out by hand; rows are the shared list row, so menus, selects and comboboxes match
+          (8px vertical padding, where Slash's menu has 6px and its select 8px); the popup opens at the trigger's
+          start and is at least 160px wide; radio items show the gold check at the end, as Select does, where Slash's
+          show a radio button at the start; a checkbox item draws Checkbox.Box, Checkbox's own box for looking only,
+          filled from the item's state; a destructive item is a prop, with the danger wash for its highlight in
+          place of Slash's raw red; a submenu lines its first item up with its trigger. Slash's menubar, header,
+          footer, loading and empty parts, its size variants (all three were the same) and its gradient wrapper
+          aren't here; a list to search belongs in a Combobox.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/menu.tsx
+    imports:
+      - platform: react
+        code: import { Menu } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Item icon
+        description: A 16px Phosphor icon before an item's label, in the normal neutral.
+      - kind: boolean
+        traitType: variant
+        id: shortcut
+        name: Shortcut
+        description: The keys that do the same, at the end of an item, caption regular, subtle.
+      - kind: boolean
+        traitType: variant
+        id: destructive
+        name: Destructive item
+        description: Red text and icon, and a red wash when highlighted, for deleting or revoking. Last, after a separator.
+      - kind: boolean
+        traitType: variant
+        id: link
+        name: Link item
+        description: Menu.LinkItem, an item that goes somewhere, rendered as a link.
+      - kind: boolean
+        traitType: variant
+        id: checkbox
+        name: Checkbox items
+        description: Menu.CheckboxItem turns on and off, with Checkbox's box before the label. The menu stays open, so several can change.
+      - kind: boolean
+        traitType: variant
+        id: radio
+        name: Radio items
+        description: Menu.RadioItem in a Menu.RadioGroup picks one, with a gold check at the end on the picked one. Picking closes the menu.
+      - kind: boolean
+        traitType: variant
+        id: groups
+        name: Groups
+        description: Menu.Group with a Menu.GroupLabel, and a Menu.Separator between groups.
+      - kind: boolean
+        traitType: variant
+        id: submenu
+        name: Submenu
+        description: Menu.Submenu holds a Menu.SubmenuTrigger, with a caret at the end, and its own Menu.Popup, beside it.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Fades and scales in from the trigger over 150ms.
+      - kind: boolean
+        traitType: state
+        id: highlighted
+        name: Highlighted item
+        description: The item under the pointer or the arrow keys takes the hover wash; a submenu's trigger keeps it while the submenu is open.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled item
+        description: At half opacity, and does nothing when picked. The arrow keys still reach it, so screen readers announce it.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Items
+            items:
+              - { label: Item icon, example: actions }
+              - { label: Shortcut, example: actions }
+              - { label: Destructive item, example: actions }
+              - { label: Link item, example: groups }
+              - { label: Checkbox items, example: choices }
+              - { label: Radio items, example: choices }
+          - label: Structure
+            items:
+              - { label: Groups, example: groups }
+              - { label: Submenu, example: actions }
+          - label: States
+            items:
+              - { label: Open, example: actions }
+              - { label: Highlighted item, example: actions }
+              - { label: Disabled item, example: actions }
+          - label: Keyboard
+            items:
+              - { label: "Enter, Space or Down on the trigger opens it on the first item", example: actions }
+              - { label: "Up and Down move between items, disabled ones included", example: actions }
+              - { label: Home and End go to the first and last item, example: actions }
+              - { label: "Typing a letter goes to the next item that starts with it", example: groups }
+              - { label: "Right opens a submenu, Left closes it", example: actions }
+              - { label: "Enter or Space picks; a radio item closes the menu, a checkbox item keeps it open", example: choices }
+              - { label: "Escape closes it and puts focus back on the trigger", example: actions }
+          - label: Errors
+            items:
+              - { label: "None; an action that fails says so where it happened", none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: trigger
+            definition: "Menu.Trigger: renders its one child, a Button or an IconButton, as the control that opens it."
+          - term: popup
+            definition: "Menu.Popup: the floating surface, a neutral border, 8px corners, the large shadow, 4px padding, at least as wide as the trigger and 160px."
+          - term: item
+            definition: "Menu.Item: the shared list row, body regular, 6px corners; an icon, the label, a shortcut."
+          - term: checkbox item
+            definition: "Menu.CheckboxItem: a 14px box before the label, gold with a check while on."
+          - term: radio item
+            definition: "Menu.RadioItem: a 12px slot at the end with the gold check on the picked one."
+          - term: group label
+            definition: "Menu.GroupLabel: caption medium, normal."
+          - term: separator
+            definition: "Menu.Separator: a 1px muted line, 8px in from the sides."
+          - term: submenu
+            definition: "Menu.Submenu: a Menu.SubmenuTrigger with a 14px caret, and a Menu.Popup beside it."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: actions-not-content
+            level: should
+            statement: Use a menu for actions on something, or a few settings to switch. For content to read, use a Popover; to pick from a long list, a Combobox.
+          - level: should
+            statement: Keep a menu under ten items. Group related ones under a label and split groups with a separator.
+          - level: should
+            statement: Put a destructive item last, after a separator.
+          - level: should
+            statement: Show a shortcut only when the keys work on the page.
+          - level: should-not
+            statement: Nest submenus more than one level deep.
+          - level: must
+            statement: Name an IconButton trigger with its label, like "More actions".
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: menu#actions-not-content
+            statement: "Write `<Menu.Root><Menu.Trigger><IconButton icon={DotsThree} label=\"More actions\" /></Menu.Trigger><Menu.Popup>…</Menu.Popup></Menu.Root>`. Pass the trigger as Menu.Trigger's only child."
+          - level: must
+            statement: "Pass icons by component, `icon={PencilSimple}`, and shortcuts as text, `shortcut=\"⌘E\"`. Run an action from the item's `onClick`."
+          - level: should
+            statement: "For a pick-one setting, wrap Menu.RadioItems in `<Menu.RadioGroup value={sort} onValueChange={setSort}>`. For settings that each turn on and off, give each Menu.CheckboxItem `checked` and `onCheckedChange`."
+          - level: should
+            statement: "For a submenu, put `<Menu.SubmenuTrigger>` and a `<Menu.Popup>` inside `<Menu.Submenu>`; the popup opens beside it on its own."
+          - level: should
+            statement: "Use `Menu.LinkItem` with `href` for an item that goes to another page, so it opens like a link."
+    uses:
+      - to: button
+      - to: icon-button
+      - to: checkbox
+      - to: color.bg.interactive.neutral.normal.hover
+      - to: color.bg.danger.subtle.hover
+      - to: color.content.danger.normal.default
+      - to: color.content.accent.normal.default
+      - to: color.bg.neutral.muted.default
+      - to: shadow.lg
+      - to: radius.md

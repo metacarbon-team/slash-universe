@@ -5,7 +5,7 @@ description: Build prototypes on App design canvases with the Slash app design s
 
 # Building with the Slash app system
 
-The system lives in `systems/slash-app`. Its entries are in `manifest/` (DSDS 0.23.1) and its tokens in `manifest/tokens/` (DTCG). Read the entry for anything you use; its `for: agent` guidelines are written for you, and its origin note says how it differs from Slash's own code.
+The system lives in `systems/slash-app`. Its entries are in `manifest/` (DSDS 0.23.1) and its tokens in `manifest/tokens/` (DTCG). Read the entry for anything you use; its `for: agent` guidelines are written for you, and its origin note says what it follows and how it differs.
 
 Prototypes load one published version: `runtime.js` (every component, React from the page's import map) and `styles.css` (tokens, utilities and fonts), from the same folder. Import components from `@slash-universe/slash-app`, which a frame's import map points at that runtime; never from the workspace, and never Internal app's. A prototype's own classes (`flex`, `gap-4`, `hover:…`) get their CSS from a Tailwind pass over its files against this system's theme, so only this system's tokens work there too. How a prototype's files are laid out is in the prototype kit's guide (`packages/prototype-kit/GUIDE.md`; over MCP, `ds_get_entry` with id `slash-app`).
 
@@ -22,30 +22,31 @@ background   bg-{family}-{emphasis}-{state}        bg-neutral-subtle-default  ho
              washes     bg-interactive-neutral-{subtle|normal|prominent}-{state}  (clear until hovered)
              overlays   bg-overlay-normal-* (white)  bg-overlay-reversed-* (black)  bg-blanket (scrim)
              buttons    bg-button-cta-*  bg-button-destructive-*
-text         text-{family}-{emphasis}-{state}      text-neutral-normal-default (body)  -prominent- (titles)
-             -subtle- (meta, placeholders)  bold+ text is for a bold fill   text-link-{default|hover|visited}
+content      text-{family}-{emphasis}-{state}      text-neutral-normal-default (body)  -prominent- (titles)
+             -subtle- (meta, placeholders)  bold+ is for a bold fill   text-link-{default|hover|visited}
+             icons take the same colors through currentColor; there are no icon colors
 border       border-{family}-{emphasis}-{state}    border-neutral-normal-default (inputs, tables, rules)
              divide-* takes the same names; widths are border and border-2
-icon         fill-icon-{family}-{emphasis}-{state} on the svg itself, only when it shouldn't follow the text
 focus        outline-focus   focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus
 type         typography-{group}-{variant}, family and weight included
              h1 h2 h3 (medium semibold)  title body caption tiny (regular medium semibold bold)
              uppercase-{medium|small}  button-{large|medium|small}  link-default
              number-{medium|small|extra-small}  counter-default   (IBM Plex Mono)
              default app text: typography-body-regular; labels typography-caption-regular
-space        Tailwind's 4px step inside components: px-2 gap-1 h-8
-             named, for layout: p-general-{none 4xs 3xs 2xs xs sm md lg xl 2xl 3xl 4xl 5xl 6xl 7xl max}
-             gap-list-item-{tightest tight default loose loosest}  px-panel (12)  px-page (24)  p-content-normal
+space        Tailwind's 4px step, everywhere: px-2 gap-1 h-8; no named spacing
+             steps 0 0.5 1 1.5 2 2.5 3 4 5 6 8 10 12 16   page sides px-6 (24)  drawer sides px-3 (12)
 size         size-icons-{xxs xs sm md m lg xl 2xl 3xl}   w-sidebar-width  w-sidebar-collapsed-width
              controls h-6 (sm) h-8 (md) h-10 (lg)
 radius       rounded-2xs 2  xs 4  sm 6  md 8  lg 10  xl 12  2xl 16  3xl 24  full   (Slash's rounded-border-radius-*)
 shadow       shadow-sm md lg xl 2xl  shadow-inner-sm  shadow-cta-{neutral|destructive}-{default|pressed|active}
-motion       transition-colors duration-100 ease-out hover:transition-none; panels duration-200 ease-in-out
+motion       transition-colors duration-100 ease-out hover:transition-none; drawers duration-200 ease-in-out
 ```
 
 ## Components and patterns
 
-Import from the runtime. Each has an entry in `manifest/components/` or `manifest/patterns/`; read its `for: agent` guidelines before using it. Icons are Phosphor components, passed by component: `icon={Check}`.
+Import components from the runtime. Each has an entry in `manifest/components/`; read its `for: agent` guidelines before using it. Icons are Phosphor components, passed by component: `icon={Check}`.
+
+Patterns have no code. Each is an entry in `manifest/patterns/` on a situation screens keep meeting, like creating something: which of these components to use, and how, so every screen answers it the same way. Before you build a situation that has a pattern, read it.
 
 ```
 action      Button (solid-cta · solid-neutral · solid-filter · solid-accent · solid-destructive ·
@@ -54,44 +55,105 @@ action      Button (solid-cta · solid-neutral · solid-filter · solid-accent �
             filter that's on; loading, or return a promise from onClick)
             IconButton (any Button variant, ghost-neutral by default; sm md lg squares; label required,
             shows as a tooltip; tooltip={false} to drop it)
-display     Tag (type filled · outlined · counter; color neutral accent info success warning danger muted
+            ButtonGroup (aria-label; fullWidth): buttons joined into one control, like a split button; same
+            variant and size on each, as its direct children, no cutoffLeft/cutoffRight
+display     Badge (type filled · outlined · counter; color neutral accent info success warning danger muted
             counter; size xs small md counter; radius; leftSlot rightSlot removable)
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
             Row onClick + selected; Cell align="end" numeric for amounts)
+            Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
+            its own caret) / Panel (className lays out the content)
+feedback    Alert.Root (tone neutral · info · success · warning · danger; layout row · column) / Icon (the tone's
+            icon unless icon=) / Title / Description / Actions (small Buttons) / Dismiss (hides it); role="alert"
+            only when it appears after an action
+            EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
+            Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
+            Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
+            the parent's gap)
+            Avatar (name required: initials and accessible name; src for a photo or logo, icon={Bank} for a
+            thing; size xs 20 · sm 24 · md 32 · lg 40 · xl 48 · 2xl 56; color only for a state) /
+            Avatar.Group (size, max: overlaps, then +N)
+            DescriptionList.Root (layout row · stacked; align start · end; dividers) / Item / Label /
+            Value / Copy (value, label); in a panel align="end" dividers; a Badge or link goes in a Value
+            EntityIcon (type card · card-group · account; variant virtual black gold silver partner for
+            cards; state active paused · active disabled · selected unselected; size sm md lg; aria-hidden
+            beside the name)
+feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
+            aria-hidden beside text; in a button use Button's loading instead)
+            Progress.Root (value 0–100 or null; min max; tone accent neutral info success warning danger;
+            size sm md lg) / Label / Value (children for "2 of 5") / Track (the bar) / Circle; no label
+            means an aria-label on Root
+            Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
+            SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
+            Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             (Root holds validationState default · error · success and size regular 40 · sm 32 · xs 24)
-            Select.Root (items, value) / Trigger / Value / Icon / Content / Item / Group / GroupLabel /
+            Select.Root (items, value) / Trigger / Value / Icon / Popup / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label
-navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Tags
-overlay     Panel.Root (placement right · left · center; open) / Trigger / Container / XClose / Content /
-            Header / Title / Description / Body / Footer / Close
-patterns    SidebarShell.Root (collapsed) / Sidebar / Header / Section (divider none · compact · labeled,
-            label) / Item (icon, href or render, active, count) / Footer / Main
-            PageHeader.Root (bordered) / Title (icon) / Actions / Toolbar (right)
+            Textarea (rows 3, maxRows 8, maxLength shows a count); in an Input.Root in place of Input.Field, never
+            a height in className
+            Combobox.Root (items { value, label } or groups { label, items }; value; multiple, picks as Badges) /
+            Field (placeholder) / Popup (empty text; renders the rows itself) / Item; a long list to search, in an
+            Input.Root like Select
+            Checkbox.Root (disabled) / Control (checked or defaultChecked, onCheckedChange, indeterminate) /
+            Label / Description; a Control alone needs an aria-label, like a table row's
+            Switch.Root (disabled, size md · sm) / Control (checked or defaultChecked, onCheckedChange) / Label /
+            Description; for a setting that takes effect at once, never a form's choice; alone needs an aria-label
+            RadioGroup.Root (label, value or defaultValue, onValueChange, disabled) / Item (value, disabled) / Label /
+            Description; the item draws the radio; two to five options, more is a Select
+            SegmentedControl.Root (aria-label, value or defaultValue, onValueChange, size sm · md · lg, fullWidth) /
+            Item (value, icon, label for an icon alone); switches a view, never a form's choice; one is always on
+            Calendar (aria-label; value "2026-12-18" or, with range, { start, end }: ISO strings, not Dates;
+            months 1 · 2; min max unavailable disabled)
+            DatePicker (value "2026-12-18", or range with { start, end }; presets; min max unavailable disabled);
+            put it in an Input.Root for its label, size and state, like Select
+            FilterPill (label, icon, options { value, label }, multiple, value "" or [], searchable) / .Search
+            (label, value) / .Date (value "7" "30" "90") / .Sort (always set); a row above a table, gap-2,
+            Sort last with ml-auto; never in a form
+navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Panel; counts as counter Badges
+            Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
+            page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon
+            PageHeader.Root / Bar / Title (icon) / Actions / Stats / Stat (value, label) / Tabs / Toolbar;
+            rows in that order, each optional; a Tabs.Root goes inside PageHeader.Tabs, filters inside Toolbar
+            Sidebar.Root / Header / AccountSwitcher (accounts, user) / CollapseButton / Nav / Section (label) /
+            Item (icon, active, count, meta; a link, render for a router's) / Group (icon, label, active) / Footer;
+            inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root
+            AppShell.Root (sidebar, collapsed, defaultCollapsed) / Page (scroll page · inside): every full
+            screen; PageHeader.Root first in the Page
+overlay     Drawer.Root (placement right · left; open) / Trigger / Popup / XClose / Card /
+            Header / Title / Description / Body / Footer / Close; a side panel for one record
+            Dialog.Root (alert; open) / Trigger / Popup (size md 480 · sm 400) / Header / Title / Description /
+            Body / Footer / Close; a short task in the middle; alert for what can't be undone
+            Toast.Provider (limit, timeout) once around the app, then useToast().add({ type success · info ·
+            warning · danger, title, description, actionProps }) or .promise(); Toast.Trigger toast={…} wraps a button
+            Tooltip.Root / Trigger (the control as its child) / Popup (side top · right · bottom · left; align);
+            Tooltip.Provider around a toolbar opens the next at once; IconButton's label is already one
+            Popover.Root (open) / Trigger (one element child, like a Button) / Popup (side · align · size sm md
+            lg content · arrow) / Title / Description / Close; content to read, not a list of actions
+            Menu.Root / Trigger (one element child) / Popup (side · align) / Item (icon={PencilSimple} shortcut="⌘E"
+            destructive disabled) / LinkItem (href) / CheckboxItem (checked, stays open) / RadioGroup (value) /
+            RadioItem / Group / GroupLabel / Separator / Submenu (SubmenuTrigger + its own Popup); actions, not content
 helpers     cn() and tv() for a prototype's own pieces
 ```
 
-A list with a detail panel and an approve action, in parts:
+A list with a detail drawer and an approve action, in parts:
 
 ```tsx
-<SidebarShell.Root>
-  <SidebarShell.Sidebar>…<SidebarShell.Item icon={Lightning} href="#" active count={3}>Action center</SidebarShell.Item>…</SidebarShell.Sidebar>
-  <SidebarShell.Main>
-    <PageHeader.Root bordered={false}><PageHeader.Title icon={Lightning}>Action center</PageHeader.Title></PageHeader.Root>
-    <Tabs.Root value={tab} onValueChange={setTab} className="px-page border-b border-neutral-normal-default">…</Tabs.Root>
-    <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
-    <Panel.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
-      <Panel.Container><Panel.XClose /><Panel.Content>
-        <Panel.Header><Panel.Title>{request.title}</Panel.Title></Panel.Header>
-        <Panel.Body>…</Panel.Body>
-        <Panel.Footer>
-          <Panel.Close><Button variant="solid-destructive-subtle">Reject</Button></Panel.Close>
-          <Button variant="solid-cta" onClick={approve}><Button.Icon icon={Check} />Approve</Button>
-        </Panel.Footer>
-      </Panel.Content></Panel.Container>
-    </Panel.Root>
-  </SidebarShell.Main>
-</SidebarShell.Root>
+<main className="flex flex-col">
+  <h1 className="typography-h3-semibold text-neutral-prominent-default px-6 py-4">Action center</h1>
+  <Tabs.Root value={tab} onValueChange={setTab} className="px-6 border-b border-neutral-normal-default">…</Tabs.Root>
+  <Table.Root aria-label="Requests">…<Table.Row onClick={() => setOpenId(r.id)} selected={r.id === openId}>…</Table.Row>…</Table.Root>
+  <Drawer.Root open={Boolean(openId)} onOpenChange={(o) => !o && setOpenId(null)}>
+    <Drawer.Popup><Drawer.XClose /><Drawer.Card>
+      <Drawer.Header><Drawer.Title>{request.title}</Drawer.Title></Drawer.Header>
+      <Drawer.Body>…</Drawer.Body>
+      <Drawer.Footer>
+        <Drawer.Close><Button variant="solid-destructive-subtle">Reject</Button></Drawer.Close>
+        <Button variant="solid-cta" onClick={approve}><Button.Icon icon={Check} />Approve</Button>
+      </Drawer.Footer>
+    </Drawer.Card></Drawer.Popup>
+  </Drawer.Root>
+</main>
 ```
 
 ## Rules
@@ -99,15 +161,22 @@ A list with a detail panel and an approve action, in parts:
 - Never set a font size, line height, tracking, weight or family on its own: `text-sm`, `font-medium` and `leading-*` don't exist. Pick a `typography-*` style.
 - Never write a hex, an oklch() value, a palette variable (`--palette-*`) or Slash's raw palette classes (`bg-light-product-gold-100`). Use a semantic token; if none fits, ask before adding one.
 - A family means something: neutral for most UI, accent (gold) for the brand and what's picked, info, success, warning and danger for states.
-- Pass variants as props. `className` is for layout (`ml-auto`, `w-60`, `px-page`), never colors, heights or text styles on a component.
+- Pass variants as props. `className` is for layout (`ml-auto`, `w-60`, `px-6`), never colors, heights or text styles on a component.
 - For a dark page or area, put `data-theme="dark"` on it; the same classes flip. `dark:` follows it, not the OS.
-- Use the 4px step inside components and the named spacing between things.
-- Icons: Phosphor, regular weight (fill for a current or selected state), `size-icons-md` beside body text.
+- Space everything with Tailwind's 4px step, from the scale on the Spacing page.
+- Icons: Phosphor from `@phosphor-icons/react`, regular weight (fill only for a selected state or a status mark, never bold for emphasis), `size-icons-md` beside body text. The system's styles give them Slash's 1.2px line; don't pass `color` or set a stroke. For what Phosphor doesn't have, import the system's own icon by name from `@slash-universe/slash-app`; adding one is an SVG in `systems/slash-app/icons/` (see its README).
 - Sentence case everywhere.
 
 ## Changing the system
 
-1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section: branches are `label` + `items`, cases may link an `example` and a `check`, or be `none: true`. End with Keyboard and Errors; every trait value shows up as a case. Keep each entry's origin note current: what it came from in Slash's code, and how it differs.
-2. Write a new component with `tv()` and `cn()` from `src/lib/tv.ts`, as compound parts (`Thing.Root`, `Thing.Part`) with context where parts share variants, like Slash's v2 components. Export it from `src/runtime.ts`.
-3. Add a changeset: `pnpm changeset --minor @slash-universe/slash-app -m "Tag: A dot slot for status."` One line, starting with the entries it changes by name, or `Slash app: …` for the system. Never edit `CHANGELOG.md` or a version by hand.
+Adding something new? Pick the guide for what it is, and follow it step by step:
+
+- A component, with behavior of its own, like Checkbox or Menu: New component, `manifest/patterns/new-component.dsds.yaml` (Patterns › New component in the design system space). It covers starting from a reference in Slash's UI kit or screens, mapping its values to tokens, compound parts with `tv()` and `cn()`, the entry with its spec tree and origin note, the runtime export, examples, the changeset and the checks.
+- A pattern, a situation screens keep meeting, answered with the components the system has, like a creation flow: New pattern, `manifest/patterns/new-pattern.dsds.yaml`. It covers telling a pattern from a component, finding the situation in Slash's screens, its entry (when it applies, the flow, the rules and what it `uses`), examples and the changeset. A pattern never has code.
+
+For any change:
+
+1. Edit the DTCG file or the DSDS entry. A component's spec tree is a `slash.spec-tree` section: branches are `label` + `items`, cases may link an `example` and a `check`, or be `none: true`. End with Keyboard and Errors; every trait value shows up as a case. Keep each entry's origin note current: what it follows, and how it differs.
+2. Write a new component with `tv()` and `cn()` from `src/lib/tv.ts`, as compound parts (`Thing.Root`, `Thing.Part`) with context where parts share variants. Export it from `src/runtime.ts`.
+3. Add a changeset: `pnpm changeset --minor @slash-universe/slash-app -m "Badge: A dot slot for status."` One line, starting with the entries it changes by name, or `Slash app: …` for the system. Never edit `CHANGELOG.md` or a version by hand.
 4. `pnpm ds:build`, then `pnpm ds:check` must pass. `pnpm ds:publish` builds the version folder prototypes load, in `.published/systems/slash-app/<version>/`.

@@ -1,0 +1,143 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: dialog
+    name: Dialog
+    description: A short task in the middle of the page, like confirming a delete or naming a card. A card over a blurred blanket, with a header, a body that scrolls, and a footer of actions; a close button floats above it.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: overlay
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Panel at its center placement, the modal in its UI kit and screens, built from scratch on Base
+          UI's Dialog and Alert Dialog. Drift: it's a component of its own, not a placement of the side panel, with one
+          Dialog.Popup for the portal, blanket, card and close button where Slash's has a container and a content; its
+          width is set, 480px or 400px, after Slash's condensed modal, where Slash's center panel takes its content's
+          width; the large shadow is the extra large one, as the shadow foundation has it for dialogs; with no body, the
+          header's rule stands alone; an alert dialog has no close button. Slash's two-column modal, with a form beside
+          a preview, isn't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/dialog.tsx
+    imports:
+      - platform: react
+        code: import { Dialog } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Its width, set on Dialog.Popup. Never wider than the window.
+        values:
+          - id: md
+            description: 480px. The default, for a short form.
+          - id: sm
+            description: 400px. For a confirmation.
+      - kind: boolean
+        traitType: variant
+        id: alert
+        name: Alert
+        description: On Dialog.Root. Confirms something that can't be undone; no close button, and a click outside doesn't close it.
+      - kind: boolean
+        traitType: variant
+        id: body
+        name: Body
+        description: Dialog.Body, between the header and the footer. A confirmation can leave it out and say it all in the description.
+      - kind: boolean
+        traitType: state
+        id: open
+        name: Open
+        description: Fades in and grows from 97% over 200ms, the blanket fading with it.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Sizes
+            items:
+              - { label: md, example: form }
+              - { label: sm, example: confirm }
+          - label: Kinds
+            items:
+              - { label: Alert, example: confirm }
+          - label: Parts
+            items:
+              - { label: Body, example: form }
+              - { label: Without a body, example: confirm }
+          - label: States
+            items:
+              - { label: Open, example: form }
+          - label: Keyboard
+            items:
+              - { label: Escape closes }
+              - { label: Focus moves in on open and stays inside }
+              - { label: Focus goes back to the trigger on close }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Dialog.Root: open state, and alert. Dialog.Trigger opens it."
+          - term: popup
+            definition: "Dialog.Popup: the portal, the blurred blanket, the close button and the card, in the middle of the window; size sets its width."
+          - term: card
+            definition: "Neutral subtle, a border, 12px corners, the extra large shadow."
+          - term: header
+            definition: "Dialog.Header with Dialog.Title and Dialog.Description, on Slash's dotted gradient, a rule under it."
+          - term: body
+            definition: "Dialog.Body: the fields, 12px side padding. Scrolls when the dialog is taller than the window."
+          - term: footer
+            definition: "Dialog.Footer: the actions at the end, the main one last. Dialog.Close wraps one that closes."
+          - term: close button
+            definition: "Above the card, at its end. Not on an alert dialog."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: short-task
+            level: should
+            statement: Use a dialog for one short task that needs an answer before going on, like confirming, naming or picking one thing.
+          - level: should
+            statement: Use a Drawer instead to show a record beside its list, and a page for a long form.
+          - id: alert-for-undo
+            level: must
+            statement: Make a dialog that confirms something you can't undo, like deleting, an alert dialog.
+          - level: must
+            statement: Give every dialog a title. For a confirmation, ask the question in it, like "Delete this card?".
+            tags: [accessibility]
+          - level: should
+            statement: Name the main action by what it does, like Delete card, not OK, and put it last in the footer.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: dialog#short-task
+            statement: "Write `<Dialog.Root>` with a `<Dialog.Trigger>` around its button, or control it with `open` and `onOpenChange`; then `<Dialog.Popup>` with a Header (and a Dialog.Title), a Body if there's more than a sentence, and a Footer."
+          - level: must
+            refines:
+              - to: dialog#alert-for-undo
+            statement: "Write `<Dialog.Root alert>` and `<Dialog.Popup size=\"sm\">` for a confirmation; its Footer is `<Dialog.Close><Button variant=\"ghost-neutral\">Cancel</Button></Dialog.Close>` then the destructive button."
+          - level: should
+            statement: "Run the main action from its own onClick, and close when it's done: a promise from onClick spins the button until it settles."
+    uses:
+      - to: drawer
+      - to: icon-button
+      - to: button
+      - to: color.bg.blanket
+      - to: color.bg.neutral.subtle.default
+      - to: shadow.xl
+      - to: radius.xl
+      - to: space.unit

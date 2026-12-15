@@ -1,0 +1,165 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: switch
+    name: Switch
+    description: Turns one setting on or off, and the change takes effect at once. Switch.Root is the row, a label that flips the switch; Switch.Control is the switch, which also stands alone with an aria-label.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Switch and its Selector label row in its UI kit, built from scratch on Base UI's Switch.
+          Drift: the row and the switch are Switch.Root and Switch.Control, with Label and Description parts, the same
+          shape as Checkbox, and the switch takes its name from the label through aria-labelledby; hovering anywhere on
+          the row hovers the switch, without a groupHover prop; sizes are sm and md, Slash's small and medium; the off
+          track is neutral muted, a step lighter than Slash's raw neutral 600, since no token sits there; focus uses
+          the system's focus ring. Slash's mixed state, a thin line for a multi-select, is left out: a switch is on or
+          off, and a mixed state belongs to Checkbox.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/switch.tsx
+    imports:
+      - platform: react
+        code: import { Switch } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: state
+        id: checked
+        name: Checked
+        description: Whether it's on. Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.
+        values:
+          - id: "off"
+            description: The default. A neutral muted track, the thumb at the start.
+          - id: "on"
+            description: Slash's gold track, the thumb at the end.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The switch's size. Set on Switch.Root, or on a control alone.
+        values:
+          - id: md
+            description: 28 × 16, a 12px thumb. The default, beside body text.
+          - id: sm
+            description: 22 × 14, a 10px thumb. Dense rows and tables.
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: Switch.Label beside the switch, in a Switch.Root. Clicking it flips the switch.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Description
+        description: Switch.Description under the label, in the subtle text color.
+      - kind: boolean
+        traitType: variant
+        id: standalone
+        name: Standalone
+        description: Switch.Control on its own, with an aria-label, like in a table row.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A step darker track; hovering the row hovers the switch.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The system's gold focus ring, from the keyboard only.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The disabled track, a flat thumb and a dimmed label. Set on Switch.Root or on the control.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Checked
+            items:
+              - { label: "off", example: states }
+              - { label: "on", example: states }
+          - label: Sizes
+            items:
+              - { label: md, example: states }
+              - { label: sm, example: sizes }
+          - label: Parts
+            items:
+              - { label: Label, example: labels }
+              - { label: Description, example: labels }
+              - { label: Standalone, example: in-a-table }
+          - label: States
+            items:
+              - { label: Hover, example: labels }
+              - { label: Focus, example: labels }
+              - { label: Disabled, example: states }
+          - label: Keyboard
+            items:
+              - { label: Tab to the switch, example: labels }
+              - { label: Space flips it, example: labels }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Switch.Root: a label, in two columns with an 8px gap. Clicking anywhere on it flips the switch."
+          - term: control
+            definition: "Switch.Control: a full pill with 2px sides and a small inner shadow. Neutral muted off, accent bold on."
+          - term: thumb
+            definition: A neutral normal circle with a medium shadow. It slides to the end when on.
+          - term: label
+            definition: "Switch.Label: body regular, neutral prominent."
+          - term: description
+            definition: "Switch.Description: caption regular, neutral subtle, under the label."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: takes-effect
+            level: should
+            statement: Use a switch for a setting that takes effect the moment it flips, like locking cards abroad. For a choice saved with a form, use a Checkbox.
+          - id: always-named
+            level: must
+            statement: Give every switch a name, with Switch.Label, or with an aria-label when it stands alone, like Auto-pay Figma in a table row.
+            tags: [accessibility]
+          - level: should
+            statement: Write the label as what turns on, like Lock cards abroad, not as a question or with on and off in it.
+          - level: should-not
+            statement: Use a switch to pick between two options that aren't on and off, like monthly or yearly. That's a Segmented control or a Radio group.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: switch#always-named
+            statement: "Write a labelled switch as `<Switch.Root><Switch.Control /><Switch.Label>…</Switch.Label></Switch.Root>`, and a switch alone as `<Switch.Control aria-label=\"…\" />`."
+          - level: should
+            statement: "Control it with `checked` and `onCheckedChange={(checked) => …}`, or leave it uncontrolled with `defaultChecked`. Save the change in the handler; there's no submit."
+          - level: should
+            statement: "Set `size=\"sm\"` on Switch.Root, or on a control alone, in a compact table."
+    uses:
+      - to: color.bg.neutral.muted.default
+      - to: color.bg.accent.bold.default
+      - to: color.bg.neutral.boldest.default
+      - to: color.bg.neutral.bold.default
+      - to: typography.body.regular
+      - to: typography.caption.regular
+      - to: radius.full
+      - to: shadow.inner.sm
+      - to: shadow.md
+      - to: checkbox

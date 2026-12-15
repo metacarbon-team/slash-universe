@@ -39,12 +39,14 @@ function iconNames(v, out) {
 
 const lookup = (name) =>
   name.startsWith("Icon.") ? icons[name.slice(5)] : name.split(".").reduce((o, k) => (o == null ? o : o[k]), system);
+const noIcon = () => null;
 const isElement = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.c === "string";
 
 function prop(v) {
   if (Array.isArray(v)) return v.map(prop);
   if (v && typeof v === "object") {
-    if (typeof v.$icon === "string") return icons[v.$icon];
+    // An icon that didn't load draws nothing, rather than handing a component an undefined type.
+    if (typeof v.$icon === "string") return icons[v.$icon] || noIcon;
     if (typeof v.$wait === "number") return () => new Promise((done) => setTimeout(done, v.$wait));
     if (v.$noop) return () => {};
     if (isElement(v)) return el(v);
@@ -113,6 +115,7 @@ export const SYSTEM_FRAME_CSS = `
   figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
   figure > .thing { display: flex; flex: 1; align-items: center; justify-content: center; align-self: stretch; }
   figure > .thing > * { max-width: 100%; }
+  figure[data-width] > .thing { align-items: flex-start; }
   figure[data-width] > .thing > * { width: 100%; }
   figcaption { font: 12px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: #737373; }
   [data-theme="dark"] figcaption { color: #8c8c8c; }

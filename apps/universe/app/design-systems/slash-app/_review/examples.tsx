@@ -5,8 +5,10 @@
 // styles never meet the page's. Each canvas's id is "example-" plus the id its spec tree links to.
 
 import { Playground, control } from "@slash-universe/internal-app";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { treeIcons } from "../../_review/frame/frame-document";
 import { SystemFrame } from "../../_review/frame/system-frame";
-import { h, icon, itemsJsx, noop, toJsx, wait, type FrameItem, type Tree } from "../../_review/frame/tree";
+import { h, icon, itemsJsx, noop, toJsx, wait, type FrameItem, type PropValue, type Tree, type TreeElement } from "../../_review/frame/tree";
 
 const SYSTEM = "slash-app";
 
@@ -16,7 +18,7 @@ type Canvas = {
   description: string;
   items: FrameItem[];
   layout?: "row" | "fill";
-  /** For things that open over the canvas, like a select's list or a panel. */
+  /** For things that open over the canvas, like a select's list or a drawer. */
   minHeight?: number;
 };
 
@@ -72,7 +74,7 @@ const ICON_BUTTON: Canvas[] = [
   {
     id: "variants",
     title: "Variants",
-    description: "Ghost by default, for actions in rows and toolbars; solid where it needs an edge, like the close button beside a panel.",
+    description: "Ghost by default, for actions in rows and toolbars; solid where it needs an edge, like the close button beside a drawer.",
     items: [
       { caption: "ghost-neutral", tree: h("IconButton", { icon: icon("DotsThree"), label: "More actions" }) },
       { caption: "solid-neutral", tree: h("IconButton", { icon: icon("X"), label: "Close", variant: "solid-neutral" }) },
@@ -89,32 +91,32 @@ const ICON_BUTTON: Canvas[] = [
   },
 ];
 
-const TAG_COLORS = ["neutral", "accent", "info", "success", "warning", "danger", "muted"] as const;
-const TAG_LABEL: Record<string, string> = { neutral: "Draft", accent: "New", info: "Processing", success: "Approved", warning: "Needs approval", danger: "Declined", muted: "Archived" };
+const BADGE_COLORS = ["neutral", "accent", "info", "success", "warning", "danger", "muted"] as const;
+const BADGE_LABEL: Record<string, string> = { neutral: "Draft", accent: "New", info: "Processing", success: "Approved", warning: "Needs approval", danger: "Declined", muted: "Archived" };
 
-const TAG: Canvas[] = [
+const BADGE: Canvas[] = [
   {
     id: "filled",
     title: "Filled",
     description: "The default: the color's prominent fill. A color is a state.",
-    items: TAG_COLORS.map((color) => ({ caption: color, tree: h("Tag", { color }, TAG_LABEL[color]) })),
+    items: BADGE_COLORS.map((color) => ({ caption: color, tree: h("Badge", { color }, BADGE_LABEL[color]) })),
   },
   {
     id: "outlined",
     title: "Outlined",
     description: "A border over the subtle fill. Quieter, like a date beside a status.",
-    items: TAG_COLORS.filter((c) => c !== "muted").map((color) => ({ caption: color, tree: h("Tag", { color, type: "outlined" }, TAG_LABEL[color]) })),
+    items: BADGE_COLORS.filter((c) => c !== "muted").map((color) => ({ caption: color, tree: h("Badge", { color, type: "outlined" }, BADGE_LABEL[color]) })),
   },
   {
     id: "sizes",
     title: "Sizes and counters",
     description: "Extra small in dense rows, medium as a chip to act on, and counters for a tab's count, accent when it needs attention.",
     items: [
-      { caption: "xs", tree: h("Tag", { size: "xs", color: "info" }, "Processing") },
-      { caption: "small", tree: h("Tag", { color: "info" }, "Processing") },
-      { caption: "md", tree: h("Tag", { size: "md", type: "outlined" }, "Maya Chen") },
-      { caption: "counter", tree: h("Tag", { size: "counter", type: "counter", color: "counter" }, "12") },
-      { caption: "counter · accent", tree: h("Tag", { size: "counter", type: "counter", color: "accent" }, "3") },
+      { caption: "xs", tree: h("Badge", { size: "xs", color: "info" }, "Processing") },
+      { caption: "small", tree: h("Badge", { color: "info" }, "Processing") },
+      { caption: "md", tree: h("Badge", { size: "md", type: "outlined" }, "Maya Chen") },
+      { caption: "counter", tree: h("Badge", { size: "counter", type: "counter", color: "counter" }, "12") },
+      { caption: "counter · accent", tree: h("Badge", { size: "counter", type: "counter", color: "accent" }, "3") },
     ],
   },
   {
@@ -122,10 +124,10 @@ const TAG: Canvas[] = [
     title: "Slots and radius",
     description: "Something before or after the label, a remove button, and a pill.",
     items: [
-      { caption: "leftSlot", tree: h("Tag", { color: "success", leftSlot: h("Icon.CheckCircle", { weight: "fill" }) }, "Approved") },
-      { caption: "removable", tree: h("Tag", { size: "md", type: "outlined", removable: true }, "Ops team") },
-      { caption: "radius full", tree: h("Tag", { color: "warning", radius: "full" }, "Pending") },
-      { caption: "disabled", tree: h("Tag", { color: "neutral", disabled: true }, "Draft") },
+      { caption: "leftSlot", tree: h("Badge", { color: "success", leftSlot: h("Icon.CheckCircle", { weight: "fill" }) }, "Approved") },
+      { caption: "removable", tree: h("Badge", { size: "md", type: "outlined", removable: true }, "Ops team") },
+      { caption: "radius full", tree: h("Badge", { color: "warning", radius: "full" }, "Pending") },
+      { caption: "disabled", tree: h("Badge", { color: "neutral", disabled: true }, "Draft") },
     ],
   },
 ];
@@ -155,7 +157,7 @@ const INPUT: Canvas[] = [
   {
     id: "sizes",
     title: "Sizes",
-    description: "Regular, 40px, in forms and panels; small in a toolbar; extra small inline in a row.",
+    description: "Regular, 40px, in forms and drawers; small in a toolbar; extra small inline in a row.",
     items: (["regular", "sm", "xs"] as const).map((size) => ({
       caption: size,
       width: 220,
@@ -184,7 +186,7 @@ const select = (rootProps: Record<string, unknown> = {}, placeholder?: string) =
     "Select.Root",
     { items: CARDS, ...rootProps },
     h("Select.Trigger", null, h("Select.Value", placeholder ? { placeholder } : null), h("Select.Icon")),
-    h("Select.Content", null, ...CARDS.map((c) => h("Select.Item", { value: c.value }, c.label))),
+    h("Select.Popup", null, ...CARDS.map((c) => h("Select.Item", { value: c.value }, c.label))),
   );
 
 const SELECT: Canvas[] = [
@@ -215,8 +217,8 @@ const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled =
     h(
       "Tabs.List",
       null,
-      h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Tag", { size: "counter", type: "counter", color: "accent" }, "3") : null),
-      h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Tag", { size: "counter", type: "counter", color: "accent" }, "2") : null),
+      h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Badge", { size: "counter", type: "counter", color: "accent" }, "3") : null),
+      h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Badge", { size: "counter", type: "counter", color: "accent" }, "2") : null),
       h("Tabs.Tab", { value: "completed" }, "Completed"),
       disabled ? h("Tabs.Tab", { value: "archived", disabled: true }, "Archived") : null,
     ),
@@ -224,7 +226,7 @@ const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled =
 
 const TABS: Canvas[] = [
   { id: "default", title: "Page tabs", description: "Medium, under a page header, with counts that need attention in accent. The underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ className: "border-b border-neutral-normal-default" }) }] },
-  { id: "sizes", title: "Small", description: "Inside a panel or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
+  { id: "sizes", title: "Small", description: "Inside a drawer or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm" }, false) }] },
   { id: "tones", title: "Boldest underline, and a disabled tab", description: "The darkest neutral for the underline.", layout: "fill", items: [{ tree: tabs({ tone: "boldest" }, false, true) }] },
 ];
 
@@ -243,17 +245,63 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
       "Table.Body",
       null,
       ...(opts.empty
-        ? [h("Table.Empty", { colSpan: 4, title: "Nothing needs you", description: "Requests that need your approval show up here." })]
+        ? [h("Table.Empty", { colSpan: 4, icon: icon("Tray"), title: "Nothing needs you", description: "Requests that need your approval show up here." })]
         : ROWS.map(([title, type, who, color, status, amount], i) =>
             h(
               "Table.Row",
               opts.clickable ? { onClick: noop(), selected: opts.selected === i || undefined } : null,
               h("Table.Cell", null, h("div", { className: "typography-body-medium text-neutral-prominent-default" }, title), rootProps.rowHeight === "compact" ? null : h("div", { className: "typography-caption-regular text-neutral-subtle-default" }, type)),
               h("Table.Cell", null, who),
-              h("Table.Cell", null, h("Tag", { color }, status)),
+              h("Table.Cell", null, h("Badge", { color }, status)),
               h("Table.Cell", { align: "end", numeric: true }, amount),
             ),
           )),
+    ),
+  );
+
+const BILLS = [
+  { vendor: "Figma", category: "Software", icon: "Storefront", due: "Dec 18", amount: "$14,250.00", picked: true },
+  { vendor: "Gusto", category: "Payroll", icon: "Users", due: "Dec 20", amount: "$48,912.33", picked: true },
+  { vendor: "Amazon Web Services", category: "Cloud hosting", icon: "Cloud", due: "Dec 28", amount: "$6,104.87", picked: false },
+] as const;
+
+/** Bills, highest amount first: the order a table sorted by amount, descending, shows. */
+const billsByAmount = [BILLS[1], BILLS[0], BILLS[2]];
+
+const billsTable = (opts: { sortable?: boolean; selection?: boolean; actions?: boolean; clickable?: boolean } = {}) =>
+  h(
+    "Table.Root",
+    { "aria-label": "Bills", ...(opts.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}) },
+    h(
+      "Table.Header",
+      null,
+      opts.selection ? h("Table.SelectHeaderCell", { "aria-label": "Select all bills", indeterminate: true }) : null,
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "vendor" } : null, "Vendor"),
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "due" } : null, "Due"),
+      h("Table.HeaderCell", opts.sortable ? { sortKey: "amount", align: "end" } : { align: "end" }, "Amount"),
+      opts.actions ? h("Table.HeaderCell", null, h("span", { className: "sr-only" }, "Actions")) : null,
+    ),
+    h(
+      "Table.Body",
+      null,
+      ...billsByAmount.map((b) =>
+        h(
+          "Table.Row",
+          { ...(opts.clickable ? { onClick: noop() } : {}), ...(opts.selection && b.picked ? { selected: true } : {}) },
+          opts.selection ? h("Table.SelectCell", { "aria-label": `Select ${b.vendor}`, defaultChecked: b.picked || undefined }) : null,
+          h("Table.Cell", { icon: icon(b.icon), subtitle: b.category }, b.vendor),
+          h("Table.Cell", null, b.due),
+          h("Table.Cell", { align: "end", numeric: true }, b.amount),
+          opts.actions
+            ? h(
+                "Table.ActionsCell",
+                null,
+                h("IconButton", { size: "sm", icon: icon("PencilSimple"), label: `Edit ${b.vendor} bill` }),
+                h("IconButton", { size: "sm", icon: icon("Trash"), label: `Delete ${b.vendor} bill`, variant: "ghost-destructive" }),
+              )
+            : null,
+        ),
+      ),
     ),
   );
 
@@ -262,23 +310,67 @@ const TABLE: Canvas[] = [
   { id: "compact", title: "Compact", description: "40px rows, one line each.", layout: "fill", items: [{ tree: table({ rowHeight: "compact" }) }] },
   { id: "bordered", title: "Bordered", description: "Rules between rows and columns, like an accounting table.", layout: "fill", items: [{ tree: table({ bordered: true, rowHeight: "compact" }) }] },
   { id: "empty", title: "Empty", description: "Why it's empty, and what shows up here.", layout: "fill", items: [{ tree: table({}, { empty: true }) }] },
+  {
+    id: "sorting",
+    title: "Sortable columns",
+    description: "Sorted by amount, highest first. Click a header: ascending, descending, then off. In a prototype, useSort reorders the rows; here they stay put.",
+    layout: "fill",
+    items: [{ tree: billsTable({ sortable: true }) }],
+  },
+  {
+    id: "selection",
+    title: "Row selection",
+    description: "A box per row, each named after it, and a header box that's mixed while some are picked. Picked rows are selected.",
+    layout: "fill",
+    items: [{ tree: billsTable({ selection: true }) }],
+  },
+  {
+    id: "row-actions",
+    title: "Row actions",
+    description: "Small icon buttons at the row's end. The rows open on click; the buttons never do.",
+    layout: "fill",
+    items: [{ tree: billsTable({ actions: true, clickable: true }) }],
+  },
+  {
+    id: "name-cells",
+    title: "Name cells",
+    description: "An icon in Slash's small box, the name, and a subtitle under it.",
+    layout: "fill",
+    items: [{ tree: billsTable() }],
+  },
+  {
+    id: "section-header",
+    title: "Section header",
+    description: "What the table lists, a line under it, and actions at the end, in line with the cells.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "div",
+          null,
+          h("Table.SectionHeader", { title: "Bills", description: "Due this month, from every account." }, h("Button", { variant: "solid-neutral" }, "Export"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New bill")),
+          billsTable({ sortable: true }),
+        ),
+      },
+    ],
+  },
 ];
 
-const panel = (placement: string, title: string) =>
+const drawer = (placement: string, title: string) =>
   h(
-    "Panel.Root",
-    { placement },
-    h("Panel.Trigger", null, h("Button", { variant: "solid-neutral" }, "Open the panel")),
+    "Drawer.Root",
+    placement === "right" ? null : { placement },
+    h("Drawer.Trigger", null, h("Button", { variant: "solid-neutral" }, "Open the drawer")),
     h(
-      "Panel.Container",
+      "Drawer.Popup",
       null,
-      h("Panel.XClose"),
+      h("Drawer.XClose"),
       h(
-        "Panel.Content",
+        "Drawer.Card",
         null,
-        h("Panel.Header", null, h("Panel.Title", null, title), h("Panel.Description", null, "Card request · requested by Maya Chen")),
+        h("Drawer.Header", null, h("Drawer.Title", null, title), h("Drawer.Description", null, "Card request · requested by Maya Chen")),
         h(
-          "Panel.Body",
+          "Drawer.Body",
           null,
           h("div", { style: { display: "flex", flexDirection: "column", gap: 16 } },
             h("div", { className: "typography-caption-regular text-neutral-subtle-default" }, "Amount"),
@@ -286,68 +378,1531 @@ const panel = (placement: string, title: string) =>
             h("Input.Root", null, h("Input.Label", null, "Note to Maya"), h("Input.Field", { placeholder: "Optional" })),
           ),
         ),
-        h("Panel.Footer", null, h("Panel.Close", null, h("Button", { variant: "solid-destructive-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
+        h("Drawer.Footer", null, h("Drawer.Close", null, h("Button", { variant: "solid-destructive-subtle" }, "Reject")), h("Button", { variant: "solid-cta", onClick: wait(800) }, h("Button.Icon", { icon: icon("Check") }), "Approve")),
       ),
     ),
   );
 
-const PANEL: Canvas[] = [
-  { id: "right", title: "From the right", description: "The default, for a record's details beside its list. Open it; Esc or the button beside it closes it.", minHeight: 480, items: [{ caption: "right", tree: panel("right", "New card for Maya Chen") }] },
-  { id: "center", title: "In the center", description: "Like a dialog, for a task of its own.", minHeight: 480, items: [{ caption: "center", tree: panel("center", "New card for Maya Chen") }] },
+const DRAWER: Canvas[] = [
+  { id: "right", title: "From the right", description: "The default, for a record's details beside its list. Open it; Esc or the button beside it closes it.", minHeight: 480, items: [{ caption: "right", tree: drawer("right", "New card for Maya Chen") }] },
+  { id: "left", title: "From the left", description: "The close button sits on the card's page side.", minHeight: 480, items: [{ caption: "left", tree: drawer("left", "New card for Maya Chen") }] },
 ];
 
-const sidebar = (collapsed: boolean) =>
+const dialog = (p: { size?: string; alert?: boolean; body?: boolean; title: string }) =>
   h(
-    "SidebarShell.Root",
-    collapsed ? { collapsed: true } : null,
+    "Dialog.Root",
+    p.alert ? { alert: true } : null,
+    h("Dialog.Trigger", null, h("Button", { variant: p.alert ? "solid-destructive" : "solid-neutral" }, p.alert ? "Delete card" : "Rename card")),
     h(
-      "SidebarShell.Sidebar",
-      null,
+      "Dialog.Popup",
+      p.size && p.size !== "md" ? { size: p.size } : null,
       h(
-        "div",
+        "Dialog.Header",
         null,
-        h("SidebarShell.Header", null, h("span", { className: "typography-body-semibold text-neutral-prominent-default" }, collapsed ? "A" : "Acme Robotics")),
-        h("SidebarShell.Section", null, h("SidebarShell.Item", { icon: icon("House"), href: "#" }, "Home"), h("SidebarShell.Item", { icon: icon("Lightning"), href: "#", active: true, count: 3 }, "Action center"), h("SidebarShell.Item", { icon: icon("Receipt"), href: "#" }, "Transactions")),
-        h("SidebarShell.Section", { divider: "labeled", label: "Payments" }, h("SidebarShell.Item", { icon: icon("CreditCard"), href: "#" }, "Cards"), h("SidebarShell.Item", { icon: icon("Users"), href: "#" }, "Vendors")),
+        h("Dialog.Title", null, p.title),
+        h("Dialog.Description", null, p.alert ? "Maya Chen's card ending 4242 stops working right away. You can't undo this." : "Card ending 4242 · Maya Chen"),
       ),
-      h("SidebarShell.Footer", null, h("SidebarShell.Item", { icon: icon("Gear"), href: "#" }, "Settings")),
+      p.body
+        ? h("Dialog.Body", null, h("Input.Root", null, h("Input.Label", null, "Card name"), h("Input.Field", { defaultValue: "Marketing ads" })))
+        : null,
+      h(
+        "Dialog.Footer",
+        null,
+        h("Dialog.Close", null, h("Button", { variant: "ghost-neutral" }, "Cancel")),
+        p.alert ? h("Button", { variant: "solid-destructive", onClick: wait(800) }, "Delete card") : h("Button", { variant: "solid-cta", onClick: wait(800) }, "Save"),
+      ),
     ),
-    h("SidebarShell.Main", null, h("PageHeader.Root", null, h("PageHeader.Title", { icon: icon("Lightning") }, "Action center"))),
   );
 
-const SIDEBAR_SHELL: Canvas[] = [
-  { id: "open", title: "Open", description: "280px, on Slash's dotted gradient, beside the page.", layout: "fill", minHeight: 420, items: [{ tree: sidebar(false) }] },
-  { id: "collapsed", title: "Collapsed", description: "57px, icons only; labels stay for screen readers.", layout: "fill", minHeight: 420, items: [{ tree: sidebar(true) }] },
+const DIALOG: Canvas[] = [
+  { id: "form", title: "A short form", description: "480px, with a body for the fields. Open it; Esc, Cancel or the button above it closes it.", minHeight: 400, items: [{ caption: "md", tree: dialog({ body: true, title: "Rename card" }) }] },
+  { id: "confirm", title: "Confirm", description: "An alert dialog at 400px, the question in its title and no body. Only its buttons and Esc close it.", minHeight: 320, items: [{ caption: "alert · sm", tree: dialog({ alert: true, size: "sm", title: "Delete this card?" }) }] },
 ];
 
-const header = (size?: string, toolbar = false): Tree => [
-  h("PageHeader.Root", size ? { size } : null, h("PageHeader.Title", { icon: icon("Lightning") }, "Action center"), h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, h("Button.Icon", { icon: icon("Export") }), "Export"))),
-  toolbar
-    ? h(
-        "PageHeader.Toolbar",
-        { right: h("Button", { variant: "ghost-neutral" }, "Clear filters") },
-        h("Input.Root", { size: "sm", style: { width: 220 } }, h("Input.Field", { placeholder: "Search", "aria-label": "Search" }, h("Input.Left", null, h("Icon.MagnifyingGlass")))),
-        h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("CalendarBlank") }), "Created"),
-      )
-    : null,
+// Each button adds its toast; one provider, so they stack.
+const toastTrigger = (label: string, toast: Record<string, PropValue>) => h("Toast.Trigger", { toast }, h("Button", { variant: "solid-neutral" }, label));
+const toasts = (...triggers: Tree[]) => h("Toast.Provider", null, h("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 } }, ...triggers));
+
+const TOAST: Canvas[] = [
+  {
+    id: "types",
+    title: "Types",
+    description: "Click a few: they stack, newest in front, and fan out on hover. Each closes after 5 seconds.",
+    minHeight: 280,
+    items: [
+      {
+        tree: toasts(
+          toastTrigger("neutral", { title: "Link copied" }),
+          toastTrigger("success", { type: "success", title: "Card frozen", description: "Maya Chen's card ending 4242" }),
+          toastTrigger("info", { type: "info", title: "Syncing with QuickBooks", description: "New bills show up in a few minutes." }),
+          toastTrigger("warning", { type: "warning", title: "Request sent", description: "It's over the card's monthly limit. An admin approves it next." }),
+          toastTrigger("danger", { type: "danger", title: "Payment declined", description: "Figma invoice INV-2291" }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "action",
+    title: "With an action",
+    description: "An action, like Undo, before the close button. Clicking it closes the toast.",
+    minHeight: 240,
+    items: [{ tree: toasts(toastTrigger("Archive bill", { title: "Bill archived", description: "Figma invoice INV-2291", actionProps: { children: "Undo" } })) }],
+  },
+  {
+    id: "loading",
+    title: "Loading",
+    description: "A spinner while something runs. promise() shows it, then success or an error in danger's look.",
+    minHeight: 240,
+    items: [{ tree: toasts(toastTrigger("Pay Figma", { type: "loading", title: "Paying Figma…", timeout: 3000 })) }],
+  },
 ];
+
+const tooltip = (trigger: Tree, content: string, contentProps: Record<string, PropValue> | null = null) =>
+  h("Tooltip.Root", null, h("Tooltip.Trigger", null, trigger), h("Tooltip.Popup", contentProps, content));
+
+const TOOLTIP: Canvas[] = [
+  {
+    id: "sides",
+    title: "Sides",
+    description: "Hover a button, or Tab to it. Above by default; it flips when there's no room.",
+    minHeight: 120,
+    items: (["top", "right", "bottom", "left"] as const).map((side) => ({
+      caption: side,
+      tree: tooltip(h("Button", { variant: "solid-neutral" }, "Export"), "Download as CSV", side === "top" ? null : { side }),
+    })),
+  },
+  {
+    id: "text",
+    title: "What a figure means",
+    description: "A sentence about a label, at the start of it. Longer text wraps at 320px.",
+    minHeight: 160,
+    items: [
+      {
+        tree: tooltip(
+          h("Button", { variant: "link-neutral" }, "Available balance"),
+          "What you can spend now: the account's balance less card charges that haven't settled yet.",
+          { side: "bottom", align: "start" },
+        ),
+      },
+    ],
+  },
+  {
+    id: "group",
+    title: "In a group",
+    description: "Icon buttons in a Tooltip.Provider: once one name shows, moving along the row shows the next at once.",
+    minHeight: 120,
+    items: [
+      {
+        tree: h(
+          "Tooltip.Provider",
+          null,
+          h(
+            "div",
+            { style: { display: "flex", gap: 4 } },
+            h("IconButton", { icon: icon("DownloadSimple"), label: "Export" }),
+            h("IconButton", { icon: icon("FunnelSimple"), label: "Filter" }),
+            h("IconButton", { icon: icon("ArrowsClockwise"), label: "Refresh" }),
+            h("IconButton", { icon: icon("DotsThree"), label: "More actions" }),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const POPOVER_NOTE = "Cards over $1,000 need an admin's approval before they're issued.";
+const popover = (trigger: string, popupProps: Record<string, PropValue> = {}, title = "Waiting on Maya Chen", description: string | null = POPOVER_NOTE, close = true) =>
+  h(
+    "Popover.Root",
+    null,
+    h("Popover.Trigger", null, h("Button", { variant: "solid-neutral" }, trigger)),
+    h(
+      "Popover.Popup",
+      Object.keys(popupProps).length ? popupProps : null,
+      h("Popover.Title", null, title),
+      description ? h("Popover.Description", null, description) : null,
+      close ? h("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 } }, h("Popover.Close", null, h("Button", { size: "sm" }, "Got it"))) : null,
+    ),
+  );
+
+const POPOVER: Canvas[] = [
+  {
+    id: "default",
+    title: "Title, description and close",
+    description: "Open each: it lines up with the trigger's start, center or end, with an arrow pointing back. Escape or a click outside closes it.",
+    minHeight: 260,
+    items: [
+      { caption: "align start · arrow", tree: popover("Why pending?", { align: "start", arrow: true }) },
+      { caption: "align center", tree: popover("Why pending?") },
+      { caption: "align end · arrow", tree: popover("Why pending?", { align: "end", arrow: true }) },
+    ],
+  },
+  {
+    id: "sides",
+    title: "Sides",
+    description: "Under the trigger by default; over it, before it or after it where there's room. It flips when there isn't.",
+    minHeight: 200,
+    items: (["bottom", "top", "left", "right"] as const).map((side) => ({
+      caption: side,
+      tree: popover(side, { side, arrow: true, size: "content" }, "Due Dec 18", null, false),
+    })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "320, 384 and 448px wide, or as wide as the content.",
+    minHeight: 240,
+    items: (["sm", "md", "lg", "content"] as const).map((size) => ({
+      caption: size,
+      tree: size === "content" ? popover(size, { size }, "Synced 2 minutes ago", null, false) : popover(size, size === "md" ? {} : { size }),
+    })),
+  },
+];
+
+const menuActions = () => [
+  h("Menu.Item", { icon: icon("PencilSimple"), shortcut: "E" }, "Rename"),
+  h("Menu.Item", { icon: icon("Copy"), shortcut: "D" }, "Duplicate"),
+  h(
+    "Menu.Submenu",
+    null,
+    h("Menu.SubmenuTrigger", { icon: icon("FolderSimple") }, "Move to"),
+    h("Menu.Popup", null, h("Menu.Item", null, "Operations"), h("Menu.Item", null, "Travel"), h("Menu.Item", null, "Marketing")),
+  ),
+  h("Menu.Item", { icon: icon("Snowflake"), disabled: true }, "Freeze card"),
+  h("Menu.Separator"),
+  h("Menu.Item", { icon: icon("Trash"), destructive: true }, "Delete card"),
+];
+
+const MENU: Canvas[] = [
+  {
+    id: "actions",
+    title: "Actions",
+    description: "Icons and shortcuts, a submenu, a disabled item, and a destructive one last. Open it and use the arrow keys; Right opens the submenu.",
+    minHeight: 300,
+    items: [
+      { caption: "icon button", tree: h("Menu.Root", null, h("Menu.Trigger", null, h("IconButton", { icon: icon("DotsThree"), label: "More actions", variant: "solid-neutral" })), h("Menu.Popup", null, ...menuActions())) },
+      { caption: "button", tree: h("Menu.Root", null, h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))), h("Menu.Popup", null, ...menuActions())) },
+    ],
+  },
+  {
+    id: "choices",
+    title: "Checkbox and radio items",
+    description: "Columns turn on and off and the menu stays open; a sort picks one and closes it.",
+    minHeight: 240,
+    items: [
+      {
+        caption: "checkbox items",
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("Columns") }), "Columns")),
+          h(
+            "Menu.Popup",
+            null,
+            h("Menu.CheckboxItem", { defaultChecked: true, disabled: true }, "Merchant"),
+            h("Menu.CheckboxItem", { defaultChecked: true }, "Amount"),
+            h("Menu.CheckboxItem", { defaultChecked: true }, "Card"),
+            h("Menu.CheckboxItem", null, "Category"),
+            h("Menu.CheckboxItem", null, "Receipt"),
+          ),
+        ),
+      },
+      {
+        caption: "radio items",
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "solid-filter" }, h("Button.Icon", { icon: icon("SortDescending") }), "Sort")),
+          h(
+            "Menu.Popup",
+            null,
+            h(
+              "Menu.RadioGroup",
+              { defaultValue: "newest" },
+              h("Menu.RadioItem", { value: "newest" }, "Newest first"),
+              h("Menu.RadioItem", { value: "oldest" }, "Oldest first"),
+              h("Menu.RadioItem", { value: "amount" }, "Largest amount"),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    id: "groups",
+    title: "Groups and links",
+    description: "Items under a label, a separator between groups, and links that go to another page.",
+    minHeight: 300,
+    items: [
+      {
+        tree: h(
+          "Menu.Root",
+          null,
+          h("Menu.Trigger", null, h("Button", { variant: "ghost-neutral" }, "Acme Inc.", h("Button.Icon", { icon: icon("CaretUpDown") }))),
+          h(
+            "Menu.Popup",
+            null,
+            h("Menu.Group", null, h("Menu.GroupLabel", null, "Entities"), h("Menu.Item", null, "Acme Inc."), h("Menu.Item", null, "Acme Europe Ltd."), h("Menu.Item", null, "Acme Labs LLC")),
+            h("Menu.Separator"),
+            h(
+              "Menu.Group",
+              null,
+              h("Menu.GroupLabel", null, "Help"),
+              h("Menu.LinkItem", { href: "#docs", icon: icon("BookOpen") }, "Docs"),
+              h("Menu.LinkItem", { href: "#status", icon: icon("Pulse") }, "System status"),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const VENDORS = [
+  "Adobe", "Airtable", "Amazon Web Services", "Asana", "Atlassian", "Calendly", "Cloudflare", "Datadog", "DocuSign", "Dropbox",
+  "Figma", "GitHub", "Google Workspace", "Gusto", "HubSpot", "Linear", "Loom", "Notion", "Slack", "Vercel", "Zoom",
+].map((label) => ({ value: label.toLowerCase().replace(/[^a-z]+/g, "-"), label }));
+const CARDHOLDERS = ["Maya Chen", "Sam Ortiz", "Priya Patel", "Jordan Lee", "Alex Kim", "Riley Brooks", "Noah Fischer", "Ava Romero"].map((label) => ({
+  value: label.toLowerCase().replace(" ", "-"),
+  label,
+}));
+const GL_ACCOUNTS = [
+  { label: "Software", items: [{ value: "6100", label: "6100 · Software subscriptions" }, { value: "6110", label: "6110 · Cloud hosting" }, { value: "6120", label: "6120 · Developer tools" }] },
+  { label: "Travel", items: [{ value: "6200", label: "6200 · Airfare" }, { value: "6210", label: "6210 · Lodging" }, { value: "6220", label: "6220 · Meals" }] },
+  { label: "Office", items: [{ value: "6300", label: "6300 · Supplies" }, { value: "6310", label: "6310 · Rent" }] },
+];
+const combobox = (rootProps: Record<string, PropValue>, placeholder: string, empty: string, fieldProps: Record<string, PropValue> = {}) =>
+  h("Combobox.Root", rootProps, h("Combobox.Field", { placeholder, ...fieldProps }), h("Combobox.Popup", { empty }));
+
+const COMBOBOX: Canvas[] = [
+  {
+    id: "default",
+    title: "In a field",
+    description: "Inside an Input.Root it takes the field's label and state. Type to filter the vendors; a search with no match shows the empty text.",
+    minHeight: 380,
+    items: [
+      { caption: "picked", width: 260, tree: h("Input.Root", null, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS, defaultValue: "figma" }, "Search vendors", "No vendors match")) },
+      { caption: "placeholder", width: 260, tree: h("Input.Root", null, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS }, "Search vendors", "No vendors match")) },
+      {
+        caption: "error",
+        width: 260,
+        tree: h("Input.Root", { validationState: "error" }, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS }, "Search vendors", "No vendors match"), h("Input.ErrorMessage", null, "Pick the vendor to pay.")),
+      },
+      {
+        caption: "success",
+        width: 260,
+        tree: h("Input.Root", { validationState: "success" }, h("Input.Label", null, "Vendor"), combobox({ items: VENDORS, defaultValue: "gusto" }, "Search vendors", "No vendors match"), h("Input.SuccessMessage", null, "Matches the bill's vendor.")),
+      },
+    ],
+  },
+  {
+    id: "multiple",
+    title: "Multiple",
+    description: "Each pick is a Badge in the field, and the field grows as they wrap. Remove one with its button, or Backspace in an empty field.",
+    minHeight: 360,
+    items: [
+      {
+        caption: "multiple",
+        width: 320,
+        tree: h("Input.Root", null, h("Input.Label", null, "Cardholders"), combobox({ items: CARDHOLDERS, multiple: true, defaultValue: ["maya-chen", "sam-ortiz", "priya-patel"] }, "Search people", "No people match")),
+      },
+      { caption: "multiple · empty", width: 320, tree: h("Input.Root", null, h("Input.Label", null, "Cardholders"), combobox({ items: CARDHOLDERS, multiple: true }, "Search people", "No people match")) },
+    ],
+  },
+  {
+    id: "groups",
+    title: "Groups",
+    description: "Options under headings, with a line between groups. A group with no matches drops out as you type.",
+    minHeight: 380,
+    items: [{ caption: "groups", width: 300, tree: h("Input.Root", null, h("Input.Label", null, "GL account"), combobox({ items: GL_ACCOUNTS }, "Search accounts", "No accounts match")) }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes and disabled",
+    description: "Regular, small and extra small, like Input's; and one that can't be changed.",
+    minHeight: 320,
+    items: [
+      ...(["regular", "sm", "xs"] as const).map((size) => ({
+        caption: size,
+        width: 220,
+        tree: combobox({ items: VENDORS, size, defaultValue: "linear" }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }),
+      })),
+      { caption: "disabled", width: 220, tree: combobox({ items: VENDORS, defaultValue: "linear", disabled: true }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }) },
+    ],
+  },
+];
+
+const checkbox = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
+  h(
+    "Checkbox.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h("Checkbox.Control", Object.keys(controlProps).length ? controlProps : null),
+    h("Checkbox.Label", null, label),
+    description ? h("Checkbox.Description", null, description) : null,
+  );
+
+const PICK_ROWS = [
+  ["Figma invoice INV-2291", "$14,250.00", true],
+  ["Gusto payroll, December", "$48,912.33", true],
+  ["AWS, November usage", "$6,104.87", false],
+] as const;
+
+const CHECKBOX: Canvas[] = [
+  {
+    id: "states",
+    title: "States",
+    description: "Off, on and mixed, each also disabled. Mixed is for a box that stands for several, when some are on.",
+    items: [
+      { caption: "unchecked", tree: h("Checkbox.Control", { "aria-label": "Unchecked" }) },
+      { caption: "checked", tree: h("Checkbox.Control", { "aria-label": "Checked", defaultChecked: true }) },
+      { caption: "indeterminate", tree: h("Checkbox.Control", { "aria-label": "Mixed", indeterminate: true }) },
+      { caption: "disabled", tree: h("Checkbox.Control", { "aria-label": "Disabled", disabled: true }) },
+      { caption: "disabled · checked", tree: h("Checkbox.Control", { "aria-label": "Disabled and checked", disabled: true, defaultChecked: true }) },
+      { caption: "disabled · indeterminate", tree: h("Checkbox.Control", { "aria-label": "Disabled and mixed", disabled: true, indeterminate: true }) },
+    ],
+  },
+  {
+    id: "labels",
+    title: "With a label",
+    description: "Clicking anywhere on the row toggles the box, and hovering it hovers the box. Tab to a box and press Space.",
+    items: [
+      { caption: "Label", tree: checkbox("Email me when a request needs approval", {}, { defaultChecked: true }) },
+      { caption: "Description", tree: checkbox("Require a receipt", {}, {}, "Over $75, cardholders upload one within 7 days.") },
+      { caption: "disabled", tree: checkbox("Freeze the card", { disabled: true }, {}, "Only an admin can freeze this card.") },
+    ],
+  },
+  {
+    id: "in-a-table",
+    title: "In a table",
+    description: "Boxes alone, each named with an aria-label. The header box is mixed while some rows are picked.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "Table.Root",
+          { "aria-label": "Bills to pay", rowHeight: "compact" },
+          h(
+            "Table.Header",
+            null,
+            h("Table.HeaderCell", { style: { width: 40 } }, h("Checkbox.Control", { "aria-label": "Select all bills", indeterminate: true })),
+            h("Table.HeaderCell", null, "Bill"),
+            h("Table.HeaderCell", { align: "end" }, "Amount"),
+          ),
+          h(
+            "Table.Body",
+            null,
+            ...PICK_ROWS.map(([bill, amount, picked]) =>
+              h(
+                "Table.Row",
+                { selected: picked || undefined },
+                h("Table.Cell", null, h("Checkbox.Control", { "aria-label": `Select ${bill}`, defaultChecked: picked || undefined })),
+                h("Table.Cell", null, bill),
+                h("Table.Cell", { align: "end", numeric: true }, amount),
+              ),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const switchRow = (label: string, rootProps: Record<string, PropValue> = {}, controlProps: Record<string, PropValue> = {}, description?: string) =>
+  h(
+    "Switch.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h("Switch.Control", Object.keys(controlProps).length ? controlProps : null),
+    h("Switch.Label", null, label),
+    description ? h("Switch.Description", null, description) : null,
+  );
+
+const AUTO_PAY = [
+  ["Figma", "$14,250.00", true],
+  ["Gusto", "$48,912.33", true],
+  ["AWS", "$6,104.87", false],
+] as const;
+
+const SWITCH: Canvas[] = [
+  {
+    id: "states",
+    title: "States",
+    description: "Off and on, each also disabled. Medium, 28 by 16, is the default.",
+    items: [
+      { caption: "off", tree: h("Switch.Control", { "aria-label": "Off" }) },
+      { caption: "on", tree: h("Switch.Control", { "aria-label": "On", defaultChecked: true }) },
+      { caption: "disabled", tree: h("Switch.Control", { "aria-label": "Disabled", disabled: true }) },
+      { caption: "disabled · on", tree: h("Switch.Control", { "aria-label": "Disabled and on", disabled: true, defaultChecked: true }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Medium beside body text; small, 22 by 14, in dense rows and tables.",
+    items: (["md", "sm"] as const).map((size) => ({ caption: size, tree: switchRow("Lock cards abroad", { size }, { defaultChecked: true }) })),
+  },
+  {
+    id: "labels",
+    title: "With a label",
+    description: "Clicking anywhere on the row flips the switch, and hovering it hovers the switch. Tab to a switch and press Space.",
+    items: [
+      { caption: "Label", tree: switchRow("Lock cards abroad", {}, { defaultChecked: true }) },
+      { caption: "Description", tree: switchRow("Require a memo", {}, {}, "Cardholders add a note to every purchase over $500.") },
+      { caption: "disabled", tree: switchRow("Allow ATM withdrawals", { disabled: true }, {}, "Your plan doesn't include cash access.") },
+    ],
+  },
+  {
+    id: "in-a-table",
+    title: "In a table",
+    description: "Small switches alone, each named with an aria-label. A flip saves at once.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "Table.Root",
+          { "aria-label": "Auto-pay by vendor", rowHeight: "compact" },
+          h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", { align: "end" }, "Last bill"), h("Table.HeaderCell", { align: "end" }, "Auto-pay")),
+          h(
+            "Table.Body",
+            null,
+            ...AUTO_PAY.map(([vendor, amount, on]) =>
+              h(
+                "Table.Row",
+                null,
+                h("Table.Cell", null, vendor),
+                h("Table.Cell", { align: "end", numeric: true }, amount),
+                h("Table.Cell", { align: "end" }, h("Switch.Control", { "aria-label": `Auto-pay ${vendor}`, size: "sm", defaultChecked: on || undefined })),
+              ),
+            ),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const PAY_WITH = [
+  ["ach", "ACH", "1 to 3 business days, no fee."],
+  ["wire", "Wire", "Same day if sent before 5pm ET, $15."],
+  ["check", "Check", "Mailed in 5 to 7 business days."],
+] as const;
+
+const radioGroup = (rootProps: Record<string, PropValue> = {}, descriptions = false, disabledItem?: string) =>
+  h(
+    "RadioGroup.Root",
+    { label: "Pay with", defaultValue: "ach", ...rootProps },
+    ...PAY_WITH.map(([value, label, description]) =>
+      h("RadioGroup.Item", { value, disabled: disabledItem === value || undefined }, h("RadioGroup.Label", null, label), descriptions ? h("RadioGroup.Description", null, description) : null),
+    ),
+  );
+
+const RADIO_GROUP: Canvas[] = [
+  {
+    id: "default",
+    title: "A group",
+    description: "The group's label names it. Click a row to pick it; Tab reaches the picked one, and the arrow keys move and pick.",
+    items: [{ tree: radioGroup() }],
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "Off and picked, each also disabled. Each radio here is a group of its own, named with an aria-label.",
+    items: [
+      { caption: "unchecked", tree: h("RadioGroup.Root", { "aria-label": "Unchecked" }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "checked", tree: h("RadioGroup.Root", { "aria-label": "Checked", defaultValue: "a" }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "disabled", tree: h("RadioGroup.Root", { "aria-label": "Disabled", disabled: true }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+      { caption: "disabled · checked", tree: h("RadioGroup.Root", { "aria-label": "Disabled and checked", defaultValue: "a", disabled: true }, h("RadioGroup.Item", { value: "a", "aria-label": "Option" })) },
+    ],
+  },
+  {
+    id: "descriptions",
+    title: "With descriptions",
+    description: "A line under each option says what picking it means.",
+    items: [{ tree: radioGroup({}, true) }],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "One option that can't be picked, and a whole group that can't be changed.",
+    items: [
+      { caption: "an item", tree: radioGroup({}, true, "check") },
+      { caption: "the group", tree: radioGroup({ disabled: true }, true) },
+    ],
+  },
+];
+
+const MEMO = "Team offsite in Lisbon, flights and two nights at the hotel for the design team.";
+
+const TEXTAREA: Canvas[] = [
+  {
+    id: "states",
+    title: "Validation states",
+    description: "In an Input.Root, like Input.Field: the label, the state and the message come from the root.",
+    items: [
+      { caption: "default", width: 280, tree: field("Note to Maya", h("Textarea", { placeholder: "Optional" }), [h("Input.Caption", null, "Maya sees this with the decision.")]) },
+      { caption: "error", width: 280, tree: field("Reason to reject", h("Textarea", { placeholder: "Why it can't be approved" }), [h("Input.ErrorMessage", null, "Add a reason so Maya knows what to change.")], { validationState: "error" }) },
+      { caption: "success", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO }), [h("Input.SuccessMessage", null, "Saved to the transaction.")], { validationState: "success" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Regular in forms and panels, small in dense panels, extra small inline in a row. Each starts at two rows here.",
+    items: (["regular", "sm", "xs"] as const).map((size) => ({
+      caption: size,
+      width: 240,
+      tree: h("Input.Root", { size }, h("Textarea", { placeholder: "Add a memo", "aria-label": "Memo", rows: 2 })),
+    })),
+  },
+  {
+    id: "count",
+    title: "Count, read only, disabled",
+    description: "A maxLength shows the count in the corner, and typing stops at the limit. Read only and disabled can't be changed.",
+    items: [
+      { caption: "maxLength", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, maxLength: 120 })) },
+      { caption: "readOnly", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, readOnly: true })) },
+      { caption: "disabled", width: 280, tree: field("Memo", h("Textarea", { defaultValue: MEMO, disabled: true })) },
+    ],
+  },
+  {
+    id: "grows",
+    title: "Grows with the text",
+    description: "One row to start, up to four, then it scrolls. Type a few lines, pressing Enter between them.",
+    items: [{ width: 320, tree: field("Note to Maya", h("Textarea", { placeholder: "Write a few lines", rows: 1, maxRows: 4 })) }],
+  },
+];
+
+const PERIODS = [
+  ["week", "Week"],
+  ["month", "Month"],
+  ["quarter", "Quarter"],
+  ["year", "Year"],
+] as const;
+
+const periods = (rootProps: Record<string, PropValue> = {}, disabledItem?: string) =>
+  h(
+    "SegmentedControl.Root",
+    { "aria-label": "Period", defaultValue: "month", ...rootProps },
+    ...PERIODS.map(([value, label]) => h("SegmentedControl.Item", { value, disabled: disabledItem === value || undefined }, label)),
+  );
+
+const VIEWS = [
+  ["list", "List", "ListBullets"],
+  ["board", "Board", "Kanban"],
+  ["calendar", "Calendar", "CalendarBlank"],
+] as const;
+
+const views = (iconOnly: boolean, rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "SegmentedControl.Root",
+    { "aria-label": "View", defaultValue: "list", ...rootProps },
+    ...VIEWS.map(([value, label, name]) => (iconOnly ? h("SegmentedControl.Item", { value, icon: icon(name), label }) : h("SegmentedControl.Item", { value, icon: icon(name) }, label))),
+  );
+
+const SEGMENTED_CONTROL: Canvas[] = [
+  {
+    id: "default",
+    title: "Pick one",
+    description: "Medium, the default, in a page's toolbar. One option is always on: clicking it again keeps it on. Tab in, then use the arrow keys and Space.",
+    items: [{ tree: periods() }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Small inside a card or a panel's header, medium in a toolbar, large beside 40px inputs.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({ caption: size, tree: periods({ size }) })),
+  },
+  {
+    id: "icons",
+    title: "Icons",
+    description: "An icon before the text, or an icon alone, named by its label. Hover an icon alone for its tooltip.",
+    items: [
+      { caption: "icon", tree: views(false) },
+      { caption: "icon only", tree: views(true) },
+      { caption: "icon only · sm", tree: views(true, { size: "sm" }) },
+    ],
+  },
+  {
+    id: "full-width",
+    title: "Full width",
+    description: "Fills its container, the options sharing it evenly, like at the top of a panel.",
+    items: [{ width: 360, tree: periods({ fullWidth: true }) }],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "One option that can't be picked, and a whole group that can't be changed.",
+    items: [
+      { caption: "an item", tree: periods({}, "year") },
+      { caption: "the group", tree: periods({ disabled: true }) },
+    ],
+  },
+];
+
+const ALERT_TEXT: Record<string, [string, string]> = {
+  neutral: ["Statements are ready", "November's statement for the operating account is ready to download."],
+  info: ["Transfers take a day", "ACH transfers sent after 4pm ET arrive the next business day."],
+  success: ["Bank connected", "Chase ••4821 is connected; balances update every hour."],
+  warning: ["Receipts are missing", "3 transactions over $75 need a receipt by Friday."],
+  danger: ["The card was declined", "Figma charged $14,250.00, over the card's limit of $10,000.00."],
+};
+
+const alert = (tone: string, opts: { title?: boolean; icon?: boolean; actions?: boolean; dismiss?: boolean; layout?: string } = {}) =>
+  h(
+    "Alert.Root",
+    { tone: tone === "neutral" ? undefined : tone, layout: opts.layout },
+    opts.icon === false ? null : h("Alert.Icon"),
+    opts.title === false ? null : h("Alert.Title", null, ALERT_TEXT[tone][0]),
+    h("Alert.Description", null, ALERT_TEXT[tone][1]),
+    opts.actions ? h("Alert.Actions", null, h("Button", { size: "sm", variant: "solid-neutral" }, tone === "warning" ? "Upload receipts" : "Raise the limit")) : null,
+    opts.dismiss ? h("Alert.Dismiss") : null,
+  );
+
+const ALERT: Canvas[] = [
+  {
+    id: "tones",
+    title: "Tones",
+    description: "Neutral for a note; info, success, warning and danger for a state. The icon follows the tone.",
+    items: ["neutral", "info", "success", "warning", "danger"].map((tone) => ({ caption: tone, width: 460, tree: alert(tone) })),
+  },
+  {
+    id: "parts",
+    title: "Description alone",
+    description: "Without a title the description sits beside the icon; without an icon it starts at the edge.",
+    items: [
+      { caption: "Icon · Description", width: 460, tree: alert("info", { title: false }) },
+      { caption: "Description", width: 460, tree: alert("neutral", { title: false, icon: false }) },
+    ],
+  },
+  {
+    id: "actions",
+    title: "Actions and dismiss",
+    description: "Small buttons at the end of a row, or under the text in a column. The X hides the alert; Tab reaches the buttons.",
+    items: [
+      { caption: "row · Actions · Dismiss", width: 520, tree: alert("warning", { actions: true, dismiss: true }) },
+      { caption: "column", width: 420, tree: alert("danger", { actions: true, dismiss: true, layout: "column" }) },
+    ],
+  },
+];
+
+const emptyState = (opts: { variant?: string; colSpan?: number; description?: boolean; actions?: boolean } = {}) =>
+  h(
+    "EmptyState.Root",
+    { variant: opts.variant, colSpan: opts.colSpan },
+    h("EmptyState.Icon", { icon: icon("Receipt") }),
+    h("EmptyState.Title", null, "No bills yet"),
+    opts.description === false ? null : h("EmptyState.Description", null, "Forward invoices to bills@slash.com, or upload them, and they show up here to pay."),
+    opts.actions === false
+      ? null
+      : h("EmptyState.Actions", null, h("Button", { variant: "solid-neutral" }, "Import from QuickBooks"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("UploadSimple") }), "Upload a bill")),
+  );
+
+const EMPTY_STATE: Canvas[] = [
+  {
+    id: "default",
+    title: "In a panel or a page",
+    description: "The icon on a fading grid of dots, what's empty, how it fills up, and the action that fills it. Tab to the buttons.",
+    layout: "fill",
+    items: [{ tree: emptyState() }],
+  },
+  {
+    id: "in-a-table",
+    title: "In a table",
+    description: "A row across every column, at least 280px tall under the header. Here with a title alone.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "Table.Root",
+          { "aria-label": "Bills" },
+          h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", null, "Status"), h("Table.HeaderCell", { align: "end" }, "Amount")),
+          h(
+            "Table.Body",
+            null,
+            h("EmptyState.Root", { variant: "table", colSpan: 4 }, h("EmptyState.Icon", { icon: icon("MagnifyingGlass") }), h("EmptyState.Title", null, "No bills match these filters")),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const breadcrumbs = (rootProps: Record<string, PropValue> = {}, names = ["Cards", "Card groups", "Marketing"], withIcon = true) =>
+  h(
+    "Breadcrumbs.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    ...names.map((name, i) =>
+      h(
+        "Breadcrumbs.Item",
+        i === names.length - 1 ? null : i === 0 ? { href: "#cards" } : { onClick: noop() },
+        i === 0 && withIcon ? h("Breadcrumbs.Icon", { icon: icon("CreditCard") }) : null,
+        name,
+      ),
+    ),
+  );
+
+const BREADCRUMBS: Canvas[] = [
+  {
+    id: "default",
+    title: "Trail",
+    description: "The section with its icon, a link back up, and the page you're on, darker and not a link. Tab to the links.",
+    items: [{ caption: "md", tree: breadcrumbs() }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Small in a row of body text, like a panel's header; large as a big page title.",
+    items: [
+      { caption: "sm", tree: breadcrumbs({ size: "sm" }) },
+      { caption: "lg", tree: breadcrumbs({ size: "lg" }) },
+    ],
+  },
+  {
+    id: "page-title",
+    title: "Page title",
+    description: "One crumb with an icon box: the title of a page, as Slash's page headers show it.",
+    items: [
+      { caption: "Cards", tree: breadcrumbs({}, ["Cards"]) },
+      { caption: "Bill pay", tree: h("Breadcrumbs.Root", null, h("Breadcrumbs.Item", null, h("Breadcrumbs.Icon", { icon: icon("Invoice") }), "Bill pay")) },
+    ],
+  },
+  {
+    id: "truncated",
+    title: "Truncated",
+    description: "In a narrow space, earlier crumbs give up their room first and end in an ellipsis.",
+    items: [{ caption: "320px", width: 320, tree: h("div", { style: { width: 320 } }, breadcrumbs({}, ["Accounts", "Operating account for Northwind Labs", "Statement for November 2026"], false)) }],
+  },
+];
+
+const SPEND_CONTROLS = [
+  ["Monthly limit", "$10,000.00"],
+  ["Per transaction", "$2,500.00"],
+  ["Merchant categories", "Software, Advertising"],
+] as const;
+
+const collapsible = (rootProps: Record<string, PropValue> = {}, triggerProps: Record<string, PropValue> = {}) =>
+  h(
+    "Collapsible.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h("Collapsible.Trigger", Object.keys(triggerProps).length ? triggerProps : null, "Spend controls"),
+    h(
+      "Collapsible.Panel",
+      { className: "flex flex-col gap-2 px-2" },
+      ...SPEND_CONTROLS.map(([label, value]) =>
+        h("div", { className: "flex justify-between gap-4" }, h("span", { className: "typography-body-regular text-neutral-subtle-default" }, label), h("span", { className: "typography-body-regular text-neutral-prominent-default" }, value)),
+      ),
+    ),
+  );
+
+const COLLAPSIBLE: Canvas[] = [
+  {
+    id: "default",
+    title: "Closed",
+    description: "A ghost trigger at full width, the caret pointing down. Click it, or Tab to it and press Enter or Space.",
+    minHeight: 200,
+    items: [{ caption: "ghost-neutral", width: 320, tree: collapsible() }],
+  },
+  {
+    id: "variants",
+    title: "Open, solid and disabled",
+    description: "Open, the caret turns up and the panel shows; a solid trigger where it needs an edge; disabled, it can't open.",
+    minHeight: 200,
+    items: [
+      { caption: "open", width: 320, tree: collapsible({ defaultOpen: true }) },
+      { caption: "solid-neutral", width: 320, tree: collapsible({}, { variant: "solid-neutral" }) },
+      { caption: "disabled", width: 320, tree: collapsible({ disabled: true }) },
+    ],
+  },
+];
+
+const splitButton = (variant?: string, rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "ButtonGroup",
+    { "aria-label": variant === "solid-cta" ? "Approve" : "Export", ...rootProps },
+    variant === "solid-cta" ? h("Button", { variant }, h("Button.Icon", { icon: icon("Check") }), "Approve") : h("Button", { variant }, h("Button.Icon", { icon: icon("DownloadSimple") }), "Export CSV"),
+    h("IconButton", { icon: icon("CaretDown"), label: variant === "solid-cta" ? "More ways to approve" : "More export options", variant: variant ?? "solid-neutral", tooltip: false }),
+  );
+
+const BUTTON_GROUP: Canvas[] = [
+  {
+    id: "default",
+    title: "Split button and related actions",
+    description: "An action with a caret for related ones, and buttons for actions on the same thing. Hover one: its edge draws over its neighbour's. Tab moves from button to button.",
+    items: [
+      { caption: "split · solid-neutral", tree: splitButton("solid-neutral") },
+      {
+        caption: "related · solid-filter",
+        tree: h(
+          "ButtonGroup",
+          { "aria-label": "Statement period" },
+          h("IconButton", { icon: icon("CaretLeft"), label: "Previous month", variant: "solid-filter", tooltip: false }),
+          h("Button", { variant: "solid-filter" }, "November 2026"),
+          h("IconButton", { icon: icon("CaretRight"), label: "Next month", variant: "solid-filter", tooltip: false }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "variants",
+    title: "Solid fills and full width",
+    description: "CTA and destructive fills get a faint line between them; full width shares the space.",
+    items: [
+      { caption: "solid-cta", tree: splitButton("solid-cta") },
+      {
+        caption: "solid-destructive",
+        tree: h("ButtonGroup", { "aria-label": "Delete card" }, h("Button", { variant: "solid-destructive" }, "Delete card"), h("IconButton", { icon: icon("CaretDown"), label: "More ways to delete", variant: "solid-destructive", tooltip: false })),
+      },
+      {
+        caption: "fullWidth",
+        width: 320,
+        tree: h("ButtonGroup", { "aria-label": "Review", fullWidth: true }, h("Button", { variant: "solid-neutral" }, "Reject"), h("Button", { variant: "solid-neutral" }, "Approve")),
+      },
+    ],
+  },
+];
+
+const CALENDAR: Canvas[] = [
+  {
+    id: "date",
+    title: "A single date",
+    description: "The pick in Slash's gold, today with a dot. Click a day, or Tab to the grid and move with the arrow keys; Page Up and Page Down change the month.",
+    items: [
+      { caption: "picked", tree: h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18" }) },
+      { caption: "nothing picked", tree: h("Calendar", { "aria-label": "Payment date" }) },
+    ],
+  },
+  {
+    id: "range",
+    title: "Range",
+    description: "Gold ends with a light band between them. Two months side by side for a range that runs into the next month.",
+    items: [
+      { caption: "range", tree: h("Calendar", { range: true, "aria-label": "Statement period", defaultValue: { start: "2026-12-08", end: "2026-12-18" } }) },
+      { caption: "range · two months", tree: h("Calendar", { range: true, months: 2, "aria-label": "Statement period", defaultValue: { start: "2026-12-21", end: "2027-01-08" } }) },
+    ],
+  },
+  {
+    id: "limits",
+    title: "Limits and disabled",
+    description: "Days before min and after max, and unavailable days like bank holidays, are struck through. A disabled calendar fades.",
+    items: [
+      { caption: "min · max · unavailable", tree: h("Calendar", { "aria-label": "Payment date", min: "2026-12-07", max: "2026-12-31", unavailable: ["2026-12-24", "2026-12-25"], defaultValue: "2026-12-18" }) },
+      { caption: "disabled", tree: h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18", disabled: true }) },
+    ],
+  },
+];
+
+const RANGE_PRESETS = [
+  { label: "Last 7 days", value: { start: "2026-12-08", end: "2026-12-14" } },
+  { label: "Last 30 days", value: { start: "2026-11-15", end: "2026-12-14" } },
+  { label: "This month", value: { start: "2026-12-01", end: "2026-12-31" } },
+  { label: "Last month", value: { start: "2026-11-01", end: "2026-11-30" } },
+];
+
+const datePicker = (label: string, pickerProps: Record<string, PropValue> = {}, extra: Tree[] = [], rootProps: Record<string, PropValue> = {}) =>
+  h("Input.Root", Object.keys(rootProps).length ? rootProps : null, h("Input.Label", null, label), h("DatePicker", Object.keys(pickerProps).length ? pickerProps : null), ...extra);
+
+const DATE_PICKER: Canvas[] = [
+  {
+    id: "date",
+    title: "A single date",
+    description: "Type a part at a time, with digits or the arrow keys, or open the calendar from the button at the end.",
+    minHeight: 400,
+    items: [
+      { caption: "picked", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18" }, [h("Input.Caption", null, "We send the payment on this day.")]) },
+      { caption: "placeholder", width: 240, tree: datePicker("Payment date") },
+    ],
+  },
+  {
+    id: "range",
+    title: "Range, with presets",
+    description: "A start and an end in one field, picked from two months, with the ranges people pick most beside them.",
+    minHeight: 400,
+    items: [{ caption: "range · presets", width: 300, tree: datePicker("Statement period", { range: true, defaultValue: RANGE_PRESETS[1].value, presets: RANGE_PRESETS }) }],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Input's heights: regular in forms, small in a toolbar, extra small inline in a row.",
+    minHeight: 380,
+    items: (["regular", "sm", "xs"] as const).map((size) => ({ caption: size, width: 200, tree: h("Input.Root", { size }, h("DatePicker", { "aria-label": "Due date", defaultValue: "2026-12-18" })) })),
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "Error and success from the Input.Root, a date out of range (type one before the 14th and leave the field), and disabled.",
+    minHeight: 400,
+    items: [
+      { caption: "error", width: 240, tree: datePicker("Payment date", {}, [h("Input.ErrorMessage", null, "Pick a payment date.")], { validationState: "error" }) },
+      { caption: "success", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18" }, [h("Input.SuccessMessage", null, "Arrives by Dec 21")], { validationState: "success" }) },
+      { caption: "min", width: 240, tree: datePicker("Payment date", { min: "2026-12-14", defaultValue: "2026-12-18" }, [h("Input.Caption", null, "Today or later.")]) },
+      { caption: "disabled", width: 240, tree: datePicker("Payment date", { defaultValue: "2026-12-18", disabled: true }) },
+    ],
+  },
+];
+
+const STATUSES = [
+  { value: "settled", label: "Settled" },
+  { value: "pending", label: "Pending" },
+  { value: "declined", label: "Declined" },
+  { value: "refunded", label: "Refunded" },
+];
+const REQUEST_TYPES = [
+  { value: "card", label: "Card request" },
+  { value: "payment", label: "Payment approval" },
+  { value: "ach", label: "ACH authorization" },
+];
+const SORTS = [
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "amount", label: "Amount" },
+];
+const MERCHANTS = ["Figma", "Gusto", "AWS", "Notion", "Linear", "Slack", "Zoom", "Uber", "Delta", "WeWork"].map((m) => ({ value: m.toLowerCase(), label: m }));
+
+const FILTER_PILL: Canvas[] = [
+  {
+    id: "toolbar",
+    title: "In a toolbar",
+    description: "A row above a table, 8px apart: search first, sort at the far end. Open one; Esc closes it.",
+    layout: "fill",
+    minHeight: 280,
+    items: [
+      {
+        tree: h(
+          "div",
+          { className: "flex w-full flex-wrap items-center gap-2" },
+          h("FilterPill.Search", { label: "Search" }),
+          h("FilterPill.Date", null),
+          h("FilterPill", { label: "Type", icon: icon("ListBullets"), multiple: true, options: REQUEST_TYPES, defaultValue: ["card"] }),
+          h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES }),
+          h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest", className: "ml-auto" }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "list",
+    title: "List pills",
+    description: "One pick or several. Once something is picked, the pill reads it and a button clears it. Over seven options, a search field narrows the list.",
+    minHeight: 340,
+    items: [
+      { caption: "single", tree: h("FilterPill", { label: "Card", icon: icon("CreditCard"), options: [{ value: "ops", label: "Operations card" }, { value: "travel", label: "Travel card" }] }) },
+      { caption: "multiple · picked", tree: h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES, defaultValue: ["settled", "pending"] }) },
+      { caption: "searchable", tree: h("FilterPill", { label: "Merchant", icon: icon("Storefront"), multiple: true, options: MERCHANTS }) },
+    ],
+  },
+  {
+    id: "kinds",
+    title: "Search, date and sort",
+    description: "Search opens a field and filters as people type; Enter closes it. Date picks one of Slash's ranges. Sort always has a value.",
+    minHeight: 240,
+    items: [
+      { caption: "search", tree: h("FilterPill.Search", { label: "Search", defaultValue: "figma" }) },
+      { caption: "date", tree: h("FilterPill.Date", { defaultValue: "30" }) },
+      { caption: "sort", tree: h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" }) },
+      { caption: "disabled", tree: h("FilterPill", { label: "Status", options: STATUSES, disabled: true }) },
+    ],
+  },
+];
+
+// A column of two groups, or a row of two groups, with a separator between them.
+const stacked = (separatorProps: Record<string, PropValue> | null) =>
+  h(
+    "div",
+    { style: { display: "flex", flexDirection: "column", gap: 12 } },
+    h("div", { className: "typography-body-medium text-neutral-prominent-default" }, "Operations card"),
+    h("Separator", separatorProps),
+    h("div", { className: "typography-body-regular text-neutral-normal-default" }, "Spent $1,240.00 of $5,000.00"),
+  );
+const inARow = (separatorProps: Record<string, PropValue> | null) =>
+  h(
+    "div",
+    { style: { display: "flex", height: 32, alignItems: "center", gap: 8 } },
+    h("IconButton", { icon: icon("Funnel"), label: "Filters", tooltip: false }),
+    h("IconButton", { icon: icon("ArrowsDownUp"), label: "Sort", tooltip: false }),
+    h("Separator", separatorProps),
+    h("IconButton", { icon: icon("DownloadSimple"), label: "Export", tooltip: false }),
+  );
+
+const SEPARATOR: Canvas[] = [
+  {
+    id: "orientation",
+    title: "Orientation",
+    description: "Horizontal between stacked groups; vertical between groups in a row, as tall as the row.",
+    items: [
+      { caption: "horizontal", width: 240, tree: stacked(null) },
+      { caption: "vertical", tree: inARow({ orientation: "vertical" }) },
+    ],
+  },
+  {
+    id: "variants",
+    title: "Variants",
+    description: "Subtle in most places; strong where subtle disappears, like on a filled surface.",
+    items: [
+      { caption: "subtle", width: 240, tree: stacked(null) },
+      { caption: "strong", width: 240, tree: stacked({ variant: "strong" }) },
+    ],
+  },
+];
+
+const SPINNER: Canvas[] = [
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "The icon sizes: 14, 16, 20 and 24px. With reduced motion, the arc stays still.",
+    items: (["sm", "md", "lg", "xl"] as const).map((size) => ({ caption: size, tree: h("Spinner", size === "md" ? null : { size }) })),
+  },
+  {
+    id: "color",
+    title: "Color",
+    description: "No color of its own: it takes the text color around it.",
+    items: [
+      { caption: "neutral", tree: h("span", { className: "text-neutral-normal-default" }, h("Spinner")) },
+      { caption: "accent", tree: h("span", { className: "text-accent-normal-default" }, h("Spinner")) },
+      { caption: "danger", tree: h("span", { className: "text-danger-normal-default" }, h("Spinner")) },
+      { caption: "in a button", tree: h("Button", { variant: "solid-cta", loading: true }, "Approving") },
+    ],
+  },
+  {
+    id: "with-text",
+    title: "With text",
+    description: "Alone, with a label screen readers announce; beside text that says the same, hidden from them.",
+    items: [
+      { caption: "label", tree: h("Spinner", { label: "Loading transactions" }) },
+      {
+        caption: "aria-hidden",
+        tree: h("span", { className: "typography-body-regular text-neutral-subtle-default", style: { display: "flex", alignItems: "center", gap: 8 } }, h("Spinner", { size: "sm", "aria-hidden": true }), "Loading transactions"),
+      },
+    ],
+  },
+];
+
+// public/mock/avatar-photo.svg as a data: URL: a frame loads images from data: and blob: URLs only.
+// An abstract gradient, never a real person.
+const MOCK_PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d6c1"/><stop offset="1" stop-color="#8496cc"/></linearGradient><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter></defs><rect width="128" height="128" fill="url(#sky)"/><g filter="url(#soft)"><circle cx="28" cy="30" r="32" fill="#f7b48f"/><circle cx="104" cy="36" r="28" fill="#c7abe3"/><circle cx="72" cy="106" r="36" fill="#5f7cc9"/></g></svg>`,
+)}`;
+const CARD_PEOPLE = ["Maya Chen", "Sam Ortiz", "Priya Nair", "Leo Brandt", "Ava Kim", "Noah Park"];
+const avatarGroup = (count: number, max?: number) =>
+  h("Avatar.Group", { size: "xs", max, "aria-label": "Cardholders" }, ...CARD_PEOPLE.slice(0, count).map((name) => h("Avatar", { name })));
+
+const AVATAR: Canvas[] = [
+  {
+    id: "content",
+    title: "Content",
+    description: "Initials from the name, a photo or a logo, or an icon for a thing. A photo that fails shows the initials.",
+    items: [
+      { caption: "initials · person", tree: h("Avatar", { name: "Maya Chen" }) },
+      { caption: "initials · company", tree: h("Avatar", { name: "Figma" }) },
+      { caption: "photo", tree: h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }) },
+      { caption: "icon", tree: h("Avatar", { name: "Operating account", icon: icon("Bank") }) },
+      { caption: "photo fails", tree: h("Avatar", { name: "Sam Ortiz", src: "/mock/missing-photo.png" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "20 to 56px. Extra small in dense table cells and groups, medium in rows, extra large in a record's header.",
+    items: (["xs", "sm", "md", "lg", "xl", "2xl"] as const).map((size) => ({ caption: size, tree: h("Avatar", { name: "Maya Chen", size: size === "md" ? undefined : size }) })),
+  },
+  {
+    id: "colors",
+    title: "Colors",
+    description: "Neutral for people, companies and things; a color only marks a state, like a policy flag or a matched receipt.",
+    items: [
+      { caption: "neutral", tree: h("Avatar", { name: "Bill", icon: icon("Receipt") }) },
+      { caption: "accent", tree: h("Avatar", { name: "Rewards", icon: icon("Star"), color: "accent" }) },
+      { caption: "info", tree: h("Avatar", { name: "Processing", icon: icon("Info"), color: "info" }) },
+      { caption: "success", tree: h("Avatar", { name: "Receipt matched", icon: icon("SealCheck"), color: "success" }) },
+      { caption: "warning", tree: h("Avatar", { name: "Out of policy", icon: icon("Warning"), color: "warning" }) },
+      { caption: "danger", tree: h("Avatar", { name: "Declined", icon: icon("Prohibit"), color: "danger" }) },
+    ],
+  },
+  {
+    id: "group",
+    title: "Group",
+    description: "Overlapping by 4px, at one size. With max, the rest become a count.",
+    items: [
+      { caption: "Group", tree: avatarGroup(3) },
+      { caption: "Max", tree: avatarGroup(6, 3) },
+    ],
+  },
+];
+
+const progressBar = (label: string, rootProps: Record<string, PropValue>, value: Tree = h("Progress.Value")) =>
+  h("Progress.Root", rootProps, h("Progress.Label", null, label), value, h("Progress.Track"));
+
+const PROGRESS: Canvas[] = [
+  {
+    id: "bar",
+    title: "Bar",
+    description: "A label, its percentage, and the bar under them. The fill grows as the value rises, and reaches the end when it's done.",
+    items: [
+      { caption: "progressing", width: 280, tree: progressBar("Uploading 5 receipts", { value: 40 }) },
+      { caption: "complete", width: 280, tree: progressBar("Uploaded 5 receipts", { value: 100, tone: "success" }) },
+    ],
+  },
+  {
+    id: "circle",
+    title: "Circle",
+    description: "For a tight spot, like a row. Text can stand in for the percentage, and a circle alone takes an aria-label.",
+    items: [
+      { caption: "with a label", tree: h("Progress.Root", { value: 60 }, h("Progress.Circle"), h("Progress.Label", null, "Syncing transactions"), h("Progress.Value")) },
+      { caption: "2 of 5", tree: h("Progress.Root", { value: 2, max: 5, "aria-label": "Receipts matched", "aria-valuetext": "2 of 5" }, h("Progress.Circle"), h("Progress.Value", null, "2 of 5")) },
+      { caption: "alone", tree: h("Progress.Root", { value: 75, tone: "warning", "aria-label": "Limit used" }, h("Progress.Circle")) },
+    ],
+  },
+  {
+    id: "tones",
+    title: "Tones",
+    description: "Accent for most tasks; a status tone when the value means one, like danger over a limit.",
+    items: (["accent", "neutral", "info", "success", "warning", "danger"] as const).map((tone) => ({
+      caption: tone,
+      width: 200,
+      tree: h("Progress.Root", { value: 64, tone: tone === "accent" ? undefined : tone, "aria-label": `Progress, ${tone}` }, h("Progress.Circle"), h("Progress.Value"), h("Progress.Track")),
+    })),
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "Bars of 4, 6 and 8px, and circles of 16, 20 and 24px.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({
+      caption: size,
+      width: 200,
+      tree: h("Progress.Root", { value: 48, size: size === "md" ? undefined : size, "aria-label": `Progress, ${size}` }, h("Progress.Circle"), h("Progress.Value"), h("Progress.Track")),
+    })),
+  },
+  {
+    id: "indeterminate",
+    title: "Indeterminate",
+    description: "With value null, a short bar slides across, and the circle's arc turns. With reduced motion, the bar fades and the arc stays still.",
+    items: [
+      { caption: "bar", width: 280, tree: progressBar("Preparing the export", { value: null }) },
+      { caption: "circle", tree: h("Progress.Root", { value: null }, h("Progress.Circle"), h("Progress.Label", null, "Connecting to QuickBooks")) },
+    ],
+  },
+];
+
+const detail = (label: string, ...value: Tree[]) => h("DescriptionList.Item", null, h("DescriptionList.Label", null, label), h("DescriptionList.Value", null, ...value));
+const transactionDetails = (rootProps: Record<string, PropValue> | null) =>
+  h(
+    "DescriptionList.Root",
+    rootProps,
+    detail("Status", h("Badge", { color: "success" }, "Settled")),
+    detail("Transaction ID", "txn_8KQ2M4XR", h("DescriptionList.Copy", { value: "txn_8KQ2M4XR", label: "Copy transaction ID" })),
+    detail("Card", h("Button", { variant: "link-accent" }, "Operations card ••4821")),
+    detail("Merchant", "Figma"),
+    detail("Amount", "$14,250.00"),
+  );
+const vendorDetails = (rootProps: Record<string, PropValue> | null) =>
+  h(
+    "DescriptionList.Root",
+    rootProps,
+    detail("Vendor", "Northwind Office Supply"),
+    detail("Remit to", "1200 Harbor Blvd, Suite 400, Oakland, CA 94607"),
+    detail("Routing number", "021000021", h("DescriptionList.Copy", { value: "021000021", label: "Copy routing number" })),
+  );
+
+const DESCRIPTION_LIST: Canvas[] = [
+  {
+    id: "in-a-panel",
+    title: "In a panel",
+    description: "Side by side, values at the end, with dividers, like a transaction's panel. A status badge, a link to the card and a copy button line up with their labels.",
+    items: [{ width: 380, tree: transactionDetails({ align: "end", dividers: true }) }],
+  },
+  {
+    id: "stacked",
+    title: "Stacked and side by side",
+    description: "Stacked for a narrow space or long values; side by side with values after the label column.",
+    items: [
+      { caption: "stacked", width: 260, tree: vendorDetails({ layout: "stacked" }) },
+      { caption: "row · start", width: 380, tree: vendorDetails(null) },
+    ],
+  },
+  {
+    id: "wrapping",
+    title: "Wrapping",
+    description: "A long value wraps, anywhere if it must, and its label stays at the top.",
+    items: [
+      {
+        width: 300,
+        tree: h(
+          "DescriptionList.Root",
+          { dividers: true },
+          detail("Memo", "Team offsite in Lisbon: flights, hotel and two dinners for the design team"),
+          detail("Reference", "ACH-2026-12-14-0000918273645"),
+        ),
+      },
+    ],
+  },
+];
+
+const CARD_ARTS = ["virtual", "black", "gold", "silver", "partner"] as const;
+const named = (picture: Tree, name: string) =>
+  h("span", { className: "typography-body-medium text-neutral-prominent-default", style: { display: "inline-flex", alignItems: "center", gap: 8 } }, picture, name);
+
+const ENTITY_ICON: Canvas[] = [
+  {
+    id: "cards",
+    title: "Cards",
+    description: "Each card's art, active, with the network's mark. Virtual for a virtual card, black for a physical one.",
+    items: CARD_ARTS.map((variant) => ({ caption: variant, tree: h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant }) })),
+  },
+  {
+    id: "paused",
+    title: "Paused",
+    description: "A paused or closed card: its art fades and a pause sign takes the mark's place.",
+    items: CARD_ARTS.map((variant) => ({ caption: variant, tree: h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant, state: "paused" }) })),
+  },
+  {
+    id: "groups-and-accounts",
+    title: "Card groups and accounts",
+    description: "Drawn in the text colors, so they follow the theme: darker when active or selected.",
+    items: [
+      { caption: "card-group · active", tree: h("EntityIcon", { type: "card-group" }) },
+      { caption: "card-group · disabled", tree: h("EntityIcon", { type: "card-group", state: "disabled" }) },
+      { caption: "account · selected", tree: h("EntityIcon", { type: "account" }) },
+      { caption: "account · unselected", tree: h("EntityIcon", { type: "account", state: "unselected" }) },
+    ],
+  },
+  {
+    id: "sizes",
+    title: "Sizes",
+    description: "16, 22 and 32px wide. Beside a name that says the same, it's hidden from screen readers.",
+    items: (["sm", "md", "lg"] as const).map((size) => ({
+      caption: size,
+      tree: h(
+        "div",
+        { style: { display: "flex", flexDirection: "column", gap: 8 } },
+        named(h("EntityIcon", { type: "card", variant: "gold", size: size === "md" ? undefined : size, "aria-hidden": true }), "Operations card ••4821"),
+        named(h("EntityIcon", { type: "card-group", size: size === "md" ? undefined : size, "aria-hidden": true }), "Marketing"),
+        named(h("EntityIcon", { type: "account", size: size === "md" ? undefined : size, "aria-hidden": true }), "Payroll account"),
+      ),
+    })),
+  },
+];
+
+type PageHeaderParts = { title?: string; icon?: boolean; actions?: boolean; stats?: boolean; tabs?: boolean; toolbar?: boolean };
+
+const pageHeader = ({ title = "Action center", icon: withIcon = true, actions = false, stats = false, tabs: withTabs = false, toolbar = false }: PageHeaderParts) =>
+  h(
+    "PageHeader.Root",
+    null,
+    h(
+      "PageHeader.Bar",
+      null,
+      h("PageHeader.Title", withIcon ? { icon: icon("Tray") } : null, title),
+      actions ? h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, "Export"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New request")) : null,
+    ),
+    stats ? h("PageHeader.Stats", null, h("PageHeader.Stat", { value: "$65,162.33", label: "to approve" }), h("PageHeader.Stat", { value: "3", label: "requests" }), h("PageHeader.Stat", { value: "1", label: "overdue" })) : null,
+    withTabs ? h("PageHeader.Tabs", null, tabs()) : null,
+    toolbar
+      ? h(
+          "PageHeader.Toolbar",
+          null,
+          h("FilterPill.Search", { label: "Search" }),
+          h("FilterPill.Date", null),
+          h("FilterPill", { label: "Type", icon: icon("ListBullets"), multiple: true, options: REQUEST_TYPES }),
+          h("PageHeader.Actions", null, h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" })),
+        )
+      : null,
+  );
 
 const PAGE_HEADER: Canvas[] = [
-  { id: "default", title: "With a toolbar", description: "The title row, then search and filters in a row of their own.", layout: "fill", items: [{ tree: header(undefined, true) }] },
-  { id: "sizes", title: "Small and large titles", description: "Body medium, or h3 semibold with a larger tile.", layout: "fill", items: [{ tree: header("small") }, { tree: header("large") }] },
+  {
+    id: "default",
+    title: "Tabs and a toolbar",
+    description: "The Action center's header: the title, its tabs with counts, and a toolbar of search, filters and a sort at the end.",
+    layout: "fill",
+    minHeight: 340,
+    items: [{ tree: pageHeader({ tabs: true, toolbar: true }) }],
+  },
+  {
+    id: "title",
+    title: "Title and actions",
+    description: "The page's icon in Slash's box, its name, and its actions at the end, the main one last. Alone, the bar draws the rule.",
+    layout: "fill",
+    items: [{ tree: pageHeader({ title: "Bills", actions: true }) }],
+  },
+  {
+    id: "stats",
+    title: "Stats",
+    description: "Slash's aggregation row under the bar: a few figures about everything the page lists.",
+    layout: "fill",
+    items: [{ tree: pageHeader({ actions: true, stats: true, tabs: true }) }],
+  },
+  {
+    id: "breadcrumbs",
+    title: "Breadcrumbs",
+    description: "A page inside another: Breadcrumbs take the title's place, the first crumb with the icon box.",
+    layout: "fill",
+    items: [
+      {
+        tree: h(
+          "PageHeader.Root",
+          null,
+          h(
+            "PageHeader.Bar",
+            null,
+            breadcrumbs(),
+            h("PageHeader.Actions", null, h("Button", { variant: "solid-neutral" }, "Freeze group"), h("Button", { variant: "solid-cta" }, h("Button.Icon", { icon: icon("Plus") }), "New card")),
+          ),
+        ),
+      },
+    ],
+  },
+];
+
+const ACCOUNTS = [
+  { value: "platinum", name: "Platinum Holdings" },
+  { value: "media", name: "Platinum Media LLC" },
+  { value: "studios", name: "Platinum Studios Inc." },
+];
+
+const sidebar = (rootProps: Record<string, PropValue> | null = null) =>
+  h(
+    "Sidebar.Root",
+    rootProps,
+    h(
+      "Sidebar.Header",
+      null,
+      h("Sidebar.AccountSwitcher", { accounts: ACCOUNTS, defaultValue: "platinum", user: { name: "Maya Chen", email: "maya@platinum.co" } }),
+      h("Sidebar.CollapseButton"),
+    ),
+    h(
+      "Sidebar.Nav",
+      null,
+      h("Sidebar.Section", null, h("Sidebar.Item", { href: "#home", icon: icon("House") }, "Home")),
+      h(
+        "Sidebar.Section",
+        null,
+        h("Sidebar.Item", { href: "#action-center", icon: icon("Tray"), count: 3, active: true }, "Action center"),
+        h("Sidebar.Item", { href: "#cards", icon: icon("CreditCard") }, "Cards"),
+        h("Sidebar.Item", { href: "#transactions", icon: icon("ArrowsLeftRight") }, "Transactions"),
+        h(
+          "Sidebar.Group",
+          { icon: icon("Money"), label: "Payables", defaultOpen: true },
+          h("Sidebar.Item", { href: "#payments", count: 2 }, "Payments"),
+          h("Sidebar.Item", { href: "#bills" }, "Bills"),
+          h("Sidebar.Item", { href: "#recipients" }, "Recipients"),
+        ),
+        h(
+          "Sidebar.Group",
+          { icon: icon("UserCircle"), label: "Accounts" },
+          h("Sidebar.Item", { href: "#operating", meta: "$1,284,019.22" }, "Operating"),
+          h("Sidebar.Item", { href: "#payroll", meta: "$312,400.00" }, "Payroll"),
+        ),
+      ),
+      h(
+        "Sidebar.Section",
+        { label: "Add-ons" },
+        h("Sidebar.Item", { href: "#invoicing", icon: icon("File") }, "Invoicing"),
+        h("Sidebar.Item", { href: "#reimbursements", icon: icon("Receipt") }, "Reimbursements"),
+        h("Sidebar.Item", { href: "#capital", icon: icon("Bank"), meta: "$250,000.00" }, "Capital"),
+      ),
+    ),
+    h(
+      "Sidebar.Footer",
+      null,
+      h("Sidebar.Item", { href: "#documents", icon: icon("Files") }, "Entity documents"),
+      h("Sidebar.Item", { href: "#settings", icon: icon("Sliders") }, "Entity settings"),
+    ),
+  );
+
+/** A sidebar at a short screen's height, as it sits in the shell: it fits the canvas, and its nav
+ *  scrolls between the header and the footer, as it does on a laptop. */
+const sidebarFrame = (rootProps: Record<string, PropValue> | null = null) => h("div", { style: { display: "flex", height: 476 } }, sidebar(rootProps));
+
+const SIDEBAR: Canvas[] = [
+  {
+    id: "default",
+    title: "Expanded",
+    description: "The entity switcher and the collapse button at the top; Action center is the current page, with a count; Payables is open; Capital shows an amount; settings sit in the footer.",
+    items: [{ caption: "expanded", tree: sidebarFrame() }],
+  },
+  {
+    id: "collapsed",
+    title: "Collapsed",
+    description: "Icons alone, 57px wide. Hover or Tab to an item for its name. A click on a group, or the button at the top, expands it again.",
+    items: [{ caption: "collapsed", tree: sidebarFrame({ defaultCollapsed: true }) }],
+  },
+];
+
+const APP_SHELL: Canvas[] = [
+  {
+    id: "default",
+    title: "A screen",
+    description: "The sidebar fixed at the left and the Action center's page in its card, 8px from the edges. Collapse the sidebar: the page moves with it.",
+    layout: "fill",
+    minHeight: 720,
+    items: [
+      {
+        tree: h(
+          "AppShell.Root",
+          { sidebar: sidebar() },
+          h("AppShell.Page", null, pageHeader({ actions: true, tabs: true, toolbar: true }), table({}, { clickable: true, selected: 0 })),
+        ),
+      },
+    ],
+  },
+  {
+    id: "collapsed",
+    title: "Collapsed, scrolling inside",
+    description: "The sidebar starts collapsed. The page card is the window's height, and its list scrolls on its own under the header.",
+    layout: "fill",
+    minHeight: 560,
+    items: [
+      {
+        tree: h(
+          "AppShell.Root",
+          { sidebar: sidebar(), defaultCollapsed: true },
+          h(
+            "AppShell.Page",
+            { scroll: "inside" },
+            pageHeader({ title: "Bills", actions: true, stats: true }),
+            h("div", { className: "min-h-0 flex-1 overflow-y-auto" }, billsTable({ selection: true, actions: true, clickable: true }), billsTable({ actions: true, clickable: true })),
+          ),
+        ),
+      },
+    ],
+  },
 ];
 
 const EXAMPLES: Record<string, Canvas[]> = {
   button: BUTTON,
+  checkbox: CHECKBOX,
   "icon-button": ICON_BUTTON,
-  tag: TAG,
+  badge: BADGE,
   input: INPUT,
   select: SELECT,
   tabs: TABS,
   table: TABLE,
-  panel: PANEL,
-  "sidebar-shell": SIDEBAR_SHELL,
+  switch: SWITCH,
+  "radio-group": RADIO_GROUP,
+  textarea: TEXTAREA,
+  "segmented-control": SEGMENTED_CONTROL,
+  popover: POPOVER,
+  menu: MENU,
+  combobox: COMBOBOX,
+  alert: ALERT,
+  "empty-state": EMPTY_STATE,
+  breadcrumbs: BREADCRUMBS,
+  collapsible: COLLAPSIBLE,
+  "button-group": BUTTON_GROUP,
+  calendar: CALENDAR,
+  "date-picker": DATE_PICKER,
+  "filter-pill": FILTER_PILL,
+  separator: SEPARATOR,
+  spinner: SPINNER,
+  avatar: AVATAR,
+  progress: PROGRESS,
+  "description-list": DESCRIPTION_LIST,
+  "entity-icon": ENTITY_ICON,
   "page-header": PAGE_HEADER,
+  sidebar: SIDEBAR,
+  "app-shell": APP_SHELL,
+  drawer: DRAWER,
+  dialog: DIALOG,
+  toast: TOAST,
+  tooltip: TOOLTIP,
 };
 
 /** An entry's canvases, each rendered in a frame of the given version. */
@@ -360,6 +1915,112 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
           <SystemFrame system={SYSTEM} version={version} title={`${c.title}, in Slash app ${version}`} items={c.items} layout={c.layout} minHeight={c.minHeight} />
         </Playground>
       ))}
+    </div>
+  );
+}
+
+// ---- Previews, for the components page's cards ------------------------------------------------
+// A component's first example, unless it reads better another way: overlays open, and whole screens
+// drawn at full size and scaled down to the card. Every preview lists the same icons, so the grid's
+// frames share one load (see SystemFrame), and a frame mounts only once its card scrolls near.
+
+type Preview = { items: FrameItem[]; layout?: "row" | "fill"; minHeight?: number; scale?: number };
+
+const opened = (tree: TreeElement): TreeElement => ({ ...tree, p: { ...tree.p, defaultOpen: true } });
+const one = (tree: Tree, width?: number): FrameItem[] => [{ tree, width }];
+
+const inline = (...children: Tree[]) => h("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 8 } }, ...children);
+const column = (...children: Tree[]) => h("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, ...children);
+
+const PREVIEW_OVERRIDES: Record<string, Preview> = {
+  "icon-button": {
+    items: one(
+      inline(
+        h("IconButton", { icon: icon("PencilSimple"), label: "Edit", variant: "solid-neutral" }),
+        h("IconButton", { icon: icon("Plus"), label: "New request", variant: "solid-cta" }),
+        h("IconButton", { icon: icon("DotsThree"), label: "More actions" }),
+      ),
+    ),
+  },
+  badge: { items: one(inline(h("Badge", { color: "success" }, "Settled"), h("Badge", { color: "warning" }, "Needs approval"), h("Badge", { color: "info" }, "Processing"))) },
+  avatar: { items: one(inline(h("Avatar", { name: "Maya Chen", src: MOCK_PHOTO }), h("Avatar", { name: "Figma" }), h("Avatar", { name: "Operating account", icon: icon("Bank") }))), scale: 1.4 },
+  "entity-icon": { items: one(inline(...CARD_ARTS.slice(0, 4).map((variant) => h("EntityIcon", { type: "card", variant: variant === "virtual" ? undefined : variant })))), scale: 1.6 },
+  spinner: { items: one(inline(h("Spinner", { size: "sm" }), h("Spinner"), h("Spinner", { size: "lg" }))) },
+  checkbox: { items: one(column(checkbox("Email me when a request needs approval", {}, { defaultChecked: true }), checkbox("Weekly summary"))) },
+  switch: { items: one(column(switchRow("Lock cards abroad", {}, { defaultChecked: true }), switchRow("Online purchases"))) },
+  "filter-pill": {
+    items: one(
+      inline(
+        h("FilterPill.Date"),
+        h("FilterPill", { label: "Status", icon: icon("CircleDashed"), multiple: true, options: STATUSES, defaultValue: ["settled"] }),
+        h("FilterPill.Sort", { label: "Sort by", options: SORTS, defaultValue: "newest" }),
+      ),
+    ),
+    scale: 0.85,
+  },
+  breadcrumbs: { items: one(breadcrumbs({}, ["Cards", "Marketing"])) },
+  tabs: { items: one(tabs(), 340), scale: 0.8 },
+  alert: { items: one(alert("info"), 300), scale: 0.85 },
+  tooltip: { items: one(opened(tooltip(h("Button", { variant: "solid-neutral" }, "Available"), "What you can spend now"))), minHeight: 96 },
+  popover: { items: one(opened(popover("Waiting on Maya"))), minHeight: 220, scale: 0.75 },
+  menu: {
+    items: one(opened(h("Menu.Root", null, h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))), h("Menu.Popup", null, ...menuActions())))),
+    minHeight: 250,
+    scale: 0.7,
+  },
+  dialog: { items: one(opened(dialog({ title: "Rename card", body: true }))), minHeight: 400, scale: 0.45 },
+  drawer: { items: one(opened(drawer("right", "New card for Maya Chen"))), minHeight: 480, scale: 0.38 },
+  calendar: { items: one(h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18" })), scale: 0.65 },
+  table: { items: one(table({ rowHeight: "compact" })), layout: "fill", scale: 0.6 },
+  "page-header": { items: one(pageHeader({ actions: true, tabs: true })), layout: "fill", scale: 0.55 },
+  sidebar: { items: one(sidebarFrame()), scale: 0.4 },
+  "app-shell": { items: APP_SHELL[0].items, layout: "fill", minHeight: 720, scale: 0.26 },
+  "description-list": { items: one(transactionDetails({ align: "end", dividers: true }), 300), scale: 0.6 },
+  "empty-state": { items: one(emptyState({ description: false })), scale: 0.8 },
+  collapsible: { items: one(collapsible({ defaultOpen: true }), 280), scale: 0.8 },
+};
+
+function previewFor(id: string): Preview | null {
+  const own = PREVIEW_OVERRIDES[id];
+  if (own) return own;
+  const first = EXAMPLES[id]?.[0];
+  if (!first) return null;
+  // One thing, without its caption: a card names it already.
+  const item = first.items[0];
+  return { items: [{ tree: item.tree, width: item.width }], layout: first.layout, scale: first.layout === "fill" ? 0.45 : undefined };
+}
+
+let previewIcons: string[] | null = null;
+const allPreviewIcons = () => (previewIcons ??= [...treeIcons(Object.keys(EXAMPLES).map((id) => previewFor(id)?.items.map((i) => i.tree)))].sort());
+
+/** A component's card preview: a frame of Slash app, mounted once the card is near the screen. */
+export function SlashPreview({ id, version, fallback }: { id: string; version: string; fallback: ReactNode }) {
+  const preview = previewFor(id);
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "200px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [near]);
+  if (!preview) return fallback;
+  const scale = preview.scale ?? 1;
+  return (
+    // Drawn at 1/scale the card's width, then scaled down around its middle, so a whole screen fits.
+    <div ref={ref} className="shrink-0" style={{ width: `${100 / scale}%`, transform: scale === 1 ? undefined : `scale(${scale})` }}>
+      {near ? (
+        <SystemFrame
+          system={SYSTEM}
+          version={version}
+          title={`${id}, in Slash app ${version}`}
+          items={preview.items}
+          layout={preview.layout}
+          minHeight={preview.minHeight}
+          icons={allPreviewIcons()}
+        />
+      ) : null}
     </div>
   );
 }
@@ -426,7 +2087,7 @@ function IconButtonPlayground({ version }: { version: string }) {
   );
 }
 
-const TAG_CONTROLS = {
+const BADGE_CONTROLS = {
   children: control.text("Needs approval", { label: "Label" }),
   color: control.enum(["neutral", "accent", "info", "success", "warning", "danger", "muted", "counter"], { default: "neutral", as: "select" }),
   type: control.enum(["filled", "outlined", "counter"], { default: "filled" }),
@@ -436,10 +2097,10 @@ const TAG_CONTROLS = {
   disabled: control.boolean(),
 };
 
-function TagPlayground({ version }: { version: string }) {
+function BadgePlayground({ version }: { version: string }) {
   const tree = (p: { children: string; color: string; type: string; size: string; radius: string; removable: boolean; disabled: boolean }) =>
     h(
-      "Tag",
+      "Badge",
       {
         color: p.color === "neutral" ? undefined : p.color,
         type: p.type === "filled" ? undefined : p.type,
@@ -451,8 +2112,8 @@ function TagPlayground({ version }: { version: string }) {
       p.children,
     );
   return (
-    <Playground title="Tag" controls={TAG_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Tag playground" items={[{ tree: tree(p) }]} />}
+    <Playground title="Badge" controls={BADGE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Badge playground" items={[{ tree: tree(p) }]} />}
     </Playground>
   );
 }
@@ -541,29 +2202,622 @@ function TablePlayground({ version }: { version: string }) {
   );
 }
 
-const PANEL_CONTROLS = {
-  placement: control.enum(["right", "left", "center"], { default: "right" }),
+const DRAWER_CONTROLS = {
+  placement: control.enum(["right", "left"], { default: "right" }),
   title: control.text("New card for Maya Chen", { label: "Title" }),
 };
 
-function PanelPlayground({ version }: { version: string }) {
-  const tree = (p: { placement: string; title: string }) => panel(p.placement, p.title);
+function DrawerPlayground({ version }: { version: string }) {
+  const tree = (p: { placement: string; title: string }) => drawer(p.placement, p.title);
   return (
-    <Playground title="Panel" controls={PANEL_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Panel playground" items={[{ tree: tree(p) }]} minHeight={480} />}
+    <Playground title="Drawer" controls={DRAWER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Drawer playground" items={[{ tree: tree(p) }]} minHeight={480} />}
+    </Playground>
+  );
+}
+
+const DIALOG_CONTROLS = {
+  size: control.enum(["md", "sm"], { default: "md" }),
+  alert: control.boolean(),
+  body: control.boolean({ default: true, label: "Dialog.Body" }),
+  title: control.text("Rename card", { label: "Title" }),
+};
+
+function DialogPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; alert: boolean; body: boolean; title: string }) => dialog(p);
+  return (
+    <Playground title="Dialog" controls={DIALOG_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Dialog playground" items={[{ tree: tree(p) }]} minHeight={400} />}
+    </Playground>
+  );
+}
+
+const TOAST_CONTROLS = {
+  type: control.enum(["neutral", "success", "info", "warning", "danger", "loading"], { default: "success" }),
+  title: control.text("Card frozen", { label: "Title" }),
+  description: control.text("Maya Chen's card ending 4242", { label: "Description" }),
+  action: control.text("", { label: "Action" }),
+};
+
+function ToastPlayground({ version }: { version: string }) {
+  const tree = (p: { type: string; title: string; description: string; action: string }) =>
+    toasts(
+      toastTrigger("Show the toast", {
+        type: p.type === "neutral" ? undefined : p.type,
+        title: p.title,
+        description: p.description || undefined,
+        actionProps: p.action ? { children: p.action } : undefined,
+      }),
+    );
+  return (
+    <Playground title="Toast" controls={TOAST_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Toast playground" items={[{ tree: tree(p) }]} minHeight={240} />}
+    </Playground>
+  );
+}
+
+const TOOLTIP_CONTROLS = {
+  side: control.enum(["top", "right", "bottom", "left"], { default: "top" }),
+  align: control.enum(["center", "start", "end"], { default: "center" }),
+  content: control.text("Download as CSV", { label: "Content" }),
+};
+
+function TooltipPlayground({ version }: { version: string }) {
+  const tree = (p: { side: string; align: string; content: string }) => {
+    const props = { side: p.side === "top" ? undefined : p.side, align: p.align === "center" ? undefined : p.align };
+    return tooltip(h("Button", { variant: "solid-neutral" }, "Export"), p.content, props.side || props.align ? props : null);
+  };
+  return (
+    <Playground title="Tooltip" controls={TOOLTIP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Tooltip playground" items={[{ tree: tree(p) }]} minHeight={160} />}
+    </Playground>
+  );
+}
+
+const CHECKBOX_CONTROLS = {
+  label: control.text("Email me when a request needs approval", { label: "Label" }),
+  description: control.text("", { label: "Description" }),
+  checked: control.enum(["unchecked", "checked", "indeterminate"], { default: "checked" }),
+  disabled: control.boolean(),
+};
+
+function CheckboxPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; description: string; checked: string; disabled: boolean }) =>
+    checkbox(
+      p.label,
+      { disabled: p.disabled || undefined },
+      { defaultChecked: p.checked === "checked" || undefined, indeterminate: p.checked === "indeterminate" || undefined },
+      p.description || undefined,
+    );
+  return (
+    <Playground title="Checkbox" controls={CHECKBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Checkbox playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const SWITCH_CONTROLS = {
+  label: control.text("Lock cards abroad", { label: "Label" }),
+  description: control.text("", { label: "Description" }),
+  checked: control.boolean({ default: true, label: "On" }),
+  size: control.enum(["md", "sm"], { default: "md" }),
+  disabled: control.boolean(),
+};
+
+function SwitchPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; description: string; checked: boolean; size: string; disabled: boolean }) =>
+    switchRow(p.label, { size: p.size === "md" ? undefined : p.size, disabled: p.disabled || undefined }, { defaultChecked: p.checked || undefined }, p.description || undefined);
+  return (
+    <Playground title="Switch" controls={SWITCH_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Switch playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const POPOVER_CONTROLS = {
+  title: control.text("Waiting on Maya Chen", { label: "Title" }),
+  side: control.enum(["bottom", "top", "left", "right"], { default: "bottom" }),
+  align: control.enum(["center", "start", "end"], { default: "center" }),
+  size: control.enum(["sm", "md", "lg", "content"], { default: "md" }),
+  arrow: control.boolean(),
+};
+
+function PopoverPlayground({ version }: { version: string }) {
+  const tree = (p: { title: string; side: string; align: string; size: string; arrow: boolean }) =>
+    popover("Why pending?", {
+      side: p.side === "bottom" ? undefined : p.side,
+      align: p.align === "center" ? undefined : p.align,
+      size: p.size === "md" ? undefined : p.size,
+      arrow: p.arrow || undefined,
+    }, p.title);
+  return (
+    <Playground title="Popover" controls={POPOVER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Popover playground" items={[{ tree: tree(p) }]} minHeight={260} />}
+    </Playground>
+  );
+}
+
+const RADIO_GROUP_CONTROLS = {
+  label: control.text("Pay with", { label: "Group label" }),
+  descriptions: control.boolean({ label: "Descriptions" }),
+  disabled: control.boolean(),
+};
+
+function RadioGroupPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; descriptions: boolean; disabled: boolean }) =>
+    radioGroup({ label: p.label || undefined, "aria-label": p.label ? undefined : "Pay with", disabled: p.disabled || undefined }, p.descriptions);
+  return (
+    <Playground title="Radio group" controls={RADIO_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Radio group playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const MENU_CONTROLS = {
+  align: control.enum(["start", "center", "end"], { default: "start" }),
+  icons: control.boolean({ default: true, label: "Icons" }),
+  shortcuts: control.boolean({ default: true, label: "Shortcuts" }),
+  submenu: control.boolean({ default: true, label: "Submenu" }),
+  destructive: control.boolean({ default: true, label: "Destructive item" }),
+};
+
+function MenuPlayground({ version }: { version: string }) {
+  const tree = (p: { align: string; icons: boolean; shortcuts: boolean; submenu: boolean; destructive: boolean }) =>
+    h(
+      "Menu.Root",
+      null,
+      h("Menu.Trigger", null, h("Button", { variant: "solid-neutral" }, "Actions", h("Button.Icon", { icon: icon("CaretDown") }))),
+      h(
+        "Menu.Popup",
+        p.align === "start" ? null : { align: p.align },
+        h("Menu.Item", { icon: p.icons ? icon("PencilSimple") : undefined, shortcut: p.shortcuts ? "E" : undefined }, "Rename"),
+        h("Menu.Item", { icon: p.icons ? icon("Copy") : undefined, shortcut: p.shortcuts ? "D" : undefined }, "Duplicate"),
+        p.submenu
+          ? h("Menu.Submenu", null, h("Menu.SubmenuTrigger", { icon: p.icons ? icon("FolderSimple") : undefined }, "Move to"), h("Menu.Popup", null, h("Menu.Item", null, "Operations"), h("Menu.Item", null, "Travel")))
+          : null,
+        p.destructive ? h("Menu.Separator") : null,
+        p.destructive ? h("Menu.Item", { icon: p.icons ? icon("Trash") : undefined, destructive: true }, "Delete card") : null,
+      ),
+    );
+  return (
+    <Playground title="Menu" controls={MENU_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Menu playground" items={[{ tree: tree(p) }]} minHeight={260} />}
+    </Playground>
+  );
+}
+
+const TEXTAREA_CONTROLS = {
+  label: control.text("Note to Maya"),
+  placeholder: control.text("Optional"),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  count: control.boolean({ label: "maxLength 280" }),
+  disabled: control.boolean(),
+};
+
+function TextareaPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; placeholder: string; validationState: string; size: string; count: boolean; disabled: boolean }) =>
+    h(
+      "Input.Root",
+      { validationState: p.validationState === "default" ? undefined : p.validationState, size: p.size === "regular" ? undefined : p.size },
+      h("Input.Label", null, p.label),
+      h("Textarea", { placeholder: p.placeholder, maxLength: p.count ? 280 : undefined, disabled: p.disabled || undefined }),
+      p.validationState === "error" ? h("Input.ErrorMessage", null, "Add a note so Maya knows what to change.") : null,
+      p.validationState === "success" ? h("Input.SuccessMessage", null, "Saved.") : null,
+    );
+  return (
+    <Playground title="Textarea" controls={TEXTAREA_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Textarea playground" items={[{ tree: tree(p), width: 320 }]} />}
+    </Playground>
+  );
+}
+
+const SEGMENTED_CONTROL_CONTROLS = {
+  content: control.enum(["text", "icon and text", "icon only"], { default: "text", label: "Options" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  fullWidth: control.boolean(),
+  disabled: control.boolean(),
+};
+
+function SegmentedControlPlayground({ version }: { version: string }) {
+  const tree = (p: { content: string; size: string; fullWidth: boolean; disabled: boolean }) => {
+    const rootProps = { size: p.size === "md" ? undefined : p.size, fullWidth: p.fullWidth || undefined, disabled: p.disabled || undefined };
+    return p.content === "text" ? periods(rootProps) : views(p.content === "icon only", rootProps);
+  };
+  return (
+    <Playground title="Segmented control" controls={SEGMENTED_CONTROL_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Segmented control playground" items={[{ tree: tree(p), width: p.fullWidth ? 400 : undefined }]} />}
+    </Playground>
+  );
+}
+
+const COMBOBOX_CONTROLS = {
+  label: control.text("Vendor"),
+  placeholder: control.text("Search vendors"),
+  empty: control.text("No vendors match", { label: "Empty text" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  multiple: control.boolean(),
+  picked: control.boolean({ default: true, label: "Picked" }),
+};
+
+function ComboboxPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; placeholder: string; empty: string; size: string; validationState: string; multiple: boolean; picked: boolean }) =>
+    h(
+      "Input.Root",
+      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+      h("Input.Label", null, p.label),
+      combobox(
+        // A new key when multiple or picked flips, so the root starts again with that kind of value.
+        { key: `${p.multiple}-${p.picked}`, items: VENDORS, multiple: p.multiple || undefined, defaultValue: p.picked ? (p.multiple ? ["figma", "linear"] : "figma") : undefined },
+        p.placeholder,
+        p.empty,
+      ),
+    );
+  return (
+    <Playground title="Combobox" controls={COMBOBOX_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Combobox playground" items={[{ tree: tree(p), width: 300 }]} minHeight={380} />}
+    </Playground>
+  );
+}
+
+const ALERT_CONTROLS = {
+  tone: control.enum(["neutral", "info", "success", "warning", "danger"], { default: "warning", as: "select" }),
+  layout: control.enum(["row", "column"], { default: "row" }),
+  icon: control.boolean({ default: true, label: "Alert.Icon" }),
+  title: control.boolean({ default: true, label: "Alert.Title" }),
+  actions: control.boolean({ label: "Alert.Actions" }),
+  dismiss: control.boolean({ label: "Alert.Dismiss" }),
+};
+
+function AlertPlayground({ version }: { version: string }) {
+  const tree = (p: { tone: string; layout: string; icon: boolean; title: boolean; actions: boolean; dismiss: boolean }) =>
+    alert(p.tone, { layout: p.layout === "row" ? undefined : p.layout, icon: p.icon, title: p.title, actions: p.actions, dismiss: p.dismiss });
+  return (
+    <Playground title="Alert" controls={ALERT_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Alert playground" items={[{ tree: tree(p), width: 480 }]} />}
+    </Playground>
+  );
+}
+
+const EMPTY_STATE_CONTROLS = {
+  variant: control.enum(["default", "table"], { default: "default" }),
+  description: control.boolean({ default: true, label: "EmptyState.Description" }),
+  actions: control.boolean({ default: true, label: "EmptyState.Actions" }),
+};
+
+function EmptyStatePlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; description: boolean; actions: boolean }) => {
+    const state = emptyState({ variant: p.variant === "default" ? undefined : p.variant, colSpan: p.variant === "table" ? 3 : undefined, description: p.description, actions: p.actions });
+    return p.variant === "table"
+      ? h("Table.Root", { "aria-label": "Bills" }, h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", null, "Due"), h("Table.HeaderCell", { align: "end" }, "Amount")), h("Table.Body", null, state))
+      : state;
+  };
+  return (
+    <Playground title="Empty state" controls={EMPTY_STATE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Empty state playground" items={[{ tree: tree(p) }]} layout="fill" />}
+    </Playground>
+  );
+}
+
+const BREADCRUMBS_CONTROLS = {
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  crumbs: control.enum(["1", "2", "3"], { default: "3", label: "Crumbs" }),
+  icon: control.boolean({ default: true, label: "Breadcrumbs.Icon" }),
+};
+
+function BreadcrumbsPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; crumbs: string; icon: boolean }) =>
+    breadcrumbs({ size: p.size === "md" ? undefined : p.size }, ["Cards", "Card groups", "Marketing"].slice(0, Number(p.crumbs)), p.icon);
+  return (
+    <Playground title="Breadcrumbs" controls={BREADCRUMBS_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Breadcrumbs playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const COLLAPSIBLE_CONTROLS = {
+  variant: control.enum(["ghost-neutral", "solid-neutral"], { default: "ghost-neutral" }),
+  disabled: control.boolean(),
+};
+
+function CollapsiblePlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; disabled: boolean }) =>
+    collapsible({ disabled: p.disabled || undefined },{ variant: p.variant === "ghost-neutral" ? undefined : p.variant });
+  return (
+    <Playground title="Collapsible" controls={COLLAPSIBLE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Collapsible playground" items={[{ tree: tree(p), width: 320 }]} minHeight={200} />}
+    </Playground>
+  );
+}
+
+const BUTTON_GROUP_CONTROLS = {
+  variant: control.enum(["solid-neutral", "solid-filter", "solid-cta", "solid-destructive"], { default: "solid-neutral", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  fullWidth: control.boolean(),
+};
+
+function ButtonGroupPlayground({ version }: { version: string }) {
+  const tree = (p: { variant: string; size: string; fullWidth: boolean }) => {
+    const size = p.size === "md" ? undefined : p.size;
+    const variant = p.variant === "solid-neutral" ? undefined : p.variant;
+    return h(
+      "ButtonGroup",
+      { "aria-label": "Export", fullWidth: p.fullWidth || undefined },
+      h("Button", { variant, size }, "Export CSV"),
+      h("IconButton", { icon: icon("CaretDown"), label: "More export options", variant: p.variant, size, tooltip: false }),
+    );
+  };
+  return (
+    <Playground title="Button group" controls={BUTTON_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Button group playground" items={[{ tree: tree(p), width: p.fullWidth ? 320 : undefined }]} />}
+    </Playground>
+  );
+}
+
+const CALENDAR_CONTROLS = {
+  range: control.boolean(),
+  twoMonths: control.boolean({ label: "Two months" }),
+  limits: control.boolean({ label: "min · max · unavailable" }),
+  disabled: control.boolean(),
+};
+
+function CalendarPlayground({ version }: { version: string }) {
+  const tree = (p: { range: boolean; twoMonths: boolean; limits: boolean; disabled: boolean }) =>
+    h("Calendar", {
+      range: p.range || undefined,
+      months: p.twoMonths ? 2 : undefined,
+      "aria-label": p.range ? "Statement period" : "Payment date",
+      defaultValue: p.range ? { start: "2026-12-08", end: "2026-12-18" } : "2026-12-18",
+      min: p.limits ? "2026-12-07" : undefined,
+      max: p.limits ? "2027-01-29" : undefined,
+      unavailable: p.limits ? ["2026-12-24", "2026-12-25", "2027-01-01"] : undefined,
+      disabled: p.disabled || undefined,
+    });
+  return (
+    <Playground title="Calendar" controls={CALENDAR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Calendar playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const DATE_PICKER_CONTROLS = {
+  label: control.text("Payment date"),
+  range: control.boolean(),
+  presets: control.boolean({ label: "Presets (range)" }),
+  size: control.enum(["regular", "sm", "xs"], { default: "regular" }),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  picked: control.boolean({ default: true, label: "Picked" }),
+  disabled: control.boolean(),
+};
+
+function DatePickerPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; range: boolean; presets: boolean; size: string; validationState: string; picked: boolean; disabled: boolean }) =>
+    datePicker(
+      p.label,
+      {
+        range: p.range || undefined,
+        defaultValue: p.picked ? (p.range ? RANGE_PRESETS[1].value : "2026-12-18") : undefined,
+        presets: p.range && p.presets ? RANGE_PRESETS : undefined,
+        disabled: p.disabled || undefined,
+      },
+      [p.validationState === "error" ? h("Input.ErrorMessage", null, "Pick a payment date.") : null],
+      { size: p.size === "regular" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+    );
+  return (
+    <Playground title="Date picker" controls={DATE_PICKER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Date picker playground" items={[{ tree: tree(p), width: p.range ? 300 : 240 }]} minHeight={400} />}
+    </Playground>
+  );
+}
+
+const FILTER_PILL_CONTROLS = {
+  kind: control.enum(["list", "search", "date", "sort"], { default: "list" }),
+  label: control.text("Status"),
+  multiple: control.boolean({ default: true, label: "Multiple (list)" }),
+  icon: control.boolean({ default: true }),
+  picked: control.boolean({ label: "Picked" }),
+  disabled: control.boolean(),
+};
+
+function FilterPillPlayground({ version }: { version: string }) {
+  const tree = (p: { kind: string; label: string; multiple: boolean; icon: boolean; picked: boolean; disabled: boolean }) => {
+    const disabled = p.disabled || undefined;
+    if (p.kind === "search") return h("FilterPill.Search", { label: p.label, defaultValue: p.picked ? "figma" : undefined, disabled });
+    if (p.kind === "date") return h("FilterPill.Date", { defaultValue: p.picked ? "30" : undefined, disabled });
+    if (p.kind === "sort") return h("FilterPill.Sort", { label: p.label, options: SORTS, defaultValue: p.picked ? "newest" : undefined, disabled });
+    return h("FilterPill", {
+      label: p.label,
+      icon: p.icon ? icon("CircleDashed") : undefined,
+      multiple: p.multiple || undefined,
+      options: STATUSES,
+      defaultValue: p.picked ? (p.multiple ? ["settled", "pending"] : "settled") : undefined,
+      disabled,
+    });
+  };
+  return (
+    <Playground title="Filter pill" controls={FILTER_PILL_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Filter pill playground" items={[{ tree: tree(p) }]} minHeight={260} />}
+    </Playground>
+  );
+}
+
+const SEPARATOR_CONTROLS = {
+  orientation: control.enum(["horizontal", "vertical"], { default: "horizontal" }),
+  variant: control.enum(["subtle", "strong"], { default: "subtle" }),
+};
+
+function SeparatorPlayground({ version }: { version: string }) {
+  const tree = (p: { orientation: string; variant: string }) => {
+    const props = { variant: p.variant === "subtle" ? undefined : p.variant };
+    return p.orientation === "vertical" ? inARow({ orientation: "vertical", ...props }) : stacked(props.variant ? props : null);
+  };
+  return (
+    <Playground title="Separator" controls={SEPARATOR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Separator playground" items={[{ tree: tree(p), width: p.orientation === "vertical" ? undefined : 260 }]} />}
+    </Playground>
+  );
+}
+
+const SPINNER_CONTROLS = {
+  size: control.enum(["sm", "md", "lg", "xl"], { default: "md" }),
+  label: control.text("Loading", { label: "Label" }),
+};
+
+function SpinnerPlayground({ version }: { version: string }) {
+  const tree = (p: { size: string; label: string }) => h("Spinner", { size: p.size === "md" ? undefined : p.size, label: p.label === "Loading" ? undefined : p.label });
+  return (
+    <Playground title="Spinner" controls={SPINNER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Spinner playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const AVATAR_CONTROLS = {
+  name: control.text("Maya Chen", { label: "Name" }),
+  content: control.enum(["initials", "photo", "icon"], { default: "initials" }),
+  size: control.enum(["xs", "sm", "md", "lg", "xl", "2xl"], { default: "md" }),
+  color: control.enum(["neutral", "accent", "info", "success", "warning", "danger"], { default: "neutral", as: "select" }),
+};
+
+function AvatarPlayground({ version }: { version: string }) {
+  const tree = (p: { name: string; content: string; size: string; color: string }) =>
+    h("Avatar", {
+      name: p.name,
+      src: p.content === "photo" ? MOCK_PHOTO : undefined,
+      icon: p.content === "icon" ? icon("Bank") : undefined,
+      size: p.size === "md" ? undefined : p.size,
+      color: p.color === "neutral" ? undefined : p.color,
+    });
+  return (
+    <Playground title="Avatar" controls={AVATAR_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Avatar playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const PROGRESS_CONTROLS = {
+  label: control.text("Uploading 5 receipts", { label: "Label" }),
+  shape: control.enum(["bar", "circle"], { default: "bar" }),
+  value: control.enum(["0", "25", "60", "100", "null"], { default: "60", label: "Value" }),
+  tone: control.enum(["accent", "neutral", "info", "success", "warning", "danger"], { default: "accent", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+  showValue: control.boolean({ default: true, label: "Progress.Value" }),
+};
+
+function ProgressPlayground({ version }: { version: string }) {
+  const tree = (p: { label: string; shape: string; value: string; tone: string; size: string; showValue: boolean }) =>
+    h(
+      "Progress.Root",
+      { value: p.value === "null" ? null : Number(p.value), tone: p.tone === "accent" ? undefined : p.tone, size: p.size === "md" ? undefined : p.size },
+      p.shape === "circle" ? h("Progress.Circle") : null,
+      h("Progress.Label", null, p.label),
+      p.showValue ? h("Progress.Value") : null,
+      p.shape === "bar" ? h("Progress.Track") : null,
+    );
+  return (
+    <Playground title="Progress" controls={PROGRESS_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Progress playground" items={[{ tree: tree(p), width: 300 }]} />}
+    </Playground>
+  );
+}
+
+const DESCRIPTION_LIST_CONTROLS = {
+  layout: control.enum(["row", "stacked"], { default: "row" }),
+  align: control.enum(["start", "end"], { default: "end" }),
+  dividers: control.boolean({ default: true }),
+};
+
+function DescriptionListPlayground({ version }: { version: string }) {
+  const tree = (p: { layout: string; align: string; dividers: boolean }) =>
+    transactionDetails({ layout: p.layout === "row" ? undefined : p.layout, align: p.align === "start" ? undefined : p.align, dividers: p.dividers || undefined });
+  return (
+    <Playground title="Description list" controls={DESCRIPTION_LIST_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Description list playground" items={[{ tree: tree(p), width: 380 }]} />}
+    </Playground>
+  );
+}
+
+const ENTITY_ICON_CONTROLS = {
+  type: control.enum(["card", "card-group", "account"], { default: "card" }),
+  variant: control.enum([...CARD_ARTS], { default: "virtual", as: "select", label: "Card art" }),
+  state: control.enum(["active", "paused", "disabled", "selected", "unselected"], { default: "active", as: "select" }),
+  size: control.enum(["sm", "md", "lg"], { default: "md" }),
+};
+
+// Each type takes only some states; one it doesn't take falls back to its default.
+const ENTITY_STATES: Record<string, string[]> = { card: ["active", "paused"], "card-group": ["active", "disabled"], account: ["selected", "unselected"] };
+
+function EntityIconPlayground({ version }: { version: string }) {
+  const tree = (p: { type: string; variant: string; state: string; size: string }) => {
+    const states = ENTITY_STATES[p.type] ?? [];
+    return h("EntityIcon", {
+      type: p.type,
+      variant: p.type === "card" && p.variant !== "virtual" ? p.variant : undefined,
+      state: states.includes(p.state) && p.state !== states[0] ? p.state : undefined,
+      size: p.size === "md" ? undefined : p.size,
+    });
+  };
+  return (
+    <Playground title="Entity icon" controls={ENTITY_ICON_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Entity icon playground" items={[{ tree: tree(p) }]} />}
+    </Playground>
+  );
+}
+
+const PAGE_HEADER_CONTROLS = {
+  title: control.text("Action center", { label: "Title" }),
+  icon: control.boolean({ default: true, label: "Icon" }),
+  actions: control.boolean({ default: true, label: "Actions" }),
+  stats: control.boolean({ label: "Stats" }),
+  tabs: control.boolean({ default: true, label: "Tabs" }),
+  toolbar: control.boolean({ default: true, label: "Toolbar" }),
+};
+
+function PageHeaderPlayground({ version }: { version: string }) {
+  const tree = (p: Required<PageHeaderParts>) => pageHeader(p);
+  return (
+    <Playground title="Page header" controls={PAGE_HEADER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Page header playground" items={[{ tree: tree(p) }]} layout="fill" />}
     </Playground>
   );
 }
 
 const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNode> = {
   button: ButtonPlayground,
+  checkbox: CheckboxPlayground,
   "icon-button": IconButtonPlayground,
-  tag: TagPlayground,
+  badge: BadgePlayground,
   input: InputPlayground,
   select: SelectPlayground,
   tabs: TabsPlayground,
   table: TablePlayground,
-  panel: PanelPlayground,
+  switch: SwitchPlayground,
+  "radio-group": RadioGroupPlayground,
+  textarea: TextareaPlayground,
+  "segmented-control": SegmentedControlPlayground,
+  popover: PopoverPlayground,
+  menu: MenuPlayground,
+  combobox: ComboboxPlayground,
+  alert: AlertPlayground,
+  "empty-state": EmptyStatePlayground,
+  breadcrumbs: BreadcrumbsPlayground,
+  collapsible: CollapsiblePlayground,
+  "button-group": ButtonGroupPlayground,
+  calendar: CalendarPlayground,
+  "date-picker": DatePickerPlayground,
+  "filter-pill": FilterPillPlayground,
+  separator: SeparatorPlayground,
+  spinner: SpinnerPlayground,
+  avatar: AvatarPlayground,
+  progress: ProgressPlayground,
+  "description-list": DescriptionListPlayground,
+  "entity-icon": EntityIconPlayground,
+  "page-header": PageHeaderPlayground,
+  drawer: DrawerPlayground,
+  dialog: DialogPlayground,
+  toast: ToastPlayground,
+  tooltip: TooltipPlayground,
 };
 
 export function SlashPlayground({ id, version }: { id: string; version: string }) {

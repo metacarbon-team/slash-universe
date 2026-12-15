@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: sidebar
+    name: Sidebar
+    description: Slash's nav, at the left of the app shell, on its dotted gradient. The account switcher at the top, sections of items with icons, counts and the current page, and a footer. Collapsed, it's a column of icons with tooltips.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's sidebar in its screens (the app sidebar, its items, the account switcher and the sidebar
+          shell in its UI kit), built from scratch on Base UI's Menu, Collapsible and Tooltip. Drift: compound parts
+          take the place of a nav config, and an item is a link that takes a router's Link through render; the
+          current item's icon is filled; an item's padding is even on both sides, where Slash's count and amount
+          sit 8px further in; section labels are sentence case in caption medium, not uppercase; the entity menu
+          is a radio group, so the current entity is announced as checked; the logo tile is the subtle fill with a
+          border and a small shadow, without Slash's warm gradient, and shows initials when there's no logo;
+          collapsed, a group's parent expands the sidebar to it instead of opening a menu beside it, the collapse
+          button keeps its sidebar icon instead of swapping in the logo, and tooltips use the system's tooltip
+          look; a label stays for screen readers when collapsed. The mobile menu and the phantom item for a page
+          with no item of its own aren't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/sidebar.tsx
+    imports:
+      - platform: react
+        code: import { Sidebar } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: collapsed
+        name: Collapsed
+        description: 57px wide, icons alone. Each names itself in a tooltip at its right. Inside an AppShell.Root, the shell holds it.
+      - kind: boolean
+        traitType: variant
+        id: account-switcher
+        name: Account switcher
+        description: Sidebar.AccountSwitcher, the current entity's logo and name; a menu of who's signed in and the entities to switch to. Hidden while collapsed.
+      - kind: boolean
+        traitType: variant
+        id: section-label
+        name: Section label
+        description: A label before a section's rule, like Add-ons. Collapsed, only the rule shows.
+      - kind: boolean
+        traitType: state
+        id: active
+        name: Active item
+        description: The page that's showing. Slash's light fill and border, and a filled icon.
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: How many things need attention, as an accent counter at the item's end.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Meta
+        description: Quiet text in the number style at the item's end, like an account's balance.
+      - kind: boolean
+        traitType: variant
+        id: group
+        name: Group
+        description: Sidebar.Group, items under a parent that opens and closes them, like Payables.
+      - kind: boolean
+        traitType: variant
+        id: footer
+        name: Footer
+        description: Sidebar.Footer, items at the bottom, like Entity settings.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The neutral wash on an item.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The system's gold focus ring; collapsed, the item's tooltip too.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Width
+            items:
+              - { label: Collapsed, example: collapsed }
+          - label: Parts
+            items:
+              - { label: Account switcher, example: default }
+              - { label: Section label, example: default }
+              - { label: Group, example: default }
+              - { label: Footer, example: default }
+          - label: Items
+            items:
+              - { label: Active item, example: default }
+              - { label: Count, example: default }
+              - { label: Meta, example: default }
+          - label: States
+            items:
+              - { label: Hover, example: default }
+              - { label: Keyboard focus, example: collapsed }
+          - label: Keyboard
+            items:
+              - { label: "Tab moves through the switcher, the collapse button and the items", example: default }
+              - { label: Enter or Space opens the entity menu; arrow keys move and Enter picks, example: default }
+              - { label: Enter or Space opens and closes a group, example: default }
+              - { label: "Collapsed, focus on an item shows its tooltip", example: collapsed }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Sidebar.Root: 280px wide, 57px collapsed, full height, on bg-gradient-dots-subtle-left. The width eases over 200ms."
+          - term: header
+            definition: "Sidebar.Header: 12px sides, 20px over and 12px under, the switcher and the collapse button apart."
+          - term: account switcher
+            definition: "Sidebar.AccountSwitcher: a 32px logo tile with 6px corners, the name in title regular, neutral prominent, and an up and down caret. Its menu lists who's signed in and the entities, the current one with a filled check in success."
+          - term: collapse button
+            definition: "Sidebar.CollapseButton: a 32px ghost neutral icon button with the sidebar icon."
+          - term: section
+            definition: "Sidebar.Section: 12px sides, items 4px apart. From the second on, a 16px row with a neutral muted rule above; with a label, a 32px row with the label in caption medium, neutral subtle, before the rule."
+          - term: item
+            definition: "Sidebar.Item: 36px tall, 8px sides, 8px corners, a 16px icon 8px from the label in body regular, neutral prominent. The neutral wash on hover; active, the neutral subtle fill with a subtle active border."
+          - term: trailing
+            definition: "A count as an accent counter Badge, or meta in number small, neutral normal, at the item's end."
+          - term: group
+            definition: "Sidebar.Group: a parent item with a caret that turns when open, its items 32px in and 2px apart."
+          - term: footer
+            definition: "Sidebar.Footer: items at the bottom, 12px sides and 12px over."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-active
+            level: must
+            statement: Mark one item active, the page that's showing. On a page with no item of its own, mark the item it sits under.
+          - level: should
+            statement: Give every top-level item an icon; the collapsed sidebar shows nothing else.
+          - level: should
+            statement: Use a count only for things that need the person, like requests to approve. Leave totals to the page.
+          - level: should
+            statement: Group items that belong to one area under a parent, like Payments, Bills and Recipients under Payables.
+          - level: should
+            statement: Put settings and documents in the footer, and keep the sections for the product's areas.
+          - level: should-not
+            statement: Put actions in the sidebar. It navigates; the page header holds the page's actions.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: sidebar#one-active
+            statement: "Write an item as `<Sidebar.Item href=\"/action-center\" icon={Tray} count={3} active>Action center</Sidebar.Item>`, with `active` on the current page's item only. Pass the icon by its component; the item fills it."
+          - level: must
+            statement: "Put the sidebar in the shell: `<AppShell.Root sidebar={<Sidebar.Root>…</Sidebar.Root>}>`. Don't set collapsed on Sidebar.Root there; the shell holds it."
+          - level: should
+            statement: "Write the top as `<Sidebar.Header><Sidebar.AccountSwitcher accounts={[{ value: \"platinum\", name: \"Platinum Holdings\" }]} user={{ name, email }} /><Sidebar.CollapseButton /></Sidebar.Header>`."
+          - level: should
+            statement: "Write a group as `<Sidebar.Group icon={ArrowsLeftRight} label=\"Payables\" active><Sidebar.Item href=\"/payments\" active>Payments</Sidebar.Item>…</Sidebar.Group>`, its items without icons, and `active` on the group when one of them is."
+          - level: should
+            statement: "Use Phosphor icons close to Slash's: House for Home, Tray for Action center, CreditCard for Cards, ArrowsLeftRight for Transactions, Receipt for Reimbursements, Sliders for settings."
+    uses:
+      - to: badge
+      - to: icon-button
+      - to: color.border.neutral.subtle.active
+      - to: typography.body.regular
+      - to: typography.title.regular
+      - to: typography.caption.medium
+      - to: typography.number.small

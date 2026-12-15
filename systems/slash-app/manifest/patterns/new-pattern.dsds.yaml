@@ -1,0 +1,336 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: new-pattern
+    name: New pattern
+    description: A guide to adding a pattern to the system. A pattern says how the system's components answer a situation screens keep meeting, like creating something, so every screen answers it the same way. It has no code of its own. Claude follows the same guide. For a piece of UI with code or behavior of its own, follow New component instead.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      tags: [pattern]
+      origin:
+        method: generated
+        author: generated
+        note: >-
+          Follows DSDS's meaning of a pattern: a generic entry, tagged pattern, for a recurring situation that existing
+          components handle together, with when it applies, its flow, its rules and what it uses, and no source, traits
+          or imports. Shaped like Internal app's Tables of records.
+    sections:
+      # ---- Principles and concepts -----------------------------------------------------
+      - kind: definitions
+        context: slash.principles
+        for: all
+        title: Principles
+        description: The ideas behind the guidelines on this page.
+        items:
+          - term: A situation, not a thing
+            definition: "A pattern documents something people do again and again, like creating a record, deleting one or finding nothing. It isn't a piece of UI: the components are."
+          - term: Same situation, same answer
+            definition: "Its point is consistency. Wherever the situation comes up, screens use the same components the same way, so people recognize it."
+          - term: Only what exists
+            definition: "A pattern is made of the system's components and tokens. When it needs a piece the system doesn't have, that piece is a component first."
+          - term: No code
+            definition: "A pattern is an entry and nothing else. Anything with code, behavior or props of its own is a component, however big or however often it repeats."
+          - term: Say what it follows
+            definition: Every pattern entry has an origin note that names the Slash screens or frames it's drawn from, and where it differs.
+      - kind: definitions
+        context: terms
+        for: all
+        title: Concepts
+        description: Terms used throughout this guide.
+        items:
+          - term: Pattern
+            definition: "A generic DSDS entry for a recurring situation: `kind: entry` with `tags: [pattern]`, in `manifest/patterns/`. It has no `sourceFiles`, `traits` or `imports`, and nothing in `src/`."
+          - term: Situation
+            definition: "What people are trying to do when the pattern applies, like creating a card or a vendor."
+          - term: Condition
+            definition: "What decides between the pattern's answers, like how many fields a creation needs. Each rule says: if this, use that."
+          - term: Flow
+            definition: "The steps people take through the situation, in order. A `steps` section in the entry."
+          - term: Uses
+            definition: "The entry's `uses`: every component and token the pattern names. A component that follows the pattern can `uses` it back."
+          - term: Component
+            definition: A piece of UI with its own code, behavior, states and API. New component covers it.
+
+      # ---- Anatomy -----------------------------------------------------------------------
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        description: "A pattern is one entry, listed in the system file, with its skill line and changeset. Examples on its page are optional. Inside, the entry has the same five sections every time."
+        freeform:
+          - title: Files in the repo
+            body: |
+              ```text
+              slash-universe/
+              ├─ systems/slash-app/
+              │  ├─ manifest/patterns/creation-flow.dsds.yaml   entry
+              │  └─ manifest/slash-app.dsds.yaml                lists the entry
+              ├─ apps/universe/app/design-systems/slash-app/_review/
+              │  ├─ examples.tsx                                examples (optional)
+              │  └─ entry-page.tsx                              turns them on
+              ├─ .agents/skills/slash-app/SKILL.md              skill
+              └─ .changeset/<random-name>.md                    changeset
+              ```
+          - title: Sections of the entry
+            body: |
+              ```text
+              when it applies    guidelines, framing: when-to-use   the situation, and what isn't it
+              anatomy            definitions, context: anatomy      the components it uses, and where
+              flow               steps                              what people do, in order
+              how to use         guidelines, for: all               the rules, each one "if this, use that"
+              for agents         guidelines, for: agent             the components, props and JSX to write
+              ```
+        items:
+          - term: entry
+            definition: "`manifest/patterns/<name>.dsds.yaml`, listed in the system file with `role: pattern`. Its sections, `uses`, and the origin note."
+          - term: examples
+            definition: "`examples.tsx`. Canvases built from the system's components that show each of the pattern's answers. Optional: add them when seeing the answers side by side helps."
+          - term: skill
+            definition: "`.agents/skills/slash-app/SKILL.md`. One line under Components and patterns: the situation, and where its entry is."
+          - term: changeset
+            definition: "`.changeset/<random-name>.md`. A minor changeset that names the pattern."
+
+      # ---- Pattern or component --------------------------------------------------------
+      - kind: guidelines
+        framing: when-to-use
+        for: all
+        title: Pattern or component
+        description: "Check what you need before you write. If it has code of its own, it's a component. If it's a rule for using components the same way, it's a pattern."
+        freeform:
+          - title: What to write
+            body: |
+              ```text
+              Does it need code, behavior, states or props of its own?
+              ├─ Yes
+              │    → a component, New component     Checkbox, Menu, a page's title row
+              └─ No, existing components do the job
+                 ├─ Screens keep meeting the situation, and should answer it the same way
+                 │    → a pattern, this guide       Creation flow, Delete confirmation, No results
+                 └─ It's one screen's layout
+                      → neither; build it in the prototype
+              ```
+        items:
+          - id: no-code
+            level: must-not
+            statement: "Give a pattern code: no file in `src/`, no export, no parts or props. ds:check fails on a pattern entry with a source ref, traits or imports."
+          - id: components-first
+            level: must
+            statement: "Use only components the system has. If the pattern needs one that doesn't exist, like a dialog, add it with New component first."
+          - id: big-component-as-pattern
+            level: must-not
+            statement: Call something a pattern because it's large or lays out a page. If it has code of its own, it's a component.
+          - id: one-situation
+            level: should
+            statement: "Write one pattern per situation, like creating something, rather than one per screen."
+          - id: names
+            level: should
+            statement: "Name it for the situation, in sentence case, like Creation flow or Delete confirmation."
+      - kind: guidelines
+        for: agent
+        title: Pattern or component
+        items:
+          - level: must
+            refines:
+              - to: new-pattern#components-first
+            statement: "Read the skill and `manifest/components/` first. If the pattern needs a component that's missing, stop and say so, and propose adding it with New component."
+
+      # ---- Worked example --------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Creation flow, worked through
+        description: "Creating something comes up on many Slash screens: a card, a vendor, a payment. Here's that situation as a pattern. It needs a Dialog and a Popover, which Slash app doesn't have yet, so they come first, with New component."
+        freeform:
+          - title: Creation flow
+            body: |
+              ```text
+              When it applies   creating a record, like a card, a vendor or a payment
+              Flow              open it → fill it in → approve with a Button → see what was created
+              Rules
+              ├─ one field          an inline popover by the trigger, with the field and a Button
+              ├─ several fields     a dialog with the form, Cancel and the approving Button
+              └─ always             a solid-cta Button approves, labeled with what it creates, like "Create card"
+              Uses              button, input, popover, dialog
+              ```
+        items:
+          - level: should
+            statement: "Write each rule as a condition and an answer, like \"With one field, use an inline popover\", so a screen can tell which one applies."
+          - level: should
+            statement: "Write down what stays the same in every case, like approving with a Button, as a rule of its own."
+
+      # ---- Reference ---------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Reference
+        description: "Start from Slash's screens that meet the situation, and its frames in Slash's UI kit in Figma. Look at several, to see what they share and what decides between them."
+        items:
+          - id: reference-first
+            level: must
+            statement: Start from a reference. Without one, ask for one before you write.
+          - id: compare
+            level: should
+            statement: "Compare the screens. What every screen does becomes a rule; where they differ, find what decides it, and make that the condition."
+          - id: settle
+            level: should
+            statement: "Where Slash's screens answer the same situation in different ways for no reason, pick one answer and note the others as drift."
+          - id: origin
+            level: must
+            statement: "Name the reference in the origin note, then \"Drift:\" and where the pattern differs from it."
+      - kind: guidelines
+        for: agent
+        title: Reference
+        items:
+          - level: must
+            refines:
+              - to: new-pattern#reference-first
+            statement: "Ask for the Figma links or the screens if the request doesn't give them. Read them with Figma's tools: screenshots to compare the screens, and the design context for which components they use."
+
+      # ---- Entry -------------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Entry
+        description: "A pattern's entry has no code-level fields. It says when the pattern applies, what it's made of, the flow, and the rules."
+        freeform:
+          - title: Creation flow's entry, in short
+            body: |
+              ```yaml
+              - kind: entry
+                id: creation-flow
+                name: Creation flow
+                description: Creating a record, like a card or a vendor. One field opens an inline popover; several open a dialog. A solid-cta Button always approves.
+                metadata:
+                  status: { status: experimental }
+                  since: 0.3.0
+                  tags: [pattern]
+                  origin:
+                    method: reconstructed
+                    author: generated
+                    note: >-
+                      Follows <the Slash screens or frames it's drawn from>. Drift: <where it differs>.
+                sections:
+                  - kind: guidelines
+                    framing: when-to-use
+                    for: all
+                    items:
+                      - level: should
+                        statement: Use it whenever people create a record.
+                  - kind: definitions
+                    context: anatomy
+                    for: all
+                    items:
+                      - term: trigger
+                        definition: A Button that names what it creates, like "New card".
+                  - kind: steps
+                    for: all
+                    title: The flow
+                    ordered: true
+                    items:
+                      - title: Open
+                        description: The trigger opens a popover or a dialog.
+                  - kind: guidelines
+                    for: all
+                    title: How to use
+                    items:
+                      - id: one-field
+                        level: should
+                        statement: With one field, use an inline popover with the field and a Button.
+                  - kind: guidelines
+                    for: agent
+                    title: React
+                    items:
+                      - level: must
+                        statement: Approve with <Button variant="solid-cta">.
+                uses:
+                  - to: button
+                  - to: input
+                  - to: popover
+                  - to: dialog
+              ```
+        items:
+          - level: must
+            statement: "Give the entry `kind: entry` and `tags: [pattern]`, an `id` in kebab case, a `name` in sentence case, and a `description` that names the situation and its main rule."
+          - level: must
+            statement: "Write when it applies, an anatomy of the components it uses, the flow as `steps`, the rules for all, and guidelines for agents."
+          - level: must
+            statement: "List every component and token it names in `uses`."
+          - level: must-not
+            statement: "Add `sourceFiles`, `traits`, `imports`, a spec tree or a `rel: source` ref."
+          - level: should
+            statement: "Add the pattern to the `uses` of the components that follow it, like `- to: creation-flow` on Dialog, so their pages point to it."
+      - kind: guidelines
+        for: agent
+        title: Entry
+        items:
+          - level: must
+            statement: "Copy the shape of Internal app's `systems/internal-app/manifest/patterns/tables-of-records.dsds.yaml`, with Slash app's name in the file's header."
+          - level: must
+            statement: "Add the file to `manifest/slash-app.dsds.yaml`'s `refs` with `rel: file` and `role: pattern`, after the components."
+
+      # ---- Examples ----------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Examples
+        description: "A pattern's page can show its answers, built from the system's components, in frames that load the system's published version."
+        items:
+          - level: should
+            statement: "Show each answer on a canvas of its own, like the popover and the dialog of a creation flow, when seeing them side by side helps."
+          - level: must
+            statement: "Use Slash-like mock content, like cards, vendors and payments. Never use real customer data."
+      - kind: guidelines
+        for: agent
+        title: Examples
+        items:
+          - level: must
+            statement: "For examples, add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx`, built only from the system's components, and add the pattern's id to `EXAMPLES` there and in `_review/entry-page.tsx`."
+          - level: must
+            statement: "Add the pattern's line to `.agents/skills/slash-app/SKILL.md`, under Components and patterns: the situation and its entry."
+
+      # ---- Changeset ---------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Changeset
+        description: A changeset is a one-line changelog note, committed together with the change.
+        freeform:
+          - title: Command, run from the repo root
+            body: |
+              ```shell
+              pnpm changeset --minor @slash-universe/slash-app -m "Creation flow: One field opens an inline popover, several a dialog; a solid-cta Button approves."
+              ```
+        items:
+          - level: must
+            statement: Add a minor changeset in the same commit as a new pattern. Start the line with the pattern's name.
+          - level: must-not
+            statement: "Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand."
+
+      # ---- Checklist ---------------------------------------------------------------------
+      - kind: steps
+        for: all
+        title: Checklist
+        description: Run these from the repo root, in order, before you commit.
+        ordered: true
+        items:
+          - title: "`pnpm ds:build`"
+            description: Regenerates the generated JSON, including the changelog page's pending lines.
+          - title: "`pnpm ds:check`"
+            description: "Must pass. It validates every entry and link, every `uses` target, and that the pattern has no code."
+          - title: "`pnpm typecheck` and `pnpm lint`"
+            description: Both must pass when you added examples.
+          - title: Review the page
+            description: "Open `/design-systems/slash-app/patterns/<id>` in a local run (`pnpm dev:keys`), and read it as someone about to build the situation: is it clear which answer applies?"
+          - title: Commit
+            description: Commit the entry, system ref, skill line, changeset, any examples and the generated files together.
+    uses:
+      - to: button
+      - to: input
+    refs:
+      - href: ../../../../.agents/skills/slash-app/SKILL.md
+        rel: relates-to
+        note: The skill points here for a new pattern.
+      - href: ./new-component.dsds.yaml
+        rel: relates-to
+        note: New component, for a piece of UI with code or behavior of its own.
+      - href: https://designsystemdocspec.org
+        rel: relates-to
+        note: DSDS, where a pattern is a generic entry for a recurring situation.

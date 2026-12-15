@@ -16,6 +16,20 @@ import type { FrameItem } from "./tree";
 
 type Theme = "light" | "dark";
 
+// One load per system and icon set while its links are fresh (they last 30 minutes at least), so a
+// page of frames that name the same icons, like the components grid, asks the server once.
+const SOURCE_TTL = 10 * 60 * 1000;
+const sources = new Map<string, { at: number; promise: ReturnType<typeof loadSystemFrame> }>();
+function frameSource(system: string, icons: string[]) {
+  const key = `${system}:${icons.join(",")}`;
+  const hit = sources.get(key);
+  if (hit && Date.now() - hit.at < SOURCE_TTL) return hit.promise;
+  const promise = loadSystemFrame(system, icons);
+  sources.set(key, { at: Date.now(), promise });
+  promise.catch(() => sources.delete(key));
+  return promise;
+}
+
 function subscribeTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -34,19 +48,23 @@ export type SystemFrameProps = {
   minHeight?: number;
   /** What the frame shows, for screen readers. */
   title: string;
+  /** Icons to list besides the ones the items name, so frames that list the same set share one load. */
+  icons?: string[];
 };
 
-export function SystemFrame({ system, items, layout = "row", minHeight = 0, title }: SystemFrameProps) {
+export function SystemFrame({ system, items, layout = "row", minHeight = 0, title, icons: extraIcons }: SystemFrameProps) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [height, setHeight] = useState(0);
-  const [doc, setDoc] = useState<string | null>(null);
+  // The frame's document, and the icons its import map lists.
+  const [doc, setDoc] = useState<{ html: string; icons: string } | null>(null);
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as Theme);
 
   // The icons the frame's import map lists. It only grows: a playground that picks a new icon
   // reloads the frame once, with the new one listed.
-  const needed = useMemo(() => [...treeIcons(items)].sort(), [items]);
+  const extraKey = extraIcons?.join(",") ?? "";
+  const needed = useMemo(() => [...new Set([...treeIcons(items), ...(extraKey ? extraKey.split(",") : [])])].sort(), [items, extraKey]);
   const [icons, setIcons] = useState<string[]>(needed);
   const missing = needed.filter((n) => !icons.includes(n));
   if (missing.length) setIcons([...icons, ...missing].sort());
@@ -54,13 +72,14 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, titl
 
   useEffect(() => {
     let live = true;
-    loadSystemFrame(system, iconKey ? iconKey.split(",") : []).then(
+    frameSource(system, iconKey ? iconKey.split(",") : []).then(
       (result) => {
         if (!live) return;
         if ("problem" in result) setFailed(result.problem ?? "Not published");
         else {
           setReady(false);
-          setDoc(systemDocument(result, systemRenderer(), SYSTEM_FRAME_CSS, newNonce()));
+          setFailed(null);
+          setDoc({ html: systemDocument(result, systemRenderer(), SYSTEM_FRAME_CSS, newNonce()), icons: iconKey });
         }
       },
       () => live && setFailed("Couldn't get the frame's files."),
@@ -82,11 +101,14 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, titl
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  // Send only when what's drawn changes; a playground re-renders on every value.
+  // Send only when what's drawn changes; a playground re-renders on every value. And only to a
+  // frame that has every icon the items name: when a playground picks a new icon, the frame still
+  // up has no module for it, and would hand a component an undefined icon. The new frame gets it.
   const payload = JSON.stringify({ items, layout, theme });
+  const current = ready && doc?.icons === iconKey;
   useEffect(() => {
-    if (ready) ref.current?.contentWindow?.postMessage({ type: "render", ...JSON.parse(payload) }, "*");
-  }, [ready, payload]);
+    if (current) ref.current?.contentWindow?.postMessage({ type: "render", ...JSON.parse(payload) }, "*");
+  }, [current, payload]);
 
   if (failed) {
     return (
@@ -102,7 +124,7 @@ export function SystemFrame({ system, items, layout = "row", minHeight = 0, titl
       // No allow-same-origin: what runs here gets no origin of its own, so it can't reach the app's
       // cookies, storage or pages. Its files come from signed links its policy lists.
       sandbox="allow-scripts"
-      srcDoc={doc ?? undefined}
+      srcDoc={doc?.html}
       // Transparent, so the canvas's dot grid shows through. Its color scheme follows the page's, and
       // the frame's own follows the same theme, so the browser never paints it an opaque backdrop.
       className="block w-full border-0 bg-transparent"

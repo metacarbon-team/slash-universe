@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: textarea
+    name: Textarea
+    description: A text field for more than one line, like a note, a memo or a reason. It goes in an Input.Root like Input.Field, grows with what's typed up to a few lines, and counts characters when it has a limit.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's Textarea and its field styles in its UI kit, built from scratch. Drift: it's one component
+          that goes in an Input.Root, where Slash has a Textarea.Root with its own Label, Caption, Error and Success
+          parts that repeat Input's; it takes Input's label, sizes and validation state from there, so the three sizes
+          are new; it grows from `rows` to `maxRows` lines and then scrolls, where Slash's grows without a limit; the
+          count shows whenever `maxLength` is set, in the field's bottom corner, so it never stacks with a caption,
+          where Slash's is a part under the field; Slash's minimum length message and its saving spinner are left out.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/textarea.tsx
+    imports:
+      - platform: react
+        code: import { Textarea } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: validationState
+        name: Validation state
+        description: Colors the frame. Set on Input.Root, which also says which message shows.
+        values:
+          - id: default
+            description: Neutral border; gold when focused.
+          - id: error
+            description: Red border and placeholder, and Input.ErrorMessage under it.
+          - id: success
+            description: Green border, and Input.SuccessMessage under it.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The padding and text size, Input's sizes. Set on Input.Root.
+        values:
+          - id: regular
+            description: 8px above and below the text, body text. The default, in forms and panels.
+          - id: sm
+            description: 6px above and below, body text. Dense panels.
+          - id: xs
+            description: 4px above and below, small text. Inline in a row.
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: Input.Label above it, tied to it by the Input.Root.
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: With a `maxLength`, how many characters are typed out of the limit, in the bottom corner.
+      - kind: boolean
+        traitType: variant
+        id: grows
+        name: Grows
+        description: Starts at `rows` lines, 3 by default, and grows with the text to `maxRows`, 8 by default, then scrolls.
+      - kind: boolean
+        traitType: variant
+        id: readOnly
+        name: Read only
+        description: Looks like a field, takes no input.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A step darker fill and border.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Focus
+        description: The border turns gold (accent bold), red in error.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The disabled fill, border and placeholder, no shadow.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Validation states
+            items:
+              - { label: default, example: states }
+              - { label: error, example: states }
+              - { label: success, example: states }
+          - label: Sizes
+            items:
+              - { label: regular, example: sizes }
+              - { label: sm, example: sizes }
+              - { label: xs, example: sizes }
+          - label: Parts
+            items:
+              - { label: Label, example: states }
+              - { label: Count, example: count }
+              - { label: Grows, example: grows }
+              - { label: Read only, example: count }
+          - label: States
+            items:
+              - { label: Hover, example: states }
+              - { label: Focus, example: states }
+              - { label: Disabled, example: count }
+          - label: Keyboard
+            items:
+              - { label: Tab to the field, example: states }
+              - { label: Clicking the label focuses the field, example: states }
+              - { label: Enter starts a new line, example: grows }
+          - label: Errors
+            items:
+              - { label: Error message, example: states }
+              - { label: Success message, example: states }
+              - { label: Typing stops at the limit, example: count }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: frame
+            definition: "Input's field frame: neutral subtle fill, a 1px border, small shadow, 8px corners, and the size's sides."
+          - term: control
+            definition: The text, with the size's padding above and below. No resize handle; it grows by itself.
+          - term: count
+            definition: Caption regular, neutral subtle, in tabular figures, in the bottom corner, like 42/280.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a textarea for text that can run past one line, like a memo, a note to a requester or a reason to reject. For a name or an amount, use Input.
+          - id: labelled
+            level: must
+            statement: Label every textarea, with Input.Label in an Input.Root, or with an aria-label when the surface around it says what it's for.
+            tags: [accessibility]
+          - level: should
+            statement: Set a `maxLength` when the text has a limit somewhere else, like a memo on a payment, so people see it before they hit it.
+          - level: should
+            statement: Start with as many rows as a typical answer needs, 3 for a note; let it grow from there.
+          - level: should-not
+            statement: Use the placeholder as the label. It goes away as people type.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: textarea#labelled
+            statement: "Write it as `<Input.Root><Input.Label>…</Input.Label><Textarea … /></Input.Root>`, in place of Input.Field; the label, size and state come from the root."
+          - level: should
+            statement: "Control it with `value` and `onChange={(e) => setNote(e.target.value)}`, or leave it uncontrolled with `defaultValue`. The count follows either."
+          - level: should
+            statement: "Change `rows` for the starting height and `maxRows` for where it stops growing; never set a height with className."
+    uses:
+      - to: input
+      - to: color.bg.neutral.subtle.default
+      - to: color.border.neutral.normal.default
+      - to: color.border.accent.bold.default
+      - to: typography.body.regular
+      - to: typography.caption.regular
+      - to: radius.md
+      - to: shadow.sm

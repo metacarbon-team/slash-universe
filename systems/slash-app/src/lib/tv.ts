@@ -3,7 +3,6 @@
 //   typography-body-regular + text-neutral-normal-default   keeps both (a text style and a color)
 //   typography-body-regular + typography-caption-medium     keeps the last (both are text styles)
 //   size-icons-sm + size-icons-md                           keeps the last (both are sizes)
-//   px-panel + px-4                                         keeps the last (both are padding)
 // The lists come from the tokens, through pnpm ds:build (merge.generated.json).
 // A custom merge config only works from the tailwind-variants/config entry.
 

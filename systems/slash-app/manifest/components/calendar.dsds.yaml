@@ -1,0 +1,181 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: calendar
+    name: Calendar
+    description: A month of days to pick a date from, or a range of dates. Date picker opens one under a field; use Calendar alone when the month stays on screen, like a filter beside a list.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the calendar in Slash's date picker (its calendar grid and cells), built from scratch on React Aria's
+          Calendar and RangeCalendar. Drift: the month's name is plain text between Previous and Next, without Slash's
+          month and year menus; days of other months are a step quieter and can't be picked, and with two months they
+          don't show, so no day shows twice; today has a dot under its number, which Slash doesn't mark; a range's band
+          rounds where a week starts or ends; days before min, after max and unavailable days all take the disabled text
+          and a strike, with no opacity; keyboard focus is the system's ring. Dates are ISO strings in and out, not
+          date objects, and days read in US English, Sunday first.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/calendar.tsx
+    imports:
+      - platform: react
+        code: import { Calendar } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: range
+        name: Range
+        description: Pick a start and an end. The ends take the gold fill and a light gold band runs between them.
+      - kind: boolean
+        traitType: variant
+        id: two-months
+        name: Two months
+        description: Two months side by side, 24px apart, with Previous over the first and Next over the last, for a range that runs into the next month.
+      - kind: boolean
+        traitType: state
+        id: today
+        name: Today
+        description: A 4px dot under the number, in the text's color, so it shows on a pick too.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A day takes the interactive hover wash, and a lighter one while pressed. A picked day takes the gold hover fill.
+      - kind: boolean
+        traitType: state
+        id: selected
+        name: Selected
+        description: The picked day, or a range's ends, in Slash's gold fill.
+      - kind: boolean
+        traitType: state
+        id: outside-month
+        name: Days of other months
+        description: The last and next month's days that fill the first and last week, in the subtle text color. They can't be picked.
+      - kind: boolean
+        traitType: state
+        id: unavailable
+        name: Unavailable days
+        description: The disabled text, struck through. The arrow keys still reach them, so screen readers say they can't be picked.
+      - kind: boolean
+        traitType: state
+        id: out-of-range
+        name: Before min or after max
+        description: The disabled text, struck through. Previous and Next stop at the months of min and max.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The system's gold ring, 1px out from the day.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The whole calendar at half opacity; nothing can be picked or reached.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Variants
+            items:
+              - { label: A single date, example: date }
+              - { label: Range, example: range }
+              - { label: Two months, example: range }
+          - label: Content
+            items:
+              - { label: "The month's name, between Previous and Next", example: date }
+              - { label: "Weekday initials, Sunday first", example: date }
+              - { label: Days of other months, example: date }
+          - label: States
+            items:
+              - { label: Today, example: date }
+              - { label: Hover, example: date }
+              - { label: Selected, example: date }
+              - { label: "A range's ends and band", example: range }
+              - { label: Unavailable days, example: limits }
+              - { label: Before min or after max, example: limits }
+              - { label: Keyboard focus, example: date }
+              - { label: Disabled, example: limits }
+          - label: Keyboard
+            items:
+              - { label: "Left and Right move a day, Up and Down a week", example: date }
+              - { label: "Page Up and Page Down move a month; with Shift, a year", example: date }
+              - { label: Home and End go to the start and end of the week, example: date }
+              - { label: Enter or Space picks the day, example: date }
+              - { label: "In a range, the first pick starts it and the second ends it", example: range }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: header
+            definition: "The month and year, body medium, between Previous and Next: ghost icon buttons, 32px, over the first and last columns, with a 16px caret."
+          - term: weekdays
+            definition: "Body regular, neutral subtle, one per 32px column."
+          - term: day
+            definition: "A 32px square, 4px corners, body regular, neutral prominent, tabular figures. Weeks sit 4px apart; days in a week touch."
+          - term: today
+            definition: "A 4px dot, 4px from the day's bottom edge, in the day's text color."
+          - term: selected
+            definition: "Accent prominent active fill (gold), accent prominent text; the accent prominent hover fill on hover."
+          - term: band
+            definition: "In a range, the accent subtle fill behind the days between the ends and behind each end's inner half, rounded where a week starts or ends."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: when
+            level: should
+            statement: Use a calendar when the month stays on screen, like a filter beside a list of transactions. For a date in a form, use a date picker, which people can also type into.
+          - id: name
+            level: must
+            statement: Give it an accessible name that says what the date is for, like "Due date". Screen readers hear it with the month.
+            tags: [accessibility]
+          - id: limits
+            level: should
+            statement: Set the earliest and latest dates that make sense, like no payment date in the past, and mark days that can't be picked, like bank holidays. Say why nearby.
+          - level: should
+            statement: Show two months for a range that often runs into the next month, like a statement period.
+          - level: should-not
+            statement: Use a calendar for a date far in the past or future, like a date of birth. People would page through many months; use a date picker and type it.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Pass dates as ISO strings, like `\"2026-12-18\"`, and a range as `{ start, end }`. `onValueChange` gives them back the same way."
+          - level: must
+            refines:
+              - to: calendar#name
+            statement: "Pass `aria-label`, like `aria-label=\"Due date\"`."
+          - level: should
+            statement: "For a range, pass `range`, and `value` or `defaultValue` as `{ start, end }`. Add `months={2}` when a range often runs into the next month."
+          - level: should
+            refines:
+              - to: calendar#limits
+            statement: "Pass `min` and `max` for the earliest and latest dates, and `unavailable` for days that can't be picked: a list, like `[\"2026-12-25\"]`, or a test, like `(date) => holidays.includes(date)`."
+    uses:
+      - to: icon-button
+      - to: color.bg.accent.prominent.active
+      - to: color.bg.accent.subtle.default
+      - to: color.bg.interactive.neutral.normal.hover
+      - to: color.content.neutral.subtle.default
+      - to: color.content.neutral.normal.disabled
+      - to: typography.body.regular
+      - to: typography.body.medium
+      - to: radius.xs
+      - to: color.focus
+    alternatives:
+      - to: date-picker

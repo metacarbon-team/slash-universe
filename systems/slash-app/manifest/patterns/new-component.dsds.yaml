@@ -1,0 +1,459 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: entry
+    id: new-component
+    name: New component
+    description: A guide to adding a component to the system, from picking it to committing it. Start with the principles and concepts. Each section after them covers one step, with its guidelines. Claude follows the same guide. For a layout made of components, like a page header, follow New pattern instead.
+    metadata:
+      status: { status: experimental }
+      since: 0.2.0
+      tags: [pattern]
+      origin:
+        method: generated
+        author: generated
+        note: >-
+          Written while adding Checkbox, with Badge, Input and Select as the models. It follows the shape of Internal app's
+          New component guide; the steps differ where Slash app does: components follow Slash's design, parts are
+          namespaced, the class names are Slash's, and every entry says what it follows and how it differs.
+    sections:
+      # ---- Principles and concepts -----------------------------------------------------
+      - kind: definitions
+        context: slash.principles
+        for: all
+        title: Principles
+        description: The ideas behind the guidelines on this page.
+        items:
+          - term: Look like Slash
+            definition: "Every component follows Slash's design: its UI kit and Styleguide in Figma, and its product's screens. A prototype built with this system should look like Slash's product."
+          - term: Build from scratch
+            definition: This system is our own. Write each component fresh, on Base UI and this system's tokens. Never copy code from the old prototyping repo.
+          - term: Build on primitives
+            definition: Base UI handles keyboard interaction, focus and screen reader support, and it's well tested. We add the styling and leave its behavior as it is.
+          - term: Compose with parts
+            definition: "A compound component is one object with named parts, like `Checkbox.Root` and `Checkbox.Control`. Parts that share a size or a state get it from the root, through a context."
+          - term: Say what it follows
+            definition: Every entry has an origin note that names the design it follows and lists where it differs. Reviewers read it to see what's new.
+          - term: Document as you build
+            definition: A component ships with its entry, examples and changeset in the same commit. Claude reads the entry before it builds with the component.
+      - kind: definitions
+        context: terms
+        for: all
+        title: Concepts
+        description: Terms used throughout this guide.
+        items:
+          - term: Component
+            definition: A reusable piece of UI with its own behavior, states and API, like Checkbox, Select or Badge. Its entry is in `manifest/components/`.
+          - term: Pattern
+            definition: "How the system's components answer a situation screens keep meeting, like a creation flow. It has no code of its own, only an entry in `manifest/patterns/`, and New pattern covers it."
+          - term: Reference
+            definition: "The design a component follows: a frame in Slash's UI kit or Styleguide in Figma, or a Slash screen. The system entry links both Figma files."
+          - term: Primitive
+            definition: "An unstyled component from Base UI, like `Checkbox` or `Select`. It provides the behavior."
+          - term: Part
+            definition: "One piece of a compound component that you place in JSX, like `Select.Trigger` or `Select.Item`."
+          - term: Variant
+            definition: "A predefined style, set with a prop, like Button's `variant=\"solid-cta\"` or Badge's `color=\"warning\"`. Variant names follow Slash's design."
+          - term: State
+            definition: How a component looks in response to interaction or status, like hover, focus, disabled, checked or error.
+          - term: Origin note
+            definition: "The entry's `metadata.origin.note`: the design the component follows, then its drift."
+          - term: Drift
+            definition: Every way the component differs from its reference, like a merged part, a state the design doesn't show, or a variant left out, and what isn't here yet.
+          - term: Spec tree
+            definition: "Every case a component must support, organized as a tree that ends with Keyboard and Errors. Each case links to the example that shows it."
+          - term: Canvas
+            definition: A live example on a component's page, rendered in a frame that loads the system's published version.
+          - term: Changeset
+            definition: A one-line changelog note, committed together with the change.
+
+      # ---- Anatomy -----------------------------------------------------------------------
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        description: A component is spread across seven files in the repo, and it's complete only when all seven are in place. Here they are for Checkbox.
+        freeform:
+          - title: Files in the repo
+            body: |
+              ```text
+              slash-universe/
+              ├─ systems/slash-app/
+              │  ├─ src/components/checkbox.tsx              source
+              │  ├─ src/runtime.ts                           export
+              │  ├─ manifest/components/checkbox.dsds.yaml   entry
+              │  └─ manifest/slash-app.dsds.yaml             lists the entry
+              ├─ apps/universe/app/design-systems/slash-app/_review/
+              │  ├─ examples.tsx                             examples and playground
+              │  └─ entry-page.tsx                           turns them on
+              ├─ .agents/skills/slash-app/SKILL.md           skill
+              └─ .changeset/<random-name>.md                 changeset
+              ```
+        items:
+          - term: source
+            definition: "`src/components/<name>.tsx`. The parts and their `tv()` styles, in one file, starting with a comment that says what the component is and shows it in use."
+          - term: export
+            definition: "`src/runtime.ts`. The component object, its styles and its prop types. Prototypes import them from the published `runtime.js`."
+          - term: entry
+            definition: "`manifest/components/<name>.dsds.yaml`, listed in the system file. Traits, spec tree, anatomy, guidelines, and the origin note."
+          - term: examples
+            definition: "`examples.tsx`. The canvases on the component's page, written as data, and a playground. `entry-page.tsx` lists which entries have them."
+          - term: skill
+            definition: "`.agents/skills/slash-app/SKILL.md`. One line under the component's group, with its parts and main props."
+          - term: changeset
+            definition: "`.changeset/<random-name>.md`. A minor changeset that names the component."
+
+      # ---- Pick it -----------------------------------------------------------------------
+      - kind: guidelines
+        framing: when-to-use
+        for: all
+        title: Pick the component
+        description: "Check what you need before you build. Most requests turn out to be a variant of an existing component. The rest are a new component, or a pattern."
+        freeform:
+          - title: What to build
+            body: |
+              ```text
+              Does a Slash app component already do the job?
+              ├─ Yes, but it needs a different style
+              │    → a variant of that component      Badge type="counter"
+              └─ No
+                 ├─ It has behavior, states, an API or code of its own
+                 │    → a component, this guide       Checkbox, Tooltip, Menu
+                 └─ It's a rule for using existing components the same way
+                      → a pattern, New pattern        Creation flow
+              ```
+        items:
+          - id: reference-first
+            level: must
+            statement: Start from a reference, a frame in Slash's UI kit or Styleguide, or a Slash screen. Without one, ask for one before you build.
+          - id: variant-first
+            level: should
+            statement: Check whether an existing component does the job before you create one. If it only needs a different style, add a variant.
+          - id: big-component-as-pattern
+            level: must-not
+            statement: Call something a pattern because it's large or lays out a page. If it has code of its own, like a table, a menu or a page's title row, it's a component.
+          - id: names
+            level: should
+            statement: "Use the name Slash's design uses. If it has none, use the common one shadcn/ui and Base UI use, like Checkbox, Tooltip or Toast."
+      - kind: guidelines
+        for: agent
+        title: Pick the component
+        items:
+          - level: must
+            refines:
+              - to: new-component#variant-first
+            statement: "Read the skill and search `src/components/` first. If an existing component nearly fits, propose a variant and ask."
+          - level: must
+            refines:
+              - to: new-component#reference-first
+            statement: "Ask for the reference's Figma link if the request doesn't give one. Read it with Figma's tools: a screenshot for the look, and the design context and variables for exact values."
+
+      # ---- Reference ---------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Read the reference
+        description: "Go through the reference and write down four things: the parts, the variants and sizes, the states, and what Base UI part gives it its behavior."
+        items:
+          - id: every-case
+            level: must
+            statement: Find every variant, size and state the reference shows, like hover, focus, disabled, checked or error. They become the entry's traits and spec tree.
+          - id: missing-states
+            level: should
+            statement: "Fill in the states the reference leaves out, like focus or disabled, the way the system's other components draw them, and say so in the drift note."
+          - id: primitive
+            level: must
+            statement: "Build on the Base UI part with the behavior you need, from `@base-ui/react`, at the version pinned in the system's `package.json`. Use a plain element only when there's no behavior, like a divider."
+          - id: write-fresh
+            level: must-not
+            statement: Copy code from the old prototyping repo, or anywhere else. Write the component fresh.
+      - kind: guidelines
+        for: agent
+        title: Read the reference
+        items:
+          - level: must
+            refines:
+              - to: new-component#primitive
+            statement: "Read the primitive's types in `systems/slash-app/node_modules/@base-ui/react/<name>/` for the props and data attributes this version has, before you use them. Import it as `Base`: `import { Checkbox as Base } from \"@base-ui/react/checkbox\"`."
+
+      # ---- Classes -----------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Classes and tokens
+        description: "Every value in the reference maps to one of this system's tokens. Only this system's tokens exist as utilities: Tailwind's palette, type scale, radii and shadows are off."
+        freeform:
+          - title: From a value in Figma to a class
+            body: |
+              ```text
+              In the reference                    Slash app
+              a fill or border color              bg-, border-{family}-{emphasis}-{state}          bg-neutral-subtle-default
+              a text or icon color                text-{family}-{emphasis}-{state}                 text-neutral-normal-default
+              a text style                        typography-{group}-{variant}                     typography-body-regular
+              a corner radius                     rounded-{2xs xs sm md lg xl}                     4px is rounded-xs
+              a shadow                            shadow-{sm md lg}
+              an icon                             a Phosphor icon, size-icons-{xs sm md}
+              spacing                             Tailwind's 4px step, from the scale              px-2 gap-1 h-8
+              keyboard focus                      focusRing from src/lib/styles.ts
+              ```
+        items:
+          - id: tokens-only
+            level: must
+            statement: "Use only this system's utilities, listed in the skill. Find a value's token by the Figma variable it uses."
+          - id: no-raw-values
+            level: must-not
+            statement: Write a hex value, an oklch() value, a palette variable or a raw palette class. If no token fits, ask before adding one.
+          - id: shared-classes
+            level: should
+            statement: "Reuse the shared class lists in `src/lib/styles.ts`: `focusRing`, `floating` for popups, `popupMotion` and `hoverMotion`."
+
+      # ---- Parts and props ---------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Parts and props
+        description: "Write the component as one object with named parts. A component with one element and no parts is a plain function, like Badge."
+        freeform:
+          - title: Checkbox's parts
+            body: |
+              ```text
+              Checkbox.Root          the row: a label that toggles the box, gives ids and disabled to its parts
+              ├─ Checkbox.Control    the box: Base UI's Checkbox, checked, defaultChecked, indeterminate
+              ├─ Checkbox.Label      what it turns on
+              └─ Checkbox.Description  a line under the label
+              ```
+        items:
+          - id: namespaced-parts
+            level: must
+            statement: "Export one object with the parts on it: `export const Checkbox = { Root, Control, Label, Description }`. Don't export the parts as `CheckboxRoot`."
+          - id: part-names
+            level: should
+            statement: "Reuse the system's part names, so every component reads the same way: `Root`, `Trigger`, `Content`, `Item`, `Group`, `Separator`, `Header`, `Body`, `Footer`."
+          - id: prop-names
+            level: should
+            statement: "Reuse the system's prop names: `variant`, `size`, `validationState`, `isSelected`, `leftSlot` and `rightSlot`, as Button, Input and Badge use them."
+          - id: context
+            level: should
+            statement: "Share a size, a state or an id through a context from `Root`, as Input and Checkbox do. A prop on a part wins over the context."
+          - id: adjustable
+            level: must
+            statement: "Accept `className` on every part, and `children` wherever there's content. `className` is for layout, never for colors, heights or text styles."
+      - kind: guidelines
+        for: agent
+        title: Parts and props
+        items:
+          - level: must
+            statement: "Start the file with `\"use client\";` and a comment: what the component is for, and its parts in use, as `badge.tsx` and `input.tsx` do."
+          - level: should
+            statement: "Base a part's props on its primitive's, minus what the system controls: `Omit<ComponentPropsWithoutRef<typeof Base.Root>, \"className\"> & { className?: string }`. Export the type as `<Name><Part>Props`."
+
+      # ---- Variants and states -----------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Variants and states
+        description: "All of a component's styles are in one `tv()` call, with a slot per part. States key off the primitive's data attributes."
+        items:
+          - id: tv-cn
+            level: must
+            statement: "Write styles with `tv()` and join classes with `cn()`, both from `src/lib/tv.ts`. They merge classes with this system's rules, so a later text style or size replaces an earlier one."
+          - id: data-attributes
+            level: must
+            statement: "Style states with the primitive's data attributes, like `data-checked`, `data-disabled` and `data-highlighted`. Base UI renders some parts as a `<span>`, where `:disabled` never matches."
+          - id: color-is-state
+            level: must
+            statement: Use a color family only for what it means. Neutral for most UI, accent (gold) for the brand and what's picked, and info, success, warning and danger for states.
+          - id: hover
+            level: should
+            statement: "Make hover instant and leaving ease out over 100ms: `transition-colors duration-100 ease-out hover:transition-none`."
+      - kind: guidelines
+        for: agent
+        title: Variants and states
+        items:
+          - level: must
+            refines:
+              - to: new-component#tv-cn
+            statement: "Export the styles as `<name>Styles`. Apply a part's `className` last with `s.slot({ className })`. Set `defaultVariants` in `tv()`, not as default props."
+          - level: should
+            statement: "Check dark mode: put `data-theme=\"dark\"` on a container and the same classes flip. Use `dark:` only where the reference's dark version differs."
+
+      # ---- Accessibility -----------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Accessibility
+        description: Every component must work with a keyboard and a screen reader. Base UI provides most of this. The rest is mostly about names.
+        tags: [accessibility]
+        items:
+          - id: names
+            level: must
+            statement: "Give every control an accessible name: a label part, or an `aria-label` when it stands alone, like a checkbox in a table row."
+            tags: [accessibility]
+          - id: span-label
+            level: must
+            statement: "Name a Base UI part that renders a `<span role=\"checkbox\">`, a switch or a radio through ids. A wrapping `<label>` makes clicks work, but it only names the part's hidden input. Give the label part an id from `Root`, and set `aria-labelledby` on the control, as Checkbox does."
+            tags: [accessibility]
+          - id: keyboard
+            level: must
+            statement: "Make every interaction work with the keyboard alone, and list the keys in the Keyboard branch of the spec tree."
+            tags: [accessibility]
+          - id: focus
+            level: must
+            statement: "Show keyboard focus with `focusRing`, Slash's 2px gold ring, 1px out, for keyboard focus only."
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: Accessibility
+        tags: [accessibility]
+        items:
+          - level: must
+            refines:
+              - to: new-component#span-label
+            statement: "Check the name in the browser: read the control's `aria-labelledby` and make sure it points at its label's text."
+          - level: must
+            statement: "Mark decorative icons `aria-hidden`, and keep the roles and keyboard handling Base UI provides."
+
+      # ---- Entry -------------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Entry
+        description: "An entry is a component's documentation, stored as data. Its page is generated from it, Claude reads it before using the component, and `pnpm ds:check` validates it."
+        freeform:
+          - title: Start of an entry
+            body: |
+              ```yaml
+              - kind: component
+                id: checkbox
+                name: Checkbox
+                description: A box to turn something on or off, like a setting or a row to act on.
+                metadata:
+                  status: { status: experimental }
+                  since: 0.2.0
+                  group: form
+                  tags: [component]
+                  origin:
+                    method: reconstructed
+                    author: generated
+                    note: >-
+                      Follows <the reference>, built from scratch on Base UI's Checkbox. Drift: <how it differs>,
+                      and <what isn't here yet>.
+                sections:
+                  - kind: slash.spec-tree
+                    items:
+                      - label: Checked
+                        items:
+                          - { label: unchecked, example: states }
+                      - label: Keyboard
+                        items:
+                          - { label: Tab to the box, example: labels }
+                      - label: Errors
+                        items:
+                          - { label: None, none: true }
+              ```
+        items:
+          - id: origin
+            level: must
+            statement: "Write the origin note in one paragraph: the reference it follows, like a frame in the UI kit, then \"Drift:\" and every way it differs, then what isn't here yet."
+          - id: traits
+            level: must
+            statement: "List every variant as an `enum` trait, with a description for each value, and every option and state as a `boolean` trait."
+          - id: spec-tree
+            level: must
+            statement: "Write a `slash.spec-tree` section with every enum value, by its id, and every boolean trait, by its name, as cases. End with Keyboard and Errors, and write `{ label: None, none: true }` when nothing applies."
+          - id: example-links
+            level: should
+            statement: "Link each case to the canvas that shows it with `example:`, the canvas's id without `example-`."
+          - level: must
+            statement: "Write an anatomy, one term per part with its tokens; guidelines for all, on when and how to use it; and guidelines for agents, with the JSX to write. Give the key rule an `id` and refine it."
+      - kind: guidelines
+        for: agent
+        title: Entry
+        items:
+          - level: must
+            statement: "Copy the header of an existing entry: the schema comment, `schemaVersion: 0.23.1` and `name: Slash app`. Point `sourceFiles` at the source file, and `imports` at `import { Name } from \"@slash-universe/slash-app\"`."
+          - level: must
+            statement: "Add the file to `manifest/slash-app.dsds.yaml`'s `refs` with `rel: file` and `role: component`, in alphabetical order."
+          - level: should
+            statement: "Link the reference in the entry's `refs`, like `href: <the Figma frame's link>` with `rel: relates-to`."
+          - level: must
+            statement: "Set `since` to the next version: the current version with the bump this changeset makes."
+
+      # ---- Examples ----------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Examples
+        description: "A component's page shows it live, in frames that load the system's published version. Write the canvases as data, not JSX."
+        freeform:
+          - title: A canvas in examples.tsx
+            body: |
+              ```tsx
+              {
+                id: "states",
+                title: "States",
+                description: "Off, on and mixed, each also disabled.",
+                items: [
+                  { caption: "checked", tree: h("Checkbox.Control", { "aria-label": "Checked", defaultChecked: true }) },
+                ],
+              }
+              ```
+        items:
+          - level: must
+            statement: "Show every branch of the spec tree that can be shown on a canvas, with a title, a one-sentence description and captions."
+          - level: should
+            statement: Add a playground when the component has props worth exploring.
+          - level: must
+            statement: "Use Slash-like mock content, like card requests, bills, vendors and amounts. Never use real customer data."
+      - kind: guidelines
+        for: agent
+        title: Examples
+        items:
+          - level: must
+            statement: "Add a `const <NAME>: Canvas[]` to `apps/universe/app/design-systems/slash-app/_review/examples.tsx` and add it to `EXAMPLES`. Write trees with `h(\"Checkbox.Root\", props, …children)`, `icon(\"Check\")` for an icon prop, and `wait(ms)` or `noop()` for a handler."
+          - level: should
+            statement: "For a playground, add `<NAME>_CONTROLS` and a `<Name>Playground`, leave props out at their defaults, and add it to `PLAYGROUNDS`. Then add the id to `PLAYGROUNDS` in `_review/entry-page.tsx`, or to `EXAMPLES` there for examples only."
+          - level: must
+            statement: "Add the component's line to `.agents/skills/slash-app/SKILL.md`, under its group: its parts, its main props and values, and the one thing people get wrong."
+
+      # ---- Changeset ---------------------------------------------------------------------
+      - kind: guidelines
+        for: all
+        title: Changeset
+        description: A changeset is a one-line changelog note, committed together with the change.
+        freeform:
+          - title: Command, run from the repo root
+            body: |
+              ```shell
+              pnpm changeset --minor @slash-universe/slash-app -m "Checkbox: A box to turn something on or off, with a label, a description and a mixed state."
+              ```
+        items:
+          - level: must
+            statement: Add a minor changeset in the same commit as a new component. Start the line with the component's name.
+          - level: must-not
+            statement: "Edit `CHANGELOG.md`, a package version or the system's `metadata.version` by hand."
+
+      # ---- Checklist ---------------------------------------------------------------------
+      - kind: steps
+        for: all
+        title: Checklist
+        description: Run these from the repo root, in order, before you commit.
+        ordered: true
+        items:
+          - title: "`pnpm ds:build`"
+            description: Regenerates the generated JSON, including the changelog page's pending lines.
+          - title: "`pnpm ds:check`"
+            description: Must pass. It validates every entry and link, checks that the spec tree covers every trait and ends with Keyboard and Errors, and checks that the source is exported and has an entry.
+          - title: "`pnpm typecheck` and `pnpm lint`"
+            description: Both must pass.
+          - title: Review the page
+            description: "Open `/design-systems/slash-app/components/<id>` in a local run (`pnpm dev:keys`). Check every canvas against the reference, light and dark, hover, Tab and Space, and the origin note."
+          - title: Commit
+            description: Commit the source, export, entry, system ref, examples, skill line, changeset and generated files together.
+    uses:
+      - to: checkbox
+      - to: badge
+      - to: input
+      - to: select
+      - to: color.focus
+    refs:
+      - href: ../../../../.agents/skills/slash-app/SKILL.md
+        rel: relates-to
+        note: The skill points here for a new component.
+      - href: ./new-pattern.dsds.yaml
+        rel: relates-to
+        note: New pattern, for how existing components answer a recurring situation.

@@ -1,12 +1,12 @@
 {
-  "$description": "Semantic colors, light theme, from Slash's design system v2 (Supernova tokens, tailwind.build.css). Each points at a palette step; themes/dark.tokens.json points them at the dark palette, not always at the same step, as Slash does.",
+  "$description": "Semantic colors, light theme, with values from Slash's color tokens. Each points at a palette step; themes/dark.tokens.json points them at the dark palette, not always at the same step, as Slash does.",
   "color": {
     "$type": "color",
     "bg": {
       "$description": "Backgrounds. Families neutral, accent (gold), info, success, warning and danger, each on Slash's emphasis ladder: subtle, normal, prominent, muted (neutral only), bold, bolder, boldest; each step with default, hover, active (pressed) and disabled. Plus the surfaces, transparent hover washes (interactive), overlays, the blanket and the two solid button fills.",
       "surface": {
         "subtle": { "$value": "{neutral.200}", "$description": "The app background and the sidebar, and a table row on hover." },
-        "neutral": { "$value": "{neutral.000}", "$description": "The main surface: the page, panels, tables and cards. White in light." }
+        "neutral": { "$value": "{neutral.000}", "$description": "The main surface: the page, tables and cards. White in light." }
       },
       "neutral": {
         "subtle": {
@@ -254,7 +254,7 @@
           "disabled": { "$value": "{blue.400}", "$description": "Info bolder background, when disabled." }
         }
       },
-      "blanket": { "$value": "{alpha-black.30}", "$description": "The scrim behind a panel or dialog." },
+      "blanket": { "$value": "{alpha-black.30}", "$description": "The scrim behind a drawer or dialog." },
       "overlay": {
         "normal": {
           "ghost": { "$value": "{alpha-white.10}", "$description": "A white wash at 10% over content (ghost)." },
@@ -285,7 +285,7 @@
       }
     },
     "content": {
-      "$description": "Text. The same families and ladder as backgrounds: subtle for meta and placeholders, normal for body text, prominent for titles and values, bold to boldest on solid fills. Plus links and the two solid buttons.",
+      "$description": "Content: text and icons alike, through currentColor. The same families and ladder as backgrounds: subtle for meta and placeholders, normal for body text, prominent for titles and values, bold to boldest on solid fills. Plus links and the two solid buttons.",
       "neutral": {
         "subtle": {
           "default": { "$value": "{neutral.1000}", "$description": "Neutral subtle text." },
@@ -700,171 +700,6 @@
           "hover": { "$value": "{red.1100}", "$description": "Destructive button border, on hover." },
           "active": { "$value": "{red.1100}", "$description": "Destructive button border, while pressed." },
           "disabled": { "$value": "{red.800}", "$description": "Destructive button border, when disabled." }
-        }
-      }
-    },
-    "icon": {
-      "$description": "Icon fills (fill-icon-*), for icons that should differ from the text beside them. Icons follow the text color by default.",
-      "neutral": {
-        "subtle": {
-          "default": { "$value": "{neutral.1000}", "$description": "Neutral subtle icon fill." },
-          "hover": { "$value": "{neutral.1100}", "$description": "Neutral subtle icon fill, on hover." },
-          "active": { "$value": "{neutral.1100}", "$description": "Neutral subtle icon fill, while pressed." },
-          "disabled": { "$value": "{neutral.900}", "$description": "Neutral subtle icon fill, when disabled." }
-        },
-        "normal": {
-          "default": { "$value": "{neutral.1100}", "$description": "Neutral normal icon fill." },
-          "hover": { "$value": "{neutral.1200}", "$description": "Neutral normal icon fill, on hover." },
-          "active": { "$value": "{neutral.1200}", "$description": "Neutral normal icon fill, while pressed." },
-          "disabled": { "$value": "{neutral.900}", "$description": "Neutral normal icon fill, when disabled." }
-        },
-        "prominent": {
-          "default": { "$value": "{neutral.1200}", "$description": "Neutral prominent icon fill." },
-          "hover": { "$value": "{neutral.1200}", "$description": "Neutral prominent icon fill, on hover." },
-          "active": { "$value": "{neutral.1200}", "$description": "Neutral prominent icon fill, while pressed." },
-          "disabled": { "$value": "{neutral.900}", "$description": "Neutral prominent icon fill, when disabled." }
-        },
-        "bold": {
-          "default": { "$value": "{neutral.200}", "$description": "Neutral bold icon fill." },
-          "hover": { "$value": "{neutral.100}", "$description": "Neutral bold icon fill, on hover." },
-          "active": { "$value": "{neutral.100}", "$description": "Neutral bold icon fill, while pressed." },
-          "disabled": { "$value": "{neutral.900}", "$description": "Neutral bold icon fill, when disabled." }
-        },
-        "bolder": {
-          "default": { "$value": "{neutral.100}", "$description": "Neutral bolder icon fill." },
-          "hover": { "$value": "{neutral.000}", "$description": "Neutral bolder icon fill, on hover." },
-          "active": { "$value": "{neutral.000}", "$description": "Neutral bolder icon fill, while pressed." },
-          "disabled": { "$value": "{neutral.900}", "$description": "Neutral bolder icon fill, when disabled." }
-        },
-        "boldest": {
-          "default": { "$value": "{neutral.000}", "$description": "Neutral boldest icon fill." },
-          "hover": { "$value": "{neutral.100}", "$description": "Neutral boldest icon fill, on hover." },
-          "active": { "$value": "{neutral.100}", "$description": "Neutral boldest icon fill, while pressed." },
-          "disabled": { "$value": "{neutral.900}", "$description": "Neutral boldest icon fill, when disabled." }
-        }
-      },
-      "accent": {
-        "subtle": {
-          "default": { "$value": "{gold.1000}", "$description": "Accent subtle icon fill." },
-          "hover": { "$value": "{gold.1100}", "$description": "Accent subtle icon fill, on hover." },
-          "active": { "$value": "{gold.1100}", "$description": "Accent subtle icon fill, while pressed." },
-          "disabled": { "$value": "{gold.600}", "$description": "Accent subtle icon fill, when disabled." }
-        },
-        "normal": {
-          "default": { "$value": "{gold.1100}", "$description": "Accent normal icon fill." },
-          "hover": { "$value": "{gold.1200}", "$description": "Accent normal icon fill, on hover." },
-          "active": { "$value": "{gold.1200}", "$description": "Accent normal icon fill, while pressed." },
-          "disabled": { "$value": "{gold.700}", "$description": "Accent normal icon fill, when disabled." }
-        },
-        "prominent": {
-          "default": { "$value": "{gold.1200}", "$description": "Accent prominent icon fill." },
-          "hover": { "$value": "{gold.1200}", "$description": "Accent prominent icon fill, on hover." },
-          "active": { "$value": "{gold.1200}", "$description": "Accent prominent icon fill, while pressed." },
-          "disabled": { "$value": "{gold.800}", "$description": "Accent prominent icon fill, when disabled." }
-        },
-        "bold": {
-          "default": { "$value": "{gold.300}", "$description": "Accent bold icon fill." },
-          "hover": { "$value": "{gold.100}", "$description": "Accent bold icon fill, on hover." },
-          "active": { "$value": "{gold.100}", "$description": "Accent bold icon fill, while pressed." },
-          "disabled": { "$value": "{gold.1100}", "$description": "Accent bold icon fill, when disabled." }
-        }
-      },
-      "success": {
-        "subtle": {
-          "default": { "$value": "{green.900}", "$description": "Success subtle icon fill." },
-          "hover": { "$value": "{green.1100}", "$description": "Success subtle icon fill, on hover." },
-          "active": { "$value": "{green.1100}", "$description": "Success subtle icon fill, while pressed." },
-          "disabled": { "$value": "{green.800}", "$description": "Success subtle icon fill, when disabled." }
-        },
-        "normal": {
-          "default": { "$value": "{green.1100}", "$description": "Success normal icon fill." },
-          "hover": { "$value": "{green.1200}", "$description": "Success normal icon fill, on hover." },
-          "active": { "$value": "{green.1200}", "$description": "Success normal icon fill, while pressed." },
-          "disabled": { "$value": "{green.800}", "$description": "Success normal icon fill, when disabled." }
-        },
-        "prominent": {
-          "default": { "$value": "{green.1200}", "$description": "Success prominent icon fill." },
-          "hover": { "$value": "{green.1200}", "$description": "Success prominent icon fill, on hover." },
-          "active": { "$value": "{green.1200}", "$description": "Success prominent icon fill, while pressed." },
-          "disabled": { "$value": "{green.800}", "$description": "Success prominent icon fill, when disabled." }
-        }
-      },
-      "warning": {
-        "subtle": {
-          "default": { "$value": "{orange.1000}", "$description": "Warning subtle icon fill." },
-          "hover": { "$value": "{orange.1100}", "$description": "Warning subtle icon fill, on hover." },
-          "active": { "$value": "{orange.1100}", "$description": "Warning subtle icon fill, while pressed." },
-          "disabled": { "$value": "{orange.700}", "$description": "Warning subtle icon fill, when disabled." }
-        },
-        "normal": {
-          "default": { "$value": "{orange.1100}", "$description": "Warning normal icon fill." },
-          "hover": { "$value": "{orange.1200}", "$description": "Warning normal icon fill, on hover." },
-          "active": { "$value": "{orange.1200}", "$description": "Warning normal icon fill, while pressed." },
-          "disabled": { "$value": "{orange.700}", "$description": "Warning normal icon fill, when disabled." }
-        },
-        "prominent": {
-          "default": { "$value": "{orange.1200}", "$description": "Warning prominent icon fill." },
-          "hover": { "$value": "{orange.1200}", "$description": "Warning prominent icon fill, on hover." },
-          "active": { "$value": "{orange.1200}", "$description": "Warning prominent icon fill, while pressed." },
-          "disabled": { "$value": "{orange.700}", "$description": "Warning prominent icon fill, when disabled." }
-        }
-      },
-      "danger": {
-        "subtle": {
-          "default": { "$value": "{red.1000}", "$description": "Danger subtle icon fill." },
-          "hover": { "$value": "{red.1100}", "$description": "Danger subtle icon fill, on hover." },
-          "active": { "$value": "{red.1100}", "$description": "Danger subtle icon fill, while pressed." },
-          "disabled": { "$value": "{red.800}", "$description": "Danger subtle icon fill, when disabled." }
-        },
-        "normal": {
-          "default": { "$value": "{red.1100}", "$description": "Danger normal icon fill." },
-          "hover": { "$value": "{red.1200}", "$description": "Danger normal icon fill, on hover." },
-          "active": { "$value": "{red.1200}", "$description": "Danger normal icon fill, while pressed." },
-          "disabled": { "$value": "{red.800}", "$description": "Danger normal icon fill, when disabled." }
-        },
-        "prominent": {
-          "default": { "$value": "{red.1200}", "$description": "Danger prominent icon fill." },
-          "hover": { "$value": "{red.1200}", "$description": "Danger prominent icon fill, on hover." },
-          "active": { "$value": "{red.1200}", "$description": "Danger prominent icon fill, while pressed." },
-          "disabled": { "$value": "{red.800}", "$description": "Danger prominent icon fill, when disabled." }
-        },
-        "bold": {
-          "default": { "$value": "{red.200}", "$description": "Danger bold icon fill." },
-          "hover": { "$value": "{red.100}", "$description": "Danger bold icon fill, on hover." },
-          "active": { "$value": "{red.100}", "$description": "Danger bold icon fill, while pressed." },
-          "disabled": { "$value": "{red.900}", "$description": "Danger bold icon fill, when disabled." }
-        },
-        "bolder": {
-          "default": { "$value": "{red.100}", "$description": "Danger bolder icon fill." },
-          "hover": { "$value": "{red.100}", "$description": "Danger bolder icon fill, on hover." },
-          "active": { "$value": "{red.100}", "$description": "Danger bolder icon fill, while pressed." },
-          "disabled": { "$value": "{red.900}", "$description": "Danger bolder icon fill, when disabled." }
-        },
-        "boldest": {
-          "default": { "$value": "{red.100}", "$description": "Danger boldest icon fill." },
-          "hover": { "$value": "{red.100}", "$description": "Danger boldest icon fill, on hover." },
-          "active": { "$value": "{red.100}", "$description": "Danger boldest icon fill, while pressed." },
-          "disabled": { "$value": "{red.900}", "$description": "Danger boldest icon fill, when disabled." }
-        }
-      },
-      "info": {
-        "subtle": {
-          "default": { "$value": "{blue.1000}", "$description": "Info subtle icon fill." },
-          "hover": { "$value": "{blue.1100}", "$description": "Info subtle icon fill, on hover." },
-          "active": { "$value": "{blue.1100}", "$description": "Info subtle icon fill, while pressed." },
-          "disabled": { "$value": "{blue.800}", "$description": "Info subtle icon fill, when disabled." }
-        },
-        "normal": {
-          "default": { "$value": "{blue.1100}", "$description": "Info normal icon fill." },
-          "hover": { "$value": "{blue.1200}", "$description": "Info normal icon fill, on hover." },
-          "active": { "$value": "{blue.1200}", "$description": "Info normal icon fill, while pressed." },
-          "disabled": { "$value": "{blue.800}", "$description": "Info normal icon fill, when disabled." }
-        },
-        "prominent": {
-          "default": { "$value": "{blue.1200}", "$description": "Info prominent icon fill." },
-          "hover": { "$value": "{blue.1200}", "$description": "Info prominent icon fill, on hover." },
-          "active": { "$value": "{blue.1200}", "$description": "Info prominent icon fill, while pressed." },
-          "disabled": { "$value": "{blue.800}", "$description": "Info prominent icon fill, when disabled." }
         }
       }
     },

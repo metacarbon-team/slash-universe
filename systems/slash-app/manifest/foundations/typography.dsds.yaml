@@ -16,8 +16,8 @@ entries:
         method: extracted
         author: generated
         note: >-
-          Copied as data from Slash's design system v2 (--text-*, --spacing-font-*, --spacing-line-height-*,
-          --font-weight-font-weight-* and its typography-* classes). Drift: none in the values. Inter is the variable
+          Values from Slash's type tokens and text styles: sizes, leading, weights and the typography-* classes. Drift:
+          none in the values. Inter is the variable
           font from Fontsource, so Slash's 450 and 525 weights render; IBM Plex Mono ships at 400 and 500. Caption is
           13 / 18, as Slash's typography-caption-* classes set it, though one of its leading tokens says 16.
     sections:
@@ -29,7 +29,7 @@ entries:
           - term: h1, h2, h3
             definition: "Headings at 32 / 40, 24 / 28 and 20 / 24, in medium or semibold. Tight tracking."
           - term: title
-            definition: Card and panel titles, a row's main line. 16 / 24, regular to bold.
+            definition: Card, drawer and dialog titles, a row's main line. 16 / 24, regular to bold.
           - term: body
             definition: "The default for app text: table cells, inputs, nav items, paragraphs. 14 / 20, regular to bold."
           - term: caption
@@ -66,7 +66,7 @@ entries:
             level: must
             statement: Use a text style class. Never set a font size, line height, letter spacing, weight or family on its own.
           - level: should
-            statement: Use body regular for app text, caption for labels and meta, title for a card or panel title, and h2 or h3 for a page title.
+            statement: Use body regular for app text, caption for labels and meta, title for a card, drawer or dialog title, and h2 or h3 for a page title.
           - level: should
             statement: Put amounts and figures that line up in a column in a number style, so digits align.
           - level: should
@@ -328,7 +328,7 @@ entries:
   - kind: token
     id: typography.number.medium
     name: Number medium
-    description: Amounts in a table or a detail panel. 14 / 20.
+    description: Amounts in a table or a drawer. 14 / 20.
     tokenType: typography
     source: ../tokens/typography.tokens.json#/typography/number/medium
     metadata: { group: typography.number, since: 0.1.0, status: { status: experimental } }

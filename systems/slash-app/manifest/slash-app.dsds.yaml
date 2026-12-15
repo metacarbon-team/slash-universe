@@ -17,9 +17,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          A starter, rebuilt by Claude from Slash's coded design system v2 (tokens copied as data, components written
-          fresh on their structure) and checked against Slash's Styleguide (Beta) and UI Kit in Figma. Each entry
-          keeps its origin and a drift note, so Slash can see what changed and why. Waiting for design review.
+          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,
+          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it
+          differs, so Slash can see what changed and why. Waiting for design review.
     sections:
       - kind: guidelines
         for: all
@@ -38,7 +38,7 @@ entries:
           - level: must
             statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.
           - level: must
-            statement: Use Tailwind's 4px step inside components and Slash's named spacing (`p-general-md`, `px-panel`) for layout.
+            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.
     refs:
       - href: https://designsystemdocspec.org
         rel: relates-to
@@ -77,7 +77,40 @@ refs:
   - href: ./foundations/icons.dsds.yaml
     rel: file
     role: foundation
+  - href: ./components/alert.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/breadcrumbs.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/app-shell.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/button.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/button-group.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/calendar.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/checkbox.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/combobox.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/collapsible.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/empty-state.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/date-picker.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/filter-pill.dsds.yaml
     rel: file
     role: component
   - href: ./components/icon-button.dsds.yaml
@@ -86,10 +119,40 @@ refs:
   - href: ./components/input.dsds.yaml
     rel: file
     role: component
-  - href: ./components/panel.dsds.yaml
+  - href: ./components/menu.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/page-header.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/drawer.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/dialog.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/toast.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/tooltip.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/radio-group.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/segmented-control.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/popover.dsds.yaml
     rel: file
     role: component
   - href: ./components/select.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/switch.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/sidebar.dsds.yaml
     rel: file
     role: component
   - href: ./components/table.dsds.yaml
@@ -98,12 +161,33 @@ refs:
   - href: ./components/tabs.dsds.yaml
     rel: file
     role: component
-  - href: ./components/tag.dsds.yaml
+  - href: ./components/textarea.dsds.yaml
     rel: file
     role: component
-  - href: ./patterns/page-header.dsds.yaml
+  - href: ./components/badge.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/separator.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/spinner.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/avatar.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/progress.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/description-list.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/entity-icon.dsds.yaml
+    rel: file
+    role: component
+  - href: ./patterns/new-component.dsds.yaml
     rel: file
     role: pattern
-  - href: ./patterns/sidebar-shell.dsds.yaml
+  - href: ./patterns/new-pattern.dsds.yaml
     rel: file
     role: pattern

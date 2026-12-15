@@ -39,6 +39,8 @@ const displayName = (c: string) => (c.startsWith("Icon.") ? c.slice(5) : c);
 function propJsx(name: string, v: PropValue): string | null {
   if (v === undefined || v === null) return null;
   if (v === true) return name;
+  // A frame loads images only from data: URLs (its policy), so mock photos come as one; the code reads as a variable.
+  if (typeof v === "string" && v.startsWith("data:")) return `${name}={photoUrl}`;
   if (typeof v === "string") return /["\n]/.test(v) ? `${name}={${JSON.stringify(v)}}` : `${name}="${v}"`;
   if (typeof v === "number" || v === false) return `${name}={${v}}`;
   if (isElement(v)) return `${name}={${toJsx(v)}}`;

@@ -17,7 +17,7 @@ Only these resolve; anything else is refused when you write the file.
 
 ```
 react                          hooks and the rest (react/jsx-runtime is automatic)
-@slash-universe/slash-app      the system's components and patterns: read them with ds_get_entry
+@slash-universe/slash-app      the system's components and its own icons; read them, and its patterns, with ds_get_entry
 @slash-universe/prototype-kit  flow, step, scenario, seed, http, HttpResponse, useQuery, api, Link…
 @phosphor-icons/react          icons by name: import { Check, X } from "@phosphor-icons/react"
 ./ and ../                     the draft's own files, without or with their extension
@@ -29,9 +29,8 @@ No network, cookies, storage or `window.location`: the frame has none. Use the m
 
 ```tsx
 // screens/action-center/List.tsx
-import { PageHeader, Table, Tag } from "@slash-universe/slash-app";
+import { Table, Badge } from "@slash-universe/slash-app";
 import { Link, useQuery } from "@slash-universe/prototype-kit";
-import { Lightning } from "@phosphor-icons/react";
 
 export const route = "/action-center"; // or routes = ["/action-center", "/action-center/:id"]
 
@@ -40,10 +39,10 @@ type Request = { id: string; title: string; amount: number; status: "pending" | 
 export default function List() {
   const { data: requests = [] } = useQuery<Request[]>("/api/requests");
   return (
-    <PageHeader.Root>
-      <PageHeader.Title icon={Lightning}>Action center</PageHeader.Title>
-    </PageHeader.Root>
-    // …Table.Root with a row per request, <Link to={`/action-center/${r.id}`}> or navigate()
+    <main className="flex flex-col gap-4 px-6 py-4">
+      <h1 className="typography-h3-semibold text-neutral-prominent-default">Action center</h1>
+      {/* …Table.Root with a row per request, <Link to={`/action-center/${r.id}`}> or navigate() */}
+    </main>
   );
 }
 ```
@@ -52,6 +51,7 @@ export default function List() {
 - Shared layout, like the app's sidebar, goes in a block that each screen wraps itself in.
 - The frame is a 1280 by 800 window. Fill it: the app's shell, not a centered card.
 - Follow the Slash app system's rules (ds_get_entry with id slash-app): only its tokens, `typography-*` for text, variants as props, `className` for layout.
+- The frame loads images only from `data:` and `blob:` URLs. For a photo or a logo, use an Avatar's initials or an Entity icon, or a small inline SVG as a `data:image/svg+xml,…` URL; never a person's real photo.
 
 ## Mocks
 

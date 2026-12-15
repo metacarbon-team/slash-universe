@@ -15,10 +15,8 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's TabsV2 (web-components/molecules/tabs-v2), written fresh on its compound structure and Base UI.
-          Drift: the underline is Base UI's indicator instead of measured by hand, which also fixes Slash's underline not
-          showing on uncontrolled tabs; hover is a fill on the tab itself rather than one that slides between tabs;
-          horizontal only, and no transparent tone, yet.
+          Follows Slash's tabs in its UI kit, built from scratch on Base UI. Drift: hover is a fill on the tab itself
+          rather than one that slides between tabs; horizontal only, and no transparent tone, yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/tabs.tsx
@@ -36,7 +34,7 @@ entries:
           - id: md
             description: 36px tabs in a 48px row. The default, under a page header.
           - id: sm
-            description: 28px. Inside a panel or a card.
+            description: 28px. Inside a drawer or a card.
           - id: content
             description: As tall as what's in it.
       - kind: enum
@@ -63,7 +61,7 @@ entries:
         traitType: variant
         id: count
         name: Count
-        description: A counter Tag after the label, accent when the items need attention.
+        description: A counter Badge after the label, accent when the items need attention.
       - kind: boolean
         traitType: state
         id: hover
@@ -131,7 +129,7 @@ entries:
           - term: tab
             definition: "Tabs.Tab: body medium, subtle until current, then prominent."
           - term: count
-            definition: Optional. A counter Tag after the label.
+            definition: Optional. A counter Badge after the label.
           - term: panel
             definition: "Tabs.Panel: the view for one tab."
       - kind: guidelines
@@ -154,9 +152,9 @@ entries:
               - to: tabs#views-not-filters
             statement: "Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value."
           - level: should
-            statement: "For page tabs, give Tabs.Root `className=\"px-page border-b border-neutral-normal-default\"`."
+            statement: "For page tabs, give Tabs.Root `className=\"px-6 border-b border-neutral-normal-default\"`."
     uses:
-      - to: tag
+      - to: badge
       - to: typography.body.medium
       - to: color.content.neutral.subtle.default
       - to: color.bg.neutral.bold.active

@@ -15,11 +15,9 @@ entries:
         method: reconstructed
         author: generated
         note: >-
-          From Slash's InputV2 and its field styles (web-components/atoms/input-v2, base-styles-v2/field-v2), written
-          fresh on their structure. Drift: Input.Field is a flex frame with Left and Right beside the input, instead of
-          measuring the slots to pad an absolutely placed input; the validation state can sit on Input.Root, where the
-          messages and a Select read it; Caption is a part of its own. The money, numeric, stepper, percent, password and
-          date inputs aren't here yet.
+          Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can
+          sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric,
+          stepper, percent and password inputs aren't here yet; a date is Date picker, several lines Textarea.
     sourceFiles:
       - platform: react
         file: ../../src/components/input.tsx
@@ -47,7 +45,7 @@ entries:
         description: The control's height.
         values:
           - id: regular
-            description: 40px. The default, in forms and panels.
+            description: 40px. The default, in forms and drawers.
           - id: sm
             description: 32px. Search and filters in a toolbar.
           - id: xs
@@ -147,7 +145,7 @@ entries:
           - level: should
             statement: Say what's wrong and how to fix it in the error message, like "Over the account's limit of $100,000."
           - level: should
-            statement: Use the regular size in forms and panels, small in a toolbar.
+            statement: Use the regular size in forms and drawers, small in a toolbar.
           - level: should-not
             statement: Use a placeholder as the label. It goes away as people type.
       - kind: guidelines

@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: radius
     name: Radii
-    description: Slash's corner radii, from 2px to 24px and full. Small and medium controls are 6px, large controls and inputs 8px, panels 12px.
+    description: Slash's corner radii, from 2px to 24px and full. Small and medium controls are 6px, large controls and inputs 8px, drawers and dialogs 12px.
     metadata:
       status:
         status: experimental
@@ -16,9 +16,8 @@ entries:
         method: extracted
         author: generated
         note: >-
-          Copied as data from Slash's design system v2 (--radius-border-radius-*). Drift: the classes drop Slash's
-          doubled name, so its rounded-border-radius-sm is rounded-sm here, at the same 6px. Tailwind's own radii,
-          which some of Slash's components also used (rounded-md at 6px in Tag), are off.
+          Values from Slash's radius tokens. Drift: the classes drop Slash's doubled name, so its rounded-border-radius-sm
+          is rounded-sm here, at the same 6px. Tailwind's own radii are off.
     sections:
       - kind: guidelines
         for: all
@@ -26,7 +25,7 @@ entries:
         items:
           - id: radius-by-size
             level: should
-            statement: Round small and medium controls and tags at 6px (sm), large controls, inputs, menus and nav items at 8px (md), and panels at 12px (xl).
+            statement: Round small and medium controls and tags at 6px (sm), large controls, inputs, menus and nav items at 8px (md), and drawers and dialogs at 12px (xl).
           - level: should
             statement: Round a thing inside another by the outer radius less the padding between them.
           - level: may
@@ -84,7 +83,7 @@ entries:
   - kind: token
     id: radius.xl
     name: Radius xl
-    description: Panels and dialogs.
+    description: Drawers and dialogs.
     tokenType: dimension
     source: ../tokens/radius.tokens.json#/radius/xl
     metadata: { group: radius, since: 0.1.0, status: { status: experimental } }
