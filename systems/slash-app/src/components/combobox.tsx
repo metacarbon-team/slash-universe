@@ -166,15 +166,15 @@ function Root(props: ComboboxRootProps) {
 export type ComboboxFieldProps = {
   /** What to search for, like "Search vendors". Shown until there's a pick or text. */
   placeholder?: string;
-  /** A Phosphor icon before the text, for what kind of thing it picks: `icon={User}`. The picked option's own icon takes its place. */
-  icon?: OptionIconValue;
+  /** An icon at the left edge, for what kind of thing it picks: `iconLeft={User}`. The picked option's own icon takes its place. */
+  iconLeft?: OptionIconValue;
   /** Needed when it isn't in an Input.Root with an Input.Label. */
   "aria-label"?: string;
   className?: string;
 };
 
 /** The text field: the picks as Badges with `multiple`, the text, a clear button once something is picked, and the caret. */
-function Field({ placeholder, icon, className, "aria-label": ariaLabel }: ComboboxFieldProps) {
+function Field({ placeholder, iconLeft: icon, className, "aria-label": ariaLabel }: ComboboxFieldProps) {
   const ctx = useContext(ComboboxContext);
   const field = useInputRoot();
   const size = ctx.size ?? field?.size ?? "lg";

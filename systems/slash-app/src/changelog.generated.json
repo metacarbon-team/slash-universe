@@ -614,6 +614,13 @@
       {
         "bump": "minor",
         "names": [
+          "Select"
+        ],
+        "text": "Select.Trigger takes iconLeft (was icon) and prefix, text before the value like Sort by. Combobox: Combobox.Field's icon is now iconLeft."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Colors",
           "Icons",
           "Select"

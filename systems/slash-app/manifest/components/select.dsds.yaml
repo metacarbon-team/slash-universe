@@ -30,7 +30,12 @@ entries:
         traitType: variant
         id: icon
         name: Icon
-        description: An option's `icon` shows before its label in the list and in the field once it's picked, and Select.Trigger's `icon` stands in while nothing is. In the field it's a leading icon, and the field's left padding tightens so the icon sets the edge. For what kind of thing each option is, like an account or a person.
+        description: An option's `icon` shows before its label in the list and in the field once it's picked, and Select.Trigger's `iconLeft` stands in while nothing is. In the field it's a leading icon, and the field's left padding tightens so the icon sets the edge. For what kind of thing each option is, like an account or a person.
+      - kind: boolean
+        traitType: variant
+        id: prefix
+        name: Prefix
+        description: Select.Trigger's `prefix` is text before the value, like Sort by in a toolbar, in the subtle text color.
       - kind: boolean
         traitType: variant
         id: detail
@@ -99,6 +104,7 @@ entries:
             items:
               - { label: Icon, example: icons }
               - { label: Detail, example: icons }
+              - { label: Prefix, example: prefix }
           - label: Sizes
             items:
               - { label: lg }

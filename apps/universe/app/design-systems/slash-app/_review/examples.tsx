@@ -656,7 +656,7 @@ const comboField = (label: string, items: ExampleOption[], opts: { required?: bo
     "Input.Root",
     null,
     h("Input.Label", opts.required ? { required: true } : null, label),
-    h("Combobox.Root", { items, ...(opts.defaultValue ? { defaultValue: opts.defaultValue } : {}) }, h("Combobox.Field", { placeholder: opts.placeholder, ...(opts.icon ? { icon: typeof opts.icon === "string" ? icon(opts.icon) : opts.icon } : {}) }), h("Combobox.Popup", { empty: "No matches" })),
+    h("Combobox.Root", { items, ...(opts.defaultValue ? { defaultValue: opts.defaultValue } : {}) }, h("Combobox.Field", { placeholder: opts.placeholder, ...(opts.icon ? { iconLeft: typeof opts.icon === "string" ? icon(opts.icon) : opts.icon } : {}) }), h("Combobox.Popup", { empty: "No matches" })),
     opts.caption ? h("Input.Caption", null, opts.caption) : null,
   );
 
@@ -762,6 +762,35 @@ const newVirtualCard = () =>
     ),
   );
 
+const SORT_BY = [
+  { value: "newest", label: "Newest" },
+  { value: "amount", label: "Amount" },
+  { value: "merchant", label: "Merchant" },
+];
+const SELECT_PREFIX: Canvas = {
+  id: "prefix",
+  title: "Left icon and prefix",
+  description: "An icon at the left edge for what it picks, and text before the value, like Sort by in a toolbar.",
+  minHeight: 220,
+  items: [
+    {
+      caption: "prefix",
+      width: 220,
+      tree: h("Select.Root", { items: SORT_BY, defaultValue: "newest", size: "md" }, h("Select.Trigger", { prefix: "Sort by", "aria-label": "Sort by" }), h("Select.Popup", null, ...SORT_BY.map((o) => h("Select.Item", { value: o.value }, o.label)))),
+    },
+    {
+      caption: "iconLeft · prefix",
+      width: 240,
+      tree: h(
+        "Select.Root",
+        { items: SORT_BY, defaultValue: "amount", size: "md" },
+        h("Select.Trigger", { iconLeft: icon("SortDescending"), prefix: "Sort by", "aria-label": "Sort by" }),
+        h("Select.Popup", null, ...SORT_BY.map((o) => h("Select.Item", { value: o.value }, o.label))),
+      ),
+    },
+  ],
+};
+
 const SELECT_ICONS: Canvas = {
   id: "icons",
   title: "Icons and details",
@@ -769,7 +798,7 @@ const SELECT_ICONS: Canvas = {
   minHeight: 230,
   items: [
     { caption: "picked", width: 360, tree: selectField("Virtual account", VIRTUAL_ACCOUNTS, { defaultValue: "primary" }) },
-    { caption: "empty", width: 300, tree: h("Input.Root", null, h("Input.Label", null, "Card group"), h("Select.Root", { items: CARD_GROUPS }, h("Select.Trigger", { icon: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) }, h("Select.Value", { placeholder: "No group" }), h("Select.Icon")), h("Select.Popup", null, ...CARD_GROUPS.map((o) => h("Select.Item", { value: o.value }, o.label))))) },
+    { caption: "empty", width: 300, tree: h("Input.Root", null, h("Input.Label", null, "Card group"), h("Select.Root", { items: CARD_GROUPS }, h("Select.Trigger", { iconLeft: h("EntityIcon", { type: "card-group", size: "sm", "aria-hidden": true }) }, h("Select.Value", { placeholder: "No group" }), h("Select.Icon")), h("Select.Popup", null, ...CARD_GROUPS.map((o) => h("Select.Item", { value: o.value }, o.label))))) },
   ],
 };
 
@@ -2680,7 +2709,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "payment-card": PAYMENT_CARD,
   "crypto-icon": CRYPTO_ICON,
   input: INPUT,
-  select: [...SELECT, SELECT_ICONS],
+  select: [...SELECT, SELECT_PREFIX, SELECT_ICONS],
   tabs: TABS,
   table: TABLE,
   switch: SWITCH,
@@ -2990,15 +3019,22 @@ const SELECT_CONTROLS = {
   size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   picked: control.boolean({ default: true, label: "Picked" }),
+  iconLeft: control.boolean({ label: "Left icon" }),
+  prefix: control.text("", { label: "Prefix" }),
 };
 
 function SelectPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; placeholder: string; size: string; validationState: string; picked: boolean }) =>
+  const tree = (p: { label: string; placeholder: string; size: string; validationState: string; picked: boolean; iconLeft: boolean; prefix: string }) =>
     h(
       "Input.Root",
       { size: p.size === "lg" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
       h("Input.Label", null, p.label),
-      select(p.picked ? { defaultValue: "ops" } : {}, p.placeholder),
+      h(
+        "Select.Root",
+        { items: CARDS, ...(p.picked ? { defaultValue: "ops" } : {}) },
+        h("Select.Trigger", { iconLeft: p.iconLeft ? icon("CreditCard") : undefined, prefix: p.prefix || undefined }, h("Select.Value", p.placeholder ? { placeholder: p.placeholder } : null), h("Select.Icon")),
+        h("Select.Popup", null, ...CARDS.map((c) => h("Select.Item", { value: c.value }, c.label))),
+      ),
     );
   return (
     <Playground title="Select" controls={SELECT_CONTROLS} code={(p) => toJsx(tree(p))}>

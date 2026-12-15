@@ -73,15 +73,17 @@ function Root({ size, validationState, children, ...props }: SelectRootProps) {
   );
 }
 
-export type SelectTriggerProps = Omit<ComponentProps<typeof Base.Trigger>, "className" | "children"> & {
-  /** A leading icon for what it picks, shown while nothing is; the picked option's icon takes its place. */
-  icon?: OptionIconValue;
+export type SelectTriggerProps = Omit<ComponentProps<typeof Base.Trigger>, "className" | "children" | "prefix"> & {
+  /** An icon at the left edge for what it picks, shown while nothing is; the picked option's icon takes its place. */
+  iconLeft?: OptionIconValue;
+  /** Text before the value, like `Sort by` in a toolbar. */
+  prefix?: ReactNode;
   className?: string;
   children?: ReactNode;
 };
 
 /** The field that opens the list. With no children, it shows the value and the caret. */
-const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigger({ icon, className, children, id, ...props }, ref) {
+const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigger({ iconLeft, prefix, className, children, id, ...props }, ref) {
   const ctx = useContext(SelectContext);
   const field = useInputRoot();
   // In an InputGroup the label belongs to the text field; the trigger is named by its aria-label.
@@ -97,7 +99,8 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
       className={cn(f.frame(), selectStyles().trigger(), focusRing, className)}
       {...props}
     >
-      <LeadIcon icon={icon} className={f.icon()} />
+      <LeadIcon icon={iconLeft} className={f.icon()} />
+      {prefix != null ? <span className={f.slot()}>{prefix}</span> : null}
       {children ?? (
         <>
           <Value />
