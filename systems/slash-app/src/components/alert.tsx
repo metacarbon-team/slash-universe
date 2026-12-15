@@ -8,12 +8,13 @@
 //     <Alert.Icon />
 //     <Alert.Title>Receipts are missing</Alert.Title>
 //     <Alert.Description>3 transactions over $75 need a receipt by Friday.</Alert.Description>
-//     <Alert.Actions><Button size="sm">Upload receipts</Button></Alert.Actions>
+//     <Alert.Actions><Alert.Action>Upload receipts</Alert.Action></Alert.Actions>
 //     <Alert.Dismiss />
 //   </Alert.Root>
 
 import { CheckCircle, Info, Warning, X, XCircle, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, useState, type ComponentPropsWithoutRef, type MouseEvent } from "react";
+import { focusRing } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
 import { IconButton } from "./icon-button";
 
@@ -26,47 +27,60 @@ export const alertStyles = tv({
     icon: "col-start-1 row-start-1 mr-2 flex h-5 items-center [&_svg]:size-icons-md [&_svg]:shrink-0",
     title: "col-start-2 typography-body-medium",
     description: "col-start-2 typography-body-regular [[data-slot=alert-title]+&]:mt-1",
-    actions: "flex items-center gap-2",
+    actions: "flex flex-wrap items-center gap-2",
+    // A medium button in the alert's tone: one step stronger than the card, the title's text.
+    action: [
+      "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-sm border px-2 whitespace-nowrap select-none typography-button-medium",
+      "transition-all duration-100 ease-out hover:transition-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-icons-md",
+      focusRing,
+    ],
     dismiss: "col-start-4 row-start-1 ml-2",
   },
   variants: {
     tone: {
       neutral: {
         root: "border-neutral-subtle-default bg-neutral-subtle-default",
-        icon: "text-neutral-subtle-default",
+        icon: "text-neutral-prominent-default",
         title: "text-neutral-prominent-default",
-        description: "text-neutral-normal-default",
+        description: "text-neutral-subtle-default",
+        action: "border-neutral-subtle-default bg-neutral-subtle-default text-neutral-normal-default shadow-sm hover:border-neutral-subtle-hover hover:bg-neutral-subtle-hover active:shadow-md",
       },
       info: {
         root: "border-info-subtle-default bg-info-subtle-default",
-        icon: "text-info-normal-default",
+        icon: "text-info-prominent-default",
         title: "text-info-prominent-default",
-        description: "text-info-normal-default",
+        description: "text-info-subtle-default",
+        action: "border-info-normal-default bg-info-normal-default text-info-prominent-default hover:border-info-normal-hover hover:bg-info-normal-hover active:bg-info-normal-active",
       },
       success: {
         root: "border-success-subtle-default bg-success-subtle-default",
-        icon: "text-success-normal-default",
+        icon: "text-success-prominent-default",
         title: "text-success-prominent-default",
-        description: "text-success-normal-default",
+        description: "text-success-subtle-default",
+        action: "border-success-normal-default bg-success-normal-default text-success-prominent-default hover:border-success-normal-hover hover:bg-success-normal-hover active:bg-success-normal-active",
       },
       warning: {
         root: "border-warning-subtle-default bg-warning-subtle-default",
-        icon: "text-warning-normal-default",
+        icon: "text-warning-prominent-default",
         title: "text-warning-prominent-default",
-        description: "text-warning-normal-default",
+        description: "text-warning-subtle-default",
+        action: "border-warning-normal-default bg-warning-normal-default text-warning-prominent-default hover:border-warning-normal-hover hover:bg-warning-normal-hover active:bg-warning-normal-active",
       },
       danger: {
         root: "border-danger-subtle-default bg-danger-subtle-default",
-        icon: "text-danger-normal-default",
+        icon: "text-danger-prominent-default",
         title: "text-danger-prominent-default",
-        description: "text-danger-normal-default",
+        description: "text-danger-subtle-default",
+        action: "border-danger-normal-default bg-danger-normal-default text-danger-prominent-default hover:border-danger-normal-hover hover:bg-danger-normal-hover active:bg-danger-normal-active",
       },
     },
     layout: {
-      // Actions at the end, centred down the side. Small buttons and the dismiss button are 24px,
-      // pulled in to a line's 20px so a one-line alert keeps its height.
-      row: { actions: "col-start-3 row-span-2 row-start-1 -my-0.5 ml-3 self-center", dismiss: "row-span-2 -my-0.5 self-center" },
-      // Actions under the text, for a longer message; the dismiss button stays at the top.
+      // Actions at the end, centred down the side. The 32px buttons and the 24px dismiss button are
+      // pulled in to a line's 20px, so a one-line alert keeps its height. The dismiss button stays on
+      // the title's line, with the icon.
+      row: { actions: "col-start-3 row-span-2 row-start-1 -my-1.5 ml-3 self-center", dismiss: "-my-0.5" },
+      // Actions under the title and description, starting where the text does, not under the icon;
+      // the dismiss button stays on the title's line.
       column: { actions: "col-start-2 mt-3", dismiss: "-my-0.5" },
     },
   },
@@ -85,7 +99,7 @@ const AlertContext = createContext<{ tone: Tone; layout: Layout; dismiss: () => 
 export type AlertRootProps = ComponentPropsWithoutRef<"div"> & {
   /** Neutral, or a state: info to know, success done, warning may go wrong, danger went wrong. */
   tone?: Tone;
-  /** row: actions at the end, the default. column: actions under the text, for a longer message. */
+  /** row: actions at the end, the default. column: actions under the title and description, lined up with the text. */
   layout?: Layout;
 };
 
@@ -131,10 +145,26 @@ function Description({ className, ...props }: ComponentPropsWithoutRef<"div">) {
   return <div data-slot="alert-description" className={alertStyles({ tone }).description({ className })} {...props} />;
 }
 
-/** One or two small buttons that fix or explain it, like Upload receipts. */
+/** Where the actions go: one or two Alert.Action buttons that fix or explain it, like Upload receipts. */
 function Actions({ className, ...props }: ComponentPropsWithoutRef<"div">) {
   const { layout } = useContext(AlertContext);
   return <div className={alertStyles({ layout }).actions({ className })} {...props} />;
+}
+
+export type AlertActionProps = ComponentPropsWithoutRef<"button"> & {
+  /** A Phosphor icon before the label, by its component. */
+  icon?: PhosphorIcon;
+};
+
+/** A medium button in the alert's tone. The first is what fixes it; a second explains it. */
+function Action({ icon: ActionIcon, type = "button", className, children, ...props }: AlertActionProps) {
+  const { tone } = useContext(AlertContext);
+  return (
+    <button type={type} className={alertStyles({ tone }).action({ className })} {...props}>
+      {ActionIcon ? <ActionIcon aria-hidden /> : null}
+      {children}
+    </button>
+  );
 }
 
 export type AlertDismissProps = {
@@ -164,4 +194,4 @@ function Dismiss({ onClick, label = "Dismiss", className }: AlertDismissProps) {
 }
 
 /** Slash's Info card, as compound parts. */
-export const Alert = { Root, Icon, Title, Description, Actions, Dismiss };
+export const Alert = { Root, Icon, Title, Description, Actions, Action, Dismiss };

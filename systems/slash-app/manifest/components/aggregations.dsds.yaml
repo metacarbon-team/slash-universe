@@ -78,6 +78,9 @@ entries:
             statement: Name what each figure counts in a word or two, in lowercase after it, like to approve.
           - level: may
             statement: Put a small Progress circle before a figure that's a part of a whole, like 12 of 20 receipts matched.
+          - id: progress-first
+            level: should
+            statement: Put the item with a Progress circle first, before the other figures.
           - level: should-not
             statement: Use aggregations for one record's details. Those go in a Description list.
       - kind: guidelines

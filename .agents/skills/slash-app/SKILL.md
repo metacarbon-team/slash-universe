@@ -65,7 +65,7 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
             its own caret) / Panel (className lays out the content)
 feedback    Alert.Root (tone neutral · info · success · warning · danger; layout row · column) / Icon (the tone's
-            icon unless icon=) / Title / Description / Actions (small Buttons) / Dismiss (hides it); role="alert"
+            icon unless icon=) / Title / Description / Actions of Action (medium, in the tone; icon) / Dismiss (hides it); role="alert"
             only when it appears after an action
             EmptyState.Root (variant default · table; colSpan with table) / Icon (icon=) / Title / Description /
             Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
@@ -118,7 +118,7 @@ navigation  Tabs.Root (size md · sm · content; tone; value) / List / Tab / Pan
             PageHeader.Root / Bar / Title (icon) / Actions / Tabs; a Tabs.Root goes inside PageHeader.Tabs
             TableToolbar.Root / Filters / Actions: between the header and the table it belongs to; Aggregations
             first, then a Filters row of FilterPills, with Actions (like Approve 3) at its end
-            Aggregations.Root / Item (value, label, leading): totals of the filtered list, a dot between two
+            Aggregations.Root / Item (value, label, leading): totals of the filtered list; an item with a ProgressCircle first
             Sidebar.Root / Header / AccountSwitcher (accounts, user) / CollapseButton / Nav / Section (label) /
             Item (icon, active, count, meta; a link, render for a router's) / Group (icon, label, active) / Footer;
             inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root

@@ -18,10 +18,10 @@ entries:
         note: >-
           Follows Slash's Info card in its UI kit, built from scratch. Drift: it's called Alert, as in Internal app; the
           parts place themselves on a grid, so the title and description need no wrapper; the title is body medium in
-          the tone's prominent text, where Slash's is body regular in the tone's subtle text, lighter than the
-          description under it; the icon lines up with the first line instead of centring on the whole card; Slash's
-          link buttons in the tone's color are small Buttons in Alert.Actions, since Button has no warning, info or
-          success links; Alert.Dismiss is new, and hides the alert; the column layout puts the actions under the text
+          the tone's prominent text, like the icon, where Slash's is body regular in the tone's subtle text, and the
+          description is the tone's subtle text; the icon lines up with the first line instead of centring on the whole
+          card; Slash's link buttons in the tone's color are medium Alert.Action buttons in the tone, since Button has
+          no warning, info or success variants; Alert.Dismiss is new, and hides the alert; the column layout puts the actions under the text
           instead of stacking the icon above it.
     sourceFiles:
       - platform: react
@@ -56,7 +56,7 @@ entries:
           - id: row
             description: The default. Actions at the end, centred down the side.
           - id: column
-            description: Actions under the text, for a message longer than a line.
+            description: Actions under the title and description, lined up with the text, not the icon. For a message longer than a line.
       - kind: boolean
         traitType: variant
         id: icon
@@ -76,7 +76,7 @@ entries:
         traitType: variant
         id: actions
         name: Actions
-        description: Alert.Actions, one or two small buttons that fix or explain it.
+        description: Alert.Actions, one or two Alert.Action buttons that fix or explain it, medium and in the alert's tone.
       - kind: boolean
         traitType: variant
         id: dismiss
@@ -104,6 +104,7 @@ entries:
               - { label: Title, example: tones }
               - { label: Description, example: parts }
               - { label: Actions, example: actions }
+              - { label: Actions in each tone, example: action-tones }
               - { label: Dismiss, example: actions }
           - label: Keyboard
             items:
@@ -120,15 +121,17 @@ entries:
           - term: root
             definition: "Alert.Root: 12px padding, 8px corners, a 1px border and a small shadow, in the tone's subtle fill and border."
           - term: icon
-            definition: "Alert.Icon: 16px, in a slot as tall as a line, so it lines up with the first line. The tone's normal text color."
+            definition: "Alert.Icon: 16px, in a slot as tall as a line, so it lines up with the first line. The tone's prominent text color, the title's."
           - term: title
-            definition: "Alert.Title: body medium, the tone's prominent text."
+            definition: "Alert.Title: body medium, the tone's prominent text, like the icon."
           - term: description
-            definition: "Alert.Description: body regular, the tone's normal text, 4px under the title."
+            definition: "Alert.Description: body regular, the tone's subtle text, the secondary one, 4px under the title."
           - term: actions
-            definition: "Alert.Actions: small Buttons, 8px apart. At the end in a row, 12px under the text in a column."
+            definition: "Alert.Actions: Alert.Action buttons, 8px apart. At the end in a row; in a column, 12px under the text and lined up with it."
+          - term: action
+            definition: "Alert.Action: a 32px button, button medium, 6px corners, in the tone's normal fill and border with its prominent text; neutral is the neutral solid button."
           - term: dismiss
-            definition: "Alert.Dismiss: a 24px ghost Icon button with an X, named Dismiss, at the end."
+            definition: "Alert.Dismiss: a 24px ghost Icon button with an X, named Dismiss, at the end of the title's line, in line with the icon, in both layouts."
       - kind: guidelines
         for: all
         title: How to use
@@ -158,14 +161,13 @@ entries:
               - to: alert#tone-is-state
             statement: "Set `tone` on Alert.Root from the state, and use `<Alert.Icon />` with no icon, so the icon says the same. Never color an alert with `className`."
           - level: should
-            statement: "Put buttons in Alert.Actions as `<Button size=\"sm\" variant=\"solid-neutral\">…</Button>`, or `link-neutral` for a quiet one. Pass `layout=\"column\"` when the description runs past a line."
+            statement: "Put buttons in Alert.Actions as `<Alert.Action>Upload receipts</Alert.Action>`, never a Button: they take the alert's tone. Pass `layout=\"column\"` when the description runs past a line."
           - level: should
             statement: "`<Alert.Dismiss />` hides the alert on its own; pass `onClick` to remember it was dismissed."
           - level: must
             statement: "When the alert appears after an action, give Alert.Root `role=\"alert\"` for warning or danger and `role=\"status\"` otherwise. Leave the role off for one that's there on load."
             tags: [accessibility]
     uses:
-      - to: button
       - to: icon-button
       - to: color.bg.warning.subtle.default
       - to: color.content.warning.normal.default

@@ -5,7 +5,7 @@
 // entries on how to use these components together.
 
 // ---- Components -------------------------------------------------------------------
-export { Alert, alertStyles, type AlertDismissProps, type AlertIconProps, type AlertRootProps } from "./components/alert";
+export { Alert, alertStyles, type AlertActionProps, type AlertDismissProps, type AlertIconProps, type AlertRootProps } from "./components/alert";
 export { Breadcrumbs, breadcrumbsStyles, type BreadcrumbsIconProps, type BreadcrumbsItemProps, type BreadcrumbsRootProps } from "./components/breadcrumbs";
 export { AppShell, appShellStyles, type AppShellPageProps, type AppShellRootProps } from "./components/app-shell";
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
