@@ -86,7 +86,7 @@ export const fieldStyles = tv({
       lg: {
         frame: [
           "h-10 has-data-[slot=field-icon]:ps-2.5 has-data-[slot=field-icon-right]:pe-2.5 has-data-[slot=field-kbd]:pe-2.5",
-          "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-1 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-1",
+          "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-2 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-2",
         ],
       },
       md: {
@@ -184,9 +184,9 @@ export const inputButtonStyles = tv({
     focusRing,
   ],
   variants: {
-    // A step shorter than the field, so it sits as far in from each edge as from the top.
+    // 24px in lg and md fields, 20px in sm; it sits as far in from the edge as from the top.
     size: {
-      lg: "h-8 px-2 typography-button-medium",
+      lg: "h-6 px-1.5 typography-button-small",
       md: "h-6 px-1.5 typography-button-small",
       sm: "h-5 rounded-xs px-1 typography-button-small",
     },

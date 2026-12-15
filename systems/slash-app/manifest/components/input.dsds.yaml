@@ -50,7 +50,7 @@ entries:
         traitType: variant
         id: button
         name: Button
-        description: Input.Field's `button` is an Input.Button at the right edge, always last, a step shorter than the field so it sits as far in from the edge as from the top, like copy or show. An Input.Button as the prefix, like a currency picker in a Menu.Trigger, sits close to the left edge the same way. Give an icon-only one an `aria-label`.
+        description: Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. An Input.Button as the prefix, like a currency picker in a Menu.Trigger, sits close to the left edge the same way. Give an icon-only one an `aria-label`.
       - kind: boolean
         traitType: variant
         id: icon

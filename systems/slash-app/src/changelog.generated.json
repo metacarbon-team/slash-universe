@@ -22,6 +22,13 @@
         "text": "Tooltips and the list check use the shared Tooltip and listIndicator; Checkbox, Button and Input name the components that now cover what they left out."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Input"
+        ],
+        "text": "Input.Button is 24px tall in a large field too, 8px from the edge."
+      },
+      {
         "bump": "minor",
         "names": [
           "Toast"
