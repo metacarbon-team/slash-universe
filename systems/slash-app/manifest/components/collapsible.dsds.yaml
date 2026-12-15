@@ -54,6 +54,26 @@ entries:
         id: disabled
         name: Disabled
         description: On Collapsible.Root. The trigger dims and doesn't open or close.
+      - kind: enum
+        traitType: variant
+        id: caret
+        name: Caret
+        description: On Collapsible.Trigger, which way the caret points while closed.
+        values:
+          - id: down
+            description: The default. Flips to point up while open.
+          - id: right
+            description: Turns a quarter to point down while open, like a tree or a list of sections.
+      - kind: enum
+        traitType: variant
+        id: caretPosition
+        name: Caret position
+        description: On Collapsible.Trigger, where the caret sits.
+        values:
+          - id: end
+            description: The default. Across from the label, at the trigger's end.
+          - id: start
+            description: Right before the label, 8px from it, for a section heading or a stack of collapsibles.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -67,6 +87,14 @@ entries:
             items:
               - { label: closed, example: default }
               - { label: open, example: variants }
+          - label: Caret
+            items:
+              - { label: down, example: default }
+              - { label: right, example: caret }
+          - label: Caret position
+            items:
+              - { label: end, example: default }
+              - { label: start, example: caret }
           - label: States
             items:
               - { label: Disabled, example: variants }
@@ -103,6 +131,9 @@ entries:
             statement: Start it open when the section has something to fix, like a field with an error.
           - level: should-not
             statement: Hide what people need to finish the task, like a required field.
+          - id: one-caret-style
+            level: should
+            statement: Keep the caret at the end, pointing down, in a form or a panel. Put it before the label, pointing right, for a section heading or a stack of sections. Use one style across a screen.
       - kind: guidelines
         for: agent
         title: React
@@ -111,6 +142,10 @@ entries:
             refines:
               - to: collapsible#label-says-what
             statement: "Write `<Collapsible.Root><Collapsible.Trigger>Spend controls</Collapsible.Trigger><Collapsible.Panel>…</Collapsible.Panel></Collapsible.Root>`. Don't add a caret or a button of your own; the trigger has both."
+          - level: should
+            refines:
+              - to: collapsible#one-caret-style
+            statement: "Set the caret on Collapsible.Trigger: `caret=\"right\" caretPosition=\"start\"` for a section heading. Leave both off in a form."
           - level: should
             statement: "Lay out the panel's content with its `className`, like `className=\"flex flex-col gap-4\"`. Pass `defaultOpen` on Collapsible.Root to start it open."
     uses:
