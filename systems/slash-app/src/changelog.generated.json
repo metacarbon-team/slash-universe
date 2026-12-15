@@ -45,6 +45,13 @@
       {
         "bump": "patch",
         "names": [
+          "Description list"
+        ],
+        "text": "Show more is a small ghost Button."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Button"
         ],
         "text": "Carries its variant as data-variant, so a Button group can draw a line between solid fills."

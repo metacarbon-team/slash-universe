@@ -148,7 +148,7 @@ entries:
           - term: section
             definition: "DescriptionList.Section: a group, its title in body semibold, prominent, 4px above its first item."
           - term: more
-            definition: "DescriptionList.More: the hidden items, then a body medium button in neutral normal with a caret that turns over, 12px under the list, under the values when they're at the end."
+            definition: "DescriptionList.More: the hidden items, then a small ghost neutral Button with a caret that turns over, 8px under the list, its text in line with the labels, or under the values when they're at the end."
           - term: slot
             definition: "DescriptionList.Slot: a row the full width, with the item's spacing and divider."
       - kind: guidelines
@@ -190,6 +190,7 @@ entries:
             statement: "Write `<DescriptionList.Section title=\"Card details\">` around its items, `<DescriptionList.More showLabel=\"Show 3 more\">` around the hidden ones, and `<DescriptionList.Slot>` around anything that takes a whole row."
     uses:
       - to: badge
+      - to: button
       - to: color.border.neutral.subtle.default
       - to: color.content.neutral.normal.default
       - to: color.content.neutral.prominent.default

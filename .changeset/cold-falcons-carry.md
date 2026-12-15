@@ -1,0 +1,5 @@
+---
+"@slash-universe/slash-app": patch
+---
+
+Description list: Show more is a small ghost Button.
