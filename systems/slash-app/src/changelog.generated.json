@@ -306,6 +306,13 @@
         "text": "Guides to adding a component, built from scratch to follow Slash's design, and a pattern made of the system's components."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Alert"
+        ],
+        "text": "The description is the tone's normal text, not its subtle text."
+      },
+      {
         "bump": "minor",
         "names": [
           "Avatar"

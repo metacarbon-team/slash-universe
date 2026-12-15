@@ -19,7 +19,7 @@ entries:
           Follows Slash's Info card in its UI kit, built from scratch. Drift: it's called Alert, as in Internal app; the
           parts place themselves on a grid, so the title and description need no wrapper; the title is body medium in
           the tone's prominent text, like the icon, where Slash's is body regular in the tone's subtle text, and the
-          description is the tone's subtle text; the icon lines up with the first line instead of centring on the whole
+          description is the tone's normal text; the icon lines up with the first line instead of centring on the whole
           card; Slash's link buttons in the tone's color are medium Alert.Action buttons in the tone, since Button has
           no warning, info or success variants; Alert.Dismiss is new, and hides the alert; the column layout, the default, puts the actions
           under the text instead of stacking the icon above it.
@@ -125,7 +125,7 @@ entries:
           - term: title
             definition: "Alert.Title: body medium, the tone's prominent text, like the icon."
           - term: description
-            definition: "Alert.Description: body regular, the tone's subtle text, the secondary one, 4px under the title."
+            definition: "Alert.Description: body regular, the tone's normal text, a step under the title's prominent, 4px under it."
           - term: actions
             definition: "Alert.Actions: Alert.Action buttons, 8px apart. In a column, 12px under the text and lined up with it; in a row, at the end, and under the dismiss button when there is one."
           - term: action
