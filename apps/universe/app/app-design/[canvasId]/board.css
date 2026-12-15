@@ -60,11 +60,16 @@
 .canvas-board .board-label-beside {
   transform-origin: center left;
 }
+/* The gap to the frame keeps its size on screen too. The layout leaves --label-gap in board units,
+   which the zoom grows and shrinks: each label moves by the difference, so it stays --label-gap from
+   its frame on screen at any zoom, and doesn't move at 100%. */
 .canvas-board .board-label-above {
   transform-origin: bottom left;
+  translate: 0 calc(var(--label-gap, 8px) * (1 - var(--label-scale, 1)));
 }
 .canvas-board .board-label-below {
   transform-origin: top left;
+  translate: 0 calc(var(--label-gap, 8px) * (var(--label-scale, 1) - 1));
 }
 .canvas-board .board-label-span {
   width: calc(100% / (var(--label-scale, 1) * var(--label-size, 1)));

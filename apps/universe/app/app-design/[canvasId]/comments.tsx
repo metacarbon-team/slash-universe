@@ -3,7 +3,7 @@
 // Comments on a canvas: the comment tool, the pins on frames, the thread and composer popups by
 // each pin, the Comments panel on the right and the floating toolbar that picks the tool.
 //
-// Pins sit inside each frame's node, as fractions of the 1280x800 page, so they move and zoom with
+// Pins sit inside each frame's node, as fractions of the 1440x900 page, so they move and zoom with
 // the board; they keep their size on screen as it zooms (--pin-scale, set by the board). A frame
 // takes pins while the comment tool is on: a layer over it takes the click instead of waking it.
 // Step frames always take pins; a Prototype only while it's asleep, showing its first step. While

@@ -25,7 +25,7 @@ import {
   MenuTrigger,
 } from "@slash-universe/internal-app";
 import type { FrameKey } from "@/lib/frame-keys";
-import { PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
+import { DEFAULT_WIDTH, PrototypeFrame, WIDTHS, type FrameMessage, type FrameSource, type FrameWidth } from "@/components/frames/prototype-frame";
 import { FRAME, HANDLE_TOP, SIZES, type ConnectorEdge, type PrototypeModel, type PrototypeNode, type SectionNode, type StepNode, type TopicNode, type WaitingNode } from "./board-layout";
 import { FrameComments } from "./comments";
 
@@ -36,7 +36,7 @@ export type Start = { flow: string; step?: string; at: number };
 
 /** A frame's width and theme, to test it at. */
 export type FrameView = { width: FrameWidth; dark: boolean };
-export const DEFAULT_VIEW: FrameView = { width: 1280, dark: false };
+export const DEFAULT_VIEW: FrameView = { width: DEFAULT_WIDTH, dark: false };
 
 export type BoardState = {
   source: FrameSource | null;
@@ -56,7 +56,7 @@ export type BoardState = {
   play: (prototype: PrototypeModel, from?: { flow: string; step: string }) => void;
   /** Plays a Prototype full screen, from its start or a step. The frame awake on the canvas sleeps. */
   present: (prototype: PrototypeModel, from?: { flow: string; step: string }) => void;
-  /** How each frame runs while it's awake, by node id: its width on the canvas, and its theme there and full screen, where the window is its width. Asleep, every frame is 1280 and light. */
+  /** How each frame runs while it's awake, by node id: its width on the canvas, and its theme there and full screen, where the window is its width. Asleep, every frame is 1440 and light. */
   views: Record<string, FrameView>;
   setView: (nodeId: string, view: Partial<FrameView>) => void;
   zoomTo: (nodeIds: string[]) => void;
@@ -310,7 +310,7 @@ export function PrototypePlayer({ prototype, from, onClose }: { prototype: Proto
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
   return (
-    <div className="board-label-above flex h-full items-end [--label-size:1.25]">
+    <div className="board-label-above flex h-full items-end [--label-gap:20px] [--label-size:1.25]">
       <div className="flex items-baseline gap-2 whitespace-nowrap">
         <h2 className="text-heading-16-semibold text-primary">{data.title}</h2>
         {data.note ? <p className="max-w-170 truncate text-label-14 text-tertiary">{data.note}</p> : null}
@@ -338,7 +338,7 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
     [onMessage, onStep, queue, id, prototype.frameKey, start.flow],
   );
 
-  // Its width and theme while it plays. Asleep, it's back at 1280 and light, like the step frames
+  // Its width and theme while it plays. Asleep, it's back at 1440 and light, like the step frames
   // beside it and the comments pinned to it; the choice waits for the next play.
   const view = board.views[id] ?? DEFAULT_VIEW;
 
@@ -381,7 +381,7 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
             title={`${prototype.title}, the prototype`}
             onMessage={handle}
             onWake={() => board.play(prototype)}
-            width={playing ? view.width : 1280}
+            width={playing ? view.width : DEFAULT_WIDTH}
             theme={playing && view.dark ? "dark" : "light"}
             cover={
               // A click on the cover around the buttons plays it on the canvas, as it always has.
@@ -391,11 +391,11 @@ export function PrototypeNodeView({ data, selected }: NodeProps<PrototypeNode>) 
         ) : null}
       </FrameSlot>
       {playing ? (
-        <CanvasFrameCaption live meta={here ? board.stepTitle(here.flow, here.step) : null} className="board-label-below board-label-span h-6 [--label-size:1.1]">
+        <CanvasFrameCaption live meta={here ? board.stepTitle(here.flow, here.step) : null} className="board-label-below board-label-span h-4 [--label-size:1.1]">
           Playing
         </CanvasFrameCaption>
       ) : (
-        <CanvasFrameCaption meta={`Live build · ${board.versionLabel}`} className="board-label-below board-label-span h-6" />
+        <CanvasFrameCaption meta={`Live build · ${board.versionLabel}`} className="board-label-below board-label-span h-4" />
       )}
     </CanvasFrame>
   );
@@ -420,7 +420,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
   const here = prototype ? board.current[prototype.frameKey] : undefined;
   const marked = Boolean(prototype && board.awake === prototype.nodeId && here?.flow === section.file && here.step === step.key);
   const [blocked, setBlocked] = useState(false);
-  // Awake, at its own width and theme; asleep, 1280 and light, where its comments were pinned.
+  // Awake, at its own width and theme; asleep, 1440 and light, where its comments were pinned.
   const view = board.views[id] ?? DEFAULT_VIEW;
 
   useEffect(() => {
@@ -440,7 +440,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
   );
 
   return (
-    <CanvasFrame className="group pointer-events-auto relative" style={{ width: FRAME.width, gap: SIZES.captionGap }}>
+    <CanvasFrame className="group pointer-events-auto relative" style={{ width: FRAME.width, gap: SIZES.captionGap, ["--label-gap" as string]: `${SIZES.captionGap}px` }}>
       {step.index > 0 ? (
         <span aria-hidden className="absolute top-0 flex items-center justify-center text-disabled" style={{ left: -SIZES.stepGap, width: SIZES.stepGap, height: FRAME.height }}>
           <svg width="12" height="8" viewBox="0 0 12 8" fill="none" className="stroke-current">
@@ -459,7 +459,7 @@ export function StepNodeView({ data, selected }: NodeProps<StepNode>) {
             title={`${section.title}, step ${step.index + 1}: ${step.title}`}
             onWake={() => board.wake(id)}
             onMessage={handle}
-            width={awake ? view.width : 1280}
+            width={awake ? view.width : DEFAULT_WIDTH}
             theme={awake && view.dark ? "dark" : "light"}
             cover={
               prototype ? (

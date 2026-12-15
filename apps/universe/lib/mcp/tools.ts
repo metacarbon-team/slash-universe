@@ -471,7 +471,7 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
   const shownAs = version.status === "draft" ? ("draft" as const) : version.number;
   const comment = (c: Comment) => ({ id: c.id, author: personRef(c.authorId, people), via: c.via, at: c.createdAt.toISOString(), body: c.body });
 
-  /** A frame's thread: where the frame is, or that it's gone, and where on its 1280x800 page the pin sits. */
+  /** A frame's thread: where the frame is, or that it's gone, and where on its 1440x900 page the pin sits. */
   const onFrame = (root: Comment, key: string) => {
     const presence = framePresence(model, frames, key);
     return {
@@ -481,7 +481,7 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
         ...(presence === "removed" ? { removed: true, note: "Not in this version: the thread shows in the comments list only." } : {}),
         ...(presence === "unknown" ? { note: "Its flow's steps haven't been reported yet; open the canvas to render it." } : {}),
       },
-      pin: root.x !== null && root.y !== null ? { x: root.x, y: root.y, px: [Math.round(root.x * 1280), Math.round(root.y * 800)] } : null,
+      pin: root.x !== null && root.y !== null ? { x: root.x, y: root.y, px: [Math.round(root.x * 1440), Math.round(root.y * 900)] } : null,
     };
   };
 

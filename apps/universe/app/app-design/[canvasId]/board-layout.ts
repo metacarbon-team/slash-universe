@@ -8,12 +8,12 @@ import type { FrameKey } from "@/lib/frame-keys";
 
 export { boardModel, type BoardModel, type Flows, type PrototypeModel, type SectionModel, type StepModel, type TopicModel } from "@/lib/board-model";
 
-/** A frame is a 1280 by 800 page drawn at a fifth of its size; zoom in to see it whole. */
+/** A frame is a 1440 by 900 page drawn at 256 wide; zoom in to see it whole. */
 export const FRAME = { width: 256, height: 160 };
 const CHIP = 24;
 const CHIP_GAP = 8;
 const CAPTION = 16;
-const CAPTION_GAP = 6;
+const CAPTION_GAP = 8;
 const CONTROLS = 24;
 const STEP_GAP = 32;
 const COLUMN_GAP = 80;

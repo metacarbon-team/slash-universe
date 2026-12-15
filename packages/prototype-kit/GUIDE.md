@@ -49,7 +49,7 @@ export default function List() {
 
 - The default export is the screen; it gets `params` (from `:id`) as a prop, or call `useParams()`.
 - Shared layout, like the app's sidebar, goes in a block that each screen wraps itself in.
-- The frame is a 1280 by 800 window. Fill it: the app's shell, not a centered card.
+- The frame is a 1440 by 900 window by default; reviewers can switch it to 1280 or 1920 wide. Fill it: the app's shell, not a centered card.
 - Follow the Slash app system's rules (ds_get_entry with id slash-app): only its tokens, `typography-*` for text, variants as props, `className` for layout.
 - The frame loads images only from `data:` and `blob:` URLs. For a photo or a logo, use an Avatar's initials or an Entity icon, or a small inline SVG as a `data:image/svg+xml,…` URL; never a person's real photo.
 

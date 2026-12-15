@@ -24,7 +24,10 @@ export type FrameWidth = (typeof WIDTHS)[number];
 /** The window at a width, always 8 by 5, so the frame on the board keeps its size. */
 export const viewportAt = (width: FrameWidth) => ({ width, height: (width * 5) / 8 });
 
-export const VIEWPORT = viewportAt(1280);
+/** The width a frame runs at unless set: a desktop window, what Slash is designed at. */
+export const DEFAULT_WIDTH: FrameWidth = 1440;
+
+export const VIEWPORT = viewportAt(DEFAULT_WIDTH);
 
 export type FrameSource = FrameLinks & { css: string; files: string[]; revision: string };
 
@@ -121,7 +124,7 @@ export type PrototypeFrameProps = {
   cover?: ReactNode;
   onWake?: () => void;
   /**
-   * The window's width, 1280 unless set, scaled to fit the box at 8 by 5. "fill": the window is the
+   * The window's width, 1440 unless set, scaled to fit the box at 8 by 5. "fill": the window is the
    * box, at its real size, like a browser's; full screen uses it. It changes in place.
    */
   width?: FrameWidth | "fill";
@@ -131,7 +134,7 @@ export type PrototypeFrameProps = {
   className?: string;
 };
 
-export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = 1280, theme = "light", className }: PrototypeFrameProps) {
+export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, theme = "light", className }: PrototypeFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });

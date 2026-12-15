@@ -3,7 +3,7 @@
 // with its activity row, which keeps the record before and after it.
 //
 // A thread is its first comment, which holds the pin, and the replies under it (parent_id). A pin
-// sits on a frame (frame_key, x and y as fractions of the 1280x800 page) or on the board itself, for
+// sits on a frame (frame_key, x and y as fractions of the 1440x900 page) or on the board itself, for
 // a comment about the whole piece of work (no frame_key, x and y in board units). Every comment of a
 // thread has the thread's version_id, and only the first holds resolved_at. Threads keep their
 // version:

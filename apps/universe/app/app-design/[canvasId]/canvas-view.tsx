@@ -104,7 +104,7 @@ export type ThreadView = CommentView & {
   number: number;
   /** The frame it's pinned to; null for a thread on the board, about the whole piece of work. */
   frameKey: FrameKey | null;
-  /** The pin: on a frame, fractions of the 1280x800 page; on the board, board units. */
+  /** The pin: on a frame, fractions of the 1440x900 page; on the board, board units. */
   x: number;
   y: number;
   /** The version it's on: on the draft, open threads from the published versions show too. */
