@@ -10612,7 +10612,7 @@
     },
     {
       "path": "manifest/components/page-header.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: page-header\n    name: Page header\n    description: The top of a page card. The bar holds the title, with Slash's icon box, and the page's actions; the page's tabs go under it. What sums up and filters a list isn't the page's; it's a Table toolbar, over its table.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the page header bar, page title and tab counts of Slash's screens, like the Action Center and\n          Payments, built from scratch. Drift: one component with a part per row, where Slash spreads them over\n          several; each row knows what follows it, so the bar tucks in over tabs and the header ends on one line, where\n          Slash sets each screen's padding by hand; the title is an h1 with the icon box, not a one-item breadcrumb; the\n          tabs row's sides are 16px, so a tab's label lines up with the title, where Slash's are 24px and the labels sit\n          8px in. Slash builds the aggregations and filters into the same sticky header; here they're a Table toolbar,\n          the table's own, so a page with two tables has one over each. A sticky header isn't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/page-header.tsx\n    imports:\n      - platform: react\n        code: import { PageHeader } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: The page's icon on Slash's 24px tile, before the title. The same icon its sidebar item has.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: PageHeader.Actions at the end of the bar, the main one last.\n      - kind: boolean\n        traitType: variant\n        id: tabs\n        name: Tabs\n        description: PageHeader.Tabs, a row for a Tabs.List, with counts as Counters.\n      - kind: boolean\n        traitType: variant\n        id: breadcrumbs\n        name: Breadcrumbs\n        description: Breadcrumbs in the bar in place of the title, for a page under another.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Bar\n            items:\n              - { label: Icon, example: title }\n              - { label: Actions, example: title }\n              - { label: Breadcrumbs, example: breadcrumbs }\n          - label: Rows\n            items:\n              - { label: Tabs, example: default }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves through the actions, then the tabs\", example: default }\n              - { label: Arrow keys move between tabs, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"PageHeader.Root: a header on the surface, its rows in a column.\"\n          - term: bar\n            definition: \"PageHeader.Bar: 24px sides and 16px top and bottom, a rule under it. Over tabs, no space under it and no rule.\"\n          - term: title\n            definition: \"PageHeader.Title: the page's h1, title medium in neutral prominent, 6px after its icon box.\"\n          - term: icon box\n            definition: \"A 24px tile with 6px corners in neutral prominent hover, a 16px icon in neutral prominent.\"\n          - term: actions\n            definition: \"PageHeader.Actions: at the end of the bar, 8px apart.\"\n          - term: tabs\n            definition: \"PageHeader.Tabs: 16px sides, a rule under it. A medium Tabs.List inside, 48px tall.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-header\n            level: must\n            statement: Give every page one page header, at the top of its page card.\n          - level: should\n            statement: Name the page as its sidebar item does, with the same icon.\n          - level: should\n            statement: Put the page's actions in the bar, the main one last, and no more than two or three.\n          - level: should\n            statement: Use tabs for views of the same list, like Action required, Pending and Completed, with counts in accent where something needs attention.\n          - level: should\n            statement: Put a list's aggregations, search and filters in a Table toolbar over it, not in the page header.\n          - level: should-not\n            statement: Stack a second bar of actions under the header. Row actions go in the table.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#one-header\n            statement: \"Make `<PageHeader.Root>` the first child of `<AppShell.Page>`, with `PageHeader.Bar` and then, if the page has them, `PageHeader.Tabs`.\"\n          - level: must\n            statement: \"Write the bar as `<PageHeader.Bar><PageHeader.Title icon={Tray}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Bar>`. Pass the icon by its component.\"\n          - level: should\n            statement: \"Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is `<Counter color=\\\"accent\\\">3</Counter>` after the label, neutral when nothing needs attention.\"\n          - level: should\n            statement: \"Put Breadcrumbs in the bar in place of the title; don't set padding or rules on it.\"\n    uses:\n      - to: tabs\n      - to: badge\n      - to: button\n      - to: breadcrumbs\n      - to: typography.title.medium\n      - to: color.bg.surface.neutral\n      - to: color.border.neutral.normal.default\n    alternatives:\n      - to: table-toolbar\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: page-header\n    name: Page header\n    description: The top of a page card. The bar holds the title, with Slash's icon box, and the page's actions; the page's tabs go under it. What sums up and filters a list isn't the page's; it's a Table toolbar, over its table.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the page header bar, page title and tab counts of Slash's screens, like the Action Center and\n          Payments, built from scratch. Drift: one component with a part per row, where Slash spreads them over\n          several; each row knows what follows it, so the bar tucks in over tabs and the header ends on one line, where\n          Slash sets each screen's padding by hand; the title is an h1 with the icon box, not a one-item breadcrumb; the\n          tabs row's sides are 16px, so a tab's label lines up with the title, where Slash's are 24px and the labels sit\n          8px in. Slash builds the aggregations and filters into the same sticky header; here they're a Table toolbar,\n          the table's own, so a page with two tables has one over each. A sticky header isn't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/page-header.tsx\n    imports:\n      - platform: react\n        code: import { PageHeader } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: The page's icon on Slash's 24px tile, before the title. The same icon its sidebar item has.\n      - kind: boolean\n        traitType: variant\n        id: actions\n        name: Actions\n        description: PageHeader.Actions at the end of the bar, the main one last.\n      - kind: boolean\n        traitType: variant\n        id: tabs\n        name: Tabs\n        description: PageHeader.Tabs, a row for a Tabs.List, with counts on its tabs.\n      - kind: boolean\n        traitType: variant\n        id: breadcrumbs\n        name: Breadcrumbs\n        description: Breadcrumbs in the bar in place of the title, for a page under another.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Bar\n            items:\n              - { label: Icon, example: title }\n              - { label: Actions, example: title }\n              - { label: Breadcrumbs, example: breadcrumbs }\n          - label: Rows\n            items:\n              - { label: Tabs, example: default }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves through the actions, then the tabs\", example: default }\n              - { label: Arrow keys move between tabs, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"PageHeader.Root: a header on the surface, its rows in a column.\"\n          - term: bar\n            definition: \"PageHeader.Bar: 24px sides and 16px top and bottom, a rule under it. Over tabs, no space under it and no rule.\"\n          - term: title\n            definition: \"PageHeader.Title: the page's h1, title medium in neutral prominent, 6px after its icon box.\"\n          - term: icon box\n            definition: \"A 24px tile with 6px corners in neutral prominent hover, a 16px icon in neutral prominent.\"\n          - term: actions\n            definition: \"PageHeader.Actions: at the end of the bar, 8px apart.\"\n          - term: tabs\n            definition: \"PageHeader.Tabs: 16px sides, a rule under it. A medium Tabs.List inside, 48px tall.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-header\n            level: must\n            statement: Give every page one page header, at the top of its page card.\n          - level: should\n            statement: Name the page as its sidebar item does, with the same icon.\n          - level: should\n            statement: Put the page's actions in the bar, the main one last, and no more than two or three.\n          - level: should\n            statement: Use tabs for views of the same list, like Action required, Pending and Completed, with counts in accent where something needs attention.\n          - level: should\n            statement: Put a list's aggregations, search and filters in a Table toolbar over it, not in the page header.\n          - level: should-not\n            statement: Stack a second bar of actions under the header. Row actions go in the table.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: page-header#one-header\n            statement: \"Make `<PageHeader.Root>` the first child of `<AppShell.Page>`, with `PageHeader.Bar` and then, if the page has them, `PageHeader.Tabs`.\"\n          - level: must\n            statement: \"Write the bar as `<PageHeader.Bar><PageHeader.Title icon={Tray}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Bar>`. Pass the icon by its component.\"\n          - level: should\n            statement: \"Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is Tabs.Tab's `counter={3}`, neutral by default, `counterColor=\\\"accent\\\"` when it needs attention.\"\n          - level: should\n            statement: \"Put Breadcrumbs in the bar in place of the title; don't set padding or rules on it.\"\n    uses:\n      - to: tabs\n      - to: badge\n      - to: button\n      - to: breadcrumbs\n      - to: typography.title.medium\n      - to: color.bg.surface.neutral\n      - to: color.border.neutral.normal.default\n    alternatives:\n      - to: table-toolbar\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -10670,7 +10670,7 @@
                 "traitType": "variant",
                 "id": "tabs",
                 "name": "Tabs",
-                "description": "PageHeader.Tabs, a row for a Tabs.List, with counts as Counters."
+                "description": "PageHeader.Tabs, a row for a Tabs.List, with counts on its tabs."
               },
               {
                 "kind": "boolean",
@@ -10820,7 +10820,7 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is `<Counter color=\"accent\">3</Counter>` after the label, neutral when nothing needs attention."
+                    "statement": "Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is Tabs.Tab's `counter={3}`, neutral by default, `counterColor=\"accent\"` when it needs attention."
                   },
                   {
                     "level": "should",
@@ -12392,6 +12392,250 @@
               },
               {
                 "to": "checkbox"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "manifest/components/scroll-area.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: scroll-area\n    name: Scroll area\n    description: A box of fixed size whose content scrolls, vertically, horizontally or both, with thin scrollbars over the content. Optional faders soften the edges where there's more to scroll.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: display\n      aliases: [Scroll view]\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Slash's screens scroll with the browser's own scrollbars and have no scroll area component. Built from\n          scratch on Base UI's ScrollArea, in Slash's neutral border colors. Drift: the overlay scrollbars, which\n          show while hovered or scrolling, and the faders are ours.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/scroll-area.tsx\n    imports:\n      - platform: react\n        code: import { ScrollArea } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: orientation\n        name: Orientation\n        description: Which way it scrolls.\n        values:\n          - id: vertical\n            description: The default. Content holds to the box's width and scrolls down, like a long list.\n          - id: horizontal\n            description: Content runs as wide as it is and scrolls sideways, like a row of chips.\n          - id: both\n            description: Both ways, like a wide table in a short box; the scrollbars meet in a corner.\n      - kind: boolean\n        traitType: variant\n        id: fade\n        name: Fade\n        description: \"`fade`: each edge fades out over up to 24px where there's more to scroll, and turns sharp once scrolled to that end.\"\n      - kind: boolean\n        traitType: variant\n        id: scrollbar\n        name: No scrollbar\n        description: \"`scrollbar={false}`: no scrollbar and no gutter, nothing shows; it still scrolls by wheel, touch and keys. For a row of chips where the faders say there's more.\"\n      - kind: boolean\n        traitType: state\n        id: scrolling\n        name: Hovered or scrolling\n        description: The scrollbars fade in while the pointer is over the area or it scrolls, and out after.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring inside the edge, when the area takes focus to scroll with the keys.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Orientation\n            items:\n              - { label: vertical, example: default }\n              - { label: horizontal, example: horizontal }\n              - { label: both, example: both }\n          - label: Options\n            items:\n              - { label: Fade, example: fade }\n              - { label: No scrollbar, example: no-scrollbar }\n          - label: States\n            items:\n              - { label: Hovered or scrolling, example: default }\n              - { label: Keyboard focus, example: default }\n          - label: Keyboard\n            items:\n              - { label: Tab to the area, example: default }\n              - { label: \"Arrows, Page Up and Down, Home and End scroll it\", example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: viewport\n            definition: The box that scrolls, as big as the className makes it, with the content inside. It keeps the parent's corners.\n          - term: scrollbar\n            definition: 10px, over the content at its edge, with 2px around the thumb. Hidden until the area is hovered or scrolls.\n          - term: thumb\n            definition: A round 6px bar in the neutral bold border color, bolder on hover.\n          - term: faders\n            definition: A mask that fades each edge over up to 24px, only on the sides with more to scroll.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: fixed-box\n            level: should\n            statement: Use a scroll area when a part of the page has a fixed size and more content than fits, like a list in a popover or a row of filters. Let the page itself scroll everything else.\n          - level: should\n            statement: Turn on fade where the cut-off edge could read as the end, like a row of chips or a list without a border.\n          - level: should-not\n            statement: Nest scroll areas that scroll the same way.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: scroll-area#fixed-box\n            statement: \"Write `<ScrollArea className=\\\"h-60\\\">…</ScrollArea>`, its size in className, or `<ScrollArea orientation=\\\"horizontal\\\" fade contentClassName=\\\"flex gap-2\\\">` for a row; lay out the content with `contentClassName`.\"\n          - level: must-not\n            statement: \"Scroll a box with `overflow-auto` on a div. Use ScrollArea, so the scrollbars look the same everywhere.\"\n    uses:\n      - to: color.border.neutral.bold.default\n      - to: color.border.neutral.bolder.default\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Slash app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "scroll-area",
+            "name": "Scroll area",
+            "description": "A box of fixed size whose content scrolls, vertically, horizontally or both, with thin scrollbars over the content. Optional faders soften the edges where there's more to scroll.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "1.1.0",
+              "group": "display",
+              "aliases": [
+                "Scroll view"
+              ],
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "reconstructed",
+                "author": "generated",
+                "note": "Slash's screens scroll with the browser's own scrollbars and have no scroll area component. Built from scratch on Base UI's ScrollArea, in Slash's neutral border colors. Drift: the overlay scrollbars, which show while hovered or scrolling, and the faders are ours."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/scroll-area.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { ScrollArea } from \"@slash-universe/slash-app\";",
+                "package": "@slash-universe/slash-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "orientation",
+                "name": "Orientation",
+                "description": "Which way it scrolls.",
+                "values": [
+                  {
+                    "id": "vertical",
+                    "description": "The default. Content holds to the box's width and scrolls down, like a long list."
+                  },
+                  {
+                    "id": "horizontal",
+                    "description": "Content runs as wide as it is and scrolls sideways, like a row of chips."
+                  },
+                  {
+                    "id": "both",
+                    "description": "Both ways, like a wide table in a short box; the scrollbars meet in a corner."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "fade",
+                "name": "Fade",
+                "description": "`fade`: each edge fades out over up to 24px where there's more to scroll, and turns sharp once scrolled to that end."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "scrollbar",
+                "name": "No scrollbar",
+                "description": "`scrollbar={false}`: no scrollbar and no gutter, nothing shows; it still scrolls by wheel, touch and keys. For a row of chips where the faders say there's more."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "scrolling",
+                "name": "Hovered or scrolling",
+                "description": "The scrollbars fade in while the pointer is over the area or it scrolls, and out after."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "state",
+                "id": "focus",
+                "name": "Keyboard focus",
+                "description": "The gold ring inside the edge, when the area takes focus to scroll with the keys."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "items": [
+                  {
+                    "label": "Orientation",
+                    "items": [
+                      {
+                        "label": "vertical",
+                        "example": "default"
+                      },
+                      {
+                        "label": "horizontal",
+                        "example": "horizontal"
+                      },
+                      {
+                        "label": "both",
+                        "example": "both"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Options",
+                    "items": [
+                      {
+                        "label": "Fade",
+                        "example": "fade"
+                      },
+                      {
+                        "label": "No scrollbar",
+                        "example": "no-scrollbar"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "States",
+                    "items": [
+                      {
+                        "label": "Hovered or scrolling",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Keyboard focus",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab to the area",
+                        "example": "default"
+                      },
+                      {
+                        "label": "Arrows, Page Up and Down, Home and End scroll it",
+                        "example": "default"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "viewport",
+                    "definition": "The box that scrolls, as big as the className makes it, with the content inside. It keeps the parent's corners."
+                  },
+                  {
+                    "term": "scrollbar",
+                    "definition": "10px, over the content at its edge, with 2px around the thumb. Hidden until the area is hovered or scrolls."
+                  },
+                  {
+                    "term": "thumb",
+                    "definition": "A round 6px bar in the neutral bold border color, bolder on hover."
+                  },
+                  {
+                    "term": "faders",
+                    "definition": "A mask that fades each edge over up to 24px, only on the sides with more to scroll."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "fixed-box",
+                    "level": "should",
+                    "statement": "Use a scroll area when a part of the page has a fixed size and more content than fits, like a list in a popover or a row of filters. Let the page itself scroll everything else."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Turn on fade where the cut-off edge could read as the end, like a row of chips or a list without a border."
+                  },
+                  {
+                    "level": "should-not",
+                    "statement": "Nest scroll areas that scroll the same way."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "scroll-area#fixed-box"
+                      }
+                    ],
+                    "statement": "Write `<ScrollArea className=\"h-60\">…</ScrollArea>`, its size in className, or `<ScrollArea orientation=\"horizontal\" fade contentClassName=\"flex gap-2\">` for a row; lay out the content with `contentClassName`."
+                  },
+                  {
+                    "level": "must-not",
+                    "statement": "Scroll a box with `overflow-auto` on a div. Use ScrollArea, so the scrollbars look the same everywhere."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "color.border.neutral.bold.default"
+              },
+              {
+                "to": "color.border.neutral.bolder.default"
               }
             ]
           }
@@ -15492,7 +15736,7 @@
     },
     {
       "path": "manifest/components/tabs.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: tabs\n    name: Tabs\n    description: Views of the same thing, each in its own panel, under a row of tabs with an underline that slides to the current one, like Action required, Pending and Completed.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's tabs in its UI kit (Dash Web Components, TabItem and Tabs), built from scratch on Base UI.\n          Drift: the vertical orientation is ours, with the line on the left; no transparent tone yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tabs.tsx\n    imports:\n      - platform: react\n        code: import { Tabs } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: How the row looks.\n        values:\n          - id: underline\n            description: The default. A row of tabs with an underline on the current one, for a page's or a panel's views.\n          - id: segmented\n            description: SegmentedControl's look, a 40px track the tabs share evenly with the current one raised, for the sections of a form in a dialog. Size and spacing don't apply.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A Phosphor icon before a tab's label, with `icon`.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The tab's height.\n        values:\n          - id: md\n            description: 48px. The default, under a page header.\n          - id: sm\n            description: 36px. Inside a drawer or a card.\n          - id: content\n            description: As tall as what's in it.\n      - kind: enum\n        traitType: variant\n        id: indicator\n        name: Indicator\n        description: The selected tab's underline.\n        values:\n          - id: default\n            description: 2px, neutral bolder.\n          - id: bold\n            description: The darkest neutral.\n      - kind: enum\n        traitType: variant\n        id: spacing\n        name: Spacing\n        description: Room around each label.\n        values:\n          - id: default\n            description: 4px around the label, where the hover fill shows, and 8px between tabs.\n          - id: compact\n            description: No side padding, so the label lines up with what's above it, and 16px between tabs.\n      - kind: enum\n        traitType: variant\n        id: orientation\n        name: Orientation\n        description: Which way the tabs run.\n        values:\n          - id: horizontal\n            description: The default. A row with the underline under the current tab.\n          - id: vertical\n            description: A column beside its panel, 36px tabs, the line on the left of the current one.\n      - kind: boolean\n        traitType: variant\n        id: divider\n        name: Divider\n        description: A hairline under the row, or beside a vertical column, that the current tab's line covers. PageHeader.Tabs draws its own.\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: A tab's color, with Tabs.Tab's `color`.\n        values:\n          - id: neutral\n            description: The default. Subtle labels, the current one in neutral normal.\n          - id: danger\n            description: For things that failed, like Declined. Danger labels, a danger hover fill, and a danger underline when current.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: A Counter after the label, accent when the items need attention.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A neutral fill behind the label, 4px around it with 4px corners, and a darker label.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Current\n        description: The label in neutral normal active, with the 2px line under it.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled label color, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variant\n            items:\n              - { label: underline }\n              - { label: segmented, example: segmented }\n          - label: Sizes\n            items:\n              - { label: sm, example: sizes }\n              - { label: md, example: default }\n              - { label: content }\n          - label: Orientation\n            items:\n              - { label: horizontal, example: default }\n              - { label: vertical, example: vertical }\n          - label: Color\n            items:\n              - { label: neutral, example: default }\n              - { label: danger, example: tones }\n          - label: Indicator\n            items:\n              - { label: default }\n              - { label: bold }\n          - label: Spacing\n            items:\n              - { label: default }\n              - { label: compact }\n          - label: Options\n            items:\n              - { label: Count, example: default }\n              - { label: Divider, example: default }\n              - { label: Icon, example: segmented }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Current }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Left and right arrows move }\n              - { label: Up and down arrows move in a vertical column }\n              - { label: Home and End }\n              - { label: Tab leaves the row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Tabs.Root: the value, and the size, indicator and spacing its parts share.\"\n          - term: list\n            definition: \"Tabs.List: the row, and the 2px underline under the current tab.\"\n          - term: tab\n            definition: \"Tabs.Tab: body medium, subtle until current, then prominent.\"\n          - term: count\n            definition: Optional. A Counter after the label.\n          - term: panel\n            definition: \"Tabs.Panel: the view for one tab.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: views-not-filters\n            level: should\n            statement: Use tabs for views of the same thing, like requests by state. Use filters to narrow a view.\n          - level: should\n            statement: Name tabs in a word or two, and show a count when it helps people decide where to go.\n          - level: should\n            statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: tabs#views-not-filters\n            statement: \"Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value.\"\n          - level: should\n            statement: \"For page tabs, give Tabs.Root `className=\\\"px-6 border-b border-neutral-normal-default\\\"`.\"\n    uses:\n      - to: badge\n      - to: typography.body.medium\n      - to: color.content.neutral.subtle.default\n      - to: color.bg.neutral.bold.active\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: tabs\n    name: Tabs\n    description: Views of the same thing, each in its own panel, under a row of tabs with an underline that slides to the current one, like Action required, Pending and Completed.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's tabs in its UI kit (Dash Web Components, TabItem and Tabs), built from scratch on Base UI.\n          Drift: the vertical orientation is ours, tabs like ghost buttons with the current one filled; no transparent tone yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/tabs.tsx\n    imports:\n      - platform: react\n        code: import { Tabs } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: A Phosphor icon before a tab's label, with `icon`.\n      - kind: enum\n        traitType: variant\n        id: orientation\n        name: Orientation\n        description: Which way the tabs run.\n        values:\n          - id: horizontal\n            description: The default. A row with the underline under the current tab.\n          - id: vertical\n            description: \"A column beside its panel, of filled tabs laid out like a 32px ghost button: 8px at the sides, 4px between icon and label. The fill hugs the content; hovering anywhere on the row fills it. No rail or line; the current one takes a neutral fill and prominent text, and a count right after the label.\"\n      - kind: boolean\n        traitType: variant\n        id: divider\n        name: Divider\n        description: \"A hairline under the row, with the 2px underline on the current tab. Without it, a horizontal row is filled: 32px tabs like ghost buttons, the current one with a neutral fill and prominent text, for tabs inside a popover, a card or a drawer. PageHeader.Tabs draws its own divider and keeps the underline.\"\n      - kind: enum\n        traitType: variant\n        id: color\n        name: Color\n        description: A tab's color, with Tabs.Tab's `color`.\n        values:\n          - id: neutral\n            description: The default. Subtle labels, the current one in neutral normal.\n          - id: danger\n            description: For things that failed, like Declined. Danger labels, a danger hover fill; when current, a bright red label and underline.\n      - kind: boolean\n        traitType: variant\n        id: count\n        name: Count\n        description: \"Tabs.Tab's `counter`, a count after the label as a Counter. Its color is `counterColor`: neutral by default, accent when the items need attention, danger for failures.\"\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A neutral fill behind the label, 8px at its sides and 4px above and below with 4px corners, and a darker label. Filled tabs fill the whole tab.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Current\n        description: The label in neutral normal active with the 2px line under it; filled tabs take a neutral fill and prominent text.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled label color, no hover.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Look\n            items:\n              - { label: \"underline, with a divider\", example: default }\n              - { label: \"filled, without a divider\", example: filled }\n          - label: Orientation\n            items:\n              - { label: horizontal, example: default }\n              - { label: vertical, example: vertical }\n          - label: Color\n            items:\n              - { label: neutral, example: default }\n              - { label: danger, example: tones }\n          - label: Options\n            items:\n              - { label: Count, example: counts }\n              - { label: Divider, example: default }\n              - { label: Icon, example: default }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Current }\n              - { label: Keyboard focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Left and right arrows move }\n              - { label: Up and down arrows move in a vertical column }\n              - { label: Home and End }\n              - { label: Tab leaves the row }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Tabs.Root: the value, the orientation and the divider its parts share. Underline tabs are 48px; filled tabs, vertical ones included, are 32px, as tall as a button.\"\n          - term: list\n            definition: \"Tabs.List: the row, and the 2px underline under the current tab.\"\n          - term: tab\n            definition: \"Tabs.Tab: body medium, subtle until current, then prominent.\"\n          - term: count\n            definition: \"Optional. counter and counterColor: a Counter after the label, neutral by default.\"\n          - term: panel\n            definition: \"Tabs.Panel: the view for one tab.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: views-not-filters\n            level: should\n            statement: Use tabs for views of the same thing, like requests by state. Use filters to narrow a view.\n          - id: sections-segmented\n            level: should\n            statement: Use a full-width SegmentedControl for the sections of a form in a dialog, not tabs.\n          - level: should\n            statement: Give each tab an icon and a label of a word or two. That's the default.\n          - id: counts-where-they-matter\n            level: should\n            statement: Add a count only where it matters, like items waiting in accounting. Keep counters neutral; accent is for the rare count that needs attention.\n          - level: should\n            statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: tabs#views-not-filters\n            statement: \"Write `<Tabs.Root value onValueChange>` with `<Tabs.List>` of `<Tabs.Tab value>` and a `<Tabs.Panel value>` each; or leave out the panels and switch the content yourself from the value.\"\n          - level: should\n            statement: \"For page tabs, give Tabs.Root `className=\\\"px-6 border-b border-neutral-normal-default\\\"`.\"\n    uses:\n      - to: badge\n      - to: typography.body.medium\n      - to: color.content.neutral.subtle.default\n      - to: color.bg.neutral.bold.active\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -15514,7 +15758,7 @@
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows Slash's tabs in its UI kit (Dash Web Components, TabItem and Tabs), built from scratch on Base UI. Drift: the vertical orientation is ours, with the line on the left; no transparent tone yet."
+                "note": "Follows Slash's tabs in its UI kit (Dash Web Components, TabItem and Tabs), built from scratch on Base UI. Drift: the vertical orientation is ours, tabs like ghost buttons with the current one filled; no transparent tone yet."
               }
             },
             "sourceFiles": [
@@ -15532,83 +15776,11 @@
             ],
             "traits": [
               {
-                "kind": "enum",
-                "traitType": "variant",
-                "id": "variant",
-                "name": "Variant",
-                "description": "How the row looks.",
-                "values": [
-                  {
-                    "id": "underline",
-                    "description": "The default. A row of tabs with an underline on the current one, for a page's or a panel's views."
-                  },
-                  {
-                    "id": "segmented",
-                    "description": "SegmentedControl's look, a 40px track the tabs share evenly with the current one raised, for the sections of a form in a dialog. Size and spacing don't apply."
-                  }
-                ]
-              },
-              {
                 "kind": "boolean",
                 "traitType": "variant",
                 "id": "icon",
                 "name": "Icon",
                 "description": "A Phosphor icon before a tab's label, with `icon`."
-              },
-              {
-                "kind": "enum",
-                "traitType": "variant",
-                "id": "size",
-                "name": "Size",
-                "description": "The tab's height.",
-                "values": [
-                  {
-                    "id": "md",
-                    "description": "48px. The default, under a page header."
-                  },
-                  {
-                    "id": "sm",
-                    "description": "36px. Inside a drawer or a card."
-                  },
-                  {
-                    "id": "content",
-                    "description": "As tall as what's in it."
-                  }
-                ]
-              },
-              {
-                "kind": "enum",
-                "traitType": "variant",
-                "id": "indicator",
-                "name": "Indicator",
-                "description": "The selected tab's underline.",
-                "values": [
-                  {
-                    "id": "default",
-                    "description": "2px, neutral bolder."
-                  },
-                  {
-                    "id": "bold",
-                    "description": "The darkest neutral."
-                  }
-                ]
-              },
-              {
-                "kind": "enum",
-                "traitType": "variant",
-                "id": "spacing",
-                "name": "Spacing",
-                "description": "Room around each label.",
-                "values": [
-                  {
-                    "id": "default",
-                    "description": "4px around the label, where the hover fill shows, and 8px between tabs."
-                  },
-                  {
-                    "id": "compact",
-                    "description": "No side padding, so the label lines up with what's above it, and 16px between tabs."
-                  }
-                ]
               },
               {
                 "kind": "enum",
@@ -15623,7 +15795,7 @@
                   },
                   {
                     "id": "vertical",
-                    "description": "A column beside its panel, 36px tabs, the line on the left of the current one."
+                    "description": "A column beside its panel, of filled tabs laid out like a 32px ghost button: 8px at the sides, 4px between icon and label. The fill hugs the content; hovering anywhere on the row fills it. No rail or line; the current one takes a neutral fill and prominent text, and a count right after the label."
                   }
                 ]
               },
@@ -15632,7 +15804,7 @@
                 "traitType": "variant",
                 "id": "divider",
                 "name": "Divider",
-                "description": "A hairline under the row, or beside a vertical column, that the current tab's line covers. PageHeader.Tabs draws its own."
+                "description": "A hairline under the row, with the 2px underline on the current tab. Without it, a horizontal row is filled: 32px tabs like ghost buttons, the current one with a neutral fill and prominent text, for tabs inside a popover, a card or a drawer. PageHeader.Tabs draws its own divider and keeps the underline."
               },
               {
                 "kind": "enum",
@@ -15647,7 +15819,7 @@
                   },
                   {
                     "id": "danger",
-                    "description": "For things that failed, like Declined. Danger labels, a danger hover fill, and a danger underline when current."
+                    "description": "For things that failed, like Declined. Danger labels, a danger hover fill; when current, a bright red label and underline."
                   }
                 ]
               },
@@ -15656,21 +15828,21 @@
                 "traitType": "variant",
                 "id": "count",
                 "name": "Count",
-                "description": "A Counter after the label, accent when the items need attention."
+                "description": "Tabs.Tab's `counter`, a count after the label as a Counter. Its color is `counterColor`: neutral by default, accent when the items need attention, danger for failures."
               },
               {
                 "kind": "boolean",
                 "traitType": "state",
                 "id": "hover",
                 "name": "Hover",
-                "description": "A neutral fill behind the label, 4px around it with 4px corners, and a darker label."
+                "description": "A neutral fill behind the label, 8px at its sides and 4px above and below with 4px corners, and a darker label. Filled tabs fill the whole tab."
               },
               {
                 "kind": "boolean",
                 "traitType": "state",
                 "id": "active",
                 "name": "Current",
-                "description": "The label in neutral normal active, with the 2px line under it."
+                "description": "The label in neutral normal active with the 2px line under it; filled tabs take a neutral fill and prominent text."
               },
               {
                 "kind": "boolean",
@@ -15694,30 +15866,15 @@
                 "title": "Spec tree",
                 "items": [
                   {
-                    "label": "Variant",
+                    "label": "Look",
                     "items": [
                       {
-                        "label": "underline"
-                      },
-                      {
-                        "label": "segmented",
-                        "example": "segmented"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "Sizes",
-                    "items": [
-                      {
-                        "label": "sm",
-                        "example": "sizes"
-                      },
-                      {
-                        "label": "md",
+                        "label": "underline, with a divider",
                         "example": "default"
                       },
                       {
-                        "label": "content"
+                        "label": "filled, without a divider",
+                        "example": "filled"
                       }
                     ]
                   },
@@ -15748,33 +15905,11 @@
                     ]
                   },
                   {
-                    "label": "Indicator",
-                    "items": [
-                      {
-                        "label": "default"
-                      },
-                      {
-                        "label": "bold"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "Spacing",
-                    "items": [
-                      {
-                        "label": "default"
-                      },
-                      {
-                        "label": "compact"
-                      }
-                    ]
-                  },
-                  {
                     "label": "Options",
                     "items": [
                       {
                         "label": "Count",
-                        "example": "default"
+                        "example": "counts"
                       },
                       {
                         "label": "Divider",
@@ -15782,7 +15917,7 @@
                       },
                       {
                         "label": "Icon",
-                        "example": "segmented"
+                        "example": "default"
                       }
                     ]
                   },
@@ -15839,7 +15974,7 @@
                 "items": [
                   {
                     "term": "root",
-                    "definition": "Tabs.Root: the value, and the size, indicator and spacing its parts share."
+                    "definition": "Tabs.Root: the value, the orientation and the divider its parts share. Underline tabs are 48px; filled tabs, vertical ones included, are 32px, as tall as a button."
                   },
                   {
                     "term": "list",
@@ -15851,7 +15986,7 @@
                   },
                   {
                     "term": "count",
-                    "definition": "Optional. A Counter after the label."
+                    "definition": "Optional. counter and counterColor: a Counter after the label, neutral by default."
                   },
                   {
                     "term": "panel",
@@ -15870,8 +16005,18 @@
                     "statement": "Use tabs for views of the same thing, like requests by state. Use filters to narrow a view."
                   },
                   {
+                    "id": "sections-segmented",
                     "level": "should",
-                    "statement": "Name tabs in a word or two, and show a count when it helps people decide where to go."
+                    "statement": "Use a full-width SegmentedControl for the sections of a form in a dialog, not tabs."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Give each tab an icon and a label of a word or two. That's the default."
+                  },
+                  {
+                    "id": "counts-where-they-matter",
+                    "level": "should",
+                    "statement": "Add a count only where it matters, like items waiting in accounting. Keep counters neutral; accent is for the rare count that needs attention."
                   },
                   {
                     "level": "should",
@@ -29947,7 +30092,7 @@
     },
     {
       "path": "manifest/slash-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 1.0.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/chart.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/flow-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/upload-zone.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/stepper.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: system\n    id: slash-app\n    name: Slash app\n    description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.\n    metadata:\n      version: 1.0.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          A starter, built from scratch by Claude to follow Slash's design: its Styleguide (Beta) and UI Kit in Figma,\n          and its product screens, with values from Slash's tokens. Each entry names what it follows and how it\n          differs, so Slash can see what changed and why. Waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every prototype on an App design canvas from this system's components and tokens. Slash Universe's own screens use the Internal app system instead, and the two never meet on one screen.\n          - level: should\n            statement: Keep screens neutral and warm. Gold is Slash's accent; info, success, warning and danger mark states.\n          - level: should\n            statement: Write it the way Slash's code reads, with Slash's class names and component names, so a prototype can go back to Slash as it is.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Load the published `styles.css` once and import components from the published `runtime.js`; both come from the same version folder. Use the utilities each token entry names; Tailwind's default palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Space everything with Tailwind's 4px step, like `px-6` for a page's sides and `gap-2` in a row of controls. There is no named spacing.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\n      - href: https://www.figma.com/design/2y7GzJRPZXfonOSxhw3g9Z\n        rel: relates-to\n        note: Styleguide (Beta), Slash's foundations in Figma.\n      - href: https://www.figma.com/design/XbP6lKnFslYMX2PkHRFgOj\n        rel: relates-to\n        note: UI Kit, Slash's components in Figma.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/border.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/shadow.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/chart.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter-pill.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/flow-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/upload-zone.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/aggregations.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/stepper.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/counter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/payment-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/truncate.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/crypto-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-bar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress-circle.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/description-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/entity-icon.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/new-pattern.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -30295,6 +30440,11 @@
           },
           {
             "href": "./components/crypto-icon.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/scroll-area.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

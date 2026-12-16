@@ -89,6 +89,47 @@
   mask-composite: intersect;
 }
 
+/* A scroll area's faders: each edge fades over up to 24px where there's more to scroll, and stays
+   sharp once scrolled to its end. Base UI sets how far there is to go in each direction. */
+@utility scroll-fade-y {
+  --scroll-fade-y: linear-gradient(
+    to bottom,
+    transparent,
+    #000 min(24px, var(--scroll-area-overflow-y-start, 0px)),
+    #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
+    transparent
+  );
+  mask-image: var(--scroll-fade-y);
+}
+@utility scroll-fade-x {
+  --scroll-fade-x: linear-gradient(
+    to right,
+    transparent,
+    #000 min(24px, var(--scroll-area-overflow-x-start, 0px)),
+    #000 calc(100% - min(24px, var(--scroll-area-overflow-x-end, 24px))),
+    transparent
+  );
+  mask-image: var(--scroll-fade-x);
+}
+@utility scroll-fade-both {
+  --scroll-fade-y: linear-gradient(
+    to bottom,
+    transparent,
+    #000 min(24px, var(--scroll-area-overflow-y-start, 0px)),
+    #000 calc(100% - min(24px, var(--scroll-area-overflow-y-end, 24px))),
+    transparent
+  );
+  --scroll-fade-x: linear-gradient(
+    to right,
+    transparent,
+    #000 min(24px, var(--scroll-area-overflow-x-start, 0px)),
+    #000 calc(100% - min(24px, var(--scroll-area-overflow-x-end, 24px))),
+    transparent
+  );
+  mask-image: var(--scroll-fade-y), var(--scroll-fade-x);
+  mask-composite: intersect;
+}
+
 /* Progress with no value: a bar 40% of the track wide slides across, from just off the left edge to
    just off the right, then starts again. */
 @keyframes progress-slide {

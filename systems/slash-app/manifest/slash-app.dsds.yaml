@@ -212,6 +212,9 @@ refs:
   - href: ./components/crypto-icon.dsds.yaml
     rel: file
     role: component
+  - href: ./components/scroll-area.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/separator.dsds.yaml
     rel: file
     role: component

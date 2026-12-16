@@ -230,15 +230,15 @@ const COUNTER: Canvas[] = [
   {
     id: "in-tabs",
     title: "After a tab's label",
-    description: "Where counters live: after a label, accent where something waits on the person. Hover a tab: its counter's border darkens.",
-    items: [{ tree: h("Tabs.Root", { defaultValue: "action" }, h("Tabs.List", null, h("Tabs.Tab", { value: "action" }, "Action required", h("Counter", { color: "accent" }, "3")), h("Tabs.Tab", { value: "done" }, "Completed", h("Counter", null, "48")))) }],
+    description: "Where counters live: after a label, through Tabs.Tab's counter and counterColor; neutral by default, accent where something waits on the person. Hover a tab: its counter's border darkens.",
+    items: [{ tree: h("Tabs.Root", { defaultValue: "action", divider: true }, h("Tabs.List", null, h("Tabs.Tab", { value: "action", counter: 3, counterColor: "accent" }, "Action required"), h("Tabs.Tab", { value: "done", counter: 48 }, "Completed"))) }],
   },
   {
     id: "disabled",
     title: "Disabled",
     description: "In a disabled tab it fades on its own; the disabled prop does the same beside something else that's off.",
     items: [
-      { caption: "in a disabled tab", tree: h("Tabs.Root", { defaultValue: "action" }, h("Tabs.List", null, h("Tabs.Tab", { value: "action" }, "Action required", h("Counter", { color: "accent" }, "3")), h("Tabs.Tab", { value: "failed", disabled: true }, "Failed", h("Counter", { color: "danger" }, "2")))) },
+      { caption: "in a disabled tab", tree: h("Tabs.Root", { defaultValue: "action", divider: true }, h("Tabs.List", null, h("Tabs.Tab", { value: "action", counter: 3, counterColor: "accent" }, "Action required"), h("Tabs.Tab", { value: "failed", disabled: true, counter: 2, counterColor: "danger" }, "Failed"))) },
       { caption: "neutral", tree: h("Counter", { disabled: true }, "12") },
       { caption: "accent", tree: h("Counter", { color: "accent", disabled: true }, "3") },
       { caption: "info", tree: h("Counter", { color: "info", disabled: true }, "7") },
@@ -382,29 +382,34 @@ const SELECT: Canvas[] = [
   },
 ];
 
-const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled = false, danger = false) =>
-  h(
+const tabs = (rootProps: Record<string, unknown> = {}, counts = true, disabled = false, danger = false, opts: { icons?: boolean; counterColor?: string } = {}) => {
+  // The waiting counts take counterColor, accent unless told; neutral is the default, so it's left out.
+  const waiting = opts.counterColor ?? "accent";
+  const count = (n: number, color: string) => (counts ? { counter: n, ...(color === "neutral" ? {} : { counterColor: color }) } : {});
+  const ic = (name: string) => (opts.icons ? { icon: icon(name) } : {});
+  return h(
     "Tabs.Root",
     { defaultValue: "action", ...rootProps },
     h(
       "Tabs.List",
-      null,
-      h("Tabs.Tab", { value: "action" }, "Action required", counts ? h("Counter", { color: "accent" }, "3") : null),
-      h("Tabs.Tab", { value: "pending" }, "Pending", counts ? h("Counter", { color: "accent" }, "2") : null),
-      h("Tabs.Tab", { value: "completed" }, "Completed"),
-      danger ? h("Tabs.Tab", { value: "declined", color: "danger" }, "Declined", counts ? h("Counter", { color: "danger" }, "4") : null) : null,
-      disabled ? h("Tabs.Tab", { value: "archived", disabled: true }, "Archived") : null,
+      rootProps.orientation === "vertical" ? { className: "w-48" } : null,
+      h("Tabs.Tab", { value: "action", ...ic("Lightning"), ...count(3, waiting) }, "Action required"),
+      h("Tabs.Tab", { value: "pending", ...ic("Clock"), ...count(2, waiting) }, "Pending"),
+      h("Tabs.Tab", { value: "completed", ...ic("CheckCircle"), ...count(48, "neutral") }, "Completed"),
+      danger ? h("Tabs.Tab", { value: "declined", color: "danger", ...ic("XCircle"), ...count(4, "danger") }, "Declined") : null,
+      disabled ? h("Tabs.Tab", { value: "archived", disabled: true, ...ic("Archive") }, "Archived") : null,
     ),
   );
+};
 const settingsTabs = (rootProps: Record<string, unknown> = {}) =>
   h(
     "Tabs.Root",
-    { defaultValue: "general", orientation: "vertical", divider: true, ...rootProps },
+    { defaultValue: "general", orientation: "vertical", ...rootProps },
     h(
       "Tabs.List",
-      null,
+      { className: "w-48" },
       h("Tabs.Tab", { value: "general", icon: icon("Gear") }, "General"),
-      h("Tabs.Tab", { value: "members", icon: icon("Users") }, "Members", h("Counter", null, "12")),
+      h("Tabs.Tab", { value: "members", icon: icon("Users"), counter: 12 }, "Members"),
       h("Tabs.Tab", { value: "cards", icon: icon("CreditCard") }, "Cards"),
       h("Tabs.Tab", { value: "billing", icon: icon("Receipt") }, "Billing"),
     ),
@@ -415,11 +420,11 @@ const settingsTabs = (rootProps: Record<string, unknown> = {}) =>
   );
 
 const TABS: Canvas[] = [
-  { id: "default", title: "Page tabs", description: "48px, 8px apart, over a divider, with counts that need attention in accent. Hovering fills the label; the underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ divider: true }) }] },
-  { id: "sizes", title: "Small", description: "36px, inside a drawer or a card.", layout: "fill", items: [{ tree: tabs({ size: "sm", divider: true }, false) }] },
+  { id: "default", title: "Page tabs", description: "The usual tabs: an icon and a label, 48px, 8px apart, over a divider. Hovering fills the label; the underline slides to the current tab.", layout: "fill", items: [{ tree: tabs({ divider: true }, false, false, false, { icons: true }) }] },
+  { id: "counts", title: "With counts", description: "A count only where it matters, like items waiting in accounting. Neutral by default; accent for items that need attention is rare.", layout: "fill", items: [{ tree: tabs({ divider: true }, true, false, false, { counterColor: "neutral" }) }] },
   { id: "tones", title: "Danger, and a disabled tab", description: "A danger tab for things that failed, with a danger counter and underline. A disabled tab fades.", layout: "fill", items: [{ tree: tabs({ divider: true }, true, true, true) }] },
-  { id: "vertical", title: "Vertical", description: "A column beside its panel, the line on the left, like settings' sections.", minHeight: 200, items: [{ width: 480, tree: settingsTabs() }] },
-  { id: "segmented", title: "Segmented", description: "The sections of a form in a dialog: a track the tabs share evenly, the current one raised, each with an icon.", items: [{ width: 400, tree: formTabs() }] },
+  { id: "filled", title: "Without a divider", description: "Filled, like ghost buttons: no line, the current tab takes a fill and prominent text. For tabs inside a popover, a card or a drawer. Page tabs keep the underline.", items: [{ width: 480, tree: tabs({}, false, false, false, { icons: true }) }] },
+  { id: "vertical", title: "Vertical", description: "A column beside its panel, like settings' sections: filled tabs like ghost buttons: the fill hugs the icon, label and count, and hovering anywhere on the row fills it. No rail or line.", minHeight: 200, items: [{ width: 480, tree: settingsTabs() }] },
 ];
 
 const ROWS = [
@@ -649,20 +654,20 @@ const PAYMENT_CARD: Canvas[] = [
 
 // ---- New virtual card: Slash's own two-column dialog, rebuilt ----
 
-/** The segmented tabs at the top of the form. */
+/** The form's sections, a full-width segmented control, over the first section. A canvas can't
+ * switch sections, so only the first one shows; the rest stay in the call for reading. */
 function formTabs(...panels: Tree[]) {
-  return h(
-    "Tabs.Root",
-    { defaultValue: "details", variant: "segmented", className: panels.length ? "flex flex-col gap-5" : undefined },
-    h(
-      "Tabs.List",
-      null,
-      h("Tabs.Tab", { value: "details", icon: icon("ListStar") }, "Main details"),
-      h("Tabs.Tab", { value: "limits", icon: icon("ListChecks") }, "Limits"),
-      h("Tabs.Tab", { value: "accounting", icon: icon("BookOpen") }, "Accounting"),
-    ),
-    ...panels,
+  const control = h(
+    "SegmentedControl.Root",
+    { "aria-label": "Section", defaultValue: "details", fullWidth: true },
+    h("SegmentedControl.Item", { value: "details", icon: icon("ListStar") }, "Main details"),
+    h("SegmentedControl.Item", { value: "limits", icon: icon("ListChecks") }, "Limits"),
+    h("SegmentedControl.Item", { value: "accounting", icon: icon("BookOpen") }, "Accounting"),
   );
+  const first = panels[0];
+  if (!first || typeof first !== "object" || Array.isArray(first)) return control;
+  const className = first.p?.className;
+  return h("div", { className: "flex flex-col gap-5" }, control, h("div", className ? { className } : null, ...(first.k ?? [])));
 }
 
 const VIRTUAL_ACCOUNTS = [
@@ -3380,6 +3385,65 @@ const FLOW_SHELL: Canvas[] = [
   },
 ];
 
+// ---- Scroll area ---------------------------------------------------------------------------
+
+const SCROLL_MERCHANTS = ["Figma", "Notion", "Linear", "Vercel", "AWS", "Google Workspace", "Slack", "Zoom", "GitHub", "Datadog", "OpenAI", "Stripe", "Uber", "Delta", "WeWork", "Doordash"];
+// A transaction's row: merchant at the left, amount at the right.
+const scrollRows = () =>
+  SCROLL_MERCHANTS.map((m, i) =>
+    h(
+      "div",
+      { className: "flex items-center justify-between border-b border-neutral-subtle-default px-3 py-2 last:border-b-0" },
+      h("span", { className: "typography-body-medium text-neutral-prominent-default" }, m),
+      h("span", { className: "typography-body-regular tabular-nums text-neutral-normal-default" }, `-$${(((i * 37) % 90) * 13.7 + 24).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`),
+    ),
+  );
+const scrollChips = () => SCROLL_MERCHANTS.map((m) => h("Badge", { type: "outlined" }, m));
+// A grid wider and taller than its box, for both.
+const scrollGrid = () =>
+  h(
+    "div",
+    // Columns inline: the frame's styles have only the system's own classes.
+    { className: "grid gap-px bg-neutral-subtle-default", style: { gridTemplateColumns: "repeat(8, 120px)" } },
+    ...Array.from({ length: 64 }, (_, i) => h("div", { className: "bg-surface-neutral px-3 py-2 typography-body-regular text-neutral-normal-default tabular-nums" }, `R${Math.floor(i / 8) + 1} · C${(i % 8) + 1}`)),
+  );
+
+const SCROLL_AREA: Canvas[] = [
+  {
+    id: "default",
+    title: "Vertical",
+    description: "A list in a 240px box. Hover it, or scroll, to see the thin scrollbar over the rows; Tab in to scroll with the keys.",
+    items: [{ width: 320, tree: h("ScrollArea", { className: "h-60 rounded-lg border border-neutral-normal-default" }, ...scrollRows()) }],
+  },
+  {
+    id: "horizontal",
+    title: "Horizontal",
+    description: "A row of chips as wide as it is, scrolling sideways.",
+    items: [{ width: 360, tree: h("ScrollArea", { orientation: "horizontal", contentClassName: "flex gap-2 pb-3" }, ...scrollChips()) }],
+  },
+  {
+    id: "both",
+    title: "Both ways",
+    description: "A grid wider and taller than its box; the scrollbars meet in a corner.",
+    items: [{ width: 360, tree: h("ScrollArea", { orientation: "both", className: "h-60 rounded-lg border border-neutral-normal-default" }, scrollGrid()) }],
+  },
+  {
+    id: "fade",
+    title: "Fade",
+    description: "The edges fade where there's more to scroll, and turn sharp at each end. Scroll them to see the top or left edge fade in.",
+    items: [
+      { caption: "vertical · fade", width: 320, tree: h("ScrollArea", { fade: true, className: "h-60" }, ...scrollRows()) },
+      { caption: "horizontal · fade", width: 360, tree: h("ScrollArea", { orientation: "horizontal", fade: true, contentClassName: "flex gap-2 pb-3" }, ...scrollChips()) },
+    ],
+  },
+  {
+    id: "no-scrollbar",
+    title: "No scrollbar",
+    description: "scrollbar={false}: no scrollbar and no room left for one, so the chips sit flush. It still scrolls by wheel, touch and keys, and the faders show there's more.",
+    items: [{ width: 360, tree: h("ScrollArea", { orientation: "horizontal", fade: true, scrollbar: false, contentClassName: "flex gap-2" }, ...scrollChips()) }],
+  },
+];
+
 // ---- Chart ---------------------------------------------------------------------------------
 
 const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -3516,6 +3580,7 @@ const CHART: Canvas[] = [
 
 const EXAMPLES: Record<string, Canvas[]> = {
   chart: CHART,
+  "scroll-area": SCROLL_AREA,
   stepper: STEPPER,
   "flow-shell": FLOW_SHELL,
   card: CARD,
@@ -3631,7 +3696,7 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
     scale: 0.85,
   },
   breadcrumbs: { items: one(breadcrumbs({}, ["Cards", "Marketing"])) },
-  tabs: { items: one(tabs(), 340), scale: 0.8 },
+  tabs: { items: one(tabs({ divider: true }), 340), scale: 0.8 },
   "payment-card": { items: one(h("PaymentCard")), scale: 0.7 },
   alert: { items: one(alert("info"), 300), scale: 0.85 },
   tooltip: { items: one(opened(tooltip(h("Button", { variant: "solid-neutral" }, "Available"), "What you can spend now"))), minHeight: 96 },
@@ -3724,7 +3789,6 @@ function ButtonPlayground({ version }: { version: string }) {
       "Button",
       {
         variant: p.variant === "solid-neutral" ? undefined : p.variant,
-        size: p.size === "md" ? undefined : p.size,
         isSelected: p.isSelected || undefined,
         loading: p.loading || undefined,
         disabled: p.disabled || undefined,
@@ -3878,32 +3942,35 @@ function SelectPlayground({ version }: { version: string }) {
 }
 
 const TABS_CONTROLS = {
-  size: control.enum(["sm", "md", "content"], { default: "md" }),
-  indicator: control.enum(["default", "bold"], { default: "default" }),
-  spacing: control.enum(["default", "compact"], { default: "default" }),
   orientation: control.enum(["horizontal", "vertical"], { default: "horizontal" }),
   divider: control.boolean({ default: true }),
-  counts: control.boolean({ default: true }),
+  icons: control.boolean({ default: true, label: "Icons" }),
+  counts: control.boolean({ default: false }),
+  counterColor: control.enum(["neutral", "accent", "danger"], { default: "neutral", label: "Counter color" }),
   danger: control.boolean({ label: "Danger tab" }),
 };
 
 function TabsPlayground({ version }: { version: string }) {
-  const tree = (p: { size: string; indicator: string; spacing: string; orientation: string; divider: boolean; counts: boolean; danger: boolean }) =>
+  const tree = (p: { orientation: string; divider: boolean; icons: boolean; counts: boolean; counterColor: string; danger: boolean }) =>
     tabs(
       {
-        size: p.size === "md" ? undefined : p.size,
-        indicator: p.indicator === "default" ? undefined : p.indicator,
-        spacing: p.spacing === "default" ? undefined : p.spacing,
         orientation: p.orientation === "horizontal" ? undefined : p.orientation,
-        divider: p.divider || undefined,
+        divider: (p.divider && p.orientation === "horizontal") || undefined,
       },
       p.counts,
       false,
       p.danger,
+      { icons: p.icons, counterColor: p.counterColor },
     );
   return (
     <Playground title="Tabs" controls={TABS_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Tabs playground" items={[{ tree: tree(p) }]} layout="fill" />}
+      {(p) =>
+        p.orientation === "vertical" ? (
+          <SystemFrame system={SYSTEM} version={version} title="Tabs playground" items={[{ tree: tree(p) }]} minHeight={200} />
+        ) : (
+          <SystemFrame system={SYSTEM} version={version} title="Tabs playground" items={[{ tree: tree(p) }]} layout="fill" />
+        )
+      }
     </Playground>
   );
 }
@@ -4298,7 +4365,7 @@ function CounterPlayground({ version }: { version: string }) {
     const size = p.size === "md" ? undefined : p.size;
     const counter = h("Counter", { size, color: p.color === "neutral" ? undefined : p.color }, p.children);
     return p.inTab
-      ? h("Tabs.Root", { defaultValue: "action" }, h("Tabs.List", null, h("Tabs.Tab", { value: "action", disabled: p.disabled || undefined }, "Action required", counter)))
+      ? h("Tabs.Root", { defaultValue: "action", divider: true }, h("Tabs.List", null, h("Tabs.Tab", { value: "action", disabled: p.disabled || undefined }, "Action required", counter)))
       : h("Counter", { size, color: p.color === "neutral" ? undefined : p.color, disabled: p.disabled || undefined }, p.children);
   };
   return (
@@ -4492,6 +4559,37 @@ function CardPlayground({ version }: { version: string }) {
           items={[{ tree: p.variant === "raised" ? grayPanel(tree(p)) : tree(p), width: p.padding === "sm" ? 340 : 420 }]}
         />
       )}
+    </Playground>
+  );
+}
+
+const SCROLL_AREA_CONTROLS = {
+  orientation: control.enum(["vertical", "horizontal", "both"], { default: "vertical" }),
+  fade: control.boolean({ default: true, label: "Fade" }),
+  scrollbar: control.boolean({ default: true, label: "Scrollbar" }),
+  border: control.boolean({ default: false, label: "In a frame" }),
+};
+
+function ScrollAreaPlayground({ version }: { version: string }) {
+  type P = { orientation: string; fade: boolean; scrollbar: boolean; border: boolean };
+  const tree = (p: P) => {
+    const frame = p.border ? "rounded-lg border border-neutral-normal-default" : "";
+    const props: Record<string, PropValue> = {};
+    if (p.orientation !== "vertical") props.orientation = p.orientation;
+    if (p.fade) props.fade = true;
+    if (!p.scrollbar) props.scrollbar = false;
+    if (p.orientation === "horizontal") {
+      if (frame) props.className = frame;
+      // Room under the chips for the scrollbar, only when there is one.
+      props.contentClassName = p.border ? "flex gap-2 p-3" : p.scrollbar ? "flex gap-2 pb-3" : "flex gap-2";
+      return h("ScrollArea", props, ...scrollChips());
+    }
+    props.className = `${frame} h-60`.trim();
+    return p.orientation === "both" ? h("ScrollArea", props, scrollGrid()) : h("ScrollArea", props, ...scrollRows());
+  };
+  return (
+    <Playground title="Scroll area" controls={SCROLL_AREA_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Scroll area playground" items={[{ tree: tree(p), width: p.orientation === "vertical" ? 320 : 360 }]} />}
     </Playground>
   );
 }
@@ -4979,6 +5077,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   stepper: StepperPlayground,
   chart: ChartPlayground,
   "flow-shell": FlowShellPlayground,
+  "scroll-area": ScrollAreaPlayground,
   avatar: AvatarPlayground,
   "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,

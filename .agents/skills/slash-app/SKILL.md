@@ -73,6 +73,8 @@ feedback    Alert.Root (color neutral · info · success · warning · danger; l
             Actions; in a table it's the Table.Body's only child, with colSpan = the header cells
             Separator (orientation horizontal · vertical; variant subtle · strong; no margin: space it with
             the parent's gap)
+            ScrollArea (orientation vertical · horizontal · both; fade; its size in className, content layout in
+            contentClassName; scrollbar={false} for none): a fixed box that scrolls, never overflow-auto on a div
             Avatar (name required: initials and accessible name; src for a photo or logo, icon={Bank} for a
             thing; size xs 20 · sm 24 · md 32 · lg 40 · xl 48 · 2xl 56; color only for a state) /
             Avatar.Group (size, max: overlaps, then +N)
@@ -133,8 +135,10 @@ form        Form.Root (onSubmit; never leaves the page) / Section (title, descri
             FilterPill (label, icon, options { value, label }, multiple, value "" or [], searchable) / .Search
             (label, value) / .Date (value "7" "30" "90") / .Sort (always set); a row above a table, gap-2,
             Sort last with ml-auto; never in a form
-navigation  Tabs.Root (size md 48 · sm 36 · content; indicator default · bold; orientation horizontal · vertical;
-            divider; value) / List / Tab (icon; color neutral · danger) / Panel; counts as Counters
+navigation  Tabs.Root (48px underline with a divider, 32px filled without; orientation horizontal · vertical;
+            divider; value) / List / Tab (icon; color neutral · danger; counter, counterColor neutral · accent ·
+            danger) / Panel; vertical tabs are filled, 32px like buttons; for a form's sections use SegmentedControl.
+            Default: an icon and a label per tab; a neutral count only where it matters (accounting); accent is rare
             Breadcrumbs.Root (size md · sm · lg) / Item (href, or onClick in a prototype; the last is the current
             page) / Icon (icon=, on the first crumb only); a page title is one Item with an Icon
             PageHeader.Root / Bar / Title (icon) / Actions / Tabs; a Tabs.Root goes inside PageHeader.Tabs

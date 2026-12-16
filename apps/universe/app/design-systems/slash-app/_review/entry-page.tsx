@@ -58,6 +58,7 @@ const PLAYGROUNDS = new Set([
   "stepper",
   "chart",
   "flow-shell",
+  "scroll-area",
 ]);
 // Sidebar and App shell are whole frames, and Aggregations has nothing to switch: examples, no playground.
 const EXAMPLES = new Set([...PLAYGROUNDS, "form", "app-shell", "sidebar", "progress-circle", "crypto-icon", "kbd", "input-group"]);

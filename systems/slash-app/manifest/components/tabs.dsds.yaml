@@ -16,7 +16,7 @@ entries:
         author: generated
         note: >-
           Follows Slash's tabs in its UI kit (Dash Web Components, TabItem and Tabs), built from scratch on Base UI.
-          Drift: the vertical orientation is ours, with the line on the left; no transparent tone yet.
+          Drift: the vertical orientation is ours, tabs like ghost buttons with the current one filled; no transparent tone yet.
     sourceFiles:
       - platform: react
         file: ../../src/components/tabs.tsx
@@ -25,53 +25,11 @@ entries:
         code: import { Tabs } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
-      - kind: enum
-        traitType: variant
-        id: variant
-        name: Variant
-        description: How the row looks.
-        values:
-          - id: underline
-            description: The default. A row of tabs with an underline on the current one, for a page's or a panel's views.
-          - id: segmented
-            description: SegmentedControl's look, a 40px track the tabs share evenly with the current one raised, for the sections of a form in a dialog. Size and spacing don't apply.
       - kind: boolean
         traitType: variant
         id: icon
         name: Icon
         description: A Phosphor icon before a tab's label, with `icon`.
-      - kind: enum
-        traitType: variant
-        id: size
-        name: Size
-        description: The tab's height.
-        values:
-          - id: md
-            description: 48px. The default, under a page header.
-          - id: sm
-            description: 36px. Inside a drawer or a card.
-          - id: content
-            description: As tall as what's in it.
-      - kind: enum
-        traitType: variant
-        id: indicator
-        name: Indicator
-        description: The selected tab's underline.
-        values:
-          - id: default
-            description: 2px, neutral bolder.
-          - id: bold
-            description: The darkest neutral.
-      - kind: enum
-        traitType: variant
-        id: spacing
-        name: Spacing
-        description: Room around each label.
-        values:
-          - id: default
-            description: 4px around the label, where the hover fill shows, and 8px between tabs.
-          - id: compact
-            description: No side padding, so the label lines up with what's above it, and 16px between tabs.
       - kind: enum
         traitType: variant
         id: orientation
@@ -81,12 +39,12 @@ entries:
           - id: horizontal
             description: The default. A row with the underline under the current tab.
           - id: vertical
-            description: A column beside its panel, 36px tabs, the line on the left of the current one.
+            description: "A column beside its panel, of filled tabs laid out like a 32px ghost button: 8px at the sides, 4px between icon and label. The fill hugs the content; hovering anywhere on the row fills it. No rail or line; the current one takes a neutral fill and prominent text, and a count right after the label."
       - kind: boolean
         traitType: variant
         id: divider
         name: Divider
-        description: A hairline under the row, or beside a vertical column, that the current tab's line covers. PageHeader.Tabs draws its own.
+        description: "A hairline under the row, with the 2px underline on the current tab. Without it, a horizontal row is filled: 32px tabs like ghost buttons, the current one with a neutral fill and prominent text, for tabs inside a popover, a card or a drawer. PageHeader.Tabs draws its own divider and keeps the underline."
       - kind: enum
         traitType: variant
         id: color
@@ -96,22 +54,22 @@ entries:
           - id: neutral
             description: The default. Subtle labels, the current one in neutral normal.
           - id: danger
-            description: For things that failed, like Declined. Danger labels, a danger hover fill, and a danger underline when current.
+            description: For things that failed, like Declined. Danger labels, a danger hover fill; when current, a bright red label and underline.
       - kind: boolean
         traitType: variant
         id: count
         name: Count
-        description: A Counter after the label, accent when the items need attention.
+        description: "Tabs.Tab's `counter`, a count after the label as a Counter. Its color is `counterColor`: neutral by default, accent when the items need attention, danger for failures."
       - kind: boolean
         traitType: state
         id: hover
         name: Hover
-        description: A neutral fill behind the label, 4px around it with 4px corners, and a darker label.
+        description: A neutral fill behind the label, 8px at its sides and 4px above and below with 4px corners, and a darker label. Filled tabs fill the whole tab.
       - kind: boolean
         traitType: state
         id: active
         name: Current
-        description: The label in neutral normal active, with the 2px line under it.
+        description: The label in neutral normal active with the 2px line under it; filled tabs take a neutral fill and prominent text.
       - kind: boolean
         traitType: state
         id: focus
@@ -127,15 +85,10 @@ entries:
         for: all
         title: Spec tree
         items:
-          - label: Variant
+          - label: Look
             items:
-              - { label: underline }
-              - { label: segmented, example: segmented }
-          - label: Sizes
-            items:
-              - { label: sm, example: sizes }
-              - { label: md, example: default }
-              - { label: content }
+              - { label: "underline, with a divider", example: default }
+              - { label: "filled, without a divider", example: filled }
           - label: Orientation
             items:
               - { label: horizontal, example: default }
@@ -144,19 +97,11 @@ entries:
             items:
               - { label: neutral, example: default }
               - { label: danger, example: tones }
-          - label: Indicator
-            items:
-              - { label: default }
-              - { label: bold }
-          - label: Spacing
-            items:
-              - { label: default }
-              - { label: compact }
           - label: Options
             items:
-              - { label: Count, example: default }
+              - { label: Count, example: counts }
               - { label: Divider, example: default }
-              - { label: Icon, example: segmented }
+              - { label: Icon, example: default }
           - label: States
             items:
               - { label: Hover }
@@ -178,13 +123,13 @@ entries:
         title: Anatomy
         items:
           - term: root
-            definition: "Tabs.Root: the value, and the size, indicator and spacing its parts share."
+            definition: "Tabs.Root: the value, the orientation and the divider its parts share. Underline tabs are 48px; filled tabs, vertical ones included, are 32px, as tall as a button."
           - term: list
             definition: "Tabs.List: the row, and the 2px underline under the current tab."
           - term: tab
             definition: "Tabs.Tab: body medium, subtle until current, then prominent."
           - term: count
-            definition: Optional. A Counter after the label.
+            definition: "Optional. counter and counterColor: a Counter after the label, neutral by default."
           - term: panel
             definition: "Tabs.Panel: the view for one tab."
       - kind: guidelines
@@ -194,8 +139,14 @@ entries:
           - id: views-not-filters
             level: should
             statement: Use tabs for views of the same thing, like requests by state. Use filters to narrow a view.
+          - id: sections-segmented
+            level: should
+            statement: Use a full-width SegmentedControl for the sections of a form in a dialog, not tabs.
           - level: should
-            statement: Name tabs in a word or two, and show a count when it helps people decide where to go.
+            statement: Give each tab an icon and a label of a word or two. That's the default.
+          - id: counts-where-they-matter
+            level: should
+            statement: Add a count only where it matters, like items waiting in accounting. Keep counters neutral; accent is for the rare count that needs attention.
           - level: should
             statement: Put page tabs right under the page header, with the page's side padding and a rule under the row.
       - kind: guidelines

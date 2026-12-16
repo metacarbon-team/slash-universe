@@ -3,7 +3,7 @@
 // person, neutral when they don't; success, warning, danger and info for a count of things in that state.
 // Its border darkens while what it sits in is hovered or focused, and it fades when that's disabled.
 //
-//   <Tabs.Tab value="action">Action required <Counter color="accent">3</Counter></Tabs.Tab>
+//   <Tabs.Tab value="action" counter={3} counterColor="accent">Action required</Tabs.Tab>
 
 import type { ComponentPropsWithoutRef } from "react";
 import { tv, type VariantProps } from "../lib/tv";

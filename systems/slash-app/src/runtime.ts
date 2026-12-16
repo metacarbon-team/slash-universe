@@ -82,6 +82,7 @@ export { Textarea, textareaStyles, type TextareaProps } from "./components/texta
 export { Calendar, calendarStyles, type CalendarProps, type DateRange, type UnavailableDates } from "./components/calendar";
 export { DatePicker, datePickerStyles, type DatePickerProps, type DatePreset } from "./components/date-picker";
 export { FilterPill, filterPillStyles, type FilterOption, type FilterPillDateProps, type FilterPillProps, type FilterPillSearchProps, type FilterPillSortProps } from "./components/filter-pill";
+export { ScrollArea, scrollAreaStyles, type ScrollAreaProps } from "./components/scroll-area";
 export { Separator, separatorStyles, type SeparatorProps } from "./components/separator";
 export { Skeleton, skeletonStyles, type SkeletonProps } from "./components/skeleton";
 export { Spinner, spinnerStyles, type SpinnerProps } from "./components/spinner";

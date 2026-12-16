@@ -12,7 +12,7 @@
 //     </PageHeader.Bar>
 //     <PageHeader.Tabs>
 //       <Tabs.Root value={tab} onValueChange={setTab}>
-//         <Tabs.List><Tabs.Tab value="action">Action required <Counter color="accent">3</Counter></Tabs.Tab></Tabs.List>
+//         <Tabs.List><Tabs.Tab value="action" counter={3} counterColor="accent">Action required</Tabs.Tab></Tabs.List>
 //       </Tabs.Root>
 //     </PageHeader.Tabs>
 //   </PageHeader.Root>
@@ -22,6 +22,7 @@
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { ComponentPropsWithoutRef } from "react";
 import { tv } from "../lib/tv";
+import { PageTabsContext } from "./tabs";
 
 // The bar knows what follows it through :has(+ …): over tabs it tucks in and leaves the rule to them.
 export const pageHeaderStyles = tv({
@@ -77,9 +78,13 @@ function Actions({ className, ...props }: ComponentPropsWithoutRef<"div">) {
   return <div className={s.actions({ className })} {...props} />;
 }
 
-/** The row for the page's tabs: a Tabs.Root with its Tabs.List, and a rule under it. */
+/** The row for the page's tabs: a Tabs.Root with its Tabs.List, and a rule under it. The tabs keep their underline. */
 function Tabs({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  return <div data-slot="page-header-tabs" className={s.tabs({ className })} {...props} />;
+  return (
+    <PageTabsContext.Provider value>
+      <div data-slot="page-header-tabs" className={s.tabs({ className })} {...props} />
+    </PageTabsContext.Provider>
+  );
 }
 
 /** The top of a page card, as compound parts. */

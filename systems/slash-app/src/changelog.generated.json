@@ -2,15 +2,36 @@
   "system": "@slash-universe/slash-app",
   "version": "1.0.0",
   "unreleased": {
-    "next": "1.1.0",
-    "bump": "minor",
+    "next": "2.0.0",
+    "bump": "major",
     "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Tabs"
+        ],
+        "text": "vertical tabs look like ghost buttons, the current one filled with prominent text, no rail; Tabs.Tab takes counter and counterColor, neutral by default."
+      },
       {
         "bump": "minor",
         "names": [
           "Flow shell"
         ],
         "text": "new, the full-window frame of send money, a new invoice or a bill: header with a switcher or title, steps, form, side panel and footer."
+      },
+      {
+        "bump": "major",
+        "names": [
+          "Tabs"
+        ],
+        "text": "the segmented variant and the variant prop are gone; use a full-width SegmentedControl for a form's sections."
+      },
+      {
+        "bump": "major",
+        "names": [
+          "Tabs"
+        ],
+        "text": "the spacing and indicator props are gone; tabs keep the default spacing and the standard underline."
       },
       {
         "bump": "minor",
@@ -56,6 +77,20 @@
         "text": "new, sections, rows of fields side by side, and actions, for a form's layout."
       },
       {
+        "bump": "major",
+        "names": [
+          "Tabs"
+        ],
+        "text": "one size, 48px; the size prop and its sm and content values are gone."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Tabs"
+        ],
+        "text": "filled and vertical tabs take a 32px ghost button's layout, vertical ones 4px apart; vertical tabs' fill hugs their content, and hovering anywhere on the row fills it."
+      },
+      {
         "bump": "minor",
         "names": [
           "Chart"
@@ -65,9 +100,30 @@
       {
         "bump": "minor",
         "names": [
+          "Scroll area"
+        ],
+        "text": "new, a box that scrolls vertically, horizontally or both, with thin overlay scrollbars, or none at all with scrollbar={false}, and optional faders at the edges."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Tabs"
+        ],
+        "text": "without a divider, a horizontal row is filled like vertical tabs; page tabs keep the underline. Wider side padding, and a counter sits as far from the end as from the top and bottom."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Chart"
         ],
         "text": "new, bars or lines in the data-vis colors, with a readout on hover and by keyboard."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Tabs"
+        ],
+        "text": "a current danger tab's label and underline are bright red, not the darkest red."
       },
       {
         "bump": "minor",
@@ -89,6 +145,13 @@
           "Stepper"
         ],
         "text": "new, a number field with minus and plus to nudge a small count, on Base UI's NumberField; a flow's steps are vertical Tabs."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Tabs"
+        ],
+        "text": "give each tab an icon by default; add a neutral count only where it matters."
       },
       {
         "bump": "minor",

@@ -44,7 +44,7 @@ entries:
         traitType: variant
         id: tabs
         name: Tabs
-        description: PageHeader.Tabs, a row for a Tabs.List, with counts as Counters.
+        description: PageHeader.Tabs, a row for a Tabs.List, with counts on its tabs.
       - kind: boolean
         traitType: variant
         id: breadcrumbs
@@ -115,7 +115,7 @@ entries:
           - level: must
             statement: "Write the bar as `<PageHeader.Bar><PageHeader.Title icon={Tray}>Action center</PageHeader.Title><PageHeader.Actions>…</PageHeader.Actions></PageHeader.Bar>`. Pass the icon by its component."
           - level: should
-            statement: "Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is `<Counter color=\"accent\">3</Counter>` after the label, neutral when nothing needs attention."
+            statement: "Write the tabs row as `<PageHeader.Tabs><Tabs.Root value={tab} onValueChange={setTab}><Tabs.List>…</Tabs.List></Tabs.Root></PageHeader.Tabs>` and switch the page's content on `tab`; a count is Tabs.Tab's `counter={3}`, neutral by default, `counterColor=\"accent\"` when it needs attention."
           - level: should
             statement: "Put Breadcrumbs in the bar in place of the title; don't set padding or rules on it."
     uses:
