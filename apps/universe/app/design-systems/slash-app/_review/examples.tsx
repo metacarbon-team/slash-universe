@@ -340,7 +340,7 @@ const INPUT: Canvas[] = [
   {
     id: "parts",
     title: "Required, disabled, anything else",
-    description: "A required star and a field that can't be changed. Input.Left and Input.Right take what the props don't cover, like a stepper's buttons.",
+    description: "A required star and a field that can't be changed. Input.Left and Input.Right take what the props don't cover, like a unit picker. For a count with minus and plus, use Stepper.",
     items: [
       { caption: "required", width: 220, tree: h("Input.Root", null, h("Input.Label", { required: true }, "Merchant"), h("Input.Field", { placeholder: "Figma" })) },
       { caption: "disabled", width: 220, tree: field("Account", h("Input.Field", { defaultValue: "Operating ••4821", disabled: true })) },
@@ -707,14 +707,9 @@ const comboField = (label: string, items: ExampleOption[], opts: { required?: bo
 const stepper = (label: string, opts: { required?: boolean; disabled?: boolean }) =>
   h(
     "Input.Root",
-    { className: "shrink-0", style: { width: 112 }, ...(opts.disabled ? { disabled: true } : {}) },
+    { className: "w-auto shrink-0" },
     h("Input.Label", opts.required ? { required: true } : null, label),
-    h(
-      "Input.Field",
-      { defaultValue: "1", inputMode: "numeric", inputClassName: "text-center" },
-      h("Input.Left", null, h("IconButton", { icon: icon("Minus"), label: "Fewer", size: "sm", variant: "ghost-neutral", disabled: true })),
-      h("Input.Right", null, h("IconButton", { icon: icon("Plus"), label: "More", size: "sm", variant: "ghost-neutral", disabled: opts.disabled || undefined })),
-    ),
+    h("Stepper", { defaultValue: 1, min: 1, max: 50, ...(opts.disabled ? { disabled: true } : {}) }),
   );
 
 const limitRow = (label: string, options: string[]) =>
@@ -2095,11 +2090,10 @@ const SKELETON: Canvas[] = [
   {
     id: "fade",
     title: "Fade",
-    description: "With fade, the outer edges fade out over a fifth of the block, 32px at most, so a large area of pixels melts into the page.",
+    description: "With fade, the outer edges fade out over a fifth of the block, 32px at most, so a large area of pixels melts into the page. Fade is for pixels only.",
     items: [
       { caption: "pixels", width: 280, tree: h("Skeleton", { variant: "pixels", fade: true, width: 240, height: 120 }) },
       { caption: "without fade", width: 280, tree: h("Skeleton", { variant: "pixels", width: 240, height: 120 }) },
-      { caption: "solid", width: 280, tree: h("Skeleton", { fade: true, width: 240, height: 120 }) },
     ],
   },
   {
@@ -2934,17 +2928,19 @@ const SPEND_BY_METHOD = [
   ["Card", "$140,359.53"],
 ] as const;
 
-const card = (parts: { action?: boolean; description?: boolean; footer?: boolean } = {}, rootProps: Record<string, PropValue> = {}) =>
+const card = (parts: { header?: boolean; action?: boolean; description?: boolean; footer?: boolean } = {}, rootProps: Record<string, PropValue> = {}) =>
   h(
     "Card.Root",
     Object.keys(rootProps).length ? rootProps : null,
-    h(
-      "Card.Header",
-      null,
-      h("Card.Title", null, "Total spend"),
-      parts.description === false ? null : h("Card.Description", null, "Card, ACH and wire payments in the last 30 days."),
-      parts.action === false ? null : h("Card.Action", null, h("Button", { variant: "ghost-neutral", size: "sm" }, "See all", h("Button.Icon", { icon: icon("CaretRight") }))),
-    ),
+    parts.header === false
+      ? null
+      : h(
+          "Card.Header",
+          null,
+          h("Card.Title", null, "Total spend"),
+          parts.description === false ? null : h("Card.Description", null, "Card, ACH and wire payments in the last 30 days."),
+          parts.action === false ? null : h("Card.Action", null, h("Button", { variant: "ghost-neutral", size: "sm" }, "See all", h("Button.Icon", { icon: icon("CaretRight") }))),
+        ),
     h("Card.Body", null, h("DescriptionList.Root", { align: "end" }, ...SPEND_BY_METHOD.map(([label, value]) => detail(label, value)))),
     parts.footer ? h("Card.Footer", null, h("Button", { variant: "solid-neutral" }, h("Button.Icon", { icon: icon("DownloadSimple") }), "Export .CSV")) : null,
   );
@@ -2952,7 +2948,7 @@ const card = (parts: { action?: boolean; description?: boolean; footer?: boolean
 const paymentSummary = () =>
   h(
     "Card.Root",
-    { variant: "raised", size: "sm" },
+    { variant: "raised", padding: "sm" },
     h("Card.Header", null, h("Card.Title", null, "Payment summary")),
     h(
       "Card.Body",
@@ -2977,8 +2973,17 @@ const CARD: Canvas[] = [
   {
     id: "footer",
     title: "With a footer",
-    description: "Buttons at the right under a rule. Tab to the action and the button.",
+    description: "Buttons at the right, close under the content. Tab to the action and the button.",
     items: [{ width: 420, tree: card({ description: false, footer: true }) }],
+  },
+  {
+    id: "dividers",
+    title: "Dividers",
+    description: "With dividers, a hairline under the header and over the footer, each part with its full padding. Without, the parts run on as one block.",
+    items: [
+      { caption: "dividers", width: 420, tree: card({ footer: true }, { dividers: true }) },
+      { caption: "no dividers", width: 420, tree: card({ footer: true }) },
+    ],
   },
 ];
 
@@ -2996,6 +3001,15 @@ const UPLOAD_ZONE: Canvas[] = [
         width: 360,
         tree: h("UploadZone.Root", { accept: ".pdf", onFilesChange: noop() }, h("UploadZone.Title", null, "Upload invoice"), h("UploadZone.Description", null, "PDF, up to 10 MB")),
       },
+    ],
+  },
+  {
+    id: "icon",
+    title: "Own icon",
+    description: "icon on the root swaps the upload icon before the default text, like a receipt for a bill's attachment. In your own text, UploadZone.Title takes icon too.",
+    items: [
+      { caption: "Receipt", width: 360, tree: h("UploadZone.Root", { accept: BILL_TYPES, icon: icon("Receipt"), onFilesChange: noop() }) },
+      { caption: "Image", width: 360, tree: h("UploadZone.Root", { accept: "image/*", icon: icon("Image"), onFilesChange: noop() }) },
     ],
   },
   {
@@ -3152,25 +3166,64 @@ const SEND_STEPS = [
   ["review", "Review", "Article"],
 ] as const;
 
-const sendSteps = (value: string, reached?: string) =>
-  h(
-    "Stepper.Root",
-    { value, ...(reached ? { reached } : {}), onValueChange: noop(), "aria-label": "Send money steps" },
-    ...SEND_STEPS.map(([v, label, name]) => h("Stepper.Step", { value: v, icon: icon(name) }, label)),
+// A flow's steps: vertical Tabs, small, the steps past the furthest reached disabled.
+const flowSteps = (label: string, steps: readonly (readonly [string, string, string])[], value: string, reached = value) => {
+  const reachedAt = steps.findIndex(([v]) => v === reached);
+  return h(
+    "Tabs.Root",
+    { orientation: "vertical", size: "sm", value, onValueChange: noop(), "aria-label": label },
+    h("Tabs.List", null, ...steps.map(([v, text, name], i) => h("Tabs.Tab", { value: v, icon: icon(name), ...(i > reachedAt ? { disabled: true } : {}) }, text))),
   );
+};
+const sendSteps = (value: string, reached?: string) => flowSteps("Send money steps", SEND_STEPS, value, reached);
+
+const stepperField = (label: string, props: Record<string, PropValue> = {}, rootProps: Record<string, PropValue> = {}) =>
+  h("Input.Root", Object.keys(rootProps).length ? rootProps : null, h("Input.Label", null, label), h("Stepper", props));
 
 const STEPPER: Canvas[] = [
   {
     id: "default",
-    title: "First step",
-    description: "Recipient is current, with the line at its left; the steps after it wait until you get there.",
-    items: [{ tree: sendSteps("recipient") }],
+    title: "A count",
+    description: "Minus and plus nudge it by one and stop at min and max; minus is faded at 1 here. Type a number, or Tab in and use the arrow keys. Hold a button to keep counting.",
+    items: [{ width: 200, tree: stepperField("No. of cards", { defaultValue: 1, min: 1, max: 50 }) }],
   },
   {
-    id: "progress",
-    title: "Going back",
-    description: "On Payment details after reaching Review: every step up to Review can be picked. Hover one, or Tab in and use the arrows.",
-    items: [{ tree: sendSteps("details", "review") }],
+    id: "sizes",
+    title: "Sizes",
+    description: "40, 32 and 24px tall, like the other fields; inside an Input.Root it takes the root's size.",
+    items: [
+      { caption: "lg", tree: h("Stepper", { defaultValue: 3, min: 0, "aria-label": "Seats" }) },
+      { caption: "md", tree: h("Stepper", { defaultValue: 3, min: 0, size: "md", "aria-label": "Seats" }) },
+      { caption: "sm", tree: h("Stepper", { defaultValue: 3, min: 0, size: "sm", "aria-label": "Seats" }) },
+    ],
+  },
+  {
+    id: "format",
+    title: "Step and format",
+    description: "step sets how far each press moves it, and format how the number reads, like a percent.",
+    items: [
+      { caption: "step 5", width: 200, tree: stepperField("Approvers needed", { defaultValue: 10, min: 0, max: 100, step: 5 }) },
+      { caption: "percent", width: 200, tree: stepperField("Cashback", { defaultValue: 0.02, min: 0, max: 0.1, step: 0.005, format: { style: "percent", maximumFractionDigits: 1 } }) },
+    ],
+  },
+  {
+    id: "states",
+    title: "States",
+    description: "An error colors it like any field; disabled takes no input.",
+    items: [
+      {
+        caption: "error",
+        width: 200,
+        tree: h(
+          "Input.Root",
+          { validationState: "error" },
+          h("Input.Label", null, "No. of cards"),
+          h("Stepper", { defaultValue: 60, min: 1 }),
+          h("Input.ErrorMessage", null, "Up to 50 at a time"),
+        ),
+      },
+      { caption: "disabled", width: 200, tree: stepperField("No. of cards", { defaultValue: 1, min: 1, disabled: true }) },
+    ],
   },
 ];
 
@@ -3231,12 +3284,14 @@ const newInvoice = () =>
       h(
         "FlowShell.Steps",
         null,
-        h(
-          "Stepper.Root",
-          { value: "customer", onValueChange: noop(), "aria-label": "Invoice steps" },
-          h("Stepper.Step", { value: "customer", icon: icon("User") }, "Customer"),
-          h("Stepper.Step", { value: "items", icon: icon("ListDashes") }, "Line items"),
-          h("Stepper.Step", { value: "review", icon: icon("Article") }, "Review"),
+        flowSteps(
+          "Invoice steps",
+          [
+            ["customer", "Customer", "User"],
+            ["items", "Line items", "ListDashes"],
+            ["review", "Review", "Article"],
+          ],
+          "customer",
         ),
       ),
       h(
@@ -3345,6 +3400,23 @@ const BALANCE = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((month, i)
   treasury: [2.1, 2.14, 2.2, 2.25, 2.31, 2.38, 2.44][i] * 1e6,
 }));
 
+// 90 days of balances that move in jumps, like Home's chart: cash over a slower treasury.
+const DAILY_BALANCE = Array.from({ length: 90 }, (_, i) => {
+  const day = new Date(Date.UTC(2026, 8, 17 + i));
+  const label = day.toLocaleDateString("en-US", { month: "short", day: "2-digit", timeZone: "UTC" });
+  // A fixed wobble, so the example is the same on every load.
+  const jump = Math.round(Math.sin(i * 1.7) * 3 + Math.sin(i * 0.31) * 2);
+  return {
+    day: label,
+    cash: Math.round((4.2e6 + i * 14000 + (i % 7 === 0 ? jump * 60000 : jump * 9000) - (i > 34 && i < 40 ? 260000 : 0)) * 100) / 100,
+    treasury: Math.round((1.02e6 + Math.floor(i / 30) * 12000) * 100) / 100,
+  };
+});
+const BALANCE_SERIES = [
+  { key: "cash", label: "Cash", color: "balance-high" },
+  { key: "treasury", label: "Treasury", color: "treasury" },
+];
+
 const CHART: Canvas[] = [
   {
     id: "default",
@@ -3365,7 +3437,7 @@ const CHART: Canvas[] = [
   {
     id: "line",
     title: "Lines",
-    description: "Balances over time, in fixed colors: the operating account in data vis 06 and the treasury in its gold.",
+    description: "Balances over time, in fixed colors: the operating account in data vis 06 and the treasury in its gold. Each line fades into a gradient between dotted edges; hover a month for the crosshair and the hover card, with each line's share.",
     layout: "fill",
     minHeight: 340,
     items: [
@@ -3373,6 +3445,36 @@ const CHART: Canvas[] = [
         tree: h("Chart", {
           "aria-label": "Balances by month",
           type: "line",
+          data: BALANCE,
+          index: "month",
+          series: [
+            { key: "operating", label: "Operating", color: "06" },
+            { key: "treasury", label: "Treasury", color: "treasury" },
+          ],
+        }),
+      },
+    ],
+  },
+  {
+    id: "step",
+    title: "Step balance",
+    description: "Like Home's chart: 90 days of cash over the treasury, each balance held until it changes. Past the day you hover, the lines turn grey. One series would hide the legend; here legend none lets the header name them.",
+    layout: "fill",
+    minHeight: 340,
+    items: [{ tree: h("Chart", { "aria-label": "Cash and treasury balances, last 90 days", type: "line", curve: "step", legend: "none", data: DAILY_BALANCE, index: "day", series: BALANCE_SERIES }) }],
+  },
+  {
+    id: "line-axis",
+    title: "Lines with values",
+    description: "yAxis puts the values at the left, with gridlines, for a chart people read numbers off rather than a shape.",
+    layout: "fill",
+    minHeight: 340,
+    items: [
+      {
+        tree: h("Chart", {
+          "aria-label": "Balances by month",
+          type: "line",
+          yAxis: true,
           data: BALANCE,
           index: "month",
           series: [
@@ -4360,20 +4462,230 @@ function SeparatorPlayground({ version }: { version: string }) {
   );
 }
 
+const CARD_CONTROLS = {
+  variant: control.enum(["default", "raised"], { default: "default" }),
+  padding: control.enum(["md", "sm"], { default: "md" }),
+  dividers: control.boolean(),
+  header: control.boolean({ default: true, label: "Header" }),
+  description: control.boolean({ default: true, label: "Description" }),
+  action: control.boolean({ default: true, label: "Action" }),
+  footer: control.boolean({ default: true, label: "Footer" }),
+};
+
+function CardPlayground({ version }: { version: string }) {
+  type P = { variant: string; padding: string; dividers: boolean; header: boolean; description: boolean; action: boolean; footer: boolean };
+  const tree = (p: P) => {
+    const root: Record<string, PropValue> = {};
+    if (p.variant !== "default") root.variant = p.variant;
+    if (p.padding !== "md") root.padding = p.padding;
+    if (p.dividers) root.dividers = true;
+    return card({ header: p.header, description: p.description, action: p.action, footer: p.footer }, root);
+  };
+  return (
+    <Playground title="Card" controls={CARD_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => (
+        <SystemFrame
+          system={SYSTEM}
+          version={version}
+          title="Card playground"
+          // Raised sits on the gray panel it's made for.
+          items={[{ tree: p.variant === "raised" ? grayPanel(tree(p)) : tree(p), width: p.padding === "sm" ? 340 : 420 }]}
+        />
+      )}
+    </Playground>
+  );
+}
+
+const FLOW_SHELL_CONTROLS = {
+  header: control.enum(["switcher", "title", "none"], { default: "switcher", label: "Header" }),
+  steps: control.boolean({ default: true, label: "Steps" }),
+  aside: control.boolean({ default: true, label: "Side panel" }),
+  ratio: control.enum(["40-60", "50-50", "60-40"], { default: "40-60", label: "Column ratio" }),
+  width: control.enum(["narrow", "wide"], { default: "narrow", label: "Form width" }),
+  footer: control.enum(["center", "between", "none"], { default: "center", label: "Footer" }),
+};
+
+function FlowShellPlayground({ version }: { version: string }) {
+  type P = { header: string; steps: boolean; aside: boolean; ratio: string; width: string; footer: string };
+  const tree = (p: P) =>
+    h(
+      "FlowShell.Root",
+      { style: { height: 720 } },
+      p.header === "none"
+        ? null
+        : p.header === "title"
+          ? h("FlowShell.Header", { onClose: noop(), start: h("FlowShell.Title", { icon: icon("PaperPlaneTilt") }, "Send money") })
+          : h(
+              "FlowShell.Header",
+              { onClose: noop() },
+              h(
+                "FlowShell.Switcher",
+                { "aria-label": "Move money", value: "send", onValueChange: noop() },
+                h("FlowShell.SwitcherItem", { value: "send", icon: icon("PaperPlaneTilt") }, "Send money"),
+                h("FlowShell.SwitcherItem", { value: "add", icon: icon("PlusCircle") }, "Add funds"),
+              ),
+            ),
+      h(
+        "FlowShell.Body",
+        p.ratio !== "40-60" ? { ratio: p.ratio } : null,
+        p.steps ? h("FlowShell.Steps", null, sendSteps("details")) : null,
+        h(
+          "FlowShell.Main",
+          p.width === "wide" ? { width: "wide" } : null,
+          h("FlowShell.Heading", null, "Payment details"),
+          h(
+            "Form.Root",
+            null,
+            pick("Recipient", RECIPIENTS.map(([label]) => ({ value: label.toLowerCase(), label })), { defaultValue: "figma" }),
+            h("Form.Row", null, textField("Amount", { prefix: "$", defaultValue: "14,250.00", inputMode: "decimal" }), pick("Method", [{ value: "ach", label: "ACH" }, { value: "wire", label: "Wire" }], { defaultValue: "ach" })),
+            textField("Memo", { placeholder: "e.g. Invoice INV-2026-0100" }),
+          ),
+        ),
+        p.aside ? h("FlowShell.Aside", null, paymentSummary()) : null,
+      ),
+      p.footer === "none"
+        ? null
+        : h(
+            "FlowShell.Footer",
+            p.footer === "between" ? { align: "between" } : null,
+            p.footer === "between" ? h("FlowShell.Note", null, "Arrives Dec 18 by ACH") : null,
+            p.footer === "between" ? h("div", { className: "flex gap-2" }, h("Button", { variant: "ghost-neutral" }, "Cancel payment"), h("Button", { variant: "solid-cta" }, "Continue")) : h("Button", { variant: "ghost-neutral" }, "Cancel payment"),
+            p.footer === "between" ? null : h("Button", { variant: "solid-cta" }, "Continue"),
+          ),
+    );
+  return (
+    <Playground title="Flow shell" controls={FLOW_SHELL_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => (
+        // A whole screen: drawn at three times the width, then zoomed out, so the steps and the side panel show.
+        <div style={{ width: "300%", zoom: 1 / 3 }}>
+          <SystemFrame system={SYSTEM} version={version} title="Flow shell playground" items={[{ tree: tree(p) }]} layout="fill" />
+        </div>
+      )}
+    </Playground>
+  );
+}
+
+const CHART_CONTROLS = {
+  type: control.enum(["bar", "line"], { default: "bar" }),
+  data: control.enum(["months", "90 days"], { default: "months", label: "Data" }),
+  series: control.enum(["1", "2", "3"], { default: "3", label: "Series" }),
+  stacked: control.boolean({ default: true, label: "Stacked (bars)" }),
+  curve: control.enum(["linear", "step"], { default: "linear", label: "Curve (lines)" }),
+  yAxis: control.enum(["auto", "on", "off"], { default: "auto", label: "Y axis" }),
+  legend: control.enum(["bottom", "top", "none"], { default: "bottom", label: "Legend" }),
+};
+
+function ChartPlayground({ version }: { version: string }) {
+  type P = { type: string; data: string; series: string; stacked: boolean; curve: string; yAxis: string; legend: string };
+  const tree = (p: P) => {
+    const daily = p.data === "90 days";
+    const count = Number(p.series);
+    // Months: spend by method; 90 days: cash and treasury, two at most.
+    const series = daily ? BALANCE_SERIES.slice(0, Math.min(2, count)) : SPEND_SERIES.slice(0, count);
+    const line = p.type === "line";
+    return h("Chart", {
+      "aria-label": daily ? "Balances, last 90 days" : "Spend by month, by method",
+      ...(line ? { type: "line" } : {}),
+      ...(!line && !p.stacked ? { stacked: false } : {}),
+      ...(line && p.curve === "step" ? { curve: "step" } : {}),
+      ...(p.yAxis === "on" ? { yAxis: true } : p.yAxis === "off" ? { yAxis: false } : {}),
+      ...(p.legend !== "bottom" ? { legend: p.legend } : {}),
+      data: daily ? DAILY_BALANCE : SPEND_BY_MONTH,
+      index: daily ? "day" : "month",
+      series,
+    });
+  };
+  return (
+    <Playground title="Chart" controls={CHART_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Chart playground" items={[{ tree: tree(p) }]} layout="fill" minHeight={340} />}
+    </Playground>
+  );
+}
+
+const UPLOAD_ZONE_CONTROLS = {
+  icon: control.enum(["CloudArrowUp", "UploadSimple", "Receipt", "FilePdf", "Image"], { default: "CloudArrowUp", as: "select" }),
+  text: control.enum(["default", "own"], { default: "default", label: "Text" }),
+  multiple: control.boolean({ default: true, label: "Multiple" }),
+  files: control.boolean({ label: "Picked files" }),
+  disabled: control.boolean(),
+};
+
+function UploadZonePlayground({ version }: { version: string }) {
+  type P = { icon: string; text: string; multiple: boolean; files: boolean; disabled: boolean };
+  const tree = (p: P) => {
+    const own = p.text === "own";
+    // CloudArrowUp is the default: leave it out of the code.
+    const shown = p.icon === "CloudArrowUp" ? undefined : icon(p.icon);
+    const zone = h(
+      "UploadZone.Root",
+      { accept: own ? ".pdf" : BILL_TYPES, multiple: p.multiple || undefined, disabled: p.disabled || undefined, icon: own ? undefined : shown, onFilesChange: noop() },
+      ...(own ? [h("UploadZone.Title", shown ? { icon: shown } : null, "Upload invoice"), h("UploadZone.Description", null, "PDF, up to 10 MB")] : []),
+    );
+    if (!p.files) return zone;
+    return h(
+      "div",
+      { style: { display: "flex", flexDirection: "column", gap: 8 } },
+      zone,
+      h("UploadZone.File", { name: "figma-invoice-dec-2026.pdf", size: 182400, onRemove: noop() }),
+      h("UploadZone.File", { name: "receipt-wework.jpg", uploading: true, onRemove: noop() }),
+    );
+  };
+  return (
+    <Playground title="Upload zone" controls={UPLOAD_ZONE_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Upload zone playground" items={[{ tree: tree(p), width: 360 }]} />}
+    </Playground>
+  );
+}
+
+const STEPPER_CONTROLS = {
+  size: control.enum(["lg", "md", "sm"], { default: "lg" }),
+  min: control.enum(["none", "0", "1"], { default: "1", label: "Min" }),
+  max: control.enum(["none", "10", "50"], { default: "50", label: "Max" }),
+  step: control.enum(["1", "5", "10"], { default: "1", label: "Step" }),
+  validationState: control.enum(["default", "error"], { default: "default", label: "Validation" }),
+  disabled: control.boolean(),
+};
+
+function StepperPlayground({ version }: { version: string }) {
+  type P = { size: string; min: string; max: string; step: string; validationState: string; disabled: boolean };
+  const tree = (p: P) =>
+    h(
+      "Input.Root",
+      { ...(p.size !== "lg" ? { size: p.size } : {}), ...(p.validationState !== "default" ? { validationState: p.validationState } : {}) },
+      h("Input.Label", null, "No. of cards"),
+      h("Stepper", {
+        defaultValue: 1,
+        ...(p.min !== "none" ? { min: Number(p.min) } : {}),
+        ...(p.max !== "none" ? { max: Number(p.max) } : {}),
+        ...(p.step !== "1" ? { step: Number(p.step) } : {}),
+        ...(p.disabled ? { disabled: true } : {}),
+      }),
+      p.validationState === "error" ? h("Input.ErrorMessage", null, "Up to 50 at a time") : null,
+    );
+  return (
+    <Playground title="Stepper" controls={STEPPER_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Stepper playground" items={[{ tree: tree(p), width: 200 }]} />}
+    </Playground>
+  );
+}
+
 const SKELETON_CONTROLS = {
   shape: control.enum(["rect", "circle", "text"], { default: "rect" }),
   variant: control.enum(["solid", "pixels"], { default: "solid" }),
   lines: control.enum(["1", "2", "3", "4"], { default: "3", label: "Lines (text)" }),
+  fade: control.boolean({ label: "Fade (pixels)" }),
 };
 
 function SkeletonPlayground({ version }: { version: string }) {
-  const tree = (p: { shape: string; variant: string; lines: string }) => {
+  const tree = (p: { shape: string; variant: string; lines: string; fade: boolean }) => {
     const variant = p.variant === "solid" ? undefined : p.variant;
+    // Fade belongs to pixels; solid ignores it, so the code shows it only there.
+    const fade = p.variant === "pixels" && p.fade ? true : undefined;
     return p.shape === "text"
-      ? h("Skeleton", { variant, shape: "text", lines: Number(p.lines) })
+      ? h("Skeleton", { variant, fade, shape: "text", lines: Number(p.lines) })
       : p.shape === "circle"
-        ? h("Skeleton", { variant, shape: "circle" })
-        : h("Skeleton", { variant, width: 160, height: 32 });
+        ? h("Skeleton", { variant, fade, shape: "circle" })
+        : h("Skeleton", { variant, fade, width: 160, height: 32 });
   };
   return (
     <Playground title="Skeleton" controls={SKELETON_CONTROLS} code={(p) => toJsx(tree(p))}>
@@ -4662,6 +4974,11 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   separator: SeparatorPlayground,
   spinner: SpinnerPlayground,
   skeleton: SkeletonPlayground,
+  card: CardPlayground,
+  "upload-zone": UploadZonePlayground,
+  stepper: StepperPlayground,
+  chart: ChartPlayground,
+  "flow-shell": FlowShellPlayground,
   avatar: AvatarPlayground,
   "progress-bar": ProgressBarPlayground,
   "description-list": DescriptionListPlayground,

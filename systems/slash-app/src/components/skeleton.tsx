@@ -148,7 +148,7 @@ export type SkeletonProps = VariantProps<typeof skeletonStyles> & {
   lines?: number;
   /** With children: the skeleton takes their size while true, and shows them once false. */
   loading?: boolean;
-  /** Fades the outer edges a little, so the block melts into the page. Off by default; suits pixels most. */
+  /** Pixels only: fades the outer edges a little, so the wall melts into the page. Off by default; solid ignores it. */
   fade?: boolean;
   children?: ReactNode;
   className?: string;
@@ -157,8 +157,8 @@ export type SkeletonProps = VariantProps<typeof skeletonStyles> & {
 export function Skeleton({ shape = "rect", variant, width, height, size = 32, lines = 1, loading = true, fade = false, children, className: outer }: SkeletonProps) {
   const s = skeletonStyles({ shape, variant });
   const wall = variant === "pixels" ? <PixelWall round={shape === "circle"} /> : null;
-  // The fade sits on the outermost element, so a paragraph fades as one block, not line by line.
-  const className = fade ? `skeleton-fade ${outer ?? ""}` : outer;
+  // Pixels only. The fade sits on the outermost element, so a paragraph fades as one block, not line by line.
+  const className = fade && variant === "pixels" ? `skeleton-fade ${outer ?? ""}` : outer;
   // Around content: its own size, the content hidden inside until it has loaded.
   if (children != null) {
     if (!loading) return <>{children}</>;

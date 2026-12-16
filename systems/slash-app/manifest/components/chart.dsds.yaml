@@ -40,6 +40,21 @@ entries:
             description: The default. A bar per period, for amounts in each period, like spend by month.
           - id: line
             description: A line per series, for a level over time, like a balance.
+      - kind: enum
+        traitType: variant
+        id: curve
+        name: Curve
+        description: Chart's `curve`, for lines.
+        values:
+          - id: linear
+            description: The default. Straight from point to point.
+          - id: step
+            description: Each value holds until the next, like Home's balance chart, for a balance that changes in jumps.
+      - kind: boolean
+        traitType: variant
+        id: y-axis
+        name: Y axis
+        description: Chart's `yAxis`, the values at the left in chips, with gridlines. On for bars, off for lines, which have dotted edges and a line at zero instead.
       - kind: boolean
         traitType: variant
         id: stacked
@@ -68,7 +83,7 @@ entries:
           - id: top
             description: Above the plot.
           - id: none
-            description: Hidden, when a Card's header names the one series.
+            description: Hidden, when the header or the readout names the series. A chart with one series hides it on its own.
       - kind: boolean
         traitType: variant
         id: color
@@ -78,7 +93,7 @@ entries:
         traitType: state
         id: active
         name: Reading a period
-        description: The hovered or focused period's readout, with its total; the other bars fade to 40%.
+        description: The hovered or focused period's readout, in a hover card, with its total; the other bars fade to 40%. Lines show a dotted crosshair and a ringed dot on each, and turn grey past it.
       - kind: boolean
         traitType: state
         id: focus
@@ -98,6 +113,11 @@ entries:
               - { label: Stacked, example: default }
               - { label: Side by side, example: grouped }
               - { label: Series color, example: line }
+              - { label: Y axis, example: line-axis }
+          - label: Curve
+            items:
+              - { label: linear, example: line }
+              - { label: step, example: step }
           - label: Format
             items:
               - { label: currency, example: default }
@@ -127,17 +147,17 @@ entries:
         title: Anatomy
         items:
           - term: plot
-            definition: The bars or lines, 240px tall by default, over dashed gridlines in neutral subtle; a solid line at zero.
+            definition: The bars or lines, 240px tall by default. With the y axis, over gridlines in neutral subtle; without, between dotted edges in neutral bold. A solid line at zero.
           - term: y labels
             definition: Each gridline's value at the left, in a 20px chip, caption, on neutral prominent, shortened like $50K.
           - term: x labels
-            definition: Each period under its bar, in uppercase small, neutral normal.
+            definition: Under bars, each period in uppercase small; under lines, up to six dates in caption, the first and last inside the edges. Neutral normal.
           - term: bar
             definition: Up to 32px wide, 2px corners on top; stacked segments 1px apart.
           - term: line
-            definition: 2px, round joins; a 4px dot on each series at the period being read.
+            definition: 1.25px, edge to edge, over a gradient of its color from 60% to nothing at 80% of the height. At the period being read, a 3px dot in a 6px ring.
           - term: readout
-            definition: The period, each series' dot, name and value, and the total, in a white card beside the period.
+            definition: Hover card's frame and card beside the period, the period in caption, then a row per series, hairlines between, with its dot, name, value and its share of the whole; the total under stacked bars.
           - term: legend
             definition: An 8px square dot with 2px corners and the series' name in body medium, 16px apart.
       - kind: guidelines
@@ -167,6 +187,8 @@ entries:
             statement: "Write `<Chart aria-label data index series />`: `data` is one object per period, `index` the key of its label, `series` `{ key, label, color? }` for each value."
           - level: should
             statement: "Leave out `color` unless a series means something fixed; then pick a data-vis number, or `balance-high`, `balance-low`, `treasury` or `inactive` for balances."
+          - level: should
+            statement: "For a balance over time, write `type=\"line\" curve=\"step\"`: it holds each balance until it changes, like Home's chart."
           - level: must-not
             statement: Draw charts with another library, or hard-code colors. Use the `datavis` and `chart-balance` tokens.
     uses:

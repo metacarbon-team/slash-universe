@@ -2,10 +2,10 @@
 
 // Card: a bordered box that groups related content on a page, like a chart with its total, or a
 // payment's summary beside a form. A header with a title, a description and an action; a body; and
-// a footer for its buttons, under a rule. Default sits on the white page; raised, on the gray
-// side of a flow, takes the field's fill and a small shadow.
+// a footer for its buttons. With dividers, a rule under the header and over the footer. Default sits
+// on the white page; raised, on the gray side of a flow, takes the field's fill and a small shadow.
 //
-//   <Card.Root>
+//   <Card.Root dividers>
 //     <Card.Header>
 //       <Card.Title>Total spend</Card.Title>
 //       <Card.Description>Card and bill payments in the last 30 days.</Card.Description>
@@ -27,7 +27,7 @@ export const cardStyles = tv({
     description: "col-start-1 typography-body-regular text-neutral-normal-default",
     action: "col-start-2 row-span-2 row-start-1 flex items-center gap-2 self-start",
     body: "min-w-0 flex-1",
-    footer: "flex items-center justify-end gap-2 border-t border-neutral-normal-default",
+    footer: "flex items-center justify-end gap-2",
   },
   variants: {
     // default: on the white page, like analytics' charts. raised: on a gray surface, like a flow's summary.
@@ -35,13 +35,26 @@ export const cardStyles = tv({
       default: { root: "rounded-lg bg-surface-neutral" },
       raised: { root: "rounded-md bg-neutral-subtle-default shadow-sm" },
     },
+    // The space inside, not the card's size: its width is the container's or your className's.
     // md: 24px at the sides, 20px above and below. sm: 16px and 12px, for a card in a side panel.
-    size: {
-      md: { header: "px-6 pt-5 last:pb-5", body: "px-6 py-5 [[data-slot=card-header]+&]:pt-4", footer: "px-6 py-3" },
-      sm: { header: "px-4 pt-3 last:pb-3", body: "px-4 py-3 [[data-slot=card-header]+&]:pt-2", footer: "px-4 py-3" },
+    // With no dividers, the body sits close under the header and the footer close under the body.
+    padding: {
+      md: { header: "px-6 pt-5 last:pb-5", body: "px-6 py-5 [[data-slot=card-header]+&]:pt-4", footer: "px-6 pb-5" },
+      sm: { header: "px-4 pt-3 last:pb-3", body: "px-4 py-3 [[data-slot=card-header]+&]:pt-2", footer: "px-4 pb-3" },
+    },
+    // A hairline under the header and over the footer, each part with its full padding.
+    dividers: {
+      true: {
+        header: "border-b border-neutral-normal-default",
+        footer: "border-t border-neutral-normal-default",
+      },
     },
   },
-  defaultVariants: { variant: "default", size: "md" },
+  compoundVariants: [
+    { dividers: true, padding: "md", class: { header: "pb-5", body: "[[data-slot=card-header]+&]:pt-5", footer: "pt-3 pb-3" } },
+    { dividers: true, padding: "sm", class: { header: "pb-3", body: "[[data-slot=card-header]+&]:pt-3", footer: "pt-3 pb-3" } },
+  ],
+  defaultVariants: { variant: "default", padding: "md", dividers: false },
 });
 
 type CardVariants = VariantProps<typeof cardStyles>;
@@ -50,9 +63,9 @@ const CardContext = createContext<CardVariants>({});
 export type CardRootProps = ComponentPropsWithoutRef<"section"> & CardVariants;
 
 /** The box. A `<section>`: give it an `aria-labelledby` to its title when it's a landmark. */
-function Root({ variant, size, className, children, ...props }: CardRootProps) {
+function Root({ variant, padding, dividers, className, children, ...props }: CardRootProps) {
   return (
-    <CardContext.Provider value={{ variant, size }}>
+    <CardContext.Provider value={{ variant, padding, dividers }}>
       <section className={cardStyles({ variant }).root({ className })} {...props}>
         {children}
       </section>
@@ -87,7 +100,7 @@ function Body({ className, ...props }: ComponentPropsWithoutRef<"div">) {
   return <div className={s.body({ className })} {...props} />;
 }
 
-/** Buttons, at the right, under a rule. */
+/** Buttons, at the right; under a rule with `dividers`. */
 function Footer({ className, ...props }: ComponentPropsWithoutRef<"div">) {
   const s = cardStyles(useContext(CardContext));
   return <div className={s.footer({ className })} {...props} />;

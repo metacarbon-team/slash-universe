@@ -48,7 +48,7 @@ entries:
         traitType: variant
         id: steps
         name: Steps
-        description: FlowShell.Steps, a column for a Stepper at the left.
+        description: FlowShell.Steps, a column at the left for the steps, as vertical Tabs.
       - kind: boolean
         traitType: variant
         id: aside
@@ -64,6 +64,18 @@ entries:
             description: The default. A centred column up to 560px, beside the steps.
           - id: wide
             description: Fills the space beside the side panel, 24px in, for a long form with no steps, like a bill's.
+      - kind: enum
+        traitType: variant
+        id: ratio
+        name: Column ratio
+        description: FlowShell.Body's `ratio`, how the form and the side panel share the width beside the steps, the form's part first.
+        values:
+          - id: 40-60
+            description: The default. The side panel wider, like send money's, for a preview.
+          - id: 50-50
+            description: Even, for a side panel as busy as the form.
+          - id: 60-40
+            description: The form wider, for a long form beside a short summary.
       - kind: enum
         traitType: variant
         id: align
@@ -92,6 +104,11 @@ entries:
             items:
               - { label: narrow, example: send-money }
               - { label: wide, example: new-bill }
+          - label: Column ratio
+            items:
+              - { label: 40-60, example: send-money }
+              - { label: 50-50 }
+              - { label: 60-40 }
           - label: Footer align
             items:
               - { label: center, example: send-money }
@@ -116,7 +133,7 @@ entries:
           - term: switcher
             definition: "FlowShell.Switcher: medium solid-neutral Buttons 8px apart; the current one selected, gold."
           - term: steps
-            definition: "FlowShell.Steps: the Stepper's column, 16px from the left, 20px from the top. Hidden when the sheet is under 768px."
+            definition: "FlowShell.Steps: the column of vertical Tabs, small, one per step, 16px from the left, 20px from the top. Hidden when the sheet is under 768px."
           - term: main
             definition: "FlowShell.Main: the form, its own scroll, 20px from the top, in a centred column up to 560px, 16px in."
           - term: heading
@@ -149,13 +166,15 @@ entries:
               - to: flow-shell#one-task
             statement: "Write `<FlowShell.Root>` as the screen's top element, never inside AppShell: `<FlowShell.Header onClose start end>`, then `<FlowShell.Body>` with `<FlowShell.Steps>`, `<FlowShell.Main>` (a `<FlowShell.Heading>` first) and `<FlowShell.Aside>`, then `<FlowShell.Footer>`."
           - level: should
-            statement: "Put a `<Card.Root variant=\"raised\" size=\"sm\">` in the side panel, and a SegmentedControl above it to switch what it shows, like Payment details and Bill."
+            statement: "In FlowShell.Steps, write `<Tabs.Root orientation=\"vertical\" size=\"sm\" value={step} onValueChange={setStep} aria-label=\"…\">` with a `<Tabs.Tab value icon>` per step, and `disabled` on the steps not reached yet. Show the step's content in FlowShell.Main yourself."
+          - level: should
+            statement: "Put a `<Card.Root variant=\"raised\" padding=\"sm\">` in the side panel, and a SegmentedControl above it to switch what it shows, like Payment details and Bill."
           - level: should
             statement: "For a bill's form with no steps, leave out FlowShell.Steps, give Main `width=\"wide\"`, and give the footer `align=\"between\"` with a `<FlowShell.Note>` first."
           - level: should
             statement: "To open it over a page, like a new bill over the bills list, put it in `<Drawer.Root>` with `placement=\"full\"`, in place of Drawer.Card."
     uses:
-      - to: stepper
+      - to: tabs
       - to: card
       - to: form
       - to: button

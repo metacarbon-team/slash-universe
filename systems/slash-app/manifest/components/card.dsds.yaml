@@ -18,7 +18,7 @@ entries:
           Follows two boxes in Slash's screens: the chart card on Analytics (10px corners, a neutral hairline, white,
           24px at the sides, 20px on top) and the summary card in the side panel of the send money and New invoice
           flows (8px corners, the field's fill, a small shadow). Built from scratch, with no primitive. Drift: Slash
-          has no card component, so the parts, the shared header layout, the footer and the 16px small size are
+          has no card component, so the parts, the shared header layout, the footer and the 16px small padding are
           ours; the title's text style is ours too, where Analytics puts a subtle metric label over a figure.
     sourceFiles:
       - platform: react
@@ -40,9 +40,9 @@ entries:
             description: The field's fill, 8px corners and a small shadow. On a gray surface, like a flow's side panel.
       - kind: enum
         traitType: variant
-        id: size
-        name: Size
-        description: The padding of every part.
+        id: padding
+        name: Padding
+        description: "Card.Root's `padding`, the space inside every part. Not its size: a card is as wide as its container, or as its className says."
         values:
           - id: md
             description: 24px at the sides, 20px above and below. The default.
@@ -62,7 +62,12 @@ entries:
         traitType: variant
         id: footer
         name: Footer
-        description: Card.Footer, buttons at the right under a rule.
+        description: Card.Footer, buttons at the right.
+      - kind: boolean
+        traitType: variant
+        id: dividers
+        name: Dividers
+        description: Set on Card.Root. A hairline under the header and over the footer, each part with its full padding. Off by default, where the body sits close under the header and the footer close under the body.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -72,7 +77,7 @@ entries:
             items:
               - { label: default, example: default }
               - { label: raised, example: raised }
-          - label: Size
+          - label: Padding
             items:
               - { label: md, example: default }
               - { label: sm, example: raised }
@@ -81,6 +86,9 @@ entries:
               - { label: Header, example: default }
               - { label: Action, example: default }
               - { label: Footer, example: footer }
+          - label: Options
+            items:
+              - { label: Dividers, example: dividers }
           - label: Keyboard
             items:
               - { label: Tab to what's inside, example: footer }
@@ -103,9 +111,11 @@ entries:
           - term: action
             definition: "Card.Action: what acts on the whole card, at the header's right."
           - term: body
-            definition: "Card.Body: the content, padded like the header, 16px under it (8px small)."
+            definition: "Card.Body: the content, padded like the header, 16px under it (8px small); 20px under a divider (12px small)."
           - term: footer
-            definition: "Card.Footer: buttons 8px apart at the right, 12px above and below, under a hairline."
+            definition: "Card.Footer: buttons 8px apart at the right, under the body with 20px below (12px small). With dividers, under a hairline with 12px above and below."
+          - term: dividers
+            definition: "Neutral normal hairlines, under the header and over the footer, the card's full width."
       - kind: guidelines
         for: all
         title: How to use
@@ -121,6 +131,8 @@ entries:
             statement: Wrap a whole page's content, or a table that fills the page, in a card. They sit on the page itself.
           - level: should
             statement: Name the card in a word or two, like Total spend or Payment summary.
+          - level: should
+            statement: Turn on dividers when the body is long or busy, like a table or a form, so the header and the buttons stay apart from it. Leave them off for a short body, like a figure or a few rows.
       - kind: guidelines
         for: agent
         title: React
@@ -128,9 +140,9 @@ entries:
           - level: must
             refines:
               - to: card#group-one-thing
-            statement: "Write `<Card.Root>` with `<Card.Header>` (`<Card.Title>`, an optional `<Card.Description>` and `<Card.Action>`), `<Card.Body>`, and an optional `<Card.Footer>`. Leave out the header for a card that's only content."
+            statement: "Write `<Card.Root>` with `<Card.Header>` (`<Card.Title>`, an optional `<Card.Description>` and `<Card.Action>`), `<Card.Body>`, and an optional `<Card.Footer>`; add `dividers` on the root for rules between them. Leave out the header for a card that's only content."
           - level: should
-            statement: "In a flow's side panel, write `<Card.Root variant=\"raised\" size=\"sm\">`, and a DescriptionList in its body for the summary's rows."
+            statement: "In a flow's side panel, write `<Card.Root variant=\"raised\" padding=\"sm\">`, and a DescriptionList in its body for the summary's rows."
           - level: should
             statement: "Give Card.Body `className=\"p-0\"` for content that runs to the edges, like a table or a chart."
     uses:

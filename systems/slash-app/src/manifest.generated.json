@@ -2988,7 +2988,7 @@
     },
     {
       "path": "manifest/components/card.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: card\n    name: Card\n    description: A bordered box that groups related content on a page, like a chart with its total, or a payment's summary beside a form. A header with a title, a description and an action, a body, and a footer for its buttons.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows two boxes in Slash's screens: the chart card on Analytics (10px corners, a neutral hairline, white,\n          24px at the sides, 20px on top) and the summary card in the side panel of the send money and New invoice\n          flows (8px corners, the field's fill, a small shadow). Built from scratch, with no primitive. Drift: Slash\n          has no card component, so the parts, the shared header layout, the footer and the 16px small size are\n          ours; the title's text style is ours too, where Analytics puts a subtle metric label over a figure.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/card.tsx\n    imports:\n      - platform: react\n        code: import { Card } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Which surface it sits on, set on Card.Root.\n        values:\n          - id: default\n            description: White, 10px corners, no shadow. On the white page, like Analytics' charts.\n          - id: raised\n            description: The field's fill, 8px corners and a small shadow. On a gray surface, like a flow's side panel.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The padding of every part.\n        values:\n          - id: md\n            description: 24px at the sides, 20px above and below. The default.\n          - id: sm\n            description: 16px at the sides, 12px above and below. In a side panel or a narrow column.\n      - kind: boolean\n        traitType: variant\n        id: header\n        name: Header\n        description: Card.Header, with Card.Title, Card.Description and Card.Action.\n      - kind: boolean\n        traitType: variant\n        id: action\n        name: Action\n        description: Card.Action at the header's right, like a small button, a ghost Select or a Badge.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Footer\n        description: Card.Footer, buttons at the right under a rule.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variant\n            items:\n              - { label: default, example: default }\n              - { label: raised, example: raised }\n          - label: Size\n            items:\n              - { label: md, example: default }\n              - { label: sm, example: raised }\n          - label: Parts\n            items:\n              - { label: Header, example: default }\n              - { label: Action, example: default }\n              - { label: Footer, example: footer }\n          - label: Keyboard\n            items:\n              - { label: Tab to what's inside, example: footer }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Card.Root: a `<section>` with a neutral normal hairline; white with 10px corners, or raised with the field's fill, 8px corners and the small shadow.\"\n          - term: header\n            definition: \"Card.Header: the title and description on the left, 4px apart, and the action on the right, 16px away.\"\n          - term: title\n            definition: \"Card.Title: title medium, neutral prominent, as an `<h3>`.\"\n          - term: description\n            definition: \"Card.Description: body regular, neutral normal.\"\n          - term: action\n            definition: \"Card.Action: what acts on the whole card, at the header's right.\"\n          - term: body\n            definition: \"Card.Body: the content, padded like the header, 16px under it (8px small).\"\n          - term: footer\n            definition: \"Card.Footer: buttons 8px apart at the right, 12px above and below, under a hairline.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: group-one-thing\n            level: should\n            statement: Use a card to group content about one thing that sits beside other content, like a chart on a dashboard or a summary beside a form.\n          - level: should\n            statement: Use the raised variant on a gray surface, like a flow's side panel, and the default on the white page.\n          - level: should-not\n            statement: Put a card inside a card. Use a Separator or a DescriptionList section to split one instead.\n          - level: should-not\n            statement: Wrap a whole page's content, or a table that fills the page, in a card. They sit on the page itself.\n          - level: should\n            statement: Name the card in a word or two, like Total spend or Payment summary.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: card#group-one-thing\n            statement: \"Write `<Card.Root>` with `<Card.Header>` (`<Card.Title>`, an optional `<Card.Description>` and `<Card.Action>`), `<Card.Body>`, and an optional `<Card.Footer>`. Leave out the header for a card that's only content.\"\n          - level: should\n            statement: \"In a flow's side panel, write `<Card.Root variant=\\\"raised\\\" size=\\\"sm\\\">`, and a DescriptionList in its body for the summary's rows.\"\n          - level: should\n            statement: \"Give Card.Body `className=\\\"p-0\\\"` for content that runs to the edges, like a table or a chart.\"\n    uses:\n      - to: description-list\n      - to: button\n      - to: color.bg.surface.neutral\n      - to: color.bg.neutral.subtle.default\n      - to: typography.title.medium\n      - to: radius.lg\n      - to: radius.md\n      - to: shadow.sm\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: card\n    name: Card\n    description: A bordered box that groups related content on a page, like a chart with its total, or a payment's summary beside a form. A header with a title, a description and an action, a body, and a footer for its buttons.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows two boxes in Slash's screens: the chart card on Analytics (10px corners, a neutral hairline, white,\n          24px at the sides, 20px on top) and the summary card in the side panel of the send money and New invoice\n          flows (8px corners, the field's fill, a small shadow). Built from scratch, with no primitive. Drift: Slash\n          has no card component, so the parts, the shared header layout, the footer and the 16px small padding are\n          ours; the title's text style is ours too, where Analytics puts a subtle metric label over a figure.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/card.tsx\n    imports:\n      - platform: react\n        code: import { Card } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Which surface it sits on, set on Card.Root.\n        values:\n          - id: default\n            description: White, 10px corners, no shadow. On the white page, like Analytics' charts.\n          - id: raised\n            description: The field's fill, 8px corners and a small shadow. On a gray surface, like a flow's side panel.\n      - kind: enum\n        traitType: variant\n        id: padding\n        name: Padding\n        description: \"Card.Root's `padding`, the space inside every part. Not its size: a card is as wide as its container, or as its className says.\"\n        values:\n          - id: md\n            description: 24px at the sides, 20px above and below. The default.\n          - id: sm\n            description: 16px at the sides, 12px above and below. In a side panel or a narrow column.\n      - kind: boolean\n        traitType: variant\n        id: header\n        name: Header\n        description: Card.Header, with Card.Title, Card.Description and Card.Action.\n      - kind: boolean\n        traitType: variant\n        id: action\n        name: Action\n        description: Card.Action at the header's right, like a small button, a ghost Select or a Badge.\n      - kind: boolean\n        traitType: variant\n        id: footer\n        name: Footer\n        description: Card.Footer, buttons at the right.\n      - kind: boolean\n        traitType: variant\n        id: dividers\n        name: Dividers\n        description: Set on Card.Root. A hairline under the header and over the footer, each part with its full padding. Off by default, where the body sits close under the header and the footer close under the body.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Variant\n            items:\n              - { label: default, example: default }\n              - { label: raised, example: raised }\n          - label: Padding\n            items:\n              - { label: md, example: default }\n              - { label: sm, example: raised }\n          - label: Parts\n            items:\n              - { label: Header, example: default }\n              - { label: Action, example: default }\n              - { label: Footer, example: footer }\n          - label: Options\n            items:\n              - { label: Dividers, example: dividers }\n          - label: Keyboard\n            items:\n              - { label: Tab to what's inside, example: footer }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Card.Root: a `<section>` with a neutral normal hairline; white with 10px corners, or raised with the field's fill, 8px corners and the small shadow.\"\n          - term: header\n            definition: \"Card.Header: the title and description on the left, 4px apart, and the action on the right, 16px away.\"\n          - term: title\n            definition: \"Card.Title: title medium, neutral prominent, as an `<h3>`.\"\n          - term: description\n            definition: \"Card.Description: body regular, neutral normal.\"\n          - term: action\n            definition: \"Card.Action: what acts on the whole card, at the header's right.\"\n          - term: body\n            definition: \"Card.Body: the content, padded like the header, 16px under it (8px small); 20px under a divider (12px small).\"\n          - term: footer\n            definition: \"Card.Footer: buttons 8px apart at the right, under the body with 20px below (12px small). With dividers, under a hairline with 12px above and below.\"\n          - term: dividers\n            definition: \"Neutral normal hairlines, under the header and over the footer, the card's full width.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: group-one-thing\n            level: should\n            statement: Use a card to group content about one thing that sits beside other content, like a chart on a dashboard or a summary beside a form.\n          - level: should\n            statement: Use the raised variant on a gray surface, like a flow's side panel, and the default on the white page.\n          - level: should-not\n            statement: Put a card inside a card. Use a Separator or a DescriptionList section to split one instead.\n          - level: should-not\n            statement: Wrap a whole page's content, or a table that fills the page, in a card. They sit on the page itself.\n          - level: should\n            statement: Name the card in a word or two, like Total spend or Payment summary.\n          - level: should\n            statement: Turn on dividers when the body is long or busy, like a table or a form, so the header and the buttons stay apart from it. Leave them off for a short body, like a figure or a few rows.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: card#group-one-thing\n            statement: \"Write `<Card.Root>` with `<Card.Header>` (`<Card.Title>`, an optional `<Card.Description>` and `<Card.Action>`), `<Card.Body>`, and an optional `<Card.Footer>`; add `dividers` on the root for rules between them. Leave out the header for a card that's only content.\"\n          - level: should\n            statement: \"In a flow's side panel, write `<Card.Root variant=\\\"raised\\\" padding=\\\"sm\\\">`, and a DescriptionList in its body for the summary's rows.\"\n          - level: should\n            statement: \"Give Card.Body `className=\\\"p-0\\\"` for content that runs to the edges, like a table or a chart.\"\n    uses:\n      - to: description-list\n      - to: button\n      - to: color.bg.surface.neutral\n      - to: color.bg.neutral.subtle.default\n      - to: typography.title.medium\n      - to: radius.lg\n      - to: radius.md\n      - to: shadow.sm\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -3010,7 +3010,7 @@
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows two boxes in Slash's screens: the chart card on Analytics (10px corners, a neutral hairline, white, 24px at the sides, 20px on top) and the summary card in the side panel of the send money and New invoice flows (8px corners, the field's fill, a small shadow). Built from scratch, with no primitive. Drift: Slash has no card component, so the parts, the shared header layout, the footer and the 16px small size are ours; the title's text style is ours too, where Analytics puts a subtle metric label over a figure."
+                "note": "Follows two boxes in Slash's screens: the chart card on Analytics (10px corners, a neutral hairline, white, 24px at the sides, 20px on top) and the summary card in the side panel of the send money and New invoice flows (8px corners, the field's fill, a small shadow). Built from scratch, with no primitive. Drift: Slash has no card component, so the parts, the shared header layout, the footer and the 16px small padding are ours; the title's text style is ours too, where Analytics puts a subtle metric label over a figure."
               }
             },
             "sourceFiles": [
@@ -3047,9 +3047,9 @@
               {
                 "kind": "enum",
                 "traitType": "variant",
-                "id": "size",
-                "name": "Size",
-                "description": "The padding of every part.",
+                "id": "padding",
+                "name": "Padding",
+                "description": "Card.Root's `padding`, the space inside every part. Not its size: a card is as wide as its container, or as its className says.",
                 "values": [
                   {
                     "id": "md",
@@ -3080,7 +3080,14 @@
                 "traitType": "variant",
                 "id": "footer",
                 "name": "Footer",
-                "description": "Card.Footer, buttons at the right under a rule."
+                "description": "Card.Footer, buttons at the right."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "dividers",
+                "name": "Dividers",
+                "description": "Set on Card.Root. A hairline under the header and over the footer, each part with its full padding. Off by default, where the body sits close under the header and the footer close under the body."
               }
             ],
             "sections": [
@@ -3103,7 +3110,7 @@
                     ]
                   },
                   {
-                    "label": "Size",
+                    "label": "Padding",
                     "items": [
                       {
                         "label": "md",
@@ -3129,6 +3136,15 @@
                       {
                         "label": "Footer",
                         "example": "footer"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Options",
+                    "items": [
+                      {
+                        "label": "Dividers",
+                        "example": "dividers"
                       }
                     ]
                   },
@@ -3180,11 +3196,15 @@
                   },
                   {
                     "term": "body",
-                    "definition": "Card.Body: the content, padded like the header, 16px under it (8px small)."
+                    "definition": "Card.Body: the content, padded like the header, 16px under it (8px small); 20px under a divider (12px small)."
                   },
                   {
                     "term": "footer",
-                    "definition": "Card.Footer: buttons 8px apart at the right, 12px above and below, under a hairline."
+                    "definition": "Card.Footer: buttons 8px apart at the right, under the body with 20px below (12px small). With dividers, under a hairline with 12px above and below."
+                  },
+                  {
+                    "term": "dividers",
+                    "definition": "Neutral normal hairlines, under the header and over the footer, the card's full width."
                   }
                 ]
               },
@@ -3213,6 +3233,10 @@
                   {
                     "level": "should",
                     "statement": "Name the card in a word or two, like Total spend or Payment summary."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Turn on dividers when the body is long or busy, like a table or a form, so the header and the buttons stay apart from it. Leave them off for a short body, like a figure or a few rows."
                   }
                 ]
               },
@@ -3228,11 +3252,11 @@
                         "to": "card#group-one-thing"
                       }
                     ],
-                    "statement": "Write `<Card.Root>` with `<Card.Header>` (`<Card.Title>`, an optional `<Card.Description>` and `<Card.Action>`), `<Card.Body>`, and an optional `<Card.Footer>`. Leave out the header for a card that's only content."
+                    "statement": "Write `<Card.Root>` with `<Card.Header>` (`<Card.Title>`, an optional `<Card.Description>` and `<Card.Action>`), `<Card.Body>`, and an optional `<Card.Footer>`; add `dividers` on the root for rules between them. Leave out the header for a card that's only content."
                   },
                   {
                     "level": "should",
-                    "statement": "In a flow's side panel, write `<Card.Root variant=\"raised\" size=\"sm\">`, and a DescriptionList in its body for the summary's rows."
+                    "statement": "In a flow's side panel, write `<Card.Root variant=\"raised\" padding=\"sm\">`, and a DescriptionList in its body for the summary's rows."
                   },
                   {
                     "level": "should",
@@ -3273,7 +3297,7 @@
     },
     {
       "path": "manifest/components/chart.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: chart\n    name: Chart\n    description: Values over time or across categories, as bars or lines, in Slash's data-vis colors. Hover a period, or Tab to the chart and use the arrows, to read its values.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the spend chart on Slash's Analytics page, which is visx's XYChart: stacked bars, light dashed\n          gridlines, the values on the left in 20px chips with 4px corners, the periods underneath in small capitals,\n          and a legend of 8px square dots in body medium. The series colors are Slash's data-vis tokens (its chart\n          hard-codes the same values, like teal #43c7b9, which is data vis 05). Built from scratch as SVG, with no\n          charting library. Drift: Slash's period labels are mono, ours are Inter's small capitals; the readout on\n          hover, keyboard reading and the table for screen readers are ours; the bar shadows Slash's tokens have\n          aren't used; no area, pie or donut charts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/chart.tsx\n    imports:\n      - platform: react\n        code: import { Chart } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: Chart's `type`.\n        values:\n          - id: bar\n            description: The default. A bar per period, for amounts in each period, like spend by month.\n          - id: line\n            description: A line per series, for a level over time, like a balance.\n      - kind: boolean\n        traitType: variant\n        id: stacked\n        name: Stacked\n        description: Chart's `stacked`, true by default. Bars stack into one per period, a total made of its parts; false puts them side by side to compare.\n      - kind: enum\n        traitType: variant\n        id: format\n        name: Format\n        description: Chart's `format`, how values read. The axis shortens them ($1.2M); the readout doesn't.\n        values:\n          - id: currency\n            description: The default. Dollars.\n          - id: number\n            description: Plain counts, like transactions.\n          - id: percent\n            description: Percents of 100.\n      - kind: enum\n        traitType: variant\n        id: legend\n        name: Legend\n        description: Chart's `legend`.\n        values:\n          - id: bottom\n            description: The default, under the periods.\n          - id: top\n            description: Above the plot.\n          - id: none\n            description: Hidden, when a Card's header names the one series.\n      - kind: boolean\n        traitType: variant\n        id: color\n        name: Series color\n        description: A series' `color`, a data-vis number from 01 to 15 or a balance color. Series without one take colors in an order that keeps neighbors apart.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Reading a period\n        description: The hovered or focused period's readout, with its total; the other bars fade to 40%.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring around the plot.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Type\n            items:\n              - { label: bar, example: default }\n              - { label: line, example: line }\n          - label: Options\n            items:\n              - { label: Stacked, example: default }\n              - { label: Side by side, example: grouped }\n              - { label: Series color, example: line }\n          - label: Format\n            items:\n              - { label: currency, example: default }\n              - { label: number }\n              - { label: percent }\n          - label: Legend\n            items:\n              - { label: bottom, example: default }\n              - { label: top, example: in-a-card }\n              - { label: none }\n          - label: States\n            items:\n              - { label: Reading a period, example: default }\n              - { label: Keyboard focus, example: default }\n          - label: Keyboard\n            items:\n              - { label: Tab to the chart, example: default }\n              - { label: Left and right arrows move between periods, example: default }\n              - { label: Home and End go to the first and last, example: default }\n              - { label: Escape hides the readout, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: plot\n            definition: The bars or lines, 240px tall by default, over dashed gridlines in neutral subtle; a solid line at zero.\n          - term: y labels\n            definition: Each gridline's value at the left, in a 20px chip, caption, on neutral prominent, shortened like $50K.\n          - term: x labels\n            definition: Each period under its bar, in uppercase small, neutral normal.\n          - term: bar\n            definition: Up to 32px wide, 2px corners on top; stacked segments 1px apart.\n          - term: line\n            definition: 2px, round joins; a 4px dot on each series at the period being read.\n          - term: readout\n            definition: The period, each series' dot, name and value, and the total, in a white card beside the period.\n          - term: legend\n            definition: An 8px square dot with 2px corners and the series' name in body medium, 16px apart.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: bars-or-lines\n            level: should\n            statement: Use bars for amounts in each period, like spend by month, and lines for a level over time, like a balance.\n          - level: should\n            statement: Stack bars when the parts add up to something people care about; put them side by side to compare the parts.\n          - level: should\n            statement: Keep to five series or fewer. Fold the rest into Other.\n          - level: should\n            statement: Put a chart in a Card, with the total and the period in its header.\n          - level: should-not\n            statement: Use the balance colors outside balance charts; they mean money in, money out and the treasury.\n          - level: must\n            statement: Give every chart an aria-label that says what it shows.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: chart#bars-or-lines\n            statement: \"Write `<Chart aria-label data index series />`: `data` is one object per period, `index` the key of its label, `series` `{ key, label, color? }` for each value.\"\n          - level: should\n            statement: \"Leave out `color` unless a series means something fixed; then pick a data-vis number, or `balance-high`, `balance-low`, `treasury` or `inactive` for balances.\"\n          - level: must-not\n            statement: Draw charts with another library, or hard-code colors. Use the `datavis` and `chart-balance` tokens.\n    uses:\n      - to: card\n      - to: color.datavis.01\n      - to: color.datavis.05\n      - to: color.chart.balance.high\n      - to: color.chart.balance.low\n      - to: typography.caption.regular\n      - to: typography.uppercase.small\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: chart\n    name: Chart\n    description: Values over time or across categories, as bars or lines, in Slash's data-vis colors. Hover a period, or Tab to the chart and use the arrows, to read its values.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: display\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the spend chart on Slash's Analytics page, which is visx's XYChart: stacked bars, light dashed\n          gridlines, the values on the left in 20px chips with 4px corners, the periods underneath in small capitals,\n          and a legend of 8px square dots in body medium. The series colors are Slash's data-vis tokens (its chart\n          hard-codes the same values, like teal #43c7b9, which is data vis 05). Built from scratch as SVG, with no\n          charting library. Drift: Slash's period labels are mono, ours are Inter's small capitals; the readout on\n          hover, keyboard reading and the table for screen readers are ours; the bar shadows Slash's tokens have\n          aren't used; no area, pie or donut charts.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/chart.tsx\n    imports:\n      - platform: react\n        code: import { Chart } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: type\n        name: Type\n        description: Chart's `type`.\n        values:\n          - id: bar\n            description: The default. A bar per period, for amounts in each period, like spend by month.\n          - id: line\n            description: A line per series, for a level over time, like a balance.\n      - kind: enum\n        traitType: variant\n        id: curve\n        name: Curve\n        description: Chart's `curve`, for lines.\n        values:\n          - id: linear\n            description: The default. Straight from point to point.\n          - id: step\n            description: Each value holds until the next, like Home's balance chart, for a balance that changes in jumps.\n      - kind: boolean\n        traitType: variant\n        id: y-axis\n        name: Y axis\n        description: Chart's `yAxis`, the values at the left in chips, with gridlines. On for bars, off for lines, which have dotted edges and a line at zero instead.\n      - kind: boolean\n        traitType: variant\n        id: stacked\n        name: Stacked\n        description: Chart's `stacked`, true by default. Bars stack into one per period, a total made of its parts; false puts them side by side to compare.\n      - kind: enum\n        traitType: variant\n        id: format\n        name: Format\n        description: Chart's `format`, how values read. The axis shortens them ($1.2M); the readout doesn't.\n        values:\n          - id: currency\n            description: The default. Dollars.\n          - id: number\n            description: Plain counts, like transactions.\n          - id: percent\n            description: Percents of 100.\n      - kind: enum\n        traitType: variant\n        id: legend\n        name: Legend\n        description: Chart's `legend`.\n        values:\n          - id: bottom\n            description: The default, under the periods.\n          - id: top\n            description: Above the plot.\n          - id: none\n            description: Hidden, when the header or the readout names the series. A chart with one series hides it on its own.\n      - kind: boolean\n        traitType: variant\n        id: color\n        name: Series color\n        description: A series' `color`, a data-vis number from 01 to 15 or a balance color. Series without one take colors in an order that keeps neighbors apart.\n      - kind: boolean\n        traitType: state\n        id: active\n        name: Reading a period\n        description: The hovered or focused period's readout, in a hover card, with its total; the other bars fade to 40%. Lines show a dotted crosshair and a ringed dot on each, and turn grey past it.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring around the plot.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Type\n            items:\n              - { label: bar, example: default }\n              - { label: line, example: line }\n          - label: Options\n            items:\n              - { label: Stacked, example: default }\n              - { label: Side by side, example: grouped }\n              - { label: Series color, example: line }\n              - { label: Y axis, example: line-axis }\n          - label: Curve\n            items:\n              - { label: linear, example: line }\n              - { label: step, example: step }\n          - label: Format\n            items:\n              - { label: currency, example: default }\n              - { label: number }\n              - { label: percent }\n          - label: Legend\n            items:\n              - { label: bottom, example: default }\n              - { label: top, example: in-a-card }\n              - { label: none }\n          - label: States\n            items:\n              - { label: Reading a period, example: default }\n              - { label: Keyboard focus, example: default }\n          - label: Keyboard\n            items:\n              - { label: Tab to the chart, example: default }\n              - { label: Left and right arrows move between periods, example: default }\n              - { label: Home and End go to the first and last, example: default }\n              - { label: Escape hides the readout, example: default }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: plot\n            definition: The bars or lines, 240px tall by default. With the y axis, over gridlines in neutral subtle; without, between dotted edges in neutral bold. A solid line at zero.\n          - term: y labels\n            definition: Each gridline's value at the left, in a 20px chip, caption, on neutral prominent, shortened like $50K.\n          - term: x labels\n            definition: Under bars, each period in uppercase small; under lines, up to six dates in caption, the first and last inside the edges. Neutral normal.\n          - term: bar\n            definition: Up to 32px wide, 2px corners on top; stacked segments 1px apart.\n          - term: line\n            definition: 1.25px, edge to edge, over a gradient of its color from 60% to nothing at 80% of the height. At the period being read, a 3px dot in a 6px ring.\n          - term: readout\n            definition: Hover card's frame and card beside the period, the period in caption, then a row per series, hairlines between, with its dot, name, value and its share of the whole; the total under stacked bars.\n          - term: legend\n            definition: An 8px square dot with 2px corners and the series' name in body medium, 16px apart.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: bars-or-lines\n            level: should\n            statement: Use bars for amounts in each period, like spend by month, and lines for a level over time, like a balance.\n          - level: should\n            statement: Stack bars when the parts add up to something people care about; put them side by side to compare the parts.\n          - level: should\n            statement: Keep to five series or fewer. Fold the rest into Other.\n          - level: should\n            statement: Put a chart in a Card, with the total and the period in its header.\n          - level: should-not\n            statement: Use the balance colors outside balance charts; they mean money in, money out and the treasury.\n          - level: must\n            statement: Give every chart an aria-label that says what it shows.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: chart#bars-or-lines\n            statement: \"Write `<Chart aria-label data index series />`: `data` is one object per period, `index` the key of its label, `series` `{ key, label, color? }` for each value.\"\n          - level: should\n            statement: \"Leave out `color` unless a series means something fixed; then pick a data-vis number, or `balance-high`, `balance-low`, `treasury` or `inactive` for balances.\"\n          - level: should\n            statement: \"For a balance over time, write `type=\\\"line\\\" curve=\\\"step\\\"`: it holds each balance until it changes, like Home's chart.\"\n          - level: must-not\n            statement: Draw charts with another library, or hard-code colors. Use the `datavis` and `chart-balance` tokens.\n    uses:\n      - to: card\n      - to: color.datavis.01\n      - to: color.datavis.05\n      - to: color.chart.balance.high\n      - to: color.chart.balance.low\n      - to: typography.caption.regular\n      - to: typography.uppercase.small\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -3330,6 +3354,30 @@
                 ]
               },
               {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "curve",
+                "name": "Curve",
+                "description": "Chart's `curve`, for lines.",
+                "values": [
+                  {
+                    "id": "linear",
+                    "description": "The default. Straight from point to point."
+                  },
+                  {
+                    "id": "step",
+                    "description": "Each value holds until the next, like Home's balance chart, for a balance that changes in jumps."
+                  }
+                ]
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "y-axis",
+                "name": "Y axis",
+                "description": "Chart's `yAxis`, the values at the left in chips, with gridlines. On for bars, off for lines, which have dotted edges and a line at zero instead."
+              },
+              {
                 "kind": "boolean",
                 "traitType": "variant",
                 "id": "stacked",
@@ -3374,7 +3422,7 @@
                   },
                   {
                     "id": "none",
-                    "description": "Hidden, when a Card's header names the one series."
+                    "description": "Hidden, when the header or the readout names the series. A chart with one series hides it on its own."
                   }
                 ]
               },
@@ -3390,7 +3438,7 @@
                 "traitType": "state",
                 "id": "active",
                 "name": "Reading a period",
-                "description": "The hovered or focused period's readout, with its total; the other bars fade to 40%."
+                "description": "The hovered or focused period's readout, in a hover card, with its total; the other bars fade to 40%. Lines show a dotted crosshair and a ringed dot on each, and turn grey past it."
               },
               {
                 "kind": "boolean",
@@ -3433,6 +3481,23 @@
                       {
                         "label": "Series color",
                         "example": "line"
+                      },
+                      {
+                        "label": "Y axis",
+                        "example": "line-axis"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Curve",
+                    "items": [
+                      {
+                        "label": "linear",
+                        "example": "line"
+                      },
+                      {
+                        "label": "step",
+                        "example": "step"
                       }
                     ]
                   },
@@ -3520,7 +3585,7 @@
                 "items": [
                   {
                     "term": "plot",
-                    "definition": "The bars or lines, 240px tall by default, over dashed gridlines in neutral subtle; a solid line at zero."
+                    "definition": "The bars or lines, 240px tall by default. With the y axis, over gridlines in neutral subtle; without, between dotted edges in neutral bold. A solid line at zero."
                   },
                   {
                     "term": "y labels",
@@ -3528,7 +3593,7 @@
                   },
                   {
                     "term": "x labels",
-                    "definition": "Each period under its bar, in uppercase small, neutral normal."
+                    "definition": "Under bars, each period in uppercase small; under lines, up to six dates in caption, the first and last inside the edges. Neutral normal."
                   },
                   {
                     "term": "bar",
@@ -3536,11 +3601,11 @@
                   },
                   {
                     "term": "line",
-                    "definition": "2px, round joins; a 4px dot on each series at the period being read."
+                    "definition": "1.25px, edge to edge, over a gradient of its color from 60% to nothing at 80% of the height. At the period being read, a 3px dot in a 6px ring."
                   },
                   {
                     "term": "readout",
-                    "definition": "The period, each series' dot, name and value, and the total, in a white card beside the period."
+                    "definition": "Hover card's frame and card beside the period, the period in caption, then a row per series, hairlines between, with its dot, name, value and its share of the whole; the total under stacked bars."
                   },
                   {
                     "term": "legend",
@@ -3597,6 +3662,10 @@
                   {
                     "level": "should",
                     "statement": "Leave out `color` unless a series means something fixed; then pick a data-vis number, or `balance-high`, `balance-low`, `treasury` or `inactive` for balances."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a balance over time, write `type=\"line\" curve=\"step\"`: it holds each balance until it changes, like Home's chart."
                   },
                   {
                     "level": "must-not",
@@ -8033,7 +8102,7 @@
     },
     {
       "path": "manifest/components/flow-shell.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: flow-shell\n    name: Flow shell\n    description: The full-window frame of a task you finish in steps or in one long form, like send money, a new invoice or a new bill. A header with a title or a switcher and a close button, the steps at the left, the form in the middle, a gray side panel for a summary or a preview, and a footer with the actions.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows three of Slash's flows. Send money: a switcher of outlined buttons in the middle of a 64px header\n          (the current one gold), a close button at the right, the steps in a column 16px from the left, the form in a\n          centred column, a gray side panel under a rule with Payment details and Bill, and Cancel and the CTA centred\n          in a footer 12px in. New invoice: a title with its icon at the left and Branding settings beside the close\n          button, Back and Continue in the footer. New bill: Breadcrumbs for a title, no steps, a two-column form, and\n          a footer with Bills are saved as a draft at the left and the actions at the right. Built from scratch, with\n          no primitive. Drift: it's one component with parts, where Slash builds each flow by hand; the sheet with 12px\n          top corners 8px in from the window follows Slash's full-page Panel; the 560px form column is ours (Slash's\n          sizes it by flex); the steps show from 768px and the side panel from 1024px of the sheet's own width, where\n          Slash uses the window's (768 and 1280), so it fits a frame or a drawer too. It doesn't\n          open over a page by itself: for that, put it in a Drawer with placement full.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/flow-shell.tsx\n    imports:\n      - platform: react\n        code: import { FlowShell } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: switcher\n        name: Switcher\n        description: FlowShell.Switcher in the header's middle, buttons between flows of one kind, like Send money, Add funds and Internal transfer. The current one is gold.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: FlowShell.Title, or Breadcrumbs, in the header's `start`, like New invoice.\n      - kind: boolean\n        traitType: variant\n        id: steps\n        name: Steps\n        description: FlowShell.Steps, a column for a Stepper at the left.\n      - kind: boolean\n        traitType: variant\n        id: aside\n        name: Side panel\n        description: FlowShell.Aside, the gray panel at the right, for a summary or a preview.\n      - kind: enum\n        traitType: variant\n        id: width\n        name: Form width\n        description: FlowShell.Main's `width`.\n        values:\n          - id: narrow\n            description: The default. A centred column up to 560px, beside the steps.\n          - id: wide\n            description: Fills the space beside the side panel, 24px in, for a long form with no steps, like a bill's.\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Footer align\n        description: FlowShell.Footer's `align`.\n        values:\n          - id: center\n            description: The default. The actions centred, the main one last, like send money's.\n          - id: between\n            description: A FlowShell.Note at the left and the actions at the right, like a bill's.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Header\n            items:\n              - { label: Switcher, example: send-money }\n              - { label: Title, example: new-invoice }\n          - label: Body\n            items:\n              - { label: Steps, example: send-money }\n              - { label: Side panel, example: send-money }\n              - { label: Narrow, example: narrow }\n          - label: Form width\n            items:\n              - { label: narrow, example: send-money }\n              - { label: wide, example: new-bill }\n          - label: Footer align\n            items:\n              - { label: center, example: send-money }\n              - { label: between, example: new-bill }\n          - label: Keyboard\n            items:\n              - { label: \"Tab goes header, steps, form, side panel, footer\", example: send-money }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"FlowShell.Root: the subtle surface, as tall as the window, and the white sheet on it, 8px in from the top and sides, with 12px top corners and a hairline.\"\n          - term: header\n            definition: \"FlowShell.Header: 64px, 16px in, under a rule. `start` at the left, the switcher centred, `end` and the close button at the right.\"\n          - term: title\n            definition: \"FlowShell.Title: body medium, neutral prominent, after its icon in a 24px box.\"\n          - term: switcher\n            definition: \"FlowShell.Switcher: medium solid-neutral Buttons 8px apart; the current one selected, gold.\"\n          - term: steps\n            definition: \"FlowShell.Steps: the Stepper's column, 16px from the left, 20px from the top. Hidden when the sheet is under 768px.\"\n          - term: main\n            definition: \"FlowShell.Main: the form, its own scroll, 20px from the top, in a centred column up to 560px, 16px in.\"\n          - term: heading\n            definition: \"FlowShell.Heading: the step's title in h2 medium.\"\n          - term: aside\n            definition: \"FlowShell.Aside: the subtle surface with a rule at its left, its own scroll, 16px in. Hidden when the sheet is under 1024px.\"\n          - term: footer\n            definition: \"FlowShell.Footer: actions 16px apart, 12px in, under a rule.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-task\n            level: should\n            statement: Use a flow shell for a task that takes over the screen until it's done or cancelled, like sending money or creating an invoice. For a quick edit, use a Drawer or a Dialog.\n          - level: should\n            statement: Use the switcher only between flows of one kind that share a shape, like the three ways to move money.\n          - level: should\n            statement: Put a summary or a live preview of what the flow makes in the side panel, like the payment's details or the invoice's PDF.\n          - level: must\n            statement: Give every flow a way out, with the close button and a Cancel or Back action in the footer.\n          - level: should\n            statement: Name the footer's main action for the next step, like Select recipient or Continue, and Send payment on the last one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: flow-shell#one-task\n            statement: \"Write `<FlowShell.Root>` as the screen's top element, never inside AppShell: `<FlowShell.Header onClose start end>`, then `<FlowShell.Body>` with `<FlowShell.Steps>`, `<FlowShell.Main>` (a `<FlowShell.Heading>` first) and `<FlowShell.Aside>`, then `<FlowShell.Footer>`.\"\n          - level: should\n            statement: \"Put a `<Card.Root variant=\\\"raised\\\" size=\\\"sm\\\">` in the side panel, and a SegmentedControl above it to switch what it shows, like Payment details and Bill.\"\n          - level: should\n            statement: \"For a bill's form with no steps, leave out FlowShell.Steps, give Main `width=\\\"wide\\\"`, and give the footer `align=\\\"between\\\"` with a `<FlowShell.Note>` first.\"\n          - level: should\n            statement: \"To open it over a page, like a new bill over the bills list, put it in `<Drawer.Root>` with `placement=\\\"full\\\"`, in place of Drawer.Card.\"\n    uses:\n      - to: stepper\n      - to: card\n      - to: form\n      - to: button\n      - to: icon-button\n      - to: breadcrumbs\n      - to: segmented-control\n      - to: drawer\n      - to: color.bg.surface.subtle\n      - to: typography.h2.medium\n      - to: radius.xl\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: flow-shell\n    name: Flow shell\n    description: The full-window frame of a task you finish in steps or in one long form, like send money, a new invoice or a new bill. A header with a title or a switcher and a close button, the steps at the left, the form in the middle, a gray side panel for a summary or a preview, and a footer with the actions.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows three of Slash's flows. Send money: a switcher of outlined buttons in the middle of a 64px header\n          (the current one gold), a close button at the right, the steps in a column 16px from the left, the form in a\n          centred column, a gray side panel under a rule with Payment details and Bill, and Cancel and the CTA centred\n          in a footer 12px in. New invoice: a title with its icon at the left and Branding settings beside the close\n          button, Back and Continue in the footer. New bill: Breadcrumbs for a title, no steps, a two-column form, and\n          a footer with Bills are saved as a draft at the left and the actions at the right. Built from scratch, with\n          no primitive. Drift: it's one component with parts, where Slash builds each flow by hand; the sheet with 12px\n          top corners 8px in from the window follows Slash's full-page Panel; the 560px form column is ours (Slash's\n          sizes it by flex); the steps show from 768px and the side panel from 1024px of the sheet's own width, where\n          Slash uses the window's (768 and 1280), so it fits a frame or a drawer too. It doesn't\n          open over a page by itself: for that, put it in a Drawer with placement full.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/flow-shell.tsx\n    imports:\n      - platform: react\n        code: import { FlowShell } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: switcher\n        name: Switcher\n        description: FlowShell.Switcher in the header's middle, buttons between flows of one kind, like Send money, Add funds and Internal transfer. The current one is gold.\n      - kind: boolean\n        traitType: variant\n        id: title\n        name: Title\n        description: FlowShell.Title, or Breadcrumbs, in the header's `start`, like New invoice.\n      - kind: boolean\n        traitType: variant\n        id: steps\n        name: Steps\n        description: FlowShell.Steps, a column at the left for the steps, as vertical Tabs.\n      - kind: boolean\n        traitType: variant\n        id: aside\n        name: Side panel\n        description: FlowShell.Aside, the gray panel at the right, for a summary or a preview.\n      - kind: enum\n        traitType: variant\n        id: width\n        name: Form width\n        description: FlowShell.Main's `width`.\n        values:\n          - id: narrow\n            description: The default. A centred column up to 560px, beside the steps.\n          - id: wide\n            description: Fills the space beside the side panel, 24px in, for a long form with no steps, like a bill's.\n      - kind: enum\n        traitType: variant\n        id: ratio\n        name: Column ratio\n        description: FlowShell.Body's `ratio`, how the form and the side panel share the width beside the steps, the form's part first.\n        values:\n          - id: 40-60\n            description: The default. The side panel wider, like send money's, for a preview.\n          - id: 50-50\n            description: Even, for a side panel as busy as the form.\n          - id: 60-40\n            description: The form wider, for a long form beside a short summary.\n      - kind: enum\n        traitType: variant\n        id: align\n        name: Footer align\n        description: FlowShell.Footer's `align`.\n        values:\n          - id: center\n            description: The default. The actions centred, the main one last, like send money's.\n          - id: between\n            description: A FlowShell.Note at the left and the actions at the right, like a bill's.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Header\n            items:\n              - { label: Switcher, example: send-money }\n              - { label: Title, example: new-invoice }\n          - label: Body\n            items:\n              - { label: Steps, example: send-money }\n              - { label: Side panel, example: send-money }\n              - { label: Narrow, example: narrow }\n          - label: Form width\n            items:\n              - { label: narrow, example: send-money }\n              - { label: wide, example: new-bill }\n          - label: Column ratio\n            items:\n              - { label: 40-60, example: send-money }\n              - { label: 50-50 }\n              - { label: 60-40 }\n          - label: Footer align\n            items:\n              - { label: center, example: send-money }\n              - { label: between, example: new-bill }\n          - label: Keyboard\n            items:\n              - { label: \"Tab goes header, steps, form, side panel, footer\", example: send-money }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"FlowShell.Root: the subtle surface, as tall as the window, and the white sheet on it, 8px in from the top and sides, with 12px top corners and a hairline.\"\n          - term: header\n            definition: \"FlowShell.Header: 64px, 16px in, under a rule. `start` at the left, the switcher centred, `end` and the close button at the right.\"\n          - term: title\n            definition: \"FlowShell.Title: body medium, neutral prominent, after its icon in a 24px box.\"\n          - term: switcher\n            definition: \"FlowShell.Switcher: medium solid-neutral Buttons 8px apart; the current one selected, gold.\"\n          - term: steps\n            definition: \"FlowShell.Steps: the column of vertical Tabs, small, one per step, 16px from the left, 20px from the top. Hidden when the sheet is under 768px.\"\n          - term: main\n            definition: \"FlowShell.Main: the form, its own scroll, 20px from the top, in a centred column up to 560px, 16px in.\"\n          - term: heading\n            definition: \"FlowShell.Heading: the step's title in h2 medium.\"\n          - term: aside\n            definition: \"FlowShell.Aside: the subtle surface with a rule at its left, its own scroll, 16px in. Hidden when the sheet is under 1024px.\"\n          - term: footer\n            definition: \"FlowShell.Footer: actions 16px apart, 12px in, under a rule.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: one-task\n            level: should\n            statement: Use a flow shell for a task that takes over the screen until it's done or cancelled, like sending money or creating an invoice. For a quick edit, use a Drawer or a Dialog.\n          - level: should\n            statement: Use the switcher only between flows of one kind that share a shape, like the three ways to move money.\n          - level: should\n            statement: Put a summary or a live preview of what the flow makes in the side panel, like the payment's details or the invoice's PDF.\n          - level: must\n            statement: Give every flow a way out, with the close button and a Cancel or Back action in the footer.\n          - level: should\n            statement: Name the footer's main action for the next step, like Select recipient or Continue, and Send payment on the last one.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: flow-shell#one-task\n            statement: \"Write `<FlowShell.Root>` as the screen's top element, never inside AppShell: `<FlowShell.Header onClose start end>`, then `<FlowShell.Body>` with `<FlowShell.Steps>`, `<FlowShell.Main>` (a `<FlowShell.Heading>` first) and `<FlowShell.Aside>`, then `<FlowShell.Footer>`.\"\n          - level: should\n            statement: \"In FlowShell.Steps, write `<Tabs.Root orientation=\\\"vertical\\\" size=\\\"sm\\\" value={step} onValueChange={setStep} aria-label=\\\"…\\\">` with a `<Tabs.Tab value icon>` per step, and `disabled` on the steps not reached yet. Show the step's content in FlowShell.Main yourself.\"\n          - level: should\n            statement: \"Put a `<Card.Root variant=\\\"raised\\\" padding=\\\"sm\\\">` in the side panel, and a SegmentedControl above it to switch what it shows, like Payment details and Bill.\"\n          - level: should\n            statement: \"For a bill's form with no steps, leave out FlowShell.Steps, give Main `width=\\\"wide\\\"`, and give the footer `align=\\\"between\\\"` with a `<FlowShell.Note>` first.\"\n          - level: should\n            statement: \"To open it over a page, like a new bill over the bills list, put it in `<Drawer.Root>` with `placement=\\\"full\\\"`, in place of Drawer.Card.\"\n    uses:\n      - to: tabs\n      - to: card\n      - to: form\n      - to: button\n      - to: icon-button\n      - to: breadcrumbs\n      - to: segmented-control\n      - to: drawer\n      - to: color.bg.surface.subtle\n      - to: typography.h2.medium\n      - to: radius.xl\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -8091,7 +8160,7 @@
                 "traitType": "variant",
                 "id": "steps",
                 "name": "Steps",
-                "description": "FlowShell.Steps, a column for a Stepper at the left."
+                "description": "FlowShell.Steps, a column at the left for the steps, as vertical Tabs."
               },
               {
                 "kind": "boolean",
@@ -8114,6 +8183,27 @@
                   {
                     "id": "wide",
                     "description": "Fills the space beside the side panel, 24px in, for a long form with no steps, like a bill's."
+                  }
+                ]
+              },
+              {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "ratio",
+                "name": "Column ratio",
+                "description": "FlowShell.Body's `ratio`, how the form and the side panel share the width beside the steps, the form's part first.",
+                "values": [
+                  {
+                    "id": "40-60",
+                    "description": "The default. The side panel wider, like send money's, for a preview."
+                  },
+                  {
+                    "id": "50-50",
+                    "description": "Even, for a side panel as busy as the form."
+                  },
+                  {
+                    "id": "60-40",
+                    "description": "The form wider, for a long form beside a short summary."
                   }
                 ]
               },
@@ -8185,6 +8275,21 @@
                     ]
                   },
                   {
+                    "label": "Column ratio",
+                    "items": [
+                      {
+                        "label": "40-60",
+                        "example": "send-money"
+                      },
+                      {
+                        "label": "50-50"
+                      },
+                      {
+                        "label": "60-40"
+                      }
+                    ]
+                  },
+                  {
                     "label": "Footer align",
                     "items": [
                       {
@@ -8241,7 +8346,7 @@
                   },
                   {
                     "term": "steps",
-                    "definition": "FlowShell.Steps: the Stepper's column, 16px from the left, 20px from the top. Hidden when the sheet is under 768px."
+                    "definition": "FlowShell.Steps: the column of vertical Tabs, small, one per step, 16px from the left, 20px from the top. Hidden when the sheet is under 768px."
                   },
                   {
                     "term": "main",
@@ -8305,7 +8410,11 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Put a `<Card.Root variant=\"raised\" size=\"sm\">` in the side panel, and a SegmentedControl above it to switch what it shows, like Payment details and Bill."
+                    "statement": "In FlowShell.Steps, write `<Tabs.Root orientation=\"vertical\" size=\"sm\" value={step} onValueChange={setStep} aria-label=\"…\">` with a `<Tabs.Tab value icon>` per step, and `disabled` on the steps not reached yet. Show the step's content in FlowShell.Main yourself."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Put a `<Card.Root variant=\"raised\" padding=\"sm\">` in the side panel, and a SegmentedControl above it to switch what it shows, like Payment details and Bill."
                   },
                   {
                     "level": "should",
@@ -8320,7 +8429,7 @@
             ],
             "uses": [
               {
-                "to": "stepper"
+                "to": "tabs"
               },
               {
                 "to": "card"
@@ -9488,7 +9597,7 @@
     },
     {
       "path": "manifest/components/input.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: input\n    name: Input\n    description: A text field. Input.Root is the field, with its label, the control, and a caption or a message under it; Input.Field is the text box, filled in by its props, with icons at either edge, a prefix and suffix, a clear X, a shortcut and a button at the right end. A Select goes in an Input.Root too.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can\n          sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric,\n          stepper, percent and password inputs aren't here yet; a date is Date picker, several lines Textarea.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/input.tsx\n    imports:\n      - platform: react\n        code: import { Input } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Whether the field draws its own frame.\n        values:\n          - id: default\n            description: An edge, a fill and a small shadow. Every field in a form.\n          - id: ghost\n            description: No edge, fill or shadow, for a field whose container is its frame, like the search popover of a filter pill.\n      - kind: boolean\n        traitType: variant\n        id: affixes\n        name: Prefix and suffix\n        description: Input.Field's `prefix` and `suffix` are text before and after the input, like $ and USD, with the field's full padding.\n      - kind: boolean\n        traitType: variant\n        id: counter\n        name: Counter\n        description: Input.Field's `counter` is a Counter after the text, like the balance of the account a field draws from. Text becomes a neutral Counter; or pass a Counter.\n      - kind: boolean\n        traitType: variant\n        id: clearable\n        name: Clearable\n        description: Input.Field's `clearable` shows an X that empties the field while it has text, and `onClear` hears it. Off by default; for search and filters.\n      - kind: boolean\n        traitType: variant\n        id: kbd\n        name: Shortcut\n        description: Input.Field's `kbd` is the shortcut that focuses it, at its right end, like / or ⌘K for search. Text becomes a Kbd sized to the field; or pass a Kbd.\n      - kind: boolean\n        traitType: variant\n        id: iconRight\n        name: Right icon\n        description: Input.Field's `iconRight` is a trailing icon, like a lock on a field that can't change. The right padding tightens around it.\n      - kind: boolean\n        traitType: variant\n        id: button\n        name: Button\n        description: Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. For a picker beside the field, like a currency, use Input group. Give an icon-only one an `aria-label`.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Left icon\n        description: Input.Field's `iconLeft` is an icon at the left edge for what the field holds, like search. The left padding tightens around it so the icon sets the edge.\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: Colors the frame and says which message shows.\n        values:\n          - id: default\n            description: Neutral border; gold when focused.\n          - id: error\n            description: Red border and placeholder, and Input.ErrorMessage under it.\n          - id: success\n            description: Green border, and Input.SuccessMessage under it.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control's height.\n        values:\n          - id: lg\n            description: 40px, the shared scale's lg. The default, in forms and drawers.\n          - id: md\n            description: 32px. Search and filters in a toolbar.\n          - id: sm\n            description: 24px, small text. Inline in a row.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Input.Label above the control, tied to it. Optional `required` adds a red star.\n      - kind: boolean\n        traitType: variant\n        id: labelAction\n        name: Label action\n        description: Input.Label's `action`, a small ghost button at the label's right, outside the label, like New vendor beside a vendor picker.\n      - kind: boolean\n        traitType: variant\n        id: slots\n        name: Left and right\n        description: Input.Left and Input.Right inside the frame, for anything the props don't cover, like a stepper's buttons.\n      - kind: boolean\n        traitType: variant\n        id: caption\n        name: Caption\n        description: Input.Caption, helper text under the control.\n      - kind: boolean\n        traitType: variant\n        id: readOnly\n        name: Read only\n        description: Looks like a field, takes no input.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The border turns gold (accent bold), red in error.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, border and placeholder, no shadow.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Options\n            items:\n              - { label: Left icon, example: icon }\n              - { label: Prefix and suffix, example: prefix-suffix }\n              - { label: Clearable, example: clearable }\n              - { label: Counter, example: counter }\n              - { label: Right icon, example: icon }\n              - { label: Shortcut, example: shortcut }\n              - { label: Button, example: buttons }\n          - label: Variants\n            items:\n              - { label: default, example: states }\n              - { label: ghost, example: ghost }\n          - label: Validation states\n            items:\n              - { label: default }\n              - { label: error }\n              - { label: success }\n          - label: Sizes\n            items:\n              - { label: lg }\n              - { label: md }\n              - { label: sm }\n          - label: Parts\n            items:\n              - { label: Label }\n              - { label: Label action, example: label-action }\n              - { label: Left and right }\n              - { label: Caption }\n              - { label: Read only }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the field }\n              - { label: Clicking the label focuses the field }\n          - label: Errors\n            items:\n              - { label: Error message }\n              - { label: Success message }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Input.Root: the field, a column with a 4px gap. Gives its parts one id, a size and a state.\"\n          - term: label\n            definition: \"Input.Label: caption regular, neutral normal. `required` adds a red star.\"\n          - term: frame\n            definition: \"Input.Field: the box. Neutral subtle fill, a 1px border, small shadow, 8px corners.\"\n          - term: inside the frame\n            definition: \"Left to right: iconLeft, prefix, the text, counter, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral prominent; the clear X and buttons in neutral normal; Input.Left and Input.Right for anything else.\"\n          - term: caption or message\n            definition: \"Input.Caption, Input.ErrorMessage or Input.SuccessMessage: caption regular under the control.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: always-labelled\n            level: must\n            statement: Label every field, with Input.Label, or with an aria-label when a placeholder like Search says enough.\n            tags: [accessibility]\n          - level: should\n            statement: Say what's wrong and how to fix it in the error message, like \"Over the account's limit of $100,000.\"\n          - level: should\n            statement: Use lg, the default, in forms and drawers, and md in a toolbar. Next to a button, match heights by name; an lg field sits with an lg button.\n          - level: should-not\n            statement: Use a placeholder as the label. It goes away as people type.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: input#always-labelled\n            statement: \"Write a field as `<Input.Root><Input.Label>…</Input.Label><Input.Field … /></Input.Root>`; the label and field link up by themselves. Put a Select.Root in place of Input.Field for a select.\"\n          - level: should\n            statement: \"Set `validationState` on Input.Root, and render both messages; only the one for the state shows.\"\n          - level: should\n            statement: \"Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `counter`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover.\"\n    uses:\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: color.border.danger.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.md\n      - to: shadow.sm\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: input\n    name: Input\n    description: A text field. Input.Root is the field, with its label, the control, and a caption or a message under it; Input.Field is the text box, filled in by its props, with icons at either edge, a prefix and suffix, a clear X, a shortcut and a button at the right end. A Select goes in an Input.Root too.\n    metadata:\n      status: { status: experimental }\n      since: 0.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can\n          sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric,\n          percent and password inputs aren't here yet; a count with minus and plus is Stepper, a date is Date picker, several\n          lines Textarea.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/input.tsx\n    imports:\n      - platform: react\n        code: import { Input } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: Whether the field draws its own frame.\n        values:\n          - id: default\n            description: An edge, a fill and a small shadow. Every field in a form.\n          - id: ghost\n            description: No edge, fill or shadow, for a field whose container is its frame, like the search popover of a filter pill.\n      - kind: boolean\n        traitType: variant\n        id: affixes\n        name: Prefix and suffix\n        description: Input.Field's `prefix` and `suffix` are text before and after the input, like $ and USD, with the field's full padding.\n      - kind: boolean\n        traitType: variant\n        id: counter\n        name: Counter\n        description: Input.Field's `counter` is a Counter after the text, like the balance of the account a field draws from. Text becomes a neutral Counter; or pass a Counter.\n      - kind: boolean\n        traitType: variant\n        id: clearable\n        name: Clearable\n        description: Input.Field's `clearable` shows an X that empties the field while it has text, and `onClear` hears it. Off by default; for search and filters.\n      - kind: boolean\n        traitType: variant\n        id: kbd\n        name: Shortcut\n        description: Input.Field's `kbd` is the shortcut that focuses it, at its right end, like / or ⌘K for search. Text becomes a Kbd sized to the field; or pass a Kbd.\n      - kind: boolean\n        traitType: variant\n        id: iconRight\n        name: Right icon\n        description: Input.Field's `iconRight` is a trailing icon, like a lock on a field that can't change. The right padding tightens around it.\n      - kind: boolean\n        traitType: variant\n        id: button\n        name: Button\n        description: Input.Field's `button` is an Input.Button at the right edge, always last, 24px tall (20px in a small field) and as far in from the edge as from the top, like copy or show. For a picker beside the field, like a currency, use Input group. Give an icon-only one an `aria-label`.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Left icon\n        description: Input.Field's `iconLeft` is an icon at the left edge for what the field holds, like search. The left padding tightens around it so the icon sets the edge.\n      - kind: enum\n        traitType: variant\n        id: validationState\n        name: Validation state\n        description: Colors the frame and says which message shows.\n        values:\n          - id: default\n            description: Neutral border; gold when focused.\n          - id: error\n            description: Red border and placeholder, and Input.ErrorMessage under it.\n          - id: success\n            description: Green border, and Input.SuccessMessage under it.\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: The control's height.\n        values:\n          - id: lg\n            description: 40px, the shared scale's lg. The default, in forms and drawers.\n          - id: md\n            description: 32px. Search and filters in a toolbar.\n          - id: sm\n            description: 24px, small text. Inline in a row.\n      - kind: boolean\n        traitType: variant\n        id: label\n        name: Label\n        description: Input.Label above the control, tied to it. Optional `required` adds a red star.\n      - kind: boolean\n        traitType: variant\n        id: labelAction\n        name: Label action\n        description: Input.Label's `action`, a small ghost button at the label's right, outside the label, like New vendor beside a vendor picker.\n      - kind: boolean\n        traitType: variant\n        id: slots\n        name: Left and right\n        description: Input.Left and Input.Right inside the frame, for anything the props don't cover, like a unit picker.\n      - kind: boolean\n        traitType: variant\n        id: caption\n        name: Caption\n        description: Input.Caption, helper text under the control.\n      - kind: boolean\n        traitType: variant\n        id: readOnly\n        name: Read only\n        description: Looks like a field, takes no input.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker fill and border.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Focus\n        description: The border turns gold (accent bold), red in error.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled fill, border and placeholder, no shadow.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Options\n            items:\n              - { label: Left icon, example: icon }\n              - { label: Prefix and suffix, example: prefix-suffix }\n              - { label: Clearable, example: clearable }\n              - { label: Counter, example: counter }\n              - { label: Right icon, example: icon }\n              - { label: Shortcut, example: shortcut }\n              - { label: Button, example: buttons }\n          - label: Variants\n            items:\n              - { label: default, example: states }\n              - { label: ghost, example: ghost }\n          - label: Validation states\n            items:\n              - { label: default }\n              - { label: error }\n              - { label: success }\n          - label: Sizes\n            items:\n              - { label: lg }\n              - { label: md }\n              - { label: sm }\n          - label: Parts\n            items:\n              - { label: Label }\n              - { label: Label action, example: label-action }\n              - { label: Left and right }\n              - { label: Caption }\n              - { label: Read only }\n          - label: States\n            items:\n              - { label: Hover }\n              - { label: Focus }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the field }\n              - { label: Clicking the label focuses the field }\n          - label: Errors\n            items:\n              - { label: Error message }\n              - { label: Success message }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Input.Root: the field, a column with a 4px gap. Gives its parts one id, a size and a state.\"\n          - term: label\n            definition: \"Input.Label: caption regular, neutral normal. `required` adds a red star.\"\n          - term: frame\n            definition: \"Input.Field: the box. Neutral subtle fill, a 1px border, small shadow, 8px corners.\"\n          - term: inside the frame\n            definition: \"Left to right: iconLeft, prefix, the text, counter, the clear X, suffix, kbd, iconRight, button. Prefix and suffix in the subtle text color; icons in neutral prominent; the clear X and buttons in neutral normal; Input.Left and Input.Right for anything else.\"\n          - term: caption or message\n            definition: \"Input.Caption, Input.ErrorMessage or Input.SuccessMessage: caption regular under the control.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: always-labelled\n            level: must\n            statement: Label every field, with Input.Label, or with an aria-label when a placeholder like Search says enough.\n            tags: [accessibility]\n          - level: should\n            statement: Say what's wrong and how to fix it in the error message, like \"Over the account's limit of $100,000.\"\n          - level: should\n            statement: Use lg, the default, in forms and drawers, and md in a toolbar. Next to a button, match heights by name; an lg field sits with an lg button.\n          - level: should-not\n            statement: Use a placeholder as the label. It goes away as people type.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: input#always-labelled\n            statement: \"Write a field as `<Input.Root><Input.Label>…</Input.Label><Input.Field … /></Input.Root>`; the label and field link up by themselves. Put a Select.Root in place of Input.Field for a select.\"\n          - level: should\n            statement: \"Set `validationState` on Input.Root, and render both messages; only the one for the state shows.\"\n          - level: should\n            statement: \"Fill the field with its props, `prefix`, `suffix`, `iconLeft`, `iconRight`, `button`, `counter`, `clearable` and `kbd`, not Input.Left and Input.Right. Keep those for what the props don't cover.\"\n    uses:\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: color.border.danger.bold.default\n      - to: typography.body.regular\n      - to: typography.caption.regular\n      - to: radius.md\n      - to: shadow.sm\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -9510,7 +9619,7 @@
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric, stepper, percent and password inputs aren't here yet; a date is Date picker, several lines Textarea."
+                "note": "Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric, percent and password inputs aren't here yet; a count with minus and plus is Stepper, a date is Date picker, several lines Textarea."
               }
             },
             "sourceFiles": [
@@ -9654,7 +9763,7 @@
                 "traitType": "variant",
                 "id": "slots",
                 "name": "Left and right",
-                "description": "Input.Left and Input.Right inside the frame, for anything the props don't cover, like a stepper's buttons."
+                "description": "Input.Left and Input.Right inside the frame, for anything the props don't cover, like a unit picker."
               },
               {
                 "kind": "boolean",
@@ -13570,7 +13679,7 @@
     },
     {
       "path": "manifest/components/skeleton.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: skeleton\n    name: Skeleton\n    description: A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently, or a wall of accent pixels that blink one by one.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Slash's UI kit has no skeleton; this one follows the common pattern (Geist's and Primer's), built from\n          scratch in Slash's neutral muted fill and corners. The pulse stops with reduced motion.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/skeleton.tsx\n    imports:\n      - platform: react\n        code: import { Skeleton } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: shape\n        name: Shape\n        description: What it stands in for.\n        values:\n          - id: rect\n            description: The default. A block with 6px corners, like a button, a figure or a card; fills its container's width unless given one, 20px tall unless given a height.\n          - id: circle\n            description: An avatar or an entity icon, 32px unless given a size.\n          - id: text\n            description: Lines of body text, 12px bars on 20px lines, 4px corners; with several, the last is 60% wide.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: What the block is made of. Every shape takes either.\n        values:\n          - id: solid\n            description: The default. A neutral muted fill that pulses.\n          - id: pixels\n            description: A wall of square accent pixels, 2px squares 1px apart, with nothing behind them and no corners. Each pixel stays its size and snaps, with no fade, between accent shades and opacities on its own clock. Only whole pixels show; a circle is the pixels inside it. For a live preview, like an invoice filling in beside its form.\n      - kind: boolean\n        traitType: variant\n        id: wrap\n        name: Around content\n        description: With children and `loading`, it takes the content's own size while it loads, then shows the content.\n      - kind: boolean\n        traitType: variant\n        id: fade\n        name: Fade\n        description: The outer edges fade out over a fifth of the block's width and height, 32px at most, so it melts into the page. Off by default. A paragraph fades as one block.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: The fill pulses, from full to half and back, every 2 seconds; pixels blink one by one. Both hold still with reduced motion.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Shapes\n            items:\n              - { label: rect, example: shapes }\n              - { label: circle, example: shapes }\n              - { label: text, example: shapes }\n          - label: Variant\n            items:\n              - { label: solid, example: shapes }\n              - { label: pixels, example: pixels }\n          - label: Options\n            items:\n              - { label: Around content, example: wrap }\n              - { label: Fade, example: fade }\n          - label: States\n            items:\n              - { label: Loading, example: shapes }\n              - { label: Reduced motion holds still }\n          - label: Keyboard\n            items:\n              - { label: None; it takes no focus, none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: block\n            definition: \"The fill: neutral muted, its corners by shape, hidden from screen readers.\"\n          - term: pixels\n            definition: \"The pixels variant: 2px accent squares, 1px apart, centered in the block, nothing behind them. Each snaps, with no fade, through four random accent shades and opacities, holding each 0.8 to 2.2 seconds on its own clock; now and then one flares to full opacity. They hold still with reduced motion.\"\n          - term: line\n            definition: \"In text, a 20px row with a 12px bar in its middle.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: shape\n            level: should\n            statement: Match the shape and size of what's coming, like a row of a table or a card's title and figure, so nothing moves when it loads.\n          - level: should\n            statement: Use a spinner instead for a short wait in one place, like saving a setting, and a progress bar when the wait can be measured.\n          - level: must\n            statement: Set aria-busy on the region that's loading. The blocks themselves say nothing to screen readers.\n            tags: [accessibility]\n          - level: should-not\n            statement: Show a skeleton for a load that takes under a second; it only flashes.\n          - level: should\n            statement: Use one variant in a view. Pixels suit a live preview that fills in as people type; solid suits everything else.\n          - level: should\n            statement: Turn on fade for a large area with no border around it, like pixels standing in for a chart or an image. Leave it off for blocks inside a card or a row, whose edges should stay crisp.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: skeleton#shape\n            statement: \"Write `<Skeleton width={120} height={20} />`, `<Skeleton shape=\\\"circle\\\" size={32} />` or `<Skeleton shape=\\\"text\\\" lines={3} />`; around a component, `<Skeleton loading={!data}>…</Skeleton>`.\"\n    uses:\n      - to: spinner\n      - to: radius.sm\n      - to: radius.xs\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: skeleton\n    name: Skeleton\n    description: A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently, or a wall of accent pixels that blink one by one.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: feedback\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Slash's UI kit has no skeleton; this one follows the common pattern (Geist's and Primer's), built from\n          scratch in Slash's neutral muted fill and corners. The pulse stops with reduced motion.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/skeleton.tsx\n    imports:\n      - platform: react\n        code: import { Skeleton } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: shape\n        name: Shape\n        description: What it stands in for.\n        values:\n          - id: rect\n            description: The default. A block with 6px corners, like a button, a figure or a card; fills its container's width unless given one, 20px tall unless given a height.\n          - id: circle\n            description: An avatar or an entity icon, 32px unless given a size.\n          - id: text\n            description: Lines of body text, 12px bars on 20px lines, 4px corners; with several, the last is 60% wide.\n      - kind: enum\n        traitType: variant\n        id: variant\n        name: Variant\n        description: What the block is made of. Every shape takes either.\n        values:\n          - id: solid\n            description: The default. A neutral muted fill that pulses.\n          - id: pixels\n            description: A wall of square accent pixels, 2px squares 1px apart, with nothing behind them and no corners. Each pixel stays its size and snaps, with no fade, between accent shades and opacities on its own clock. Only whole pixels show; a circle is the pixels inside it. For a live preview, like an invoice filling in beside its form.\n      - kind: boolean\n        traitType: variant\n        id: wrap\n        name: Around content\n        description: With children and `loading`, it takes the content's own size while it loads, then shows the content.\n      - kind: boolean\n        traitType: variant\n        id: fade\n        name: Fade\n        description: Pixels only. The outer edges fade out over a fifth of the block's width and height, 32px at most, so the wall melts into the page. Off by default; solid ignores it. A paragraph fades as one block.\n      - kind: boolean\n        traitType: state\n        id: loading\n        name: Loading\n        description: The fill pulses, from full to half and back, every 2 seconds; pixels blink one by one. Both hold still with reduced motion.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Shapes\n            items:\n              - { label: rect, example: shapes }\n              - { label: circle, example: shapes }\n              - { label: text, example: shapes }\n          - label: Variant\n            items:\n              - { label: solid, example: shapes }\n              - { label: pixels, example: pixels }\n          - label: Options\n            items:\n              - { label: Around content, example: wrap }\n              - { label: Fade, example: fade }\n          - label: States\n            items:\n              - { label: Loading, example: shapes }\n              - { label: Reduced motion holds still }\n          - label: Keyboard\n            items:\n              - { label: None; it takes no focus, none: true }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: block\n            definition: \"The fill: neutral muted, its corners by shape, hidden from screen readers.\"\n          - term: pixels\n            definition: \"The pixels variant: 2px accent squares, 1px apart, centered in the block, nothing behind them. Each snaps, with no fade, through four random accent shades and opacities, holding each 0.8 to 2.2 seconds on its own clock; now and then one flares to full opacity. They hold still with reduced motion.\"\n          - term: line\n            definition: \"In text, a 20px row with a 12px bar in its middle.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: shape\n            level: should\n            statement: Match the shape and size of what's coming, like a row of a table or a card's title and figure, so nothing moves when it loads.\n          - level: should\n            statement: Use a spinner instead for a short wait in one place, like saving a setting, and a progress bar when the wait can be measured.\n          - level: must\n            statement: Set aria-busy on the region that's loading. The blocks themselves say nothing to screen readers.\n            tags: [accessibility]\n          - level: should-not\n            statement: Show a skeleton for a load that takes under a second; it only flashes.\n          - level: should\n            statement: Use one variant in a view. Pixels suit a live preview that fills in as people type; solid suits everything else.\n          - level: should\n            statement: Turn on fade for a large area of pixels with no border around it, like pixels standing in for a chart or an image. Leave it off for blocks inside a card or a row, whose edges should stay crisp.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: skeleton#shape\n            statement: \"Write `<Skeleton width={120} height={20} />`, `<Skeleton shape=\\\"circle\\\" size={32} />` or `<Skeleton shape=\\\"text\\\" lines={3} />`; around a component, `<Skeleton loading={!data}>…</Skeleton>`.\"\n    uses:\n      - to: spinner\n      - to: radius.sm\n      - to: radius.xs\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -13659,7 +13768,7 @@
                 "traitType": "variant",
                 "id": "fade",
                 "name": "Fade",
-                "description": "The outer edges fade out over a fifth of the block's width and height, 32px at most, so it melts into the page. Off by default. A paragraph fades as one block."
+                "description": "Pixels only. The outer edges fade out over a fifth of the block's width and height, 32px at most, so the wall melts into the page. Off by default; solid ignores it. A paragraph fades as one block."
               },
               {
                 "kind": "boolean",
@@ -13801,7 +13910,7 @@
                   },
                   {
                     "level": "should",
-                    "statement": "Turn on fade for a large area with no border around it, like pixels standing in for a chart or an image. Leave it off for blocks inside a card or a row, whose edges should stay crisp."
+                    "statement": "Turn on fade for a large area of pixels with no border around it, like pixels standing in for a chart or an image. Leave it off for blocks inside a card or a row, whose edges should stay crisp."
                   }
                 ]
               },
@@ -14092,7 +14201,7 @@
     },
     {
       "path": "manifest/components/stepper.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: stepper\n    name: Stepper\n    description: The steps of a flow, in a column at its left, like Recipient, Payment details and Review in send money. The current step is darkest, with a line at its left; steps you've reached take you back, and steps past them wait until you get there.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: navigation\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the steps column in Slash's send money and New invoice flows, which are Base UI's vertical tabs: 36px\n          steps 4px apart, 8px in and 6px from a 2px neutral bold line that slides to the current one, body medium,\n          an icon before each label, and the steps not reached yet disabled. Built from scratch on Base UI's Tabs.\n          Drift: the reached steps' color (neutral normal) and their hover fill are read from the screens, not from\n          code; `reached`, which keeps steps you've been to open after you go back, is ours. No check marks for done\n          steps, and no horizontal stepper, because Slash shows neither.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/stepper.tsx\n    imports:\n      - platform: react\n        code: import { Stepper } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Icon\n        description: Stepper.Step's `icon`, a Phosphor icon before the label.\n      - kind: boolean\n        traitType: variant\n        id: reached\n        name: Reached\n        description: Stepper.Root's `reached`, the furthest step reached. It and every step before it can be picked; the current step by default.\n      - kind: boolean\n        traitType: state\n        id: current\n        name: Current\n        description: Neutral prominent, with the 2px line at its left.\n      - kind: boolean\n        traitType: state\n        id: done\n        name: Reached step\n        description: A step before the furthest reached, in neutral normal, that takes you back.\n      - kind: boolean\n        traitType: state\n        id: ahead\n        name: Not reached\n        description: A step past the furthest reached, disabled, in the subtle disabled color.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The hover fill behind a step you can pick, with 4px corners.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Stepper.Step's `disabled`, off even once reached, like a step that doesn't apply.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Options\n            items:\n              - { label: Icon, example: default }\n              - { label: Reached, example: progress }\n          - label: States\n            items:\n              - { label: Current, example: default }\n              - { label: Reached step, example: progress }\n              - { label: Not reached, example: default }\n              - { label: Hover, example: progress }\n              - { label: Keyboard focus, example: progress }\n              - { label: Disabled }\n          - label: Keyboard\n            items:\n              - { label: Tab to the current step, example: progress }\n              - { label: Up and down arrows move between reached steps, example: progress }\n              - { label: Enter or Space picks a step, example: progress }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"Stepper.Root: the current step, the furthest reached, and the column of steps, 4px apart, as wide as the longest.\"\n          - term: step\n            definition: \"Stepper.Step: 36px tall, 8px in, 6px from the line, 4px corners; a 16px icon and the label in body medium, 4px apart.\"\n          - term: line\n            definition: The current step's 2px line in neutral bold, at the column's left, sliding as the step changes.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: steps-in-a-flow\n            level: should\n            statement: Use a stepper for a flow of three to six steps that people go through in order, like sending money. For views of the same thing, use Tabs.\n          - level: should\n            statement: Name each step for what it asks, in a word or two, like Recipient or Payment details. End with Review when the flow sends money.\n          - level: should\n            statement: Let people go back to any step they've reached without losing what they entered.\n          - level: should-not\n            statement: Let people jump ahead to a step they haven't reached. Move them on with the footer's main button.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: stepper#steps-in-a-flow\n            statement: \"Write `<Stepper.Root value={step} reached={furthest} onValueChange={setStep} aria-label=\\\"…\\\">` with a `<Stepper.Step value icon>` each, in a FlowShell.Steps. Keep `step` and `furthest` in state; move both on from the footer's CTA.\"\n          - level: must\n            statement: \"Show the current step's content from `value` yourself, in FlowShell.Main. Stepper has no panels.\"\n    uses:\n      - to: tabs\n      - to: flow-shell\n      - to: color.bg.neutral.bold.active\n      - to: typography.body.medium\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: stepper\n    name: Stepper\n    description: A number field with a minus at its left and a plus at its right, to nudge a small count up or down, like how many cards to issue. Typing works too.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows the No. of cards field in Slash's new virtual card dialog: Slash's text field with a minus and a plus\n          at its edges and the number centred. Built on Base UI's NumberField, in Input's frame, sizes and states.\n          Drift: Slash's UI kit has no stepper, so its widths, the faded button at min and max, holding a button to\n          keep counting, and the keys are ours.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/stepper.tsx\n    imports:\n      - platform: react\n        code: import { Stepper } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: enum\n        traitType: variant\n        id: size\n        name: Size\n        description: Its height, like the other fields. Inside an Input.Root it takes the root's size.\n        values:\n          - id: lg\n            description: 40px tall, 104px wide, like the No. of cards field. The default.\n          - id: md\n            description: 32px tall, 96px wide.\n          - id: sm\n            description: 24px tall, 80px wide.\n      - kind: boolean\n        traitType: variant\n        id: range\n        name: Min and max\n        description: \"`min` and `max`: the buttons stop there and fade, and a typed number outside them is pulled back in when the field loses focus.\"\n      - kind: boolean\n        traitType: variant\n        id: step\n        name: Step\n        description: \"`step`: how far a press or an arrow key moves it, 1 by default.\"\n      - kind: boolean\n        traitType: variant\n        id: format\n        name: Format\n        description: \"`format`: Intl.NumberFormat options for how the number reads, like a percent.\"\n      - kind: enum\n        traitType: state\n        id: validation\n        name: Validation\n        description: Colors the frame, from Input.Root's validationState.\n        values:\n          - id: default\n            description: The neutral frame; the accent edge while focused.\n          - id: error\n            description: A danger edge, with an Input.ErrorMessage under it.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: Takes no input; the frame and the buttons fade.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Size\n            items:\n              - { label: lg, example: sizes }\n              - { label: md, example: sizes }\n              - { label: sm, example: sizes }\n          - label: Options\n            items:\n              - { label: Min and max, example: default }\n              - { label: Step, example: format }\n              - { label: Format, example: format }\n          - label: States\n            items:\n              - { label: default, example: default }\n              - { label: error, example: states }\n              - { label: Disabled, example: states }\n          - label: Keyboard\n            items:\n              - { label: \"Up and Down arrows step by one\", example: default }\n              - { label: \"Page Up and Page Down step by ten\", example: default }\n              - { label: \"Home and End jump to min and max\", example: default }\n          - label: Errors\n            items:\n              - { label: Out of range, example: states }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: frame\n            definition: \"Input's frame: the neutral normal edge, the field's fill and the small shadow, 6px corners.\"\n          - term: buttons\n            definition: \"A minus at the left and a plus at the right, icon-only Input.Buttons, as far in from the edge as from the top. Faded at min and at max.\"\n          - term: number\n            definition: \"The input between them: body regular, centred, in tabular figures so it doesn't shift as it changes.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: small-counts\n            level: should\n            statement: Use a stepper for a small whole count that people nudge by one or two, like cards to issue or seats. For an amount or a long number, use an Input.Field.\n          - level: should\n            statement: Set min and max whenever the count has limits, so the buttons stop there.\n          - level: should\n            statement: Label it with what it counts, like No. of cards, in an Input.Label.\n          - level: should-not\n            statement: Build one from an Input.Field with buttons in Input.Left and Input.Right. Use Stepper, which steps, clamps and takes the keys.\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: stepper#small-counts\n            statement: \"Write `<Input.Root><Input.Label>No. of cards</Input.Label><Stepper defaultValue={1} min={1} max={50} /></Input.Root>`, in place of Input.Field. Without a label, give it an `aria-label`.\"\n          - level: should\n            statement: \"To hold the number, pass `value` and `onValueChange`; it gives `null` while the field is empty.\"\n    uses:\n      - to: input\n      - to: color.bg.neutral.subtle.default\n      - to: color.border.neutral.normal.default\n      - to: color.border.accent.bold.default\n      - to: typography.body.regular\n      - to: radius.md\n      - to: shadow.sm\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -14101,20 +14210,20 @@
             "kind": "component",
             "id": "stepper",
             "name": "Stepper",
-            "description": "The steps of a flow, in a column at its left, like Recipient, Payment details and Review in send money. The current step is darkest, with a line at its left; steps you've reached take you back, and steps past them wait until you get there.",
+            "description": "A number field with a minus at its left and a plus at its right, to nudge a small count up or down, like how many cards to issue. Typing works too.",
             "metadata": {
               "status": {
                 "status": "experimental"
               },
               "since": "1.1.0",
-              "group": "navigation",
+              "group": "form",
               "tags": [
                 "component"
               ],
               "origin": {
                 "method": "reconstructed",
                 "author": "generated",
-                "note": "Follows the steps column in Slash's send money and New invoice flows, which are Base UI's vertical tabs: 36px steps 4px apart, 8px in and 6px from a 2px neutral bold line that slides to the current one, body medium, an icon before each label, and the steps not reached yet disabled. Built from scratch on Base UI's Tabs. Drift: the reached steps' color (neutral normal) and their hover fill are read from the screens, not from code; `reached`, which keeps steps you've been to open after you go back, is ours. No check marks for done steps, and no horizontal stepper, because Slash shows neither."
+                "note": "Follows the No. of cards field in Slash's new virtual card dialog: Slash's text field with a minus and a plus at its edges and the number centred. Built on Base UI's NumberField, in Input's frame, sizes and states. Drift: Slash's UI kit has no stepper, so its widths, the faded button at min and max, holding a button to keep counting, and the keys are ours."
               }
             },
             "sourceFiles": [
@@ -14132,60 +14241,70 @@
             ],
             "traits": [
               {
+                "kind": "enum",
+                "traitType": "variant",
+                "id": "size",
+                "name": "Size",
+                "description": "Its height, like the other fields. Inside an Input.Root it takes the root's size.",
+                "values": [
+                  {
+                    "id": "lg",
+                    "description": "40px tall, 104px wide, like the No. of cards field. The default."
+                  },
+                  {
+                    "id": "md",
+                    "description": "32px tall, 96px wide."
+                  },
+                  {
+                    "id": "sm",
+                    "description": "24px tall, 80px wide."
+                  }
+                ]
+              },
+              {
                 "kind": "boolean",
                 "traitType": "variant",
-                "id": "icon",
-                "name": "Icon",
-                "description": "Stepper.Step's `icon`, a Phosphor icon before the label."
+                "id": "range",
+                "name": "Min and max",
+                "description": "`min` and `max`: the buttons stop there and fade, and a typed number outside them is pulled back in when the field loses focus."
               },
               {
                 "kind": "boolean",
                 "traitType": "variant",
-                "id": "reached",
-                "name": "Reached",
-                "description": "Stepper.Root's `reached`, the furthest step reached. It and every step before it can be picked; the current step by default."
+                "id": "step",
+                "name": "Step",
+                "description": "`step`: how far a press or an arrow key moves it, 1 by default."
               },
               {
                 "kind": "boolean",
-                "traitType": "state",
-                "id": "current",
-                "name": "Current",
-                "description": "Neutral prominent, with the 2px line at its left."
+                "traitType": "variant",
+                "id": "format",
+                "name": "Format",
+                "description": "`format`: Intl.NumberFormat options for how the number reads, like a percent."
               },
               {
-                "kind": "boolean",
+                "kind": "enum",
                 "traitType": "state",
-                "id": "done",
-                "name": "Reached step",
-                "description": "A step before the furthest reached, in neutral normal, that takes you back."
-              },
-              {
-                "kind": "boolean",
-                "traitType": "state",
-                "id": "ahead",
-                "name": "Not reached",
-                "description": "A step past the furthest reached, disabled, in the subtle disabled color."
-              },
-              {
-                "kind": "boolean",
-                "traitType": "state",
-                "id": "hover",
-                "name": "Hover",
-                "description": "The hover fill behind a step you can pick, with 4px corners."
-              },
-              {
-                "kind": "boolean",
-                "traitType": "state",
-                "id": "focus",
-                "name": "Keyboard focus",
-                "description": "The gold ring."
+                "id": "validation",
+                "name": "Validation",
+                "description": "Colors the frame, from Input.Root's validationState.",
+                "values": [
+                  {
+                    "id": "default",
+                    "description": "The neutral frame; the accent edge while focused."
+                  },
+                  {
+                    "id": "error",
+                    "description": "A danger edge, with an Input.ErrorMessage under it."
+                  }
+                ]
               },
               {
                 "kind": "boolean",
                 "traitType": "state",
                 "id": "disabled",
                 "name": "Disabled",
-                "description": "Stepper.Step's `disabled`, off even once reached, like a step that doesn't apply."
+                "description": "Takes no input; the frame and the buttons fade."
               }
             ],
             "sections": [
@@ -14195,15 +14314,36 @@
                 "title": "Spec tree",
                 "items": [
                   {
+                    "label": "Size",
+                    "items": [
+                      {
+                        "label": "lg",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "md",
+                        "example": "sizes"
+                      },
+                      {
+                        "label": "sm",
+                        "example": "sizes"
+                      }
+                    ]
+                  },
+                  {
                     "label": "Options",
                     "items": [
                       {
-                        "label": "Icon",
+                        "label": "Min and max",
                         "example": "default"
                       },
                       {
-                        "label": "Reached",
-                        "example": "progress"
+                        "label": "Step",
+                        "example": "format"
+                      },
+                      {
+                        "label": "Format",
+                        "example": "format"
                       }
                     ]
                   },
@@ -14211,27 +14351,16 @@
                     "label": "States",
                     "items": [
                       {
-                        "label": "Current",
+                        "label": "default",
                         "example": "default"
                       },
                       {
-                        "label": "Reached step",
-                        "example": "progress"
+                        "label": "error",
+                        "example": "states"
                       },
                       {
-                        "label": "Not reached",
-                        "example": "default"
-                      },
-                      {
-                        "label": "Hover",
-                        "example": "progress"
-                      },
-                      {
-                        "label": "Keyboard focus",
-                        "example": "progress"
-                      },
-                      {
-                        "label": "Disabled"
+                        "label": "Disabled",
+                        "example": "states"
                       }
                     ]
                   },
@@ -14239,16 +14368,16 @@
                     "label": "Keyboard",
                     "items": [
                       {
-                        "label": "Tab to the current step",
-                        "example": "progress"
+                        "label": "Up and Down arrows step by one",
+                        "example": "default"
                       },
                       {
-                        "label": "Up and down arrows move between reached steps",
-                        "example": "progress"
+                        "label": "Page Up and Page Down step by ten",
+                        "example": "default"
                       },
                       {
-                        "label": "Enter or Space picks a step",
-                        "example": "progress"
+                        "label": "Home and End jump to min and max",
+                        "example": "default"
                       }
                     ]
                   },
@@ -14256,8 +14385,8 @@
                     "label": "Errors",
                     "items": [
                       {
-                        "label": "None",
-                        "none": true
+                        "label": "Out of range",
+                        "example": "states"
                       }
                     ]
                   }
@@ -14270,16 +14399,16 @@
                 "title": "Anatomy",
                 "items": [
                   {
-                    "term": "root",
-                    "definition": "Stepper.Root: the current step, the furthest reached, and the column of steps, 4px apart, as wide as the longest."
+                    "term": "frame",
+                    "definition": "Input's frame: the neutral normal edge, the field's fill and the small shadow, 6px corners."
                   },
                   {
-                    "term": "step",
-                    "definition": "Stepper.Step: 36px tall, 8px in, 6px from the line, 4px corners; a 16px icon and the label in body medium, 4px apart."
+                    "term": "buttons",
+                    "definition": "A minus at the left and a plus at the right, icon-only Input.Buttons, as far in from the edge as from the top. Faded at min and at max."
                   },
                   {
-                    "term": "line",
-                    "definition": "The current step's 2px line in neutral bold, at the column's left, sliding as the step changes."
+                    "term": "number",
+                    "definition": "The input between them: body regular, centred, in tabular figures so it doesn't shift as it changes."
                   }
                 ]
               },
@@ -14289,21 +14418,21 @@
                 "title": "How to use",
                 "items": [
                   {
-                    "id": "steps-in-a-flow",
+                    "id": "small-counts",
                     "level": "should",
-                    "statement": "Use a stepper for a flow of three to six steps that people go through in order, like sending money. For views of the same thing, use Tabs."
+                    "statement": "Use a stepper for a small whole count that people nudge by one or two, like cards to issue or seats. For an amount or a long number, use an Input.Field."
                   },
                   {
                     "level": "should",
-                    "statement": "Name each step for what it asks, in a word or two, like Recipient or Payment details. End with Review when the flow sends money."
+                    "statement": "Set min and max whenever the count has limits, so the buttons stop there."
                   },
                   {
                     "level": "should",
-                    "statement": "Let people go back to any step they've reached without losing what they entered."
+                    "statement": "Label it with what it counts, like No. of cards, in an Input.Label."
                   },
                   {
                     "level": "should-not",
-                    "statement": "Let people jump ahead to a step they haven't reached. Move them on with the footer's main button."
+                    "statement": "Build one from an Input.Field with buttons in Input.Left and Input.Right. Use Stepper, which steps, clamps and takes the keys."
                   }
                 ]
               },
@@ -14316,30 +14445,39 @@
                     "level": "must",
                     "refines": [
                       {
-                        "to": "stepper#steps-in-a-flow"
+                        "to": "stepper#small-counts"
                       }
                     ],
-                    "statement": "Write `<Stepper.Root value={step} reached={furthest} onValueChange={setStep} aria-label=\"…\">` with a `<Stepper.Step value icon>` each, in a FlowShell.Steps. Keep `step` and `furthest` in state; move both on from the footer's CTA."
+                    "statement": "Write `<Input.Root><Input.Label>No. of cards</Input.Label><Stepper defaultValue={1} min={1} max={50} /></Input.Root>`, in place of Input.Field. Without a label, give it an `aria-label`."
                   },
                   {
-                    "level": "must",
-                    "statement": "Show the current step's content from `value` yourself, in FlowShell.Main. Stepper has no panels."
+                    "level": "should",
+                    "statement": "To hold the number, pass `value` and `onValueChange`; it gives `null` while the field is empty."
                   }
                 ]
               }
             ],
             "uses": [
               {
-                "to": "tabs"
+                "to": "input"
               },
               {
-                "to": "flow-shell"
+                "to": "color.bg.neutral.subtle.default"
               },
               {
-                "to": "color.bg.neutral.bold.active"
+                "to": "color.border.neutral.normal.default"
               },
               {
-                "to": "typography.body.medium"
+                "to": "color.border.accent.bold.default"
+              },
+              {
+                "to": "typography.body.regular"
+              },
+              {
+                "to": "radius.md"
+              },
+              {
+                "to": "shadow.sm"
               }
             ]
           }
@@ -17051,7 +17189,7 @@
     },
     {
       "path": "manifest/components/upload-zone.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: upload-zone\n    name: Upload zone\n    description: A dashed box to drop files on, or click to pick them, like attaching an invoice to a bill. Picked files show under it as rows with their name, size and a remove button.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's drop zone in the New bill menu and the bill flow's attachment panel (\"Drag or click here to\n          upload\", Slash's FileUpload.DropZone): a dashed neutral hairline over the subtle wash, 10px corners, 20px in,\n          the CloudArrowUp icon before the title, and the accepted types under it. Built from scratch on a hidden file\n          input inside a label, with no primitive. Drift: the gold dragging state, the keyboard focus ring and the\n          disabled state are ours; UploadZone.File is ours, where Slash shows a FilePreview we haven't seen; dropped\n          files of other types are left out quietly, with no message yet. The bill flow's large version, with the\n          illustration above, isn't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/upload-zone.tsx\n    imports:\n      - platform: react\n        code: import { UploadZone } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: multiple\n        name: Multiple\n        description: UploadZone.Root's `multiple` takes more than one file at a time.\n      - kind: boolean\n        traitType: variant\n        id: accept\n        name: Accepted types\n        description: UploadZone.Root's `accept`, like `.pdf,.jpg`. The picker shows only those, drops of other types are left out, and with no children the zone lists them.\n      - kind: boolean\n        traitType: variant\n        id: file\n        name: File\n        description: UploadZone.File, a picked file's row, with its type's icon, its name, its size and a remove button.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker wash and border.\n      - kind: boolean\n        traitType: state\n        id: dragging\n        name: Dragging\n        description: Files over the zone. A gold border and the accent wash.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring around the zone, when its hidden input has focus.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled wash, border and text. Takes no clicks or drops.\n      - kind: boolean\n        traitType: state\n        id: uploading\n        name: Uploading\n        description: UploadZone.File's `uploading`, a spinner and Uploading in place of the size.\n      - kind: boolean\n        traitType: state\n        id: error\n        name: File error\n        description: UploadZone.File's `error`, a danger border and the reason in danger in place of the size.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Options\n            items:\n              - { label: Multiple, example: default }\n              - { label: Accepted types, example: default }\n              - { label: File, example: files }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Dragging, example: default }\n              - { label: Keyboard focus, example: default }\n              - { label: Disabled, example: disabled }\n              - { label: Uploading, example: files }\n          - label: Keyboard\n            items:\n              - { label: Tab to the zone, example: default }\n              - { label: Enter or Space opens the file picker, example: default }\n              - { label: Tab to a file's remove button, example: files }\n          - label: Errors\n            items:\n              - { label: File error, example: files }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"UploadZone.Root: a label over a hidden file input. A dashed neutral hairline, the subtle interactive wash, 10px corners, 20px in, its text centred 4px apart.\"\n          - term: title\n            definition: \"UploadZone.Title: body medium, neutral prominent, after a 16px CloudArrowUp icon, 6px away.\"\n          - term: description\n            definition: \"UploadZone.Description: caption regular, neutral normal. The accepted types, and a size limit if there is one.\"\n          - term: file\n            definition: \"UploadZone.File: a row with the field's fill, a hairline, 8px corners and the small shadow; the type's icon, the name in body medium, the size in caption, and a 24px remove button.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: say-what-it-takes\n            level: must\n            statement: Say what the zone takes, like the file types and a size limit, in the description.\n          - level: should\n            statement: Show each picked file as a row under the zone, with a way to remove it, so people can check what they're sending.\n          - level: should\n            statement: Use the default title, Drag or click here to upload, unless the zone takes one specific thing, like Upload invoice.\n          - level: should-not\n            statement: Hide the zone once a file is picked when the form takes more than one. Keep it, with the files under it.\n          - level: must\n            statement: Show why a file failed on its row, like File is over 10 MB, and let people remove it.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: upload-zone#say-what-it-takes\n            statement: \"Write `<UploadZone.Root accept=\\\".pdf,.jpg,.jpeg,.png\\\" multiple onFilesChange={(files) => …}>`. With no children it shows the default title and lists `accept`; to change the text, give it `<UploadZone.Title>` and `<UploadZone.Description>`.\"\n          - level: should\n            statement: \"Keep the picked files in state, and render each under the zone as `<UploadZone.File name size onRemove />` in a `flex flex-col gap-2` column; set `uploading` while a mock upload runs, then clear it.\"\n          - level: should\n            statement: \"Put it in an Input.Root with an Input.Label when it's one field of a form.\"\n    uses:\n      - to: spinner\n      - to: input\n      - to: color.bg.interactive.neutral.subtle.default\n      - to: color.bg.interactive.accent.normal.default\n      - to: typography.body.medium\n      - to: typography.caption.regular\n      - to: radius.lg\n",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Slash app\nentries:\n  - kind: component\n    id: upload-zone\n    name: Upload zone\n    description: A dashed box to drop files on, or click to pick them, like attaching an invoice to a bill. Picked files show under it as rows with their name, size and a remove button.\n    metadata:\n      status: { status: experimental }\n      since: 1.1.0\n      group: form\n      tags: [component]\n      origin:\n        method: reconstructed\n        author: generated\n        note: >-\n          Follows Slash's drop zone in the New bill menu and the bill flow's attachment panel (\"Drag or click here to\n          upload\", Slash's FileUpload.DropZone): a dashed neutral hairline over the subtle wash, 10px corners, 20px in,\n          the CloudArrowUp icon before the title, and the accepted types under it. Built from scratch on a hidden file\n          input inside a label, with no primitive. Drift: the gold dragging state, the keyboard focus ring and the\n          disabled state are ours; UploadZone.File is ours, where Slash shows a FilePreview we haven't seen; dropped\n          files of other types are left out quietly, with no message yet. The bill flow's large version, with the\n          illustration above, isn't here yet.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/upload-zone.tsx\n    imports:\n      - platform: react\n        code: import { UploadZone } from \"@slash-universe/slash-app\";\n        package: \"@slash-universe/slash-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: multiple\n        name: Multiple\n        description: UploadZone.Root's `multiple` takes more than one file at a time.\n      - kind: boolean\n        traitType: variant\n        id: accept\n        name: Accepted types\n        description: UploadZone.Root's `accept`, like `.pdf,.jpg`. The picker shows only those, drops of other types are left out, and with no children the zone lists them.\n      - kind: boolean\n        traitType: variant\n        id: icon\n        name: Own icon\n        description: UploadZone.Root's `icon`, in place of the upload icon before the default text, like a receipt; `null` for none. In your own text, UploadZone.Title takes `icon` the same way.\n      - kind: boolean\n        traitType: variant\n        id: file\n        name: File\n        description: UploadZone.File, a picked file's row, with its type's icon, its name, its size and a remove button.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: A step darker wash and border.\n      - kind: boolean\n        traitType: state\n        id: dragging\n        name: Dragging\n        description: Files over the zone. A gold border and the accent wash.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The gold ring around the zone, when its hidden input has focus.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: The disabled wash, border and text. Takes no clicks or drops.\n      - kind: boolean\n        traitType: state\n        id: uploading\n        name: Uploading\n        description: UploadZone.File's `uploading`, a spinner and Uploading in place of the size.\n      - kind: boolean\n        traitType: state\n        id: error\n        name: File error\n        description: UploadZone.File's `error`, a danger border and the reason in danger in place of the size.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        items:\n          - label: Options\n            items:\n              - { label: Multiple, example: default }\n              - { label: Accepted types, example: default }\n              - { label: Own icon, example: icon }\n              - { label: File, example: files }\n          - label: States\n            items:\n              - { label: Hover, example: default }\n              - { label: Dragging, example: default }\n              - { label: Keyboard focus, example: default }\n              - { label: Disabled, example: disabled }\n              - { label: Uploading, example: files }\n          - label: Keyboard\n            items:\n              - { label: Tab to the zone, example: default }\n              - { label: Enter or Space opens the file picker, example: default }\n              - { label: Tab to a file's remove button, example: files }\n          - label: Errors\n            items:\n              - { label: File error, example: files }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: root\n            definition: \"UploadZone.Root: a label over a hidden file input. A dashed neutral hairline, the subtle interactive wash, 10px corners, 20px in, its text centred 4px apart.\"\n          - term: title\n            definition: \"UploadZone.Title: body medium, neutral prominent, after a 16px CloudArrowUp icon, 6px away.\"\n          - term: description\n            definition: \"UploadZone.Description: caption regular, neutral normal. The accepted types, and a size limit if there is one.\"\n          - term: file\n            definition: \"UploadZone.File: a row with the field's fill, a hairline, 8px corners and the small shadow; the type's icon, the name in body medium, the size in caption, and a 24px remove button.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: say-what-it-takes\n            level: must\n            statement: Say what the zone takes, like the file types and a size limit, in the description.\n          - level: should\n            statement: Show each picked file as a row under the zone, with a way to remove it, so people can check what they're sending.\n          - level: should\n            statement: Use the default title, Drag or click here to upload, unless the zone takes one specific thing, like Upload invoice.\n          - level: should-not\n            statement: Hide the zone once a file is picked when the form takes more than one. Keep it, with the files under it.\n          - level: must\n            statement: Show why a file failed on its row, like File is over 10 MB, and let people remove it.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: upload-zone#say-what-it-takes\n            statement: \"Write `<UploadZone.Root accept=\\\".pdf,.jpg,.jpeg,.png\\\" multiple onFilesChange={(files) => …}>`. With no children it shows the default title and lists `accept`; to swap only its icon, pass `icon={Receipt}`; to change the text, give it `<UploadZone.Title>` and `<UploadZone.Description>`.\"\n          - level: should\n            statement: \"Keep the picked files in state, and render each under the zone as `<UploadZone.File name size onRemove />` in a `flex flex-col gap-2` column; set `uploading` while a mock upload runs, then clear it.\"\n          - level: should\n            statement: \"Put it in an Input.Root with an Input.Label when it's one field of a form.\"\n    uses:\n      - to: spinner\n      - to: input\n      - to: color.bg.interactive.neutral.subtle.default\n      - to: color.bg.interactive.accent.normal.default\n      - to: typography.body.medium\n      - to: typography.caption.regular\n      - to: radius.lg\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Slash app",
@@ -17103,6 +17241,13 @@
                 "id": "accept",
                 "name": "Accepted types",
                 "description": "UploadZone.Root's `accept`, like `.pdf,.jpg`. The picker shows only those, drops of other types are left out, and with no children the zone lists them."
+              },
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "icon",
+                "name": "Own icon",
+                "description": "UploadZone.Root's `icon`, in place of the upload icon before the default text, like a receipt; `null` for none. In your own text, UploadZone.Title takes `icon` the same way."
               },
               {
                 "kind": "boolean",
@@ -17170,6 +17315,10 @@
                       {
                         "label": "Accepted types",
                         "example": "default"
+                      },
+                      {
+                        "label": "Own icon",
+                        "example": "icon"
                       },
                       {
                         "label": "File",
@@ -17297,7 +17446,7 @@
                         "to": "upload-zone#say-what-it-takes"
                       }
                     ],
-                    "statement": "Write `<UploadZone.Root accept=\".pdf,.jpg,.jpeg,.png\" multiple onFilesChange={(files) => …}>`. With no children it shows the default title and lists `accept`; to change the text, give it `<UploadZone.Title>` and `<UploadZone.Description>`."
+                    "statement": "Write `<UploadZone.Root accept=\".pdf,.jpg,.jpeg,.png\" multiple onFilesChange={(files) => …}>`. With no children it shows the default title and lists `accept`; to swap only its icon, pass `icon={Receipt}`; to change the text, give it `<UploadZone.Title>` and `<UploadZone.Description>`."
                   },
                   {
                     "level": "should",

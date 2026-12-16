@@ -13,12 +13,16 @@
 //       </FlowShell.Switcher>
 //     </FlowShell.Header>
 //     <FlowShell.Body>
-//       <FlowShell.Steps><Stepper.Root value={step}>…</Stepper.Root></FlowShell.Steps>
+//       <FlowShell.Steps>
+//         <Tabs.Root orientation="vertical" value={step} onValueChange={setStep}>
+//           <Tabs.List><Tabs.Tab value="recipient" icon={IdentificationCard}>Recipient</Tabs.Tab>…</Tabs.List>
+//         </Tabs.Root>
+//       </FlowShell.Steps>
 //       <FlowShell.Main>
 //         <FlowShell.Heading>Choose recipient</FlowShell.Heading>
 //         …
 //       </FlowShell.Main>
-//       <FlowShell.Aside><Card.Root variant="raised" size="sm">…</Card.Root></FlowShell.Aside>
+//       <FlowShell.Aside><Card.Root variant="raised" padding="sm">…</Card.Root></FlowShell.Aside>
 //     </FlowShell.Body>
 //     <FlowShell.Footer>
 //       <Button variant="ghost-neutral">Cancel payment</Button>
@@ -52,15 +56,16 @@ export const flowShellStyles = tv({
       "[&_svg]:size-icons-sm",
     ],
     switcher: "flex items-center gap-2",
-    body: "flex min-h-0 flex-1 flex-row",
+    // The form and the side panel share the width by --flow-main and --flow-aside; see ratio.
+    body: "flex min-h-0 flex-1 flex-row [--flow-main:2] [--flow-aside:3]",
     // The steps: 16px from the left, 20px from the top. Hidden in a sheet under 768px.
     steps: "hidden w-52 shrink-0 py-5 ps-4 @3xl/flow:block",
     // The form: its own scroll, a centred column up to 560px.
-    main: "flex min-w-0 flex-[2] justify-center overflow-y-auto py-5",
+    main: "flex min-w-0 flex-(--flow-main) justify-center overflow-y-auto py-5",
     mainInner: "flex w-full max-w-140 flex-col gap-4 px-4",
     heading: "typography-h2-medium text-neutral-prominent-default",
     // The side panel: gray, a rule at its left; its own scroll; 16px in. Hidden in a sheet under 1024px.
-    aside: "hidden min-h-0 flex-[3] justify-center overflow-y-auto border-l border-neutral-normal-default bg-surface-subtle @5xl/flow:flex",
+    aside: "hidden min-h-0 flex-(--flow-aside) justify-center overflow-y-auto border-l border-neutral-normal-default bg-surface-subtle @5xl/flow:flex",
     asideInner: "flex w-full max-w-2xl flex-col gap-4 p-4",
     footer: "flex shrink-0 items-center gap-4 border-t border-neutral-normal-default p-3",
     note: "typography-caption-regular text-neutral-normal-default",
@@ -76,8 +81,14 @@ export const flowShellStyles = tv({
       narrow: {},
       wide: { mainInner: "max-w-none px-6" },
     },
+    // How the form and the side panel share the width beside the steps: the form's part first.
+    ratio: {
+      "40-60": {},
+      "50-50": { body: "[--flow-main:1] [--flow-aside:1]" },
+      "60-40": { body: "[--flow-main:3] [--flow-aside:2]" },
+    },
   },
-  defaultVariants: { align: "center", width: "narrow" },
+  defaultVariants: { align: "center", width: "narrow", ratio: "40-60" },
 });
 
 /** The frame: the subtle surface and the white sheet on it, as tall as the window. */
@@ -195,12 +206,14 @@ function SwitcherItem(_props: FlowShellSwitcherItemProps): null {
   return null;
 }
 
+export type FlowShellBodyProps = ComponentPropsWithoutRef<"div"> & Pick<VariantProps<typeof flowShellStyles>, "ratio">;
+
 /** Everything between the header and the footer: steps, the form and the side panel, side by side. */
-function Body({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  return <div className={flowShellStyles().body({ className })} {...props} />;
+function Body({ ratio, className, ...props }: FlowShellBodyProps) {
+  return <div className={flowShellStyles({ ratio }).body({ className })} {...props} />;
 }
 
-/** The steps' column at the left, for a Stepper. Hidden in a narrow window. */
+/** The steps' column at the left, for vertical Tabs. Hidden in a narrow window. */
 function Steps({ className, ...props }: ComponentPropsWithoutRef<"div">) {
   return <div className={flowShellStyles().steps({ className })} {...props} />;
 }

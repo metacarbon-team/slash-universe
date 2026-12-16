@@ -5,22 +5,20 @@ entries:
   - kind: component
     id: stepper
     name: Stepper
-    description: The steps of a flow, in a column at its left, like Recipient, Payment details and Review in send money. The current step is darkest, with a line at its left; steps you've reached take you back, and steps past them wait until you get there.
+    description: A number field with a minus at its left and a plus at its right, to nudge a small count up or down, like how many cards to issue. Typing works too.
     metadata:
       status: { status: experimental }
       since: 1.1.0
-      group: navigation
+      group: form
       tags: [component]
       origin:
         method: reconstructed
         author: generated
         note: >-
-          Follows the steps column in Slash's send money and New invoice flows, which are Base UI's vertical tabs: 36px
-          steps 4px apart, 8px in and 6px from a 2px neutral bold line that slides to the current one, body medium,
-          an icon before each label, and the steps not reached yet disabled. Built from scratch on Base UI's Tabs.
-          Drift: the reached steps' color (neutral normal) and their hover fill are read from the screens, not from
-          code; `reached`, which keeps steps you've been to open after you go back, is ours. No check marks for done
-          steps, and no horizontal stepper, because Slash shows neither.
+          Follows the No. of cards field in Slash's new virtual card dialog: Slash's text field with a minus and a plus
+          at its edges and the number centred. Built on Base UI's NumberField, in Input's frame, sizes and states.
+          Drift: Slash's UI kit has no stepper, so its widths, the faded button at min and max, holding a button to
+          keep counting, and the keys are ours.
     sourceFiles:
       - platform: react
         file: ../../src/components/stepper.tsx
@@ -29,107 +27,115 @@ entries:
         code: import { Stepper } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: Its height, like the other fields. Inside an Input.Root it takes the root's size.
+        values:
+          - id: lg
+            description: 40px tall, 104px wide, like the No. of cards field. The default.
+          - id: md
+            description: 32px tall, 96px wide.
+          - id: sm
+            description: 24px tall, 80px wide.
       - kind: boolean
         traitType: variant
-        id: icon
-        name: Icon
-        description: Stepper.Step's `icon`, a Phosphor icon before the label.
+        id: range
+        name: Min and max
+        description: "`min` and `max`: the buttons stop there and fade, and a typed number outside them is pulled back in when the field loses focus."
       - kind: boolean
         traitType: variant
-        id: reached
-        name: Reached
-        description: Stepper.Root's `reached`, the furthest step reached. It and every step before it can be picked; the current step by default.
+        id: step
+        name: Step
+        description: "`step`: how far a press or an arrow key moves it, 1 by default."
       - kind: boolean
+        traitType: variant
+        id: format
+        name: Format
+        description: "`format`: Intl.NumberFormat options for how the number reads, like a percent."
+      - kind: enum
         traitType: state
-        id: current
-        name: Current
-        description: Neutral prominent, with the 2px line at its left.
-      - kind: boolean
-        traitType: state
-        id: done
-        name: Reached step
-        description: A step before the furthest reached, in neutral normal, that takes you back.
-      - kind: boolean
-        traitType: state
-        id: ahead
-        name: Not reached
-        description: A step past the furthest reached, disabled, in the subtle disabled color.
-      - kind: boolean
-        traitType: state
-        id: hover
-        name: Hover
-        description: The hover fill behind a step you can pick, with 4px corners.
-      - kind: boolean
-        traitType: state
-        id: focus
-        name: Keyboard focus
-        description: The gold ring.
+        id: validation
+        name: Validation
+        description: Colors the frame, from Input.Root's validationState.
+        values:
+          - id: default
+            description: The neutral frame; the accent edge while focused.
+          - id: error
+            description: A danger edge, with an Input.ErrorMessage under it.
       - kind: boolean
         traitType: state
         id: disabled
         name: Disabled
-        description: Stepper.Step's `disabled`, off even once reached, like a step that doesn't apply.
+        description: Takes no input; the frame and the buttons fade.
     sections:
       - kind: slash.spec-tree
         for: all
         title: Spec tree
         items:
+          - label: Size
+            items:
+              - { label: lg, example: sizes }
+              - { label: md, example: sizes }
+              - { label: sm, example: sizes }
           - label: Options
             items:
-              - { label: Icon, example: default }
-              - { label: Reached, example: progress }
+              - { label: Min and max, example: default }
+              - { label: Step, example: format }
+              - { label: Format, example: format }
           - label: States
             items:
-              - { label: Current, example: default }
-              - { label: Reached step, example: progress }
-              - { label: Not reached, example: default }
-              - { label: Hover, example: progress }
-              - { label: Keyboard focus, example: progress }
-              - { label: Disabled }
+              - { label: default, example: default }
+              - { label: error, example: states }
+              - { label: Disabled, example: states }
           - label: Keyboard
             items:
-              - { label: Tab to the current step, example: progress }
-              - { label: Up and down arrows move between reached steps, example: progress }
-              - { label: Enter or Space picks a step, example: progress }
+              - { label: "Up and Down arrows step by one", example: default }
+              - { label: "Page Up and Page Down step by ten", example: default }
+              - { label: "Home and End jump to min and max", example: default }
           - label: Errors
             items:
-              - { label: None, none: true }
+              - { label: Out of range, example: states }
       - kind: definitions
         context: anatomy
         for: all
         title: Anatomy
         items:
-          - term: root
-            definition: "Stepper.Root: the current step, the furthest reached, and the column of steps, 4px apart, as wide as the longest."
-          - term: step
-            definition: "Stepper.Step: 36px tall, 8px in, 6px from the line, 4px corners; a 16px icon and the label in body medium, 4px apart."
-          - term: line
-            definition: The current step's 2px line in neutral bold, at the column's left, sliding as the step changes.
+          - term: frame
+            definition: "Input's frame: the neutral normal edge, the field's fill and the small shadow, 6px corners."
+          - term: buttons
+            definition: "A minus at the left and a plus at the right, icon-only Input.Buttons, as far in from the edge as from the top. Faded at min and at max."
+          - term: number
+            definition: "The input between them: body regular, centred, in tabular figures so it doesn't shift as it changes."
       - kind: guidelines
         for: all
         title: How to use
         items:
-          - id: steps-in-a-flow
+          - id: small-counts
             level: should
-            statement: Use a stepper for a flow of three to six steps that people go through in order, like sending money. For views of the same thing, use Tabs.
+            statement: Use a stepper for a small whole count that people nudge by one or two, like cards to issue or seats. For an amount or a long number, use an Input.Field.
           - level: should
-            statement: Name each step for what it asks, in a word or two, like Recipient or Payment details. End with Review when the flow sends money.
+            statement: Set min and max whenever the count has limits, so the buttons stop there.
           - level: should
-            statement: Let people go back to any step they've reached without losing what they entered.
+            statement: Label it with what it counts, like No. of cards, in an Input.Label.
           - level: should-not
-            statement: Let people jump ahead to a step they haven't reached. Move them on with the footer's main button.
+            statement: Build one from an Input.Field with buttons in Input.Left and Input.Right. Use Stepper, which steps, clamps and takes the keys.
       - kind: guidelines
         for: agent
         title: React
         items:
           - level: must
             refines:
-              - to: stepper#steps-in-a-flow
-            statement: "Write `<Stepper.Root value={step} reached={furthest} onValueChange={setStep} aria-label=\"…\">` with a `<Stepper.Step value icon>` each, in a FlowShell.Steps. Keep `step` and `furthest` in state; move both on from the footer's CTA."
-          - level: must
-            statement: "Show the current step's content from `value` yourself, in FlowShell.Main. Stepper has no panels."
+              - to: stepper#small-counts
+            statement: "Write `<Input.Root><Input.Label>No. of cards</Input.Label><Stepper defaultValue={1} min={1} max={50} /></Input.Root>`, in place of Input.Field. Without a label, give it an `aria-label`."
+          - level: should
+            statement: "To hold the number, pass `value` and `onValueChange`; it gives `null` while the field is empty."
     uses:
-      - to: tabs
-      - to: flow-shell
-      - to: color.bg.neutral.bold.active
-      - to: typography.body.medium
+      - to: input
+      - to: color.bg.neutral.subtle.default
+      - to: color.border.neutral.normal.default
+      - to: color.border.accent.bold.default
+      - to: typography.body.regular
+      - to: radius.md
+      - to: shadow.sm

@@ -15,13 +15,14 @@ export {
   FlowShell,
   flowShellStyles,
   type FlowShellFooterProps,
+  type FlowShellBodyProps,
   type FlowShellHeaderProps,
   type FlowShellMainProps,
   type FlowShellSwitcherItemProps,
   type FlowShellSwitcherProps,
   type FlowShellTitleProps,
 } from "./components/flow-shell";
-export { Stepper, stepperStyles, type StepperRootProps, type StepperStepProps } from "./components/stepper";
+export { Stepper, stepperStyles, type StepperProps } from "./components/stepper";
 export { Form, formStyles, type FormActionsProps, type FormRootProps, type FormRowProps, type FormSectionProps } from "./components/form";
 export { UploadZone, uploadZoneStyles, type UploadZoneFileProps, type UploadZoneRootProps, type UploadZoneTitleProps } from "./components/upload-zone";
 export { ButtonGroup, buttonGroupStyles, type ButtonGroupProps } from "./components/button-group";

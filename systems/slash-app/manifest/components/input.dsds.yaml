@@ -17,7 +17,8 @@ entries:
         note: >-
           Follows Slash's text field in its UI kit and Styleguide, built from scratch. Drift: the validation state can
           sit on Input.Root, where the messages and a Select read it; Caption is a part of its own. The money, numeric,
-          stepper, percent and password inputs aren't here yet; a date is Date picker, several lines Textarea.
+          percent and password inputs aren't here yet; a count with minus and plus is Stepper, a date is Date picker, several
+          lines Textarea.
     sourceFiles:
       - platform: react
         file: ../../src/components/input.tsx
@@ -109,7 +110,7 @@ entries:
         traitType: variant
         id: slots
         name: Left and right
-        description: Input.Left and Input.Right inside the frame, for anything the props don't cover, like a stepper's buttons.
+        description: Input.Left and Input.Right inside the frame, for anything the props don't cover, like a unit picker.
       - kind: boolean
         traitType: variant
         id: caption

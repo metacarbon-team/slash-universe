@@ -53,9 +53,14 @@ const PLAYGROUNDS = new Set([
   "toast",
   "tooltip",
   "hover-card",
+  "card",
+  "upload-zone",
+  "stepper",
+  "chart",
+  "flow-shell",
 ]);
 // Sidebar and App shell are whole frames, and Aggregations has nothing to switch: examples, no playground.
-const EXAMPLES = new Set([...PLAYGROUNDS, "card", "form", "upload-zone", "stepper", "flow-shell", "chart", "app-shell", "sidebar", "progress-circle", "crypto-icon", "kbd", "input-group"]);
+const EXAMPLES = new Set([...PLAYGROUNDS, "form", "app-shell", "sidebar", "progress-circle", "crypto-icon", "kbd", "input-group"]);
 
 /** The version the frames load: the one these entries are. */
 const VERSION = system.metadata?.version ?? "0.1.0";

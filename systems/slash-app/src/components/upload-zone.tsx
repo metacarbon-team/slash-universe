@@ -10,7 +10,8 @@
 //   </UploadZone.Root>
 //   <UploadZone.File name="figma-invoice-dec.pdf" size={182_400} onRemove={…} />
 //
-// With no children, the zone shows that title and the accepted types.
+// With no children, the zone shows that title and the accepted types; `icon` on the root swaps the
+// title's icon (`<UploadZone.Root icon={Receipt} …>`), as `icon` on UploadZone.Title does in your own.
 
 import { CloudArrowUp, File as FileIcon, FileImage, FilePdf, WarningCircle, X, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, useId, useRef, useState, type ChangeEvent, type ComponentPropsWithoutRef, type DragEvent, type ReactNode } from "react";
@@ -54,7 +55,7 @@ export const uploadZoneStyles = tv({
   },
 });
 
-const UploadZoneContext = createContext<{ accept?: string }>({});
+const UploadZoneContext = createContext<{ accept?: string; icon?: PhosphorIcon | null }>({});
 
 export type UploadZoneRootProps = Omit<ComponentPropsWithoutRef<"label">, "onChange" | "onDrop"> & {
   /** The file types it takes, as the file input's `accept`: `.pdf,.jpg` or `image/*`. Dropped files of other types are left out. */
@@ -66,6 +67,8 @@ export type UploadZoneRootProps = Omit<ComponentPropsWithoutRef<"label">, "onCha
   onFilesChange?: (files: File[]) => void;
   /** The file input's name, to send the files with a form. */
   name?: string;
+  /** With no children, the icon before "Drag or click here to upload". CloudArrowUp by default; `null` for none. */
+  icon?: PhosphorIcon | null;
 };
 
 /** Whether a file matches an `accept` list: extensions, exact types, or `type/*`. */
@@ -81,7 +84,7 @@ function accepts(file: File, accept?: string) {
 }
 
 /** The zone: a label over a hidden file input. Its children are the text; with none, it says what to do and what it takes. */
-function Root({ accept, multiple, disabled, onFilesChange, name, id, className, children, ...props }: UploadZoneRootProps) {
+function Root({ accept, multiple, disabled, onFilesChange, name, icon, id, className, children, ...props }: UploadZoneRootProps) {
   const auto = useId();
   const inputId = id ?? auto;
   const [dragging, setDragging] = useState(false);
@@ -110,7 +113,7 @@ function Root({ accept, multiple, disabled, onFilesChange, name, id, className, 
   };
 
   return (
-    <UploadZoneContext.Provider value={{ accept }}>
+    <UploadZoneContext.Provider value={{ accept, icon }}>
       <label
         htmlFor={inputId}
         data-dragging={dragging ? "" : undefined}
@@ -144,10 +147,11 @@ function Root({ accept, multiple, disabled, onFilesChange, name, id, className, 
 
 /** What the zone says with no children: the title and the accepted types. */
 function DefaultContent() {
-  const { accept } = useContext(UploadZoneContext);
+  const { accept, icon } = useContext(UploadZoneContext);
   return (
     <>
-      <Title>Drag or click here to upload</Title>
+      {/* undefined keeps Title's own default; null drops the icon. */}
+      <Title icon={icon === undefined ? CloudArrowUp : icon}>Drag or click here to upload</Title>
       {accept ? <Description>Only supports {accept.split(",").map((t) => t.trim()).join(", ")}</Description> : null}
     </>
   );

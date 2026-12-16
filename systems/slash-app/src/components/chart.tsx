@@ -1,8 +1,10 @@
 "use client";
 
 // Chart: values over time or across categories, as bars or lines, in Slash's data-vis colors.
-// Like Analytics' spend chart: light gridlines, the values on the left in small chips, the
-// periods under the bars in small capitals, and a legend of square dots.
+// Bars follow Analytics' spend chart: light gridlines, the values on the left in small chips, the
+// periods under the bars in small capitals, and a legend of square dots. Lines follow Home's balance
+// chart: each line over a gradient that fades to nothing, dotted edges and no gridlines, and, while
+// a period is read, a dotted crosshair with a ringed dot on each line and the rest of the lines grey.
 //
 //   <Chart
 //     aria-label="Spend by month"
@@ -12,10 +14,11 @@
 //     format="currency"
 //   />
 //
-// Hover a period, or Tab to the chart and use the arrows, to read its values. Screen readers get
-// the same numbers as a table. Drawn as SVG, with no charting library.
+// Hover a period, or Tab to the chart and use the arrows, to read its values in a hover card. Screen
+// readers get the same numbers as a table. Drawn as SVG, with no charting library.
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { tintCard, tintFrame, tints } from "../lib/styles";
 import { tv, type VariantProps } from "../lib/tv";
 
 export const chartStyles = tv({
@@ -29,15 +32,16 @@ export const chartStyles = tv({
       "absolute left-0 flex h-5 -translate-y-1/2 items-center rounded-xs border border-neutral-prominent-default bg-neutral-prominent-default px-1.5",
       "typography-caption-regular whitespace-nowrap text-neutral-normal-default tabular-nums",
     ],
-    xLabel: "absolute top-0 -translate-x-1/2 typography-uppercase-small whitespace-nowrap text-neutral-normal-default",
-    // What a hovered period holds, beside it.
-    readout: [
-      "pointer-events-none absolute top-0 z-10 flex min-w-40 flex-col gap-1 rounded-md border border-neutral-normal-default bg-surface-neutral px-3 py-2 shadow-md",
-      "typography-body-medium text-neutral-prominent-default",
-    ],
-    readoutTitle: "typography-caption-regular text-neutral-normal-default",
-    readoutRow: "flex items-center gap-2",
+    // Under bars, each period in small capitals; under lines, a few dates in caption, like Oct 01.
+    xLabel: "absolute top-0 whitespace-nowrap text-neutral-normal-default",
+    // What a period holds, in Hover card's frame and card, beside the period.
+    readout: [tintFrame, tints.neutral.frame, "pointer-events-none absolute top-0 z-10 min-w-48 rounded-lg"],
+    readoutCard: [tintCard, "flex flex-col rounded-md px-2.5 pt-2 pb-1 typography-body-medium text-neutral-prominent-default"],
+    readoutTitle: "pb-1 typography-caption-regular text-neutral-normal-default",
+    // One row per series, a hairline between them.
+    readoutRow: "flex items-center gap-2 py-1.5 [&+&]:border-t [&+&]:border-neutral-subtle-default",
     readoutValue: "ms-auto ps-4 tabular-nums",
+    readoutShare: "text-neutral-subtle-default",
     legend: "flex flex-wrap items-center gap-x-4 gap-y-1",
     legendItem: "flex items-center gap-1.5 typography-body-medium text-neutral-normal-default",
     // A square dot, 8px, small corners, like Slash's legend.
@@ -87,6 +91,10 @@ export type ChartProps = {
   type?: "bar" | "line";
   /** Bars stacked into one per row (the default), or side by side. */
   stacked?: boolean;
+  /** Lines only: straight from point to point (the default), or in steps, like a balance that holds until it changes. */
+  curve?: "linear" | "step";
+  /** The values at the left, with gridlines. On for bars, off for lines. */
+  yAxis?: boolean;
   /** How values read: dollars (the default), plain numbers, or percents of 100. */
   format?: ChartFormat;
   /** The plot's height in px, without the period labels. 240 by default. */
@@ -116,12 +124,20 @@ function niceTicks(max: number, count = 4): number[] {
   return Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
 }
 
+/** Up to `count` rows to label, spread evenly, first and last included. */
+function spreadLabels(n: number, count: number): number[] {
+  if (n <= count) return Array.from({ length: n }, (_, i) => i);
+  return Array.from({ length: count }, (_, i) => Math.round((i / (count - 1)) * (n - 1)));
+}
+
 const num = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
 
 // Room for the chips at the left, half a chip above the top line, and the labels under the plot.
 const Y_GUTTER = 64;
 const TOP = 10;
 const X_GUTTER = 24;
+// Dotted, for the edges and the crosshair.
+const DOTS = "1 4";
 
 /** Values over time or across categories, as stacked or side-by-side bars, or lines. */
 export function Chart({
@@ -131,16 +147,22 @@ export function Chart({
   series,
   type = "bar",
   stacked = true,
+  curve = "linear",
+  yAxis,
   format = "currency",
   height = 240,
   legend,
   className,
 }: ChartProps) {
-  const s = chartStyles({ legend });
+  const isLine = type === "line";
+  const showY = yAxis ?? !isLine;
+  // One series needs no legend.
+  const s = chartStyles({ legend: series.length < 2 ? "none" : legend });
   const frameRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const tableId = useId();
+  const gradientId = `chart-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
 
   useEffect(() => {
     const el = frameRef.current;
@@ -155,16 +177,19 @@ export function Chart({
   const short = formatter(format, true);
 
   const max = useMemo(() => {
-    const values = data.map((row) => (type === "bar" && stacked ? colored.reduce((sum, sr) => sum + num(row[sr.key]), 0) : Math.max(...colored.map((sr) => num(row[sr.key])))));
+    const values = data.map((row) => (!isLine && stacked ? colored.reduce((sum, sr) => sum + num(row[sr.key]), 0) : Math.max(...colored.map((sr) => num(row[sr.key])))));
     return Math.max(0, ...values);
-  }, [data, colored, type, stacked]);
+  }, [data, colored, isLine, stacked]);
+  // With the axis the top rounds up to a tick; without it, a little room over the highest point.
   const ticks = niceTicks(max);
-  const top = ticks[ticks.length - 1];
+  const top = showY ? ticks[ticks.length - 1] : max * 1.08 || 1;
 
-  const plotW = Math.max(0, width - Y_GUTTER);
+  const left = showY ? Y_GUTTER : 0;
+  const plotW = Math.max(0, width - left);
   const band = data.length ? plotW / data.length : 0;
   const y = (v: number) => TOP + (height - TOP) - (v / top) * (height - TOP);
-  const cx = (i: number) => Y_GUTTER + band * i + band / 2;
+  // Bars sit in the middle of their band; lines run edge to edge, first point to last.
+  const cx = (i: number) => (isLine ? left + (data.length > 1 ? (i / (data.length - 1)) * plotW : plotW / 2) : left + band * i + band / 2);
 
   const move = useCallback(
     (e: KeyboardEvent) => {
@@ -212,16 +237,74 @@ export function Chart({
       );
     });
 
-  const lines = () =>
-    colored.map((sr) => (
-      <g key={sr.key}>
-        <polyline points={data.map((row, i) => `${cx(i)},${y(num(row[sr.key]))}`).join(" ")} fill="none" stroke={sr.fill} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-        {active !== null ? <circle cx={cx(active)} cy={y(num(data[active][sr.key]))} r={4} fill={sr.fill} stroke="var(--background-color-surface-neutral)" strokeWidth={2} /> : null}
+  // A series' path: straight, or in steps that hold each value until the next point.
+  const path = (key: string) =>
+    data
+      .map((row, i) => {
+        const px = cx(i).toFixed(1);
+        const py = y(num(row[key])).toFixed(1);
+        if (i === 0) return `M${px},${py}`;
+        return curve === "step" ? `H${px}V${py}` : `L${px},${py}`;
+      })
+      .join("");
+  const area = (key: string) => (data.length ? `${path(key)}V${height}H${cx(0).toFixed(1)}Z` : "");
+
+  // While a period is read, color stops at its crosshair and the rest of each line turns grey.
+  const cut = active !== null ? cx(active) : width;
+  const lines = () => (
+    <>
+      <defs>
+        {colored.map((sr, i) => (
+          <linearGradient key={sr.key} id={`${gradientId}-${i}`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor={sr.fill} stopOpacity={0.6} />
+            <stop offset="80%" stopColor={sr.fill} stopOpacity={0} />
+          </linearGradient>
+        ))}
+        <clipPath id={`${gradientId}-read`}>
+          <rect x={0} y={0} width={Math.max(0, cut)} height={height} />
+        </clipPath>
+        <clipPath id={`${gradientId}-rest`}>
+          <rect x={cut} y={0} width={Math.max(0, width - cut)} height={height} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${gradientId}-read)`}>
+        {colored.map((sr, i) => (
+          <Fragment key={sr.key}>
+            <path d={area(sr.key)} fill={`url(#${gradientId}-${i})`} />
+            <path d={path(sr.key)} fill="none" stroke={sr.fill} strokeWidth={1.25} strokeLinejoin="round" />
+          </Fragment>
+        ))}
       </g>
-    ));
+      {active !== null ? (
+        <g clipPath={`url(#${gradientId}-rest)`}>
+          {colored.map((sr) => (
+            <path key={sr.key} d={path(sr.key)} fill="none" stroke="var(--border-color-neutral-normal-default)" strokeWidth={1.25} strokeLinejoin="round" />
+          ))}
+        </g>
+      ) : null}
+      {active !== null
+        ? colored.map((sr) => {
+            const cy = y(num(data[active][sr.key]));
+            return (
+              <g key={sr.key}>
+                <circle cx={cut} cy={cy} r={6} fill="var(--background-color-surface-neutral)" stroke={sr.fill} strokeOpacity={0.5} strokeWidth={1.5} />
+                <circle cx={cut} cy={cy} r={3} fill={sr.fill} />
+              </g>
+            );
+          })
+        : null}
+    </>
+  );
 
   const activeRow = active !== null ? data[active] : null;
-  const readoutLeft = active !== null ? (cx(active) > width / 2 ? cx(active) - band / 2 - 8 : cx(active) + band / 2 + 8) : 0;
+  const activeTotal = activeRow ? colored.reduce((sum, sr) => sum + num(activeRow[sr.key]), 0) : 0;
+  // Parts of a whole show their share, like Cash · 82%.
+  const shares = colored.length > 1 && (isLine || stacked) && format !== "percent";
+  const gap = isLine ? 12 : band / 2 + 8;
+  const onRight = active !== null && cx(active) > width / 2;
+  const readoutLeft = active !== null ? (onRight ? cx(active) - gap : cx(active) + gap) : 0;
+
+  const labelRows = isLine ? spreadLabels(data.length, Math.max(2, Math.min(6, Math.floor(plotW / 96)))) : data.map((_, i) => i);
 
   return (
     <div className={s.root({ className })}>
@@ -238,47 +321,73 @@ export function Chart({
         onPointerLeave={() => setActive(null)}
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
-          const i = Math.floor((e.clientX - rect.left - Y_GUTTER) / band);
+          const px = e.clientX - rect.left - left;
+          const i = isLine ? Math.round((px / (plotW || 1)) * (data.length - 1)) : Math.floor(px / band);
           setActive(i >= 0 && i < data.length ? i : null);
         }}
       >
         {width > 0 ? (
           <>
             <svg className={s.svg()} width={width} height={height} aria-hidden>
-              {ticks.map((t) => (
-                <line key={t} x1={Y_GUTTER} x2={width} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--border-color-neutral-normal-default)" : "var(--border-color-neutral-subtle-default)"} />
-              ))}
-              {active !== null && type === "line" ? <line x1={cx(active)} x2={cx(active)} y1={TOP} y2={height} stroke="var(--border-color-neutral-normal-default)" /> : null}
-              {type === "bar" ? bars() : lines()}
+              {showY ? (
+                ticks.map((t) => (
+                  <line key={t} x1={left} x2={width} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--border-color-neutral-normal-default)" : "var(--border-color-neutral-subtle-default)"} />
+                ))
+              ) : (
+                <>
+                  {/* Dotted edges, and a solid line at zero. */}
+                  {[left + 0.5, width - 0.5].map((ex) => (
+                    <line key={ex} x1={ex} x2={ex} y1={TOP} y2={height} stroke="var(--border-color-neutral-bold-default)" strokeDasharray={DOTS} />
+                  ))}
+                  <line x1={left} x2={width} y1={height - 0.5} y2={height - 0.5} stroke="var(--border-color-neutral-normal-default)" />
+                </>
+              )}
+              {active !== null && isLine ? <line x1={cut} x2={cut} y1={TOP} y2={height} stroke="var(--border-color-neutral-bold-default)" strokeDasharray={DOTS} /> : null}
+              {isLine ? lines() : bars()}
             </svg>
-            {ticks.map((t) => (
-              <span key={t} aria-hidden className={s.yLabel()} style={{ top: y(t) }}>
-                {short(t)}
-              </span>
-            ))}
+            {showY
+              ? ticks.map((t) => (
+                  <span key={t} aria-hidden className={s.yLabel()} style={{ top: y(t) }}>
+                    {short(t)}
+                  </span>
+                ))
+              : null}
             <div aria-hidden className="absolute inset-x-0" style={{ top: height + 8 }}>
-              {data.map((row, i) => (
-                <span key={i} className={s.xLabel()} style={{ left: cx(i) }}>
-                  {String(row[index])}
-                </span>
-              ))}
+              {labelRows.map((i, k) => {
+                // Lines' first and last dates sit inside the edges.
+                const shift = isLine && labelRows.length > 1 ? (k === 0 ? "0" : k === labelRows.length - 1 ? "-100%" : "-50%") : "-50%";
+                return (
+                  <span
+                    key={i}
+                    className={`${s.xLabel()} ${isLine ? "typography-caption-regular" : "typography-uppercase-small"}`}
+                    style={{ left: cx(i), transform: `translateX(${shift})` }}
+                  >
+                    {String(data[i][index])}
+                  </span>
+                );
+              })}
             </div>
             {activeRow ? (
-              <div aria-hidden className={s.readout()} style={{ left: readoutLeft, transform: cx(active!) > width / 2 ? "translateX(-100%)" : undefined }}>
-                <span className={s.readoutTitle()}>{String(activeRow[index])}</span>
-                {colored.map((sr) => (
-                  <span key={sr.key} className={s.readoutRow()}>
-                    <span className={s.dot()} style={{ background: sr.fill }} />
-                    {sr.label}
-                    <span className={s.readoutValue()}>{full(num(activeRow[sr.key]))}</span>
-                  </span>
-                ))}
-                {type === "bar" && stacked && colored.length > 1 ? (
-                  <span className={s.readoutRow()}>
-                    Total
-                    <span className={s.readoutValue()}>{full(colored.reduce((sum, sr) => sum + num(activeRow[sr.key]), 0))}</span>
-                  </span>
-                ) : null}
+              <div aria-hidden className={s.readout()} style={{ left: readoutLeft, transform: onRight ? "translateX(-100%)" : undefined }}>
+                <div className={s.readoutCard()}>
+                  <span className={s.readoutTitle()}>{String(activeRow[index])}</span>
+                  {colored.map((sr) => (
+                    <span key={sr.key} className={s.readoutRow()}>
+                      <span className={s.dot()} style={{ background: sr.fill }} />
+                      {sr.label}
+                      <span className={s.readoutValue()}>
+                        {full(num(activeRow[sr.key]))}
+                        {shares && activeTotal > 0 ? <span className={s.readoutShare()}> · {Math.round((num(activeRow[sr.key]) / activeTotal) * 100)}%</span> : null}
+                      </span>
+                    </span>
+                  ))}
+                  {!isLine && stacked && colored.length > 1 ? (
+                    <span className={s.readoutRow()}>
+                      Total
+                      <span className={s.readoutValue()}>{full(activeTotal)}</span>
+                    </span>
+                  ) : null}
+                </div>
               </div>
             ) : null}
           </>

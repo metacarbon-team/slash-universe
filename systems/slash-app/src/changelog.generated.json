@@ -21,6 +21,13 @@
         "text": "Select takes a ghost variant, a borderless picker as wide as its value; Input.Label takes an action at its right."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Card"
+        ],
+        "text": "dividers, a hairline under the header and over the footer; off by default, and the footer has no rule without it. size is now padding, since it sets only the space inside."
+      },
+      {
         "bump": "patch",
         "names": [
           "Skeleton"
@@ -32,7 +39,14 @@
         "names": [
           "Skeleton"
         ],
-        "text": "fade, the outer edges fade out a little so a large area melts into the page."
+        "text": "fade, for pixels: the outer edges fade out a little so a large area melts into the page."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Flow shell"
+        ],
+        "text": "ratio on Body, how the form and the side panel share the width: 40-60 by default, 50-50 or 60-40."
       },
       {
         "bump": "minor",
@@ -46,7 +60,21 @@
         "names": [
           "Chart"
         ],
+        "text": "lines fade into a gradient between dotted edges, with a step curve, and read like Home's balance chart; yAxis; the readout is a hover card with each series' share; one series hides the legend."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Chart"
+        ],
         "text": "new, bars or lines in the data-vis colors, with a readout on hover and by keyboard."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Upload zone"
+        ],
+        "text": "icon, in place of the upload icon before the default text."
       },
       {
         "bump": "minor",
@@ -60,7 +88,7 @@
         "names": [
           "Stepper"
         ],
-        "text": "new, the steps of a flow in a column, on Base UI's vertical tabs; steps open once reached."
+        "text": "new, a number field with minus and plus to nudge a small count, on Base UI's NumberField; a flow's steps are vertical Tabs."
       },
       {
         "bump": "minor",

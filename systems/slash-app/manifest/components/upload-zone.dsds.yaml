@@ -42,6 +42,11 @@ entries:
         description: UploadZone.Root's `accept`, like `.pdf,.jpg`. The picker shows only those, drops of other types are left out, and with no children the zone lists them.
       - kind: boolean
         traitType: variant
+        id: icon
+        name: Own icon
+        description: UploadZone.Root's `icon`, in place of the upload icon before the default text, like a receipt; `null` for none. In your own text, UploadZone.Title takes `icon` the same way.
+      - kind: boolean
+        traitType: variant
         id: file
         name: File
         description: UploadZone.File, a picked file's row, with its type's icon, its name, its size and a remove button.
@@ -84,6 +89,7 @@ entries:
             items:
               - { label: Multiple, example: default }
               - { label: Accepted types, example: default }
+              - { label: Own icon, example: icon }
               - { label: File, example: files }
           - label: States
             items:
@@ -136,7 +142,7 @@ entries:
           - level: must
             refines:
               - to: upload-zone#say-what-it-takes
-            statement: "Write `<UploadZone.Root accept=\".pdf,.jpg,.jpeg,.png\" multiple onFilesChange={(files) => …}>`. With no children it shows the default title and lists `accept`; to change the text, give it `<UploadZone.Title>` and `<UploadZone.Description>`."
+            statement: "Write `<UploadZone.Root accept=\".pdf,.jpg,.jpeg,.png\" multiple onFilesChange={(files) => …}>`. With no children it shows the default title and lists `accept`; to swap only its icon, pass `icon={Receipt}`; to change the text, give it `<UploadZone.Title>` and `<UploadZone.Description>`."
           - level: should
             statement: "Keep the picked files in state, and render each under the zone as `<UploadZone.File name size onRemove />` in a `flex flex-col gap-2` column; set `uploading` while a mock upload runs, then clear it."
           - level: should

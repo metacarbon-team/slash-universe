@@ -84,11 +84,11 @@ feedback    Alert.Root (color neutral · info · success · warning · danger; l
             EntityIcon (type card · card-group · account; variant virtual black gold silver partner for
             cards; state active paused · active disabled · selected unselected; size sm md lg; aria-hidden
             beside the name)
-            Card.Root (variant default, on the white page · raised, on a gray panel; size md · sm) / Header / Title /
+            Card.Root (variant default, on the white page · raised, on a gray panel; padding md · sm; dividers) / Header / Title /
             Description / Action / Body / Footer; one thing beside other content, never a card in a card
             Chart (aria-label, data, index, series { key, label, color "01"–"15" · balance-high · balance-low ·
-            treasury · inactive }, type bar · line, stacked, format currency · number · percent, legend bottom · top ·
-            none, height): in a Card; colors are the datavis and chart-balance tokens, never hard-coded
+            treasury · inactive }, type bar · line, stacked, curve linear · step, yAxis, format currency · number ·
+            percent, legend bottom · top · none, height): in a Card; colors are the datavis and chart-balance tokens, never hard-coded
 feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
             aria-hidden beside text; in a button use Button's loading instead)
             ProgressBar.Root (value 0–100 or null; min max; color accent neutral info success warning danger;
@@ -109,8 +109,10 @@ form        Form.Root (onSubmit; never leaves the page) / Section (title, descri
             Select.Root (items, value) / Trigger / Value / Icon / Popup / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label. variant="ghost" (on Root): borderless until hovered,
             as wide as its value, for a picker in a row like a total's currency; size sm, aria-label on Trigger
-            UploadZone.Root (accept ".pdf,.jpg", multiple, disabled, onFilesChange(files)) / Title / Description,
-            or no children for the default text / File (name, size, uploading, error, onRemove) rows under it
+            UploadZone.Root (accept ".pdf,.jpg", multiple, disabled, icon, onFilesChange(files)) / Title (icon) /
+            Description, or no children for the default text / File (name, size, uploading, error, onRemove) rows under it
+            Stepper (value, defaultValue, onValueChange, min, max, step, format): a number with minus and plus,
+            for a small count like No. of cards; in an Input.Root in place of Input.Field, never Left / Right buttons
             Textarea (rows 3, maxRows 8, maxLength shows a count); in an Input.Root in place of Input.Field, never
             a height in className
             Combobox.Root (items { value, label } or groups { label, items }; value; multiple, picks as Badges) /
@@ -146,10 +148,10 @@ navigation  Tabs.Root (size md 48 · sm 36 · content; indicator default · bold
             AppShell.Root (sidebar, collapsed, defaultCollapsed) / Page (scroll page · inside): every full
             screen; PageHeader.Root first in the Page
             FlowShell.Root / Header (start, end, onClose) / Title (icon) / Switcher (value) / SwitcherItem (value,
-            icon) / Body / Steps / Main (width narrow · wide) / Heading / Aside / Footer (align center · between) /
-            Note: a task that takes the screen, like send money, a new invoice or a bill; never inside AppShell
-            Stepper.Root (value, reached, onValueChange) / Step (value, icon): in FlowShell.Steps; you show the
-            current step's content from value
+            icon) / Body (ratio 40-60 · 50-50 · 60-40) / Steps / Main (width narrow · wide) / Heading / Aside / Footer (align center · between) /
+            Note: a task that takes the screen, like send money, a new invoice or a bill; never inside AppShell.
+            Its steps are Tabs.Root orientation="vertical" (value, onValueChange) in FlowShell.Steps, with a
+            Tabs.Tab (value, icon) each, steps not yet reached disabled; you show the step's content yourself
 overlay     Drawer.Root (placement right · left · bottom · full; open) / Trigger / Popup / XClose / Card /
             Header / Title / Description / Body / Footer / Close; a side panel for one record
             Dialog.Root (alert; open) / Trigger / Popup (size md 512 · sm 352 · lg 800; height auto · sm 480 · md 640 · lg 800; color default · danger) /

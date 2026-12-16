@@ -56,7 +56,7 @@ entries:
         traitType: variant
         id: fade
         name: Fade
-        description: The outer edges fade out over a fifth of the block's width and height, 32px at most, so it melts into the page. Off by default. A paragraph fades as one block.
+        description: Pixels only. The outer edges fade out over a fifth of the block's width and height, 32px at most, so the wall melts into the page. Off by default; solid ignores it. A paragraph fades as one block.
       - kind: boolean
         traitType: state
         id: loading
@@ -118,7 +118,7 @@ entries:
           - level: should
             statement: Use one variant in a view. Pixels suit a live preview that fills in as people type; solid suits everything else.
           - level: should
-            statement: Turn on fade for a large area with no border around it, like pixels standing in for a chart or an image. Leave it off for blocks inside a card or a row, whose edges should stay crisp.
+            statement: Turn on fade for a large area of pixels with no border around it, like pixels standing in for a chart or an image. Leave it off for blocks inside a card or a row, whose edges should stay crisp.
       - kind: guidelines
         for: agent
         title: React

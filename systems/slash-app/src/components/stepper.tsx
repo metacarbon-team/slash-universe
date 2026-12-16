@@ -1,106 +1,111 @@
 "use client";
 
-// Stepper: the steps of a flow, in a column at its left, like Recipient, Payment details,
-// Additional information and Review in send money. The current step is darkest, with a 2px line
-// at its left that slides as you move on. Steps you've reached can be clicked to go back; steps
-// past the furthest one you've reached are disabled until you get there.
+// Stepper: a number field with a minus at its left and a plus at its right, to nudge a small count
+// up or down, like how many cards to issue. Typing works too. The buttons stop at min and max, and
+// repeat while held; the arrow keys step by one, Page Up and Down by ten, Home and End jump to min
+// and max. Built on Base UI's NumberField, in the field's own frame and sizes.
 //
-//   <Stepper.Root value={step} onValueChange={setStep} reached={furthest} aria-label="Send money steps">
-//     <Stepper.Step value="recipient" icon={IdentificationCard}>Recipient</Stepper.Step>
-//     <Stepper.Step value="details" icon={ListDashes}>Payment details</Stepper.Step>
-//     <Stepper.Step value="info" icon={BookmarkSimple}>Additional information</Stepper.Step>
-//     <Stepper.Step value="review" icon={Article}>Review</Stepper.Step>
-//   </Stepper.Root>
-//
-// It's Base UI's vertical tabs: arrows move between the steps you can reach. It switches nothing
-// itself: show the current step's content from `value`.
+//   <Input.Root>
+//     <Input.Label required>No. of cards</Input.Label>
+//     <Stepper defaultValue={1} min={1} max={50} />
+//   </Input.Root>
 
-import { Tabs as Base } from "@base-ui/react/tabs";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import { Children, createContext, isValidElement, useContext, type ReactNode } from "react";
-import { tv } from "../lib/tv";
+import { NumberField as Base } from "@base-ui/react/number-field";
+import { Minus, Plus } from "@phosphor-icons/react";
+import { cn, tv } from "../lib/tv";
+import { fieldStyles, inputButtonStyles, useInputRoot, type FieldSize, type ValidationState } from "./input";
 
 export const stepperStyles = tv({
   slots: {
-    root: "",
-    // A column of steps, 4px apart, as wide as the longest; the line runs at its left edge.
-    list: "relative flex w-min flex-col items-start gap-1",
-    // Slash's step: 36px, 8px in, 6px from the line; body medium.
-    step: [
-      "group/step relative ms-1.5 flex h-9 cursor-pointer items-center gap-1 rounded-xs px-2 whitespace-nowrap outline-none",
-      "typography-body-medium text-neutral-normal-default transition-colors duration-100 ease-out",
-      "hover:bg-neutral-normal-hover hover:text-neutral-normal-hover hover:transition-none",
-      "data-active:text-neutral-prominent-active data-active:hover:bg-transparent",
-      "data-disabled:cursor-not-allowed data-disabled:text-neutral-subtle-disabled data-disabled:hover:bg-transparent",
-      "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
-    ],
-    icon: "size-icons-md shrink-0",
-    // The current step's line: 2px, neutral bold, sliding to the step.
-    indicator: [
-      "absolute top-(--active-tab-top) left-0 z-10 h-(--active-tab-height) w-0.5 bg-neutral-bold-active",
-      "transition-[top,height] duration-100 ease-out motion-reduce:transition-none",
-    ],
+    // As wide as a few digits and its two buttons; className widens it.
+    root: "flex",
+    // The number sits in the middle, in tabular figures so it doesn't shift as it changes.
+    input: "text-center tabular-nums",
+    // The buttons fade at min and max, where they stop.
+    button: "data-disabled:pointer-events-none data-disabled:text-neutral-subtle-disabled",
   },
+  variants: {
+    // 104, 96 and 80px wide, like the demo's No. of cards: room for three digits between the buttons.
+    size: {
+      lg: { root: "w-26" },
+      md: { root: "w-24" },
+      sm: { root: "w-20" },
+    },
+  },
+  defaultVariants: { size: "lg" },
 });
 
-type StepperContextValue = { order: string[]; reachedIndex: number };
-const StepperContext = createContext<StepperContextValue>({ order: [], reachedIndex: 0 });
+// A button at the frame's edge pulls the padding in to match the button's gap from the top.
+const EDGE: Record<FieldSize, string> = { lg: "px-2", md: "px-1", sm: "px-0.5" };
 
-export type StepperRootProps = {
-  /** The current step's value. */
-  value: string;
-  /** Called with a step's value when one is picked. */
-  onValueChange?: (value: string) => void;
-  /** The furthest step reached: it and every step before it can be picked. The current step by default. */
-  reached?: string;
-  /** Names the steps for screen readers, like "Send money steps". */
-  "aria-label"?: string;
-  className?: string;
-  /** Stepper.Step elements, in order. */
-  children: ReactNode;
-};
-
-function Root({ value, onValueChange, reached, "aria-label": ariaLabel, className, children }: StepperRootProps) {
-  const order = Children.toArray(children)
-    .filter(isValidElement)
-    .map((child) => (child.props as { value?: string }).value)
-    .filter((v): v is string => typeof v === "string");
-  const reachedIndex = Math.max(order.indexOf(reached ?? value), order.indexOf(value));
-  const s = stepperStyles();
-  return (
-    <StepperContext.Provider value={{ order, reachedIndex }}>
-      <Base.Root value={value} onValueChange={(next) => onValueChange?.(String(next))} orientation="vertical" className={s.root({ className })}>
-        <Base.List aria-label={ariaLabel} className={s.list()}>
-          <Base.Indicator className={s.indicator()} />
-          {children}
-        </Base.List>
-      </Base.Root>
-    </StepperContext.Provider>
-  );
-}
-
-export type StepperStepProps = {
-  value: string;
-  /** A Phosphor icon before the label, by its component: `icon={ListDashes}`. */
-  icon?: PhosphorIcon;
-  /** Off even once reached, like a step that doesn't apply. */
+export type StepperProps = {
+  /** The number, when you hold it. `null` while the field is empty. */
+  value?: number | null;
+  /** The number it starts at, when it holds its own. */
+  defaultValue?: number;
+  /** Called with each new number, or `null` once emptied. */
+  onValueChange?: (value: number | null) => void;
+  /** The lowest it goes; minus stops here. */
+  min?: number;
+  /** The highest it goes; plus stops here. */
+  max?: number;
+  /** How much a click or an arrow key moves it. 1 by default. */
+  step?: number;
+  /** How the number shows, as Intl.NumberFormat options: `{ style: "percent" }`. */
+  format?: Intl.NumberFormatOptions;
+  /** The field's height: lg 40px, md 32px, sm 24px. From Input.Root when inside one. */
+  size?: FieldSize;
+  /** Colors it like an Input. From Input.Root when inside one. */
+  validationState?: ValidationState;
   disabled?: boolean;
+  readOnly?: boolean;
+  required?: boolean;
+  /** The name it sends with a form. */
+  name?: string;
+  /** The input's id; Input.Root gives one, so its label points here. */
+  id?: string;
+  /** Without an Input.Label: what it counts. */
+  "aria-label"?: string;
+  /** The minus button's name for screen readers. "Decrease" by default. */
+  decrementLabel?: string;
+  /** The plus button's name for screen readers. "Increase" by default. */
+  incrementLabel?: string;
   className?: string;
-  children: ReactNode;
 };
 
-/** One step: disabled until it's reached, then a way back to it. */
-function Step({ value, icon: Icon, disabled, className, children }: StepperStepProps) {
-  const { order, reachedIndex } = useContext(StepperContext);
-  const index = order.indexOf(value);
-  const ahead = index > reachedIndex;
+export function Stepper({
+  size,
+  validationState,
+  id,
+  className,
+  "aria-label": ariaLabel,
+  decrementLabel = "Decrease",
+  incrementLabel = "Increase",
+  step = 1,
+  ...props
+}: StepperProps) {
+  const ctx = useInputRoot();
+  const fieldSize = size ?? ctx?.size ?? "lg";
+  const state = validationState ?? ctx?.validationState ?? "default";
+  const field = fieldStyles({ validationState: state, size: fieldSize, readOnly: Boolean(props.readOnly) });
+  const s = stepperStyles({ size: fieldSize });
+  const button = cn(inputButtonStyles({ size: fieldSize, iconOnly: true }), s.button());
   return (
-    <Base.Tab value={value} disabled={disabled || ahead} className={stepperStyles().step({ className })}>
-      {Icon ? <Icon aria-hidden className={stepperStyles().icon()} /> : null}
-      {children}
-    </Base.Tab>
+    <Base.Root id={id ?? ctx?.id} step={step} className={s.root({ className })} {...props}>
+      <Base.Group data-slot="field" className={cn(field.frame(), EDGE[fieldSize])}>
+        <Base.Decrement aria-label={decrementLabel} className={button}>
+          <Minus aria-hidden />
+        </Base.Decrement>
+        <Base.Input
+          aria-label={ariaLabel}
+          aria-invalid={state === "error" || undefined}
+          aria-describedby={ctx ? ctx.messageId : undefined}
+          className={field.control({ className: s.input() })}
+        />
+        <Base.Increment aria-label={incrementLabel} className={button}>
+          <Plus aria-hidden />
+        </Base.Increment>
+      </Base.Group>
+    </Base.Root>
   );
 }
-
-/** The flow's steps, as compound parts. */
-export const Stepper = { Root, Step };
