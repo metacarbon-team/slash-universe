@@ -1,5 +1,5 @@
 // pnpm ds:version
-// Versions the design systems from their pending changesets and gets them ready to release:
+// Versions the design systems and the prototype kit from their pending changesets and gets them ready to release:
 //   1. changeset version bumps each changed system's package.json and writes its CHANGELOG.md
 //   2. every release in a CHANGELOG.md without a date gets today's, as ## 0.2.0 (2026-11-24)
 //   3. the system entry's metadata.version follows the package's version
@@ -12,7 +12,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
-import { parseChangelog, pendingChangesets, systemPackages, today } from "./lib/changelog.mjs";
+import { parseChangelog, pendingChangesets, releasePackages, today } from "./lib/changelog.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -25,7 +25,7 @@ if (pending.length) {
 }
 
 const date = today();
-for (const { system, dir, version, changelog } of systemPackages(root)) {
+for (const { system, dir, version, changelog } of releasePackages(root)) {
   // Read again: changeset version may have just changed them.
   const pkgVersion = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).version ?? version;
 

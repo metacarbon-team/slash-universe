@@ -2,7 +2,7 @@
 
 One version line for the kit. Each canvas version pins the kit version it was published on, like its system's. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-16)
 
 ### Minor Changes
 

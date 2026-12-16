@@ -1,5 +1,6 @@
 // pnpm ds:tag
-// Tags each system's released version as <system>@<version>, like internal-app@0.1.0, when the
+// Tags each system's and the prototype kit's released version as <name>@<version>, like
+// internal-app@0.1.0 or prototype-kit@0.1.0, when the
 // tag doesn't exist yet. (Changesets' own git-tag names tags after the package, as in
 // @slash-universe/internal-app@0.1.0.) A version is released once its CHANGELOG.md heading has a
 // date, which pnpm ds:version adds; an undated one is skipped. Run it on main after the release
@@ -8,7 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parseChangelog, systemPackages } from "./lib/changelog.mjs";
+import { parseChangelog, releasePackages } from "./lib/changelog.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
@@ -20,7 +21,7 @@ if (branch !== "main") {
 }
 
 const created = [];
-for (const { system, version, changelog } of systemPackages(root)) {
+for (const { system, version, changelog } of releasePackages(root)) {
   const tag = `${system}@${version}`;
   if (git("tag", "--list", tag)) {
     console.log(`${tag}: already tagged`);

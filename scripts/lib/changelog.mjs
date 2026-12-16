@@ -124,6 +124,17 @@ export function systemPackages(root) {
     });
 }
 
+/**
+ * Everything that's released and tagged on its own version line: the design systems, then the
+ * prototype kit (packages/prototype-kit), tagged as prototype-kit@<version>.
+ */
+export function releasePackages(root) {
+  const dir = join(root, "packages", "prototype-kit");
+  const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const kit = { system: "prototype-kit", dir, name: pkg.name, version: pkg.version, changelog: join(dir, "CHANGELOG.md") };
+  return [...systemPackages(root), kit];
+}
+
 /** The version a bump makes, as Changesets counts it (a major on 0.x still goes to 1.0.0). */
 export function bumpVersion(version, bump) {
   const [major, minor, patch] = version.split("-")[0].split(".").map(Number);
