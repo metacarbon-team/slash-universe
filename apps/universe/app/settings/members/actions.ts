@@ -3,7 +3,8 @@
 // What the Members page changes in Clerk. Each checks the role first, like every action, then asks
 // Clerk again: a session token can be a minute behind, and these decide who gets in.
 //
-//   setRoles          give people a role; Undo uses it to put roles back, access included
+//   setRoles          give people a role, which approves someone waiting; Undo uses it to put
+//                     roles back, access included, or with null to send someone back to waiting
 //   removeAccess      take people's access away and sign them out
 //   invite            invite someone by email with a role, or give a role back to someone who had one
 //   revokeInvitation  take back an invitation nobody has accepted yet
@@ -33,7 +34,8 @@ const NO_ACCESS = "none";
 
 const userId = z.string().regex(/^user_[A-Za-z0-9]+$/);
 const userIds = z.array(userId).min(1).max(500);
-const roleChanges = z.array(z.object({ userId, role: z.enum(ROLES) })).min(1).max(500);
+/** A null role takes the role key away, so the person waits for access again. */
+const roleChanges = z.array(z.object({ userId, role: z.enum(ROLES).nullable() })).min(1).max(500);
 const invitationId = z.string().regex(/^inv_[A-Za-z0-9]+$/);
 
 const NOT_ADMIN = { ok: false, message: "Only an Admin can change members. Your role changed; reload the page." } as const;
@@ -50,7 +52,7 @@ function adminsAfter(users: User[], next: Map<string, Role | null>) {
   return users.filter((user) => (next.has(user.id) ? next.get(user.id) : roleOf(user).role) === "admin").length;
 }
 
-export async function setRoles(changes: { userId: string; role: Role }[]): Promise<MemberActionResult> {
+export async function setRoles(changes: { userId: string; role: Role | null }[]): Promise<MemberActionResult> {
   const viewer = await requireRole("admin");
   const parsed = roleChanges.parse(changes);
   if (!(await stillAdmin(viewer.userId))) return NOT_ADMIN;
@@ -61,10 +63,23 @@ export async function setRoles(changes: { userId: string; role: Role }[]): Promi
   if (adminsAfter(users, next) === 0) return LAST_ADMIN;
 
   const clerk = await clerkClient();
-  await Promise.all(parsed.map((change) => clerk.users.updateUserMetadata(change.userId, { publicMetadata: { role: change.role } })));
+  await Promise.all(
+    parsed.map(async (change) => {
+      // Null removes the key (Clerk merges metadata, and null deletes).
+      await clerk.users.updateUserMetadata(change.userId, { publicMetadata: { role: change.role } });
+      if (change.role === null) await signOutEverywhere(change.userId);
+    }),
+  );
   refresh();
   const own = next.get(viewer.userId);
   return { ok: true, left: own !== undefined && own !== "admin" };
+}
+
+/** Ends someone's sessions now, rather than when their session token next refreshes. */
+async function signOutEverywhere(id: string) {
+  const clerk = await clerkClient();
+  const { data: sessions } = await clerk.sessions.getSessionList({ userId: id, status: "active", limit: 100 });
+  await Promise.all(sessions.map((session) => clerk.sessions.revokeSession(session.id)));
 }
 
 export async function removeAccess(ids: string[]): Promise<MemberActionResult> {
@@ -80,9 +95,7 @@ export async function removeAccess(ids: string[]): Promise<MemberActionResult> {
   await Promise.all(
     parsed.map(async (id) => {
       await clerk.users.updateUserMetadata(id, { publicMetadata: { role: NO_ACCESS } });
-      // Sign them out everywhere now, rather than when their session token next refreshes.
-      const { data: sessions } = await clerk.sessions.getSessionList({ userId: id, status: "active", limit: 100 });
-      await Promise.all(sessions.map((session) => clerk.sessions.revokeSession(session.id)));
+      await signOutEverywhere(id);
     }),
   );
   refresh();

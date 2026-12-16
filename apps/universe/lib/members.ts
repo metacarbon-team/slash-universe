@@ -1,5 +1,5 @@
-// Everyone with access to Slash Universe, and the invitations nobody has
-// accepted yet, for the Members page in settings. On the server only; the page
+// Everyone with access to Slash Universe, the people waiting for it, and the
+// invitations nobody has accepted yet, for the Members page in settings. On the server only; the page
 // and its actions check that the viewer is an Admin before they call these.
 // People are Clerk users and their roles live on them (lib/roles.ts), so this
 // asks Clerk each time rather than keeping a copy.
@@ -13,6 +13,7 @@ import { parseRole, type Role } from "./roles";
 
 export type Member = Person & { role: Role; lastActiveAt: number | null };
 export type PendingInvitation = { id: string; email: string; role: Role | null; createdAt: number };
+export type WaitingPerson = Person & { signedUpAt: number };
 
 /** Every Clerk user, oldest first. Not cached: the actions read it right before they change someone. */
 export async function fetchUsers(): Promise<User[]> {
@@ -34,7 +35,7 @@ export async function fetchUsers(): Promise<User[]> {
  * settings layout counts them and the page lists them.
  */
 export const listMembers = cache(async (): Promise<Member[]> => {
-  const users = await fetchUsers();
+  const users = await usersThisRequest();
   return users.flatMap((user) => {
     const { role } = roleOf(user);
     if (!role) return [];
@@ -43,6 +44,22 @@ export const listMembers = cache(async (): Promise<Member[]> => {
     return [{ ...toPerson(user), role, lastActiveAt }];
   });
 });
+
+/**
+ * People who signed up without an invite or a team email and have never had a role key: they see
+ * /no-access until an Admin gives them a role. Someone an Admin removed or declined has the key
+ * "none", so they aren't here.
+ */
+export const listWaiting = cache(async (): Promise<WaitingPerson[]> => {
+  const users = await usersThisRequest();
+  return users.flatMap((user) => {
+    const { role, saved } = roleOf(user);
+    return role || saved ? [] : [{ ...toPerson(user), signedUpAt: user.createdAt }];
+  });
+});
+
+/** Every Clerk user, read once per request for the lists above. */
+const usersThisRequest = cache(fetchUsers);
 
 /** Invitations waiting to be accepted, newest first, with the role each one gives. */
 export const listInvitations = cache(async (): Promise<PendingInvitation[]> => {

@@ -1,10 +1,11 @@
-// Members: everyone with access to Slash Universe, and the invitations nobody
-// has accepted yet. An Admin changes roles, invites people and removes access
+// Members: everyone with access to Slash Universe, the people who signed up and
+// are waiting for it, and the invitations nobody has accepted yet. An Admin
+// changes roles, approves or declines people, invites them and removes access
 // here; the actions check the role again before each change.
 
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
-import { listInvitations, listMembers, type Member, type PendingInvitation } from "@/lib/members";
+import { listInvitations, listMembers, listWaiting, type Member, type PendingInvitation, type WaitingPerson } from "@/lib/members";
 import { MembersView, type MemberRow } from "./members-view";
 
 export const metadata: Metadata = { title: "Members · Settings" };
@@ -27,12 +28,12 @@ function day(at: number, now: number) {
 
 export default async function MembersPage() {
   const viewer = await requireRole("admin");
-  const [members, invitations] = await Promise.all([listMembers(), listInvitations()]);
-  return <MembersView rows={toRows(viewer.userId, members, invitations)} />;
+  const [members, waiting, invitations] = await Promise.all([listMembers(), listWaiting(), listInvitations()]);
+  return <MembersView rows={toRows(viewer.userId, members, waiting, invitations)} />;
 }
 
 /** Plain rows for the table, with dates said from the time of this request. */
-function toRows(viewerId: string, members: Member[], invitations: PendingInvitation[]): MemberRow[] {
+function toRows(viewerId: string, members: Member[], waiting: WaitingPerson[], invitations: PendingInvitation[]): MemberRow[] {
   const now = Date.now();
   return [
     ...members.map((member) => ({
@@ -44,6 +45,16 @@ function toRows(viewerId: string, members: Member[], invitations: PendingInvitat
       role: member.role,
       date: member.lastActiveAt ? day(member.lastActiveAt, now) : null,
       you: member.id === viewerId,
+    })),
+    ...waiting.map((person) => ({
+      kind: "waiting" as const,
+      id: person.id,
+      name: person.name,
+      email: person.email,
+      imageUrl: person.imageUrl,
+      role: null,
+      date: day(person.signedUpAt, now),
+      you: false,
     })),
     ...invitations.map((invitation) => ({
       kind: "invitation" as const,
