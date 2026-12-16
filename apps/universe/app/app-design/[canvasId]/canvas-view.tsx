@@ -152,7 +152,11 @@ type Problem = RenderReport["errors"][number];
 const REFRESH = 3000;
 /** The summary panel covers the board's left edge and the comments its right; fitting the view keeps clear of both, and of the toolbar. */
 const VIEW_PADDING = { top: "40px", right: "360px", bottom: "72px", left: "360px" } as const;
-const ZOOM = { min: 0.1, max: 6 } as const;
+/**
+ * A frame is 256 wide on the board for a 1440 window, about 0.18 of real size, so 6 was only about
+ * 1:1. 16 reaches about 2.8x real size, close enough to check 1px rings and shadows.
+ */
+const ZOOM = { min: 0.1, max: 16 } as const;
 /** The most one wheel event zooms with Ctrl, in powers of two: a mouse wheel notch, about 1.15x. */
 const NOTCH = 0.2;
 
