@@ -1,298 +1,339 @@
 {
   "system": "@slash-universe/slash-app",
-  "version": "1.0.0",
-  "unreleased": {
-    "next": "2.0.0",
-    "bump": "major",
-    "changes": [
-      {
-        "bump": "major",
-        "names": [
-          "Table",
-          "Typography"
-        ],
-        "text": "amounts are body regular, Inter with tabular figures, never the number style; values are prominent or normal, subtle only for empty or unknown ones."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Tabs"
-        ],
-        "text": "vertical tabs look like ghost buttons, the current one filled with prominent text, no rail; Tabs.Tab takes counter and counterColor, neutral by default."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Flow shell"
-        ],
-        "text": "new, the full-window frame of send money, a new invoice or a bill: header with a switcher or title, steps, form, side panel and footer."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Tabs"
-        ],
-        "text": "the segmented variant and the variant prop are gone; use a full-width SegmentedControl for a form's sections."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Tabs"
-        ],
-        "text": "the spacing and indicator props are gone; tabs keep the default spacing and the standard underline."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Select",
-          "Input"
-        ],
-        "text": "Select takes a ghost variant, a borderless picker as wide as its value; Input.Label takes an action at its right."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Card"
-        ],
-        "text": "dividers, a hairline under the header and over the footer; off by default, and the footer has no rule without it. size is now padding, since it sets only the space inside."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Skeleton"
-        ],
-        "text": "pixels are 2px squares with no corners, only whole ones, each snapping between accent shades and opacities on its own clock, with no fade."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Icons",
-          "Typography"
-        ],
-        "text": "an icon on its own must take the color of the text it sits with; only a state colors it apart. Table's bare name icon takes the name's color."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Skeleton"
-        ],
-        "text": "fade, for pixels: the outer edges fade out a little so a large area melts into the page."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Flow shell"
-        ],
-        "text": "ratio on Body, how the form and the side panel share the width: 40-60 by default, 50-50 or 60-40."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Form"
-        ],
-        "text": "new, sections, rows of fields side by side, and actions, for a form's layout."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Tabs"
-        ],
-        "text": "one size, 48px; the size prop and its sm and content values are gone."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Tabs"
-        ],
-        "text": "filled and vertical tabs take a 32px ghost button's layout, vertical ones 4px apart; vertical tabs' fill hugs their content, and hovering anywhere on the row fills it."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Spreadsheet"
-        ],
-        "text": "new, a Table you edit like a spreadsheet, for accounting: an active cell, ranges, copy and paste, input and combobox cells with marks, resizable columns. Table: HeaderCell takes after."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "row actions are medium IconButtons, 32px, in single- and double-line rows."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Chart"
-        ],
-        "text": "lines fade into a gradient between dotted edges, with a step curve, and read like Home's balance chart; yAxis; the readout is a hover card with each series' share; one series hides the legend."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Scroll area"
-        ],
-        "text": "new, a box that scrolls vertically, horizontally or both, with thin overlay scrollbars, or none at all with scrollbar={false}, and optional faders at the edges."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "a name cell's icon stands on its own, 14px beside one line and 20px beside two; for an icon in a box, pass avatar with an icon."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Table"
-        ],
-        "text": "rowHeight is lines, double (56px) or single (40px); a double-line table is one where a cell can take a second line."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "a name cell's visual is an icon, an avatar, an entity icon or a crypto mark, 20px in a single-line table and 32px in a double-line one."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table",
-          "Spreadsheet"
-        ],
-        "text": "at the large size, an icon, an Entity icon or a crypto mark before a name is 20px; an Avatar stays 32px."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Table"
-        ],
-        "text": "every visual before a name takes the same slot, so names line up; a bordered table draws one rule at a pinned edge, and none after the box column."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Tabs"
-        ],
-        "text": "without a divider, a horizontal row is filled like vertical tabs; page tabs keep the underline. Wider side padding, and a counter sits as far from the end as from the top and bottom."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Entity icon"
-        ],
-        "text": "each size is a square, like an icon's, 16, 20 or 32px, with the picture centered in it, so it lines up with icons in the same place."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Chart"
-        ],
-        "text": "new, bars or lines in the data-vis colors, with a readout on hover and by keyboard."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Tabs"
-        ],
-        "text": "a current danger tab's label and underline are bright red, not the darkest red."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Upload zone"
-        ],
-        "text": "icon, in place of the upload icon before the default text."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Table"
-        ],
-        "text": "the actions cell's right padding is 16px, so a 32px IconButton's icon sits 24px from the edge, like text."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Sizes",
-          "Icons",
-          "Crypto icon",
-          "Spinner",
-          "Button",
-          "Icon button",
-          "Table",
-          "Spreadsheet"
-        ],
-        "text": "no 14px icons; the rail drops icons sm (14px), and icons take it, 16px in small controls and cells. Crypto icon drops sm; Spinner sm is 12px. Table and Spreadsheet cell visuals are 16px, the name's 32px where it's large."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Card"
-        ],
-        "text": "new, a bordered box with a header, body and footer, default on the page or raised on a gray panel."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Stepper"
-        ],
-        "text": "new, a number field with minus and plus to nudge a small count, on Base UI's NumberField; a flow's steps are vertical Tabs."
-      },
-      {
-        "bump": "major",
-        "names": [
-          "Table",
-          "Entity icon"
-        ],
-        "text": "a card shows its Entity icon and its last four after an interpunct, Design team · 4021, never ••4021; Table.Cell takes last4. A cell's visual is 32px only beside a subtitle in a double-line table."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "Cell takes visualSize, to pick the visual's size, and before, a word like To in the subtle color before the value. Spreadsheet: the name column's visual is 32px."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Tabs"
-        ],
-        "text": "give each tab an icon by default; add a neutral count only where it matters."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "boxes show on a row's hover by default, in the first column's gutter, or always with selection=\"always\"; HeaderCell's pin keeps columns on the left or right; a Cell with onClick acts on its value with a fill; cells keep one line with an ellipsis and 14px icons; HeaderCell's wrap allows two lines."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Upload zone"
-        ],
-        "text": "new, a dashed box to drop or pick files, with rows for picked files."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Table"
-        ],
-        "text": "a name's bare icon is the visual's size, 20px or 32px, like a card or an avatar, with nothing around it."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Colors"
-        ],
-        "text": "data vis 01 to 15 and the balance chart colors, Slash's chart palette."
-      }
-    ]
-  },
+  "version": "2.0.0",
+  "unreleased": null,
   "releases": [
+    {
+      "version": "2.0.0",
+      "date": "2026-12-16",
+      "bump": "major",
+      "changes": [
+        {
+          "bump": "major",
+          "names": [
+            "Table",
+            "Typography"
+          ],
+          "text": "amounts are body regular, Inter with tabular figures, never the number style; values are prominent or normal, subtle only for empty or unknown ones.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Tabs"
+          ],
+          "text": "the segmented variant and the variant prop are gone; use a full-width SegmentedControl for a form's sections.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Tabs"
+          ],
+          "text": "the spacing and indicator props are gone; tabs keep the default spacing and the standard underline.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Icons",
+            "Typography"
+          ],
+          "text": "an icon on its own must take the color of the text it sits with; only a state colors it apart. Table's bare name icon takes the name's color.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Tabs"
+          ],
+          "text": "one size, 48px; the size prop and its sm and content values are gone.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Table"
+          ],
+          "text": "rowHeight is lines, double (56px) or single (40px); a double-line table is one where a cell can take a second line.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Sizes",
+            "Icons",
+            "Crypto icon",
+            "Spinner",
+            "Button",
+            "Icon button",
+            "Table",
+            "Spreadsheet"
+          ],
+          "text": "no 14px icons; the rail drops icons sm (14px), and icons take it, 16px in small controls and cells. Crypto icon drops sm; Spinner sm is 12px. Table and Spreadsheet cell visuals are 16px, the name's 32px where it's large.",
+          "commit": "5f58912"
+        },
+        {
+          "bump": "major",
+          "names": [
+            "Table",
+            "Entity icon"
+          ],
+          "text": "a card shows its Entity icon and its last four after an interpunct, Design team · 4021, never ••4021; Table.Cell takes last4. A cell's visual is 32px only beside a subtitle in a double-line table.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tabs"
+          ],
+          "text": "vertical tabs look like ghost buttons, the current one filled with prominent text, no rail; Tabs.Tab takes counter and counterColor, neutral by default.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Flow shell"
+          ],
+          "text": "new, the full-window frame of send money, a new invoice or a bill: header with a switcher or title, steps, form, side panel and footer.",
+          "commit": "898bf70"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Select",
+            "Input"
+          ],
+          "text": "Select takes a ghost variant, a borderless picker as wide as its value; Input.Label takes an action at its right.",
+          "commit": "898bf70"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Card"
+          ],
+          "text": "dividers, a hairline under the header and over the footer; off by default, and the footer has no rule without it. size is now padding, since it sets only the space inside.",
+          "commit": "d4eee9c"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Skeleton"
+          ],
+          "text": "fade, for pixels: the outer edges fade out a little so a large area melts into the page.",
+          "commit": "4782e97"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Flow shell"
+          ],
+          "text": "ratio on Body, how the form and the side panel share the width: 40-60 by default, 50-50 or 60-40.",
+          "commit": "d4eee9c"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Form"
+          ],
+          "text": "new, sections, rows of fields side by side, and actions, for a form's layout.",
+          "commit": "898bf70"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Spreadsheet"
+          ],
+          "text": "new, a Table you edit like a spreadsheet, for accounting: an active cell, ranges, copy and paste, input and combobox cells with marks, resizable columns. Table: HeaderCell takes after.",
+          "commit": "5f58912"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "row actions are medium IconButtons, 32px, in single- and double-line rows.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Chart"
+          ],
+          "text": "lines fade into a gradient between dotted edges, with a step curve, and read like Home's balance chart; yAxis; the readout is a hover card with each series' share; one series hides the legend.",
+          "commit": "d4eee9c"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Scroll area"
+          ],
+          "text": "new, a box that scrolls vertically, horizontally or both, with thin overlay scrollbars, or none at all with scrollbar={false}, and optional faders at the edges.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "a name cell's icon stands on its own, 14px beside one line and 20px beside two; for an icon in a box, pass avatar with an icon.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "a name cell's visual is an icon, an avatar, an entity icon or a crypto mark, 20px in a single-line table and 32px in a double-line one.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table",
+            "Spreadsheet"
+          ],
+          "text": "at the large size, an icon, an Entity icon or a crypto mark before a name is 20px; an Avatar stays 32px.",
+          "commit": "5f58912"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tabs"
+          ],
+          "text": "without a divider, a horizontal row is filled like vertical tabs; page tabs keep the underline. Wider side padding, and a counter sits as far from the end as from the top and bottom.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Entity icon"
+          ],
+          "text": "each size is a square, like an icon's, 16, 20 or 32px, with the picture centered in it, so it lines up with icons in the same place.",
+          "commit": "5f58912"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Chart"
+          ],
+          "text": "new, bars or lines in the data-vis colors, with a readout on hover and by keyboard.",
+          "commit": "898bf70"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Upload zone"
+          ],
+          "text": "icon, in place of the upload icon before the default text.",
+          "commit": "d4eee9c"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Card"
+          ],
+          "text": "new, a bordered box with a header, body and footer, default on the page or raised on a gray panel.",
+          "commit": "898bf70"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Stepper"
+          ],
+          "text": "new, a number field with minus and plus to nudge a small count, on Base UI's NumberField; a flow's steps are vertical Tabs.",
+          "commit": "898bf70"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "Cell takes visualSize, to pick the visual's size, and before, a word like To in the subtle color before the value. Spreadsheet: the name column's visual is 32px.",
+          "commit": "5f58912"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Tabs"
+          ],
+          "text": "give each tab an icon by default; add a neutral count only where it matters.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "boxes show on a row's hover by default, in the first column's gutter, or always with selection=\"always\"; HeaderCell's pin keeps columns on the left or right; a Cell with onClick acts on its value with a fill; cells keep one line with an ellipsis and 14px icons; HeaderCell's wrap allows two lines.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Upload zone"
+          ],
+          "text": "new, a dashed box to drop or pick files, with rows for picked files.",
+          "commit": "898bf70"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Colors"
+          ],
+          "text": "data vis 01 to 15 and the balance chart colors, Slash's chart palette.",
+          "commit": "898bf70"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Skeleton"
+          ],
+          "text": "pixels are 2px squares with no corners, only whole ones, each snapping between accent shades and opacities on its own clock, with no fade.",
+          "commit": "4782e97"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Tabs"
+          ],
+          "text": "filled and vertical tabs take a 32px ghost button's layout, vertical ones 4px apart; vertical tabs' fill hugs their content, and hovering anywhere on the row fills it.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Table"
+          ],
+          "text": "every visual before a name takes the same slot, so names line up; a bordered table draws one rule at a pinned edge, and none after the box column.",
+          "commit": "5f58912"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Tabs"
+          ],
+          "text": "a current danger tab's label and underline are bright red, not the darkest red.",
+          "commit": "75517df"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Table"
+          ],
+          "text": "the actions cell's right padding is 16px, so a 32px IconButton's icon sits 24px from the edge, like text.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Table"
+          ],
+          "text": "a name's bare icon is the visual's size, 20px or 32px, like a card or an avatar, with nothing around it.",
+          "commit": "5f58912"
+        }
+      ]
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-15",

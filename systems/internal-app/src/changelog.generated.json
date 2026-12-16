@@ -1,41 +1,47 @@
 {
   "system": "@slash-universe/internal-app",
-  "version": "1.0.0",
-  "unreleased": {
-    "next": "1.1.0",
-    "bump": "minor",
-    "changes": [
-      {
-        "bump": "minor",
-        "names": [
-          "Playground"
-        ],
-        "text": "PlaygroundHeadings puts canvas titles and descriptions in the page, as section headings, and drops the playground's own title."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Link chip"
-        ],
-        "text": "new, a link to work in another app, with its logo and name; a row shows +N for the rest."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Playground"
-        ],
-        "text": "the code footer is a collapsible Code row, the whole row a button, with the copy button at its end; it starts closed."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Playground"
-        ],
-        "text": "expanded, long code takes at most half the height and scrolls, so the canvas keeps the rest."
-      }
-    ]
-  },
+  "version": "1.1.0",
+  "unreleased": null,
   "releases": [
+    {
+      "version": "1.1.0",
+      "date": "2026-12-16",
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Playground"
+          ],
+          "text": "PlaygroundHeadings puts canvas titles and descriptions in the page, as section headings, and drops the playground's own title.",
+          "commit": "f5a7ecc"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Link chip"
+          ],
+          "text": "new, a link to work in another app, with its logo and name; a row shows +N for the rest.",
+          "commit": "1b3babd"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Playground"
+          ],
+          "text": "the code footer is a collapsible Code row, the whole row a button, with the copy button at its end; it starts closed.",
+          "commit": "1607ab4"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Playground"
+          ],
+          "text": "expanded, long code takes at most half the height and scrolls, so the canvas keeps the rest.",
+          "commit": "1607ab4"
+        }
+      ]
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-15",

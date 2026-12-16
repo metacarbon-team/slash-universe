@@ -2,6 +2,56 @@
 
 One version line for the whole system. Tags look like `slash-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.0.0 (2026-12-16)
+
+### Major Changes
+
+- 1607ab4: Table, Typography: amounts are body regular, Inter with tabular figures, never the number style; values are prominent or normal, subtle only for empty or unknown ones.
+- 75517df: Tabs: the segmented variant and the variant prop are gone; use a full-width SegmentedControl for a form's sections.
+- 75517df: Tabs: the spacing and indicator props are gone; tabs keep the default spacing and the standard underline.
+- 1607ab4: Icons, Typography: an icon on its own must take the color of the text it sits with; only a state colors it apart. Table's bare name icon takes the name's color.
+- 75517df: Tabs: one size, 48px; the size prop and its sm and content values are gone.
+- 1607ab4: Table: rowHeight is lines, double (56px) or single (40px); a double-line table is one where a cell can take a second line.
+- 5f58912: Sizes, Icons, Crypto icon, Spinner, Button, Icon button, Table, Spreadsheet: no 14px icons; the rail drops icons sm (14px), and icons take it, 16px in small controls and cells. Crypto icon drops sm; Spinner sm is 12px. Table and Spreadsheet cell visuals are 16px, the name's 32px where it's large.
+- 1607ab4: Table, Entity icon: a card shows its Entity icon and its last four after an interpunct, Design team · 4021, never ••4021; Table.Cell takes last4. A cell's visual is 32px only beside a subtitle in a double-line table.
+
+### Minor Changes
+
+- 75517df: Tabs: vertical tabs look like ghost buttons, the current one filled with prominent text, no rail; Tabs.Tab takes counter and counterColor, neutral by default.
+- 898bf70: Flow shell: new, the full-window frame of send money, a new invoice or a bill: header with a switcher or title, steps, form, side panel and footer.
+- 898bf70: Select, Input: Select takes a ghost variant, a borderless picker as wide as its value; Input.Label takes an action at its right.
+- d4eee9c: Card: dividers, a hairline under the header and over the footer; off by default, and the footer has no rule without it. size is now padding, since it sets only the space inside.
+- 4782e97: Skeleton: fade, for pixels: the outer edges fade out a little so a large area melts into the page.
+- d4eee9c: Flow shell: ratio on Body, how the form and the side panel share the width: 40-60 by default, 50-50 or 60-40.
+- 898bf70: Form: new, sections, rows of fields side by side, and actions, for a form's layout.
+- 5f58912: Spreadsheet: new, a Table you edit like a spreadsheet, for accounting: an active cell, ranges, copy and paste, input and combobox cells with marks, resizable columns. Table: HeaderCell takes after.
+- 1607ab4: Table: row actions are medium IconButtons, 32px, in single- and double-line rows.
+- d4eee9c: Chart: lines fade into a gradient between dotted edges, with a step curve, and read like Home's balance chart; yAxis; the readout is a hover card with each series' share; one series hides the legend.
+- 75517df: Scroll area: new, a box that scrolls vertically, horizontally or both, with thin overlay scrollbars, or none at all with scrollbar={false}, and optional faders at the edges.
+- 1607ab4: Table: a name cell's icon stands on its own, 14px beside one line and 20px beside two; for an icon in a box, pass avatar with an icon.
+- 1607ab4: Table: a name cell's visual is an icon, an avatar, an entity icon or a crypto mark, 20px in a single-line table and 32px in a double-line one.
+- 5f58912: Table, Spreadsheet: at the large size, an icon, an Entity icon or a crypto mark before a name is 20px; an Avatar stays 32px.
+- 75517df: Tabs: without a divider, a horizontal row is filled like vertical tabs; page tabs keep the underline. Wider side padding, and a counter sits as far from the end as from the top and bottom.
+- 5f58912: Entity icon: each size is a square, like an icon's, 16, 20 or 32px, with the picture centered in it, so it lines up with icons in the same place.
+- 898bf70: Chart: new, bars or lines in the data-vis colors, with a readout on hover and by keyboard.
+- d4eee9c: Upload zone: icon, in place of the upload icon before the default text.
+- 898bf70: Card: new, a bordered box with a header, body and footer, default on the page or raised on a gray panel.
+- 898bf70: Stepper: new, a number field with minus and plus to nudge a small count, on Base UI's NumberField; a flow's steps are vertical Tabs.
+- 5f58912: Table: Cell takes visualSize, to pick the visual's size, and before, a word like To in the subtle color before the value. Spreadsheet: the name column's visual is 32px.
+- 75517df: Tabs: give each tab an icon by default; add a neutral count only where it matters.
+- 1607ab4: Table: boxes show on a row's hover by default, in the first column's gutter, or always with selection="always"; HeaderCell's pin keeps columns on the left or right; a Cell with onClick acts on its value with a fill; cells keep one line with an ellipsis and 14px icons; HeaderCell's wrap allows two lines.
+- 898bf70: Upload zone: new, a dashed box to drop or pick files, with rows for picked files.
+- 898bf70: Colors: data vis 01 to 15 and the balance chart colors, Slash's chart palette.
+
+### Patch Changes
+
+- 4782e97: Skeleton: pixels are 2px squares with no corners, only whole ones, each snapping between accent shades and opacities on its own clock, with no fade.
+- 75517df: Tabs: filled and vertical tabs take a 32px ghost button's layout, vertical ones 4px apart; vertical tabs' fill hugs their content, and hovering anywhere on the row fills it.
+- 5f58912: Table: every visual before a name takes the same slot, so names line up; a bordered table draws one rule at a pinned edge, and none after the box column.
+- 75517df: Tabs: a current danger tab's label and underline are bright red, not the darkest red.
+- 1607ab4: Table: the actions cell's right padding is 16px, so a 32px IconButton's icon sits 24px from the edge, like text.
+- 5f58912: Table: a name's bare icon is the visual's size, 20px or 32px, like a card or an avatar, with nothing around it.
+
 ## 1.0.0 (2026-12-15)
 
 ### Major Changes

@@ -2,6 +2,18 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 1.1.0 (2026-12-16)
+
+### Minor Changes
+
+- f5a7ecc: Playground: PlaygroundHeadings puts canvas titles and descriptions in the page, as section headings, and drops the playground's own title.
+- 1b3babd: Link chip: new, a link to work in another app, with its logo and name; a row shows +N for the rest.
+- 1607ab4: Playground: the code footer is a collapsible Code row, the whole row a button, with the copy button at its end; it starts closed.
+
+### Patch Changes
+
+- 1607ab4: Playground: expanded, long code takes at most half the height and scrolls, so the canvas keeps the rest.
+
 ## 1.0.0 (2026-12-15)
 
 ### Major Changes
