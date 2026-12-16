@@ -34,7 +34,7 @@ export const avatarStyles = tv({
     size: {
       // Two initials at tiny's 11px touch a 20px square's edges: 10px, with no letter spacing, fits.
       xs: { root: "size-5 rounded-xs typography-tiny-medium text-[10px] tracking-normal", icon: "size-icons-xs" },
-      sm: { root: "size-6 rounded-sm typography-tiny-medium", icon: "size-icons-sm" },
+      sm: { root: "size-6 rounded-sm typography-tiny-medium", icon: "size-icons-md" },
       md: { root: "size-8 rounded-sm typography-body-medium", icon: "size-icons-md" },
       lg: { root: "size-10 rounded-md typography-title-regular", icon: "size-icons-lg" },
       xl: { root: "size-12 rounded-md typography-title-regular", icon: "size-icons-xl" },

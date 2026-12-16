@@ -38,7 +38,7 @@ entries:
           - id: md
             description: 16px. The default, beside body text.
           - id: sm
-            description: 14px. Beside caption text, and in small buttons.
+            description: 12px. Beside caption text, and in small buttons.
           - id: lg
             description: 20px. In large buttons and empty panels.
           - id: xl
@@ -123,7 +123,7 @@ entries:
           - level: must-not
             statement: "Color it with `className`. Put it inside text of the color you want; it takes `currentColor`."
     uses:
-      - to: size.icons.sm
+      - to: size.icons.xs
       - to: size.icons.md
       - to: size.icons.lg
       - to: size.icons.xl

@@ -147,7 +147,7 @@ entries:
         title: Anatomy
         items:
           - term: field
-            definition: "Combobox.Field: Input's frame, with the text and a 14px up-down caret; once something is picked, a clear button takes the caret's place. Both in neutral normal. With multiple picks, it centers on the first row of picks."
+            definition: "Combobox.Field: Input's frame, with the text and a 16px up-down caret; once something is picked, a clear button takes the caret's place. Both in neutral normal. With multiple picks, it centers on the first row of picks."
           - term: picks
             definition: "With multiple: outlined neutral Badges, small (24px) or extra small, each with a remove button, wrapping in the field."
           - term: list

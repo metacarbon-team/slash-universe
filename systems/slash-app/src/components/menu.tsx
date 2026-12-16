@@ -35,7 +35,7 @@ export const menuStyles = tv({
     icon: "flex shrink-0 text-neutral-normal-default [&_svg]:size-icons-md",
     label: "min-w-0 flex-1 truncate",
     shortcut: "ml-auto shrink-0 pl-4 typography-caption-regular text-neutral-subtle-default",
-    caret: "ml-auto flex shrink-0 text-neutral-subtle-default [&_svg]:size-icons-sm",
+    caret: "ml-auto flex shrink-0 text-neutral-subtle-default [&_svg]:size-icons-md",
     check: listIndicator,
     groupLabel: listGroupLabel,
     separator: listSeparator,

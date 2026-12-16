@@ -53,7 +53,7 @@ export const flowShellStyles = tv({
     title: "flex min-w-0 items-center gap-2 truncate typography-body-medium text-neutral-prominent-default",
     titleIcon: [
       "flex size-6 shrink-0 items-center justify-center rounded-xs border border-neutral-normal-default bg-neutral-subtle-default text-neutral-normal-default shadow-sm",
-      "[&_svg]:size-icons-sm",
+      "[&_svg]:size-icons-md",
     ],
     switcher: "flex items-center gap-2",
     // The form and the side panel share the width by --flow-main and --flow-aside; see ratio.

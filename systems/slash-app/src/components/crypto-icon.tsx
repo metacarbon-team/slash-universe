@@ -23,7 +23,6 @@ export const cryptoIconStyles = tv({
     // The icon scale: 16px beside body text, like Phosphor's medium icons.
     size: {
       xs: "size-icons-xs",
-      sm: "size-icons-sm",
       md: "size-icons-md",
       lg: "size-icons-lg",
       xl: "size-icons-xl",

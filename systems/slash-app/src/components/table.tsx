@@ -92,7 +92,7 @@ export const tableStyles = tv({
       pinned,
     ],
     // An icon before a value is 14px, as in the name cell's box, and 6px from the text.
-    content: "max-w-80 truncate [&>svg]:me-1.5 [&>svg]:inline [&>svg]:size-icons-sm [&>svg]:align-[-2px]",
+    content: "max-w-80 truncate [&>svg]:me-1.5 [&>svg]:inline [&>svg]:size-icons-md [&>svg]:align-[-3px]",
     // A cell that does something: its fill is drawn 8px around the value, behind it, so nothing moves.
     cellAction: [
       "relative isolate inline-flex max-w-80 cursor-pointer items-center gap-1.5 text-start outline-none",
@@ -100,14 +100,14 @@ export const tableStyles = tv({
       "hover:before:bg-interactive-neutral-normal-hover hover:before:transition-none active:before:bg-interactive-neutral-prominent-hover",
       "focus-visible:before:outline-2 focus-visible:before:outline-offset-1 focus-visible:before:outline-focus",
     ],
-    cellActionText: "min-w-0 truncate [&>svg]:me-1.5 [&>svg]:inline [&>svg]:size-icons-sm [&>svg]:align-[-2px]",
+    cellActionText: "min-w-0 truncate [&>svg]:me-1.5 [&>svg]:inline [&>svg]:size-icons-md [&>svg]:align-[-3px]",
     // A sortable header's label and caret: a button that fills on hover, its text where the label was.
     sortButton: [
       "-mx-1 inline-flex cursor-pointer items-center gap-1 rounded-xs px-1 py-0.5 hover:bg-interactive-neutral-normal-hover",
       hoverMotion,
       focusRing,
     ],
-    sortIcon: "size-icons-sm shrink-0",
+    sortIcon: "size-icons-md shrink-0",
     headerWrap: "line-clamp-2 whitespace-normal",
     selectCell: "",
     selectBox: "",
@@ -119,6 +119,8 @@ export const tableStyles = tv({
     leadEntity: "shrink-0",
     leadCrypto: "shrink-0",
     leadIcon: "shrink-0",
+    // Every visual before a name takes the same slot, centered in it, so visuals and names line up whatever is before them.
+    leadSlot: "flex shrink-0 items-center",
     identityText: "flex min-w-0 flex-col",
     identityLine: "flex min-w-0 gap-1",
     identityName: "truncate typography-body-regular text-neutral-prominent-default",
@@ -134,8 +136,9 @@ export const tableStyles = tv({
   variants: {
     // Single: every cell one line. Double: room for a cell with a second line, like a name over its category.
     lines: {
-      single: { row: "h-10", identity: "gap-2", leadEntity: "w-5", leadCrypto: "size-5", leadIcon: "size-icons-sm" },
-      double: { row: "h-14", identity: "gap-3", leadEntity: "w-8", leadCrypto: "size-8", leadIcon: "size-icons-lg" },
+      single: { row: "h-10", identity: "gap-2", leadEntity: "size-icons-md", leadCrypto: "size-icons-md", leadIcon: "size-icons-md", leadSlot: "size-icons-md" },
+      // At the large size an Avatar is 32px; an icon, a card or a mark, drawn without a tile, 20px.
+      double: { row: "h-14", identity: "gap-3", leadEntity: "size-icons-lg", leadCrypto: "size-icons-lg", leadIcon: "size-icons-lg", leadSlot: "size-icons-lg" },
     },
     // Hover: no column of its own; the box sits in the 24px before the first column and shows on the
     // row's hover, when it's picked, and on every row once any is. Always: a column of boxes, all shown.
@@ -148,14 +151,17 @@ export const tableStyles = tv({
           "in-[table:has(tbody_[data-checked])]:opacity-100",
         ],
       },
-      always: { selectCell: "w-px pr-0", selectBox: "flex" },
+      // The box column draws no rule after it, so the boxes read as part of the first column.
+      always: { selectCell: "w-px border-r-0 pr-0", selectBox: "flex" },
     },
     // Spreadsheet-style rules between rows and columns, like an accounting table.
     bordered: {
       true: {
         row: "border-b border-neutral-normal-default",
-        cell: "border-r border-neutral-normal-default last:border-r-0",
-        headerCell: "border-r border-neutral-normal-default last:border-r-0",
+        // A pinned edge's rule is the only line there: the cell on either side of it draws none, or the two
+        // would sit side by side, a 2px line, when the table is scrolled to that end.
+        cell: "border-r border-neutral-normal-default last:border-r-0 data-[pin-edge=start]:border-r-0 data-before-pin-end:border-r-0",
+        headerCell: "border-r border-neutral-normal-default last:border-r-0 data-[pin-edge=start]:border-r-0 data-before-pin-end:border-r-0",
       },
     },
     clickable: {
@@ -226,6 +232,12 @@ function usePinnedColumns(table: HTMLTableElement | null) {
         offsets.set(i, right);
         right += headers[i]!.offsetWidth;
       }
+      // Scrolling something into view stops short of the pinned columns, not under them.
+      const scroller = table.parentElement;
+      if (scroller) {
+        scroller.style.scrollPaddingLeft = `${left}px`;
+        scroller.style.scrollPaddingRight = `${right}px`;
+      }
       const lastStart = pins.lastIndexOf("start");
       const firstEnd = pins.indexOf("end");
       if (lastStart >= 0) edges.set(lastStart, "start");
@@ -234,6 +246,8 @@ function usePinnedColumns(table: HTMLTableElement | null) {
         let column = 0;
         for (const cell of row.cells) {
           const pin = cell.colSpan === 1 ? pins[column] : undefined;
+          if (cell.colSpan === 1 && firstEnd > 0 && column === firstEnd - 1 && !pin) cell.dataset.beforePinEnd = "";
+          else delete cell.dataset.beforePinEnd;
           if (pin) {
             cell.dataset.pin = pin;
             cell.style.left = pin === "start" ? `${offsets.get(column)}px` : "";
@@ -326,9 +340,11 @@ export type TableHeaderCellProps = ComponentPropsWithoutRef<"th"> & {
   pin?: "start" | "end";
   /** Lets a long label take two lines. Rare: shorten the label first. */
   wrap?: boolean;
+  /** Something after the label, outside its sort button, like a Spreadsheet column's resize handle. */
+  after?: ReactNode;
 };
 
-function HeaderCell({ align, sortKey, pin, wrap, className, children, ...props }: TableHeaderCellProps) {
+function HeaderCell({ align, sortKey, pin, wrap, after, className, children, ...props }: TableHeaderCellProps) {
   const { bordered, sort, onSort } = useContext(TableContext);
   const direction = sortKey && sort?.column === sortKey ? sort.direction : undefined;
   const s = tableStyles({ bordered, align, sorted: Boolean(direction) });
@@ -344,6 +360,7 @@ function HeaderCell({ align, sortKey, pin, wrap, className, children, ...props }
       ) : (
         label
       )}
+      {after}
     </th>
   );
 }
@@ -405,8 +422,8 @@ export type TableCellProps = Omit<ComponentPropsWithoutRef<"td">, "onClick"> & {
   align?: "start" | "end" | "center";
   /** An amount or a count: the same text as other values, with tabular figures. End-align it. */
   numeric?: boolean;
-  /** Before the name: a Phosphor icon on its own, in its text's color. 14px beside one line, as
-   *  every icon in a table, and 20px beside two. For an icon in a box, use avatar with an icon. */
+  /** Before the name: a Phosphor icon on its own, in its text's color: 16px, or 20px at visualSize lg.
+   *  For an icon in a box, use avatar with an icon. */
   icon?: PhosphorIcon;
   /** Before the name: a person or a company, as an Avatar, by its props, like `{ name: "Maya Chen" }`. */
   avatar?: Omit<AvatarProps, "size">;
@@ -414,10 +431,17 @@ export type TableCellProps = Omit<ComponentPropsWithoutRef<"td">, "onClick"> & {
   entity?: DistributiveOmit<EntityIconProps, "size">;
   /** Before the name: a network's or a token's mark, like usdc. */
   crypto?: CryptoIconName;
-  /** Before the name, anything else. Size it yourself: 32px beside a subtitle in a double-line table, 20px otherwise. */
+  /** Before the name, anything the other props can't show. Prefer them: they size the visual for you.
+   *  Size this one as they do: 16px, or 20px at the large size, 32px only for a tile. */
   leftSlot?: ReactNode;
   /** A second line under the name, in the subtle color. Needs lines="double". */
   subtitle?: ReactNode;
+  /** The visual's size, set for each kind: sm, 16px (an Avatar 20px, its smallest); lg, an Avatar
+   *  32px and an icon, a card or a mark 20px. lg by default beside a subtitle in a double-line table,
+   *  sm otherwise. A spreadsheet's name column takes lg. Never size a visual by hand. */
+  visualSize?: "sm" | "lg";
+  /** A word before the value that isn't part of it, in the subtle color, like To or From before a name. */
+  before?: ReactNode;
   /** A card's or an account's last four digits, shown after the name as `· 4021` in the subtle color.
    *  The name truncates; these never do. */
   last4?: string;
@@ -432,17 +456,26 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 
 const IconLead = ({ icon: Icon, className }: { icon: PhosphorIcon; className: string }) => <Icon aria-hidden className={className} />;
 
-function Cell({ align, numeric, icon, avatar, entity, crypto, leftSlot, subtitle, last4, onClick, actionLabel, className, children, ...props }: TableCellProps) {
+function Cell({ align, numeric, icon, avatar, entity, crypto, leftSlot, subtitle, visualSize, before, last4, onClick, actionLabel, className, children: value0, ...props }: TableCellProps) {
   const { bordered, lines } = useContext(TableContext);
   // One visual before the name, sized for the cell: 32px beside two lines (a subtitle in a double-line
   // table), 20px beside one, so a card in a value column stays small in a tall row.
-  const double = lines !== "single" && subtitle != null;
+  const double = visualSize ? visualSize === "lg" : lines !== "single" && subtitle != null;
+  const children = before ? (
+    <>
+      <span className="text-neutral-subtle-default">{before}</span> {value0}
+    </>
+  ) : (
+    value0
+  );
   const s = tableStyles({ bordered, align, numeric, lines: double ? "double" : "single" });
-  const name = typeof children === "string" ? children : "";
+  const name = typeof value0 === "string" ? value0 : "";
   const lead =
     leftSlot ??
     (icon ? (
-      <IconLead icon={icon} className={s.leadIcon()} />
+      <span className={s.leadSlot()}>
+        <IconLead icon={icon} className={s.leadIcon()} />
+      </span>
     ) : avatar ? (
       <Avatar {...avatar} size={double ? "md" : "xs"} />
     ) : entity ? (

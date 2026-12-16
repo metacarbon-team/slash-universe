@@ -143,7 +143,7 @@ entries:
           - term: separator
             definition: "Menu.Separator: a 1px muted line, 8px in from the sides."
           - term: submenu
-            definition: "Menu.Submenu: a Menu.SubmenuTrigger with a 14px caret, and a Menu.Popup beside it."
+            definition: "Menu.Submenu: a Menu.SubmenuTrigger with a 16px caret, and a Menu.Popup beside it."
       - kind: guidelines
         for: all
         title: How to use

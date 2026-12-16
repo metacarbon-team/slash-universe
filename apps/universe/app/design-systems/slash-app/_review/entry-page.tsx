@@ -46,6 +46,7 @@ const PLAYGROUNDS = new Set([
   "spinner",
   "skeleton",
   "switch",
+  "spreadsheet",
   "table",
   "table-toolbar",
   "tabs",

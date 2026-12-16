@@ -46,7 +46,7 @@ export const fieldStyles = tv({
     clear: [
       "-mx-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-neutral-normal-default",
       "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-prominent-default hover:transition-none",
-      "[&_svg]:size-icons-sm!",
+      "[&_svg]:size-icons-md!",
       focusRing,
     ],
     label: "flex items-baseline gap-0.5 typography-caption-regular text-neutral-normal-default",
@@ -54,8 +54,8 @@ export const fieldStyles = tv({
     // A label with an action at its right, like New vendor; the 24px button sets the row's height.
     labelRow: "flex min-h-4 items-center justify-between gap-2 [&>button]:-my-1",
     caption: "typography-caption-regular text-neutral-normal-default",
-    error: "flex items-center gap-1 typography-caption-regular text-danger-normal-default [&_svg]:size-icons-sm",
-    success: "flex items-center gap-1 typography-caption-regular text-success-normal-default [&_svg]:size-icons-sm",
+    error: "flex items-center gap-1 typography-caption-regular text-danger-normal-default [&_svg]:size-icons-md",
+    success: "flex items-center gap-1 typography-caption-regular text-success-normal-default [&_svg]:size-icons-md",
   },
   variants: {
     validationState: {
@@ -98,7 +98,7 @@ export const fieldStyles = tv({
       },
       sm: {
         frame: [
-          "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 has-data-[slot=field-icon-right]:pe-1.5 has-data-[slot=field-kbd]:pe-1 has-[>[data-slot=field-counter]:last-child]:pe-1.5 [&_svg]:size-icons-sm",
+          "h-6 gap-1 rounded-sm px-2 typography-button-small has-data-[slot=field-icon]:ps-1.5 has-data-[slot=field-icon-right]:pe-1.5 has-data-[slot=field-kbd]:pe-1 has-[>[data-slot=field-counter]:last-child]:pe-1.5 [&_svg]:size-icons-md",
           "has-[>[data-slot=field-left]>[data-slot=field-button]:first-of-type]:ps-0.5 has-[>[data-slot=field-right]>[data-slot=field-button]:last-of-type]:pe-0.5",
         ],
       },
@@ -207,7 +207,7 @@ export const inputButtonStyles = tv({
     "flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-sm text-neutral-normal-default",
     "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-prominent-default hover:transition-none",
     "data-[popup-open]:bg-interactive-neutral-normal-hover disabled:pointer-events-none disabled:text-neutral-subtle-disabled",
-    "[&_svg]:size-icons-sm!",
+    "[&_svg]:size-icons-md!",
     focusRing,
   ],
   variants: {

@@ -15,14 +15,15 @@
 import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { tv, type VariantProps } from "../lib/tv";
 
-// Width sets the size; the height follows each picture's own shape.
+// A square box at an icon's sizes, 16, 20 and 32px, so it lines up with an icon in the same place.
+// A card or a group fills its width, centered in the height; nothing around it.
 export const entityIconStyles = tv({
-  base: "inline-block h-auto shrink-0",
+  base: "inline-block shrink-0",
   variants: {
     size: {
-      sm: "w-4",
-      md: "w-5.5",
-      lg: "w-8",
+      sm: "size-icons-md",
+      md: "size-icons-lg",
+      lg: "size-icons-2xl",
     },
   },
   defaultVariants: { size: "md" },
@@ -136,7 +137,8 @@ export function EntityIcon(all: EntityIconProps) {
   const id = `entity-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const hidden = props["aria-hidden"] === true || props["aria-hidden"] === "true";
 
-  let viewBox = "0 0 22 16";
+  // A card's 22 by 16 picture, centered in a 22 by 22 square.
+  let viewBox = "0 -3 22 22";
   let tint: string | undefined;
   let name: string;
   let picture: ReactNode;

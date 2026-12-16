@@ -22,7 +22,7 @@ entries:
           Visa in the system's font; the partner card is a generic blue card, where Slash's is Ticketmaster's, and a
           disabled partner card is paused like the others; the card group and the virtual account take the text
           colors, so they follow the theme, and drop Slash's faint sheen; the group sits in the card's 22 by 16 box,
-          so cards and groups line up in a list; sizes are 16, 22 and 32px wide; each has an accessible name, like
+          so cards and groups line up in a list; each size is a square, 16, 20 or 32px, like an icon's, with a card or a group across its width and centered in its height, nothing around it; each has an accessible name, like
           "Gold card, paused". Other networks than Visa aren't here yet.
     sourceFiles:
       - platform: react
@@ -110,14 +110,14 @@ entries:
         traitType: variant
         id: size
         name: Size
-        description: Its width; the height follows its shape.
+        description: "Its box, a square like an icon's: a card or a group across its width, centered in its height, so it lines up with an icon in the same place."
         values:
           - id: md
-            description: 22px wide. The default, beside body text.
+            description: 20px, like a large icon. The default, beside body text.
           - id: sm
-            description: 16px wide, in dense rows and badges.
+            description: 16px, like a medium icon, in dense rows and badges.
           - id: lg
-            description: 32px wide, in a panel's header.
+            description: 32px, in a panel's header.
     sections:
       - kind: slash.spec-tree
         for: all

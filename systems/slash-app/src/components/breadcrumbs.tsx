@@ -40,7 +40,7 @@ export const breadcrumbsStyles = tv({
       // In a row of text, like a panel's header.
       sm: { item: "typography-body-regular", separator: "size-icons-xs", icon: "size-6 [&_svg]:size-icons-md", ellipsis: "h-5 w-6 [&_svg]:size-icons-md" },
       // The default, and a page's title: 16px.
-      md: { item: "typography-title-regular", separator: "size-icons-sm", icon: "size-6 [&_svg]:size-icons-md", ellipsis: "h-6 w-7 [&_svg]:size-icons-md" },
+      md: { item: "typography-title-regular", separator: "size-icons-md", icon: "size-6 [&_svg]:size-icons-md", ellipsis: "h-6 w-7 [&_svg]:size-icons-md" },
       // A large page title.
       lg: { item: "gap-3 typography-h3-semibold", separator: "size-icons-md", icon: "size-7 [&_svg]:size-icons-lg", ellipsis: "h-7 w-8 [&_svg]:size-icons-lg" },
     },

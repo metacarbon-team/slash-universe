@@ -182,6 +182,9 @@ refs:
   - href: ./components/sidebar.dsds.yaml
     rel: file
     role: component
+  - href: ./components/spreadsheet.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/table.dsds.yaml
     rel: file
     role: component

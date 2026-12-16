@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: table
     name: Table
-    description: "Records in rows, as Slash's table views show them. Single-line tables have 40px rows; double-line ones 56px, room for a cell with a second line. A caption header over a rule, a fill on hover, text cut with an ellipsis, never wrapped, and 14px icons. A row with an onClick opens its record, like in a Drawer; a cell with one does something with its value. Columns sort and pin to either side, rows can be picked, on hover or always, and carry their own actions."
+    description: "Records in rows, as Slash's table views show them. Single-line tables have 40px rows; double-line ones 56px, room for a cell with a second line. A caption header over a rule, a fill on hover, text cut with an ellipsis, never wrapped, and 16px visuals. A row with an onClick opens its record, like in a Drawer; a cell with one does something with its value. Columns sort and pin to either side, rows can be picked, on hover or always, and carry their own actions."
     metadata:
       status: { status: experimental }
       since: 0.1.0
@@ -194,17 +194,17 @@ entries:
           - term: row
             definition: "Table.Row: body regular, the surface, the subtle surface on hover."
           - term: cell
-            definition: "Table.Cell: 16px side padding, 24px at the table's edges. One line, at most 320px, cut with an ellipsis. Icons are 14px, 6px before the text. `align` and `numeric` for amounts; `onClick` makes the value a button with a fill 8px around it."
+            definition: "Table.Cell: 16px side padding, 24px at the table's edges. One line, at most 320px, cut with an ellipsis. Icons are 16px, 6px before the text. `align` and `numeric` for amounts; `onClick` makes the value a button with a fill 8px around it."
           - term: empty
             definition: "Table.Empty: Empty state's table row with a title, a line and an optional icon, across every column."
           - term: sort header
-            definition: "Table.HeaderCell with sortKey: the label and a 14px caret in a button that takes the neutral wash on hover. aria-sort on the cell."
+            definition: "Table.HeaderCell with sortKey: the label and a 16px caret in a button that takes the neutral wash on hover. aria-sort on the cell."
           - term: select cells
             definition: "Table.SelectHeaderCell and Table.SelectCell: a Checkbox.Control. With selection hover, in no column of its own, 4px from the table's edge, in the first column's 24px; with selection always, in a column as narrow as the box."
           - term: actions cell
             definition: "Table.ActionsCell: medium IconButtons, 32px, 4px apart; 4px from the edges of a single-line row, at the row's end."
           - term: name cell
-            definition: "Table.Cell with icon, avatar, entity or crypto: one visual before the name, 20px and 8px from it in a single-line table, 32px and 12px from it in a double-line one. icon is a Phosphor icon on its own, in the name's color, 14px beside one line and 20px beside two; avatar an Avatar, with an icon or initials; entity an Entity icon, 20px or 32px wide; crypto a Crypto icon. The name in body regular, neutral prominent, and the subtitle in caption regular, neutral subtle."
+            definition: "Table.Cell with icon, avatar, entity or crypto: one visual before the name, its size set by its kind and visualSize: sm, 16px and 8px from it (an Avatar 20px, its smallest); lg, beside a subtitle in a double-line table or in a spreadsheet's name column, an Avatar 32px and an icon, a card or a mark 20px, 12px from it. Every kind is that size, with nothing around it, so names line up whatever is before them: icon a Phosphor icon on its own, in the name's color; avatar an Avatar, with an icon or initials; entity an Entity icon; crypto a Crypto icon. The name in body regular, neutral prominent, and the subtitle in caption regular, neutral subtle."
           - term: section header
             definition: "Table.SectionHeader: 24px sides and 16px top and bottom, the title in title medium, neutral prominent, a body regular line under it, and actions 8px apart at the end."
       - kind: guidelines
@@ -226,7 +226,7 @@ entries:
             level: must
             statement: Keep every cell to one line, cut with an ellipsis, and use a double-line table only when a cell needs a second line. Let a header take two lines only when a shorter label won't do.
           - level: must
-            statement: Size every icon in a cell at 14px.
+            statement: Pass a cell's visual by its prop, icon, avatar, entity or crypto, and let the cell size it, never by hand. Small, every kind is 16px, an Avatar 20px; large, an Avatar is 32px and an icon, a card or a mark 20px.
           - level: should
             statement: End-align amounts and dates. Set amounts in body regular like every other value, never the number style.
           - id: value-colors
@@ -273,7 +273,7 @@ entries:
           - level: must
             statement: "Write row actions as `<Table.ActionsCell><IconButton size=\"md\" icon={PencilSimple} label=\"Edit Figma invoice\" onClick={…} /></Table.ActionsCell>`, with `<Table.HeaderCell><span className=\"sr-only\">Actions</span></Table.HeaderCell>` above."
           - level: should
-            statement: "Write a name with its visual as `<Table.Cell icon={Storefront} subtitle=\"Software\">Figma</Table.Cell>`; for an icon in a box `avatar={{ name: \"Brex\", icon: Buildings }}`, for a person's initials `avatar={{ name: \"Maya Chen\" }}`, for a card or an account `entity={{ type: \"card\", variant: \"gold\" }}`, for a token `crypto=\"usdc\"`. Don't pass a size: the cell sets it, 32px beside a subtitle in a double-line table, 20px otherwise. leftSlot is for anything else, sized the same."
+            statement: "Write a name with its visual as `<Table.Cell icon={Storefront} subtitle=\"Software\">Figma</Table.Cell>`; for an icon in a box `avatar={{ name: \"Brex\", icon: Buildings }}`, for a person's initials `avatar={{ name: \"Maya Chen\" }}`, for a card or an account `entity={{ type: \"card\", variant: \"gold\" }}`, for a token `crypto=\"usdc\"`. Don't size the visual yourself: the cell sets it, 32px beside a subtitle in a double-line table, 20px otherwise; `visualSize=\"lg\"` or `\"sm\"` picks one. `before=\"To\"` puts a word that isn't part of the name before it, in the subtle color. leftSlot is for anything else, sized the same."
           - level: must
             refines:
               - to: table#card-cells
@@ -286,7 +286,6 @@ entries:
       - to: color.border.neutral.normal.default
       - to: typography.caption.medium
       - to: typography.body.regular
-      - to: typography.number.medium
       - to: typography.title.medium
       - to: typography.caption.regular
       - to: checkbox

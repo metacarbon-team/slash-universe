@@ -43,8 +43,8 @@ entries:
           - id: fill-for-selected
             level: must
             statement: Use fill only for a selected or active state, like the current item in a sidebar or a toggled filter, or for a status mark, like the check in an approved badge.
-          - level: should
-            statement: Size icons at 16px beside body text and in buttons, inputs and nav items, 14px in small buttons and menu items, and 20px in large buttons.
+          - level: must
+            statement: "Size icons on the rail only, never 14px: 16px beside body text, in table cells and in small and medium controls, inputs, menus and nav items, 12px beside caption text, and 20px in large buttons."
           - id: text-color
             level: must
             statement: Give an icon on its own the color of the text it sits with, like a value's icon in a description list, an item's in a menu or a name's in a table. Never make it quieter or louder than its text. Color it apart only when it carries a state, like a warning; an icon in a control, like an IconButton's, takes the control's color.
@@ -78,7 +78,6 @@ entries:
             statement: "To add a system icon, save its SVG as `systems/slash-app/icons/<name>.svg` (and `<name>.fill.svg` for its fill weight), in lowercase words with dashes and not a Phosphor icon's name, run `pnpm ds:build`, and add a changeset that starts `Icons:`. The build keeps only its shapes, in currentColor; `pnpm ds:check` fails on a name Phosphor has."
     uses:
       - to: size.icons.md
-      - to: size.icons.sm
     refs:
       - href: https://phosphoricons.com
         rel: source

@@ -25,7 +25,7 @@ export const badgeStyles = tv({
     // Each size has its own corners, Slash's: 4px at xs, 6px from sm up.
     size: {
       xs: { root: "h-5 gap-1 rounded-xs px-1.5 typography-caption-regular [&_svg]:size-icons-xs" },
-      sm: { root: "h-6 gap-1 rounded-sm px-2 typography-body-regular [&_svg]:size-icons-sm" },
+      sm: { root: "h-6 gap-1 rounded-sm px-2 typography-body-regular [&_svg]:size-icons-md" },
       // Chip-sized, and medium: it reads as something to act on, not a passive label.
       md: { root: "h-8 gap-1 rounded-sm px-2.5 typography-body-medium [&_svg]:size-icons-md" },
     },

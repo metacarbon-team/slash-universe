@@ -109,6 +109,13 @@
       {
         "bump": "minor",
         "names": [
+          "Spreadsheet"
+        ],
+        "text": "new, a Table you edit like a spreadsheet, for accounting: an active cell, ranges, copy and paste, input and combobox cells with marks, resizable columns. Table: HeaderCell takes after."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Table"
         ],
         "text": "row actions are medium IconButtons, 32px, in single- and double-line rows."
@@ -151,9 +158,31 @@
       {
         "bump": "minor",
         "names": [
+          "Table",
+          "Spreadsheet"
+        ],
+        "text": "at the large size, an icon, an Entity icon or a crypto mark before a name is 20px; an Avatar stays 32px."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Table"
+        ],
+        "text": "every visual before a name takes the same slot, so names line up; a bordered table draws one rule at a pinned edge, and none after the box column."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Tabs"
         ],
         "text": "without a divider, a horizontal row is filled like vertical tabs; page tabs keep the underline. Wider side padding, and a counter sits as far from the end as from the top and bottom."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Entity icon"
+        ],
+        "text": "each size is a square, like an icon's, 16, 20 or 32px, with the picture centered in it, so it lines up with icons in the same place."
       },
       {
         "bump": "minor",
@@ -184,6 +213,20 @@
         "text": "the actions cell's right padding is 16px, so a 32px IconButton's icon sits 24px from the edge, like text."
       },
       {
+        "bump": "major",
+        "names": [
+          "Sizes",
+          "Icons",
+          "Crypto icon",
+          "Spinner",
+          "Button",
+          "Icon button",
+          "Table",
+          "Spreadsheet"
+        ],
+        "text": "no 14px icons; the rail drops icons sm (14px), and icons take it, 16px in small controls and cells. Crypto icon drops sm; Spinner sm is 12px. Table and Spreadsheet cell visuals are 16px, the name's 32px where it's large."
+      },
+      {
         "bump": "minor",
         "names": [
           "Card"
@@ -208,6 +251,13 @@
       {
         "bump": "minor",
         "names": [
+          "Table"
+        ],
+        "text": "Cell takes visualSize, to pick the visual's size, and before, a word like To in the subtle color before the value. Spreadsheet: the name column's visual is 32px."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Tabs"
         ],
         "text": "give each tab an icon by default; add a neutral count only where it matters."
@@ -225,6 +275,13 @@
           "Upload zone"
         ],
         "text": "new, a dashed box to drop or pick files, with rows for picked files."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Table"
+        ],
+        "text": "a name's bare icon is the visual's size, 20px or 32px, like a card or an avatar, with nothing around it."
       },
       {
         "bump": "minor",

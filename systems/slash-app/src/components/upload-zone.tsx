@@ -42,9 +42,9 @@ export const uploadZoneStyles = tv({
     fileIcon: "flex shrink-0 text-neutral-normal-default [&_svg]:size-icons-md",
     fileText: "flex min-w-0 flex-1 flex-col",
     fileName: "truncate typography-body-medium text-neutral-prominent-default",
-    fileMeta: "flex items-center gap-1 typography-caption-regular text-neutral-normal-default [&_svg]:size-icons-sm",
+    fileMeta: "flex items-center gap-1 typography-caption-regular text-neutral-normal-default [&_svg]:size-icons-md",
     remove: [
-      "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-neutral-normal-default [&_svg]:size-icons-sm",
+      "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-neutral-normal-default [&_svg]:size-icons-md",
       "hover:bg-interactive-neutral-normal-hover hover:text-neutral-prominent-default",
       hoverMotion,
       focusRing,

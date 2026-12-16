@@ -60,7 +60,7 @@ export const datePickerStyles = tv({
     size: {
       lg: { frame: "pr-2", trigger: "size-6 [&_svg]:size-icons-md" },
       md: { frame: "pr-1", trigger: "size-6 [&_svg]:size-icons-md" },
-      sm: { frame: "pr-0.5", trigger: "size-5 [&_svg]:size-icons-sm" },
+      sm: { frame: "pr-0.5", trigger: "size-5 [&_svg]:size-icons-md" },
     },
   },
   defaultVariants: { size: "lg" },

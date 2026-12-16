@@ -125,7 +125,7 @@ entries:
           - term: item
             definition: "SegmentedControl.Item: an option with 6px sides and 6px corners (4px small). Off, neutral normal text; on, neutral subtle fill, a 1px border and a small shadow."
           - term: icon
-            definition: A Phosphor icon before the text, 16px (14px small), or alone in a square option.
+            definition: A Phosphor icon before the text, 16px, or alone in a square option.
           - term: tooltip
             definition: An icon-only option's label, in a floating surface above it, on hover and focus.
       - kind: guidelines

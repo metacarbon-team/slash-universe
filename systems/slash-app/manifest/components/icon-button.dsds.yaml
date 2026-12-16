@@ -51,7 +51,7 @@ entries:
           - id: md
             description: 32px with a 16px icon. The default.
           - id: sm
-            description: 24px with a 14px icon. In rows, tags and fields.
+            description: 24px with a 16px icon. In rows, tags and fields.
           - id: lg
             description: 40px with a 20px icon.
       - kind: boolean

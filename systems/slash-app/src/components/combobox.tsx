@@ -36,7 +36,7 @@ export const comboboxStyles = tv({
     end: [
       "flex shrink-0 items-center justify-center rounded-sm text-neutral-normal-default",
       "transition-colors duration-100 ease-out hover:bg-interactive-neutral-normal-hover hover:text-neutral-prominent-default hover:transition-none",
-      "data-disabled:pointer-events-none [&_svg]:size-icons-sm",
+      "data-disabled:pointer-events-none [&_svg]:size-icons-md",
       focusRing,
     ],
     popup: [floating, popupMotion, listPopup, "max-h-[min(var(--available-height),20rem)] min-w-(--anchor-width)"],

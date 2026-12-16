@@ -75,7 +75,7 @@ entries:
         traitType: variant
         id: icon
         name: Icon
-        description: Button.Icon, before or after the label. 14px in small, 16px in medium, 20px in large and extra large.
+        description: Button.Icon, before or after the label. 16px in small and medium, 20px in large and extra large.
       - kind: boolean
         traitType: variant
         id: isSelected

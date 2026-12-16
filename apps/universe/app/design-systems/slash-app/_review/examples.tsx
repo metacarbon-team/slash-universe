@@ -583,6 +583,200 @@ const pinnedTable = (opts: { pinEnd?: number } = {}) =>
     ),
   );
 
+// ---- Spreadsheet ----
+
+const LEDGER_ACCOUNTS = [
+  { value: "6000", label: "6000 · Advertising & Marketing" },
+  { value: "6100", label: "6100 · Software & Subscriptions" },
+  { value: "6300", label: "6300 · Professional Services" },
+  { value: "6400", label: "6400 · Travel" },
+  { value: "6500", label: "6500 · Meals & Entertainment" },
+  { value: "7600", label: "7600 · Media & Creative" },
+  { value: "2000", label: "2000 · Accounts Payable" },
+  { value: "1002", label: "1002 · External Bank Account" },
+];
+
+const LEDGER_VENDORS = ["Amazon", "Anthropic", "Figma", "Hilton", "Netflix", "Starbucks", "United Airlines", "Waymo"].map((v) => ({ value: v.toLowerCase().replace(/ /g, "-"), label: v }));
+
+const LEDGER = [
+  { party: "To Amazon", lead: { avatar: { name: "Amazon", icon: icon("Storefront") } }, amount: "-$5,786.94", method: { entity: { type: "card" }, last4: "1234", text: "Business debit" }, account: null, mark: null, vendor: "amazon", memo: "" },
+  { party: "To Bessie Cooper", lead: { avatar: { name: "Bessie Cooper" } }, amount: "-$1,690.90", method: { icon: icon("Bank"), text: "ACH" }, account: "6000", mark: null, vendor: "figma", memo: "Launch campaign assets" },
+  { party: "From ACME Corp.", lead: { avatar: { name: "ACME Corp.", icon: icon("Buildings") } }, amount: "$10,110.00", method: { icon: icon("Bank"), text: "Inbound ACH credit" }, account: "6300", mark: "ai", vendor: "anthropic", memo: "" },
+  { party: "To Netflix", lead: { avatar: { name: "Netflix", icon: icon("Television") } }, amount: "-$124.50", method: { entity: { type: "card", variant: "black" }, last4: "3567", text: "Subscriptions" }, account: null, mark: null, vendor: null, memo: "" },
+  { party: "From Etsy Partnership Network", lead: { avatar: { name: "Etsy", icon: icon("Storefront") } }, amount: "$3,274.84", method: { icon: icon("Globe"), text: "International wire" }, account: "6000", mark: "auto", vendor: "amazon", memo: "Q4 affiliate payout" },
+  { party: "From Amazon Associates", lead: { avatar: { name: "Amazon", icon: icon("Storefront") } }, amount: "$10,375.48", method: { icon: icon("Lightning"), text: "Instant transfer" }, account: "7600", mark: "ai", vendor: "waymo", memo: "" },
+  { party: "To Starbucks", lead: { avatar: { name: "Starbucks", icon: icon("Coffee") } }, amount: "-$131.23", method: { entity: { type: "card", variant: "gold" }, last4: "0000", text: "Office lunches" }, account: "6500", mark: "auto", vendor: "starbucks", memo: "" },
+  { party: "To United Airlines", lead: { avatar: { name: "United Airlines", icon: icon("Airplane") } }, amount: "-$842.10", method: { entity: { type: "card" }, last4: "7750", text: "Maya Chen" }, account: null, mark: null, vendor: "united-airlines", memo: "Customer summit" },
+] as const;
+
+const LEDGER_MARKS = {
+  ai: { icon: icon("Sparkle"), label: "AI-coded. Click to create a mapping.", onClick: noop() },
+  auto: { icon: icon("Link"), label: "Auto-mapped. Click to edit the mapping.", onClick: noop() },
+  create: { icon: icon("PlusCircle"), label: "Create a new mapping.", onClick: noop() },
+};
+
+const methodProps = (method: (typeof LEDGER)[number]["method"]) => Object.fromEntries(Object.entries(method).filter(([k]) => k !== "text")) as Record<string, PropValue>;
+
+/** Accounting's In review view: the party pinned on the left, the review and more actions on the right. */
+type SheetVisual = "logo" | "icon" | "avatar icon" | "avatar initials" | "entity" | "crypto" | "none";
+
+/** The name column's visual: 32px, like Accounting's logos and initials, or one kind for every row. */
+const partyVisual = (r: (typeof LEDGER)[number], visual: SheetVisual, name: string): Record<string, PropValue> => {
+  const glyph = "icon" in r.lead.avatar ? r.lead.avatar.icon : icon("User");
+  const lead: Record<string, PropValue> =
+    visual === "logo" ? r.lead
+    : visual === "icon" ? { icon: glyph }
+    : visual === "avatar icon" ? { avatar: { name, icon: glyph } }
+    : visual === "avatar initials" ? { avatar: { name } }
+    : visual === "entity" ? { entity: { type: "account" } }
+    : visual === "crypto" ? { crypto: "usdc" }
+    : {};
+  return visual === "none" ? lead : { ...lead, visualSize: "lg" };
+};
+
+const ledgerSheet = (opts: { marks?: boolean; pinned?: boolean; empty?: boolean; rows?: number; visual?: SheetVisual } = {}) => {
+  const { marks = true, pinned = true, empty = false, visual = "logo" } = opts;
+  const rows = LEDGER.slice(0, opts.rows ?? LEDGER.length);
+  return h(
+    "Spreadsheet.Root",
+    { "aria-label": "Transactions in review" },
+    h(
+      "Spreadsheet.Header",
+      null,
+      h("Spreadsheet.SelectHeaderCell", { "aria-label": "Select all transactions" }),
+      h("Spreadsheet.HeaderCell", { width: 280, ...(pinned ? { pin: "start" } : {}) }, "To or from"),
+      h("Spreadsheet.HeaderCell", { width: 140, align: "end" }, "Amount"),
+      h("Spreadsheet.HeaderCell", { width: 240 }, "Payment method"),
+      h("Spreadsheet.HeaderCell", { width: 280 }, "QuickBooks account"),
+      h("Spreadsheet.HeaderCell", { width: 200 }, "QuickBooks vendor"),
+      h("Spreadsheet.HeaderCell", { width: 240 }, "Memo"),
+      h("Spreadsheet.HeaderCell", { width: 96, resizable: false, ...(pinned ? { pin: "end" } : {}) }, h("span", { className: "sr-only" }, "Actions")),
+    ),
+    h(
+      "Spreadsheet.Body",
+      null,
+      ...(empty
+        ? [h("Spreadsheet.Empty", { colSpan: 8, title: "Nothing to review", description: "New transactions show up here to be coded before they sync." })]
+        : rows.map((r) =>
+            h(
+              "Spreadsheet.Row",
+              null,
+              h("Spreadsheet.SelectCell", { "aria-label": `Select ${r.party}` }),
+              (() => {
+                // To or From isn't part of the name: it goes before it, in the subtle color.
+                const [dir, ...rest] = r.party.split(" ");
+                const name = rest.join(" ");
+                return h("Spreadsheet.Cell", { ...partyVisual(r, visual, name), before: dir }, name);
+              })(),
+              h("Spreadsheet.Cell", { align: "end", numeric: true }, r.amount),
+              h("Spreadsheet.Cell", methodProps(r.method), r.method.text),
+              h("Spreadsheet.ComboboxCell", {
+                items: LEDGER_ACCOUNTS,
+                defaultValue: r.account,
+                placeholder: "Select account",
+                searchPlaceholder: "Search accounts",
+                empty: "No accounts match",
+                ...(marks && r.mark ? { mark: LEDGER_MARKS[r.mark] } : {}),
+              }),
+              h("Spreadsheet.ComboboxCell", { items: LEDGER_VENDORS, defaultValue: r.vendor, placeholder: "Select vendor", searchPlaceholder: "Search vendors", empty: "No vendors match" }),
+              h("Spreadsheet.InputCell", { defaultValue: r.memo, placeholder: "Add a memo" }),
+              h(
+                "Spreadsheet.ActionsCell",
+                null,
+                h("IconButton", { size: "md", icon: icon("CheckCircle"), label: `Mark ${r.party} reviewed` }),
+                h("IconButton", { size: "md", icon: icon("DotsThree"), label: `More for ${r.party}` }),
+              ),
+            ),
+          )),
+    ),
+  );
+};
+
+/** The three kinds of cell side by side, filled and empty. */
+const sheetCells = () =>
+  h(
+    "Spreadsheet.Root",
+    { "aria-label": "Cells" },
+    h(
+      "Spreadsheet.Header",
+      null,
+      h("Spreadsheet.HeaderCell", { width: 200 }, "Value"),
+      h("Spreadsheet.HeaderCell", { width: 240 }, "Input"),
+      h("Spreadsheet.HeaderCell", { width: 280 }, "Combobox"),
+    ),
+    h(
+      "Spreadsheet.Body",
+      null,
+      h(
+        "Spreadsheet.Row",
+        null,
+        h("Spreadsheet.Cell", null, "Figma"),
+        h("Spreadsheet.InputCell", { defaultValue: "Annual seats", placeholder: "Add a memo" }),
+        h("Spreadsheet.ComboboxCell", { items: LEDGER_ACCOUNTS, defaultValue: "6100", placeholder: "Select account", searchPlaceholder: "Search accounts" }),
+      ),
+      h(
+        "Spreadsheet.Row",
+        null,
+        h("Spreadsheet.Cell", null, "Netflix"),
+        h("Spreadsheet.InputCell", { placeholder: "Add a memo" }),
+        h("Spreadsheet.ComboboxCell", { items: LEDGER_ACCOUNTS, placeholder: "Select account", searchPlaceholder: "Search accounts" }),
+      ),
+      h(
+        "Spreadsheet.Row",
+        null,
+        h("Spreadsheet.Cell", null, "Starbucks"),
+        h("Spreadsheet.InputCell", { defaultValue: "Locked by a rule", readOnly: true }),
+        h("Spreadsheet.ComboboxCell", { items: LEDGER_ACCOUNTS, defaultValue: "6500", readOnly: true }),
+      ),
+    ),
+  );
+
+/** One account column, filled three ways. */
+const sheetMarks = () =>
+  h(
+    "Spreadsheet.Root",
+    { "aria-label": "Account marks" },
+    h("Spreadsheet.Header", null, h("Spreadsheet.HeaderCell", { width: 200 }, "How it was filled"), h("Spreadsheet.HeaderCell", { width: 300 }, "QuickBooks account")),
+    h(
+      "Spreadsheet.Body",
+      null,
+      ...(
+        [
+          ["By hand", "create"],
+          ["By AI", "ai"],
+          ["By a mapping rule", "auto"],
+        ] as const
+      ).map(([how, mark]) =>
+        h(
+          "Spreadsheet.Row",
+          null,
+          h("Spreadsheet.Cell", null, how),
+          h("Spreadsheet.ComboboxCell", { items: LEDGER_ACCOUNTS, defaultValue: "6000", placeholder: "Select account", searchPlaceholder: "Search accounts", mark: LEDGER_MARKS[mark] }),
+        ),
+      ),
+    ),
+  );
+
+const SPREADSHEET: Canvas[] = [
+  {
+    id: "default",
+    title: "Transactions in review",
+    description: "Accounting's In review view. Click a cell, then use the arrows; Shift and a drag pick a range; copy and paste it. Click an account to pick one, or type in a memo. Drag a header's edge to resize its column.",
+    layout: "fill",
+    resizable: true,
+    items: [{ tree: ledgerSheet() }],
+  },
+  {
+    id: "cells",
+    title: "Cells",
+    description: "A value, text and a pick, filled, empty and read-only. Typing over an input cell replaces it; Enter or a double click edits it. Enter commits and moves down, Esc cancels.",
+    layout: "fill",
+    items: [{ tree: sheetCells() }],
+  },
+  { id: "marks", title: "Marks", description: "How a value was filled, at the cell's end in place of the caret, with a tooltip that says what a click does.", layout: "fill", items: [{ tree: sheetMarks() }] },
+  { id: "empty", title: "Empty", description: "Why it's empty, and what shows up here.", layout: "fill", items: [{ tree: ledgerSheet({ empty: true }) }] },
+];
+
 const TABLE: Canvas[] = [
   { id: "default", title: "Clickable rows", description: "A double-line table: 56px rows, so a cell can carry a second line. A click on a row opens its record, and the open one stays selected. A click on a value, like who asked, does its own thing and fills only that value.", layout: "fill", items: [{ tree: table({}, { clickable: true, selected: 1 }) }] },
   { id: "single", title: "Single line", description: "40px rows, one line in every cell.", layout: "fill", items: [{ tree: table({ lines: "single" }) }] },
@@ -2388,7 +2582,7 @@ const CRYPTO_ICON: Canvas[] = [
     id: "sizes",
     title: "Sizes",
     description: "The icon scale, 12 to 24px. 16px beside body text.",
-    items: (["xs", "sm", "md", "lg", "xl"] as const).map((size) => ({ caption: size, tree: h("span", { style: { display: "inline-flex", gap: 8 } }, h("CryptoIcon", { name: "ethereum", size }), h("CryptoIcon", { name: "usdc", size })) })),
+    items: (["xs", "md", "lg", "xl"] as const).map((size) => ({ caption: size, tree: h("span", { style: { display: "inline-flex", gap: 8 } }, h("CryptoIcon", { name: "ethereum", size }), h("CryptoIcon", { name: "usdc", size })) })),
   },
   {
     id: "in-context",
@@ -3716,6 +3910,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   tabs: TABS,
   // Every table can be narrowed with a handle, to see it truncate and pinned columns hold.
   table: TABLE.map((c) => ({ ...c, resizable: true })),
+  spreadsheet: SPREADSHEET,
   switch: SWITCH,
   "radio-group": RADIO_GROUP,
   textarea: TEXTAREA,
@@ -3828,6 +4023,7 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
   drawer: { items: one(opened(drawer("right", "New card for Maya Chen"))), minHeight: 480, scale: 0.38 },
   calendar: { items: one(h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18" })), scale: 0.65 },
   table: { items: one(table({ lines: "single" })), layout: "fill", scale: 0.6 },
+  spreadsheet: { items: one(ledgerSheet({ rows: 4 })), layout: "fill", scale: 0.5 },
   "page-header": { items: one(pageHeader({ actions: true, tabs: true })), layout: "fill", scale: 0.55 },
   "table-toolbar": { items: one(tableToolbar()), layout: "fill", scale: 0.55 },
   aggregations: { items: one(aggregations()), scale: 0.9 },
@@ -4198,6 +4394,23 @@ const playTable = (p: TablePlayValues) => {
     ),
   );
 };
+
+const SPREADSHEET_CONTROLS = {
+  visual: control.enum(["logo", "icon", "avatar icon", "avatar initials", "entity", "crypto", "none"], { default: "logo", label: "Name visual" }),
+  marks: control.boolean({ default: true, label: "Marks" }),
+  pinned: control.boolean({ default: true, label: "Pinned columns" }),
+  empty: control.boolean({ label: "Empty" }),
+};
+
+function SpreadsheetPlayground({ version }: { version: string }) {
+  const tree = (p: { visual: string; marks: boolean; pinned: boolean; empty: boolean }) =>
+    ledgerSheet({ visual: p.visual as SheetVisual, marks: p.marks, pinned: p.pinned, empty: p.empty });
+  return (
+    <Playground title="Spreadsheet" resizable controls={SPREADSHEET_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Spreadsheet playground" items={[{ tree: tree(p) }]} layout="fill" minHeight={460} />}
+    </Playground>
+  );
+}
 
 function TablePlayground({ version }: { version: string }) {
   return (
@@ -5267,6 +5480,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   select: SelectPlayground,
   tabs: TabsPlayground,
   table: TablePlayground,
+  spreadsheet: SpreadsheetPlayground,
   switch: SwitchPlayground,
   "radio-group": RadioGroupPlayground,
   textarea: TextareaPlayground,

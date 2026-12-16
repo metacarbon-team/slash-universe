@@ -40,7 +40,7 @@ entries:
         description: Text style, caret and icon box, set on Breadcrumbs.Root.
         values:
           - id: md
-            description: The default, and a page's title. Title regular, the current crumb title medium; a 14px caret and a 24px icon box.
+            description: The default, and a page's title. Title regular, the current crumb title medium; a 16px caret and a 24px icon box.
           - id: sm
             description: In a row of body text, like a panel's header. Body regular, the current crumb body medium; a 12px caret.
           - id: lg

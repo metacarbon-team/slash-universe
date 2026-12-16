@@ -115,8 +115,6 @@ entries:
             description: 16px. The default, beside body text, like a menu item or a field.
           - id: xs
             description: 12px. Beside caption text.
-          - id: sm
-            description: 14px.
           - id: lg
             description: 20px.
           - id: xl
@@ -168,7 +166,6 @@ entries:
           - label: Sizes
             items:
               - { label: xs, example: sizes }
-              - { label: sm, example: sizes }
               - { label: md, example: sizes }
               - { label: lg, example: sizes }
               - { label: xl, example: sizes }

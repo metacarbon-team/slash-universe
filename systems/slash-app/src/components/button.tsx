@@ -132,9 +132,9 @@ type ButtonSize = NonNullable<ButtonVariants["size"]>;
 
 const ButtonContext = createContext<{ size: ButtonSize }>({ size: "md" });
 
-/** Icon size by button size: 14px in small, 16px in medium, 20px in large and extra large. */
+/** Icon size by button size: 16px in small and medium, 20px in large and extra large. */
 export const ICON_SIZE: Record<ButtonSize, string> = {
-  sm: "size-icons-sm",
+  sm: "size-icons-md",
   md: "size-icons-md",
   lg: "size-icons-lg",
   xl: "size-icons-lg",

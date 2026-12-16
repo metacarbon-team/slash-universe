@@ -16,7 +16,7 @@ entries:
         method: extracted
         author: generated
         note: >-
-          Values from Slash's icon size tokens and its sidebar widths, open and collapsed. Drift: none.
+          Values from Slash's icon size tokens and its sidebar widths, open and collapsed. Drift: Slash's 14px icon size (sm) is left out; small controls take 16px.
     sections:
       - kind: definitions
         for: all
@@ -34,7 +34,7 @@ entries:
         items:
           - id: icon-sizes
             level: should
-            statement: Size icons at 16px (md) next to body text and in medium controls, 14px (sm) in small ones, 20px (lg) in large ones.
+            statement: Size icons at 16px (md) next to body text and in small and medium controls, 20px (lg) in large ones. There's no 14px on the rail.
       - kind: guidelines
         for: agent
         title: Tailwind
@@ -63,14 +63,6 @@ entries:
     source: ../tokens/size.tokens.json#/size/icons/xs
     metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: size-icons-xs } }
-  - kind: token
-    id: size.icons.sm
-    name: Icons sm
-    description: Small buttons and menu items.
-    tokenType: dimension
-    source: ../tokens/size.tokens.json#/size/icons/sm
-    metadata: { group: size.icons, since: 0.1.0, status: { status: experimental } }
-    $extensions: { slash-universe.tailwind: { utility: size-icons-sm } }
   - kind: token
     id: size.icons.md
     name: Icons md

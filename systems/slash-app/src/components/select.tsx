@@ -32,7 +32,7 @@ export const selectStyles = tv({
     // The picked option with its icon and detail.
     rich: "flex min-w-0 items-center gap-2",
     label: "min-w-0 flex-1 truncate",
-    icon: "flex text-neutral-normal-default [&_svg]:size-icons-sm",
+    icon: "flex text-neutral-normal-default [&_svg]:size-icons-md",
     popup: [floating, popupMotion, listPopup, "min-w-(--anchor-width)"],
     // The shared row, as a grid so the check keeps its column.
     item: [listItem, "grid grid-cols-[1fr_0.75rem]"],

@@ -161,7 +161,7 @@ entries:
           - term: value
             definition: The picked item's label, or the placeholder.
           - term: icon
-            definition: A 14px up-down caret.
+            definition: A 16px up-down caret.
           - term: list
             definition: "Select.Popup: the floating surface, neutral border, 8px corners, the large shadow."
           - term: item

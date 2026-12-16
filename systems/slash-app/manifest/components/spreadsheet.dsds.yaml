@@ -1,0 +1,194 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: spreadsheet
+    name: Spreadsheet
+    description: "A Table that works like a spreadsheet, as Slash's accounting views do: 56px rows even when every cell has one line, rules between rows and columns, boxes always shown, columns of fixed widths that resize from their header's edge. One cell is active at a time; arrows, Tab, Home and End move it, Shift or a drag picks a range, and a range copies and pastes as rows of tab-separated values. Some cells are edited in place, as text or as a pick from a searchable list, and can carry a mark that says how the value was filled."
+    metadata:
+      status: { status: experimental }
+      since: 0.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's accounting views (In review, Ready to sync) and the Spreadsheet page of its UI kit, built on
+          Table. Drift: Slash's views have no keyboard grid, range or clipboard; here the grid follows the ARIA grid
+          pattern with one tab stop, and keys spreadsheets share. The account cell's list opens under the cell with a
+          search field at its top, a Combobox's options and check. Undo, fill handles and formulas aren't here.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/spreadsheet.tsx
+    imports:
+      - platform: react
+        code: import { Spreadsheet } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: cell
+        name: Cell
+        description: What a cell holds, and how it changes.
+        values:
+          - id: value
+            description: Spreadsheet.Cell, a value that can't be changed here, with Table.Cell's visuals. It can be active and copied.
+          - id: input
+            description: Spreadsheet.InputCell, text edited in place.
+          - id: combobox
+            description: Spreadsheet.ComboboxCell, a pick from a searchable list that opens under the cell, like an account.
+      - kind: boolean
+        traitType: variant
+        id: mark
+        name: Mark
+        description: An icon at an editable cell's end, in place of the caret, that says how the value was filled, like AI-coded or auto-mapped, with a tooltip and an optional action.
+      - kind: boolean
+        traitType: variant
+        id: pinned
+        name: Pinned columns
+        description: Spreadsheet.HeaderCell's pin, as on a Table. The name on the left and the actions on the right, usually.
+      - kind: boolean
+        traitType: variant
+        id: resizable
+        name: Resizable columns
+        description: Each column has a width, 160px by default; dragging its header's edge resizes it, at least 64px, and a double click resets it.
+      - kind: boolean
+        traitType: variant
+        id: empty
+        name: Empty
+        description: Spreadsheet.Empty, a row across every column that says there's nothing to show.
+      - kind: boolean
+        traitType: state
+        id: active
+        name: Active cell
+        description: The one cell keys act on, with a 2px focus outline inside its edges. It's the grid's one tab stop.
+      - kind: boolean
+        traitType: state
+        id: range
+        name: Range
+        description: Cells from the active one to another, tinted in the focus color at 8%.
+      - kind: boolean
+        traitType: state
+        id: editing
+        name: Editing
+        description: An input cell shows a field over itself, with the active outline; a combobox cell's list is open and the cell takes the pressed fill.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: The row takes the subtle surface; an editable cell takes the neutral wash across all of it.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Cells
+            items:
+              - { label: value, example: cells }
+              - { label: input, example: cells }
+              - { label: combobox, example: cells }
+          - label: Options
+            items:
+              - { label: Mark, example: marks }
+              - { label: Pinned columns, example: default }
+              - { label: Resizable columns, example: default }
+              - { label: Empty, example: empty }
+          - label: States
+            items:
+              - { label: Active cell, example: default }
+              - { label: Range, example: default }
+              - { label: Editing, example: cells }
+              - { label: Hover }
+          - label: Keyboard
+            items:
+              - { label: Tab into the grid lands on the active cell; Tab and Shift Tab move along a row and leave it at its ends }
+              - { label: Arrows move the active cell; Cmd or Ctrl with an arrow jumps to the edge }
+              - { label: Home and End go to the row's ends; with Cmd or Ctrl to the grid's corners }
+              - { label: Shift with an arrow or a click picks a range; Cmd or Ctrl A picks all; Esc goes back to one cell }
+              - { label: "Enter or F2 edits; typing replaces the value; Enter commits and moves down, Tab sideways, Esc cancels", example: cells }
+              - { label: Delete or Backspace clears every editable cell in the range }
+              - { label: "Cmd or Ctrl C copies the range; Cmd or Ctrl V pastes from the active cell, or one value over the whole range" }
+          - label: Errors
+            items:
+              - { label: A pasted value that isn't one of a list's options leaves that cell as it was }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Spreadsheet.Root: a bordered double-line Table, 56px rows, with role grid, fixed column widths and boxes always shown. It scrolls sideways when it's wider than its space."
+          - term: header cell
+            definition: "Spreadsheet.HeaderCell: Table.HeaderCell with a width and a resize handle on its right edge, a 2px focus line on hover and while dragging."
+          - term: value cell
+            definition: "Spreadsheet.Cell: Table.Cell, with its visuals, subtitle and last4."
+          - term: editable cell
+            definition: "Spreadsheet.InputCell and ComboboxCell: the value across the whole cell, 16px in, in neutral prominent, or the placeholder in neutral subtle. The neutral wash on hover, the pressed wash while the list is open. A 14px caret at the end of a combobox cell."
+          - term: mark
+            definition: "A 24px button at an editable cell's end, its 16px icon in neutral normal, with a tooltip. It takes the caret's place."
+          - term: list
+            definition: "ComboboxCell's popup: 4px under the cell, at least as wide as it and 288px, up to 352px tall, a 40px search field on top and the options under a rule, each with a gold check when picked."
+          - term: active cell
+            definition: "A 2px focus-colored outline inside the cell's edges, over what's in it."
+          - term: range
+            definition: "The focus color at 8% over every cell in it."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use a Spreadsheet when people fill in or fix many values across rows, like coding transactions to accounts. Use a Table to list records people open one at a time.
+          - level: must
+            statement: Follow Table's rules for what's in a cell. One line, cut with an ellipsis; 16px visuals; cards with their Entity icon and last four; the name prominent and other values normal.
+          - id: placeholders
+            level: should
+            statement: Leave an empty editable cell with a placeholder that says what goes in it, like Select account, in the subtle color. Use the subtle color only for that and for unknown values.
+          - level: should
+            statement: Pin the name to the start and the row's actions to the end. People code a row by looking across it.
+          - id: name-visual
+            level: should
+            statement: "Give the name column's visual the large size, visualSize lg, though the name has one line: an Avatar 32px, an icon, a card or a mark 20px. Keep the visuals in other columns, like a payment method's card or bank, at the small size."
+          - level: should
+            statement: Write a word that isn't part of the name, like To or From, before it in the subtle color, never as part of the name.
+          - level: should
+            statement: Give each column a width that fits its usual value, so the first view shows what people need to code a row. Let people resize the rest.
+          - id: marks
+            level: should
+            statement: Mark a value that something other than the person filled in, like AI or a mapping rule, and say in the tooltip what it means and what a click does.
+          - level: must
+            statement: Never let a click on a row open something. A click picks a cell. Open a record from the name cell or a row action.
+          - level: must
+            statement: Give Spreadsheet.Root an aria-label and every box and row action a name after its row.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Give every Spreadsheet.HeaderCell a `width` in pixels: columns don't size to their content. 160 if you leave it out."
+          - level: must
+            statement: "Write an editable text cell as `<Spreadsheet.InputCell value={t.memo} onValueChange={(memo) => update(t.id, { memo })} placeholder=\"Add a memo\" />` and a pick as `<Spreadsheet.ComboboxCell items={accounts} value={t.account} onValueChange={…} placeholder=\"Select account\" searchPlaceholder=\"Search accounts\" empty=\"No accounts match\" />`. Keep the values in state: the cells are controlled."
+          - level: should
+            refines:
+              - to: spreadsheet#marks
+            statement: "Pass a mark as `mark={{ icon: Sparkle, label: \"AI-coded. Click to create a mapping.\", onClick: createMapping }}`; Link for auto-mapped, Plus for create a mapping."
+          - level: should
+            refines:
+              - to: spreadsheet#name-visual
+            statement: "Write the name as `<Spreadsheet.Cell avatar={{ name: \"Amazon\", icon: Storefront }} visualSize=\"lg\" before=\"To\">Amazon</Spreadsheet.Cell>`."
+          - level: should
+            statement: "Pass `copyValue` to a Spreadsheet.Cell whose text isn't what should be copied, like `copyValue=\"-5786.94\"` for an amount."
+          - level: must
+            statement: "Use Spreadsheet's parts only: Spreadsheet.Row, not Table.Row, and no onClick on a row."
+    uses:
+      - to: table
+      - to: combobox
+      - to: tooltip
+      - to: checkbox
+      - to: icon-button
+      - to: color.bg.surface.neutral
+      - to: color.border.neutral.normal.default
+      - to: typography.body.regular
+      - to: typography.caption.medium

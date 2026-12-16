@@ -16,7 +16,7 @@ export const spinnerStyles = tv({
   base: "inline-flex shrink-0 items-center justify-center [&>svg]:size-full motion-safe:[&>svg]:animate-spin",
   variants: {
     size: {
-      sm: "size-icons-sm",
+      sm: "size-icons-xs",
       md: "size-icons-md",
       lg: "size-icons-lg",
       xl: "size-icons-xl",

@@ -63,7 +63,7 @@ export const sidebarStyles = tv({
     label: "min-w-0 flex-1 truncate",
     trailing: "ml-auto shrink-0",
     meta: "ml-auto shrink-0 typography-number-small text-neutral-normal-default",
-    caret: "ml-auto size-icons-sm shrink-0 text-neutral-normal-default transition-transform duration-200 ease-in-out motion-reduce:transition-none",
+    caret: "ml-auto size-icons-md shrink-0 text-neutral-normal-default transition-transform duration-200 ease-in-out motion-reduce:transition-none",
     groupItems: "flex flex-col gap-0.5 pt-0.5 pl-8",
     footer: "flex shrink-0 flex-col gap-1 px-3 pt-3",
     // The account switcher.
@@ -84,7 +84,7 @@ export const sidebarStyles = tv({
     separator: listSeparator,
     account: listItem,
     accountLogo: "flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-neutral-normal-default bg-neutral-normal-default typography-caption-medium text-neutral-subtle-default",
-    accountCheck: "ml-auto size-icons-sm shrink-0 text-success-normal-default",
+    accountCheck: "ml-auto size-icons-md shrink-0 text-success-normal-default",
   },
   variants: {
     collapsed: {

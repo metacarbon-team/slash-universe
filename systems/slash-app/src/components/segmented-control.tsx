@@ -42,7 +42,7 @@ export const segmentedControlStyles = tv({
   },
   variants: {
     size: {
-      sm: { root: "h-6 rounded-sm p-0.5", item: "h-5 gap-1 rounded-xs px-1.5 typography-caption-medium", icon: "size-icons-sm" },
+      sm: { root: "h-6 rounded-sm p-0.5", item: "h-5 gap-1 rounded-xs px-1.5 typography-caption-medium", icon: "size-icons-md" },
       md: { root: "h-8 p-0.5", item: "h-7 gap-1.5 px-1.5 typography-body-medium", icon: "size-icons-md" },
       lg: { root: "h-10 p-1", item: "h-8 gap-1.5 px-1.5 typography-body-medium", icon: "size-icons-md" },
     },

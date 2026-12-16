@@ -139,7 +139,7 @@ entries:
           - term: part
             definition: "A month, day or year, 4px corners, 2px either side. The one being typed in takes the neutral prominent fill."
           - term: calendar button
-            definition: "24px, quiet until hovered, with a 16px calendar icon, as far in from the field's right edge as from its top and bottom. 20px with a 14px icon at sm."
+            definition: "24px, quiet until hovered, with a 16px calendar icon, as far in from the field's right edge as from its top and bottom. 20px with a 16px icon at sm."
           - term: popup
             definition: "The floating surface: neutral border, 8px corners, the large shadow, 12px padding, 4px under the field, holding a Calendar."
           - term: presets

@@ -70,6 +70,16 @@ export { Select, selectStyles, type SelectItemProps, type SelectOption, type Sel
 export { Sidebar, sidebarStyles, type SidebarAccount, type SidebarAccountSwitcherProps, type SidebarGroupProps, type SidebarItemProps, type SidebarRootProps, type SidebarSectionProps } from "./components/sidebar";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSectionHeaderProps, type TableSort } from "./components/table";
+export {
+  Spreadsheet,
+  spreadsheetStyles,
+  type SpreadsheetCellProps,
+  type SpreadsheetComboboxCellProps,
+  type SpreadsheetHeaderCellProps,
+  type SpreadsheetInputCellProps,
+  type SpreadsheetMark,
+  type SpreadsheetRootProps,
+} from "./components/spreadsheet";
 export { Tabs, tabsStyles, type TabsRootProps, type TabsTabProps } from "./components/tabs";
 export { Badge, badgeStyles, type BadgeProps } from "./components/badge";
 export { Counter, counterStyles, type CounterProps } from "./components/counter";

@@ -65,11 +65,16 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             still loading, in its shape; set aria-busy on the region
             Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (lines double 56 · single 40, for the
             tallest cell; selection hover · always; HeaderCell pin start · end, wrap; Row onClick + selected; Cell
-            align="end" numeric for amounts, onClick on every value but the name; one line, ellipsis, 14px icons;
+            align="end" numeric for amounts, onClick on every value but the name; one line, ellipsis, 16px visuals;
             a card: entity + last4="4021", shown Design team · 4021, never ••4021 or a CreditCard icon;
             the name prominent, values normal, subtle only for empty or unknown; amounts in body text, not mono;
             the name's visual: icon (bare) · avatar (icon or initials) · entity · crypto, 20px in single, 32px in
-            double beside a subtitle, a bare icon 14px or 20px, never sized by hand)
+            double beside a subtitle or at visualSize lg, where an icon, entity or crypto is 20px, never sized by hand)
+            Spreadsheet.Root (always 56px rows, no lines) / Header / HeaderCell (width px, resizable) / Body / Row (no onClick) / Cell /
+            InputCell (value onValueChange placeholder) / ComboboxCell (items value onValueChange placeholder
+            searchPlaceholder empty) / SelectHeaderCell / SelectCell / ActionsCell / Empty: a bordered Table you edit
+            like a spreadsheet, for accounting; mark={{ icon, label, onClick }} says how a value was filled;
+            the name cell takes visualSize="lg" (an Avatar 32px, an icon, entity or crypto 20px) and before="To" or "From" in the subtle color
             Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
             its own caret) / Panel (className lays out the content)
 feedback    Alert.Root (color neutral · info · success · warning · danger; layout column, the default · row) / Icon (the color's

@@ -17767,23 +17767,6 @@
     "themes": {}
   },
   {
-    "id": "size.icons.sm",
-    "type": "dimension",
-    "description": "Small buttons and menu items.",
-    "aliasOf": null,
-    "css": "14px",
-    "oklch": null,
-    "value": {
-      "value": 14,
-      "unit": "px"
-    },
-    "cssVar": "--spacing-icons-sm",
-    "utility": "size-icons-sm",
-    "palette": false,
-    "source": "manifest/tokens/size.tokens.json#/size/icons/sm",
-    "themes": {}
-  },
-  {
     "id": "size.icons.md",
     "type": "dimension",
     "description": "The default: buttons, inputs, nav items.",
