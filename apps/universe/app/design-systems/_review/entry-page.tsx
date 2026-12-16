@@ -1,5 +1,5 @@
 // One component or pattern on its own page, for any system: what it is, how to import it, the
-// playground and the examples on canvases, its spec tree and anatomy, its rules, its changelog and
+// playground, the examples as sections of their own, its spec tree and anatomy, its rules, its changelog and
 // its files. Each system brings its own playground and examples: Internal app draws its components
 // in the page, every other system in a frame (see frame/).
 //
@@ -8,7 +8,7 @@
 // topic with its trees, examples and rules, and its checklist at the end.
 
 import type { ReactNode } from "react";
-import { CodeBlock, SpecTree } from "@slash-universe/internal-app";
+import { CodeBlock, PlaygroundHeadings, SpecTree } from "@slash-universe/internal-app";
 import {
   Anatomy,
   AnatomyPart,
@@ -82,16 +82,19 @@ export function EntryPage({ review, History, entry, group, playground, examples,
   return (
     <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
       {intro}
-      {playground ? (
-        <Part id="playground" title="Playground">
-          {playground}
-        </Part>
-      ) : null}
-      {examples ? (
-        <Part id="examples" title="Examples">
-          {examples}
-        </Part>
-      ) : null}
+      {/* Two levels of headings: the entry's name, then the page's sections. The playground's own
+          title goes, since this section names it, and each example canvas's title and description
+          become a section of the page, beside Playground and Spec tree (see PlaygroundHeadings).
+          A system's examples come in a column of canvases; it gives way, so they're spaced like the
+          page's other sections. */}
+      <PlaygroundHeadings>
+        {playground ? (
+          <Part id="playground" title="Playground">
+            {playground}
+          </Part>
+        ) : null}
+        {examples ? <div className="contents [&>div.flex-col.gap-6]:contents">{examples}</div> : null}
+      </PlaygroundHeadings>
       {spec ? (
         <Part id="spec-tree" title="Spec tree" description={spec.description}>
           <SpecTree tree={spec.tree} lanes={spec.lanes} />

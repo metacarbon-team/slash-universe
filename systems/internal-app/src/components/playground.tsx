@@ -46,7 +46,7 @@
 // and whatever the component keeps (a sort, a picked row) stay as they were.
 
 import { ArrowCounterClockwise, Check, Copy, CornersIn, CornersOut } from "@phosphor-icons/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/tv";
 import { CodeBlock } from "./code-block";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "./collapsible";
@@ -274,6 +274,17 @@ function Stage({ children }: { children: ReactNode }) {
 
 // ---- Playground ------------------------------------------------------------------------
 
+// Where a canvas's title and description go. In "card", the default, they're its header row. In
+// "page", on a design system's entry page, a plain canvas's title and description become a section
+// heading above it, like the page's other sections, and the playground with properties drops its
+// title, since the page's Playground heading names it; its reset and expand buttons keep the row.
+const HeadingsContext = createContext<"card" | "page">("card");
+
+/** Puts the titles of every Playground inside it in the page: a canvas's as a section heading, the playground's not at all. */
+export function PlaygroundHeadings({ children }: { children: ReactNode }) {
+  return <HeadingsContext.Provider value="page">{children}</HeadingsContext.Provider>;
+}
+
 type Shell = {
   /** Extra things in the header, after the title. */
   actions?: ReactNode;
@@ -332,6 +343,10 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
   const { title, description, actions, id, resizable = false, className, children } = props;
   const controls: Record<string, PlaygroundControl> = props.controls ?? {};
   const hasControls = Object.keys(controls).length > 0;
+  const inPage = useContext(HeadingsContext) === "page";
+  // In the page, a plain canvas's title goes above it as a section heading; the playground's goes away.
+  const section = inPage && !hasControls && Boolean(title);
+  const headerTitle = inPage ? null : title;
 
   const initial = () => Object.fromEntries(Object.entries(controls).map(([k, c]) => [k, initialOf(c)]));
   const [values, setValues] = useState<Record<string, unknown>>(initial);
@@ -397,7 +412,7 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
         : props.code;
   const trailing = Boolean(actions) || hasControls;
 
-  return (
+  const card = (
     // The content row is at most 512px tall; the header and footer add to it, so long code is never
     // cut off. Past 512px the canvas and the properties panel scroll. The canvas never gets shorter
     // than 160px, or 240px beside properties. Expanded, it covers the content pane instead, flush with
@@ -407,7 +422,7 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
     {expanded ? <div aria-hidden style={{ height: held }} /> : null}
     <div
       ref={rootRef}
-      id={id}
+      id={section ? undefined : id}
       style={expanded ?? undefined}
       className={cn(
         "flex min-w-0 scroll-mt-6 flex-col overflow-hidden bg-primary",
@@ -415,13 +430,13 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
         className,
       )}
     >
-      {title || actions ? (
+      {(title && !section) || actions ? (
         // Actions and the buttons stay on the title's line. Beside them the title gets 4px above and
         // below, so its 20px line centres on their 28px and a description doesn't pull them down.
         <div className="flex shrink-0 items-start gap-2 border-b border-divider-secondary py-2 pr-2 pl-4">
           <div className={cn("flex min-w-0 flex-1 flex-col", trailing && "py-1")}>
-            <span className="truncate text-label-14-medium text-primary">{title}</span>
-            {title && description ? <p className="text-body-13 text-secondary">{description}</p> : null}
+            {headerTitle ? <span className="truncate text-label-14-medium text-primary">{headerTitle}</span> : null}
+            {headerTitle && description ? <p className="text-body-13 text-secondary">{description}</p> : null}
           </div>
           {actions}
           {hasControls ? (
@@ -484,6 +499,16 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
       ) : null}
     </div>
     </>
+  );
+  if (!section) return card;
+  return (
+    <section id={id} className="flex min-w-0 scroll-mt-6 flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-heading-18-semibold text-primary">{title}</h2>
+        {description ? <p className="max-w-170 text-body-14 text-secondary">{description}</p> : null}
+      </div>
+      {card}
+    </section>
   );
 }
 

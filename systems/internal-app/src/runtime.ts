@@ -129,6 +129,7 @@ export { Pagination, type PaginationProps } from "./components/pagination";
 export {
   control,
   Playground,
+  PlaygroundHeadings,
   type PlaygroundControl,
   type PlaygroundProps,
   type PlaygroundValues,

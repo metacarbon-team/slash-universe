@@ -106,6 +106,8 @@ entries:
             definition: "Optional. `w-panel`, on a divider. One control per property, 16px apart, each with a label. Scrolls when its controls don't fit."
           - term: footer
             definition: Optional. Code, in a code block without its own frame. Same padding as the header.
+          - term: section heading
+            definition: "Inside PlaygroundHeadings, on a design system's entry page: a plain canvas's title and description sit above it instead of in a header, as a section of the page, the title in `text-heading-18-semibold` and the description in `text-body-14` `text-secondary`, 4px apart and 12px above the canvas. The playground with properties shows no title there; its header keeps reset and expand."
       - kind: guidelines
         for: all
         title: How to use
@@ -133,6 +135,8 @@ entries:
             refines:
               - to: playground#one-playground
             statement: For a plain canvas, pass the components as children and their code as `code`. For the playground, pass `controls` and a children function, and `name` for the generated code, or a `code` function of the values when the component is made of parts. Either takes a `title` and, with it, a `description`; the types reject a description without a title.
+          - level: should
+            statement: "On an entry page, wrap the playground and the examples in `<PlaygroundHeadings>`, so each example's title and description become a section of the page and the page keeps two levels of headings: the entry's name, then its sections. Write the canvases' titles as usual; the page moves them."
           - level: must
             statement: Declare properties with `control.enum([...])`, `control.boolean()` and `control.text("…")`, keyed by the real prop name; `children` is the label. Render the component from the values in the children function.
           - level: should
