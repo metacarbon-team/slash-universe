@@ -5,8 +5,8 @@
 // what it replaced and can be undone.
 //
 // Tools are named as in the PRD (Building with Claude): canvases_list,
-// canvases_get, canvases_create and canvases_archive (which sets archived_at,
-// never deletes); screens_write, mocks_set, topics_set and
+// canvases_get, canvases_create, canvases_set_links and canvases_archive (which
+// sets archived_at, never deletes); screens_write, mocks_set, topics_set and
 // sections_set build a canvas's draft; versions_publish freezes it as a
 // version; comments_list, comments_reply and comments_resolve read and answer
 // the threads reviewers pin to frames; ds_search and ds_get_entry read its
@@ -17,7 +17,7 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { Comment } from "@/db/schema";
 import { boardFrames, boardModel, framePresence } from "../board-model";
-import { archiveCanvas, createCanvas, getCanvas, listCanvases, newCanvasInput, type Actor, type CanvasWithVersions } from "../canvases";
+import { archiveCanvas, canvasLinksInput, createCanvas, getCanvas, listCanvases, newCanvasInput, setCanvasLinks, type Actor, type CanvasWithVersions } from "../canvases";
 import { COMMENT_LIMITS, CommentProblem, getThread, listThreads, replyToThread, setThreadResolved, shownThreads, type ThreadRecord } from "../comments";
 import { DraftProblem, getDraft, getVersion, listDraftFiles, missingImports, removeDraftFile, revisionOf, setSections, setTopics, writeDraftFile } from "../drafts";
 import { getPeople, type Person } from "../people";
@@ -36,7 +36,7 @@ export function instructionsFor(role: Role | null) {
   const can =
     role === "reviewer"
       ? "As a Reviewer, you can list and read canvases, their comments and the design system, but not create or change them."
-      : "You can list, read, create and archive canvases, build a canvas's draft (its screens, flows, mocks and layout), publish it as a version for review, and read, answer and resolve the comments reviewers pin to its frames.";
+      : "You can list, read, create and archive canvases, set their links, build a canvas's draft (its screens, flows, mocks and layout), publish it as a version for review, and read, answer and resolve the comments reviewers pin to its frames.";
   return [
     "Slash Universe is the team's review app: each piece of work is a canvas, built by Claude against a design system and reviewed by the team.",
     `You are acting for a ${ROLE_NAMES[role]}. ${can} Everything you write is recorded as you acting for them.`,
@@ -238,6 +238,29 @@ export function registerTools(server: McpServer, role: Role | null) {
           archived: { id: canvas.id, title: canvas.title, archived_at: archivedAt.toISOString() },
           undo: `Nothing was deleted. There's no unarchive tool yet: to bring it back, an Admin undoes activity record ${activityId} (canvas.archive), which sets archived_at back to null.`,
         });
+      });
+    },
+  );
+
+  server.registerTool(
+    "canvases_set_links",
+    {
+      title: "Set a canvas's links",
+      description: [
+        "Replaces a canvas's links, all of them, with the list you give: where the work comes from, like its Linear issue, Notion spec or Loom walkthrough. They show as chips under its description.",
+        "To add one, pass the ones canvases_get returns plus the new one; an empty list removes them all. Recorded as you acting for this person, with the old list kept.",
+      ].join(" "),
+      inputSchema: z.object({ id: canvasId, links: canvasLinksInput }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ id, links }, ctx) => {
+      const actor = await requireMcpRole(ctx, "builder");
+      return safely(async () => {
+        const canvas = await getCanvas(id);
+        if (!canvas) throw new McpRefusal(`No canvas has the id ${id}.`);
+        if (canvas.archivedAt) throw new McpRefusal(`${canvas.title} is archived, so it takes no more changes.`);
+        const saved = await setCanvasLinks(canvas, links, actorFor(actor));
+        return json({ canvas: { id: canvas.id, title: canvas.title }, links: saved.links, before: canvas.links });
       });
     },
   );

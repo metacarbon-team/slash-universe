@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: link-chip
+    name: Link chip
+    description: A link to work that lives somewhere else, like a Linear issue, a Notion spec or a Loom walkthrough. An outlined chip with the app's logo and its name; a row of them shows the first few, then +N for the rest.
+    metadata:
+      status: { status: experimental }
+      since: 1.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the canvas header in the Paper drafts, where a canvas lists the issue, spec and walkthrough it comes from.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/link-chip.tsx
+    imports:
+      - platform: react
+        code: import { LinkChip, LinkChips } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: label
+        name: Label
+        description: What the link is, like Card policy spec. Without one, the chip shows the app's name.
+      - kind: boolean
+        traitType: variant
+        id: overflow
+        name: Overflow
+        description: In LinkChips, the links past max, three by default, go behind a +N chip that opens all of them in a popover.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: chip
+            definition: "24px tall, `rounded-sm`, a `border-tertiary` border on `bg-primary`; `bg-muted` and a darker border on hover."
+          - term: logo
+            definition: "12px. The app's mark, from the URL's host: Linear, Notion, Loom, Figma, Paper, GitHub, Slack, Google Drive, YouTube, as svgl draws them. A link icon for anything else."
+          - term: name
+            definition: "`text-label-12`, the label or the app's name. Truncates."
+          - term: more
+            definition: "+N, the same chip as a button. Opens a Links popover with every link: logo, label, and the app's name."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Use link chips for the few places a piece of work comes from, like its issue, spec and walkthrough, under its title and description.
+          - level: should
+            statement: Leave the label out when the app's name says enough, like one Linear issue. Add one when there are two links to the same app.
+          - level: should-not
+            statement: Use a link chip for an action in the app. It always leaves for another site; for an action, use a Button.
+          - id: new-tab
+            level: must
+            statement: Open links in a new tab, so the review keeps its place.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: link-chip#new-tab
+            statement: "Write `<LinkChips links={[{ url, label? }]} />` for a row, and `<LinkChip href label? />` for one. They set target and rel themselves; don't pass an icon or a name, they come from the URL."
+    uses:
+      - to: popover
+      - to: color
+      - to: radius.sm
+      - to: type.label.12

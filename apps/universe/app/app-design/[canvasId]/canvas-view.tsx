@@ -50,12 +50,13 @@ import {
   TooltipProvider,
   type Key,
 } from "@slash-universe/internal-app";
-import type { RenderReport, Structure } from "@/db/schema";
+import type { CanvasLink, RenderReport, Structure } from "@/db/schema";
 import { boardFrames } from "@/lib/board-model";
 import type { FrameKey } from "@/lib/frame-keys";
 import { FRAME_PAN, isFrameZoom, type FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
+import { CanvasLinks } from "./canvas-links";
 import { boardElements, boardModel, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
@@ -119,6 +120,10 @@ export type CanvasData = {
   id: string;
   title: string;
   description: string;
+  /** Where the work comes from: its Linear issue, Notion spec, Loom walkthrough. */
+  links?: CanvasLink[];
+  /** A Builder and up, on a canvas that isn't archived, edits the links. */
+  canEditLinks?: boolean;
   /** Archived canvases still open from a link; their draft takes no more writes. */
   archivedAt: string | null;
   /**
@@ -747,6 +752,7 @@ function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null
         <Breadcrumb render={<h1 />}>{data.title}</Breadcrumb>
       </Breadcrumbs>
       {data.description ? <p className="line-clamp-3 text-body-13 text-secondary">{data.description}</p> : null}
+      <CanvasLinks canvasId={data.id} links={data.links ?? []} canEdit={data.canEditLinks ?? false} />
       {data.archivedAt ? (
         <p className="text-body-13 text-secondary">
           Archived {date.format(new Date(data.archivedAt))}: it&apos;s out of the canvas list, and its draft takes no more changes.

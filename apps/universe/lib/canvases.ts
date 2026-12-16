@@ -6,7 +6,7 @@ import "server-only";
 import { and, asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
-import type { Canvas, CanvasVersion } from "@/db/schema";
+import type { Canvas, CanvasLink, CanvasVersion } from "@/db/schema";
 
 const { activity, canvases, canvasVersions } = schema;
 
@@ -56,19 +56,21 @@ export async function getCanvas(id: string): Promise<CanvasWithVersions | null> 
 
 // ---- Writes ---------------------------------------------------------------------------
 
+/** A canvas's links: where the work comes from, like its Linear issue, Notion spec or Loom walkthrough. */
+export const canvasLinksInput = z
+  .array(
+    z.object({
+      url: z.url({ protocol: /^https$/ }).describe("A Linear, Notion, Loom, Figma or Paper link."),
+      label: z.string().trim().min(1).max(80).optional().describe("What it is, like Card policy spec. Leave it out when the app's name says enough."),
+    }),
+  )
+  .max(10);
+
 export const newCanvasInput = z.object({
   title: z.string().trim().min(1).max(120).describe("What the work is, in a few words, sentence case."),
   description: z.string().trim().max(2000).optional().describe("One or two sentences: the problem and what changes."),
   area: z.string().trim().min(1).max(60).optional().describe("The product area, like Expenses or Cards."),
-  links: z
-    .array(
-      z.object({
-        url: z.url({ protocol: /^https$/ }).describe("A Linear, Notion, Loom or Paper link."),
-        label: z.string().trim().min(1).max(80).optional(),
-      }),
-    )
-    .max(10)
-    .optional(),
+  links: canvasLinksInput.optional(),
 });
 export type NewCanvas = z.infer<typeof newCanvasInput>;
 
@@ -112,6 +114,30 @@ export async function createCanvas(input: NewCanvas, actor: Actor) {
     }),
   ]);
   return created;
+}
+
+/** Replaces a canvas's links, all of them, in one batch with its activity row, which keeps the old ones. */
+export async function setCanvasLinks(canvas: Canvas, links: CanvasLink[], actor: Actor) {
+  const db = getDb();
+  const now = new Date();
+  const [, [recorded]] = await db.batch([
+    db.update(canvases).set({ links, updatedAt: now }).where(eq(canvases.id, canvas.id)),
+    db
+      .insert(activity)
+      .values({
+        canvasId: canvas.id,
+        actorId: actor.userId,
+        via: actor.via,
+        clientId: actor.clientId ?? null,
+        action: "canvas.links",
+        subjectType: "canvases",
+        subjectId: canvas.id,
+        before: { links: canvas.links },
+        after: { links },
+      })
+      .returning({ id: activity.id }),
+  ]);
+  return { links, activityId: recorded.id };
 }
 
 /**

@@ -64,6 +64,8 @@ display      Avatar (round person or square tile; default · outlined; tone neut
              a state; sm md lg; name, src, icon, inverse)
              Badge (default · outlined, a border; tone neutral or a status, only for a state; dot for a
              status dot on neutral; icon; sm md)
+             LinkChip (href, label; logo and app name from the URL, opens in a new tab) and LinkChips
+             (links { url, label? }[], max 3, the rest behind +N in a popover)
              Table + TableHeader, TableColumn, TableBody, TableRow, TableCell (React Aria; records sit
              on the panel; a reference table like guidelines takes frame, columnDividers,
              verticalAlign="baseline", TableHeader muted or visuallyHidden, TableRow muted and dashed;

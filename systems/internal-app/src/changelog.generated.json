@@ -1,7 +1,19 @@
 {
   "system": "@slash-universe/internal-app",
   "version": "1.0.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "1.1.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Link chip"
+        ],
+        "text": "new, a link to work in another app, with its logo and name; a row shows +N for the rest."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "1.0.0",

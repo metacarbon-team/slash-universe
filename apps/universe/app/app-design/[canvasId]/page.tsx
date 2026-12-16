@@ -50,6 +50,8 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
     id: canvas.id,
     title: canvas.title,
     description: canvas.description,
+    links: canvas.links,
+    canEditLinks: hasRole(viewer.role, "builder") && !canvas.archivedAt,
     archivedAt: canvas.archivedAt?.toISOString() ?? null,
     reportsRenders: hasRole(viewer.role, "builder") && !canvas.archivedAt,
     // New threads go on the draft and the latest version, the ones people review.

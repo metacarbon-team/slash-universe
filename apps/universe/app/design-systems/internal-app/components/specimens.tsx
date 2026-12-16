@@ -156,6 +156,8 @@ import {
   ToastProvider,
   Tooltip,
   useToast,
+  LinkChip,
+  LinkChips,
   type PlaygroundValues,
   type Selection,
   type SortDescriptor,
@@ -7865,6 +7867,92 @@ function AccordionPlayground() {
   );
 }
 
+const CANVAS_LINKS = [
+  { url: "https://linear.app/slash/issue/DES-865/submission-policy" },
+  { url: "https://www.notion.so/slash/card-policy-spec" },
+  { url: "https://www.loom.com/share/submission-policy-walkthrough" },
+  { url: "https://www.figma.com/design/submission-policy", label: "Explorations" },
+];
+
+const LINK_CHIP_CONTROLS = {
+  count: control.enum(["1", "2", "3", "4"], { default: "4", label: "Links" }),
+  max: control.enum(["2", "3", "4"], { default: "3", label: "Max" }),
+};
+
+function LinkChipPlayground() {
+  return (
+    <Playground
+      title="Link chip"
+      controls={LINK_CHIP_CONTROLS}
+      code={(p) => {
+        const links = CANVAS_LINKS.slice(0, Number(p.count));
+        return [
+          `<LinkChips${p.max === "3" ? "" : ` max={${p.max}}`} links={[`,
+          ...links.map((l) => `  { url: "${l.url}"${l.label ? `, label: "${l.label}"` : ""} },`),
+          `]} />`,
+        ].join("\n");
+      }}
+    >
+      {(p) => <LinkChips links={CANVAS_LINKS.slice(0, Number(p.count))} max={Number(p.max)} />}
+    </Playground>
+  );
+}
+
+function LinkChipSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-apps"
+        title="Apps"
+        description="The logo and name come from the URL: the app's own logo, in its colors. Anything else shows its site with a link icon."
+        code={[
+          `<LinkChip href="https://linear.app/…" />`,
+          `<LinkChip href="https://www.notion.so/…" />`,
+          `<LinkChip href="https://www.loom.com/…" />`,
+          `<LinkChip href="https://www.figma.com/…" />`,
+          `<LinkChip href="https://github.com/…" />`,
+          `<LinkChip href="https://example.com/…" />`,
+        ].join("\n")}
+      >
+        <Playground.Item caption="by host">
+          <div className="flex flex-wrap gap-1.5">
+            {["https://linear.app/slash/issue/DES-865", "https://www.notion.so/slash/spec", "https://www.loom.com/share/walkthrough", "https://www.figma.com/design/file", "https://github.com/slash/app/pull/1", "https://example.com/brief"].map((href) => (
+              <LinkChip key={href} href={href} />
+            ))}
+          </div>
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-labels"
+        title="Labels"
+        description="A label says what the link is, when the app's name isn't enough, like two Notion pages."
+        code={[`<LinkChip href="https://www.notion.so/…" label="Card policy spec" />`, `<LinkChip href="https://www.notion.so/…" label="Rollout plan" />`].join("\n")}
+      >
+        <Playground.Item caption="label">
+          <div className="flex flex-wrap gap-1.5">
+            <LinkChip href="https://www.notion.so/slash/card-policy-spec" label="Card policy spec" />
+            <LinkChip href="https://www.notion.so/slash/rollout-plan" label="Rollout plan" />
+          </div>
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-canvas"
+        title="Under a canvas's title"
+        description="A canvas's links, under its description: three chips, then +1, which opens every link in a popover. Open it."
+        code={[`<LinkChips links={canvas.links} />`].join("\n")}
+      >
+        <Playground.Item caption="LinkChips · +N">
+          <div className="flex w-80 flex-col gap-2 rounded-md bg-primary p-3 material-small">
+            <span className="text-label-14-medium text-primary">Submission policy</span>
+            <p className="text-body-13 text-secondary">Collect what the card policy needs and remind people until it&apos;s in.</p>
+            <LinkChips links={CANVAS_LINKS} />
+          </div>
+        </Playground.Item>
+      </Playground>
+    </div>
+  );
+}
+
 const KBD_CONTROLS = {
   children: control.text("K", { label: "Key" }),
   size: control.enum(["sm", "md"], { default: "md" }),
@@ -9077,6 +9165,8 @@ export function EntryPlayground({ id }: { id: string }) {
       return <AccordionPlayground />;
     case "kbd":
       return <KbdPlayground />;
+    case "link-chip":
+      return <LinkChipPlayground />;
     case "tooltip":
       return <TooltipPlayground />;
     case "tabs":
@@ -9161,6 +9251,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <ScrollAreaSpecimen />;
     case "kbd":
       return <KbdSpecimen />;
+    case "link-chip":
+      return <LinkChipSpecimen />;
     case "combobox":
       return <ComboboxSpecimen />;
     case "command-menu":
