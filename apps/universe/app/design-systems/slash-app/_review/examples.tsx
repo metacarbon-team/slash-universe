@@ -2061,7 +2061,7 @@ const SKELETON: Canvas[] = [
   {
     id: "pixels",
     title: "Pixels",
-    description: "The same shapes as a grid of accent pixels that twinkle, for a live preview that fills in as people type.",
+    description: "The same shapes as a wall of square accent pixels, each blinking on its own, for a live preview that fills in as people type.",
     items: [
       { caption: "rect", width: 200, tree: h("Skeleton", { variant: "pixels", width: 160, height: 32 }) },
       { caption: "circle", tree: h("Skeleton", { variant: "pixels", shape: "circle" }) },
@@ -2090,6 +2090,16 @@ const SKELETON: Canvas[] = [
           ),
         ),
       },
+    ],
+  },
+  {
+    id: "fade",
+    title: "Fade",
+    description: "With fade, the outer edges fade out over a fifth of the block, 32px at most, so a large area of pixels melts into the page.",
+    items: [
+      { caption: "pixels", width: 280, tree: h("Skeleton", { variant: "pixels", fade: true, width: 240, height: 120 }) },
+      { caption: "without fade", width: 280, tree: h("Skeleton", { variant: "pixels", width: 240, height: 120 }) },
+      { caption: "solid", width: 280, tree: h("Skeleton", { fade: true, width: 240, height: 120 }) },
     ],
   },
   {

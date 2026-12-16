@@ -5,7 +5,7 @@ entries:
   - kind: component
     id: skeleton
     name: Skeleton
-    description: A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently, or a grid of accent pixels that twinkle.
+    description: A block in the shape of content that's still loading, so the page keeps its layout and nothing jumps when it comes in. A muted fill that pulses gently, or a wall of accent pixels that blink one by one.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -46,17 +46,22 @@ entries:
           - id: solid
             description: The default. A neutral muted fill that pulses.
           - id: pixels
-            description: A grid of 1px accent pixels, one every 2px, with nothing behind them, that twinkle. For a live preview, like an invoice filling in beside its form.
+            description: A wall of square accent pixels, 2px squares 1px apart, with nothing behind them and no corners. Each pixel stays its size and snaps, with no fade, between accent shades and opacities on its own clock. Only whole pixels show; a circle is the pixels inside it. For a live preview, like an invoice filling in beside its form.
       - kind: boolean
         traitType: variant
         id: wrap
         name: Around content
         description: With children and `loading`, it takes the content's own size while it loads, then shows the content.
       - kind: boolean
+        traitType: variant
+        id: fade
+        name: Fade
+        description: The outer edges fade out over a fifth of the block's width and height, 32px at most, so it melts into the page. Off by default. A paragraph fades as one block.
+      - kind: boolean
         traitType: state
         id: loading
         name: Loading
-        description: The fill pulses, from full to half and back, every 2 seconds; it holds still with reduced motion.
+        description: The fill pulses, from full to half and back, every 2 seconds; pixels blink one by one. Both hold still with reduced motion.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -74,6 +79,7 @@ entries:
           - label: Options
             items:
               - { label: Around content, example: wrap }
+              - { label: Fade, example: fade }
           - label: States
             items:
               - { label: Loading, example: shapes }
@@ -92,7 +98,7 @@ entries:
           - term: block
             definition: "The fill: neutral muted, its corners by shape, hidden from screen readers."
           - term: pixels
-            definition: "The pixels variant: 1px accent bold pixels, one every 2px, nothing behind them; two offset grids trade places every 1.6s."
+            definition: "The pixels variant: 2px accent squares, 1px apart, centered in the block, nothing behind them. Each snaps, with no fade, through four random accent shades and opacities, holding each 0.8 to 2.2 seconds on its own clock; now and then one flares to full opacity. They hold still with reduced motion."
           - term: line
             definition: "In text, a 20px row with a 12px bar in its middle."
       - kind: guidelines
@@ -111,6 +117,8 @@ entries:
             statement: Show a skeleton for a load that takes under a second; it only flashes.
           - level: should
             statement: Use one variant in a view. Pixels suit a live preview that fills in as people type; solid suits everything else.
+          - level: should
+            statement: Turn on fade for a large area with no border around it, like pixels standing in for a chart or an image. Leave it off for blocks inside a card or a row, whose edges should stay crisp.
       - kind: guidelines
         for: agent
         title: React

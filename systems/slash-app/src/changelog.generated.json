@@ -21,6 +21,20 @@
         "text": "Select takes a ghost variant, a borderless picker as wide as its value; Input.Label takes an action at its right."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Skeleton"
+        ],
+        "text": "pixels are 2px squares with no corners, only whole ones, each snapping between accent shades and opacities on its own clock, with no fade."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Skeleton"
+        ],
+        "text": "fade, the outer edges fade out a little so a large area melts into the page."
+      },
+      {
         "bump": "minor",
         "names": [
           "Form"

@@ -42,40 +42,51 @@
   background-repeat: no-repeat, repeat;
 }
 
-/* Skeleton's pixels variant: the block filled with 1px accent pixels, one every 2px, with nothing
-   behind them, twinkling as two offset grids trade places. Still with reduced motion. */
-@utility skeleton-pixels {
-  position: relative;
-  overflow: hidden;
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: var(--border-color-accent-bold-default);
-    mask-image: url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E");
-    animation: skeleton-twinkle 1.6s ease-in-out infinite alternate;
-  }
-  &::after {
-    mask-position: 2px 0;
-    animation-delay: -0.8s;
-  }
+/* One pixel of Skeleton's pixels variant. It stays its full 2px and, like a real pixel, snaps from
+   state to state with no fade: four accent shades and opacities a cycle (--pixel-shade-1 to 4,
+   --pixel-opacity-1 to 4), each held a quarter of it. Each pixel sets its own states, duration and
+   delay, so they blink apart. Holds its first state with reduced motion. */
+@utility skeleton-pixel {
+  fill: var(--pixel-shade-1, var(--border-color-accent-bold-default));
+  opacity: var(--pixel-opacity-1, 0.5);
+  animation-name: skeleton-blink;
+  animation-duration: 2s;
+  animation-timing-function: step-end;
+  animation-iteration-count: infinite;
   @media (prefers-reduced-motion: reduce) {
-    &::before,
-    &::after {
-      animation: none;
-      opacity: 0.8;
-    }
+    animation: none;
   }
 }
 
-@keyframes skeleton-twinkle {
-  from {
-    opacity: 0.3;
+@keyframes skeleton-blink {
+  0%,
+  100% {
+    fill: var(--pixel-shade-1);
+    opacity: var(--pixel-opacity-1);
   }
-  to {
-    opacity: 1;
+  25% {
+    fill: var(--pixel-shade-2);
+    opacity: var(--pixel-opacity-2);
   }
+  50% {
+    fill: var(--pixel-shade-3);
+    opacity: var(--pixel-opacity-3);
+  }
+  75% {
+    fill: var(--pixel-shade-4);
+    opacity: var(--pixel-opacity-4);
+  }
+}
+
+/* Skeleton's fade: its outer edges fade out over a fifth of its width and height, 32px at most, so it
+   melts into the page. Two gradients, across and down, kept where both are solid. */
+@utility skeleton-fade {
+  --skeleton-fade-x: min(32px, 20%);
+  --skeleton-fade-y: min(32px, 20%);
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--skeleton-fade-x), #000 calc(100% - var(--skeleton-fade-x)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--skeleton-fade-y), #000 calc(100% - var(--skeleton-fade-y)), transparent);
+  mask-composite: intersect;
 }
 
 /* Progress with no value: a bar 40% of the track wide slides across, from just off the left edge to
