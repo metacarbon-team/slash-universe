@@ -2,12 +2,13 @@
 // Applies the committed migrations in db/migrations to Neon, in one
 // transaction, through the unpooled connection.
 //
-//   node scripts/db-migrate.mjs --build   what the build runs: Vercel Preview only
+//   node scripts/db-migrate.mjs --build   what the build runs: Vercel Preview and Production
 //   pnpm db:migrate                       by hand, with DATABASE_URL_UNPOOLED set
 //
 // Neon gives each preview deployment its own database branch, so a preview
-// migrates its own branch as it builds. Production isn't migrated automatically
-// yet: that waits until the schema settles and a release step exists.
+// migrates its own branch as it builds; a production build migrates production's
+// database. The migrations run in one transaction, and one that fails fails the
+// build, so the live deployment stays on the version that works.
 
 import { Pool } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-serverless";
@@ -17,12 +18,8 @@ import { fileURLToPath } from "node:url";
 const duringBuild = process.argv.includes("--build");
 const env = process.env.VERCEL_ENV;
 
-if (duringBuild && env !== "preview") {
-  console.log(
-    env === "production"
-      ? "db: production isn't migrated during the build yet; skipping"
-      : "db: migrations run during Vercel Preview builds only; skipping (pnpm db:migrate runs them by hand)",
-  );
+if (duringBuild && env !== "preview" && env !== "production") {
+  console.log("db: migrations run during Vercel Preview and Production builds only; skipping (pnpm db:migrate runs them by hand)");
   process.exit(0);
 }
 
