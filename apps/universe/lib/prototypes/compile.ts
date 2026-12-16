@@ -271,13 +271,37 @@ function computedImports(code: string): number {
   return count;
 }
 
-/** Words in a file that may be class names, for the Tailwind pass. Tailwind ignores the rest. */
+const SEPARATOR = /[\s"'`{}();,<>=]/;
+const CANDIDATE = /^[!-]?[a-z@[*][\w\-:/.[\]#%!&*+@]*$/;
+// Inside brackets an arbitrary value may also hold calc(), var(), commas and quotes.
+const ARBITRARY = /^[!-]?[a-z@[*][\w\-:/.#%!&*+@]*(\[[^\s\]]+\][\w\-:/.#%!&*+@]*)+$/;
+
+/**
+ * Words in a file that may be class names, for the Tailwind pass. Tailwind ignores the rest. A
+ * separator inside [...] doesn't end the word, so h-[calc(100dvh-1rem)] and
+ * shadow-[0_1px_0_var(--x),0_0_0_1px_var(--y)] reach Tailwind whole.
+ */
 export function candidates(source: string): string[] {
   const found = new Set<string>();
-  for (const word of source.split(/[\s"'`{}();,<>=]+/)) {
-    if (word.length > 1 && word.length <= 120 && /^[!-]?[a-z@[*][\w\-:/.[\]#%!&*+@]*$/.test(word)) found.add(word);
+  const add = (word: string) => {
+    if (word.length > 1 && word.length <= 300 && (CANDIDATE.test(word) || ARBITRARY.test(word))) found.add(word);
+  };
+  let word = "";
+  let depth = 0;
+  for (const ch of source) {
+    if (ch === "[") depth++;
+    else if (ch === "]" && depth > 0) depth--;
+    // A line break always ends a word, so an unclosed [ can't swallow the rest of the file.
+    if (ch === "\n" || (depth === 0 && SEPARATOR.test(ch)) || (depth > 0 && /\s/.test(ch))) {
+      add(word);
+      word = "";
+      depth = 0;
+    } else {
+      word += ch;
+    }
     if (found.size >= 3000) break;
   }
+  add(word);
   return [...found].sort();
 }
 
