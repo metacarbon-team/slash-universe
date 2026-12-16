@@ -14,7 +14,6 @@
 import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { clerkClient, type User } from "@clerk/nextjs/server";
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import { z } from "zod";
 import { lookUpRole, requireRole, roleOf } from "@/lib/auth";
 import { fetchUsers } from "@/lib/members";
@@ -126,7 +125,10 @@ export async function invite(input: { email: string; role: Role }): Promise<Memb
   }
   try {
     // The role travels in the invitation's metadata and lands on the user when they sign up.
-    await clerk.invitations.createInvitation({ emailAddress: email.data, publicMetadata: { role }, redirectUrl: await appUrl(), notify: true });
+    // No redirectUrl: the link then opens Clerk's hosted sign-up, which reads the invitation ticket.
+    // The app has no sign-up page of its own, and its home sends signed-out people to sign-in,
+    // dropping the ticket, so a redirect there leaves the invitee on sign-in with no account.
+    await clerk.invitations.createInvitation({ emailAddress: email.data, publicMetadata: { role }, notify: true });
   } catch (error) {
     if (isClerkAPIResponseError(error)) {
       return { ok: false, field: "email", message: error.errors[0]?.longMessage ?? error.errors[0]?.message ?? "Clerk couldn't send this invite." };
@@ -145,12 +147,4 @@ export async function revokeInvitation(id: string): Promise<MemberActionResult> 
   await clerk.invitations.revokeInvitation(parsed);
   refresh();
   return { ok: true };
-}
-
-/** This deployment's home, as the Admin reached it: where an invitation lands after sign-up. */
-async function appUrl() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}/`;
 }
