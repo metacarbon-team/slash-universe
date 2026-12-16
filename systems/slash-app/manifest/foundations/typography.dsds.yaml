@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: typography
     name: Typography
-    description: Inter for everything, IBM Plex Mono for numbers. Each text style is one class with its family, size, line height, tracking and weight, named like Slash's, `typography-body-regular` or `typography-number-small`.
+    description: Inter for everything, amounts included; IBM Plex Mono only for the number styles, like a counter's. Each text style is one class with its family, size, line height, tracking and weight, named like Slash's, `typography-body-regular` or `typography-number-small`.
     metadata:
       status:
         status: experimental
@@ -68,13 +68,13 @@ entries:
           - level: should
             statement: Use body regular for app text, caption for labels and meta, title for a card, drawer or dialog title, and h2 or h3 for a page title.
           - level: should
-            statement: Put amounts and figures that line up in a column in a number style, so digits align.
+            statement: Set amounts in a table or a list in body text, like the values around them, with tabular figures (`tabular-nums`) so digits align. Keep the number style out of tables.
           - level: should
             statement: Write labels and headings in sentence case. Only the uppercase styles are uppercase, and they do it themselves.
-          - level: should
+          - level: must
             refines:
               - to: icons#text-color
-            statement: Give an icon beside text the text's color, so the two read as one.
+            statement: Give an icon beside text the text's color, so the two read as one. Color the text and its icon from what holds them both.
       - kind: guidelines
         for: agent
         title: Tailwind

@@ -7,7 +7,7 @@
 //
 //   <Truncate>Team offsite in Lisbon: flights, hotel and two dinners</Truncate>
 //   <Truncate position="middle">northwind-office-supply-invoice-2291.pdf</Truncate>
-//   <Truncate keepEnd={4}>Operations card ••4821</Truncate>
+//   <Truncate keepEnd={4}>Operations card · 4821</Truncate>
 //   <Truncate keepStart={6} keepEnd={4} fill={false}>txn_8KQ2M4XR7T</Truncate>
 
 import { useLayoutEffect, useRef, useState } from "react";

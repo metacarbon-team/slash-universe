@@ -20,6 +20,8 @@ type Canvas = {
   layout?: "row" | "fill";
   /** For things that open over the canvas, like a select's list or a drawer. */
   minHeight?: number;
+  /** A handle to narrow what's on the canvas, to see how it truncates and scrolls, like a table. */
+  resizable?: boolean;
   /** Below 1, for a whole screen: drawn at 1/scale the canvas's width, then zoomed out to fit. */
   scale?: number;
 };
@@ -343,7 +345,7 @@ const INPUT: Canvas[] = [
     description: "A required star and a field that can't be changed. Input.Left and Input.Right take what the props don't cover, like a unit picker. For a count with minus and plus, use Stepper.",
     items: [
       { caption: "required", width: 220, tree: h("Input.Root", null, h("Input.Label", { required: true }, "Merchant"), h("Input.Field", { placeholder: "Figma" })) },
-      { caption: "disabled", width: 220, tree: field("Account", h("Input.Field", { defaultValue: "Operating ••4821", disabled: true })) },
+      { caption: "disabled", width: 220, tree: field("Account", h("Input.Field", { defaultValue: "Operating · 4821", disabled: true })) },
     ],
   },
 ];
@@ -446,9 +448,9 @@ const table = (rootProps: Record<string, unknown> = {}, opts: { clickable?: bool
         : ROWS.map(([title, type, who, color, status, amount], i) =>
             h(
               "Table.Row",
-              opts.clickable ? { onClick: noop(), selected: opts.selected === i || undefined } : null,
-              h("Table.Cell", null, h("div", { className: "typography-body-medium text-neutral-prominent-default" }, title), rootProps.rowHeight === "compact" ? null : h("div", { className: "typography-caption-regular text-neutral-subtle-default" }, type)),
-              h("Table.Cell", null, who),
+              opts.clickable !== false ? { onClick: noop(), selected: opts.selected === i || undefined } : null,
+              h("Table.Cell", rootProps.lines === "single" ? null : { subtitle: type }, title),
+              h("Table.Cell", { onClick: noop() }, who),
               h("Table.Cell", null, h("Badge", { color }, status)),
               h("Table.Cell", { align: "end", numeric: true }, amount),
             ),
@@ -465,14 +467,18 @@ const BILLS = [
 /** Bills, highest amount first: the order a table sorted by amount, descending, shows. */
 const billsByAmount = [BILLS[1], BILLS[0], BILLS[2]];
 
-const billsTable = (opts: { sortable?: boolean; selection?: boolean; actions?: boolean; clickable?: boolean } = {}) =>
+const billsTable = (opts: { sortable?: boolean; selection?: "hover" | "always"; picked?: boolean; actions?: boolean; clickable?: boolean } = {}) =>
   h(
     "Table.Root",
-    { "aria-label": "Bills", ...(opts.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}) },
+    {
+      "aria-label": "Bills",
+      ...(opts.selection === "always" ? { selection: "always" } : {}),
+      ...(opts.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}),
+    },
     h(
       "Table.Header",
       null,
-      opts.selection ? h("Table.SelectHeaderCell", { "aria-label": "Select all bills", indeterminate: true }) : null,
+      opts.selection ? h("Table.SelectHeaderCell", { "aria-label": "Select all bills", indeterminate: opts.picked !== false || undefined }) : null,
       h("Table.HeaderCell", opts.sortable ? { sortKey: "vendor" } : null, "Vendor"),
       h("Table.HeaderCell", opts.sortable ? { sortKey: "due" } : null, "Due"),
       h("Table.HeaderCell", opts.sortable ? { sortKey: "amount", align: "end" } : { align: "end" }, "Amount"),
@@ -484,17 +490,17 @@ const billsTable = (opts: { sortable?: boolean; selection?: boolean; actions?: b
       ...billsByAmount.map((b) =>
         h(
           "Table.Row",
-          { ...(opts.clickable ? { onClick: noop() } : {}), ...(opts.selection && b.picked ? { selected: true } : {}) },
-          opts.selection ? h("Table.SelectCell", { "aria-label": `Select ${b.vendor}`, defaultChecked: b.picked || undefined }) : null,
+          { ...(opts.clickable !== false ? { onClick: noop() } : {}), ...(opts.selection && opts.picked !== false && b.picked ? { selected: true } : {}) },
+          opts.selection ? h("Table.SelectCell", { "aria-label": `Select ${b.vendor}`, defaultChecked: (opts.picked !== false && b.picked) || undefined }) : null,
           h("Table.Cell", { icon: icon(b.icon), subtitle: b.category }, b.vendor),
-          h("Table.Cell", null, b.due),
-          h("Table.Cell", { align: "end", numeric: true }, b.amount),
+          h("Table.Cell", { onClick: noop() }, b.due),
+          h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, b.amount),
           opts.actions
             ? h(
                 "Table.ActionsCell",
                 null,
-                h("IconButton", { size: "sm", icon: icon("PencilSimple"), label: `Edit ${b.vendor} bill` }),
-                h("IconButton", { size: "sm", icon: icon("Trash"), label: `Delete ${b.vendor} bill`, variant: "ghost-danger" }),
+                h("IconButton", { size: "md", icon: icon("PencilSimple"), label: `Edit ${b.vendor} bill` }),
+                h("IconButton", { size: "md", icon: icon("Trash"), label: `Delete ${b.vendor} bill`, variant: "ghost-danger" }),
               )
             : null,
         ),
@@ -502,10 +508,85 @@ const billsTable = (opts: { sortable?: boolean; selection?: boolean; actions?: b
     ),
   );
 
+/** Each kind of visual a name cell takes, at the size its table's lines give it. */
+const nameCellsTable = (lines: "single" | "double") =>
+  h(
+    "Table.Root",
+    { "aria-label": "Payees and accounts", lines },
+    h("Table.Header", null, h("Table.HeaderCell", null, "Name"), h("Table.HeaderCell", null, "Kind"), h("Table.HeaderCell", { align: "end" }, "Balance")),
+    h(
+      "Table.Body",
+      null,
+      ...(
+        [
+          [{ icon: icon("Storefront") }, "Figma", "Vendor", "icon", "$14,250.00"],
+          [{ avatar: { name: "Brex", icon: icon("Buildings") } }, "Brex", "Customer", "avatar, icon", "$9,300.00"],
+          [{ avatar: { name: "Maya Chen" } }, "Maya Chen", "Cardholder", "avatar, initials", "$2,000.00"],
+          [{ entity: { type: "card", variant: "gold" }, last4: "4821" }, "Operations card", "Physical card", "entity", "$8,412.90"],
+          [{ entity: { type: "account" } }, "Operating account", "Checking", "entity", "$5,582,494.65"],
+          [{ crypto: "usdc" }, "USDC on Base", "Stablecoin", "crypto", "$120,000.00"],
+        ] as const
+      ).map(([lead, name, sub, kind, amount]) =>
+        h(
+          "Table.Row",
+          { onClick: noop() },
+          h("Table.Cell", { ...lead, ...(lines === "double" ? { subtitle: sub } : {}) }, name),
+          h("Table.Cell", { onClick: noop() }, kind),
+          h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, amount),
+        ),
+      ),
+    ),
+  );
+
+const TRANSACTIONS = [
+  { merchant: "Figma", category: "Software", card: "Design team", last4: "4021", account: "Operating", memo: "Annual seats for the design team, renewed", date: "Dec 14", amount: "$14,250.00" },
+  { merchant: "Amazon Web Services", category: "Cloud hosting", card: "Engineering", last4: "1187", account: "Operating", memo: "November compute and storage", date: "Dec 12", amount: "$6,104.87" },
+  { merchant: "United Airlines", category: "Travel", card: "Maya Chen", last4: "7750", account: "Travel", memo: "SFO to JFK for the customer summit", date: "Dec 9", amount: "$842.10" },
+] as const;
+
+/** A table wider than its frame: the merchant and the box pinned on the left, actions on the right. */
+const pinnedTable = (opts: { pinEnd?: number } = {}) =>
+  h(
+    "Table.Root",
+    { "aria-label": "Transactions", lines: "single" },
+    h(
+      "Table.Header",
+      null,
+      h("Table.SelectHeaderCell", { "aria-label": "Select all transactions" }),
+      h("Table.HeaderCell", { pin: "start" }, "Merchant"),
+      h("Table.HeaderCell", null, "Category"),
+      h("Table.HeaderCell", null, "Card"),
+      h("Table.HeaderCell", null, "Account"),
+      h("Table.HeaderCell", null, "Memo"),
+      h("Table.HeaderCell", opts.pinEnd === 2 ? { pin: "end" } : null, "Date"),
+      h("Table.HeaderCell", { align: "end", ...(opts.pinEnd === 2 ? { pin: "end" } : {}) }, "Amount"),
+      h("Table.HeaderCell", { pin: "end" }, h("span", { className: "sr-only" }, "Actions")),
+    ),
+    h(
+      "Table.Body",
+      null,
+      ...TRANSACTIONS.map((t) =>
+        h(
+          "Table.Row",
+          { onClick: noop() },
+          h("Table.SelectCell", { "aria-label": `Select ${t.merchant}` }),
+          h("Table.Cell", null, t.merchant),
+          h("Table.Cell", { onClick: noop(), actionLabel: `Filter by ${t.category}` }, t.category),
+          h("Table.Cell", { entity: { type: "card" }, last4: t.last4, onClick: noop() }, t.card),
+          h("Table.Cell", { onClick: noop() }, t.account),
+          h("Table.Cell", { onClick: noop() }, t.memo),
+          h("Table.Cell", { onClick: noop() }, t.date),
+          h("Table.Cell", { align: "end", numeric: true, onClick: noop() }, t.amount),
+          h("Table.ActionsCell", null, h("IconButton", { size: "md", icon: icon("DotsThree"), label: `More for ${t.merchant}` })),
+        ),
+      ),
+    ),
+  );
+
 const TABLE: Canvas[] = [
-  { id: "default", title: "Clickable rows", description: "56px rows; a click opens the record, and the open one stays selected.", layout: "fill", items: [{ tree: table({}, { clickable: true, selected: 1 }) }] },
-  { id: "compact", title: "Compact", description: "40px rows, one line each.", layout: "fill", items: [{ tree: table({ rowHeight: "compact" }) }] },
-  { id: "bordered", title: "Bordered", description: "Rules between rows and columns, like an accounting table.", layout: "fill", items: [{ tree: table({ bordered: true, rowHeight: "compact" }) }] },
+  { id: "default", title: "Clickable rows", description: "A double-line table: 56px rows, so a cell can carry a second line. A click on a row opens its record, and the open one stays selected. A click on a value, like who asked, does its own thing and fills only that value.", layout: "fill", items: [{ tree: table({}, { clickable: true, selected: 1 }) }] },
+  { id: "single", title: "Single line", description: "40px rows, one line in every cell.", layout: "fill", items: [{ tree: table({ lines: "single" }) }] },
+  { id: "bordered", title: "Bordered", description: "Rules between rows and columns, like an accounting table.", layout: "fill", items: [{ tree: table({ bordered: true, lines: "single" }) }] },
   { id: "empty", title: "Empty", description: "Why it's empty, and what shows up here.", layout: "fill", items: [{ tree: table({}, { empty: true }) }] },
   {
     id: "sorting",
@@ -517,23 +598,58 @@ const TABLE: Canvas[] = [
   {
     id: "selection",
     title: "Row selection",
-    description: "A box per row, each named after it, and a header box that's mixed while some are picked. Picked rows are selected.",
+    description: "Boxes show on a row's hover, in the gutter before the first column, so they take no room. Once a row is picked, every box shows; the header box is mixed while some are picked. Hover a row.",
     layout: "fill",
-    items: [{ tree: billsTable({ selection: true }) }],
+    items: [{ tree: billsTable({ selection: "hover", picked: false }) }],
+  },
+  {
+    id: "selection-picked",
+    title: "Row selection, some picked",
+    description: "With a row picked, every box shows, and picked rows are selected.",
+    layout: "fill",
+    items: [{ tree: billsTable({ selection: "hover" }) }],
+  },
+  {
+    id: "selection-always",
+    title: "Row selection, always shown",
+    description: "selection=\"always\": a column of boxes, all shown, for tables where picking rows is the main job, like approving bills in bulk.",
+    layout: "fill",
+    items: [{ tree: billsTable({ selection: "always" }) }],
+  },
+  {
+    id: "pinned",
+    title: "Pinned columns",
+    description: "Wider than its space, it scrolls sideways. The merchant stays on the left, with its box, and the actions on the right, each with a rule on its inner edge. Scroll it.",
+    layout: "fill",
+    items: [{ tree: pinnedTable() }],
+  },
+  {
+    id: "pinned-more",
+    title: "More pinned columns",
+    description: "Pin as many as you need on each side: here the date and amount stay on the right with the actions.",
+    layout: "fill",
+    items: [{ tree: pinnedTable({ pinEnd: 2 }) }],
   },
   {
     id: "row-actions",
     title: "Row actions",
-    description: "Small icon buttons at the row's end. The rows open on click; the buttons never do.",
+    description: "Medium icon buttons, 32px, at the row's end, their icons 24px from the edge. The rows open on click; the buttons never do.",
     layout: "fill",
     items: [{ tree: billsTable({ actions: true, clickable: true }) }],
   },
   {
     id: "name-cells",
     title: "Name cells",
-    description: "An icon in Slash's small box, the name, and a subtitle under it.",
+    description: "One visual before the name: an icon on its own, an Avatar with an icon or with initials, a card or an account's Entity icon, or a token's mark. 32px beside two lines, the bare icon 20px, 12px from the name.",
     layout: "fill",
-    items: [{ tree: billsTable() }],
+    items: [{ tree: nameCellsTable("double") }],
+  },
+  {
+    id: "name-cells-single",
+    title: "Name cells, single line",
+    description: "The same visuals at 20px beside one line, the bare icon 14px, 8px from the name.",
+    layout: "fill",
+    items: [{ tree: nameCellsTable("single") }],
   },
   {
     id: "section-header",
@@ -1285,7 +1401,7 @@ const CHECKBOX: Canvas[] = [
       {
         tree: h(
           "Table.Root",
-          { "aria-label": "Bills to pay", rowHeight: "compact" },
+          { "aria-label": "Bills to pay", lines: "single" },
           h(
             "Table.Header",
             null,
@@ -1381,7 +1497,7 @@ const SWITCH: Canvas[] = [
       {
         tree: h(
           "Table.Root",
-          { "aria-label": "Auto-pay by vendor", rowHeight: "compact" },
+          { "aria-label": "Auto-pay by vendor", lines: "single" },
           h("Table.Header", null, h("Table.HeaderCell", null, "Vendor"), h("Table.HeaderCell", { align: "end" }, "Last bill"), h("Table.HeaderCell", { align: "end" }, "Auto-pay")),
           h(
             "Table.Body",
@@ -1570,7 +1686,7 @@ const SEGMENTED_CONTROL: Canvas[] = [
 const ALERT_TEXT: Record<string, [string, string]> = {
   neutral: ["Statements are ready", "November's statement for the operating account is ready to download."],
   info: ["Transfers take a day", "ACH transfers sent after 4pm ET arrive the next business day."],
-  success: ["Bank connected", "Chase ••4821 is connected; balances update every hour."],
+  success: ["Bank connected", "Chase · 4821 is connected; balances update every hour."],
   warning: ["Receipts are missing", "3 transactions over $75 need a receipt by Friday."],
   danger: ["The card was declined", "Figma charged $14,250.00, over the card's limit of $10,000.00."],
 };
@@ -2383,7 +2499,7 @@ const transactionDetails = (rootProps: Record<string, PropValue> | null) =>
     rootProps,
     detail("Status", h("Badge", { color: "success" }, "Settled")),
     detail("Transaction ID", copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
-    detail("Card", h("DescriptionList.Action", { label: "Open card" }, "Operations ••4821")),
+    detail("Card", h("DescriptionList.Action", { label: "Open card" }, "Operations · 4821")),
     detail("Merchant", "Figma"),
     detail("Amount", "$14,250.00"),
   );
@@ -2393,7 +2509,7 @@ const iconDetails = (rootProps: Record<string, PropValue> | null) =>
     rootProps,
     detail("Status", h("Badge", { color: "success" }, "Settled")),
     detailWith("Transaction ID", { icon: icon("Hash") }, copyAction("txn_8KQ2M4XR", "Copy transaction ID")),
-    detailWith("Card", { icon: icon("CreditCard") }, h("DescriptionList.Action", { label: "Open card" }, "Operations ••4821")),
+    detailWith("Card", { icon: icon("CreditCard") }, h("DescriptionList.Action", { label: "Open card" }, "Operations · 4821")),
     detailWith("Merchant", { icon: icon("Storefront") }, "Figma"),
     detailWith("Posted", { icon: icon("CalendarBlank") }, "Dec 14, 2026"),
   );
@@ -2408,7 +2524,7 @@ const vendorDetails = (rootProps: Record<string, PropValue> | null) =>
 const cardDetails = h(
   "DescriptionList.Section",
   { title: "Card details" },
-  detailWith("Card", { icon: icon("CreditCard") }, "Operations ••4821"),
+  detailWith("Card", { icon: icon("CreditCard") }, "Operations · 4821"),
   detail("Cardholder", "Maya Chen"),
   detail("Spend limit", "$20,000.00 a month"),
 );
@@ -2529,7 +2645,7 @@ const DESCRIPTION_LIST: Canvas[] = [
           "DescriptionList.Root",
           { align: "end", dividers: true },
           h("DescriptionList.Slot", null, balanceCard),
-          detail("Account", "Operating ••0093"),
+          detail("Account", "Operating · 0093"),
           detail("Routing number", copyAction("021000021", "Copy routing number")),
         ),
       },
@@ -2556,7 +2672,7 @@ const TRUNCATE: Canvas[] = [
     title: "Kept characters",
     description: "Characters at either side that always show, the rest filling the width; or, with fill off, only them, whatever the width.",
     items: [
-      { caption: "keepEnd 4", width: 140, tree: text(h("Truncate", { keepEnd: 4 }, "Operations and travel card ••4821")) },
+      { caption: "keepEnd 4", width: 140, tree: text(h("Truncate", { keepEnd: 4 }, "Operations and travel card · 4821")) },
       { caption: "keepStart 4 · keepEnd 4", width: 110, tree: text(h("Truncate", { keepStart: 4, keepEnd: 4 }, "txn_8KQ2M4XR7TW9")) },
       { caption: "fill off", width: 140, tree: text(h("Truncate", { keepStart: 6, keepEnd: 4, fill: false }, "txn_8KQ2M4XR7TW9")) },
     ],
@@ -2572,7 +2688,7 @@ const TRUNCATE: Canvas[] = [
           "DescriptionList.Root",
           { dividers: true },
           detail("Receipt", h("Truncate", { position: "middle" }, FILE)),
-          detail("Card", h("Truncate", { keepEnd: 4 }, "Operations and travel card ••4821")),
+          detail("Card", h("Truncate", { keepEnd: 4 }, "Operations and travel card · 4821")),
           detail("Transaction ID", h("DescriptionList.Action", { copy: "txn_8KQ2M4XR7TW9", label: "Copy transaction ID" }, h("Truncate", { keepStart: 6, keepEnd: 4, fill: false }, "txn_8KQ2M4XR7TW9"))),
         ),
       },
@@ -2633,7 +2749,7 @@ const ENTITY_ICON: Canvas[] = [
       tree: h(
         "div",
         { style: { display: "flex", flexDirection: "column", gap: 8 } },
-        named(h("EntityIcon", { type: "card", variant: "gold", size: size === "md" ? undefined : size, "aria-hidden": true }), "Operations card ••4821"),
+        named(h("EntityIcon", { type: "card", variant: "gold", size: size === "md" ? undefined : size, "aria-hidden": true }), "Operations card · 4821"),
         named(h("EntityIcon", { type: "card-group", size: size === "md" ? undefined : size, "aria-hidden": true }), "Marketing"),
         named(h("EntityIcon", { type: "account", size: size === "md" ? undefined : size, "aria-hidden": true }), "Payroll account"),
       ),
@@ -2913,7 +3029,7 @@ const APP_SHELL: Canvas[] = [
             { scroll: "inside" },
             pageHeader({ title: "Bills", actions: true }),
             tableToolbar({ filters: false, sort: false }),
-            h("div", { className: "min-h-0 flex-1 overflow-y-auto" }, billsTable({ selection: true, actions: true, clickable: true }), billsTable({ actions: true, clickable: true })),
+            h("div", { className: "min-h-0 flex-1 overflow-y-auto" }, billsTable({ selection: "hover", actions: true, clickable: true }), billsTable({ actions: true, clickable: true })),
           ),
         ),
       },
@@ -3233,9 +3349,9 @@ const STEPPER: Canvas[] = [
 ];
 
 const RECIPIENTS = [
-  ["Figma", "ACH ••4821"],
-  ["WeWork", "Wire ••0193"],
-  ["Northwind Office Supply", "ACH ••7730"],
+  ["Figma", "ACH · 4821"],
+  ["WeWork", "Wire · 0193"],
+  ["Northwind Office Supply", "ACH · 7730"],
 ] as const;
 
 const sendMoney = () =>
@@ -3598,7 +3714,8 @@ const EXAMPLES: Record<string, Canvas[]> = {
   input: [...INPUT, INPUT_LABEL_ACTION],
   select: [...SELECT, SELECT_PREFIX, SELECT_ICONS, SELECT_GHOST],
   tabs: TABS,
-  table: TABLE,
+  // Every table can be narrowed with a handle, to see it truncate and pinned columns hold.
+  table: TABLE.map((c) => ({ ...c, resizable: true })),
   switch: SWITCH,
   "radio-group": RADIO_GROUP,
   textarea: TEXTAREA,
@@ -3641,7 +3758,7 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
   return (
     <div className="flex flex-col gap-6">
       {canvases.map((c) => (
-        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} code={itemsJsx(c.items)}>
+        <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} resizable={c.resizable} code={itemsJsx(c.items)}>
           {c.scale ? (
             // Drawn at 1/scale the canvas's width, then zoomed out, so a whole screen fits; zoom, unlike a transform, shrinks its height too.
             <div style={{ width: `${100 / c.scale}%`, zoom: c.scale }}>
@@ -3710,7 +3827,7 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
   dialog: { items: one(opened(dialog({ title: "Rename card", body: true }))), minHeight: 400, scale: 0.45 },
   drawer: { items: one(opened(drawer("right", "New card for Maya Chen"))), minHeight: 480, scale: 0.38 },
   calendar: { items: one(h("Calendar", { "aria-label": "Payment date", defaultValue: "2026-12-18" })), scale: 0.65 },
-  table: { items: one(table({ rowHeight: "compact" })), layout: "fill", scale: 0.6 },
+  table: { items: one(table({ lines: "single" })), layout: "fill", scale: 0.6 },
   "page-header": { items: one(pageHeader({ actions: true, tabs: true })), layout: "fill", scale: 0.55 },
   "table-toolbar": { items: one(tableToolbar()), layout: "fill", scale: 0.55 },
   aggregations: { items: one(aggregations()), scale: 0.9 },
@@ -3976,18 +4093,116 @@ function TabsPlayground({ version }: { version: string }) {
 }
 
 const TABLE_CONTROLS = {
-  rowHeight: control.enum(["default", "compact"], { default: "default" }),
-  bordered: control.boolean(),
+  lines: control.enum(["double", "single"], { default: "double" }),
+  selection: control.enum(["none", "hover", "always"], { default: "hover" }),
+  pin: control.enum(["none", "first", "first + actions", "more"], { default: "first + actions", label: "Pinned columns" }),
+  visual: control.enum(["icon", "avatar icon", "avatar initials", "entity", "crypto", "none"], { default: "avatar icon", label: "Name visual" }),
+  sortable: control.boolean({ default: true, label: "Sortable" }),
+  cellActions: control.boolean({ default: true, label: "Cell actions" }),
+  rowActions: control.boolean({ default: true, label: "Row actions" }),
   clickable: control.boolean({ default: true, label: "Clickable rows" }),
+  bordered: control.boolean(),
   empty: control.boolean({ label: "Empty" }),
 };
 
+const PLAY_ROWS = [
+  { merchant: "Figma", category: "Software", icon: "Storefront", card: "Design team", last4: "4021", art: "gold", coin: "usdc", account: "Operating", memo: "Annual seats for the design team, renewed", date: "Dec 14", amount: "$14,250.00" },
+  { merchant: "Amazon Web Services", category: "Cloud hosting", icon: "Cloud", card: "Engineering", last4: "1187", art: "black", coin: "ethereum", account: "Operating", memo: "November compute and storage", date: "Dec 12", amount: "$6,104.87" },
+  { merchant: "United Airlines", category: "Travel", icon: "Airplane", card: "Maya Chen", last4: "7750", art: "virtual", coin: "base", account: "Travel", memo: "SFO to JFK for the customer summit", date: "Dec 9", amount: "$842.10" },
+  { merchant: "Sweetgreen", category: "Meals", icon: "ForkKnife", card: "Office", last4: "3302", art: "silver", coin: "solana", account: "Office", memo: "Team lunch on launch day", date: "Dec 8", amount: "$318.44" },
+  { merchant: "Gusto", category: "Payroll", icon: "Users", card: "Finance", last4: "9014", art: "partner", coin: "usdc", account: "Payroll", memo: "December payroll run, first half", date: "Dec 5", amount: "$48,912.33" },
+  { merchant: "PG&E", category: "Utilities", icon: "Lightning", card: "Office", last4: "3302", art: "silver", coin: "ethereum", account: "Office", memo: "Electricity for the San Francisco office", date: "Dec 2", amount: "$1,206.58" },
+] as const;
+
+type TablePlayValues = {
+  lines: string;
+  selection: string;
+  pin: string;
+  visual: string;
+  sortable: boolean;
+  cellActions: boolean;
+  rowActions: boolean;
+  clickable: boolean;
+  bordered: boolean;
+  empty: boolean;
+};
+
+/** The playground's table: wider than its canvas, so it scrolls sideways and pinned columns show. */
+const playTable = (p: TablePlayValues) => {
+  const double = p.lines === "double";
+  const pinStart = p.pin !== "none";
+  const pinActions = p.pin === "first + actions" || p.pin === "more";
+  const pinMore = p.pin === "more";
+  const sort = (key: string) => (p.sortable ? { sortKey: key } : {});
+  const act = (label?: string) => (p.cellActions ? { onClick: noop(), ...(label ? { actionLabel: label } : {}) } : {});
+  const lead = (r: (typeof PLAY_ROWS)[number]) =>
+    p.visual === "icon"
+      ? { icon: icon(r.icon) }
+      : p.visual === "avatar icon"
+        ? { avatar: { name: r.merchant, icon: icon(r.icon) } }
+        : p.visual === "avatar initials"
+        ? { avatar: { name: r.merchant } }
+        : p.visual === "entity"
+          ? { entity: { type: "card", ...(r.art === "virtual" ? {} : { variant: r.art }) } }
+          : p.visual === "crypto"
+            ? { crypto: r.coin }
+            : {};
+  const columns = 8 + (p.selection === "none" ? 0 : 1) + (p.rowActions ? 1 : 0);
+  return h(
+    "Table.Root",
+    {
+      "aria-label": "Transactions",
+      ...(double ? {} : { lines: "single" }),
+      ...(p.selection === "always" ? { selection: "always" } : {}),
+      ...(p.bordered ? { bordered: true } : {}),
+      ...(p.sortable ? { defaultSort: { column: "amount", direction: "descending" } } : {}),
+    },
+    h(
+      "Table.Header",
+      null,
+      p.selection === "none" ? null : h("Table.SelectHeaderCell", { "aria-label": "Select all transactions", indeterminate: true }),
+      h("Table.HeaderCell", { ...sort("merchant"), ...(pinStart ? { pin: "start" } : {}) }, "Merchant"),
+      h("Table.HeaderCell", pinMore ? { pin: "start" } : null, "Category"),
+      h("Table.HeaderCell", null, "Card"),
+      h("Table.HeaderCell", null, "Account"),
+      h("Table.HeaderCell", null, "Memo"),
+      h("Table.HeaderCell", null, "Status"),
+      h("Table.HeaderCell", { ...sort("date"), ...(pinMore ? { pin: "end" } : {}) }, "Date"),
+      h("Table.HeaderCell", { align: "end", ...sort("amount"), ...(pinMore ? { pin: "end" } : {}) }, "Amount"),
+      p.rowActions ? h("Table.HeaderCell", pinActions ? { pin: "end" } : null, h("span", { className: "sr-only" }, "Actions")) : null,
+    ),
+    h(
+      "Table.Body",
+      null,
+      ...(p.empty
+        ? [h("Table.Empty", { colSpan: columns, icon: icon("Receipt"), title: "No transactions yet", description: "Card spend and payments show up here as they post." })]
+        : PLAY_ROWS.map((r, i) =>
+            h(
+              "Table.Row",
+              {
+                ...(p.clickable ? { onClick: noop() } : {}),
+                ...((p.clickable && i === 0) || (p.selection !== "none" && i === 1) ? { selected: true } : {}),
+              },
+              p.selection === "none" ? null : h("Table.SelectCell", { "aria-label": `Select ${r.merchant}`, ...(i === 1 ? { defaultChecked: true } : {}) }),
+              h("Table.Cell", { ...lead(r), ...(double ? { subtitle: r.category } : {}) }, r.merchant),
+              h("Table.Cell", act(`Filter by ${r.category}`), r.category),
+              h("Table.Cell", { entity: { type: "card", ...(r.art === "virtual" ? {} : { variant: r.art }) }, last4: r.last4, ...act() }, r.card),
+              h("Table.Cell", act(), r.account),
+              h("Table.Cell", act(), r.memo),
+              h("Table.Cell", null, h("Badge", { color: i === 2 ? "warning" : "success" }, i === 2 ? "Needs receipt" : "Complete")),
+              h("Table.Cell", act(), r.date),
+              h("Table.Cell", { align: "end", numeric: true, ...act() }, r.amount),
+              p.rowActions ? h("Table.ActionsCell", null, h("IconButton", { size: "md", icon: icon("DotsThree"), label: `More for ${r.merchant}` })) : null,
+            ),
+          )),
+    ),
+  );
+};
+
 function TablePlayground({ version }: { version: string }) {
-  const tree = (p: { rowHeight: string; bordered: boolean; clickable: boolean; empty: boolean }) =>
-    table({ rowHeight: p.rowHeight === "default" ? undefined : p.rowHeight, bordered: p.bordered || undefined }, { clickable: p.clickable, empty: p.empty, selected: p.clickable ? 0 : undefined });
   return (
-    <Playground title="Table" controls={TABLE_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Table playground" items={[{ tree: tree(p) }]} layout="fill" />}
+    <Playground title="Table" resizable controls={TABLE_CONTROLS} code={(p) => toJsx(playTable(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Table playground" items={[{ tree: playTable(p) }]} layout="fill" minHeight={460} />}
     </Playground>
   );
 }
@@ -4911,7 +5126,7 @@ function DescriptionListPlayground({ version }: { version: string }) {
       detailWith("Memo", { ...withIcon("Note"), ...(p.truncate ? { truncate: true } : {}) }, "Team offsite in Lisbon: flights, hotel and two dinners"),
     ];
     const card = [
-      detailWith("Card", withIcon("CreditCard"), h("DescriptionList.Action", { label: "Open card" }, "Operations ••4821")),
+      detailWith("Card", withIcon("CreditCard"), h("DescriptionList.Action", { label: "Open card" }, "Operations · 4821")),
       detailWith("Cardholder", withIcon("User"), "Maya Chen"),
     ];
     const body = p.sections

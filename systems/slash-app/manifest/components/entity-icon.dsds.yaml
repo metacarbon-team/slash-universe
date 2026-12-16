@@ -185,7 +185,7 @@ entries:
             level: must
             statement: Show the card's real art and state, like a paused gold card, so people can tell their cards apart at a glance.
           - level: should
-            statement: Put it before the card's, group's or account's name, like Operations card ••4821, in rows, selects and a panel's header.
+            statement: Put it before the card's, group's or account's name, like Operations card · 4821, in rows, selects and a panel's header. A card always shows it, never a credit card icon.
           - level: should
             statement: Use virtual for a virtual card and black for a physical one, unless the card has another art.
           - level: should-not

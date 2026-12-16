@@ -6,6 +6,14 @@
     "bump": "major",
     "changes": [
       {
+        "bump": "major",
+        "names": [
+          "Table",
+          "Typography"
+        ],
+        "text": "amounts are body regular, Inter with tabular figures, never the number style; values are prominent or normal, subtle only for empty or unknown ones."
+      },
+      {
         "bump": "minor",
         "names": [
           "Tabs"
@@ -56,6 +64,14 @@
         "text": "pixels are 2px squares with no corners, only whole ones, each snapping between accent shades and opacities on its own clock, with no fade."
       },
       {
+        "bump": "major",
+        "names": [
+          "Icons",
+          "Typography"
+        ],
+        "text": "an icon on its own must take the color of the text it sits with; only a state colors it apart. Table's bare name icon takes the name's color."
+      },
+      {
         "bump": "minor",
         "names": [
           "Skeleton"
@@ -93,6 +109,13 @@
       {
         "bump": "minor",
         "names": [
+          "Table"
+        ],
+        "text": "row actions are medium IconButtons, 32px, in single- and double-line rows."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Chart"
         ],
         "text": "lines fade into a gradient between dotted edges, with a step curve, and read like Home's balance chart; yAxis; the readout is a hover card with each series' share; one series hides the legend."
@@ -103,6 +126,27 @@
           "Scroll area"
         ],
         "text": "new, a box that scrolls vertically, horizontally or both, with thin overlay scrollbars, or none at all with scrollbar={false}, and optional faders at the edges."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table"
+        ],
+        "text": "a name cell's icon stands on its own, 14px beside one line and 20px beside two; for an icon in a box, pass avatar with an icon."
+      },
+      {
+        "bump": "major",
+        "names": [
+          "Table"
+        ],
+        "text": "rowHeight is lines, double (56px) or single (40px); a double-line table is one where a cell can take a second line."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table"
+        ],
+        "text": "a name cell's visual is an icon, an avatar, an entity icon or a crypto mark, 20px in a single-line table and 32px in a double-line one."
       },
       {
         "bump": "minor",
@@ -133,6 +177,13 @@
         "text": "icon, in place of the upload icon before the default text."
       },
       {
+        "bump": "patch",
+        "names": [
+          "Table"
+        ],
+        "text": "the actions cell's right padding is 16px, so a 32px IconButton's icon sits 24px from the edge, like text."
+      },
+      {
         "bump": "minor",
         "names": [
           "Card"
@@ -147,11 +198,26 @@
         "text": "new, a number field with minus and plus to nudge a small count, on Base UI's NumberField; a flow's steps are vertical Tabs."
       },
       {
+        "bump": "major",
+        "names": [
+          "Table",
+          "Entity icon"
+        ],
+        "text": "a card shows its Entity icon and its last four after an interpunct, Design team · 4021, never ••4021; Table.Cell takes last4. A cell's visual is 32px only beside a subtitle in a double-line table."
+      },
+      {
         "bump": "minor",
         "names": [
           "Tabs"
         ],
         "text": "give each tab an icon by default; add a neutral count only where it matters."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table"
+        ],
+        "text": "boxes show on a row's hover by default, in the first column's gutter, or always with selection=\"always\"; HeaderCell's pin keeps columns on the left or right; a Cell with onClick acts on its value with a fill; cells keep one line with an ellipsis and 14px icons; HeaderCell's wrap allows two lines."
       },
       {
         "bump": "minor",

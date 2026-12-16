@@ -12,7 +12,8 @@
 //   │  ├─ canvas     always: the components, live, on a dot grid
 //   │  │  └─ stage   when resizable: narrows from a handle on its right edge
 //   │  └─ properties when there are controls: one per property
-//   └─ footer        when there's code: given as `code`, or made from the properties
+//   └─ footer        when there's code: given as `code`, or made from the properties; on a plain
+//                    canvas, it starts collapsed, a Code row that opens it
 //
 // As a plain canvas, as many as a page needs, for sizes, traits or a change
 // to the API:
@@ -44,10 +45,11 @@
 // it lays itself over the content pane it scrolls in, in place, so its values
 // and whatever the component keeps (a sort, a picked row) stay as they were.
 
-import { ArrowCounterClockwise, CornersIn, CornersOut } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Check, Copy, CornersIn, CornersOut } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/tv";
 import { CodeBlock } from "./code-block";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "./collapsible";
 import { Field } from "./field";
 import { IconButton } from "./icon-button";
 import { Input } from "./input";
@@ -330,7 +332,6 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
   const { title, description, actions, id, resizable = false, className, children } = props;
   const controls: Record<string, PlaygroundControl> = props.controls ?? {};
   const hasControls = Object.keys(controls).length > 0;
-  const trailing = Boolean(actions) || hasControls;
 
   const initial = () => Object.fromEntries(Object.entries(controls).map(([k, c]) => [k, initialOf(c)]));
   const [values, setValues] = useState<Record<string, unknown>>(initial);
@@ -394,13 +395,14 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
           ? jsx(props.name, controls, values)
           : undefined
         : props.code;
+  const trailing = Boolean(actions) || hasControls;
 
   return (
     // The content row is at most 512px tall; the header and footer add to it, so long code is never
     // cut off. Past 512px the canvas and the properties panel scroll. The canvas never gets shorter
     // than 160px, or 240px beside properties. Expanded, it covers the content pane instead, flush with
     // it (no ring, the shell's bottom corners), under popups (z-50) so a select or a tooltip still opens
-    // above it, and the content row takes what's left.
+    // above it; the code takes at most half its height, and the content row takes what's left.
     <>
     {expanded ? <div aria-hidden style={{ height: held }} /> : null}
     <div
@@ -462,13 +464,44 @@ export function Playground<const C extends Record<string, PlaygroundControl> = R
         ) : null}
       </div>
       {code && !bleed ? (
-        // p-1 plus the code block's own row padding: 8px top and bottom, 16px left, 8px right, like the header.
-        <div className="shrink-0 border-t border-divider-secondary p-1">
-          <CodeBlock frame={false} language="tsx" code={code} />
-        </div>
+        // The footer: a Code row, the whole row a button, that opens the code under it. It starts closed,
+        // so a page shows what's on its canvases first.
+        // The row lines up with the header's 16px, its copy button with the header's buttons, 8px from the
+        // edge; copying never opens or closes it. The code block adds its own row padding inside p-1.
+        // Expanded, long code takes at most half the playground's height and scrolls; the canvas gets the rest.
+        <Collapsible
+          defaultOpen={false}
+          className={cn("shrink-0 border-t border-divider-secondary", expanded && "max-h-1/2 overflow-y-auto [scrollbar-width:thin]")}
+        >
+          <div className="flex items-center pr-2">
+            <CollapsibleTrigger className="min-w-0 flex-1 self-stretch rounded-none px-4 py-2.5 focus-visible:outline-offset-[-2px]">Code</CollapsibleTrigger>
+            <CopyCode code={code} />
+          </div>
+          <CollapsiblePanel className="gap-0 p-1 pt-0">
+            <CodeBlock frame={false} copy={false} language="tsx" code={code} />
+          </CollapsiblePanel>
+        </Collapsible>
       ) : null}
     </div>
     </>
+  );
+}
+
+/** The footer's copy button: copies the code, open or closed, and says so for a moment. */
+function CopyCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(t);
+  }, [copied]);
+  return (
+    <IconButton
+      icon={copied ? <Check /> : <Copy />}
+      label={copied ? "Copied" : "Copy code"}
+      size="sm"
+      onClick={() => navigator.clipboard?.writeText(code).then(() => setCopied(true), () => {})}
+    />
   );
 }
 

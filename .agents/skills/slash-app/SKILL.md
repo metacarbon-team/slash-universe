@@ -24,7 +24,8 @@ background   bg-{family}-{emphasis}-{state}        bg-neutral-subtle-default  ho
              buttons    bg-button-cta-*  bg-button-destructive-*
 content      text-{family}-{emphasis}-{state}      text-neutral-normal-default (body)  -prominent- (titles)
              -subtle- (meta, placeholders)  bold+ is for a bold fill   text-link-{default|hover|visited}
-             icons take the same colors through currentColor; there are no icon colors
+             icons take the same colors through currentColor; there are no icon colors. An icon on its own
+             always takes the color of the text it sits with (set it on what holds both); only a state colors it apart
 border       border-{family}-{emphasis}-{state}    border-neutral-normal-default (inputs, tables, rules)
              divide-* takes the same names; widths are border and border-2
 focus        outline-focus   focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus
@@ -62,8 +63,13 @@ display     Badge (type filled · outlined; color neutral accent info success wa
             Counter (color neutral · accent; the number as its child): a count after a tab's or item's label
             Skeleton (shape rect · circle · text; width height size lines; loading around children): content
             still loading, in its shape; set aria-busy on the region
-            Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (rowHeight default 56 · compact 40;
-            Row onClick + selected; Cell align="end" numeric for amounts)
+            Table.Root / Header / HeaderCell / Body / Row / Cell / Empty (lines double 56 · single 40, for the
+            tallest cell; selection hover · always; HeaderCell pin start · end, wrap; Row onClick + selected; Cell
+            align="end" numeric for amounts, onClick on every value but the name; one line, ellipsis, 14px icons;
+            a card: entity + last4="4021", shown Design team · 4021, never ••4021 or a CreditCard icon;
+            the name prominent, values normal, subtle only for empty or unknown; amounts in body text, not mono;
+            the name's visual: icon (bare) · avatar (icon or initials) · entity · crypto, 20px in single, 32px in
+            double beside a subtitle, a bare icon 14px or 20px, never sized by hand)
             Collapsible.Root (defaultOpen, open, disabled) / Trigger (variant ghost-neutral · solid-neutral; draws
             its own caret) / Panel (className lays out the content)
 feedback    Alert.Root (color neutral · info · success · warning · danger; layout column, the default · row) / Icon (the color's
@@ -98,7 +104,7 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             ProgressCircle (value required, min, max, color, size sm 16 · md 20 · lg 24; no null: a Spinner): a ring; alone an
             aria-label, beside a figure that says the same aria-hidden; in aggregations use Item's progressCircle
             Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
-            SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
+            SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of md (32px) IconButtons;
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
 form        Form.Root (onSubmit; never leaves the page) / Section (title, description, action, disabled) / Row
             (columns 2 · 1 · 3 · 4, or className grid-cols-[…]) / Actions (align end · start · between); the

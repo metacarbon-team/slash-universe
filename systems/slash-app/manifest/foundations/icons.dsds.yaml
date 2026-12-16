@@ -46,8 +46,8 @@ entries:
           - level: should
             statement: Size icons at 16px beside body text and in buttons, inputs and nav items, 14px in small buttons and menu items, and 20px in large buttons.
           - id: text-color
-            level: should
-            statement: Give an icon the color of the text beside it, like a value's icon in a description list or an item's in a menu. Color it on its own only when it carries a state, like a warning, or when it's a quiet affordance after the text, like a copy icon.
+            level: must
+            statement: Give an icon on its own the color of the text it sits with, like a value's icon in a description list, an item's in a menu or a name's in a table. Never make it quieter or louder than its text. Color it apart only when it carries a state, like a warning; an icon in a control, like an IconButton's, takes the control's color.
           - level: must
             statement: Give an icon-only control an accessible name.
             tags:
