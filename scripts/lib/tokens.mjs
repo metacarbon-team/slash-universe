@@ -198,6 +198,12 @@ export function tailwindFor(token) {
     if (b === "code") return { vars: [[`--text-color-code-${name(rest)}`]], utility: `text-code-${name(rest)}` };
     // Icon colors as fills, for systems whose icons are fills: fill-icon-neutral-subtle-default.
     if (b === "icon") return { vars: [[`--fill-icon-${name(rest)}`]], utility: `fill-icon-${name(rest)}` };
+    // Chart colors: plain colors, so a series can be a fill, a stroke, a dot or a label: fill-datavis-03.
+    if (b === "datavis" || b === "chart") {
+      const n = name([b, ...rest]);
+      // stroke-, bg- and text- work too; fill- is the one a chart uses.
+      return { vars: [[`--color-${n}`]], utility: `fill-${n}` };
+    }
   }
   if (a === "font" && b === "family") return { vars: [[`--font-${name(rest)}`]], utility: `font-${name(rest)}` };
   // Weights are composed into text styles (text-label-14-medium), not utilities of their own.

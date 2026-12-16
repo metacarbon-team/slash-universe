@@ -700,6 +700,31 @@
         }
       }
     },
-    "focus": { "$value": "{gold.1000}" }
+    "focus": { "$value": "{gold.1000}" },
+    "datavis": {
+      "01": { "$value": "{datavis.01}" },
+      "02": { "$value": "{datavis.02}" },
+      "03": { "$value": "{datavis.03}" },
+      "04": { "$value": "{datavis.04}" },
+      "05": { "$value": "{datavis.05}" },
+      "06": { "$value": "{datavis.06}" },
+      "07": { "$value": "{datavis.07}" },
+      "08": { "$value": "{datavis.08}" },
+      "09": { "$value": "{datavis.09}" },
+      "10": { "$value": "{datavis.10}" },
+      "11": { "$value": "{datavis.11}" },
+      "12": { "$value": "{datavis.12}" },
+      "13": { "$value": "{datavis.13}" },
+      "14": { "$value": "{datavis.14}" },
+      "15": { "$value": "{datavis.15}" }
+    },
+    "chart": {
+      "balance": {
+        "high": { "$value": "{datavis.03}" },
+        "low": { "$value": "{datavis.13}" },
+        "treasury": { "$value": "{gold-dark.1000}" },
+        "inactive": { "$value": "{neutral-dark.800}" }
+      }
+    }
   }
 }

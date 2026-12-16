@@ -2441,3 +2441,159 @@ entries:
     source: ../tokens/color.tokens.json#/color/focus
     metadata: { group: color.focus, since: 0.1.0, status: { status: experimental } }
     $extensions: { slash-universe.tailwind: { utility: outline-focus } }
+
+  # Data vis: a chart's series, in order, 01 first
+  - kind: token
+    id: color.datavis.01
+    name: Data vis 01
+    description: "Series color: lime. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/01
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-01 } }
+  - kind: token
+    id: color.datavis.02
+    name: Data vis 02
+    description: "Series color: olive. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/02
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-02 } }
+  - kind: token
+    id: color.datavis.03
+    name: Data vis 03
+    description: "Series color: leaf green. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/03
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-03 } }
+  - kind: token
+    id: color.datavis.04
+    name: Data vis 04
+    description: "Series color: green. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/04
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-04 } }
+  - kind: token
+    id: color.datavis.05
+    name: Data vis 05
+    description: "Series color: teal. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/05
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-05 } }
+  - kind: token
+    id: color.datavis.06
+    name: Data vis 06
+    description: "Series color: blue. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/06
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-06 } }
+  - kind: token
+    id: color.datavis.07
+    name: Data vis 07
+    description: "Series color: lavender. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/07
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-07 } }
+  - kind: token
+    id: color.datavis.08
+    name: Data vis 08
+    description: "Series color: pink. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/08
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-08 } }
+  - kind: token
+    id: color.datavis.09
+    name: Data vis 09
+    description: "Series color: purple. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/09
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-09 } }
+  - kind: token
+    id: color.datavis.10
+    name: Data vis 10
+    description: "Series color: indigo. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/10
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-10 } }
+  - kind: token
+    id: color.datavis.11
+    name: Data vis 11
+    description: "Series color: orange. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/11
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-11 } }
+  - kind: token
+    id: color.datavis.12
+    name: Data vis 12
+    description: "Series color: mint. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/12
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-12 } }
+  - kind: token
+    id: color.datavis.13
+    name: Data vis 13
+    description: "Series color: red. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/13
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-13 } }
+  - kind: token
+    id: color.datavis.14
+    name: Data vis 14
+    description: "Series color: yellow. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/14
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-14 } }
+  - kind: token
+    id: color.datavis.15
+    name: Data vis 15
+    description: "Series color: cyan. The same in both themes."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/datavis/15
+    metadata: { group: color.datavis, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-datavis-15 } }
+
+  # Balance charts: money in and out, the treasury, and empty bars
+  - kind: token
+    id: color.chart.balance.high
+    name: Balance high
+    description: "A balance chart's money in, or a balance above its target. Data vis 03."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/chart/balance/high
+    metadata: { group: color.chart, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-chart-balance-high } }
+  - kind: token
+    id: color.chart.balance.low
+    name: Balance low
+    description: "A balance chart's money out, or a balance below its target. Data vis 13."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/chart/balance/low
+    metadata: { group: color.chart, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-chart-balance-low } }
+  - kind: token
+    id: color.chart.balance.treasury
+    name: Balance treasury
+    description: "A balance chart's treasury, in Slash's gold."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/chart/balance/treasury
+    metadata: { group: color.chart, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-chart-balance-treasury } }
+  - kind: token
+    id: color.chart.balance.inactive
+    name: Balance inactive
+    description: "A balance chart's empty or future bars."
+    tokenType: color
+    source: ../tokens/color.tokens.json#/color/chart/balance/inactive
+    metadata: { group: color.chart, since: 1.1.0, status: { status: experimental } }
+    $extensions: { slash-universe.tailwind: { utility: fill-chart-balance-inactive } }

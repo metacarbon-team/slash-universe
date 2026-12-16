@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: card
+    name: Card
+    description: A bordered box that groups related content on a page, like a chart with its total, or a payment's summary beside a form. A header with a title, a description and an action, a body, and a footer for its buttons.
+    metadata:
+      status: { status: experimental }
+      since: 1.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows two boxes in Slash's screens: the chart card on Analytics (10px corners, a neutral hairline, white,
+          24px at the sides, 20px on top) and the summary card in the side panel of the send money and New invoice
+          flows (8px corners, the field's fill, a small shadow). Built from scratch, with no primitive. Drift: Slash
+          has no card component, so the parts, the shared header layout, the footer and the 16px small size are
+          ours; the title's text style is ours too, where Analytics puts a subtle metric label over a figure.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/card.tsx
+    imports:
+      - platform: react
+        code: import { Card } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: Which surface it sits on, set on Card.Root.
+        values:
+          - id: default
+            description: White, 10px corners, no shadow. On the white page, like Analytics' charts.
+          - id: raised
+            description: The field's fill, 8px corners and a small shadow. On a gray surface, like a flow's side panel.
+      - kind: enum
+        traitType: variant
+        id: size
+        name: Size
+        description: The padding of every part.
+        values:
+          - id: md
+            description: 24px at the sides, 20px above and below. The default.
+          - id: sm
+            description: 16px at the sides, 12px above and below. In a side panel or a narrow column.
+      - kind: boolean
+        traitType: variant
+        id: header
+        name: Header
+        description: Card.Header, with Card.Title, Card.Description and Card.Action.
+      - kind: boolean
+        traitType: variant
+        id: action
+        name: Action
+        description: Card.Action at the header's right, like a small button, a ghost Select or a Badge.
+      - kind: boolean
+        traitType: variant
+        id: footer
+        name: Footer
+        description: Card.Footer, buttons at the right under a rule.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Variant
+            items:
+              - { label: default, example: default }
+              - { label: raised, example: raised }
+          - label: Size
+            items:
+              - { label: md, example: default }
+              - { label: sm, example: raised }
+          - label: Parts
+            items:
+              - { label: Header, example: default }
+              - { label: Action, example: default }
+              - { label: Footer, example: footer }
+          - label: Keyboard
+            items:
+              - { label: Tab to what's inside, example: footer }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Card.Root: a `<section>` with a neutral normal hairline; white with 10px corners, or raised with the field's fill, 8px corners and the small shadow."
+          - term: header
+            definition: "Card.Header: the title and description on the left, 4px apart, and the action on the right, 16px away."
+          - term: title
+            definition: "Card.Title: title medium, neutral prominent, as an `<h3>`."
+          - term: description
+            definition: "Card.Description: body regular, neutral normal."
+          - term: action
+            definition: "Card.Action: what acts on the whole card, at the header's right."
+          - term: body
+            definition: "Card.Body: the content, padded like the header, 16px under it (8px small)."
+          - term: footer
+            definition: "Card.Footer: buttons 8px apart at the right, 12px above and below, under a hairline."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: group-one-thing
+            level: should
+            statement: Use a card to group content about one thing that sits beside other content, like a chart on a dashboard or a summary beside a form.
+          - level: should
+            statement: Use the raised variant on a gray surface, like a flow's side panel, and the default on the white page.
+          - level: should-not
+            statement: Put a card inside a card. Use a Separator or a DescriptionList section to split one instead.
+          - level: should-not
+            statement: Wrap a whole page's content, or a table that fills the page, in a card. They sit on the page itself.
+          - level: should
+            statement: Name the card in a word or two, like Total spend or Payment summary.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: card#group-one-thing
+            statement: "Write `<Card.Root>` with `<Card.Header>` (`<Card.Title>`, an optional `<Card.Description>` and `<Card.Action>`), `<Card.Body>`, and an optional `<Card.Footer>`. Leave out the header for a card that's only content."
+          - level: should
+            statement: "In a flow's side panel, write `<Card.Root variant=\"raised\" size=\"sm\">`, and a DescriptionList in its body for the summary's rows."
+          - level: should
+            statement: "Give Card.Body `className=\"p-0\"` for content that runs to the edges, like a table or a chart."
+    uses:
+      - to: description-list
+      - to: button
+      - to: color.bg.surface.neutral
+      - to: color.bg.neutral.subtle.default
+      - to: typography.title.medium
+      - to: radius.lg
+      - to: radius.md
+      - to: shadow.sm

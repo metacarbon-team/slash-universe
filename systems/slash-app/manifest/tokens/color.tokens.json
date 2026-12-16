@@ -703,6 +703,31 @@
         }
       }
     },
-    "focus": { "$value": "{gold.1000}", "$description": "Keyboard focus ring, 2px with a 1px gap. Slash's gold, the same in both themes." }
+    "focus": { "$value": "{gold.1000}", "$description": "Keyboard focus ring, 2px with a 1px gap. Slash's gold, the same in both themes." },
+    "datavis": {
+      "01": { "$value": "{datavis.01}", "$description": "Series color: lime. The same in both themes." },
+      "02": { "$value": "{datavis.02}", "$description": "Series color: olive. The same in both themes." },
+      "03": { "$value": "{datavis.03}", "$description": "Series color: leaf green. The same in both themes." },
+      "04": { "$value": "{datavis.04}", "$description": "Series color: green. The same in both themes." },
+      "05": { "$value": "{datavis.05}", "$description": "Series color: teal. The same in both themes." },
+      "06": { "$value": "{datavis.06}", "$description": "Series color: blue. The same in both themes." },
+      "07": { "$value": "{datavis.07}", "$description": "Series color: lavender. The same in both themes." },
+      "08": { "$value": "{datavis.08}", "$description": "Series color: pink. The same in both themes." },
+      "09": { "$value": "{datavis.09}", "$description": "Series color: purple. The same in both themes." },
+      "10": { "$value": "{datavis.10}", "$description": "Series color: indigo. The same in both themes." },
+      "11": { "$value": "{datavis.11}", "$description": "Series color: orange. The same in both themes." },
+      "12": { "$value": "{datavis.12}", "$description": "Series color: mint. The same in both themes." },
+      "13": { "$value": "{datavis.13}", "$description": "Series color: red. The same in both themes." },
+      "14": { "$value": "{datavis.14}", "$description": "Series color: yellow. The same in both themes." },
+      "15": { "$value": "{datavis.15}", "$description": "Series color: cyan. The same in both themes." }
+    },
+    "chart": {
+      "balance": {
+        "high": { "$value": "{datavis.03}", "$description": "A balance chart's money in, or a balance above its target." },
+        "low": { "$value": "{datavis.13}", "$description": "A balance chart's money out, or a balance below its target." },
+        "treasury": { "$value": "{gold.900}", "$description": "A balance chart's treasury, in Slash's gold." },
+        "inactive": { "$value": "{neutral.700}", "$description": "A balance chart's empty or future bars." }
+      }
+    }
   }
 }

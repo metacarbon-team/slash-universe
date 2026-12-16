@@ -9,6 +9,21 @@ export { Alert, alertStyles, type AlertActionProps, type AlertDismissProps, type
 export { Breadcrumbs, breadcrumbsStyles, type BreadcrumbsIconProps, type BreadcrumbsItemProps, type BreadcrumbsRootProps } from "./components/breadcrumbs";
 export { AppShell, appShellStyles, type AppShellPageProps, type AppShellRootProps } from "./components/app-shell";
 export { Button, ButtonIcon, buttonStyles, type ButtonIconProps, type ButtonProps } from "./components/button";
+export { Card, cardStyles, type CardRootProps } from "./components/card";
+export { CHART_COLOR_ORDER, Chart, chartStyles, type ChartColor, type ChartFormat, type ChartProps, type ChartSeries } from "./components/chart";
+export {
+  FlowShell,
+  flowShellStyles,
+  type FlowShellFooterProps,
+  type FlowShellHeaderProps,
+  type FlowShellMainProps,
+  type FlowShellSwitcherItemProps,
+  type FlowShellSwitcherProps,
+  type FlowShellTitleProps,
+} from "./components/flow-shell";
+export { Stepper, stepperStyles, type StepperRootProps, type StepperStepProps } from "./components/stepper";
+export { Form, formStyles, type FormActionsProps, type FormRootProps, type FormRowProps, type FormSectionProps } from "./components/form";
+export { UploadZone, uploadZoneStyles, type UploadZoneFileProps, type UploadZoneRootProps, type UploadZoneTitleProps } from "./components/upload-zone";
 export { ButtonGroup, buttonGroupStyles, type ButtonGroupProps } from "./components/button-group";
 export { Checkbox, checkboxStyles, type CheckboxBoxProps, type CheckboxControlProps, type CheckboxRootProps } from "./components/checkbox";
 export {
@@ -26,7 +41,7 @@ export { EmptyState, emptyStateStyles, type EmptyStateIconProps, type EmptyState
 export { IconButton,iconButtonStyles, type IconButtonProps } from "./components/icon-button";
 export { InputGroup, inputGroupStyles, type InputGroupProps } from "./components/input-group";
 export { Kbd, kbdStyles, type KbdProps } from "./components/kbd";
-export { fieldStyles, Input, inputButtonStyles, useInputRoot, type FieldSize, type InputButtonProps, type InputFieldProps, type InputRootProps, type ValidationState } from "./components/input";
+export { fieldStyles, Input, inputButtonStyles, useInputRoot, type FieldSize, type InputButtonProps, type InputFieldProps, type InputLabelProps, type InputRootProps, type ValidationState } from "./components/input";
 export {
   Menu,
   menuStyles,
@@ -50,7 +65,7 @@ export { Dialog, dialogStyles, type DialogPopupProps, type DialogRootProps } fro
 export { createToastManager, Toast, toastStyles, useToast, type ToastManager, type ToastOptions, type ToastManagerApi, type ToastProviderProps, type ToastColor } from "./components/toast";
 export { HoverCard, hoverCardStyles, type HoverCardPopupProps, type HoverCardRootProps, type HoverCardTriggerProps } from "./components/hover-card";
 export { Tooltip, tooltipStyles, type TooltipPopupProps, type TooltipProviderProps, type TooltipRootProps, type TooltipTriggerProps } from "./components/tooltip";
-export { Select, selectStyles, type SelectItemProps, type SelectOption, type SelectRootProps, type SelectTriggerProps } from "./components/select";
+export { Select, selectStyles, type SelectItemProps, type SelectOption, type SelectRootProps, type SelectTriggerProps, type SelectVariant } from "./components/select";
 export { Sidebar, sidebarStyles, type SidebarAccount, type SidebarAccountSwitcherProps, type SidebarGroupProps, type SidebarItemProps, type SidebarRootProps, type SidebarSectionProps } from "./components/sidebar";
 export { Table, tableStyles, type TableRootProps, type TableRowProps } from "./components/table";
 export { useSort, type TableCellProps, type TableHeaderCellProps, type TableSectionHeaderProps, type TableSort } from "./components/table";

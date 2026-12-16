@@ -51,6 +51,8 @@ export const fieldStyles = tv({
     ],
     label: "flex items-baseline gap-0.5 typography-caption-regular text-neutral-normal-default",
     required: "text-danger-normal-default",
+    // A label with an action at its right, like New vendor; the 24px button sets the row's height.
+    labelRow: "flex min-h-4 items-center justify-between gap-2 [&>button]:-my-1",
     caption: "typography-caption-regular text-neutral-normal-default",
     error: "flex items-center gap-1 typography-caption-regular text-danger-normal-default [&_svg]:size-icons-sm",
     success: "flex items-center gap-1 typography-caption-regular text-success-normal-default [&_svg]:size-icons-sm",
@@ -148,12 +150,19 @@ function Root({ id, validationState = "default", size = "lg", className, childre
   );
 }
 
-function Label({ required, className, children, htmlFor, id, ...props }: ComponentPropsWithoutRef<"label"> & { required?: boolean }) {
+export type InputLabelProps = ComponentPropsWithoutRef<"label"> & {
+  /** A red asterisk after the text. */
+  required?: boolean;
+  /** At the label's right, outside it: a small ghost Button that adds what the field picks from, like New vendor. */
+  action?: ReactNode;
+};
+
+function Label({ required, action, className, children, htmlFor, id, ...props }: InputLabelProps) {
   const ctx = useInputRoot();
   const s = fieldStyles();
   // The id names a control that isn't an input, like a date field's parts, through aria-labelledby.
-  return (
-    <label id={id ?? (ctx ? `${ctx.id}-label` : undefined)} htmlFor={htmlFor ?? ctx?.id} className={s.label({ className })} {...props}>
+  const label = (
+    <label id={id ?? (ctx ? `${ctx.id}-label` : undefined)} htmlFor={htmlFor ?? ctx?.id} className={s.label({ className: action == null ? className : undefined })} {...props}>
       {children}
       {required ? (
         <span aria-hidden className={s.required()}>
@@ -161,6 +170,14 @@ function Label({ required, className, children, htmlFor, id, ...props }: Compone
         </span>
       ) : null}
     </label>
+  );
+  if (action == null) return label;
+  // A button in a label would name the field; it sits beside it instead.
+  return (
+    <div className={s.labelRow({ className })}>
+      {label}
+      {action}
+    </div>
   );
 }
 

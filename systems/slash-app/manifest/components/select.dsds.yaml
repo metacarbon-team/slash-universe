@@ -17,7 +17,9 @@ entries:
         note: >-
           Follows Slash's select in its UI kit, built from scratch on Base UI. Drift: one value at a time (no
           multi-select, loading, empty, header or footer parts yet); the trigger looks like a text field, rather than
-          Slash's bordered surface trigger; the highlighted row uses the interactive hover wash.
+          Slash's bordered surface trigger; the highlighted row uses the interactive hover wash. The ghost variant
+          follows Slash's ghost dropdown, the currency picker beside a bill's total in its New bill flow: a small
+          ghost-neutral button with a caret that opens the list; its md and lg sizes are ours.
     sourceFiles:
       - platform: react
         file: ../../src/components/select.tsx
@@ -26,6 +28,16 @@ entries:
         code: import { Select } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: How the trigger looks, set on Select.Root.
+        values:
+          - id: default
+            description: A field, like Input's, as wide as its container. The default, in a form.
+          - id: ghost
+            description: No border, fill or shadow until hovered, then the hover wash; as wide as its value, with a down caret. For a picker inside a row or a line of text, like a total's currency.
       - kind: boolean
         traitType: variant
         id: icon
@@ -100,6 +112,10 @@ entries:
         for: all
         title: Spec tree
         items:
+          - label: Variant
+            items:
+              - { label: default }
+              - { label: ghost, example: ghost }
           - label: Options
             items:
               - { label: Icon, example: icons }
@@ -162,6 +178,11 @@ entries:
             tags: [accessibility]
           - level: should
             statement: Pick a sensible default when there is one, and use a placeholder only when there isn't.
+          - id: ghost-in-context
+            level: should
+            statement: Use the ghost variant for a picker that's part of a row or a sentence, like the currency beside a total. In a form's fields, use the default.
+          - level: should-not
+            statement: Use a ghost select without a value. With nothing picked, it reads as plain text.
       - kind: guidelines
         for: agent
         title: React
@@ -172,6 +193,10 @@ entries:
             statement: "Pass `items` (value and label) to Select.Root, so the trigger shows the label, and render each as `<Select.Item value=…>label</Select.Item>` in `<Select.Popup>`. A bare `<Select.Trigger />` shows the value and the caret."
           - level: should
             statement: "Put it in `<Input.Root>` with an `<Input.Label>`, so the label, size and state come from the field."
+          - level: should
+            refines:
+              - to: select#ghost-in-context
+            statement: "For a ghost select, write `<Select.Root variant=\"ghost\" size=\"sm\" items defaultValue>` outside an Input.Root, with `aria-label` on Select.Trigger, like `aria-label=\"Currency\"`."
     uses:
       - to: input
       - to: color.bg.interactive.neutral.normal.hover

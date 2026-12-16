@@ -17,7 +17,7 @@
 //   </Input.Root>
 
 import { Select as Base } from "@base-ui/react/select";
-import { CaretUpDown, Check } from "@phosphor-icons/react";
+import { CaretDown, CaretUpDown, Check } from "@phosphor-icons/react";
 import { createContext, forwardRef, useContext, useMemo, type ComponentProps, type ReactNode } from "react";
 import { floating, focusRing, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
@@ -46,11 +46,30 @@ export const selectStyles = tv({
       md: {},
       sm: { item: "rounded-xs py-1 pr-2 pl-2 typography-button-small" },
     },
+    // Ghost: no edge, fill or shadow until hovered, as wide as its value, like the currency beside a
+    // bill's total. Slash's ghost dropdown: a ghost-neutral button that opens a list.
+    variant: {
+      default: {},
+      ghost: {
+        trigger: [
+          "w-fit gap-1 text-neutral-prominent-default hover:bg-interactive-neutral-normal-hover data-[popup-open]:bg-interactive-neutral-normal-hover",
+          "hover:transition-none has-[:disabled]:text-neutral-normal-disabled",
+        ],
+        value: "flex-none",
+      },
+    },
   },
-  defaultVariants: { size: "lg" },
+  compoundVariants: [
+    // Slash's small ghost dropdown is a small button: 6px at the sides, button small.
+    { variant: "ghost", size: "sm", class: { trigger: "px-1.5 typography-button-small" } },
+    { variant: "ghost", size: "md", class: { trigger: "px-2 typography-button-medium" } },
+    { variant: "ghost", size: "lg", class: { trigger: "px-2.5 typography-button-medium" } },
+  ],
+  defaultVariants: { size: "lg", variant: "default" },
 });
 
-type SelectContextValue = { size?: FieldSize; validationState?: ValidationState; options: Map<string, ListOption> };
+export type SelectVariant = "default" | "ghost";
+type SelectContextValue = { size?: FieldSize; validationState?: ValidationState; variant?: SelectVariant; options: Map<string, ListOption> };
 const SelectContext = createContext<SelectContextValue>({ options: new Map() });
 
 /** An option: `{ value, label }`, and an icon and a detail, like an account's balance, if they help. */
@@ -60,14 +79,16 @@ export type SelectRootProps = ComponentProps<typeof Base.Root> & {
   /** The trigger's height, if it isn't in an Input.Root: lg 40px, md 32px, sm 24px. */
   size?: FieldSize;
   validationState?: ValidationState;
+  /** default: a field. ghost: no edge or fill until hovered, as wide as its value, for a picker inside text or a row, like a total's currency. */
+  variant?: SelectVariant;
 };
 
-function Root({ size, validationState, children, ...props }: SelectRootProps) {
+function Root({ size, validationState, variant, children, ...props }: SelectRootProps) {
   // Options with an icon or a detail: the trigger and each item show them.
   const items = props.items;
   const options = useMemo(() => new Map(Array.isArray(items) ? (items as ListOption[]).filter((o) => o.icon || o.detail).map((o) => [o.value, o]) : []), [items]);
   return (
-    <SelectContext.Provider value={{ size, validationState, options }}>
+    <SelectContext.Provider value={{ size, validationState, variant, options }}>
       <Base.Root {...props}>{children}</Base.Root>
     </SelectContext.Provider>
   );
@@ -90,13 +111,14 @@ const Trigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(function Trigg
   const inGroup = useInInputGroup();
   const size = ctx.size ?? field?.size ?? "lg";
   const validationState = ctx.validationState ?? field?.validationState ?? "default";
-  const f = fieldStyles({ size, validationState });
+  const variant = ctx.variant ?? "default";
+  const f = fieldStyles({ size, validationState, variant });
   return (
     <Base.Trigger
       ref={ref}
       id={id ?? (inGroup ? undefined : field?.id)}
       aria-invalid={validationState === "error" || undefined}
-      className={cn(f.frame(), selectStyles().trigger(), focusRing, className)}
+      className={cn(f.frame(), selectStyles({ size, variant }).trigger(), focusRing, className)}
       {...props}
     >
       <LeadIcon icon={iconLeft} className={f.icon()} />
@@ -131,8 +153,8 @@ function LeadIcon({ icon, className }: { icon?: OptionIconValue; className?: str
 
 /** The picked item's label, with its detail if it has one; or the placeholder: what to pick, like "Pick a card". */
 function Value({ placeholder, className }: { placeholder?: string; className?: string }) {
-  const { options } = useContext(SelectContext);
-  const s = selectStyles();
+  const { options, variant } = useContext(SelectContext);
+  const s = selectStyles({ variant });
   if (options.size === 0) return <Base.Value placeholder={placeholder} className={s.value({ className })} />;
   return (
     <Base.Value placeholder={placeholder} className={s.value({ className })}>
@@ -152,10 +174,12 @@ function Value({ placeholder, className }: { placeholder?: string; className?: s
 
 /** The caret at the end of the trigger. */
 function Icon({ className, children }: { className?: string; children?: ReactNode }) {
-  // An icon at the right edge: the trigger's right padding tightens around it, as on a field.
+  // An icon at the right edge: the trigger's right padding tightens around it, as on a field. A ghost
+  // trigger reads as a button that opens a list, so it takes a plain caret.
+  const { variant } = useContext(SelectContext);
   return (
     <Base.Icon data-slot="field-icon-right" className={selectStyles().icon({ className })}>
-      {children ?? <CaretUpDown aria-hidden />}
+      {children ?? (variant === "ghost" ? <CaretDown aria-hidden /> : <CaretUpDown aria-hidden />)}
     </Base.Icon>
   );
 }

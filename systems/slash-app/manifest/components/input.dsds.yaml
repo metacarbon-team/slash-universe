@@ -102,6 +102,11 @@ entries:
         description: Input.Label above the control, tied to it. Optional `required` adds a red star.
       - kind: boolean
         traitType: variant
+        id: labelAction
+        name: Label action
+        description: Input.Label's `action`, a small ghost button at the label's right, outside the label, like New vendor beside a vendor picker.
+      - kind: boolean
+        traitType: variant
         id: slots
         name: Left and right
         description: Input.Left and Input.Right inside the frame, for anything the props don't cover, like a stepper's buttons.
@@ -161,6 +166,7 @@ entries:
           - label: Parts
             items:
               - { label: Label }
+              - { label: Label action, example: label-action }
               - { label: Left and right }
               - { label: Caption }
               - { label: Read only }

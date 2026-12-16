@@ -84,6 +84,11 @@ feedback    Alert.Root (color neutral · info · success · warning · danger; l
             EntityIcon (type card · card-group · account; variant virtual black gold silver partner for
             cards; state active paused · active disabled · selected unselected; size sm md lg; aria-hidden
             beside the name)
+            Card.Root (variant default, on the white page · raised, on a gray panel; size md · sm) / Header / Title /
+            Description / Action / Body / Footer; one thing beside other content, never a card in a card
+            Chart (aria-label, data, index, series { key, label, color "01"–"15" · balance-high · balance-low ·
+            treasury · inactive }, type bar · line, stacked, format currency · number · percent, legend bottom · top ·
+            none, height): in a Card; colors are the datavis and chart-balance tokens, never hard-coded
 feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; label for screen readers, or
             aria-hidden beside text; in a button use Button's loading instead)
             ProgressBar.Root (value 0–100 or null; min max; color accent neutral info success warning danger;
@@ -93,13 +98,19 @@ feedback    Spinner (size sm md lg xl, the icon sizes; takes the text color; lab
             Table additions: HeaderCell sortKey + Root sort/onSortChange from useSort(rows, values);
             SelectHeaderCell / SelectCell (Checkbox.Control props, aria-label); ActionsCell of sm IconButtons;
             Cell icon/leftSlot + subtitle for a name; SectionHeader (title, description, actions) above Root
-form        Input.Root / Label / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
+form        Form.Root (onSubmit; never leaves the page) / Section (title, description, action, disabled) / Row
+            (columns 2 · 1 · 3 · 4, or className grid-cols-[…]) / Actions (align end · start · between); the
+            fields are Input.Roots, and errors stay on them
+            Input.Root / Label (required; action, a small ghost Button like New vendor) / Field / Left / Right / Caption / ErrorMessage / SuccessMessage
             Input.Field props: prefix, suffix, iconLeft, iconRight, button (right, last; an Input.Button),
             clearable, kbd. Left / Right only for what the props don't cover. Kbd for shortcuts (meta, shift…)
             InputGroup joins a picker (a Select with aria-label) to an Input.Field, like a currency
             (Root holds validationState default · error · success and size lg 40 · md 32 · sm 24)
             Select.Root (items, value) / Trigger / Value / Icon / Popup / Item / Group / GroupLabel /
-            Separator; put it in an Input.Root for its label
+            Separator; put it in an Input.Root for its label. variant="ghost" (on Root): borderless until hovered,
+            as wide as its value, for a picker in a row like a total's currency; size sm, aria-label on Trigger
+            UploadZone.Root (accept ".pdf,.jpg", multiple, disabled, onFilesChange(files)) / Title / Description,
+            or no children for the default text / File (name, size, uploading, error, onRemove) rows under it
             Textarea (rows 3, maxRows 8, maxLength shows a count); in an Input.Root in place of Input.Field, never
             a height in className
             Combobox.Root (items { value, label } or groups { label, items }; value; multiple, picks as Badges) /
@@ -134,6 +145,11 @@ navigation  Tabs.Root (size md 48 · sm 36 · content; indicator default · bold
             inside AppShell.Root the shell holds collapsed, so don't set it on Sidebar.Root
             AppShell.Root (sidebar, collapsed, defaultCollapsed) / Page (scroll page · inside): every full
             screen; PageHeader.Root first in the Page
+            FlowShell.Root / Header (start, end, onClose) / Title (icon) / Switcher (value) / SwitcherItem (value,
+            icon) / Body / Steps / Main (width narrow · wide) / Heading / Aside / Footer (align center · between) /
+            Note: a task that takes the screen, like send money, a new invoice or a bill; never inside AppShell
+            Stepper.Root (value, reached, onValueChange) / Step (value, icon): in FlowShell.Steps; you show the
+            current step's content from value
 overlay     Drawer.Root (placement right · left · bottom · full; open) / Trigger / Popup / XClose / Card /
             Header / Title / Description / Body / Footer / Close; a side panel for one record
             Dialog.Root (alert; open) / Trigger / Popup (size md 512 · sm 352 · lg 800; height auto · sm 480 · md 640 · lg 800; color default · danger) /

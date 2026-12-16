@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: upload-zone
+    name: Upload zone
+    description: A dashed box to drop files on, or click to pick them, like attaching an invoice to a bill. Picked files show under it as rows with their name, size and a remove button.
+    metadata:
+      status: { status: experimental }
+      since: 1.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows Slash's drop zone in the New bill menu and the bill flow's attachment panel ("Drag or click here to
+          upload", Slash's FileUpload.DropZone): a dashed neutral hairline over the subtle wash, 10px corners, 20px in,
+          the CloudArrowUp icon before the title, and the accepted types under it. Built from scratch on a hidden file
+          input inside a label, with no primitive. Drift: the gold dragging state, the keyboard focus ring and the
+          disabled state are ours; UploadZone.File is ours, where Slash shows a FilePreview we haven't seen; dropped
+          files of other types are left out quietly, with no message yet. The bill flow's large version, with the
+          illustration above, isn't here yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/upload-zone.tsx
+    imports:
+      - platform: react
+        code: import { UploadZone } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: multiple
+        name: Multiple
+        description: UploadZone.Root's `multiple` takes more than one file at a time.
+      - kind: boolean
+        traitType: variant
+        id: accept
+        name: Accepted types
+        description: UploadZone.Root's `accept`, like `.pdf,.jpg`. The picker shows only those, drops of other types are left out, and with no children the zone lists them.
+      - kind: boolean
+        traitType: variant
+        id: file
+        name: File
+        description: UploadZone.File, a picked file's row, with its type's icon, its name, its size and a remove button.
+      - kind: boolean
+        traitType: state
+        id: hover
+        name: Hover
+        description: A step darker wash and border.
+      - kind: boolean
+        traitType: state
+        id: dragging
+        name: Dragging
+        description: Files over the zone. A gold border and the accent wash.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The gold ring around the zone, when its hidden input has focus.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: The disabled wash, border and text. Takes no clicks or drops.
+      - kind: boolean
+        traitType: state
+        id: uploading
+        name: Uploading
+        description: UploadZone.File's `uploading`, a spinner and Uploading in place of the size.
+      - kind: boolean
+        traitType: state
+        id: error
+        name: File error
+        description: UploadZone.File's `error`, a danger border and the reason in danger in place of the size.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Options
+            items:
+              - { label: Multiple, example: default }
+              - { label: Accepted types, example: default }
+              - { label: File, example: files }
+          - label: States
+            items:
+              - { label: Hover, example: default }
+              - { label: Dragging, example: default }
+              - { label: Keyboard focus, example: default }
+              - { label: Disabled, example: disabled }
+              - { label: Uploading, example: files }
+          - label: Keyboard
+            items:
+              - { label: Tab to the zone, example: default }
+              - { label: Enter or Space opens the file picker, example: default }
+              - { label: Tab to a file's remove button, example: files }
+          - label: Errors
+            items:
+              - { label: File error, example: files }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "UploadZone.Root: a label over a hidden file input. A dashed neutral hairline, the subtle interactive wash, 10px corners, 20px in, its text centred 4px apart."
+          - term: title
+            definition: "UploadZone.Title: body medium, neutral prominent, after a 16px CloudArrowUp icon, 6px away."
+          - term: description
+            definition: "UploadZone.Description: caption regular, neutral normal. The accepted types, and a size limit if there is one."
+          - term: file
+            definition: "UploadZone.File: a row with the field's fill, a hairline, 8px corners and the small shadow; the type's icon, the name in body medium, the size in caption, and a 24px remove button."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: say-what-it-takes
+            level: must
+            statement: Say what the zone takes, like the file types and a size limit, in the description.
+          - level: should
+            statement: Show each picked file as a row under the zone, with a way to remove it, so people can check what they're sending.
+          - level: should
+            statement: Use the default title, Drag or click here to upload, unless the zone takes one specific thing, like Upload invoice.
+          - level: should-not
+            statement: Hide the zone once a file is picked when the form takes more than one. Keep it, with the files under it.
+          - level: must
+            statement: Show why a file failed on its row, like File is over 10 MB, and let people remove it.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: upload-zone#say-what-it-takes
+            statement: "Write `<UploadZone.Root accept=\".pdf,.jpg,.jpeg,.png\" multiple onFilesChange={(files) => …}>`. With no children it shows the default title and lists `accept`; to change the text, give it `<UploadZone.Title>` and `<UploadZone.Description>`."
+          - level: should
+            statement: "Keep the picked files in state, and render each under the zone as `<UploadZone.File name size onRemove />` in a `flex flex-col gap-2` column; set `uploading` while a mock upload runs, then clear it."
+          - level: should
+            statement: "Put it in an Input.Root with an Input.Label when it's one field of a form."
+    uses:
+      - to: spinner
+      - to: input
+      - to: color.bg.interactive.neutral.subtle.default
+      - to: color.bg.interactive.accent.normal.default
+      - to: typography.body.medium
+      - to: typography.caption.regular
+      - to: radius.lg

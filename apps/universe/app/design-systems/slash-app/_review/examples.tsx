@@ -20,6 +20,8 @@ type Canvas = {
   layout?: "row" | "fill";
   /** For things that open over the canvas, like a select's list or a drawer. */
   minHeight?: number;
+  /** Below 1, for a whole screen: drawn at 1/scale the canvas's width, then zoomed out to fit. */
+  scale?: number;
 };
 
 // ---- Examples ------------------------------------------------------------------------------
@@ -2910,7 +2912,503 @@ const APP_SHELL: Canvas[] = [
   },
 ];
 
+// ---- Card, Upload zone, Form, ghost Select -------------------------------------------------
+
+/** A gray panel, like a flow's side panel, for what sits on one. */
+const grayPanel = (...children: Tree[]) =>
+  h("div", { style: { background: "var(--background-color-surface-subtle)", padding: 16, borderRadius: 8, display: "flex", flexDirection: "column", gap: 12 } }, ...children);
+
+const SPEND_BY_METHOD = [
+  ["Wire", "$6,572,384.40"],
+  ["ACH", "$402,118.00"],
+  ["Card", "$140,359.53"],
+] as const;
+
+const card = (parts: { action?: boolean; description?: boolean; footer?: boolean } = {}, rootProps: Record<string, PropValue> = {}) =>
+  h(
+    "Card.Root",
+    Object.keys(rootProps).length ? rootProps : null,
+    h(
+      "Card.Header",
+      null,
+      h("Card.Title", null, "Total spend"),
+      parts.description === false ? null : h("Card.Description", null, "Card, ACH and wire payments in the last 30 days."),
+      parts.action === false ? null : h("Card.Action", null, h("Button", { variant: "ghost-neutral", size: "sm" }, "See all", h("Button.Icon", { icon: icon("CaretRight") }))),
+    ),
+    h("Card.Body", null, h("DescriptionList.Root", { align: "end" }, ...SPEND_BY_METHOD.map(([label, value]) => detail(label, value)))),
+    parts.footer ? h("Card.Footer", null, h("Button", { variant: "solid-neutral" }, h("Button.Icon", { icon: icon("DownloadSimple") }), "Export .CSV")) : null,
+  );
+
+const paymentSummary = () =>
+  h(
+    "Card.Root",
+    { variant: "raised", size: "sm" },
+    h("Card.Header", null, h("Card.Title", null, "Payment summary")),
+    h(
+      "Card.Body",
+      null,
+      h("DescriptionList.Root", { align: "end" }, detail("Recipient", "Figma"), detail("Method", "ACH"), detail("Arrives", "Dec 18, 2026"), detail("Amount", "$14,250.00")),
+    ),
+  );
+
+const CARD: Canvas[] = [
+  {
+    id: "default",
+    title: "On the page",
+    description: "White, with 10px corners: a title, a description, an action at the right, and the content.",
+    items: [{ width: 420, tree: card() }],
+  },
+  {
+    id: "raised",
+    title: "Raised, on a gray panel",
+    description: "The field's fill and a small shadow, at the small size, like the summary in a flow's side panel.",
+    items: [{ width: 340, tree: grayPanel(paymentSummary()) }],
+  },
+  {
+    id: "footer",
+    title: "With a footer",
+    description: "Buttons at the right under a rule. Tab to the action and the button.",
+    items: [{ width: 420, tree: card({ description: false, footer: true }) }],
+  },
+];
+
+const BILL_TYPES = ".pdf,.jpg,.jpeg,.png";
+
+const UPLOAD_ZONE: Canvas[] = [
+  {
+    id: "default",
+    title: "Drop zone",
+    description: "Drop files on it or click it; Tab to it and press Space. With no children it says what to do and lists the types it takes. Drag a file over it to see it turn gold.",
+    items: [
+      { caption: "default text", width: 360, tree: h("UploadZone.Root", { accept: BILL_TYPES, multiple: true, onFilesChange: noop() }) },
+      {
+        caption: "own text",
+        width: 360,
+        tree: h("UploadZone.Root", { accept: ".pdf", onFilesChange: noop() }, h("UploadZone.Title", null, "Upload invoice"), h("UploadZone.Description", null, "PDF, up to 10 MB")),
+      },
+    ],
+  },
+  {
+    id: "files",
+    title: "Picked files",
+    description: "Rows under the zone: the type's icon, the name and size, and a remove button. Uploading shows a spinner; a failed file says why.",
+    items: [
+      {
+        width: 360,
+        tree: h(
+          "div",
+          { style: { display: "flex", flexDirection: "column", gap: 8 } },
+          h("UploadZone.Root", { accept: BILL_TYPES, multiple: true, onFilesChange: noop() }),
+          h("UploadZone.File", { name: "figma-invoice-dec-2026.pdf", size: 182400, onRemove: noop() }),
+          h("UploadZone.File", { name: "receipt-wework.jpg", uploading: true, onRemove: noop() }),
+          h("UploadZone.File", { name: "aws-statement-november.pdf", error: "Over 10 MB", onRemove: noop() }),
+        ),
+      },
+    ],
+  },
+  {
+    id: "disabled",
+    title: "Disabled",
+    description: "Takes no clicks or drops, like a bill that's already paid.",
+    items: [{ width: 360, tree: h("UploadZone.Root", { accept: BILL_TYPES, disabled: true }) }],
+  },
+];
+
+const OWNERS = [
+  { value: "victor", label: "Victor Cardenas" },
+  { value: "maya", label: "Maya Chen" },
+];
+const BILL_VENDORS = [
+  { value: "figma", label: "Figma" },
+  { value: "wework", label: "WeWork" },
+  { value: "aws", label: "AWS" },
+];
+const pick = (label: string, items: { value: string; label: string }[], rootProps: Record<string, PropValue> = {}, labelProps: Record<string, PropValue> = {}, placeholder?: string) =>
+  h(
+    "Input.Root",
+    null,
+    h("Input.Label", Object.keys(labelProps).length ? labelProps : null, label),
+    h("Select.Root", { items, ...rootProps }, h("Select.Trigger", null, h("Select.Value", placeholder ? { placeholder } : null), h("Select.Icon")), h("Select.Popup", null, ...items.map((o) => h("Select.Item", { value: o.value }, o.label)))),
+  );
+const textField = (label: string, fieldProps: Record<string, PropValue> = {}, labelProps: Record<string, PropValue> = {}, extra: Tree[] = [], rootProps: Record<string, PropValue> = {}) =>
+  h("Input.Root", Object.keys(rootProps).length ? rootProps : null, h("Input.Label", Object.keys(labelProps).length ? labelProps : null, label), h("Input.Field", fieldProps), ...extra);
+const newVendor = () => h("Button", { variant: "ghost-neutral", size: "sm", onClick: noop() }, "New vendor");
+
+const billForm = (parts: { actions?: boolean; error?: boolean } = {}) =>
+  h(
+    "Form.Root",
+    { onSubmit: noop() },
+    h(
+      "Form.Section",
+      { title: "Bill details", action: h("Badge", null, "Draft") },
+      h("Form.Row", null, pick("Owner", OWNERS, { defaultValue: "victor" }, { required: true }), textField("Invoice number", { placeholder: "e.g. INV-2026-0100" })),
+      pick("Vendor", BILL_VENDORS, {}, { required: true, action: newVendor() }, "Select vendor"),
+      parts.error
+        ? textField("Amount", { prefix: "$", placeholder: "0.00", inputMode: "decimal" }, { required: true }, [h("Input.ErrorMessage", null, "Enter the bill's amount.")], { validationState: "error" })
+        : textField("Amount", { prefix: "$", placeholder: "0.00", inputMode: "decimal" }, { required: true }),
+    ),
+    parts.actions === false
+      ? null
+      : h("Form.Actions", null, h("Button", { variant: "solid-neutral" }, "Save draft"), h("Button", { variant: "solid-cta", type: "submit" }, "Continue")),
+  );
+
+const FORM: Canvas[] = [
+  {
+    id: "default",
+    title: "A bill's details",
+    description: "A section with a Draft badge, two fields to a row, a New vendor action at a label, an error on its field, and the buttons at the end. Tab through the fields.",
+    minHeight: 420,
+    items: [{ width: 480, tree: billForm({ error: true }) }],
+  },
+  {
+    id: "sections",
+    title: "Sections",
+    description: "Two titled sections, the second disabled; the actions spread out, with a note on the left.",
+    items: [
+      {
+        width: 480,
+        tree: h(
+          "Form.Root",
+          { onSubmit: noop() },
+          h("Form.Section", { title: "Recipient", description: "Who gets the money." }, textField("Name", { defaultValue: "Northwind Office Supply" }), textField("Email", { type: "email", defaultValue: "billing@northwind.com" })),
+          h("Form.Section", { title: "Bank details", description: "Filled in from the recipient's last payment.", disabled: true }, h("Form.Row", null, textField("Routing number", { defaultValue: "021000021" }), textField("Account number", { defaultValue: "••••4821" }))),
+          h("Form.Actions", { align: "between" }, h("span", { className: "typography-caption-regular text-neutral-normal-default" }, "Bills are saved as a draft"), h("Button", { variant: "solid-cta", type: "submit" }, "Confirm")),
+        ),
+      },
+    ],
+  },
+  {
+    id: "columns",
+    title: "Columns",
+    description: "One field a row is the default; three short ones can share a row, like an address's city, state and ZIP code.",
+    items: [
+      {
+        width: 480,
+        tree: h(
+          "Form.Root",
+          null,
+          h("Form.Row", { columns: 1 }, textField("Street", { defaultValue: "1200 Harbor Blvd, Suite 400" })),
+          h("Form.Row", { columns: 3 }, textField("City", { defaultValue: "Oakland" }), textField("State", { defaultValue: "CA" }), textField("ZIP code", { defaultValue: "94607" })),
+        ),
+      },
+    ],
+  },
+];
+
+const INPUT_LABEL_ACTION: Canvas = {
+  id: "label-action",
+  title: "Label action",
+  description: "A small ghost button at the label's right, outside the label, for adding what the field picks from.",
+  minHeight: 200,
+  items: [{ width: 320, tree: pick("Vendor", BILL_VENDORS, {}, { required: true, action: newVendor() }, "Select vendor") }],
+};
+
+const ghostCurrency = (size?: string) =>
+  h(
+    "Select.Root",
+    { items: CURRENCIES, defaultValue: "usd", variant: "ghost", ...(size ? { size } : {}) },
+    h("Select.Trigger", { "aria-label": "Currency" }),
+    h("Select.Popup", null, ...CURRENCIES.map((o) => h("Select.Item", { value: o.value }, o.label))),
+  );
+
+const SELECT_GHOST: Canvas = {
+  id: "ghost",
+  title: "Ghost",
+  description: "No border or fill until hovered, as wide as its value, with a down caret: a picker inside a row, like the currency beside a bill's total.",
+  minHeight: 220,
+  items: [
+    {
+      caption: "in a total",
+      width: 320,
+      tree: h(
+        "div",
+        { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
+        h("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, h("span", { className: "typography-body-medium text-neutral-prominent-default" }, "Total"), ghostCurrency("sm")),
+        h("span", { className: "typography-body-medium text-neutral-prominent-default" }, "$14,250.00"),
+      ),
+    },
+    { caption: "sm", tree: ghostCurrency("sm") },
+    { caption: "md", tree: ghostCurrency("md") },
+    { caption: "lg", tree: ghostCurrency() },
+  ],
+};
+
+// ---- Stepper, Flow shell -------------------------------------------------------------------
+
+const SEND_STEPS = [
+  ["recipient", "Recipient", "IdentificationCard"],
+  ["details", "Payment details", "ListDashes"],
+  ["info", "Additional information", "BookmarkSimple"],
+  ["review", "Review", "Article"],
+] as const;
+
+const sendSteps = (value: string, reached?: string) =>
+  h(
+    "Stepper.Root",
+    { value, ...(reached ? { reached } : {}), onValueChange: noop(), "aria-label": "Send money steps" },
+    ...SEND_STEPS.map(([v, label, name]) => h("Stepper.Step", { value: v, icon: icon(name) }, label)),
+  );
+
+const STEPPER: Canvas[] = [
+  {
+    id: "default",
+    title: "First step",
+    description: "Recipient is current, with the line at its left; the steps after it wait until you get there.",
+    items: [{ tree: sendSteps("recipient") }],
+  },
+  {
+    id: "progress",
+    title: "Going back",
+    description: "On Payment details after reaching Review: every step up to Review can be picked. Hover one, or Tab in and use the arrows.",
+    items: [{ tree: sendSteps("details", "review") }],
+  },
+];
+
+const RECIPIENTS = [
+  ["Figma", "ACH ••4821"],
+  ["WeWork", "Wire ••0193"],
+  ["Northwind Office Supply", "ACH ••7730"],
+] as const;
+
+const sendMoney = () =>
+  h(
+    "FlowShell.Root",
+    { style: { height: 720 } },
+    h(
+      "FlowShell.Header",
+      { onClose: noop() },
+      h(
+        "FlowShell.Switcher",
+        { "aria-label": "Move money", value: "send", onValueChange: noop() },
+        h("FlowShell.SwitcherItem", { value: "send", icon: icon("PaperPlaneTilt") }, "Send money"),
+        h("FlowShell.SwitcherItem", { value: "add", icon: icon("PlusCircle") }, "Add funds"),
+        h("FlowShell.SwitcherItem", { value: "transfer", icon: icon("ArrowsLeftRight") }, "Internal transfer"),
+      ),
+    ),
+    h(
+      "FlowShell.Body",
+      null,
+      h("FlowShell.Steps", null, sendSteps("details")),
+      h(
+        "FlowShell.Main",
+        null,
+        h("FlowShell.Heading", null, "Payment details"),
+        h(
+          "Form.Root",
+          null,
+          pick("Recipient", RECIPIENTS.map(([label]) => ({ value: label.toLowerCase(), label })), { defaultValue: "figma" }),
+          h("Form.Row", null, textField("Amount", { prefix: "$", defaultValue: "14,250.00", inputMode: "decimal" }), pick("Method", [{ value: "ach", label: "ACH" }, { value: "wire", label: "Wire" }], { defaultValue: "ach" })),
+          textField("Memo", { placeholder: "e.g. Invoice INV-2026-0100" }),
+        ),
+      ),
+      h("FlowShell.Aside", null, paymentSummary()),
+    ),
+    h("FlowShell.Footer", null, h("Button", { variant: "ghost-neutral" }, "Cancel payment"), h("Button", { variant: "solid-cta" }, "Continue")),
+  );
+
+const newInvoice = () =>
+  h(
+    "FlowShell.Root",
+    { style: { height: 640 } },
+    h("FlowShell.Header", {
+      onClose: noop(),
+      start: h("FlowShell.Title", { icon: icon("Receipt") }, "New invoice"),
+      end: h("Button", { variant: "ghost-neutral", size: "sm" }, h("Button.Icon", { icon: icon("PaintBrush") }), "Branding settings"),
+    }),
+    h(
+      "FlowShell.Body",
+      null,
+      h(
+        "FlowShell.Steps",
+        null,
+        h(
+          "Stepper.Root",
+          { value: "customer", onValueChange: noop(), "aria-label": "Invoice steps" },
+          h("Stepper.Step", { value: "customer", icon: icon("User") }, "Customer"),
+          h("Stepper.Step", { value: "items", icon: icon("ListDashes") }, "Line items"),
+          h("Stepper.Step", { value: "review", icon: icon("Article") }, "Review"),
+        ),
+      ),
+      h(
+        "FlowShell.Main",
+        null,
+        h("FlowShell.Heading", null, "Customer"),
+        h("Form.Root", null, textField("Name", { defaultValue: "Acme Robotics" }), textField("Email", { type: "email", defaultValue: "ap@acmerobotics.com" })),
+      ),
+      h(
+        "FlowShell.Aside",
+        null,
+        h(
+          "SegmentedControl.Root",
+          { "aria-label": "Preview", defaultValue: "pdf", size: "sm" },
+          h("SegmentedControl.Item", { value: "pdf" }, "PDF"),
+          h("SegmentedControl.Item", { value: "page" }, "User page"),
+          h("SegmentedControl.Item", { value: "email" }, "Email"),
+        ),
+        h(
+          "Card.Root",
+          { variant: "raised" },
+          h("Card.Header", null, h("Card.Title", null, "Invoice INV-2026-0101"), h("Card.Description", null, "Due Jan 15, 2027")),
+          h("Card.Body", null, h("DescriptionList.Root", { align: "end" }, detail("Bill to", "Acme Robotics"), detail("Amount due", "$8,400.00"))),
+        ),
+      ),
+    ),
+    h("FlowShell.Footer", null, h("Button", { variant: "solid-neutral" }, "Back"), h("Button", { variant: "solid-cta" }, "Continue")),
+  );
+
+const newBill = () =>
+  h(
+    "FlowShell.Root",
+    { style: { height: 640 } },
+    h("FlowShell.Header", { onClose: noop(), start: breadcrumbs({}, ["Bills", "New bill"]) }),
+    h(
+      "FlowShell.Body",
+      null,
+      h("FlowShell.Main", { width: "wide" }, billForm({ actions: false })),
+      h(
+        "FlowShell.Aside",
+        null,
+        h("SegmentedControl.Root", { "aria-label": "Attachment", defaultValue: "invoice", size: "sm" }, h("SegmentedControl.Item", { value: "invoice" }, "Invoice"), h("SegmentedControl.Item", { value: "other" }, "Other files")),
+        h("UploadZone.Root", { accept: BILL_TYPES, multiple: true, onFilesChange: noop() }),
+      ),
+    ),
+    h(
+      "FlowShell.Footer",
+      { align: "between" },
+      h("FlowShell.Note", null, "Bills are saved as a draft"),
+      h("div", { style: { display: "flex", gap: 8 } }, h("Button", { variant: "solid-neutral" }, "Save draft"), h("Button", { variant: "solid-cta" }, "Confirm")),
+    ),
+  );
+
+const FLOW_SHELL: Canvas[] = [
+  {
+    id: "send-money",
+    title: "Send money",
+    description: "A switcher between the ways to move money, the steps at the left, the form in the middle, the summary in the gray side panel, and the actions centred.",
+    layout: "fill",
+    scale: 0.5,
+    items: [{ tree: sendMoney() }],
+  },
+  {
+    id: "new-invoice",
+    title: "New invoice",
+    description: "A title in place of the switcher, Branding settings beside the close button, and a preview in the side panel. Back and Continue in the footer.",
+    layout: "fill",
+    scale: 0.5,
+    items: [{ tree: newInvoice() }],
+  },
+  {
+    id: "new-bill",
+    title: "New bill",
+    description: "Breadcrumbs for a title, no steps, a wide form beside the attachment, and a note at the footer's left.",
+    layout: "fill",
+    scale: 0.5,
+    items: [{ tree: newBill() }],
+  },
+  {
+    id: "narrow",
+    title: "Narrow",
+    description: "By the sheet's own width: under 1024px the side panel hides, as here, and under 768px the steps do too, leaving the form.",
+    layout: "fill",
+    minHeight: 740,
+    items: [{ tree: sendMoney() }],
+  },
+];
+
+// ---- Chart ---------------------------------------------------------------------------------
+
+const MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const SPEND_BY_MONTH = MONTHS.map((month, i) => ({
+  month,
+  card: [128400, 141200, 136900, 152300, 160800, 171500][i],
+  ach: [82100, 79400, 91800, 88600, 97200, 104300][i],
+  wire: [45000, 62500, 38000, 71000, 54000, 66500][i],
+}));
+const SPEND_SERIES = [
+  { key: "card", label: "Card" },
+  { key: "ach", label: "ACH" },
+  { key: "wire", label: "Wire" },
+];
+const BALANCE = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((month, i) => ({
+  month,
+  operating: [1.42, 1.51, 1.38, 1.62, 1.71, 1.66, 1.84][i] * 1e6,
+  treasury: [2.1, 2.14, 2.2, 2.25, 2.31, 2.38, 2.44][i] * 1e6,
+}));
+
+const CHART: Canvas[] = [
+  {
+    id: "default",
+    title: "Stacked bars",
+    description: "Spend by month, by method: one bar a month made of its parts. Hover a month, or Tab in and use the arrows, to read it with its total.",
+    layout: "fill",
+    minHeight: 340,
+    items: [{ tree: h("Chart", { "aria-label": "Spend by month, by method", data: SPEND_BY_MONTH, index: "month", series: SPEND_SERIES }) }],
+  },
+  {
+    id: "grouped",
+    title: "Side by side",
+    description: "The same months with the methods next to each other, to compare them.",
+    layout: "fill",
+    minHeight: 340,
+    items: [{ tree: h("Chart", { "aria-label": "Spend by month, by method", data: SPEND_BY_MONTH, index: "month", series: SPEND_SERIES, stacked: false }) }],
+  },
+  {
+    id: "line",
+    title: "Lines",
+    description: "Balances over time, in fixed colors: the operating account in data vis 06 and the treasury in its gold.",
+    layout: "fill",
+    minHeight: 340,
+    items: [
+      {
+        tree: h("Chart", {
+          "aria-label": "Balances by month",
+          type: "line",
+          data: BALANCE,
+          index: "month",
+          series: [
+            { key: "operating", label: "Operating", color: "06" },
+            { key: "treasury", label: "Treasury", color: "treasury" },
+          ],
+        }),
+      },
+    ],
+  },
+  {
+    id: "in-a-card",
+    title: "In a card",
+    description: "Like Analytics: the total and the period in the card's header, a period picker as its action, the legend on top.",
+    minHeight: 420,
+    items: [
+      {
+        width: 640,
+        tree: h(
+          "Card.Root",
+          null,
+          h(
+            "Card.Header",
+            null,
+            h("Card.Description", null, "Total spend"),
+            h("Card.Title", null, "$1,817,900.00"),
+            h(
+              "Card.Action",
+              null,
+              h("SegmentedControl.Root", { "aria-label": "Period", defaultValue: "6m", size: "sm" }, h("SegmentedControl.Item", { value: "30d" }, "30D"), h("SegmentedControl.Item", { value: "6m" }, "6M"), h("SegmentedControl.Item", { value: "1y" }, "1Y")),
+            ),
+          ),
+          h("Card.Body", null, h("Chart", { "aria-label": "Spend by month, by method", data: SPEND_BY_MONTH, index: "month", series: SPEND_SERIES, legend: "top", height: 200 })),
+        ),
+      },
+    ],
+  },
+];
+
 const EXAMPLES: Record<string, Canvas[]> = {
+  chart: CHART,
+  stepper: STEPPER,
+  "flow-shell": FLOW_SHELL,
+  card: CARD,
+  "upload-zone": UPLOAD_ZONE,
+  form: FORM,
   button: BUTTON,
   checkbox: CHECKBOX,
   "icon-button": ICON_BUTTON,
@@ -2920,8 +3418,8 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "input-group": INPUT_GROUP,
   "payment-card": PAYMENT_CARD,
   "crypto-icon": CRYPTO_ICON,
-  input: INPUT,
-  select: [...SELECT, SELECT_PREFIX, SELECT_ICONS],
+  input: [...INPUT, INPUT_LABEL_ACTION],
+  select: [...SELECT, SELECT_PREFIX, SELECT_ICONS, SELECT_GHOST],
   tabs: TABS,
   table: TABLE,
   switch: SWITCH,
@@ -2967,7 +3465,14 @@ export function SlashExamples({ id, version }: { id: string; version: string }) 
     <div className="flex flex-col gap-6">
       {canvases.map((c) => (
         <Playground key={c.id} id={`example-${c.id}`} title={c.title} description={c.description} code={itemsJsx(c.items)}>
-          <SystemFrame system={SYSTEM} version={version} title={`${c.title}, in Slash app ${version}`} items={c.items} layout={c.layout} minHeight={c.minHeight} />
+          {c.scale ? (
+            // Drawn at 1/scale the canvas's width, then zoomed out, so a whole screen fits; zoom, unlike a transform, shrinks its height too.
+            <div style={{ width: `${100 / c.scale}%`, zoom: c.scale }}>
+              <SystemFrame system={SYSTEM} version={version} title={`${c.title}, in Slash app ${version}`} items={c.items} layout={c.layout} minHeight={c.minHeight} />
+            </div>
+          ) : (
+            <SystemFrame system={SYSTEM} version={version} title={`${c.title}, in Slash app ${version}`} items={c.items} layout={c.layout} minHeight={c.minHeight} />
+          )}
         </Playground>
       ))}
     </div>
@@ -3034,6 +3539,8 @@ const PREVIEW_OVERRIDES: Record<string, Preview> = {
   aggregations: { items: one(aggregations()), scale: 0.9 },
   sidebar: { items: one(sidebarFrame()), scale: 0.4 },
   "app-shell": { items: APP_SHELL[0].items, layout: "fill", minHeight: 720, scale: 0.26 },
+  "flow-shell": { items: FLOW_SHELL[0].items, layout: "fill", scale: 0.26 },
+  chart: { items: CHART[0].items, layout: "fill", minHeight: 340, scale: 0.5 },
   "description-list": { items: one(transactionDetails({ align: "end", dividers: true }), 300), scale: 0.6 },
   "empty-state": { items: one(emptyState({ description: false })), scale: 0.8 },
   collapsible: { items: one(collapsible({ defaultOpen: true }), 280), scale: 0.8 },

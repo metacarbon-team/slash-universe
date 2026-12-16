@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: flow-shell
+    name: Flow shell
+    description: The full-window frame of a task you finish in steps or in one long form, like send money, a new invoice or a new bill. A header with a title or a switcher and a close button, the steps at the left, the form in the middle, a gray side panel for a summary or a preview, and a footer with the actions.
+    metadata:
+      status: { status: experimental }
+      since: 1.1.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows three of Slash's flows. Send money: a switcher of outlined buttons in the middle of a 64px header
+          (the current one gold), a close button at the right, the steps in a column 16px from the left, the form in a
+          centred column, a gray side panel under a rule with Payment details and Bill, and Cancel and the CTA centred
+          in a footer 12px in. New invoice: a title with its icon at the left and Branding settings beside the close
+          button, Back and Continue in the footer. New bill: Breadcrumbs for a title, no steps, a two-column form, and
+          a footer with Bills are saved as a draft at the left and the actions at the right. Built from scratch, with
+          no primitive. Drift: it's one component with parts, where Slash builds each flow by hand; the sheet with 12px
+          top corners 8px in from the window follows Slash's full-page Panel; the 560px form column is ours (Slash's
+          sizes it by flex); the steps show from 768px and the side panel from 1024px of the sheet's own width, where
+          Slash uses the window's (768 and 1280), so it fits a frame or a drawer too. It doesn't
+          open over a page by itself: for that, put it in a Drawer with placement full.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/flow-shell.tsx
+    imports:
+      - platform: react
+        code: import { FlowShell } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: switcher
+        name: Switcher
+        description: FlowShell.Switcher in the header's middle, buttons between flows of one kind, like Send money, Add funds and Internal transfer. The current one is gold.
+      - kind: boolean
+        traitType: variant
+        id: title
+        name: Title
+        description: FlowShell.Title, or Breadcrumbs, in the header's `start`, like New invoice.
+      - kind: boolean
+        traitType: variant
+        id: steps
+        name: Steps
+        description: FlowShell.Steps, a column for a Stepper at the left.
+      - kind: boolean
+        traitType: variant
+        id: aside
+        name: Side panel
+        description: FlowShell.Aside, the gray panel at the right, for a summary or a preview.
+      - kind: enum
+        traitType: variant
+        id: width
+        name: Form width
+        description: FlowShell.Main's `width`.
+        values:
+          - id: narrow
+            description: The default. A centred column up to 560px, beside the steps.
+          - id: wide
+            description: Fills the space beside the side panel, 24px in, for a long form with no steps, like a bill's.
+      - kind: enum
+        traitType: variant
+        id: align
+        name: Footer align
+        description: FlowShell.Footer's `align`.
+        values:
+          - id: center
+            description: The default. The actions centred, the main one last, like send money's.
+          - id: between
+            description: A FlowShell.Note at the left and the actions at the right, like a bill's.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Header
+            items:
+              - { label: Switcher, example: send-money }
+              - { label: Title, example: new-invoice }
+          - label: Body
+            items:
+              - { label: Steps, example: send-money }
+              - { label: Side panel, example: send-money }
+              - { label: Narrow, example: narrow }
+          - label: Form width
+            items:
+              - { label: narrow, example: send-money }
+              - { label: wide, example: new-bill }
+          - label: Footer align
+            items:
+              - { label: center, example: send-money }
+              - { label: between, example: new-bill }
+          - label: Keyboard
+            items:
+              - { label: "Tab goes header, steps, form, side panel, footer", example: send-money }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "FlowShell.Root: the subtle surface, as tall as the window, and the white sheet on it, 8px in from the top and sides, with 12px top corners and a hairline."
+          - term: header
+            definition: "FlowShell.Header: 64px, 16px in, under a rule. `start` at the left, the switcher centred, `end` and the close button at the right."
+          - term: title
+            definition: "FlowShell.Title: body medium, neutral prominent, after its icon in a 24px box."
+          - term: switcher
+            definition: "FlowShell.Switcher: medium solid-neutral Buttons 8px apart; the current one selected, gold."
+          - term: steps
+            definition: "FlowShell.Steps: the Stepper's column, 16px from the left, 20px from the top. Hidden when the sheet is under 768px."
+          - term: main
+            definition: "FlowShell.Main: the form, its own scroll, 20px from the top, in a centred column up to 560px, 16px in."
+          - term: heading
+            definition: "FlowShell.Heading: the step's title in h2 medium."
+          - term: aside
+            definition: "FlowShell.Aside: the subtle surface with a rule at its left, its own scroll, 16px in. Hidden when the sheet is under 1024px."
+          - term: footer
+            definition: "FlowShell.Footer: actions 16px apart, 12px in, under a rule."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-task
+            level: should
+            statement: Use a flow shell for a task that takes over the screen until it's done or cancelled, like sending money or creating an invoice. For a quick edit, use a Drawer or a Dialog.
+          - level: should
+            statement: Use the switcher only between flows of one kind that share a shape, like the three ways to move money.
+          - level: should
+            statement: Put a summary or a live preview of what the flow makes in the side panel, like the payment's details or the invoice's PDF.
+          - level: must
+            statement: Give every flow a way out, with the close button and a Cancel or Back action in the footer.
+          - level: should
+            statement: Name the footer's main action for the next step, like Select recipient or Continue, and Send payment on the last one.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: flow-shell#one-task
+            statement: "Write `<FlowShell.Root>` as the screen's top element, never inside AppShell: `<FlowShell.Header onClose start end>`, then `<FlowShell.Body>` with `<FlowShell.Steps>`, `<FlowShell.Main>` (a `<FlowShell.Heading>` first) and `<FlowShell.Aside>`, then `<FlowShell.Footer>`."
+          - level: should
+            statement: "Put a `<Card.Root variant=\"raised\" size=\"sm\">` in the side panel, and a SegmentedControl above it to switch what it shows, like Payment details and Bill."
+          - level: should
+            statement: "For a bill's form with no steps, leave out FlowShell.Steps, give Main `width=\"wide\"`, and give the footer `align=\"between\"` with a `<FlowShell.Note>` first."
+          - level: should
+            statement: "To open it over a page, like a new bill over the bills list, put it in `<Drawer.Root>` with `placement=\"full\"`, in place of Drawer.Card."
+    uses:
+      - to: stepper
+      - to: card
+      - to: form
+      - to: button
+      - to: icon-button
+      - to: breadcrumbs
+      - to: segmented-control
+      - to: drawer
+      - to: color.bg.surface.subtle
+      - to: typography.h2.medium
+      - to: radius.xl

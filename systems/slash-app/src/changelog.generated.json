@@ -1,7 +1,69 @@
 {
   "system": "@slash-universe/slash-app",
   "version": "1.0.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "1.1.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Flow shell"
+        ],
+        "text": "new, the full-window frame of send money, a new invoice or a bill: header with a switcher or title, steps, form, side panel and footer."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Select",
+          "Input"
+        ],
+        "text": "Select takes a ghost variant, a borderless picker as wide as its value; Input.Label takes an action at its right."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Form"
+        ],
+        "text": "new, sections, rows of fields side by side, and actions, for a form's layout."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Chart"
+        ],
+        "text": "new, bars or lines in the data-vis colors, with a readout on hover and by keyboard."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Card"
+        ],
+        "text": "new, a bordered box with a header, body and footer, default on the page or raised on a gray panel."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Stepper"
+        ],
+        "text": "new, the steps of a flow in a column, on Base UI's vertical tabs; steps open once reached."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Upload zone"
+        ],
+        "text": "new, a dashed box to drop or pick files, with rows for picked files."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Colors"
+        ],
+        "text": "data vis 01 to 15 and the balance chart colors, Slash's chart palette."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "1.0.0",

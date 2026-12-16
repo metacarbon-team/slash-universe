@@ -185,6 +185,21 @@
   --palette-alpha-white-dark-80: #ffffffcc;
   --palette-alpha-white-dark-2-5: #ffffff06;
   --palette-alpha-white-dark-7-5: #ffffff13;
+  --palette-datavis-10: #8780de;
+  --palette-datavis-11: #ff835a;
+  --palette-datavis-12: #77ed96;
+  --palette-datavis-13: #f97a7a;
+  --palette-datavis-14: #f9d77a;
+  --palette-datavis-15: #43deef;
+  --palette-datavis-01: #aeed77;
+  --palette-datavis-02: #c1d063;
+  --palette-datavis-03: #a1ca6d;
+  --palette-datavis-04: #80ca7e;
+  --palette-datavis-05: #43c7b9;
+  --palette-datavis-06: #6cb4e7;
+  --palette-datavis-07: #b093f0;
+  --palette-datavis-08: #df73b2;
+  --palette-datavis-09: #b375d7;
 }
 
 @theme static {
@@ -628,6 +643,25 @@
   --border-color-button-destructive-active: var(--palette-red-1100);
   --border-color-button-destructive-disabled: var(--palette-red-800);
   --color-focus: var(--palette-gold-1000);
+  --color-datavis-10: var(--palette-datavis-10);
+  --color-datavis-11: var(--palette-datavis-11);
+  --color-datavis-12: var(--palette-datavis-12);
+  --color-datavis-13: var(--palette-datavis-13);
+  --color-datavis-14: var(--palette-datavis-14);
+  --color-datavis-15: var(--palette-datavis-15);
+  --color-datavis-01: var(--palette-datavis-01);
+  --color-datavis-02: var(--palette-datavis-02);
+  --color-datavis-03: var(--palette-datavis-03);
+  --color-datavis-04: var(--palette-datavis-04);
+  --color-datavis-05: var(--palette-datavis-05);
+  --color-datavis-06: var(--palette-datavis-06);
+  --color-datavis-07: var(--palette-datavis-07);
+  --color-datavis-08: var(--palette-datavis-08);
+  --color-datavis-09: var(--palette-datavis-09);
+  --color-chart-balance-high: var(--palette-datavis-03);
+  --color-chart-balance-low: var(--palette-datavis-13);
+  --color-chart-balance-treasury: var(--palette-gold-900);
+  --color-chart-balance-inactive: var(--palette-neutral-700);
   --duration-fast: 100ms;
   --default-transition-duration: 100ms;
   --duration-base: 200ms;
@@ -1269,6 +1303,21 @@
     --palette-alpha-white-dark-80: oklch(1 0 263.28 / 0.8);
     --palette-alpha-white-dark-2-5: oklch(1 0 263.28 / 0.025);
     --palette-alpha-white-dark-7-5: oklch(1 0 263.28 / 0.075);
+    --palette-datavis-10: oklch(0.647 0.138 285.25);
+    --palette-datavis-11: oklch(0.7424 0.161 38.82);
+    --palette-datavis-12: oklch(0.8558 0.162 150.32);
+    --palette-datavis-13: oklch(0.7265 0.156 21.66);
+    --palette-datavis-14: oklch(0.8888 0.119 89.83);
+    --palette-datavis-15: oklch(0.8287 0.127 205.91);
+    --palette-datavis-01: oklch(0.8781 0.163 132.12);
+    --palette-datavis-02: oklch(0.8237 0.135 115.97);
+    --palette-datavis-03: oklch(0.7885 0.129 128.57);
+    --palette-datavis-04: oklch(0.7715 0.129 143.65);
+    --palette-datavis-05: oklch(0.7552 0.115 185.03);
+    --palette-datavis-06: oklch(0.7427 0.104 240.95);
+    --palette-datavis-07: oklch(0.7258 0.135 297.28);
+    --palette-datavis-08: oklch(0.6978 0.153 345.74);
+    --palette-datavis-09: oklch(0.6652 0.153 312.01);
   }
 }
 
@@ -1702,6 +1751,25 @@
   --border-color-button-destructive-active: #571012;
   --border-color-button-destructive-disabled: var(--palette-red-dark-1000);
   --color-focus: var(--palette-gold-1000);
+  --color-datavis-10: var(--palette-datavis-10);
+  --color-datavis-11: var(--palette-datavis-11);
+  --color-datavis-12: var(--palette-datavis-12);
+  --color-datavis-13: var(--palette-datavis-13);
+  --color-datavis-14: var(--palette-datavis-14);
+  --color-datavis-15: var(--palette-datavis-15);
+  --color-datavis-01: var(--palette-datavis-01);
+  --color-datavis-02: var(--palette-datavis-02);
+  --color-datavis-03: var(--palette-datavis-03);
+  --color-datavis-04: var(--palette-datavis-04);
+  --color-datavis-05: var(--palette-datavis-05);
+  --color-datavis-06: var(--palette-datavis-06);
+  --color-datavis-07: var(--palette-datavis-07);
+  --color-datavis-08: var(--palette-datavis-08);
+  --color-datavis-09: var(--palette-datavis-09);
+  --color-chart-balance-high: var(--palette-datavis-03);
+  --color-chart-balance-low: var(--palette-datavis-13);
+  --color-chart-balance-treasury: var(--palette-gold-dark-1000);
+  --color-chart-balance-inactive: var(--palette-neutral-dark-800);
 }
 @supports (color: oklch(0 0 0)) {
   [data-theme="dark"] {

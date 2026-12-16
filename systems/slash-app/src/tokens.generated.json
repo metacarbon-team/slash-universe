@@ -12003,6 +12003,538 @@
     }
   },
   {
+    "id": "color.datavis.10",
+    "type": "color",
+    "description": "Series color: indigo. The same in both themes.",
+    "aliasOf": "datavis.10",
+    "css": "#8780de",
+    "oklch": "oklch(0.647 0.138 285.25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.647,
+        0.138,
+        285.25
+      ],
+      "hex": "#8780de"
+    },
+    "cssVar": "--color-datavis-10",
+    "utility": "fill-datavis-10",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/10",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.10",
+        "css": "#8780de",
+        "oklch": "oklch(0.647 0.138 285.25)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.11",
+    "type": "color",
+    "description": "Series color: orange. The same in both themes.",
+    "aliasOf": "datavis.11",
+    "css": "#ff835a",
+    "oklch": "oklch(0.7424 0.161 38.82)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7424,
+        0.161,
+        38.82
+      ],
+      "hex": "#ff835a"
+    },
+    "cssVar": "--color-datavis-11",
+    "utility": "fill-datavis-11",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/11",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.11",
+        "css": "#ff835a",
+        "oklch": "oklch(0.7424 0.161 38.82)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.12",
+    "type": "color",
+    "description": "Series color: mint. The same in both themes.",
+    "aliasOf": "datavis.12",
+    "css": "#77ed96",
+    "oklch": "oklch(0.8558 0.162 150.32)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8558,
+        0.162,
+        150.32
+      ],
+      "hex": "#77ed96"
+    },
+    "cssVar": "--color-datavis-12",
+    "utility": "fill-datavis-12",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/12",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.12",
+        "css": "#77ed96",
+        "oklch": "oklch(0.8558 0.162 150.32)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.13",
+    "type": "color",
+    "description": "Series color: red. The same in both themes.",
+    "aliasOf": "datavis.13",
+    "css": "#f97a7a",
+    "oklch": "oklch(0.7265 0.156 21.66)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7265,
+        0.156,
+        21.66
+      ],
+      "hex": "#f97a7a"
+    },
+    "cssVar": "--color-datavis-13",
+    "utility": "fill-datavis-13",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/13",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.13",
+        "css": "#f97a7a",
+        "oklch": "oklch(0.7265 0.156 21.66)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.14",
+    "type": "color",
+    "description": "Series color: yellow. The same in both themes.",
+    "aliasOf": "datavis.14",
+    "css": "#f9d77a",
+    "oklch": "oklch(0.8888 0.119 89.83)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8888,
+        0.119,
+        89.83
+      ],
+      "hex": "#f9d77a"
+    },
+    "cssVar": "--color-datavis-14",
+    "utility": "fill-datavis-14",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/14",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.14",
+        "css": "#f9d77a",
+        "oklch": "oklch(0.8888 0.119 89.83)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.15",
+    "type": "color",
+    "description": "Series color: cyan. The same in both themes.",
+    "aliasOf": "datavis.15",
+    "css": "#43deef",
+    "oklch": "oklch(0.8287 0.127 205.91)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8287,
+        0.127,
+        205.91
+      ],
+      "hex": "#43deef"
+    },
+    "cssVar": "--color-datavis-15",
+    "utility": "fill-datavis-15",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/15",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.15",
+        "css": "#43deef",
+        "oklch": "oklch(0.8287 0.127 205.91)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.01",
+    "type": "color",
+    "description": "Series color: lime. The same in both themes.",
+    "aliasOf": "datavis.01",
+    "css": "#aeed77",
+    "oklch": "oklch(0.8781 0.163 132.12)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8781,
+        0.163,
+        132.12
+      ],
+      "hex": "#aeed77"
+    },
+    "cssVar": "--color-datavis-01",
+    "utility": "fill-datavis-01",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/01",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.01",
+        "css": "#aeed77",
+        "oklch": "oklch(0.8781 0.163 132.12)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.02",
+    "type": "color",
+    "description": "Series color: olive. The same in both themes.",
+    "aliasOf": "datavis.02",
+    "css": "#c1d063",
+    "oklch": "oklch(0.8237 0.135 115.97)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8237,
+        0.135,
+        115.97
+      ],
+      "hex": "#c1d063"
+    },
+    "cssVar": "--color-datavis-02",
+    "utility": "fill-datavis-02",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/02",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.02",
+        "css": "#c1d063",
+        "oklch": "oklch(0.8237 0.135 115.97)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.03",
+    "type": "color",
+    "description": "Series color: leaf green. The same in both themes.",
+    "aliasOf": "datavis.03",
+    "css": "#a1ca6d",
+    "oklch": "oklch(0.7885 0.129 128.57)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7885,
+        0.129,
+        128.57
+      ],
+      "hex": "#a1ca6d"
+    },
+    "cssVar": "--color-datavis-03",
+    "utility": "fill-datavis-03",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/03",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.03",
+        "css": "#a1ca6d",
+        "oklch": "oklch(0.7885 0.129 128.57)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.04",
+    "type": "color",
+    "description": "Series color: green. The same in both themes.",
+    "aliasOf": "datavis.04",
+    "css": "#80ca7e",
+    "oklch": "oklch(0.7715 0.129 143.65)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7715,
+        0.129,
+        143.65
+      ],
+      "hex": "#80ca7e"
+    },
+    "cssVar": "--color-datavis-04",
+    "utility": "fill-datavis-04",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/04",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.04",
+        "css": "#80ca7e",
+        "oklch": "oklch(0.7715 0.129 143.65)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.05",
+    "type": "color",
+    "description": "Series color: teal. The same in both themes.",
+    "aliasOf": "datavis.05",
+    "css": "#43c7b9",
+    "oklch": "oklch(0.7552 0.115 185.03)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7552,
+        0.115,
+        185.03
+      ],
+      "hex": "#43c7b9"
+    },
+    "cssVar": "--color-datavis-05",
+    "utility": "fill-datavis-05",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/05",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.05",
+        "css": "#43c7b9",
+        "oklch": "oklch(0.7552 0.115 185.03)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.06",
+    "type": "color",
+    "description": "Series color: blue. The same in both themes.",
+    "aliasOf": "datavis.06",
+    "css": "#6cb4e7",
+    "oklch": "oklch(0.7427 0.104 240.95)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7427,
+        0.104,
+        240.95
+      ],
+      "hex": "#6cb4e7"
+    },
+    "cssVar": "--color-datavis-06",
+    "utility": "fill-datavis-06",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/06",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.06",
+        "css": "#6cb4e7",
+        "oklch": "oklch(0.7427 0.104 240.95)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.07",
+    "type": "color",
+    "description": "Series color: lavender. The same in both themes.",
+    "aliasOf": "datavis.07",
+    "css": "#b093f0",
+    "oklch": "oklch(0.7258 0.135 297.28)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7258,
+        0.135,
+        297.28
+      ],
+      "hex": "#b093f0"
+    },
+    "cssVar": "--color-datavis-07",
+    "utility": "fill-datavis-07",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/07",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.07",
+        "css": "#b093f0",
+        "oklch": "oklch(0.7258 0.135 297.28)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.08",
+    "type": "color",
+    "description": "Series color: pink. The same in both themes.",
+    "aliasOf": "datavis.08",
+    "css": "#df73b2",
+    "oklch": "oklch(0.6978 0.153 345.74)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6978,
+        0.153,
+        345.74
+      ],
+      "hex": "#df73b2"
+    },
+    "cssVar": "--color-datavis-08",
+    "utility": "fill-datavis-08",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/08",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.08",
+        "css": "#df73b2",
+        "oklch": "oklch(0.6978 0.153 345.74)"
+      }
+    }
+  },
+  {
+    "id": "color.datavis.09",
+    "type": "color",
+    "description": "Series color: purple. The same in both themes.",
+    "aliasOf": "datavis.09",
+    "css": "#b375d7",
+    "oklch": "oklch(0.6652 0.153 312.01)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6652,
+        0.153,
+        312.01
+      ],
+      "hex": "#b375d7"
+    },
+    "cssVar": "--color-datavis-09",
+    "utility": "fill-datavis-09",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/datavis/09",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.09",
+        "css": "#b375d7",
+        "oklch": "oklch(0.6652 0.153 312.01)"
+      }
+    }
+  },
+  {
+    "id": "color.chart.balance.high",
+    "type": "color",
+    "description": "A balance chart's money in, or a balance above its target.",
+    "aliasOf": "datavis.03",
+    "css": "#a1ca6d",
+    "oklch": "oklch(0.7885 0.129 128.57)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7885,
+        0.129,
+        128.57
+      ],
+      "hex": "#a1ca6d"
+    },
+    "cssVar": "--color-chart-balance-high",
+    "utility": "fill-chart-balance-high",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/chart/balance/high",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.03",
+        "css": "#a1ca6d",
+        "oklch": "oklch(0.7885 0.129 128.57)"
+      }
+    }
+  },
+  {
+    "id": "color.chart.balance.low",
+    "type": "color",
+    "description": "A balance chart's money out, or a balance below its target.",
+    "aliasOf": "datavis.13",
+    "css": "#f97a7a",
+    "oklch": "oklch(0.7265 0.156 21.66)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7265,
+        0.156,
+        21.66
+      ],
+      "hex": "#f97a7a"
+    },
+    "cssVar": "--color-chart-balance-low",
+    "utility": "fill-chart-balance-low",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/chart/balance/low",
+    "themes": {
+      "dark": {
+        "aliasOf": "datavis.13",
+        "css": "#f97a7a",
+        "oklch": "oklch(0.7265 0.156 21.66)"
+      }
+    }
+  },
+  {
+    "id": "color.chart.balance.treasury",
+    "type": "color",
+    "description": "A balance chart's treasury, in Slash's gold.",
+    "aliasOf": "gold.900",
+    "css": "#d4b53b",
+    "oklch": "oklch(0.779 0.14 94.45)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.779,
+        0.14,
+        94.45
+      ],
+      "hex": "#d4b53b"
+    },
+    "cssVar": "--color-chart-balance-treasury",
+    "utility": "fill-chart-balance-treasury",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/chart/balance/treasury",
+    "themes": {
+      "dark": {
+        "aliasOf": "gold-dark.1000",
+        "css": "#e5a90a",
+        "oklch": "oklch(0.7706 0.157 82.66)"
+      }
+    }
+  },
+  {
+    "id": "color.chart.balance.inactive",
+    "type": "color",
+    "description": "A balance chart's empty or future bars.",
+    "aliasOf": "neutral.700",
+    "css": "#e0ddd6",
+    "oklch": "oklch(0.8979 0.01 87.51)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8979,
+        0.01,
+        87.51
+      ],
+      "hex": "#e0ddd6"
+    },
+    "cssVar": "--color-chart-balance-inactive",
+    "utility": "fill-chart-balance-inactive",
+    "palette": false,
+    "source": "manifest/tokens/color.tokens.json#/color/chart/balance/inactive",
+    "themes": {
+      "dark": {
+        "aliasOf": "neutral-dark.800",
+        "css": "#636057",
+        "oklch": "oklch(0.489 0.014 91.67)"
+      }
+    }
+  },
+  {
     "id": "motion.duration.fast",
     "type": "duration",
     "description": "Hover, press, tabs. The default for transition.",
@@ -16154,6 +16686,336 @@
     "utility": null,
     "palette": true,
     "source": "manifest/tokens/palette.tokens.json#/alpha-white-dark/7-5",
+    "themes": {}
+  },
+  {
+    "id": "datavis.10",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#8780de",
+    "oklch": "oklch(0.647 0.138 285.25)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.647,
+        0.138,
+        285.25
+      ],
+      "hex": "#8780de"
+    },
+    "cssVar": "--palette-datavis-10",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/10",
+    "themes": {}
+  },
+  {
+    "id": "datavis.11",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#ff835a",
+    "oklch": "oklch(0.7424 0.161 38.82)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7424,
+        0.161,
+        38.82
+      ],
+      "hex": "#ff835a"
+    },
+    "cssVar": "--palette-datavis-11",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/11",
+    "themes": {}
+  },
+  {
+    "id": "datavis.12",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#77ed96",
+    "oklch": "oklch(0.8558 0.162 150.32)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8558,
+        0.162,
+        150.32
+      ],
+      "hex": "#77ed96"
+    },
+    "cssVar": "--palette-datavis-12",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/12",
+    "themes": {}
+  },
+  {
+    "id": "datavis.13",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f97a7a",
+    "oklch": "oklch(0.7265 0.156 21.66)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7265,
+        0.156,
+        21.66
+      ],
+      "hex": "#f97a7a"
+    },
+    "cssVar": "--palette-datavis-13",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/13",
+    "themes": {}
+  },
+  {
+    "id": "datavis.14",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#f9d77a",
+    "oklch": "oklch(0.8888 0.119 89.83)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8888,
+        0.119,
+        89.83
+      ],
+      "hex": "#f9d77a"
+    },
+    "cssVar": "--palette-datavis-14",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/14",
+    "themes": {}
+  },
+  {
+    "id": "datavis.15",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#43deef",
+    "oklch": "oklch(0.8287 0.127 205.91)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8287,
+        0.127,
+        205.91
+      ],
+      "hex": "#43deef"
+    },
+    "cssVar": "--palette-datavis-15",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/15",
+    "themes": {}
+  },
+  {
+    "id": "datavis.01",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#aeed77",
+    "oklch": "oklch(0.8781 0.163 132.12)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8781,
+        0.163,
+        132.12
+      ],
+      "hex": "#aeed77"
+    },
+    "cssVar": "--palette-datavis-01",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/01",
+    "themes": {}
+  },
+  {
+    "id": "datavis.02",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#c1d063",
+    "oklch": "oklch(0.8237 0.135 115.97)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.8237,
+        0.135,
+        115.97
+      ],
+      "hex": "#c1d063"
+    },
+    "cssVar": "--palette-datavis-02",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/02",
+    "themes": {}
+  },
+  {
+    "id": "datavis.03",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#a1ca6d",
+    "oklch": "oklch(0.7885 0.129 128.57)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7885,
+        0.129,
+        128.57
+      ],
+      "hex": "#a1ca6d"
+    },
+    "cssVar": "--palette-datavis-03",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/03",
+    "themes": {}
+  },
+  {
+    "id": "datavis.04",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#80ca7e",
+    "oklch": "oklch(0.7715 0.129 143.65)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7715,
+        0.129,
+        143.65
+      ],
+      "hex": "#80ca7e"
+    },
+    "cssVar": "--palette-datavis-04",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/04",
+    "themes": {}
+  },
+  {
+    "id": "datavis.05",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#43c7b9",
+    "oklch": "oklch(0.7552 0.115 185.03)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7552,
+        0.115,
+        185.03
+      ],
+      "hex": "#43c7b9"
+    },
+    "cssVar": "--palette-datavis-05",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/05",
+    "themes": {}
+  },
+  {
+    "id": "datavis.06",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#6cb4e7",
+    "oklch": "oklch(0.7427 0.104 240.95)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7427,
+        0.104,
+        240.95
+      ],
+      "hex": "#6cb4e7"
+    },
+    "cssVar": "--palette-datavis-06",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/06",
+    "themes": {}
+  },
+  {
+    "id": "datavis.07",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#b093f0",
+    "oklch": "oklch(0.7258 0.135 297.28)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.7258,
+        0.135,
+        297.28
+      ],
+      "hex": "#b093f0"
+    },
+    "cssVar": "--palette-datavis-07",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/07",
+    "themes": {}
+  },
+  {
+    "id": "datavis.08",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#df73b2",
+    "oklch": "oklch(0.6978 0.153 345.74)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6978,
+        0.153,
+        345.74
+      ],
+      "hex": "#df73b2"
+    },
+    "cssVar": "--palette-datavis-08",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/08",
+    "themes": {}
+  },
+  {
+    "id": "datavis.09",
+    "type": "color",
+    "description": null,
+    "aliasOf": null,
+    "css": "#b375d7",
+    "oklch": "oklch(0.6652 0.153 312.01)",
+    "value": {
+      "colorSpace": "oklch",
+      "components": [
+        0.6652,
+        0.153,
+        312.01
+      ],
+      "hex": "#b375d7"
+    },
+    "cssVar": "--palette-datavis-09",
+    "utility": null,
+    "palette": true,
+    "source": "manifest/tokens/palette.tokens.json#/datavis/09",
     "themes": {}
   },
   {

@@ -1,0 +1,179 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: chart
+    name: Chart
+    description: Values over time or across categories, as bars or lines, in Slash's data-vis colors. Hover a period, or Tab to the chart and use the arrows, to read its values.
+    metadata:
+      status: { status: experimental }
+      since: 1.1.0
+      group: display
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the spend chart on Slash's Analytics page, which is visx's XYChart: stacked bars, light dashed
+          gridlines, the values on the left in 20px chips with 4px corners, the periods underneath in small capitals,
+          and a legend of 8px square dots in body medium. The series colors are Slash's data-vis tokens (its chart
+          hard-codes the same values, like teal #43c7b9, which is data vis 05). Built from scratch as SVG, with no
+          charting library. Drift: Slash's period labels are mono, ours are Inter's small capitals; the readout on
+          hover, keyboard reading and the table for screen readers are ours; the bar shadows Slash's tokens have
+          aren't used; no area, pie or donut charts.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/chart.tsx
+    imports:
+      - platform: react
+        code: import { Chart } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: type
+        name: Type
+        description: Chart's `type`.
+        values:
+          - id: bar
+            description: The default. A bar per period, for amounts in each period, like spend by month.
+          - id: line
+            description: A line per series, for a level over time, like a balance.
+      - kind: boolean
+        traitType: variant
+        id: stacked
+        name: Stacked
+        description: Chart's `stacked`, true by default. Bars stack into one per period, a total made of its parts; false puts them side by side to compare.
+      - kind: enum
+        traitType: variant
+        id: format
+        name: Format
+        description: Chart's `format`, how values read. The axis shortens them ($1.2M); the readout doesn't.
+        values:
+          - id: currency
+            description: The default. Dollars.
+          - id: number
+            description: Plain counts, like transactions.
+          - id: percent
+            description: Percents of 100.
+      - kind: enum
+        traitType: variant
+        id: legend
+        name: Legend
+        description: Chart's `legend`.
+        values:
+          - id: bottom
+            description: The default, under the periods.
+          - id: top
+            description: Above the plot.
+          - id: none
+            description: Hidden, when a Card's header names the one series.
+      - kind: boolean
+        traitType: variant
+        id: color
+        name: Series color
+        description: A series' `color`, a data-vis number from 01 to 15 or a balance color. Series without one take colors in an order that keeps neighbors apart.
+      - kind: boolean
+        traitType: state
+        id: active
+        name: Reading a period
+        description: The hovered or focused period's readout, with its total; the other bars fade to 40%.
+      - kind: boolean
+        traitType: state
+        id: focus
+        name: Keyboard focus
+        description: The gold ring around the plot.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Type
+            items:
+              - { label: bar, example: default }
+              - { label: line, example: line }
+          - label: Options
+            items:
+              - { label: Stacked, example: default }
+              - { label: Side by side, example: grouped }
+              - { label: Series color, example: line }
+          - label: Format
+            items:
+              - { label: currency, example: default }
+              - { label: number }
+              - { label: percent }
+          - label: Legend
+            items:
+              - { label: bottom, example: default }
+              - { label: top, example: in-a-card }
+              - { label: none }
+          - label: States
+            items:
+              - { label: Reading a period, example: default }
+              - { label: Keyboard focus, example: default }
+          - label: Keyboard
+            items:
+              - { label: Tab to the chart, example: default }
+              - { label: Left and right arrows move between periods, example: default }
+              - { label: Home and End go to the first and last, example: default }
+              - { label: Escape hides the readout, example: default }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: plot
+            definition: The bars or lines, 240px tall by default, over dashed gridlines in neutral subtle; a solid line at zero.
+          - term: y labels
+            definition: Each gridline's value at the left, in a 20px chip, caption, on neutral prominent, shortened like $50K.
+          - term: x labels
+            definition: Each period under its bar, in uppercase small, neutral normal.
+          - term: bar
+            definition: Up to 32px wide, 2px corners on top; stacked segments 1px apart.
+          - term: line
+            definition: 2px, round joins; a 4px dot on each series at the period being read.
+          - term: readout
+            definition: The period, each series' dot, name and value, and the total, in a white card beside the period.
+          - term: legend
+            definition: An 8px square dot with 2px corners and the series' name in body medium, 16px apart.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: bars-or-lines
+            level: should
+            statement: Use bars for amounts in each period, like spend by month, and lines for a level over time, like a balance.
+          - level: should
+            statement: Stack bars when the parts add up to something people care about; put them side by side to compare the parts.
+          - level: should
+            statement: Keep to five series or fewer. Fold the rest into Other.
+          - level: should
+            statement: Put a chart in a Card, with the total and the period in its header.
+          - level: should-not
+            statement: Use the balance colors outside balance charts; they mean money in, money out and the treasury.
+          - level: must
+            statement: Give every chart an aria-label that says what it shows.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: chart#bars-or-lines
+            statement: "Write `<Chart aria-label data index series />`: `data` is one object per period, `index` the key of its label, `series` `{ key, label, color? }` for each value."
+          - level: should
+            statement: "Leave out `color` unless a series means something fixed; then pick a data-vis number, or `balance-high`, `balance-low`, `treasury` or `inactive` for balances."
+          - level: must-not
+            statement: Draw charts with another library, or hard-code colors. Use the `datavis` and `chart-balance` tokens.
+    uses:
+      - to: card
+      - to: color.datavis.01
+      - to: color.datavis.05
+      - to: color.chart.balance.high
+      - to: color.chart.balance.low
+      - to: typography.caption.regular
+      - to: typography.uppercase.small

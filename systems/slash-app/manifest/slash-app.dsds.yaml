@@ -95,6 +95,12 @@ refs:
   - href: ./components/calendar.dsds.yaml
     rel: file
     role: component
+  - href: ./components/card.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/chart.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/checkbox.dsds.yaml
     rel: file
     role: component
@@ -113,10 +119,19 @@ refs:
   - href: ./components/filter-pill.dsds.yaml
     rel: file
     role: component
+  - href: ./components/flow-shell.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/form.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/icon-button.dsds.yaml
     rel: file
     role: component
   - href: ./components/input.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/upload-zone.dsds.yaml
     rel: file
     role: component
   - href: ./components/menu.dsds.yaml
@@ -156,6 +171,9 @@ refs:
     rel: file
     role: component
   - href: ./components/select.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/stepper.dsds.yaml
     rel: file
     role: component
   - href: ./components/switch.dsds.yaml

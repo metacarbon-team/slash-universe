@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Slash app
+entries:
+  - kind: component
+    id: form
+    name: Form
+    description: The layout of a form's fields, like a bill's details or a payment's. Sections with a title, rows that put fields side by side, and the buttons at the end. The fields themselves are Input.Roots.
+    metadata:
+      status: { status: experimental }
+      since: 1.1.0
+      group: form
+      tags: [component]
+      origin:
+        method: reconstructed
+        author: generated
+        note: >-
+          Follows the forms in Slash's New bill and New invoice flows: fields 16px apart, two to a row with a 16px gap,
+          a label in caption regular 4px above each, a red star for a required one, and a small ghost button at a
+          label's right, like New vendor. Built from scratch on a `<form>` and `<fieldset>`, with no primitive. Drift:
+          Slash lays these out by hand on each screen, so the parts are ours; the section's header, with its title,
+          description and action (the bill's Draft badge), takes Card's text styles; the browser's validation is off
+          and submit never leaves the page. Errors stay on each Input.Root; Form doesn't collect them yet.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/form.tsx
+    imports:
+      - platform: react
+        code: import { Form } from "@slash-universe/slash-app";
+        package: "@slash-universe/slash-app"
+    traits:
+      - kind: enum
+        traitType: variant
+        id: columns
+        name: Columns
+        description: How many equal columns a Form.Row has.
+        values:
+          - id: "1"
+            description: One field a row, the same as no row.
+          - id: "2"
+            description: The default. Two fields side by side, like Owner and Invoice number.
+          - id: "3"
+            description: Three, like City, State and ZIP code.
+          - id: "4"
+            description: Four short fields.
+      - kind: enum
+        traitType: variant
+        id: align
+        name: Actions align
+        description: Where Form.Actions puts its buttons.
+        values:
+          - id: end
+            description: The default. At the right, the main one last.
+          - id: start
+            description: At the left.
+          - id: between
+            description: Spread out, like a note on the left and the buttons on the right.
+      - kind: boolean
+        traitType: variant
+        id: section
+        name: Section
+        description: Form.Section, a group of fields with an optional title, description and action.
+      - kind: boolean
+        traitType: variant
+        id: labelAction
+        name: Label action
+        description: Input.Label's `action`, a small ghost button at a field's label, like New vendor.
+      - kind: boolean
+        traitType: state
+        id: disabled
+        name: Disabled
+        description: Form.Section's `disabled`, which turns off every field in it.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        items:
+          - label: Columns
+            items:
+              - { label: "1", example: columns }
+              - { label: "2", example: default }
+              - { label: "3", example: columns }
+              - { label: "4" }
+          - label: Actions align
+            items:
+              - { label: end, example: default }
+              - { label: start }
+              - { label: between, example: sections }
+          - label: Parts
+            items:
+              - { label: Section, example: sections }
+              - { label: Label action, example: default }
+          - label: States
+            items:
+              - { label: Disabled, example: sections }
+          - label: Keyboard
+            items:
+              - { label: Tab moves through the fields in order, example: default }
+              - { label: Enter in a field submits, example: default }
+          - label: Errors
+            items:
+              - { label: "On each Input.Root, with validationState and Input.ErrorMessage", example: default }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: root
+            definition: "Form.Root: the `<form>`. Sections and actions 24px apart."
+          - term: section
+            definition: "Form.Section: a `<fieldset>`, its fields 16px apart, under an optional header: a title in title medium and a description in body regular, 4px apart, with the action at the right."
+          - term: row
+            definition: "Form.Row: fields in equal columns, 16px apart, their labels lined up."
+          - term: field
+            definition: "An Input.Root: its label 4px above the control, its caption or message under it."
+          - term: actions
+            definition: "Form.Actions: buttons 8px apart, at the end by default."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-column
+            level: should
+            statement: Stack fields in one column. Put two in a row only when they're short and belong together, like an invoice's date and due date.
+          - level: should
+            statement: Group fields into sections when a form has more than about six, and title each in a word or two.
+          - level: must
+            statement: Mark required fields with `required` on their label, and say what's wrong on the field itself, under it.
+            tags: [accessibility]
+          - level: should
+            statement: Put the main action last and make it the CTA, like Continue; put Cancel or Save draft before it.
+          - level: should
+            statement: Use a label action to add what a field picks from, like New vendor, and nothing else.
+          - level: should-not
+            statement: Put a Switch in a form for a choice that takes effect when the form is sent. Use a Checkbox.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: form#one-column
+            statement: "Write `<Form.Root onSubmit>` with `<Form.Section title>` groups of `<Input.Root>` fields; wrap two short fields in `<Form.Row>`, and end with `<Form.Actions>` and a `type=\"submit\"` CTA."
+          - level: must
+            statement: "Show errors on the field: `<Input.Root validationState=\"error\">` with `<Input.ErrorMessage>`. Form.Root doesn't collect them."
+          - level: should
+            statement: "For uneven columns, like a line item's name, amount and units, give Form.Row `className=\"grid-cols-[1fr_8rem_4rem]\"`."
+          - level: should
+            statement: "Write a label action as `<Input.Label action={<Button variant=\"ghost-neutral\" size=\"sm\" onClick>New vendor</Button>}>Vendor</Input.Label>`."
+    uses:
+      - to: input
+      - to: select
+      - to: textarea
+      - to: date-picker
+      - to: button
+      - to: checkbox
+      - to: typography.title.medium
+      - to: typography.caption.regular

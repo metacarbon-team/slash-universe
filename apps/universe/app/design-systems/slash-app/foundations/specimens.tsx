@@ -614,6 +614,15 @@ export function FoundationTokens({ id }: { id: string }) {
           <Part id="focus" title="Focus">
             <TokenTable label="Focus" rows={under("color.focus").map(colorRow)} />
           </Part>
+          <Part
+            id="data-vis"
+            title="Data vis"
+            description="A chart's series, fill-datavis-01 to 15, the same in both themes; Chart takes them in an order that keeps neighbors apart. The balance colors are for balance charts only: money in, money out, the treasury and empty bars."
+          >
+            {/* Keys like "10" sort before "01" in an object, so put them in order. */}
+            <TokenTable label="Data vis" rows={[...under("color.datavis")].sort((a, b) => a.id.localeCompare(b.id)).map(colorRow)} />
+            <TokenTable label="Balance charts" rows={under("color.chart").map(colorRow)} />
+          </Part>
         </>
       );
     case "border":
