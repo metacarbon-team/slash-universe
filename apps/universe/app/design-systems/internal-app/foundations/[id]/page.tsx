@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PlaygroundHeadings } from "@slash-universe/internal-app";
 import { History } from "../../_review/changelog";
 import { Files, GROUPS, Guidelines, KindLine, Part, ReviewPage, StatusMeta, system, Text } from "../../_review/entry";
 import { FoundationExamples } from "../examples";
@@ -40,10 +41,13 @@ export default async function FoundationPage({ params }: PageProps<"/design-syst
           <FoundationSpecimen id={entry.id} />
         </Part>
       )}
+      {/* Each example canvas is a section of its own, like a component page's (see PlaygroundHeadings). */}
       {hasExamples(entry.id) ? (
-        <Part id="examples" title="Examples">
-          <FoundationExamples id={entry.id} />
-        </Part>
+        <PlaygroundHeadings>
+          <div className="contents [&>div.flex-col.gap-6]:contents">
+            <FoundationExamples id={entry.id} />
+          </div>
+        </PlaygroundHeadings>
       ) : null}
       <Part id="guidelines" title="Guidelines">
         <Guidelines entry={entry} />
