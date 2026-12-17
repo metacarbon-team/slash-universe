@@ -137,6 +137,12 @@ refs:
   - href: ./components/field.dsds.yaml
     rel: file
     role: component
+  - href: ./components/filter.dsds.yaml
+    rel: file
+    role: component
+  - href: ./components/table-of-contents.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/form.dsds.yaml
     rel: file
     role: component

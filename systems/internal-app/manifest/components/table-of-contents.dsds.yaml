@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: table-of-contents
+    name: Table of contents
+    description: The sections of a long page, in a column beside it, like a component's Playground, Spec tree and Guidelines. Each links to its section, and the one being read is marked as the page scrolls.
+    metadata:
+      status: { status: experimental }
+      since: 1.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the design system's component pages in the Paper drafts, where On this page sits to the right of the content. After Geist's and Primer's docs, which mark the section being read on a rail.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/table-of-contents.tsx
+    imports:
+      - platform: react
+        code: import { TableOfContents } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: scope
+        name: Read from the page
+        description: Without items, it reads the sections from the page, each `section[id]` in `scope` and its first heading, and reads them again when the page changes, like examples that load late.
+      - kind: boolean
+        traitType: state
+        id: current
+        name: Current section
+        description: The section whose top has passed a third of the way down the view, or the last one at the bottom of the page. Its link is primary, with a primary line on the rail.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: title
+            definition: On this page, unless set. `text-label-12`, `text-tertiary`, 8px over the list.
+          - term: rail
+            definition: A `divider-secondary` line down the list's left edge.
+          - term: link
+            definition: "`text-label-13`, `text-secondary`, 4px top and bottom, 12px from the rail. `text-primary` on hover."
+          - term: current
+            definition: The current section's link, `text-primary`, with a `border-primary` line over the rail beside it. Screen readers hear it as the current location.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Add a table of contents to a page with four or more sections people jump between, like a component's page. A short page doesn't need one.
+          - level: should
+            statement: Put it in a column to the right of the content, sticking to the top as the page scrolls, and hide it on narrow windows.
+          - level: should
+            statement: List one level of sections, the page's own headings. Leave out the headings inside them.
+          - id: names
+            level: must
+            statement: Name each link as its section's heading reads, so people find what they picked.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: should
+            refines:
+              - to: table-of-contents#names
+            statement: "When sections come from several places, like a component page's examples, give each a `section` with an `id` and an `h2`, and pass `scope`, a selector for the content around them. Otherwise pass `items`, `{ id, label }` in order."
+          - level: must
+            statement: "Give each section `scroll-mt-6`, so a link doesn't park its heading against the top edge."
+    uses:
+      - to: color
+      - to: type.label.12
+      - to: type.label.13

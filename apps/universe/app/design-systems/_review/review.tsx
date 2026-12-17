@@ -175,12 +175,15 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
     group,
     meta,
     wide = false,
+    aside,
     children,
   }: {
     title: string;
     group?: Group;
     meta?: React.ReactNode;
     wide?: boolean;
+    /** A column to the right of the content that stays in view, like the page's table of contents. Hidden on narrow windows. */
+    aside?: React.ReactNode;
     children: React.ReactNode;
   }) {
     const crumbs = [
@@ -207,7 +210,16 @@ export function makeReview({ manifest, base, foundations }: { manifest: Manifest
           className="border-b border-divider-primary"
         />
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className={cn("mx-auto flex w-full flex-col gap-10 px-8 pt-8 pb-24", !wide && "max-w-240")}>{children}</div>
+          {aside ? (
+            <div className="mx-auto flex w-full max-w-300 gap-12 px-8 pt-8 pb-24">
+              <div id="review-content" className="flex min-w-0 flex-1 flex-col gap-10">
+                {children}
+              </div>
+              <aside className="sticky top-8 hidden w-44 shrink-0 self-start xl:block">{aside}</aside>
+            </div>
+          ) : (
+            <div className={cn("mx-auto flex w-full flex-col gap-10 px-8 pt-8 pb-24", !wide && "max-w-240")}>{children}</div>
+          )}
         </div>
       </>
     );

@@ -411,9 +411,20 @@ export type TableCellProps = Styled<CellProps> & {
    * names it.
    */
   avatar?: Omit<AvatarProps, "size" | "className">;
+  /**
+   * Quiet text beside the cell's text, on its first line: the same size, regular and tertiary, like
+   * a ticket's id after its title. It stays whole while the text before it is cut.
+   */
+  caption?: ReactNode;
+  /**
+   * A second line under the text, regular and secondary, like a canvas's description under its
+   * title. Cut to one line, its whole text in a tooltip, when the column truncates. With a
+   * description, an avatar grows to 32px and a square one sits on a tile.
+   */
+  description?: ReactNode;
 };
 
-export function TableCell({ align, nowrap, truncate, icon, avatar, className, children, ...props }: TableCellProps) {
+export function TableCell({ align, nowrap, truncate, icon, avatar, caption, description, className, children, ...props }: TableCellProps) {
   const { bare, columnDividers, verticalAlign, columns, isStatic, checkboxes } = useContext(TableContext);
   const staticIndex = useContext(CellIndexContext);
   // A cell follows its column's align, nowrap and truncate unless it sets its own. Numbers and
@@ -441,21 +452,41 @@ export function TableCell({ align, nowrap, truncate, icon, avatar, className, ch
       className,
     );
   };
+  const twoLines = description != null && description !== "";
+  // Two lines take a 32px avatar, a square one on a muted tile, so it sits as tall as the text.
   const lead = avatar ? (
     <span aria-hidden className="flex shrink-0">
-      <Avatar size="sm" {...avatar} />
+      <Avatar size={twoLines ? "md" : "sm"} {...avatar} />
     </span>
   ) : icon ? (
     <span className={listIcon}>{icon}</span>
   ) : null;
-  // The text, cut to a line when its column truncates. With an icon or avatar, the two sit in a
-  // row and only the text gives way, so the lead stays whole and the text can still be cut.
+  // The text, cut to a line when its column truncates; then its caption beside it, and its
+  // description under them. With an icon or avatar, the two sit in a row and only the text gives
+  // way, so the lead stays whole and the text can still be cut.
   const fill = (content: ReactNode, columnIndex?: number | null) => {
     const { cut, end } = resolve(columnIndex);
-    const text = cut ? <Truncated>{content}</Truncated> : content;
+    const main = cut ? <Truncated>{content}</Truncated> : content;
+    const first =
+      caption != null && caption !== "" ? (
+        <span className={cn("flex min-w-0 items-baseline gap-1.5", end && "justify-end")}>
+          <span className="min-w-0">{main}</span>
+          <span className="shrink-0 font-normal whitespace-nowrap text-tertiary">{caption}</span>
+        </span>
+      ) : (
+        main
+      );
+    const text = twoLines ? (
+      <span className="flex min-w-0 flex-col">
+        {first}
+        <span className="font-normal text-secondary">{cut ? <Truncated>{description}</Truncated> : description}</span>
+      </span>
+    ) : (
+      first
+    );
     if (!lead) return text;
     return (
-      <span className={cn("flex gap-2", verticalAlign === "baseline" ? "items-start" : "items-center", end && "justify-end")}>
+      <span className={cn("flex gap-2", twoLines && "gap-3", verticalAlign === "baseline" ? "items-start" : "items-center", end && "justify-end")}>
         {lead}
         <span className="min-w-0">{text}</span>
       </span>

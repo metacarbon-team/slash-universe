@@ -100,6 +100,9 @@ import {
   DrawerTrigger,
   EmptyState,
   Field,
+  Filter,
+  type FilterItem,
+  TableOfContents,
   Fieldset,
   Form,
   HoverCard,
@@ -5248,6 +5251,49 @@ function TableSpecimen() {
         </Table>
       </Playground>
       <Playground
+        id="example-two-lines"
+        resizable
+        title="Two lines"
+        description="A cell with a caption beside its text, like a ticket's id after its title, and a description under them. The description is cut to a line when its column truncates, and an avatar grows to 32px."
+        code={[
+          `<TableColumn id="canvas" isRowHeader truncate>Canvas</TableColumn>`,
+          `…`,
+          `<TableCell`,
+          `  avatar={{ icon: <Browser />, shape: "square" }}`,
+          `  caption="DES-865"`,
+          `  description="Collect what the card policy needs and remind people until it's in."`,
+          `  className="text-label-14-medium"`,
+          `>`,
+          `  Submission policy`,
+          `</TableCell>`,
+        ].join("\n")}
+      >
+        <Table aria-label="Canvases" frame className="w-full">
+          <TableHeader>
+            <TableColumn id="canvas" isRowHeader truncate>
+              Canvas
+            </TableColumn>
+            <TableColumn id="assignee" nowrap>
+              Assigned to
+            </TableColumn>
+            <TableColumn id="updated" align="end">
+              Changed
+            </TableColumn>
+          </TableHeader>
+          <TableBody>
+            {TWO_LINE_ROWS.map((row) => (
+              <TableRow key={row.id} id={row.id}>
+                <TableCell avatar={{ icon: <Browser />, shape: "square" }} caption={row.ticket} description={row.description} className="text-label-14-medium">
+                  {row.title}
+                </TableCell>
+                <TableCell avatar={{ name: row.assignee }}>{row.assignee}</TableCell>
+                <TableCell className="text-secondary">{row.updated}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Playground>
+      <Playground
         id="example-opens"
         resizable
         title="Rows that open"
@@ -7874,6 +7920,122 @@ const CANVAS_LINKS = [
   { url: "https://www.figma.com/design/submission-policy", label: "Explorations" },
 ];
 
+// Canvases for Table's two-line cells and Filter's examples.
+const TWO_LINE_ROWS = [
+  { id: "865", title: "Submission policy", ticket: "DES-865", description: "Collect what the card policy needs and remind people until it's in.", assignee: "Maya Chen", updated: "Now" },
+  { id: "879", title: "Platform onboarding prefill", ticket: "DES-879", description: "Prefill business details from Bask and Atlas so signup takes minutes.", assignee: "Jonah Park", updated: "5h ago" },
+  { id: "871", title: "Accounting fields", ticket: "", description: "Require GL codes and memos on expenses above the policy limit.", assignee: "Priya Rao", updated: "Yesterday" },
+];
+
+const FILTER_PEOPLE: FilterItem[] = ["Maya Chen", "Jonah Park", "Priya Rao", "Ana Ruiz"].map((name) => ({ value: name, label: name, avatar: { name } }));
+const FILTER_STATUSES: FilterItem[] = [
+  { value: "in-progress", label: "In progress", dot: "info" },
+  { value: "in-review", label: "Waiting for review", dot: "warning" },
+  { value: "approved", label: "Approved", dot: "success" },
+];
+const FILTER_DATES: FilterItem[] = [
+  { value: "7", label: "Last 7 days" },
+  { value: "30", label: "Last 30 days" },
+  { value: "90", label: "Last 90 days" },
+];
+
+function FilterPlayground() {
+  const [people, setPeople] = useState<string[]>(["Maya Chen"]);
+  const [status, setStatus] = useState<string[]>([]);
+  const [changed, setChanged] = useState<string | null>("30");
+  return (
+    <Playground
+      code={[
+        `<Filter label="Status" multiple items={statuses} value={status} onValueChange={setStatus} />`,
+        `<Filter label="Assigned to" multiple items={people} value={assignees} onValueChange={setAssignees} />`,
+        `<Filter label="Changed" items={ranges} value={changed} onValueChange={setChanged} />`,
+      ].join("\n")}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Filter label="Status" multiple items={FILTER_STATUSES} value={status} onValueChange={setStatus} />
+        <Filter label="Assigned to" multiple items={FILTER_PEOPLE} value={people} onValueChange={setPeople} />
+        <Filter label="Changed" items={FILTER_DATES} value={changed} onValueChange={setChanged} />
+      </div>
+    </Playground>
+  );
+}
+
+function FilterSpecimen() {
+  const [one, setOne] = useState<string | null>(null);
+  const [several, setSeveral] = useState<string[]>(["Maya Chen", "Priya Rao"]);
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-states"
+        title="Empty and set"
+        description="Empty, a filter is a dashed outline with its field's name. Set, it fills, says what it's set to, and an × clears it."
+        code={[`<Filter label="Changed" items={ranges} value={null} … />`, `<Filter label="Changed" items={ranges} value="30" … />`].join("\n")}
+      >
+        <Playground.Item caption="empty">
+          <Filter label="Changed" items={FILTER_DATES} value={null} onValueChange={() => {}} />
+        </Playground.Item>
+        <Playground.Item caption="set">
+          <Filter label="Changed" items={FILTER_DATES} value="30" onValueChange={() => {}} />
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-one"
+        title="One option"
+        description="One option at a time, like a date range. Picking one closes the menu."
+        code={`<Filter label="Changed" items={ranges} value={changed} onValueChange={setChanged} />`}
+      >
+        <Playground.Item caption="single">
+          <Filter label="Changed" items={FILTER_DATES} value={one} onValueChange={setOne} />
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-several"
+        title="Several options"
+        description="Any number, like several people. The menu stays open while they're picked; the button shows the first and how many more."
+        code={`<Filter label="Assigned to" multiple items={people} value={assignees} onValueChange={setAssignees} />`}
+      >
+        <Playground.Item caption="multiple · avatars">
+          <Filter label="Assigned to" multiple items={FILTER_PEOPLE} value={several} onValueChange={setSeveral} />
+        </Playground.Item>
+      </Playground>
+    </div>
+  );
+}
+
+const TOC_ITEMS = [
+  { id: "toc-playground", label: "Playground" },
+  { id: "toc-spec-tree", label: "Spec tree" },
+  { id: "toc-anatomy", label: "Anatomy" },
+  { id: "toc-guidelines", label: "Guidelines" },
+  { id: "toc-changelog", label: "Changelog" },
+];
+
+function TableOfContentsSpecimen() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-beside"
+        title="Beside a page"
+        description="The page's sections, in a column to its right. Scroll the page; the section being read is marked on the rail."
+        code={[`<TableOfContents items={[`, `  { id: "playground", label: "Playground" },`, `  { id: "spec-tree", label: "Spec tree" },`, `  …`, `]} />`].join("\n")}
+      >
+        <div className="flex h-72 w-full max-w-160 gap-8 overflow-y-auto rounded-md bg-primary p-6 material-small">
+          <div className="flex min-w-0 flex-1 flex-col gap-8">
+            {TOC_ITEMS.map((item) => (
+              <section key={item.id} id={item.id} className="flex scroll-mt-6 flex-col gap-2">
+                <h3 className="text-heading-16-semibold">{item.label}</h3>
+                <p className="text-body-14 text-secondary">What this part of a component page says, a few lines of it, so there&apos;s something to scroll past.</p>
+                <div className="h-16 rounded-sm bg-secondary" />
+              </section>
+            ))}
+          </div>
+          <TableOfContents items={TOC_ITEMS} className="sticky top-0 w-40 shrink-0 self-start" />
+        </div>
+      </Playground>
+    </div>
+  );
+}
+
 const LINK_CHIP_CONTROLS = {
   count: control.enum(["1", "2", "3", "4"], { default: "4", label: "Links" }),
   max: control.enum(["2", "3", "4"], { default: "3", label: "Max" }),
@@ -9167,6 +9329,8 @@ export function EntryPlayground({ id }: { id: string }) {
       return <KbdPlayground />;
     case "link-chip":
       return <LinkChipPlayground />;
+    case "filter":
+      return <FilterPlayground />;
     case "tooltip":
       return <TooltipPlayground />;
     case "tabs":
@@ -9253,6 +9417,10 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <KbdSpecimen />;
     case "link-chip":
       return <LinkChipSpecimen />;
+    case "filter":
+      return <FilterSpecimen />;
+    case "table-of-contents":
+      return <TableOfContentsSpecimen />;
     case "combobox":
       return <ComboboxSpecimen />;
     case "command-menu":

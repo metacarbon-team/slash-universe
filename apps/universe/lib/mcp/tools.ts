@@ -5,8 +5,8 @@
 // what it replaced and can be undone.
 //
 // Tools are named as in the PRD (Building with Claude): canvases_list,
-// canvases_get, canvases_create, canvases_set_links and canvases_archive (which
-// sets archived_at, never deletes); screens_write, mocks_set, topics_set and
+// canvases_get, canvases_create, canvases_set_links, canvases_set_status,
+// canvases_assign and canvases_archive (which sets archived_at, never deletes); screens_write, mocks_set, topics_set and
 // sections_set build a canvas's draft; versions_publish freezes it as a
 // version; comments_list, comments_reply and comments_resolve read and answer
 // the threads reviewers pin to frames; ds_search and ds_get_entry read its
@@ -17,7 +17,21 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { Comment } from "@/db/schema";
 import { boardFrames, boardModel, framePresence } from "../board-model";
-import { archiveCanvas, canvasLinksInput, createCanvas, getCanvas, listCanvases, newCanvasInput, setCanvasLinks, type Actor, type CanvasWithVersions } from "../canvases";
+import {
+  archiveCanvas,
+  canvasLinksInput,
+  canvasStatusInput,
+  createCanvas,
+  getCanvas,
+  listCanvases,
+  newCanvasInput,
+  setCanvasAssignee,
+  setCanvasLinks,
+  setCanvasStatus,
+  type Actor,
+  type CanvasWithVersions,
+} from "../canvases";
+import { findAssignable } from "../members";
 import { COMMENT_LIMITS, CommentProblem, getThread, listThreads, replyToThread, setThreadResolved, shownThreads, type ThreadRecord } from "../comments";
 import { DraftProblem, getDraft, getVersion, listDraftFiles, missingImports, removeDraftFile, revisionOf, setSections, setTopics, writeDraftFile } from "../drafts";
 import { getPeople, type Person } from "../people";
@@ -36,7 +50,7 @@ export function instructionsFor(role: Role | null) {
   const can =
     role === "reviewer"
       ? "As a Reviewer, you can list and read canvases, their comments and the design system, but not create or change them."
-      : "You can list, read, create and archive canvases, set their links, build a canvas's draft (its screens, flows, mocks and layout), publish it as a version for review, and read, answer and resolve the comments reviewers pin to its frames.";
+      : "You can list, read, create and archive canvases, set their links, status and assignee, build a canvas's draft (its screens, flows, mocks and layout), publish it as a version for review, and read, answer and resolve the comments reviewers pin to its frames.";
   return [
     "Slash Universe is the team's review app: each piece of work is a canvas, built by Claude against a design system and reviewed by the team.",
     `You are acting for a ${ROLE_NAMES[role]}. ${can} Everything you write is recorded as you acting for them.`,
@@ -73,12 +87,14 @@ export function registerTools(server: McpServer, role: Role | null) {
       await requireMcpRole(ctx, "reviewer");
       return safely(async () => {
         const rows = await listCanvases({ archived: archived ?? false });
-        const people = await getPeople(rows.map((row) => row.createdBy));
+        const people = await getPeople(rows.flatMap((row) => [row.createdBy, ...(row.assigneeId ? [row.assigneeId] : [])]));
         return json({
           canvases: rows.map((row) => ({
             id: row.id,
             title: row.title,
             description: row.description,
+            status: row.status,
+            assignee: personRef(row.assigneeId, people),
             area: row.area,
             created_by: personRef(row.createdBy, people),
             created_at: row.createdAt.toISOString(),
@@ -261,6 +277,60 @@ export function registerTools(server: McpServer, role: Role | null) {
         if (canvas.archivedAt) throw new McpRefusal(`${canvas.title} is archived, so it takes no more changes.`);
         const saved = await setCanvasLinks(canvas, links, actorFor(actor));
         return json({ canvas: { id: canvas.id, title: canvas.title }, links: saved.links, before: canvas.links });
+      });
+    },
+  );
+
+  server.registerTool(
+    "canvases_set_status",
+    {
+      title: "Set a canvas's status",
+      description: [
+        "Sets where a canvas's work stands: in_progress while it's being built, in_review when it's waiting for a review, approved once the team has signed it off. It shows in the canvas list and on the canvas.",
+        "Set in_review when the person says the work is ready to look at, usually after versions_publish. Only set approved when the person tells you the team approved it. Recorded as you acting for this person, with the old status kept.",
+      ].join(" "),
+      inputSchema: z.object({ id: canvasId, status: canvasStatusInput }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ id, status }, ctx) => {
+      const actor = await requireMcpRole(ctx, "builder");
+      return safely(async () => {
+        const canvas = await getCanvas(id);
+        if (!canvas) throw new McpRefusal(`No canvas has the id ${id}.`);
+        if (canvas.archivedAt) throw new McpRefusal(`${canvas.title} is archived, so it takes no more changes.`);
+        if (status !== canvas.status) await setCanvasStatus(canvas, status, actorFor(actor));
+        return json({ canvas: { id: canvas.id, title: canvas.title }, status, before: canvas.status });
+      });
+    },
+  );
+
+  server.registerTool(
+    "canvases_assign",
+    {
+      title: "Assign a canvas",
+      description:
+        "Assigns a canvas to the person who'll carry the work, by their email or user id, or to no one with null. They must have access to Slash Universe. Pass \"me\" for the person you're acting for. Recorded as you acting for this person, with the old assignee kept.",
+      inputSchema: z.object({
+        id: canvasId,
+        assignee: z.string().trim().min(1).max(200).nullable().describe('An email, a user id, "me", or null for no one.'),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ id, assignee }, ctx) => {
+      const actor = await requireMcpRole(ctx, "builder");
+      return safely(async () => {
+        const canvas = await getCanvas(id);
+        if (!canvas) throw new McpRefusal(`No canvas has the id ${id}.`);
+        if (canvas.archivedAt) throw new McpRefusal(`${canvas.title} is archived, so it takes no more changes.`);
+        const person = assignee === null ? null : await findAssignable(assignee === "me" ? actor.userId : assignee);
+        if (assignee !== null && !person) throw new McpRefusal(`Nobody with access to Slash Universe has the email or id ${assignee}.`);
+        if ((person?.id ?? null) !== canvas.assigneeId) await setCanvasAssignee(canvas, person?.id ?? null, actorFor(actor));
+        const people = await getPeople(canvas.assigneeId ? [canvas.assigneeId] : []);
+        return json({
+          canvas: { id: canvas.id, title: canvas.title },
+          assignee: person ? { id: person.id, name: person.name } : null,
+          before: personRef(canvas.assigneeId, people),
+        });
       });
     },
   );
@@ -594,6 +664,7 @@ async function describeCanvas(canvas: CanvasWithVersions) {
     space: canvas.space,
     title: canvas.title,
     description: canvas.description,
+    status: canvas.status,
     area: canvas.area,
     assignee: personRef(canvas.assigneeId, people),
     links: canvas.links,

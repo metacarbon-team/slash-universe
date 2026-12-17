@@ -13,6 +13,7 @@ import { requireUser, type Viewer } from "@/lib/auth";
 import { getCanvas, type CanvasWithVersions } from "@/lib/canvases";
 import { listThreads, shownThreads } from "@/lib/comments";
 import { getDraft, getVersion, listDraftFiles, missingImports, revisionOf } from "@/lib/drafts";
+import { listAssignable } from "@/lib/members";
 import { getPeople, type Person } from "@/lib/people";
 import { latestPins, missingRuntime } from "@/lib/prototypes/runtimes";
 import { hasRole } from "@/lib/roles";
@@ -40,10 +41,14 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
   const pick = asked === "draft" ? null : (published.find((p) => p.number === number) ?? published.at(-1) ?? null);
 
   const version = pick ? await getVersion(canvasId, pick.number) : await getDraft(canvasId);
-  const [shown, { threads, me }] = await Promise.all([
+  const canEdit = hasRole(viewer.role, "builder") && !canvas.archivedAt;
+  const [shown, { threads, me }, assignable, assigneePeople] = await Promise.all([
     version ? (version.status === "draft" ? draftShown(version) : publishedShown(version)) : null,
     threadViews(canvas, version, viewer),
+    canEdit ? listAssignable() : [],
+    canvas.assigneeId ? getPeople([canvas.assigneeId]) : new Map<string, Person>(),
   ]);
+  const assignee = canvas.assigneeId ? assigneePeople.get(canvas.assigneeId) : null;
   const focus = typeof thread === "string" && z.uuid().safeParse(thread).success ? thread : null;
 
   const data: CanvasData = {
@@ -51,7 +56,10 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
     title: canvas.title,
     description: canvas.description,
     links: canvas.links,
-    canEditLinks: hasRole(viewer.role, "builder") && !canvas.archivedAt,
+    canEditLinks: canEdit,
+    status: canvas.status,
+    assignee: assignee ? { id: assignee.id, name: assignee.name, imageUrl: assignee.imageUrl } : null,
+    assignable: assignable.map((p) => ({ id: p.id, name: p.name, imageUrl: p.imageUrl })),
     archivedAt: canvas.archivedAt?.toISOString() ?? null,
     reportsRenders: hasRole(viewer.role, "builder") && !canvas.archivedAt,
     // New threads go on the draft and the latest version, the ones people review.

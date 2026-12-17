@@ -58,6 +58,33 @@ export const listWaiting = cache(async (): Promise<WaitingPerson[]> => {
   });
 });
 
+/**
+ * Everyone a canvas can be assigned to: the people with a role, by name. Kept for a few minutes,
+ * since a canvas page refreshes every few seconds; the actions that assign check again with
+ * fetchUsers, so a stale list never assigns someone who has lost their role.
+ */
+let assignable: { people: Person[]; at: number } | null = null;
+const ASSIGNABLE_FOR = 5 * 60_000;
+
+export async function listAssignable(): Promise<Person[]> {
+  if (assignable && Date.now() - assignable.at < ASSIGNABLE_FOR) return assignable.people;
+  const users = await fetchUsers();
+  const people = users
+    .filter((user) => roleOf(user).role)
+    .map(toPerson)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  assignable = { people, at: Date.now() };
+  return people;
+}
+
+/** The person with this id or email, if they have a role, or null. Asks Clerk, not the cached list. */
+export async function findAssignable(idOrEmail: string): Promise<Person | null> {
+  const wanted = idOrEmail.trim().toLowerCase();
+  const users = await fetchUsers();
+  const user = users.find((u) => u.id.toLowerCase() === wanted || u.emailAddresses.some((e) => e.emailAddress.toLowerCase() === wanted));
+  return user && roleOf(user).role ? toPerson(user) : null;
+}
+
 /** Every Clerk user, read once per request for the lists above. */
 const usersThisRequest = cache(fetchUsers);
 

@@ -7,6 +7,7 @@ import { and, asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import type { Canvas, CanvasLink, CanvasVersion } from "@/db/schema";
+import { CANVAS_STATUS_VALUES } from "./canvas-status";
 
 const { activity, canvases, canvasVersions } = schema;
 
@@ -114,6 +115,43 @@ export async function createCanvas(input: NewCanvas, actor: Actor) {
     }),
   ]);
   return created;
+}
+
+export const canvasStatusInput = z
+  .enum(CANVAS_STATUS_VALUES)
+  .describe("in_progress while it's being built, in_review when it's waiting for a review, approved once the team has signed it off.");
+
+/** Sets a canvas's status, in one batch with its activity row, which keeps the old one. */
+export async function setCanvasStatus(canvas: Canvas, status: Canvas["status"], actor: Actor) {
+  return recordChange(canvas, { status }, { status: canvas.status }, "canvas.status", actor);
+}
+
+/** Assigns a canvas to someone, by Clerk user id, or to no one with null. Keeps the old assignee in its activity row. */
+export async function setCanvasAssignee(canvas: Canvas, assigneeId: string | null, actor: Actor) {
+  return recordChange(canvas, { assigneeId }, { assigneeId: canvas.assigneeId }, "canvas.assign", actor);
+}
+
+/** One change to a canvas's own fields, and its activity row, in one batch. */
+async function recordChange(canvas: Canvas, after: Partial<Canvas>, before: Partial<Canvas>, action: string, actor: Actor) {
+  const db = getDb();
+  const [, [recorded]] = await db.batch([
+    db.update(canvases).set({ ...after, updatedAt: new Date() }).where(eq(canvases.id, canvas.id)),
+    db
+      .insert(activity)
+      .values({
+        canvasId: canvas.id,
+        actorId: actor.userId,
+        via: actor.via,
+        clientId: actor.clientId ?? null,
+        action,
+        subjectType: "canvases",
+        subjectId: canvas.id,
+        before,
+        after,
+      })
+      .returning({ id: activity.id }),
+  ]);
+  return { activityId: recorded.id };
 }
 
 /** Replaces a canvas's links, all of them, in one batch with its activity row, which keeps the old ones. */

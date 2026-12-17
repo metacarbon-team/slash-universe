@@ -24,11 +24,14 @@ import {
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { CANVAS_STATUS_VALUES } from "../lib/canvas-status";
 
 // ---- Shared types ------------------------------------------------------------------
 
 export const space = pgEnum("space", ["app-design", "marketing-website"]);
 export const versionStatus = pgEnum("version_status", ["draft", "published"]);
+/** Where a canvas's work stands: being built, waiting for a review, or approved. */
+export const canvasStatus = pgEnum("canvas_status", CANVAS_STATUS_VALUES);
 /** Who made a change: the person in the app, or their Claude over MCP. */
 export const via = pgEnum("via", ["app", "claude"]);
 
@@ -85,6 +88,8 @@ export const canvases = pgTable(
     space: space("space").notNull().default("app-design"),
     title: text("title").notNull(),
     description: text("description").notNull().default(""),
+    /** Where the work stands. Starts in progress. */
+    status: canvasStatus("status").notNull().default("in_progress"),
     /** The product area, like Expenses or Cards. */
     area: text("area"),
     /** Clerk user id. */

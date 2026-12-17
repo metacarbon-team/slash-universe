@@ -5,7 +5,7 @@ entries:
   - kind: entry
     id: tables-of-records
     name: Tables of records
-    description: A list of records people find, sort, pick and act on, like canvases or members. A toolbar with search and filters sits over a table, and pagination under it. Table, Input, Select, Menu and Pagination together; no component of its own.
+    description: A list of records people find, sort, pick and act on, like canvases or members. A toolbar with search and filters sits over a table, and pagination under it. Table, Input, Filter, Menu and Pagination together; no component of its own.
     metadata:
       status: { status: experimental }
       since: 0.2.0
@@ -21,7 +21,7 @@ entries:
         title: Anatomy
         items:
           - term: toolbar
-            definition: Above the table, 12px over it. Search first, a small Input with a magnifying glass, 224px wide; then filters, small Selects; then Clear filters while any is set; and the column menu at the end, a small Button.
+            definition: Above the table, 12px over it. Search first, a small Input with a magnifying glass, 224px wide; then filters, a Filter for each field, 8px apart; then Clear filters while any is set; and the column menu at the end, a small Button.
           - term: picked bar
             definition: In the toolbar's place while rows are picked, so the table doesn't move. How many are picked, `text-label-13-medium`; the actions for them, small Buttons; and Clear at the end, a ghost Button.
           - term: table
@@ -107,7 +107,7 @@ entries:
     uses:
       - to: table
       - to: input
-      - to: select
+      - to: filter
       - to: menu
       - to: button
       - to: pagination

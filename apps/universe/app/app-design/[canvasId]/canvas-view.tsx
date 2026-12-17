@@ -56,7 +56,9 @@ import type { FrameKey } from "@/lib/frame-keys";
 import { FRAME_PAN, isFrameZoom, type FrameMessage } from "@/components/frames/prototype-frame";
 import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
+import type { CanvasStatus } from "@/lib/canvas-status";
 import { CanvasLinks } from "./canvas-links";
+import { CanvasStatusFields, type AssigneeOption } from "./canvas-status";
 import { boardElements, boardModel, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
@@ -124,6 +126,11 @@ export type CanvasData = {
   links?: CanvasLink[];
   /** A Builder and up, on a canvas that isn't archived, edits the links. */
   canEditLinks?: boolean;
+  /** Where the work stands, and who it's assigned to. A Builder and up changes them, like the links. */
+  status: CanvasStatus;
+  assignee: AssigneeOption | null;
+  /** Everyone it can be assigned to; empty unless the viewer can change it. */
+  assignable: AssigneeOption[];
   /** Archived canvases still open from a link; their draft takes no more writes. */
   archivedAt: string | null;
   /**
@@ -756,6 +763,7 @@ function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null
         <Breadcrumb render={<h1 />}>{data.title}</Breadcrumb>
       </Breadcrumbs>
       {data.description ? <p className="line-clamp-3 text-body-13 text-secondary">{data.description}</p> : null}
+      <CanvasStatusFields canvasId={data.id} status={data.status} assignee={data.assignee} people={data.assignable} canEdit={data.canEditLinks ?? false} />
       <CanvasLinks canvasId={data.id} links={data.links ?? []} canEdit={data.canEditLinks ?? false} />
       {data.archivedAt ? (
         <p className="text-body-13 text-secondary">

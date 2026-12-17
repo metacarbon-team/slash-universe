@@ -1,7 +1,33 @@
 {
   "system": "@slash-universe/internal-app",
   "version": "1.1.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "1.2.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Filter"
+        ],
+        "text": "new. A toolbar button that narrows a table of records by one field, one option or several; Tables of records uses it for its filters."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table of contents"
+        ],
+        "text": "new. The sections of a long page in a column beside it, marking the one being read; component pages use it."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Table"
+        ],
+        "text": "TableCell takes a caption beside its text and a description under it, for two-line rows like a canvas's title, ticket id and description."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "1.1.0",

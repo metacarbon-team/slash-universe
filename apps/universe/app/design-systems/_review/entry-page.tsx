@@ -8,7 +8,7 @@
 // topic with its trees, examples and rules, and its checklist at the end.
 
 import type { ReactNode } from "react";
-import { CodeBlock, PlaygroundHeadings, SpecTree } from "@slash-universe/internal-app";
+import { CodeBlock, PlaygroundHeadings, SpecTree, TableOfContents } from "@slash-universe/internal-app";
 import {
   Anatomy,
   AnatomyPart,
@@ -64,7 +64,7 @@ export function EntryPage({ review, History, entry, group, playground, examples,
 
   if (hasTopics(entry)) {
     return (
-      <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
+      <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />} aside={<TableOfContents scope="#review-content" />}>
         {intro}
         <Principles entry={entry} />
         <Concepts entry={entry} />
@@ -80,7 +80,7 @@ export function EntryPage({ review, History, entry, group, playground, examples,
   }
 
   return (
-    <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />}>
+    <ReviewPage title={entry.name} group={group} meta={<StatusMeta entry={entry} />} aside={<TableOfContents scope="#review-content" />}>
       {intro}
       {/* Two levels of headings: the entry's name, then the page's sections. The playground's own
           title goes, since this section names it, and each example canvas's title and description

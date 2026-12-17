@@ -101,6 +101,8 @@ export {
 } from "./components/drawer";
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
 export { Field, Fieldset, type FieldProps, type FieldsetProps } from "./components/field";
+export { Filter, filterStyles, type FilterItem, type FilterProps } from "./components/filter";
+export { TableOfContents, tableOfContentsStyles, type TableOfContentsItem, type TableOfContentsProps } from "./components/table-of-contents";
 export { Form, type FormProps, type FormValues } from "./components/form";
 export { HoverCard, HoverCardPopup, HoverCardTrigger, type HoverCardPopupProps } from "./components/hover-card";
 export { IconButton, iconButtonStyles, type IconButtonProps } from "./components/icon-button";

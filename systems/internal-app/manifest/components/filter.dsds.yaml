@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: filter
+    name: Filter
+    description: Narrows a table of records by one field, like a canvas's status or who it's assigned to. A button in the toolbar that opens a menu of the field's options; empty it's a dashed outline, set it fills and shows its value, with an × that clears it.
+    metadata:
+      status: { status: experimental }
+      since: 1.2.0
+      group: form
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: From the ticket list in the Paper drafts, where Assigned to, Created and Changed sit after the search. After Linear's and Geist's filter buttons, which read as a field's name until set and as its value after.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/filter.tsx
+    imports:
+      - platform: react
+        code: import { Filter, type FilterItem } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: multiple
+        name: Multiple
+        description: Any number of options, like several people. The menu stays open while they're picked, and no option picked is no filter. Without it, one option at a time, like a date range, and picking one closes the menu.
+      - kind: boolean
+        traitType: state
+        id: set
+        name: Set
+        description: An option is picked. The button fills, shows the option's label, or the first and +N, and gets an × that clears it.
+    sections:
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: button
+            definition: "`h-control-sm`, `rounded-sm`, `text-label-13`. Empty, a dashed `border-secondary` outline that turns solid on a `bg-secondary` hover. Set, a `bg-muted` fill and no border."
+          - term: name
+            definition: The field's name, like Assigned to, in `text-secondary`. Followed by a 12px caret while empty.
+          - term: value
+            definition: Set only. The picked option's label in `text-label-13-medium` `text-primary`, or the first one's and +N, or the `valueLabel` given. Truncates.
+          - term: clear
+            definition: Set only. A 20px × at the end that clears the filter without opening the menu.
+          - term: menu
+            definition: A Menu of the options, each with an optional icon or 20px avatar and a count at the end; a check on the picked ones; Clear at the bottom while it's set.
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - level: should
+            statement: Put filters after the search in a table's toolbar, in the order people reach for them, and show Clear filters while any is set. See Tables of records.
+          - level: should
+            statement: Name a filter by its column, like Assigned to, so people see which column it narrows.
+          - level: should
+            statement: Let people pick several options when a row has one of many, like a status or a person. Keep one option for ranges, like Last 30 days.
+          - level: should
+            statement: Show how many rows have each option at the end of it, when that helps people pick.
+          - id: no-apply
+            level: must-not
+            statement: Add an Apply button. A filter narrows the rows as soon as an option is picked.
+          - level: should-not
+            statement: Use a filter to choose a value in a form. Use a Select there.
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            statement: "Write `<Filter label items value onValueChange />` for one option, `value` a string or null; add `multiple` for several, `value` an array. Keep the value in state with the table's search and sort, and filter the rows yourself."
+          - level: should
+            statement: "Give people's options an `avatar: { name, src }`, and states a `dot` in the tone their Badge uses, like `dot: \"success\"` for approved. Pass `meta` for a count."
+          - level: should
+            refines:
+              - to: filter#no-apply
+            statement: "In `onValueChange`, set the value and the page back to 1, as the search does."
+    uses:
+      - to: menu
+      - to: avatar
+      - to: tables-of-records
+      - to: radius.sm
+      - to: type.label.13

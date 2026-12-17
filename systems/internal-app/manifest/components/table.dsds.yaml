@@ -117,6 +117,16 @@ entries:
         description: A cell starts with an icon or a small avatar, like a canvas's tile or its creator. It stays whole while the text beside it is cut or wraps.
       - kind: boolean
         traitType: variant
+        id: caption
+        name: Caption
+        description: Quiet text beside a cell's text, on its first line, the same size but regular and tertiary, like a ticket's id after its title. It stays whole while the text before it is cut.
+      - kind: boolean
+        traitType: variant
+        id: description
+        name: Two lines
+        description: A second line under a cell's text, regular and secondary, like a canvas's description under its title. Cut to one line in a truncated column. An avatar beside two lines grows to 32px.
+      - kind: boolean
+        traitType: variant
         id: muted
         name: Muted rows
         description: A quieter row, secondary fill and text, like an agent's rule below people's.
@@ -181,6 +191,8 @@ entries:
               - { label: One line per cell, example: column-dividers }
               - { label: Truncated cells, example: truncate }
               - { label: Icon or avatar, example: lead }
+              - { label: Caption, example: two-lines }
+              - { label: Two lines, example: two-lines }
           - label: Alignment
             items:
               - { label: start, example: records }
@@ -227,6 +239,10 @@ entries:
             definition: Cells on a `divider-secondary` rule. Grows from the cells' padding and content; no fixed height. A muted row is `bg-secondary` with `text-secondary`. A dashed row's divider above it is dashed, in `border-secondary`, a step darker since half of it is gaps.
           - term: cell
             definition: 12px side padding, 16px at the table's edges, 10px top and bottom. Lined up in the middle, or on the first line's baseline. Text wraps, but a cell in an end-aligned or `nowrap` column stays on one line, and one in a `truncate` column is cut to one line with an ellipsis, its whole text in a tooltip. It can start with a 16px icon, `text-secondary`, or a 20px avatar, 8px before the text; the icon or avatar stays whole while the text is cut or wraps.
+          - term: caption
+            definition: Optional. After the cell's text, 6px from it, on its baseline. Its size, regular and `text-tertiary`; never cut.
+          - term: description
+            definition: Optional. A second line under the text and caption, regular and `text-secondary`, cut to one line in a `truncate` column. Beside it the avatar is 32px, 12px before the text.
           - term: checkbox column
             definition: With several rows to pick, the first column. As narrow as its 16px checkbox, with the table's 16px edge on its left and 16px to the next column. Not in `columns` and never a row header.
           - term: column divider
@@ -243,6 +259,9 @@ entries:
             statement: Truncate text people scan, like a summary, and let text people read wrap, like a guideline. Never truncate the row header, the thing a row is about.
           - level: should
             statement: Put the thing a row is about first, as the row header, like a canvas's name.
+          - id: two-lines
+            level: should
+            statement: Give the row header a second line when its name alone doesn't say enough, like a canvas's description under its title. Put a short identifier people search for, like a ticket's id, beside the name as its caption. Keep other columns to one line.
           - level: must-not
             statement: Open a dialog to edit a single cell. Edit in place, or in a side panel.
           - level: should
@@ -273,6 +292,10 @@ entries:
             statement: Give the `Table` an `aria-label`, and one `TableColumn` `isRowHeader`. Set `align="end"` on the column, not its cells; they follow it and stay on one line. For other values that mustn't break, like ids or emails, pass `nowrap` to the column; for text that can be cut, pass `truncate`, which brings its own tooltip. Never add `whitespace-nowrap` or `truncate` classes to cells.
           - level: should
             statement: "For an icon or avatar before a cell's text, pass `icon` or `avatar` to `TableCell`, like `avatar={{ name, src }}`, rather than a row of your own. Then a `truncate` column still cuts the text, and the avatar stays out of screen readers' way."
+          - level: should
+            refines:
+              - to: table#two-lines
+            statement: "For a second line, pass `description` to `TableCell`, and `caption` for an id beside the text, like `<TableCell caption=\"DES-865\" description={canvas.description}>`. Don't stack spans of your own: the column's `truncate` then cuts each line, and the avatar grows to match."
           - level: must
             statement: For sorting, keep a `SortDescriptor` in state and pass `sortDescriptor` and `onSortChange`; sort the rows yourself.
           - level: should

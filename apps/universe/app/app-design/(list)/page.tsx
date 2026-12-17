@@ -5,6 +5,7 @@ import { EmptyState } from "@slash-universe/internal-app";
 import { Browser } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import type { CanvasLink } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { listCanvases } from "@/lib/canvases";
 import { getPeople } from "@/lib/people";
@@ -20,6 +21,15 @@ function stamp(date: Date) {
   return { at: date.getTime(), iso: date.toISOString(), label: dateFormat.format(date) };
 }
 
+/** The ticket a canvas is for, like DES-865, from its first Linear issue link. */
+function ticketOf(links: CanvasLink[]) {
+  for (const link of links) {
+    const match = /^https:\/\/linear\.app\/[^/]+\/issue\/([A-Za-z][A-Za-z0-9]*-\d+)/.exec(link.url);
+    if (match) return match[1].toUpperCase();
+  }
+  return null;
+}
+
 /** This deployment's MCP endpoint, as the person reached the page. */
 async function mcpUrl() {
   const h = await headers();
@@ -31,15 +41,18 @@ async function mcpUrl() {
 export default async function CanvasesPage() {
   const viewer = await requireUser();
   const [canvases, url] = await Promise.all([listCanvases(), mcpUrl()]);
-  const people = await getPeople(canvases.map((canvas) => canvas.createdBy));
+  const people = await getPeople(canvases.flatMap((canvas) => (canvas.assigneeId ? [canvas.assigneeId] : [])));
 
   const rows: CanvasRow[] = canvases.map((canvas) => {
-    const creator = people.get(canvas.createdBy);
+    const assignee = canvas.assigneeId ? people.get(canvas.assigneeId) : null;
     return {
       id: canvas.id,
       title: canvas.title,
+      ticket: ticketOf(canvas.links),
       description: canvas.description,
-      creator: { id: canvas.createdBy, name: creator?.name ?? "Unknown person", imageUrl: creator?.imageUrl ?? null },
+      status: canvas.status,
+      assignee: canvas.assigneeId ? { id: canvas.assigneeId, name: assignee?.name ?? "Someone who left", imageUrl: assignee?.imageUrl ?? null } : null,
+      links: canvas.links,
       created: stamp(canvas.createdAt),
       updated: stamp(canvas.updatedAt),
     };
