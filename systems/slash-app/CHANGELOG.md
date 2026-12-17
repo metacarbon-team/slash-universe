@@ -2,6 +2,12 @@
 
 One version line for the whole system. Tags look like `slash-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.4.0 (2026-12-17)
+
+### Minor Changes
+
+- 8d6751a: Select: width, fit or full. Full fills the container with the icon and value at the left and the caret at the right edge; with a should rule for ghost selects.
+
 ## 2.3.0 (2026-12-17)
 
 ### Minor Changes
