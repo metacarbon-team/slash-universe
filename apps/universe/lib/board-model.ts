@@ -1,20 +1,30 @@
-// What's on a version's board, by key: its topics, each topic's Prototype and Flow sections, and a
-// frame per flow step. Worked out from the version's layout (topics and sections) and the flows its
-// frames found. The canvas lays it out (app/app-design/[canvasId]/board-layout.ts); comments use it
-// to find a thread's frame, or to say it's gone from a version.
+// What's on a version's board, by key: its pages, each page's topics, each topic's Prototype and
+// Flow sections, and a frame per flow step. Worked out from the version's layout (lib/structure.ts)
+// and the flows its frames found. The canvas lays out one page at a time
+// (app/app-design/[canvasId]/board-layout.ts); comments use the whole model to find a thread's
+// frame on any page, or to say it's gone from a version.
+//
+// On a page of screens a frame is a browser window. On a page of components a topic is one
+// component: its Prototype is the component's playground, its Flow sections rows of its states, and
+// each frame is the size its section sets.
 
-import type { RenderReport, Structure } from "@/db/schema";
+import type { RenderReport, Structure, StructureTopic } from "@/db/schema";
 import { prototypeFrameKey, stepFrameKey, type FrameKey } from "./frame-keys";
+import { componentFrame, DEFAULT_PAGE, pagesOf, type FrameSize, type PageKind } from "./structure";
 
 export type Flows = RenderReport["flows"];
 type Flow = Flows[number];
-type Topics = NonNullable<Structure["topics"]>;
+
+/** A component frame's size in px; null for a screen, which runs in a browser window. */
+type Sized = { frame: FrameSize | null };
 
 export type StepModel = { nodeId: string; frameKey: FrameKey; key: string; title: string; route: string; index: number };
-export type SectionModel = { nodeId: string; key: string; title: string; note?: string; file: string; flow: Flow | null; steps: StepModel[] };
-export type PrototypeModel = { nodeId: string; frameKey: FrameKey; key: string; title: string; flow: string; note?: string };
-export type TopicModel = { nodeId: string; key: string; title: string; note?: string; prototype: PrototypeModel | null; sections: SectionModel[] };
-export type BoardModel = { topics: TopicModel[]; flowsKnown: boolean };
+export type SectionModel = Sized & { nodeId: string; key: string; title: string; note?: string; file: string; flow: Flow | null; steps: StepModel[] };
+export type PrototypeModel = Sized & { nodeId: string; frameKey: FrameKey; key: string; title: string; flow: string; note?: string };
+export type TopicModel = { nodeId: string; key: string; title: string; note?: string; page: string; kind: PageKind; prototype: PrototypeModel | null; sections: SectionModel[] };
+export type PageModel = { key: string; title: string; kind: PageKind; note?: string; topics: TopicModel[]; frames: number };
+/** `topics` is every page's, in order, for whatever looks across pages. */
+export type BoardModel = { pages: PageModel[]; topics: TopicModel[]; flowsKnown: boolean };
 
 export const nodeIds = {
   topic: (topic: string) => `topic:${topic}`,
@@ -24,74 +34,106 @@ export const nodeIds = {
   waiting: (topic: string, section: string) => `waiting:${topic}/${section}`,
 };
 
-/** The board's topics, sections and frames. Without a layout yet, the first flow plays on its own. */
-export function boardModel(structure: Structure, flows: Flows | null): BoardModel {
-  const topics: Topics = structure.topics?.length
-    ? structure.topics
-    : flows?.[0]
-      ? [{ key: "prototype", title: "Prototype", sections: [{ key: "prototype", kind: "prototype", title: "Prototype", flow: flows[0].file }] }]
-      : [];
+function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }, flows: Flows | null): TopicModel {
+  const sized = (frame: FrameSize | undefined) => (page.kind === "components" ? componentFrame(frame) : null);
+  const proto = topic.sections.find((s) => s.kind === "prototype");
   return {
-    flowsKnown: flows !== null,
-    topics: topics.map((topic) => {
-      const proto = topic.sections.find((s) => s.kind === "prototype");
-      return {
-        nodeId: nodeIds.topic(topic.key),
-        key: topic.key,
-        title: topic.title,
-        note: topic.note,
-        prototype: proto
-          ? { nodeId: nodeIds.prototype(prototypeFrameKey(topic.key, proto.key)), frameKey: prototypeFrameKey(topic.key, proto.key), key: proto.key, title: proto.title, flow: proto.flow, note: proto.note }
-          : null,
-        sections: topic.sections
-          .filter((s) => s.kind === "flow")
-          .map((section) => {
-            const flow = flows?.find((f) => f.file === section.flow) ?? null;
-            return {
-              nodeId: nodeIds.section(topic.key, section.key),
-              key: section.key,
-              title: section.title,
-              note: section.note,
-              file: section.flow,
-              flow,
-              steps: (flow?.steps ?? []).map((step, index) => {
-                const frameKey = stepFrameKey(topic.key, section.key, step.key);
-                return { nodeId: nodeIds.step(frameKey), frameKey, key: step.key, title: step.title, route: step.route, index };
-              }),
-            };
+    nodeId: nodeIds.topic(topic.key),
+    key: topic.key,
+    title: topic.title,
+    note: topic.note,
+    page: page.key,
+    kind: page.kind,
+    prototype: proto
+      ? {
+          nodeId: nodeIds.prototype(prototypeFrameKey(topic.key, proto.key)),
+          frameKey: prototypeFrameKey(topic.key, proto.key),
+          key: proto.key,
+          title: proto.title,
+          flow: proto.flow,
+          note: proto.note,
+          frame: sized(proto.frame),
+        }
+      : null,
+    sections: topic.sections
+      .filter((s) => s.kind === "flow")
+      .map((section) => {
+        const flow = flows?.find((f) => f.file === section.flow) ?? null;
+        return {
+          nodeId: nodeIds.section(topic.key, section.key),
+          key: section.key,
+          title: section.title,
+          note: section.note,
+          file: section.flow,
+          flow,
+          frame: sized(section.frame),
+          steps: (flow?.steps ?? []).map((step, index) => {
+            const frameKey = stepFrameKey(topic.key, section.key, step.key);
+            return { nodeId: nodeIds.step(frameKey), frameKey, key: step.key, title: step.title, route: step.route, index };
           }),
-      };
-    }),
+        };
+      }),
   };
+}
+
+/** The board's pages, topics, sections and frames. Without a layout yet, the first flow plays on its own. */
+export function boardModel(structure: Structure, flows: Flows | null): BoardModel {
+  const laid = pagesOf(structure);
+  const source = laid.length
+    ? laid
+    : flows?.[0]
+      ? [{ ...DEFAULT_PAGE, topics: [{ key: "prototype", title: "Prototype", sections: [{ key: "prototype", kind: "prototype" as const, title: "Prototype", flow: flows[0].file }] }] }]
+      : [];
+  const pages = source.map((page) => {
+    const topics = page.topics.map((t) => topicModel(t, page, flows));
+    const frames = topics.reduce((n, t) => n + (t.prototype ? 1 : 0) + t.sections.reduce((m, s) => m + s.steps.length, 0), 0);
+    return { key: page.key, title: page.title, kind: page.kind, note: page.note, topics, frames };
+  });
+  return { flowsKnown: flows !== null, pages, topics: pages.flatMap((p) => p.topics) };
 }
 
 /**
  * A frame on the board: where it is, in words, like "Receipts › Submit a receipt › 2. Review", and
- * for short, like "Review", or "Prototype · Receipts" for a topic's Prototype.
+ * for short, like "Review", or "Prototype · Receipts" for a topic's Prototype. With more than one
+ * page, the label starts with the page. `page` is the page it's on.
  */
-export type FrameInfo = { key: FrameKey; nodeId: string; label: string; short: string; kind: "prototype" | "step" };
+export type FrameInfo = { key: FrameKey; nodeId: string; label: string; short: string; kind: "prototype" | "step"; page: string };
 
-/** Every frame on the board, by key. */
+/** Every frame on the board, on every page, by key. */
 export function boardFrames(model: BoardModel): Map<FrameKey, FrameInfo> {
   const frames = new Map<FrameKey, FrameInfo>();
-  for (const topic of model.topics) {
-    if (topic.prototype) {
-      const p = topic.prototype;
-      frames.set(p.frameKey, { key: p.frameKey, nodeId: p.nodeId, label: `${topic.title} › ${p.title}`, short: `${p.title} · ${topic.title}`, kind: "prototype" });
-    }
-    for (const section of topic.sections) {
-      for (const step of section.steps) {
-        frames.set(step.frameKey, {
-          key: step.frameKey,
-          nodeId: step.nodeId,
-          label: `${topic.title} › ${section.title} › ${step.index + 1}. ${step.title}`,
-          short: step.title,
-          kind: "step",
-        });
+  const several = model.pages.length > 1;
+  for (const page of model.pages) {
+    const at = several ? `${page.title} › ` : "";
+    for (const topic of page.topics) {
+      if (topic.prototype) {
+        const p = topic.prototype;
+        frames.set(p.frameKey, { key: p.frameKey, nodeId: p.nodeId, label: `${at}${topic.title} › ${p.title}`, short: `${p.title} · ${topic.title}`, kind: "prototype", page: page.key });
+      }
+      for (const section of topic.sections) {
+        for (const step of section.steps) {
+          frames.set(step.frameKey, {
+            key: step.frameKey,
+            nodeId: step.nodeId,
+            label: `${at}${topic.title} › ${section.title} › ${step.index + 1}. ${step.title}`,
+            short: step.title,
+            kind: "step",
+            page: page.key,
+          });
+        }
       }
     }
   }
   return frames;
+}
+
+/** A frame's size in px: a component's own, or the screen window the comment pins were placed on. */
+export function frameSizeOf(model: BoardModel, key: FrameKey): FrameSize | null {
+  const [topicKey, sectionKey] = key.split("/");
+  const topic = model.topics.find((t) => t.key === topicKey);
+  if (!topic) return null;
+  if (topic.prototype?.key === sectionKey) return topic.prototype.frame;
+  return topic.sections.find((s) => s.key === sectionKey)?.frame ?? null;
 }
 
 /**

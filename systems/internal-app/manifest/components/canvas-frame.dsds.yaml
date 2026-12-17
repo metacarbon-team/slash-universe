@@ -52,6 +52,11 @@ entries:
         description: Buttons for the frame in a chip of their own at the right end of the label, which then spans the frame. Like a playing prototype's width, dark theme, Restart, Full screen and Stop.
       - kind: boolean
         traitType: variant
+        id: component
+        name: Component size
+        description: A screen that shows one component on its own, like a proposed one on a canvas's components page, at its window's shape in place of 8 by 5. Its playground first, then its states in rows, like a prototype and its flows.
+      - kind: boolean
+        traitType: variant
         id: overlay
         name: Overlay
         description: Content over the page that isn't clipped to it, like comment pins and their popups.
@@ -93,6 +98,8 @@ entries:
               - { label: "A label on its own, above a flow's row of frames", example: steps }
               - { label: "The screen, 8 by 5, as wide as the frame", example: states }
               - { label: Overlay, example: overlay }
+              - { label: Component size, example: component }
+              - { label: "The screen at the component's window, not 8 by 5", example: component }
               - { label: "Play buttons: full screen first, the canvas under it", example: prototype }
           - label: States
             items:
@@ -119,6 +126,7 @@ entries:
             items:
               - { label: "Label: icon, title and a count", example: labels }
               - { label: "Long titles truncate, in the label and the caption", example: labels }
+              - { label: "A component: its playground, labelled, then its states in a row, each captioned", example: component }
           - label: Keyboard
             items:
               - { label: "Tab reaches the buttons in the label, on the screen and in the caption, in reading order", example: prototype }
@@ -144,7 +152,7 @@ entries:
           - term: label actions
             definition: "Slot on CanvasFrameLabel. A chip of its own at the right end, 8px from the tag: 24px high, `rounded-sm`, `bg-primary`, `material-small`, no padding, so xs Buttons and IconButtons fill its height. With it, the label spans the frame and the tag's title truncates first."
           - term: CanvasFrameScreen
-            definition: "Part. 8 by 5, `rounded-sm`, `bg-primary`. Asleep, `material-small`; selected or awake, `material-medium material-info`."
+            definition: "Part. 8 by 5, or with `size`, the shape of a component's window. `rounded-sm`, `bg-primary`. Asleep, `material-small`; selected or awake, `material-medium material-info`."
           - term: page
             definition: "Rendered. The screen's children, clipped to its corners. A Skeleton fills it while loading."
           - term: overlay
@@ -195,6 +203,9 @@ entries:
           - id: same-view
             level: should
             statement: Keep a frame's theme the same on the canvas and full screen, and its width on the canvas; back at 1280 and light while it's asleep, where its comments were pinned.
+          - id: component
+            level: should
+            statement: Show a proposed component on its own frame, at its own size, not inside a page. Its playground goes first, labelled, and its states follow in a row, each with a caption, like a prototype and its flows.
           - level: should
             statement: Show loading until the page says it's ready, not an empty white screen.
           - level: should-not
@@ -211,7 +222,11 @@ entries:
         title: React
         items:
           - level: must
-            statement: "Set the width on `CanvasFrame`, with `className` or `style`. `CanvasFrameScreen` fills it at 8 by 5; don't give it a height."
+            statement: "Set the width on `CanvasFrame`, with `className` or `style`. `CanvasFrameScreen` fills it at 8 by 5, or at `size`'s shape; don't give it a height."
+          - level: should
+            refines:
+              - to: canvas-frame#component
+            statement: "Pass `size`, the component's window in px, like `{ width: 480, height: 280 }`, to a screen that shows one component on its own, and set the frame's width to match. Label its playground with a `Cube` icon, then lay its states out in a row, each with a caption. Leave `size` out for a page of the app."
           - level: must
             statement: "Put the page, like an iframe, in `CanvasFrameScreen`'s children, and comment pins and their popups in `overlay`. Children are clipped to the corners; the overlay isn't, and lets the pointer through, so give what's in it `pointer-events-auto`."
           - level: must

@@ -110,6 +110,7 @@ export { IconButton, iconButtonStyles, type IconButtonProps } from "./components
 export { Input, type InputProps } from "./components/input";
 export { Kbd, kbdStyles, type KbdProps } from "./components/kbd";
 export { Layer, Layers, layersStyles, type LayerProps, type LayersProps } from "./components/layers";
+export { PageList, PageListItem, pageListStyles, type PageListItemProps, type PageListProps } from "./components/page-list";
 export {
   Menu,
   MenuCheckboxItem,

@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/app-design/[canva
 export default async function CanvasPage({ params, searchParams }: PageProps<"/app-design/[canvasId]">) {
   const viewer = await requireUser();
   const { canvasId } = await params;
-  const { v, thread } = await searchParams;
+  const { v, thread, page } = await searchParams;
   if (!z.uuid().safeParse(canvasId).success) notFound();
   const canvas = await getCanvas(canvasId);
   if (!canvas) notFound();
@@ -53,6 +53,8 @@ export default async function CanvasPage({ params, searchParams }: PageProps<"/a
 
   const data: CanvasData = {
     id: canvas.id,
+    // The page the board opens on (?page=); the first page when it names none, or one this version doesn't have.
+    page: typeof page === "string" && /^[a-z0-9-]{1,40}$/.test(page) ? page : null,
     title: canvas.title,
     description: canvas.description,
     links: canvas.links,

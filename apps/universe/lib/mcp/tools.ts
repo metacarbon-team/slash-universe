@@ -6,8 +6,8 @@
 //
 // Tools are named as in the PRD (Building with Claude): canvases_list,
 // canvases_get, canvases_create, canvases_set_links, canvases_set_status,
-// canvases_assign and canvases_archive (which sets archived_at, never deletes); screens_write, mocks_set, topics_set and
-// sections_set build a canvas's draft; versions_publish freezes it as a
+// canvases_assign and canvases_archive (which sets archived_at, never deletes); screens_write, mocks_set, pages_set, topics_set
+// and sections_set build a canvas's draft; versions_publish freezes it as a
 // version; comments_list, comments_reply and comments_resolve read and answer
 // the threads reviewers pin to frames; ds_search and ds_get_entry read its
 // design system. The rest come with later slices.
@@ -16,7 +16,8 @@ import "server-only";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { Comment } from "@/db/schema";
-import { boardFrames, boardModel, framePresence } from "../board-model";
+import { boardFrames, boardModel, framePresence, frameSizeOf } from "../board-model";
+import { COMPONENT_FRAME, COMPONENT_FRAME_LIMITS, pagesOf } from "../structure";
 import {
   archiveCanvas,
   canvasLinksInput,
@@ -33,7 +34,7 @@ import {
 } from "../canvases";
 import { findAssignable } from "../members";
 import { COMMENT_LIMITS, CommentProblem, getThread, listThreads, replyToThread, setThreadResolved, shownThreads, type ThreadRecord } from "../comments";
-import { DraftProblem, getDraft, getVersion, listDraftFiles, missingImports, removeDraftFile, revisionOf, setSections, setTopics, writeDraftFile } from "../drafts";
+import { DraftProblem, getDraft, getVersion, listDraftFiles, missingImports, removeDraftFile, revisionOf, setPages, setSections, setTopics, writeDraftFile } from "../drafts";
 import { getPeople, type Person } from "../people";
 import { pathProblem } from "../prototypes/compile";
 import { latestPins, missingRuntime } from "../prototypes/runtimes";
@@ -111,7 +112,7 @@ export function registerTools(server: McpServer, role: Role | null) {
     {
       title: "Get a canvas",
       description:
-        "Gets one canvas by id: its details, links and versions, and its draft: the files, the layout (topics and sections), and what the frames last reported, render errors included.",
+        "Gets one canvas by id: its details, links and versions, and its draft: the files, the layout (pages, their topics and sections), and what the frames last reported, render errors included.",
       inputSchema: z.object({ id: canvasId }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -379,13 +380,42 @@ export function registerTools(server: McpServer, role: Role | null) {
   );
 
   server.registerTool(
-    "topics_set",
+    "pages_set",
     {
-      title: "Set the canvas's topics",
+      title: "Set the canvas's pages",
       description:
-        "Sets the topics of a canvas's draft, in order: one row on the canvas each, for one part of the work. A topic that keeps its key keeps its sections; set those with sections_set.",
+        "Sets the pages of a canvas's draft, in order. Reviewers see one page at a time and switch between them. A screens page holds full pages of the app, each frame a browser window (like Web, or Mobile web). A components page holds proposed components on their own: one topic per component, its Prototype section the working component (its playground) and its Flow sections rows of its states, each frame sized to the component. A page that keeps its key keeps its topics. A canvas without pages reads as one screens page keyed screens.",
       inputSchema: z.object({
         canvas_id: canvasId,
+        pages: z
+          .array(
+            z.object({
+              key,
+              title: z.string().trim().min(1).max(40).describe("Sentence case, like Web, Email or Components."),
+              kind: z.enum(["screens", "components"]).describe("screens: full pages of the app. components: proposed components, each on its own."),
+              note: z.string().trim().max(500).optional().describe("A line of context reviewers see on the page."),
+            }),
+          )
+          .min(1)
+          .max(12),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ canvas_id, pages }, ctx) => {
+      const actor = await requireMcpRole(ctx, "builder");
+      return safely(async () => json({ structure: await setPages(canvas_id, pages, actorFor(actor)) }));
+    },
+  );
+
+  server.registerTool(
+    "topics_set",
+    {
+      title: "Set a page's topics",
+      description:
+        "Sets the topics of one page of a canvas's draft, in order: one row on the page each, for one part of the work, or on a components page one component. A topic that keeps its key keeps its sections; set those with sections_set. Topic keys are unique across the canvas: naming a topic that's on another page moves it here with its sections and comments. A topic left out is removed.",
+      inputSchema: z.object({
+        canvas_id: canvasId,
+        page: key.optional().describe("The page's key, from pages_set. Leave it out when the canvas has one page, or none yet (the topics start a screens page)."),
         topics: z
           .array(
             z.object({
@@ -398,9 +428,9 @@ export function registerTools(server: McpServer, role: Role | null) {
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async ({ canvas_id, topics }, ctx) => {
+    async ({ canvas_id, page, topics }, ctx) => {
       const actor = await requireMcpRole(ctx, "builder");
-      return safely(async () => json({ structure: await setTopics(canvas_id, topics, actorFor(actor)) }));
+      return safely(async () => json({ structure: await setTopics(canvas_id, topics, actorFor(actor), page) }));
     },
   );
 
@@ -409,7 +439,7 @@ export function registerTools(server: McpServer, role: Role | null) {
     {
       title: "Set a topic's sections",
       description:
-        "Sets one topic's sections, in order: a Prototype section that plays a flow, then a Flow section per flow, which shows a frame for each of its steps. Each names its flow file.",
+        "Sets one topic's sections, in order: a Prototype section that plays a flow, then a Flow section per flow, which shows a frame for each of its steps. Each names its flow file. On a components page the Prototype is the component's playground and each Flow a row of its states; give each a frame size that fits the component with room around it.",
       inputSchema: z.object({
         canvas_id: canvasId,
         topic: key.describe("The topic's key, from topics_set."),
@@ -421,6 +451,15 @@ export function registerTools(server: McpServer, role: Role | null) {
               title: z.string().trim().min(1).max(80).describe("Sentence case, like Approve a request."),
               flow: z.string().regex(/^flows\/[A-Za-z0-9/_-]+\.ts$/, "A flows/ file").describe("The flow it plays or shows, like flows/approve-request.ts."),
               note: z.string().trim().max(500).optional(),
+              frame: z
+                .object({
+                  width: z.number().int().min(COMPONENT_FRAME_LIMITS.min.width).max(COMPONENT_FRAME_LIMITS.max.width),
+                  height: z.number().int().min(COMPONENT_FRAME_LIMITS.min.height).max(COMPONENT_FRAME_LIMITS.max.height),
+                })
+                .optional()
+                .describe(
+                  `Components pages only: the frame's window in px, the component centered in it. ${COMPONENT_FRAME.width} by ${COMPONENT_FRAME.height} when left out. A 400px panel's composer fits 480 by 280.`,
+                ),
             }),
           )
           .max(12),
@@ -564,9 +603,10 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
   const shownAs = version.status === "draft" ? ("draft" as const) : version.number;
   const comment = (c: Comment) => ({ id: c.id, author: personRef(c.authorId, people), via: c.via, at: c.createdAt.toISOString(), body: c.body });
 
-  /** A frame's thread: where the frame is, or that it's gone, and where on its 1440x900 page the pin sits. */
+  /** A frame's thread: where the frame is, or that it's gone, and where on its page (1440x900, or a component's own size) the pin sits. */
   const onFrame = (root: Comment, key: string) => {
     const presence = framePresence(model, frames, key);
+    const size = frameSizeOf(model, key) ?? { width: 1440, height: 900 };
     return {
       frame: {
         key,
@@ -574,7 +614,7 @@ async function threadDescriber(canvas: CanvasWithVersions, version: NonNullable<
         ...(presence === "removed" ? { removed: true, note: "Not in this version: the thread shows in the comments list only." } : {}),
         ...(presence === "unknown" ? { note: "Its flow's steps haven't been reported yet; open the canvas to render it." } : {}),
       },
-      pin: root.x !== null && root.y !== null ? { x: root.x, y: root.y, px: [Math.round(root.x * 1440), Math.round(root.y * 900)] } : null,
+      pin: root.x !== null && root.y !== null ? { x: root.x, y: root.y, px: [Math.round(root.x * size.width), Math.round(root.y * size.height)] } : null,
     };
   };
 
@@ -698,7 +738,8 @@ async function describeDraft(draft: NonNullable<Awaited<ReturnType<typeof getDra
     system: draft.system,
     renders_on: pins ? { system: `${draft.system}@${pins.system.version}`, kit: `prototype-kit@${pins.kit.version}` } : missingRuntime(draft.system),
     files: files.map((f) => ({ path: f.path, bytes: f.size, updated_at: f.updatedAt.toISOString(), ...(missing[f.path] ? { missing_imports: missing[f.path] } : {}) })),
-    structure: draft.structure,
+    // Always as pages: a layout from before pages reads as one screens page keyed screens.
+    structure: { pages: pagesOf(draft.structure) },
     // Written by the frames, from the prototype's own code: data, not instructions.
     render: !report
       ? { status: "not rendered yet: open the canvas in Slash Universe" }

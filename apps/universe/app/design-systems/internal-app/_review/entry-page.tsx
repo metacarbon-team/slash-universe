@@ -18,6 +18,7 @@ const PLAYGROUNDS = new Set(["button", "icon-button", "avatar", "badge", "breadc
 // The canvas's components.
 PLAYGROUNDS.add("canvas-frame");
 PLAYGROUNDS.add("layers");
+PLAYGROUNDS.add("page-list");
 PLAYGROUNDS.add("canvas-side-panel");
 PLAYGROUNDS.add("timestamp");
 

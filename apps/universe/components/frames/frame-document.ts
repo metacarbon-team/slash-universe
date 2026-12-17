@@ -117,15 +117,22 @@ function themeScript(theme: FrameTheme) {
 })();`;
 }
 
-/** A prototype's frame: the kit boots the draft's files. */
-export function prototypeDocument(raw: FrameLinks & { css: string; files: string[] }, start: Omit<BootConfig, "files">, nonce: string, theme: FrameTheme = "light") {
+/**
+ * One component on its own, on a components page: the screen's component sits in the middle of the
+ * window, with room around it, as on a stage. Auto margins, not centering, so a component taller
+ * than the window scrolls from its top instead of being cut off there.
+ */
+const STAGE = "#root { display: flex; padding: 32px; box-sizing: border-box; } #root > * { margin: auto; max-width: 100%; }";
+
+/** A prototype's frame: the kit boots the draft's files. With `stage`, it shows one component, centered. */
+export function prototypeDocument(raw: FrameLinks & { css: string; files: string[] }, start: Omit<BootConfig, "files">, nonce: string, theme: FrameTheme = "light", stage = false) {
   const links = absoluteLinks(raw);
   const boot: BootConfig = { ...start, files: raw.files };
   return `<!doctype html>
 <html><head>
 ${head(links, nonce, raw.css, { seed: 865 })}
 <script nonce="${nonce}">${themeScript(theme)}</script>
-<style>html, body { margin: 0; height: 100%; } #root { min-height: 100%; }</style>
+<style>html, body { margin: 0; height: 100%; } #root { min-height: 100%; }${stage ? ` ${STAGE}` : ""}</style>
 </head><body><div id="root"></div>
 <script type="module" nonce="${nonce}">
 import { boot } from "@slash-universe/prototype-kit";

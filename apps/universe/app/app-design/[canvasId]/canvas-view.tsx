@@ -29,7 +29,7 @@ import {
   type NodeChangeset,
   type NodeTypes,
 } from "@xyflow/react";
-import { Browser, CaretDown, FlowArrow, MonitorPlay, Rows, Warning } from "@phosphor-icons/react";
+import { Browser, CaretDown, Cube, FlowArrow, MonitorPlay, Rows, SquaresFour, Warning } from "@phosphor-icons/react";
 import {
   Alert,
   Breadcrumb,
@@ -40,6 +40,8 @@ import {
   EmptyState,
   Layer,
   Layers,
+  PageList,
+  PageListItem,
   Menu,
   MenuGroupLabel,
   MenuPopup,
@@ -60,7 +62,7 @@ import { reportRender } from "./actions";
 import type { CanvasStatus } from "@/lib/canvas-status";
 import { CanvasLinks } from "./canvas-links";
 import { CanvasStatusFields, type AssigneeOption } from "./canvas-status";
-import { boardElements, boardModel, layerNodes, type BoardModel, type BoardNode, type Flows, type PrototypeModel } from "./board-layout";
+import { boardElements, boardModel, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
   BoardContext,
@@ -121,6 +123,8 @@ export type ThreadView = CommentView & {
 
 export type CanvasData = {
   id: string;
+  /** The page the board opens on, from ?page=. */
+  page: string | null;
   title: string;
   description: string;
   /** Where the work comes from: its Linear issue, Notion spec, Loom walkthrough. */
@@ -243,14 +247,19 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
   const problems = reporter.heard ? reporter.problems : isDraft ? (shown.report?.errors ?? []) : [];
   const notice = shown.problem ?? loadProblem;
   const versionLabel = isDraft ? `draft v${shown.number}` : `v${shown.number}`;
-  const comments = useCanvasComments(data, shown, model, movedRef);
+  const [pageKey, setPageKey] = usePageParam(data.page);
+  const page = shownPage(model, pageKey);
+  const comments = useCanvasComments(data, shown, model, movedRef, page?.key ?? null, setPageKey);
 
   return (
     <CommentsContext.Provider value={comments.state}>
       {shown.files.length ? (
         <Board
+          // Each page is its own board: it fits itself, and frames wake on it, afresh.
+          key={page?.key ?? ""}
           canvasId={data.id}
           model={model}
+          page={page}
           source={notice ? null : source}
           versionLabel={versionLabel}
           onMessage={reporter.onMessage}
@@ -271,7 +280,16 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
           </CanvasSidePanel>
         ) : null}
         <Problems problems={problems} missing={shown.missingImports} />
-        {shown.files.length ? <BoardLayers model={model} movedRef={movedRef} /> : null}
+        {shown.files.length && page ? <BoardPages
+            model={model}
+            page={page}
+            onPage={(key) => {
+              // A page picked by hand opens fitted, as the canvas does.
+              movedRef.current = false;
+              setPageKey(key);
+            }}
+          /> : null}
+        {shown.files.length && page ? <BoardLayers key={page.key} model={model} page={page} movedRef={movedRef} /> : null}
       </CanvasSidePanels>
       <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
       {shown.files.length ? <CanvasTools tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
@@ -282,7 +300,7 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
 // ---- Comments ----------------------------------------------------------------------------
 
 /** The comment tool, what's open, the panel's filter, and the threads by frame. */
-function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardModel, movedRef: RefObject<boolean>) {
+function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardModel, movedRef: RefObject<boolean>, page: string | null, setPage: (key: string) => void) {
   const [tool, setTool] = useState<Tool>("select");
   const [open, setOpen] = useState<OpenComment>(null);
   const [filter, setFilter] = useState<CommentFilter>("open");
@@ -314,9 +332,13 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
       const frame = frames.get(thread.frameKey);
       if (!frame) return setOpen({ kind: "thread", id: thread.id, where: "panel" });
       setOpen({ kind: "thread", id: thread.id, where: "board" });
-      focus([frame.nodeId], 2.5);
+      if (frame.page === page) return focus([frame.nodeId], 2.5);
+      // On another page: go there, then zoom once its board has laid out its frames.
+      setPage(frame.page);
+      movedRef.current = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => focus([frame.nodeId], 2.5)));
     },
-    [frames, focus, flow, movedRef],
+    [frames, focus, flow, movedRef, page, setPage],
   );
 
   // ?thread= opens a thread once its frame is on the board, or once it's clear it won't be.
@@ -360,6 +382,39 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
     [data.id, shown.status, shown.number, threads, byFrame, frames, model.flowsKnown, tool, open, filter, me, canStart, canReply],
   );
   return { state, pick, setTool: changeTool, setFilter };
+}
+
+// ---- Pages ---------------------------------------------------------------------------------------
+
+/**
+ * The page the board shows, kept in the URL as ?page=, so a link opens the same page. It changes the
+ * address in place: no navigation, no refetch.
+ */
+function usePageParam(initial: string | null): [string | null, (key: string) => void] {
+  const [page, setPage] = useState(initial);
+  const change = useCallback((key: string) => {
+    setPage(key);
+    const url = new URL(window.location.href);
+    url.searchParams.set("page", key);
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
+  return [page, change];
+}
+
+/** The icon for a kind of page, in the Pages list and anywhere else a page is named. */
+const PAGE_ICONS = { screens: <Browser />, components: <Cube /> } as const;
+
+/** The canvas's pages: the board shows the picked one. */
+function BoardPages({ model, page, onPage }: { model: BoardModel; page: PageModel; onPage: (key: string) => void }) {
+  return (
+    <CanvasSidePanel aria-label="Pages">
+      <PageList selectedKey={page.key} onSelectionChange={(key) => onPage(String(key))} meta={model.pages.length}>
+        {model.pages.map((p) => (
+          <PageListItem key={p.key} id={p.key} icon={PAGE_ICONS[p.kind]} title={p.title} count={p.frames} />
+        ))}
+      </PageList>
+    </CanvasSidePanel>
+  );
 }
 
 // ---- The board ---------------------------------------------------------------------------------
@@ -531,6 +586,8 @@ function useWheelZoom(box: RefObject<HTMLDivElement | null>, movedRef: RefObject
 type BoardProps = {
   canvasId: string;
   model: BoardModel;
+  /** The page it shows. */
+  page: PageModel | null;
   source: BoardState["source"];
   versionLabel: string;
   onMessage: (frame: FrameKey, m: FrameMessage) => void;
@@ -542,10 +599,10 @@ type BoardProps = {
   onOpen: (open: OpenComment) => void;
 };
 
-function Board({ canvasId, model, source, versionLabel, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
+function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRef, tool, onTool, open, onOpen }: BoardProps) {
   const flow = useFlow();
   const box = useRef<HTMLDivElement>(null);
-  const { nodes, edges } = useMemo(() => boardElements(model), [model]);
+  const { nodes, edges } = useMemo(() => boardElements(model, page), [model, page]);
 
   const [awake, setAwake] = useState<string | null>(null);
   const [resets, setResets] = useState<Record<string, number>>({});
@@ -845,29 +902,38 @@ function Problems({ problems, missing }: { problems: Problem[]; missing: Record<
  * board to what it stands for. Rows are keyed by their node on the board. Everything starts open,
  * and a flow that shows up later does too: the tree is open but for what people fold.
  */
-function BoardLayers({ model, movedRef }: { model: BoardModel; movedRef: RefObject<boolean> }) {
+function BoardLayers({ model, page, movedRef }: { model: BoardModel; page: PageModel; movedRef: RefObject<boolean> }) {
   const focus = useFocus(movedRef);
   const zoom = (layer: { topic: string; section?: string; step?: string }) => () => focus(layerNodes(model, layer));
   const [folded, setFolded] = useState<ReadonlySet<Key>>(() => new Set());
-  const parents = useMemo(() => model.topics.flatMap((t) => [t.nodeId, ...t.sections.filter((s) => s.steps.length).map((s) => s.nodeId)]), [model]);
-  if (!model.topics.length) return null;
+  const topics = page.topics;
+  const parents = useMemo(() => topics.flatMap((t) => [t.nodeId, ...t.sections.filter((s) => s.steps.length).map((s) => s.nodeId)]), [topics]);
+  if (!topics.length) return null;
+  // On a components page a topic is a component: its playground, then rows of its states.
+  const components = page.kind === "components";
+  const [one, many] = components ? ["component", "components"] : ["topic", "topics"];
   return (
     <CanvasSidePanel aria-label="Layers" scroll>
       <Layers
-        meta={`${model.topics.length} ${model.topics.length === 1 ? "topic" : "topics"}`}
+        meta={`${topics.length} ${topics.length === 1 ? one : many}`}
         expandedKeys={parents.filter((key) => !folded.has(key))}
         onExpandedChange={(open) => setFolded(new Set(parents.filter((key) => !open.has(key))))}
       >
-        {model.topics.map((topic) => (
-          <Layer key={topic.nodeId} id={topic.nodeId} icon={<Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
+        {topics.map((topic) => (
+          <Layer key={topic.nodeId} id={topic.nodeId} icon={components ? <Cube /> : <Rows />} title={topic.title} onAction={zoom({ topic: topic.key })}>
             {topic.prototype ? (
-              <Layer id={topic.prototype.nodeId} icon={<MonitorPlay />} title={topic.prototype.title} onAction={zoom({ topic: topic.key, section: topic.prototype.key })} />
+              <Layer
+                id={topic.prototype.nodeId}
+                icon={components ? <Cube /> : <MonitorPlay />}
+                title={topic.prototype.title}
+                onAction={zoom({ topic: topic.key, section: topic.prototype.key })}
+              />
             ) : null}
             {topic.sections.map((section) => (
               <Layer
                 key={section.nodeId}
                 id={section.nodeId}
-                icon={<FlowArrow />}
+                icon={components ? <SquaresFour /> : <FlowArrow />}
                 title={section.title}
                 count={section.steps.length || undefined}
                 onAction={zoom({ topic: topic.key, section: section.key })}

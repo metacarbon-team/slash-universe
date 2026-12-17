@@ -168,8 +168,11 @@ import {
   type SpecTreeNode,
 } from "@slash-universe/internal-app";
 // The canvas's components, kept apart so they merge cleanly with other work on this file.
-import { ArrowCounterClockwise, CornersOut, FlowArrow, MonitorPlay, Moon, Play, Stop } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CornersOut, Cube, DeviceMobile, EnvelopeSimple, FlowArrow, MonitorPlay, Moon, Play, Stop } from "@phosphor-icons/react";
 import {
+  PageList,
+  PageListItem,
+  type Key,
   CanvasFrame,
   CanvasFrameCaption,
   CanvasFrameFullScreen,
@@ -4203,6 +4206,35 @@ function FramePage({ title, lines = 3 }: { title: string; lines?: number }) {
   );
 }
 
+const COMPOSER_SIZE = { width: 480, height: 280 };
+const COMPOSER_STATES = [
+  { id: "empty", title: "Empty" },
+  { id: "typing", title: "Typing" },
+  { id: "sending", title: "Sending" },
+] as const;
+
+/** A drawn composer, for a frame that shows one component on its own: a box to type in, with a send button. */
+function FrameComposer({ state }: { state: (typeof COMPOSER_STATES)[number]["id"] }) {
+  return (
+    <div className="flex size-full items-end bg-secondary p-[5%]" aria-hidden>
+      <div className="flex w-full flex-col gap-2 rounded-md bg-primary p-3 material-small">
+        {state === "empty" ? (
+          <span className="h-1.5 w-2/5 rounded-xs bg-muted" />
+        ) : (
+          <>
+            <span className="h-1.5 w-4/5 rounded-xs bg-tertiary" />
+            <span className="h-1.5 w-1/2 rounded-xs bg-tertiary" />
+          </>
+        )}
+        <span className="flex items-center justify-between">
+          <span className="size-3 rounded-xs bg-muted" />
+          <span className={cn("size-4 rounded-full", state === "empty" ? "bg-muted" : state === "sending" ? "bg-tertiary" : "bg-inverse-primary")} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** How to play: full screen first, as the cta; the canvas under it, quieter. */
 function FramePlayButtons({ label, className }: { label: string; className?: string }) {
   return (
@@ -4541,6 +4573,54 @@ function FrameSpecimen() {
         </Playground.Item>
       </Playground>
       <Playground
+        id="example-component"
+        title="Component"
+        description="A proposed component on its own, at its own size: here a composer, 480 by 280. Its playground first, labelled with a cube, where it runs; then its states in a row, each captioned, like a prototype and its flows."
+        code={[
+          `<CanvasFrame className="w-120">`,
+          `  <CanvasFrameLabel icon={<Cube />} title="Playground" />`,
+          `  <CanvasFrameScreen size={{ width: 480, height: 280 }}>{composer}</CanvasFrameScreen>`,
+          `  <CanvasFrameCaption meta="Composer · proposed" />`,
+          `</CanvasFrame>`,
+          ``,
+          `<CanvasFrameLabel icon={<FlowArrow />} title="States" meta="3 states" />`,
+          `<CanvasFrame className="w-60">`,
+          `  <CanvasFrameScreen size={{ width: 480, height: 280 }}>{empty}</CanvasFrameScreen>`,
+          `  <CanvasFrameCaption index={1}>Empty</CanvasFrameCaption>`,
+          `</CanvasFrame>`,
+          `…`,
+        ].join("\n")}
+      >
+        <div className="flex flex-col gap-8">
+          <Playground.Item caption="playground">
+            <CanvasFrame className="w-120 max-w-full">
+              <CanvasFrameLabel icon={<Cube />} title="Playground" />
+              <CanvasFrameScreen size={COMPOSER_SIZE}>
+                <FrameComposer state="typing" />
+              </CanvasFrameScreen>
+              <CanvasFrameCaption meta="Composer · proposed" className="h-6" />
+            </CanvasFrame>
+          </Playground.Item>
+          <div className="flex flex-col gap-2">
+            <CanvasFrameLabel icon={<FlowArrow />} title="States" meta="3 states" />
+            <div className="flex flex-wrap gap-8">
+              {COMPOSER_STATES.map((state, i) => (
+                <Playground.Item key={state.id} caption={state.id}>
+                  <CanvasFrame className="w-60">
+                    <CanvasFrameScreen size={COMPOSER_SIZE}>
+                      <FrameComposer state={state.id} />
+                    </CanvasFrameScreen>
+                    <CanvasFrameCaption index={i + 1} className="h-4">
+                      {state.title}
+                    </CanvasFrameCaption>
+                  </CanvasFrame>
+                </Playground.Item>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Playground>
+      <Playground
         id="example-full-screen"
         title="Full screen"
         description="The main way to play a prototype: its page fills the window at its real size, as it runs in a browser, with nothing of the canvas around it. A small pill at the bottom holds a dark theme, Restart and Exit. The window is its width. Escape or Exit leaves."
@@ -4854,6 +4934,122 @@ function LayersPlayground() {
           <Layers key={String(p.folded)} meta={p.meta ? "2 topics" : undefined} defaultExpandedKeys={p.folded ? ["receipts"] : LAYERS_OPEN}>
             <ReceiptLayers flowTitle={p.title} counts={p.counts} icons={p.icons} />
           </Layers>
+        </LayersPanel>
+      )}
+    </Playground>
+  );
+}
+
+// ---- Page list ------------------------------------------------------------------------
+
+const PAGES = [
+  { id: "web", title: "Web", icon: <Browser />, iconName: "Browser", count: 19 },
+  { id: "mobile-web", title: "Mobile web", icon: <DeviceMobile />, iconName: "DeviceMobile", count: 12 },
+  { id: "email", title: "Email", icon: <EnvelopeSimple />, iconName: "EnvelopeSimple", count: 4 },
+  { id: "components", title: "Components", icon: <Cube />, iconName: "Cube", count: 14 },
+];
+
+function PageListSpecimen() {
+  const [page, setPage] = useState<Key>("web");
+  const [onePage, setOnePage] = useState<Key>("web");
+  const [longPage, setLongPage] = useState<Key>("expenses");
+  const picked = PAGES.find((p) => p.id === page)?.title;
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-canvas"
+        title="Canvas"
+        description="A canvas's pages: its screens for the web, mobile web and email, and the components they need. One is picked, and the board shows it. Tab in once, then Up and Down move and pick as they go."
+        code={[
+          `<PageList selectedKey={page} onSelectionChange={setPage} meta={4}>`,
+          `  <PageListItem id="web" icon={<Browser />} title="Web" count={19} />`,
+          `  <PageListItem id="mobile-web" icon={<DeviceMobile />} title="Mobile web" count={12} />`,
+          `  <PageListItem id="email" icon={<EnvelopeSimple />} title="Email" count={4} />`,
+          `  <PageListItem id="components" icon={<Cube />} title="Components" count={14} />`,
+          `</PageList>`,
+        ].join("\n")}
+      >
+        <Playground.Item caption={`the board shows ${picked}`}>
+          <LayersPanel>
+            <PageList selectedKey={page} onSelectionChange={setPage} meta={PAGES.length}>
+              {PAGES.map((p) => (
+                <PageListItem key={p.id} id={p.id} icon={p.icon} title={p.title} count={p.count} />
+              ))}
+            </PageList>
+          </LayersPanel>
+        </Playground.Item>
+      </Playground>
+      <Playground
+        id="example-one-page"
+        title="One page"
+        description="A canvas with one page still shows the list, so people learn where pages live before there are more."
+        code={[`<PageList selectedKey="web" onSelectionChange={setPage} meta={1}>`, `  <PageListItem id="web" icon={<Browser />} title="Web" count={19} />`, `</PageList>`].join("\n")}
+      >
+        <LayersPanel>
+          <PageList selectedKey={onePage} onSelectionChange={setOnePage} meta={1}>
+            <PageListItem id="web" icon={<Browser />} title="Web" count={19} />
+          </PageList>
+        </LayersPanel>
+      </Playground>
+      <Playground
+        id="example-long"
+        title="Long titles, no icons"
+        description="A title takes the rest of the row and truncates; the count stays. Without icons, titles line up at the start. A page with no frames yet counts 0."
+        code={[
+          `<PageList selectedKey={page} onSelectionChange={setPage} meta={2}>`,
+          `  <PageListItem id="expenses" title="Expenses and the receipts that belong to them" count={23} />`,
+          `  <PageListItem id="drafts" title="Drafts" count={0} />`,
+          `</PageList>`,
+        ].join("\n")}
+      >
+        <LayersPanel className="w-56">
+          <PageList selectedKey={longPage} onSelectionChange={setLongPage} meta={2}>
+            <PageListItem id="expenses" title="Expenses and the receipts that belong to them" count={23} />
+            <PageListItem id="drafts" title="Drafts" count={0} />
+          </PageList>
+        </LayersPanel>
+      </Playground>
+    </div>
+  );
+}
+
+const PAGE_LIST_CONTROLS = {
+  icons: control.boolean({ default: true }),
+  counts: control.boolean({ default: true }),
+  meta: control.boolean({ default: true }),
+  title: control.text("Mobile web", { label: "Second page's title" }),
+};
+
+function PageListPlayground() {
+  const [page, setPage] = useState<Key>("web");
+  return (
+    <Playground
+      title="Page list"
+      controls={PAGE_LIST_CONTROLS}
+      code={(p) =>
+        [
+          `<PageList selectedKey={page} onSelectionChange={setPage}${p.meta ? ` meta={${PAGES.length}}` : ""}>`,
+          ...PAGES.map((page, i) => {
+            const title = i === 1 ? p.title : page.title;
+            return `  <PageListItem id="${page.id}"${p.icons ? ` icon={<${page.iconName} />}` : ""} title="${title}"${p.counts ? ` count={${page.count}}` : ""} />`;
+          }),
+          `</PageList>`,
+        ].join("\n")
+      }
+    >
+      {(p) => (
+        <LayersPanel>
+          <PageList selectedKey={page} onSelectionChange={setPage} meta={p.meta ? PAGES.length : undefined}>
+            {PAGES.map((page, i) => (
+              <PageListItem
+                key={page.id}
+                id={page.id}
+                icon={p.icons ? page.icon : undefined}
+                title={i === 1 ? p.title || "Untitled" : page.title}
+                count={p.counts ? page.count : undefined}
+              />
+            ))}
+          </PageList>
         </LayersPanel>
       )}
     </Playground>
@@ -9363,6 +9559,8 @@ export function EntryPlayground({ id }: { id: string }) {
       return <FramePlayground />;
     case "layers":
       return <LayersPlayground />;
+    case "page-list":
+      return <PageListPlayground />;
     case "canvas-side-panel":
       return <CanvasSidePanelPlayground />;
     case "button":
@@ -9531,6 +9729,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <FrameSpecimen />;
     case "layers":
       return <LayersSpecimen />;
+    case "page-list":
+      return <PageListSpecimen />;
     case "canvas-side-panel":
       return <CanvasSidePanelSpecimen />;
     case "table":

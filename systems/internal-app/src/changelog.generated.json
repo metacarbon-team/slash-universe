@@ -15,6 +15,13 @@
       {
         "bump": "minor",
         "names": [
+          "Canvas frame"
+        ],
+        "text": "A screen can take a component's own size, for a frame that shows one component on its own."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Select"
         ],
         "text": "a cell variant, for a value changed in place in a table cell, like who a row is assigned to; regular text and no frame until it's hovered."
@@ -46,6 +53,13 @@
           "Sidebar"
         ],
         "text": "the nav scrolls in a ScrollArea with fade, so its edges fade out where there's more to scroll."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Page list"
+        ],
+        "text": "A canvas's pages, one picked, in the side panel."
       },
       {
         "bump": "patch",

@@ -11,6 +11,7 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import type { CanvasVersion, FileImports, RenderReport, Structure } from "@/db/schema";
+import { DraftProblem, withPagesSet, withSectionsSet, withTopicsSet, type PageInput, type SectionInput, type TopicInput } from "./layout-changes";
 import type { Actor } from "./canvases";
 import { canvasPaths, putImmutable, sha256 } from "./prototypes/blob";
 import { compileDraftFile, CompileError, prototypeCss, stem } from "./prototypes/compile";
@@ -20,8 +21,7 @@ const { activity, canvases, canvasVersions, draftFiles } = schema;
 
 export const LIMITS = { files: 200, bytes: 200_000 };
 
-/** A refusal whose message is for Claude or the person: what to change. */
-export class DraftProblem extends Error {}
+export { DraftProblem };
 
 export type DraftFile = typeof draftFiles.$inferSelect;
 
@@ -163,9 +163,7 @@ export async function removeDraftFile(canvasId: string, path: string, actor: Act
 
 // ---- Structure ---------------------------------------------------------------------------
 
-type Topics = NonNullable<Structure["topics"]>;
-export type TopicInput = { key: string; title: string; note?: string };
-export type SectionInput = Topics[number]["sections"][number];
+export type { PageInput, SectionInput, TopicInput } from "./layout-changes";
 
 async function setStructure(canvasId: string, change: (structure: Structure) => Structure, action: string, actor: Actor) {
   const { canvas, draft } = await draftFor(canvasId);
@@ -181,43 +179,19 @@ async function setStructure(canvasId: string, change: (structure: Structure) => 
   return after;
 }
 
-/** Sets the canvas's topics, in order. A topic that keeps its key keeps its sections. */
-export async function setTopics(canvasId: string, topics: TopicInput[], actor: Actor) {
-  const keys = new Set<string>();
-  for (const t of topics) {
-    if (keys.has(t.key)) throw new DraftProblem(`Two topics have the key ${t.key}; keys are unique.`);
-    keys.add(t.key);
-  }
-  return setStructure(
-    canvasId,
-    (structure) => {
-      const existing = new Map((structure.topics ?? []).map((t) => [t.key, t]));
-      return { ...structure, topics: topics.map((t) => ({ key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), sections: existing.get(t.key)?.sections ?? [] })) };
-    },
-    "draft.topics.set",
-    actor,
-  );
+/** Sets the canvas's pages, in order: lib/layout-changes.ts has the rules. */
+export async function setPages(canvasId: string, pages: PageInput[], actor: Actor) {
+  return setStructure(canvasId, (structure) => withPagesSet(structure, pages), "draft.pages.set", actor);
 }
 
-/** Sets one topic's sections, in order: a Prototype section and a Flow section per flow. */
+/** Sets one page's topics, in order, moving any that were on another page: lib/layout-changes.ts has the rules. */
+export async function setTopics(canvasId: string, topics: TopicInput[], actor: Actor, pageKey?: string) {
+  return setStructure(canvasId, (structure) => withTopicsSet(structure, topics, pageKey), "draft.topics.set", actor);
+}
+
+/** Sets one topic's sections, in order: lib/layout-changes.ts has the rules. */
 export async function setSections(canvasId: string, topicKey: string, sections: SectionInput[], actor: Actor) {
-  const keys = new Set<string>();
-  for (const s of sections) {
-    if (keys.has(s.key)) throw new DraftProblem(`Two sections have the key ${s.key}; keys are unique within a topic.`);
-    keys.add(s.key);
-  }
-  if (sections.filter((s) => s.kind === "prototype").length > 1) throw new DraftProblem("A topic has one Prototype section; it plays the topic's flows.");
-  return setStructure(
-    canvasId,
-    (structure) => {
-      const topic = structure.topics?.find((t) => t.key === topicKey);
-      if (!topic) throw new DraftProblem(`No topic has the key ${topicKey}. Topics: ${(structure.topics ?? []).map((t) => t.key).join(", ") || "none yet; set them with topics_set"}.`);
-      topic.sections = sections.map((s) => ({ key: s.key, kind: s.kind, title: s.title, flow: s.flow, ...(s.note ? { note: s.note } : {}) }));
-      return structure;
-    },
-    "draft.sections.set",
-    actor,
-  );
+  return setStructure(canvasId, (structure) => withSectionsSet(structure, topicKey, sections), "draft.sections.set", actor);
 }
 
 // ---- What frames report --------------------------------------------------------------------

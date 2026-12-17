@@ -20,6 +20,7 @@ import { activityRow, DraftProblem, draftFor, listDraftFiles, missingImports, re
 import { canvasPaths, readText } from "./prototypes/blob";
 import { checkDraft, CompileError } from "./prototypes/compile";
 import { latestPins, missingRuntime } from "./prototypes/runtimes";
+import { hasLayout, topicsOf } from "./structure";
 
 const { activity, canvases, canvasVersions, draftFiles } = schema;
 
@@ -53,7 +54,7 @@ async function readSources(canvasId: string, files: { path: string; contentHash:
 
 /** Sections that play or show a flow the draft doesn't have. */
 function missingFlows(structure: Structure, paths: Set<string>) {
-  return (structure.topics ?? []).flatMap((topic) =>
+  return topicsOf(structure).flatMap(({ topic }) =>
     topic.sections.filter((s) => !paths.has(s.flow)).map((s) => `${topic.key}/${s.key} names ${s.flow}, which isn't in the draft`),
   );
 }
@@ -92,7 +93,7 @@ export async function publishDraft(canvasId: string, actor: Actor): Promise<Publ
   } else if (report.errors.length) {
     warnings.push(`The frames last reported ${report.errors.length} render ${report.errors.length === 1 ? "error" : "errors"}, published with it; see canvases_get.`);
   }
-  if (!draft.structure.topics?.length) warnings.push("The draft has no layout, so the canvas plays its first flow on its own. Set topics_set and sections_set for reviewers.");
+  if (!hasLayout(draft.structure)) warnings.push("The draft has no layout, so the canvas plays its first flow on its own. Set topics_set and sections_set for reviewers.");
 
   // ---- Freeze, and the next draft -----------------------------------------------------
   const fileMap: FileMap = Object.fromEntries(

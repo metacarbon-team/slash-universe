@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: page-list
+    name: Page list
+    description: A canvas's pages, in its left side panel, with one picked. The board shows the picked page. One Tab stop; the arrow keys move through it and pick as they go.
+    metadata:
+      status: { status: experimental }
+      since: 1.2.0
+      group: navigation
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Made for canvases with more than one page, like a page of screens and a page of components, after the pages lists in Figma and Paper. Built on React Aria's ListBox, with single selection that can't be emptied. Its rows look like Layers' rows, so the two panels read as one column.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/page-list.tsx
+    imports:
+      - platform: react
+        code: import { PageList, PageListItem } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: state
+        id: selected
+        name: Picked
+        description: The page the board shows. A fill, and its title in medium, primary. Always one.
+      - kind: boolean
+        traitType: variant
+        id: icon
+        name: Icon
+        description: A 16px icon for the kind of page, like a browser window for a page of screens or a cube for a page of components.
+      - kind: boolean
+        traitType: variant
+        id: count
+        name: Count
+        description: A quiet number at the end, how many frames the page has.
+      - kind: boolean
+        traitType: variant
+        id: meta
+        name: Label meta
+        description: Quiet text at the end of the label row, like how many pages there are.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything Page list has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Parts
+            items:
+              - { label: "The label row, which names the list", example: canvas }
+              - { label: Label meta, example: canvas }
+              - { label: "Rows, 28px high", example: canvas }
+              - { label: Icon, example: canvas }
+              - { label: Count, example: canvas }
+          - label: States
+            items:
+              - { label: Picked, example: canvas }
+              - { label: "The picked page: a fill, and the title in medium, primary", example: canvas }
+              - { label: "Hover: a fill, and the text turns primary", example: canvas }
+              - { label: "Pressed: a darker fill", example: canvas }
+              - { label: "Keyboard focus: the ring just inside the row", example: canvas }
+              - { label: "Picking the picked page again keeps it picked; the list is never empty", example: canvas }
+          - label: Content
+            items:
+              - { label: "One page: the list still shows", example: one-page }
+              - { label: "Long titles truncate; the count stays", example: long }
+              - { label: "No icons: titles line up at the start", example: long }
+          - label: Keyboard
+            items:
+              - { label: "Tab moves into the list at the picked page, and out again: one stop", example: canvas }
+              - { label: "Up and Down move between rows and pick as they go", example: canvas }
+              - { label: "Home and End move to the first and last page", example: canvas }
+              - { label: "Typing the start of a title moves to the first page from here that starts with it", example: canvas }
+          - label: Errors
+            items:
+              - { label: "A page with no frames yet: its count is 0, and the board says so", example: long }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: PageList
+            definition: "Part. A column: the label row, then the rows, 2px apart (`gap-0.5`). Its panel sets the width."
+          - term: label
+            definition: "Prop on PageList. `text-label-12-medium`, tertiary, 8px side padding, 4px under. It names the list for screen readers. Defaults to \"Pages\"."
+          - term: meta
+            definition: "Prop on PageList. At the end of the label row, tabular figures."
+          - term: PageListItem
+            definition: "Part. One row, 28px high (`h-control-sm`), `rounded-sm`, 8px side padding, 8px gaps. `text-label-14`, secondary. Hover is `bg-tertiary`, pressed `bg-muted`; picked is `bg-tertiary` with `text-label-14-medium`, primary."
+          - term: icon
+            definition: "Prop on PageListItem. 16px, in the row's text color."
+          - term: title
+            definition: "Prop on PageListItem. Takes the rest of the row and truncates. Typing its first letters moves to the row."
+          - term: count
+            definition: "Prop on PageListItem. `text-label-12-medium`, tertiary, tabular figures, at the end."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: one-page
+            level: must
+            statement: Show one page at a time. Picking a page shows it on the board, in place of the one before.
+          - id: always
+            level: should
+            statement: Keep Page list even when a canvas has one page, so people learn where pages live.
+          - level: should
+            statement: Order pages as the work reads, like the screens first and the components they need after.
+          - level: should
+            statement: Give each kind of page its own icon. A browser window for a page of screens, a cube for a page of components.
+          - level: should
+            statement: Count the page's frames, so people see how much is on it before they pick it.
+          - level: should
+            statement: Put Page list above Layers in the left side panel. Layers then shows what's on the picked page.
+          - level: should-not
+            statement: Put buttons in a row. A row picks its page and does nothing else.
+          - id: names
+            level: must
+            statement: Name the list with its label, and give every page a title in plain words, like "Web" or "Components". Screen readers hear it as a list box, with the picked page.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: page-list#one-page
+            statement: "Keep the picked page in state and pass it as `selectedKey`, with `onSelectionChange` to change it. Give each `PageListItem` an `id` that's unique on the canvas, like the page's own id."
+          - level: should
+            statement: "Pass `count` for the page's frames and `meta` to PageList for how many pages there are."
+          - level: should
+            statement: "Pass a Phosphor icon at its default size as `icon`: `Browser` for a page of screens, `Cube` for a page of components."
+          - level: must-not
+            refines:
+              - to: page-list#names
+            statement: "Pass `aria-label` to PageList. The label row names the list; pass `label` when \"Pages\" isn't right."
+    uses:
+      - to: layers
+      - to: radius.sm
+      - to: color.bg.tertiary
+      - to: color.bg.muted
+      - to: color.content.secondary
+      - to: color.content.tertiary

@@ -128,13 +128,19 @@ export type PrototypeFrameProps = {
    * box, at its real size, like a browser's; full screen uses it. It changes in place.
    */
   width?: FrameWidth | "fill";
+  /**
+   * One component on its own, for a components page: the window's size in px, in place of a width.
+   * The component sits in its middle, with room around it, and the box takes the window's shape.
+   * With width "fill", it's centered in the whole box instead.
+   */
+  stage?: { width: number; height: number };
   /** The page's theme, for systems that have a dark one. It changes in place. */
   theme?: FrameTheme;
   /** Sizes the box. On the board it's as wide as its frame, 8 by 5; to fill, give it a height too. */
   className?: string;
 };
 
-export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, theme = "light", className }: PrototypeFrameProps) {
+export function PrototypeFrame({ source, boot, interactive, title, onMessage, resetKey = 0, cover, onWake, width = DEFAULT_WIDTH, stage, theme = "light", className }: PrototypeFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -177,10 +183,11 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
 
   // The document, built once per draft revision, step and reset; not when links refresh, nor when
   // the theme changes: it starts in the theme of the moment, and later changes go by message.
-  const key = `${source.revision}|${JSON.stringify(boot)}|${resetKey}`;
-  const [built, setBuilt] = useState(() => ({ key, doc: prototypeDocument(source, boot, newNonce(), theme) }));
+  const staged = stage !== undefined;
+  const key = `${source.revision}|${JSON.stringify(boot)}|${resetKey}|${staged}`;
+  const [built, setBuilt] = useState(() => ({ key, doc: prototypeDocument(source, boot, newNonce(), theme, staged) }));
   if (built.key !== key) {
-    setBuilt({ key, doc: prototypeDocument(source, boot, newNonce(), theme) });
+    setBuilt({ key, doc: prototypeDocument(source, boot, newNonce(), theme, staged) });
     setReady(false);
   }
   const doc = built.doc;
@@ -229,9 +236,11 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
   }, []);
 
   // At a width, the window fits the box and sits in its middle; on the board the box is 8 by 5 too,
-  // so it fills it. Filling, the window is the box itself, at its real size, like a browser's.
+  // so it fills it. A component's stage is its own window, and the box takes its shape. Filling,
+  // the window is the box itself, at its real size, like a browser's.
   const fill = width === "fill";
-  const viewport = fill ? size : viewportAt(width);
+  const viewport = fill ? size : (stage ?? viewportAt(width));
+  const ratio = stage ?? VIEWPORT;
   const scale = fill ? 1 : size.width && size.height ? Math.min(size.width / viewport.width, size.height / viewport.height) : 0;
   const left = (size.width - viewport.width * scale) / 2;
   const top = (size.height - viewport.height * scale) / 2;
@@ -241,7 +250,7 @@ export function PrototypeFrame({ source, boot, interactive, title, onMessage, re
     <div
       ref={box}
       className={cn("relative w-full overflow-hidden bg-primary", className)}
-      style={fill ? undefined : { aspectRatio: `${VIEWPORT.width} / ${VIEWPORT.height}` }}
+      style={fill ? undefined : { aspectRatio: `${ratio.width} / ${ratio.height}` }}
     >
       {scale > 0 ? (
         <iframe

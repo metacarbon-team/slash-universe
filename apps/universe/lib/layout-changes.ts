@@ -1,0 +1,121 @@
+// The rules for changing a draft's layout (pages, topics, sections), as plain functions from one
+// structure to the next. lib/drafts.ts saves what they return, with its activity row; they touch
+// nothing themselves, so they run anywhere, tests included. A refusal is a DraftProblem, whose
+// message tells Claude or the person what to change.
+
+import type { Structure, StructurePage, StructureSection } from "@/db/schema";
+import { componentFrame, DEFAULT_PAGE, pagesOf, withPages } from "./structure";
+
+/** A refusal whose message is for Claude or the person: what to change. */
+export class DraftProblem extends Error {}
+
+export type PageInput = { key: string; title: string; kind: StructurePage["kind"]; note?: string };
+export type TopicInput = { key: string; title: string; note?: string };
+export type SectionInput = StructureSection;
+
+const listKeys = (items: { key: string }[]) => items.map((i) => i.key).join(", ") || "none yet";
+
+function uniqueKeys(items: { key: string }[], what: string, scope = "keys are unique") {
+  const keys = new Set<string>();
+  for (const item of items) {
+    if (keys.has(item.key)) throw new DraftProblem(`Two ${what} have the key ${item.key}; ${scope}.`);
+    keys.add(item.key);
+  }
+  return keys;
+}
+
+/**
+ * Sets the canvas's pages, in order. A page that keeps its key keeps its topics; a new one starts
+ * empty. A page with topics can't be left out: move or remove its topics first. A layout from
+ * before pages had one page of screens, keyed screens: its topics go to the page with that key, or
+ * else the first page of screens, or the first page.
+ */
+export function withPagesSet(structure: Structure, pages: PageInput[]): Structure {
+  const keys = uniqueKeys(pages, "pages");
+  if (!pages.length) throw new DraftProblem("A canvas has at least one page.");
+  const legacy = !structure.pages?.length && structure.topics?.length ? structure.topics : null;
+  const existing = new Map((structure.pages ?? []).map((p) => [p.key, p]));
+  const dropped = [...existing.values()].filter((p) => !keys.has(p.key) && p.topics.length);
+  if (dropped.length) {
+    throw new DraftProblem(
+      `${dropped.map((p) => `${p.key} still has topics (${listKeys(p.topics)})`).join("; ")}. Move them to another page with topics_set, or remove them, then set the pages.`,
+    );
+  }
+  const home = legacy ? (pages.find((p) => p.key === DEFAULT_PAGE.key) ?? pages.find((p) => p.kind === "screens") ?? pages[0]).key : null;
+  return withPages(
+    structure,
+    pages.map((p) => {
+      const topics = p.key === home && legacy ? legacy : (existing.get(p.key)?.topics ?? []);
+      return {
+        key: p.key,
+        title: p.title,
+        kind: p.kind,
+        ...(p.note ? { note: p.note } : {}),
+        // A page that turns into screens drops its frame sizes: screens run in a window.
+        topics: p.kind === "screens" ? withoutSizes(topics) : topics,
+      };
+    }),
+  );
+}
+
+const withoutSizes = (topics: StructurePage["topics"]) => topics.map((t) => ({ ...t, sections: t.sections.map(({ frame: _frame, ...s }) => s) }));
+
+/**
+ * Sets one page's topics, in order. A topic that keeps its key keeps its sections, and one that's on
+ * another page moves here with them, so its frames keep their keys and comments. A topic left out is
+ * removed. With one page, the page can go unnamed; with none, the topics start a page of screens.
+ */
+export function withTopicsSet(structure: Structure, topics: TopicInput[], pageKey?: string): Structure {
+  const keys = uniqueKeys(topics, "topics");
+  const pages = pagesOf(structure).map((p) => ({ ...p }));
+  if (!pages.length) pages.push({ ...DEFAULT_PAGE, topics: [] });
+  const page = pageKey ? pages.find((p) => p.key === pageKey) : pages.length === 1 ? pages[0] : null;
+  if (!page) {
+    throw new DraftProblem(
+      pageKey
+        ? `No page has the key ${pageKey}. Pages: ${listKeys(pages)}. Add it with pages_set first.`
+        : `The canvas has ${pages.length} pages (${listKeys(pages)}): name the page these topics go on.`,
+    );
+  }
+  const everywhere = new Map(pages.flatMap((p) => p.topics.map((t) => [t.key, t] as const)));
+  for (const p of pages) {
+    // Topics named here leave the page they were on; this page's own list is replaced below.
+    if (p !== page) p.topics = p.topics.filter((t) => !keys.has(t.key));
+  }
+  const next = topics.map((t) => ({ key: t.key, title: t.title, ...(t.note ? { note: t.note } : {}), sections: everywhere.get(t.key)?.sections ?? [] }));
+  // A topic that moved from a components page leaves its frame sizes behind: screens run in a window.
+  page.topics = page.kind === "screens" ? withoutSizes(next) : next;
+  return withPages(structure, pages);
+}
+
+/**
+ * Sets one topic's sections, in order: a Prototype section and a Flow section per flow. On a
+ * components page, the Prototype is the component's playground and each Flow a row of its states,
+ * and a section can set its frame's size.
+ */
+export function withSectionsSet(structure: Structure, topicKey: string, sections: SectionInput[]): Structure {
+  uniqueKeys(sections, "sections", "keys are unique within a topic");
+  if (sections.filter((s) => s.kind === "prototype").length > 1) throw new DraftProblem("A topic has one Prototype section; it plays the topic's flows.");
+  const pages = pagesOf(structure).map((p) => ({ ...p, topics: p.topics.map((t) => ({ ...t })) }));
+  const page = pages.find((p) => p.topics.some((t) => t.key === topicKey));
+  const topic = page?.topics.find((t) => t.key === topicKey);
+  if (!page || !topic) {
+    const all = pages.flatMap((p) => p.topics);
+    throw new DraftProblem(`No topic has the key ${topicKey}. Topics: ${all.length ? listKeys(all) : "none yet; set them with topics_set"}.`);
+  }
+  const sized = sections.filter((s) => s.frame);
+  if (page.kind === "screens" && sized.length) {
+    throw new DraftProblem(
+      `${topicKey} is on ${page.key}, a page of screens: its frames are browser windows, so ${listKeys(sized)} can't set a frame size. Sizes are for a components page.`,
+    );
+  }
+  topic.sections = sections.map((s) => ({
+    key: s.key,
+    kind: s.kind,
+    title: s.title,
+    flow: s.flow,
+    ...(s.note ? { note: s.note } : {}),
+    ...(page.kind === "components" && s.frame ? { frame: componentFrame(s.frame) } : {}),
+  }));
+  return withPages(structure, pages);
+}

@@ -11,7 +11,8 @@
 //                          own on the right.
 //   CanvasFrameScreen      the page, 8 by 5: asleep, awake, selected or loading. The page goes in
 //                          its children, clipped to its corners; comment pins go in `overlay`,
-//                          which isn't.
+//                          which isn't. With `size`, one component on its own, at its window's
+//                          shape.
 //   CanvasFrameCaption     under the screen: the step's number and title, or "Playing" and where
 //                          the prototype has got to, with small buttons at the end, in a chip like
 //                          the label's.
@@ -151,13 +152,25 @@ export type CanvasFrameScreenProps = ComponentProps<"div"> & {
   loading?: boolean;
   /** Over the page, and not clipped to it: comment pins and their popups, or a layer that takes clicks. */
   overlay?: ReactNode;
+  /**
+   * A component's window, in px, for a frame that shows one component on its own: the screen takes
+   * its shape instead of 8 by 5. Leave it out for a page of the app.
+   */
+  size?: { width: number; height: number };
 };
 
-/** The page, drawn small at 8 by 5. A click on it while it's asleep is the board's to handle. */
-export function CanvasFrameScreen({ awake = false, selected = false, loading = false, overlay, className, children, ...props }: CanvasFrameScreenProps) {
+/** The page, drawn small at 8 by 5, or a component at its own shape. A click on it while it's asleep is the board's to handle. */
+export function CanvasFrameScreen({ awake = false, selected = false, loading = false, overlay, size, className, style, children, ...props }: CanvasFrameScreenProps) {
   const state = awake ? "awake" : selected ? "selected" : "asleep";
   return (
-    <div data-state={state} aria-busy={loading || undefined} className={canvasFrameStyles({ state }).screen({ className })} {...props}>
+    <div
+      data-state={state}
+      data-kind={size ? "component" : "page"}
+      aria-busy={loading || undefined}
+      className={canvasFrameStyles({ state }).screen({ className })}
+      style={size ? { aspectRatio: `${size.width} / ${size.height}`, ...style } : style}
+      {...props}
+    >
       <div className={s.page()}>{loading ? <Skeleton className="size-full" /> : children}</div>
       {overlay ? <div className={s.overlay()}>{overlay}</div> : null}
     </div>

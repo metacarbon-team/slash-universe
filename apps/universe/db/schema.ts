@@ -45,13 +45,25 @@ export type FileRef = { source: string; module: string; size: number; imports: F
 export type FileMap = Record<string, FileRef>;
 
 /** Pages, topics, sections: the canvas.json. Frames come from each flow's steps. */
+export type StructureSection = {
+  key: string;
+  kind: "prototype" | "flow";
+  title: string;
+  flow: string;
+  note?: string;
+  /** On a components page: the frame's window in px, the component with room around it. */
+  frame?: { width: number; height: number };
+};
+export type StructureTopic = { key: string; title: string; note?: string; sections: StructureSection[] };
+/**
+ * A page of the canvas. Screens: full pages of the app, played in a browser-sized window.
+ * Components: proposed components, each shown on its own, sized to fit.
+ */
+export type StructurePage = { key: string; title: string; kind: "screens" | "components"; note?: string; topics: StructureTopic[] };
 export type Structure = {
-  topics?: {
-    key: string;
-    title: string;
-    note?: string;
-    sections: { key: string; kind: "prototype" | "flow"; title: string; flow: string; note?: string }[];
-  }[];
+  pages?: StructurePage[];
+  /** Before pages: one page of screens. Read through lib/structure.ts, which turns it into one. */
+  topics?: StructureTopic[];
 };
 
 /** A version folder a frame loads, as ds:publish published it. */

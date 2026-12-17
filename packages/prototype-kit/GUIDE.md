@@ -9,7 +9,7 @@ flows/approve-request.ts           a flow: steps, each a route at a scenario    
 mocks/requests.ts                  seed data, scenarios and request handlers               (mocks_set)
 ```
 
-Then `topics_set` and `sections_set` lay the canvas out: a row per topic, each with a Prototype section and a Flow section per flow, a frame per step.
+Then `pages_set`, `topics_set` and `sections_set` lay the canvas out: pages, a row per topic on each, each with a Prototype section and a Flow section per flow, a frame per step.
 
 ## Imports
 
@@ -105,11 +105,39 @@ export default flow("Approve a request", [
 
 ## Laying out the canvas
 
+A canvas has pages, and reviewers see one at a time. There are two kinds:
+
+- **Screens**: full pages of the app. Each frame is a browser window, 1440 wide unless a reviewer changes it. Name the page for where it runs, like Web, Mobile web or Email.
+- **Components**: proposed components, each shown on its own. One topic per component. Its Prototype section is the component's playground, and each Flow section is a row of its states. Each frame is the size its section sets, with the component centered in it.
+
 ```
-topics_set    [{ key: "approvals", title: "Approvals" }]
+pages_set     [{ key: "web", title: "Web", kind: "screens" },
+               { key: "components", title: "Components", kind: "components" }]
+topics_set    page "web": [{ key: "approvals", title: "Approvals" }]
 sections_set  topic "approvals":
               [{ key: "prototype", kind: "prototype", title: "Prototype", flow: "flows/approve-request.ts" },
                { key: "approve", kind: "flow", title: "Approve a request", flow: "flows/approve-request.ts" }]
 ```
 
-A Flow section gets a frame per step of its flow. Keys are stable: never rename one that people may have commented on.
+A Flow section gets a frame per step of its flow. Keys are stable: never rename one that people may have commented on. Topic keys are unique across the canvas. Name a topic in another page's `topics_set` to move it there, with its sections and comments. A canvas with no pages reads as one screens page, keyed `screens`.
+
+## Proposing a component
+
+When the work needs a component the system doesn't have, like a new composer, put it on a components page. Don't show its states as full pages. Build it the way you build a page: a working prototype first, then its states.
+
+1. Write the component as a block, like `blocks/twin/Composer.tsx`, and use that block in the screens too.
+2. Write a screen per state, each rendering only the component at its real width, like `screens/composer/Empty.tsx` at `/composer/empty`. Put no app shell or page around it: the frame centers it on the page background.
+3. Write a screen for the playground, like `/composer`. It renders the component working: typing, menus and sending against the mock API.
+4. Write a flow for the playground (`flows/composer-playground.ts`, one step at `/composer`) and a flow for the states (`flows/composer-states.ts`, a step per state).
+5. Lay it out on the components page:
+
+```
+topics_set    page "components": [{ key: "composer", title: "Composer", note: "Rings in place of borders; notches for reply and menus." }]
+sections_set  topic "composer":
+              [{ key: "playground", kind: "prototype", title: "Playground", flow: "flows/composer-playground.ts", frame: { width: 480, height: 280 } },
+               { key: "states", kind: "flow", title: "States", flow: "flows/composer-states.ts", frame: { width: 480, height: 200 } }]
+```
+
+- Size each frame to the component's real width, plus about 40px on each side, and high enough for its tallest state, open menus included. A 400px composer fits 480 by 280.
+- Group states into rows when there are many, like Typing, Replying and Errors, each a Flow section with its own title.
+- Each state is one frame. Title it by the state, like Focus, Mention open or Disabled, not by the step that got there.
