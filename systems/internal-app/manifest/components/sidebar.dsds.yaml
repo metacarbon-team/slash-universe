@@ -77,7 +77,7 @@ entries:
         traitType: state
         id: long-nav
         name: Long nav
-        description: When the nav is taller than the panel, it scrolls between the switcher and the account box, which stay put.
+        description: When the nav is taller than the panel, it scrolls between the switcher and the account box, which stay put. It's a ScrollArea with fade, so an edge with more to scroll fades out under the search and over the account box.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -193,6 +193,7 @@ entries:
             statement: Take nav items and counts from the space's routes and data, not hand-written lists.
     uses:
       - to: select
+      - to: scroll-area
       - to: avatar
       - to: menu
       - to: icon-button

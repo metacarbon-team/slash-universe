@@ -20,6 +20,7 @@ import { useState, type ReactNode } from "react";
 import { listIcon } from "../lib/styles";
 import { cn } from "../lib/tv";
 import { Avatar } from "./avatar";
+import { ScrollArea } from "./scroll-area";
 import { Menu, MenuPopup, MenuSeparator, MenuTrigger } from "./menu";
 import { Select } from "./select";
 
@@ -44,8 +45,11 @@ export function Sidebar({ header, search, children, footer, label = "Main", clas
     <aside className={cn("flex w-sidebar shrink-0 flex-col gap-3 rounded-sm bg-primary p-2.5 material-small", className)}>
       {header ? <div className="flex items-center gap-1">{header}</div> : null}
       {search ? <div className="shrink-0">{search}</div> : null}
-      <nav aria-label={label} className="-mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 [scrollbar-width:none]">
-        {children}
+      {/* The nav fades at an edge where there's more to scroll, under the search and over the footer. */}
+      <nav aria-label={label} className="-mx-1 flex min-h-0 flex-1 flex-col">
+        <ScrollArea fade className="flex-1" contentClassName="flex flex-col gap-3 px-1">
+          {children}
+        </ScrollArea>
       </nav>
       {footer ? <div className="shrink-0">{footer}</div> : null}
     </aside>

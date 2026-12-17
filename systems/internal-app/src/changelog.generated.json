@@ -43,6 +43,13 @@
       {
         "bump": "patch",
         "names": [
+          "Sidebar"
+        ],
+        "text": "the nav scrolls in a ScrollArea with fade, so its edges fade out where there's more to scroll."
+      },
+      {
+        "bump": "patch",
+        "names": [
           "Table"
         ],
         "text": "a cell's caption and description are regular, not medium like the text before them, and the description is tertiary."
