@@ -1,7 +1,8 @@
 "use client";
 
 // SegmentedControl: pick one of two to five options that change what the view
-// shows, like Members or Guests, or a theme. Always has one option on.
+// shows, like Members or Guests, or a theme. Always has one option on. `fill`
+// stretches it across its container, segments sharing the width evenly.
 
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
@@ -22,6 +23,10 @@ export const segmentedStyles = tv({
     },
     iconOnly: {
       true: { segment: "px-0" },
+    },
+    // Fills its container's width, segments sharing it evenly, like a filter across a side panel.
+    fill: {
+      true: { base: "flex w-full", segment: "min-w-0 flex-1" },
     },
   },
   compoundVariants: [
@@ -57,11 +62,12 @@ export function SegmentedControl<V extends string = string>({
   label,
   size,
   iconOnly,
+  fill,
   className,
 }: SegmentedControlProps<V>) {
   const [inner, setInner] = useState<V | undefined>(defaultValue ?? options[0]?.value);
   const current = value ?? inner;
-  const s = segmentedStyles({ size, iconOnly });
+  const s = segmentedStyles({ size, iconOnly, fill });
   return (
     <ToggleGroup<V>
       aria-label={label}

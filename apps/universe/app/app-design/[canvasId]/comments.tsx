@@ -375,6 +375,7 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
         <div className="flex shrink-0 items-center px-3 pt-2 pb-1">
           <SegmentedControl<CommentFilter>
             size="sm"
+            fill
             label="Show"
             value={c.filter}
             onValueChange={onFilter}
@@ -410,7 +411,7 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
           ))}
           {!list.length ? (
             <p className="px-1.5 py-3 text-body-13 text-tertiary">
-              {c.filter === "resolved" ? "No resolved comments on this version." : c.canStart ? "No open comments. Press C, then click a frame, or anywhere on the canvas for the whole piece of work." : "No open comments."}
+              {!c.threads.length ? "No comments yet" : c.filter === "resolved" ? "No resolved comments" : "No open comments"}
             </p>
           ) : null}
         </div>

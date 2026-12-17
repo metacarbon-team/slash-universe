@@ -40,6 +40,11 @@ entries:
         description: Square segments with an icon each, named by their label for screen readers. The theme switch.
       - kind: boolean
         traitType: variant
+        id: fill
+        name: Fill
+        description: Fills its container's width, segments sharing it evenly. Across a side panel, like Open and Resolved over a canvas's comments.
+      - kind: boolean
+        traitType: variant
         id: count
         name: Count
         description: A count after a segment's label.
@@ -77,6 +82,8 @@ entries:
           - level: must
             statement: Name the group, like "Show" or "Theme", and every icon-only segment.
             tags: [accessibility]
+          - level: should
+            statement: Use `fill` in a narrow panel, where it spans the panel's width. Keep it its own width in a page's top bar.
           - level: should-not
             statement: Use it to move between pages. That's navigation, in the sidebar or tabs.
       - kind: guidelines
@@ -84,7 +91,7 @@ entries:
         title: React
         items:
           - level: must
-            statement: Pass `label` and `options={[{ value, label, icon?, count? }]}`. With `iconOnly`, each option's `label` becomes its accessible name.
+            statement: Pass `label` and `options={[{ value, label, icon?, count? }]}`. With `iconOnly`, each option's `label` becomes its accessible name. Add `fill` to span the container.
     uses:
       - to: size.control.md
       - to: size.control.sm

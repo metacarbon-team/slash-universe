@@ -48,6 +48,13 @@
         "text": "TableCell takes a caption beside its text and a description under it, for two-line rows like a canvas's title, ticket id and description."
       },
       {
+        "bump": "minor",
+        "names": [
+          "Segmented control"
+        ],
+        "text": "Fill, to span its container with segments sharing the width."
+      },
+      {
         "bump": "patch",
         "names": [
           "Sidebar"

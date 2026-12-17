@@ -5443,6 +5443,34 @@ function SegmentedSpecimen() {
         </Playground.Item>
       </Playground>
       <Playground
+        id="example-fill"
+        title="Fill"
+        description="Spans its container, segments sharing the width evenly. Across a narrow panel, like Open and Resolved over a canvas's comments."
+        code={[
+          `<SegmentedControl`,
+          `  label="Show"`,
+          `  size="sm"`,
+          `  fill`,
+          `  options={[`,
+          `    { value: "open", label: "Open", count: 4 },`,
+          `    { value: "resolved", label: "Resolved", count: 12 },`,
+          `  ]}`,
+          `/>`,
+        ].join("\n")}
+      >
+        <Playground.Item caption="fill · sm" className="w-72">
+          <SegmentedControl
+            label="Show"
+            size="sm"
+            fill
+            options={[
+              { value: "open", label: "Open", count: 4 },
+              { value: "resolved", label: "Resolved", count: 12 },
+            ]}
+          />
+        </Playground.Item>
+      </Playground>
+      <Playground
         id="example-icons-only"
         title="Icons only"
         description="Square segments with an icon each, like a list or grid layout, or the theme switch. Each option's label names it for screen readers."
