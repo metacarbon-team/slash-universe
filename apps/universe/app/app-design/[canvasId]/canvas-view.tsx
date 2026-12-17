@@ -396,8 +396,10 @@ function useCanvasComments(data: CanvasData, shown: ShownVersion, model: BoardMo
 // ---- Pages ---------------------------------------------------------------------------------------
 
 /**
- * The page the board shows, kept in the URL as ?page=, so a link opens the same page. It changes the
- * address in place: no navigation, no refetch.
+ * The page the board shows, kept in the URL as ?page=, so a link or a reload opens the same page. It
+ * changes the address in place: no navigation, no refetch. The state is null, as Next's docs have it:
+ * passing the router's own state makes Next skip the change, and the board's refresh then puts the
+ * old address back.
  */
 function usePageParam(initial: string | null): [string | null, (key: string) => void] {
   const [page, setPage] = useState(initial);
@@ -405,7 +407,7 @@ function usePageParam(initial: string | null): [string | null, (key: string) => 
     setPage(key);
     const url = new URL(window.location.href);
     url.searchParams.set("page", key);
-    window.history.replaceState(window.history.state, "", url);
+    window.history.replaceState(null, "", url);
   }, []);
   return [page, change];
 }
