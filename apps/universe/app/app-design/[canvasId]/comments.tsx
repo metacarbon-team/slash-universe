@@ -15,7 +15,7 @@
 
 import { createContext, useContext, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ViewportPortal } from "@xyflow/react";
-import { ArrowCounterClockwise, CaretDown, ChatCircle, CheckCircle, Cursor, Hand, PaperPlaneRight, X } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, ChatCircle, CheckCircle, Cursor, Hand, PaperPlaneRight, X } from "@phosphor-icons/react";
 import {
   Button,
   CanvasSidePanel,
@@ -24,11 +24,7 @@ import {
   CommentPopup,
   CommentRow,
   IconButton,
-  Menu,
-  MenuPopup,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuTrigger,
+  SegmentedControl,
   Textarea,
   CanvasToolbar,
   CanvasToolbarTool,
@@ -375,22 +371,18 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
   const selected = c.open?.kind === "thread" ? c.open.id : null;
 
   return (
-    <CanvasSidePanel aria-label="Comments" title="Comments" meta={c.threads.length || null} padding="none" className="min-h-0">
-        <div className="flex shrink-0 items-center justify-between px-1.5 pt-1.5 pb-1">
-          <Menu>
-            <MenuTrigger render={<Button size="sm" variant="ghost" iconEnd={<CaretDown />}>{c.filter === "open" ? "Open" : "Resolved"}</Button>} />
-            <MenuPopup>
-              <MenuRadioGroup value={c.filter} onValueChange={(next: string) => onFilter(next as CommentFilter)}>
-                <MenuRadioItem value="open" meta={String(open.length)}>
-                  Open
-                </MenuRadioItem>
-                <MenuRadioItem value="resolved" meta={String(resolved.length)}>
-                  Resolved
-                </MenuRadioItem>
-              </MenuRadioGroup>
-            </MenuPopup>
-          </Menu>
-          <span className="pr-1.5 text-label-12 text-tertiary">{c.filter === "open" ? `${resolved.length} resolved` : `${open.length} open`}</span>
+    <CanvasSidePanel aria-label="Comments" title="Comments" padding="none" className="min-h-0">
+        <div className="flex shrink-0 items-center px-3 pt-2 pb-1">
+          <SegmentedControl<CommentFilter>
+            size="sm"
+            label="Show"
+            value={c.filter}
+            onValueChange={onFilter}
+            options={[
+              { value: "open", label: "Open", count: open.length },
+              { value: "resolved", label: "Resolved", count: resolved.length },
+            ]}
+          />
         </div>
         {!c.canStart ? (
           <p className="shrink-0 px-3 pb-2 text-body-12 text-tertiary">
