@@ -1,27 +1,31 @@
 {
   "system": "@slash-universe/slash-app",
-  "version": "2.1.0",
-  "unreleased": {
-    "next": "2.2.0",
-    "bump": "minor",
-    "changes": [
-      {
-        "bump": "minor",
-        "names": [
-          "Inline chip"
-        ],
-        "text": "New. A reference to a thing inside text, like a card or a person, at the text's size: text in an agent's message, filled in a prompt; links, previews and unavailable, with selected and removable when filled."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Hover card"
-        ],
-        "text": "A should rule to center it on its trigger, the default."
-      }
-    ]
-  },
+  "version": "2.2.0",
+  "unreleased": null,
   "releases": [
+    {
+      "version": "2.2.0",
+      "date": "2026-12-17",
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Inline chip"
+          ],
+          "text": "New. A reference to a thing inside text, like a card or a person, at the text's size: text in an agent's message, filled in a prompt; links, previews and unavailable, with selected and removable when filled.",
+          "commit": "9a5dbce"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Hover card"
+          ],
+          "text": "A should rule to center it on its trigger, the default.",
+          "commit": "9a5dbce"
+        }
+      ]
+    },
     {
       "version": "2.1.0",
       "date": "2026-12-17",
