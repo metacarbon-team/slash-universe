@@ -71,17 +71,11 @@
   transform-origin: top left;
   translate: 0 calc(var(--label-gap, 8px) * (var(--label-scale, 1) - 1));
 }
-/* A topic's title and note zoom with the board, like its frames. Only the frame labels under it keep
-   their size on screen, so it moves up by what they grow: a label chip and its gap, 32px. */
-.canvas-board .board-topic {
+/* A topic's title and note, and a direction's lane, zoom with the board, like its frames. Only the
+   frame labels keep their size on screen, so these move up by what a label grows: its chip and gap,
+   32px. A lane stays level with its row's first label. */
+.canvas-board .board-above-labels {
   translate: 0 calc(32px * (1 - var(--label-scale, 1)));
-}
-/* A direction's lane, at the start of its row: it grows from its top left and narrows to match, so
-   it keeps its size on screen and never reaches the frames beside it. */
-.canvas-board .board-label-lane {
-  transform: scale(var(--label-scale, 1));
-  transform-origin: top left;
-  width: calc(100% / var(--label-scale, 1));
 }
 .canvas-board .board-label-span {
   width: calc(100% / (var(--label-scale, 1) * var(--label-size, 1)));

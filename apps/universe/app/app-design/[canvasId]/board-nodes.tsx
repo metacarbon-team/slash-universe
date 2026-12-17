@@ -514,7 +514,7 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
   return (
-    <div className="board-topic flex h-full items-end">
+    <div className="board-above-labels flex h-full items-end">
       <CanvasTopic title={data.title} note={data.note} />
     </div>
   );
@@ -522,25 +522,21 @@ export function TopicNodeView({ data }: NodeProps<TopicNode>) {
 
 /**
  * A direction's lane: its letter, title and what's different, at the start of its row, and a rail
- * down to the next direction's letter. The rail follows the letter's size on screen.
+ * down to the next direction's letter. It zooms with the board, like the frames beside it.
  */
 export function DirectionNodeView({ data }: NodeProps<DirectionNode>) {
   const { direction, rail } = data;
   const { mark, railInset } = SIZES;
   return (
-    <div className="relative h-full">
+    <div className="board-above-labels relative h-full">
       {rail !== null ? (
         <div
           aria-hidden
           className="absolute w-0 border-l border-divider-primary"
-          style={{
-            left: `calc(${mark / 2}px * var(--label-scale, 1) - 0.5px)`,
-            top: `calc(${mark}px * var(--label-scale, 1) + ${railInset}px)`,
-            height: `calc(${rail}px - ${mark}px * var(--label-scale, 1) - ${railInset * 2}px)`,
-          }}
+          style={{ left: mark / 2 - 0.5, top: mark + railInset, height: rail - mark - railInset * 2 }}
         />
       ) : null}
-      <CanvasDirection className="board-label-lane" mark={direction.mark} title={direction.title} note={direction.note} />
+      <CanvasDirection mark={direction.mark} title={direction.title} note={direction.note} />
     </div>
   );
 }
