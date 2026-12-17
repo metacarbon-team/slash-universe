@@ -13,7 +13,7 @@ import { getDb, schema } from "@/db";
 import type { CanvasVersion, FileImports, RenderReport, Structure } from "@/db/schema";
 import { DraftProblem, withPagesSet, withSectionsSet, withTopicsSet, type DirectionInput, type PageInput, type SectionInput, type TopicInput } from "./layout-changes";
 import type { Actor } from "./canvases";
-import { canvasPaths, putImmutable, sha256 } from "./prototypes/blob";
+import { canvasPaths, putImmutable, readText, sha256 } from "./prototypes/blob";
 import { compileDraftFile, CompileError, prototypeCss, stem } from "./prototypes/compile";
 import { latestPins, systemRuntime } from "./prototypes/runtimes";
 
@@ -91,10 +91,22 @@ async function cssFor(system: string, files: { classes: string[] }[]) {
   return prototypeCss(runtime.tailwind, files.flatMap((f) => f.classes));
 }
 
-export type WrittenFile = { path: string; size: number; imports: FileImports; unchanged: boolean };
+export type WrittenFile = { path: string; size: number; imports: FileImports; unchanged: boolean; hash: string };
+
+/** A file's hash as the tools show it: enough of its source's sha256 to tell versions apart. */
+export function shortHash(contentHash: string) {
+  return contentHash.slice(0, 12);
+}
+
+type WriteOptions = {
+  /** The contentHash the new source was made from: refuses the write if the file has changed since. */
+  base?: string;
+  /** Says the source came from edits, so a conversion error asks for the edits to be fixed. */
+  edited?: boolean;
+};
 
 /** Converts a file and saves it in the draft. Throws a DraftProblem with what to fix. */
-export async function writeDraftFile(canvasId: string, path: string, source: string, actor: Actor): Promise<WrittenFile> {
+export async function writeDraftFile(canvasId: string, path: string, source: string, actor: Actor, options: WriteOptions = {}): Promise<WrittenFile> {
   const size = Buffer.byteLength(source);
   if (size > LIMITS.bytes) throw new DraftProblem(`${path} is ${Math.round(size / 1000)} KB; a draft file can be ${LIMITS.bytes / 1000} KB at most. Split it into blocks.`);
   const { canvas, draft } = await draftFor(canvasId);
@@ -102,6 +114,9 @@ export async function writeDraftFile(canvasId: string, path: string, source: str
 
   const files = await listDraftFiles(draft.id);
   const previous = files.find((f) => f.path === path) ?? null;
+  if (options.base !== undefined && previous?.contentHash !== options.base) {
+    throw new DraftProblem(`${path} changed while it was being edited, so the edits weren't saved. Edit it again.`);
+  }
   const twin = files.find((f) => f.path !== path && stem(f.path) === stem(path));
   if (twin) throw new DraftProblem(`${twin.path} is already in the draft; ${path} would answer the same imports. Write to ${twin.path} instead.`);
   if (!previous && files.length >= LIMITS.files) throw new DraftProblem(`A draft holds ${LIMITS.files} files at most.`);
@@ -110,13 +125,19 @@ export async function writeDraftFile(canvasId: string, path: string, source: str
   try {
     compiled = await compileDraftFile(path, source, draft.system);
   } catch (error) {
-    if (error instanceof CompileError) throw new DraftProblem(`${path} wasn't saved. Fix these, then write it again:\n${error.message}`);
+    if (error instanceof CompileError) {
+      throw new DraftProblem(
+        options.edited
+          ? `${path} wasn't saved: with the edits applied, it doesn't convert. Lines and columns are in the edited file. Fix the edits, then send them again:\n${error.message}`
+          : `${path} wasn't saved. Fix these, then write it again:\n${error.message}`,
+      );
+    }
     throw error;
   }
   const contentHash = sha256(source);
   const moduleHash = sha256(compiled.module);
   if (previous && previous.contentHash === contentHash && previous.moduleHash === moduleHash) {
-    return { path, size, imports: previous.imports, unchanged: true };
+    return { path, size, imports: previous.imports, unchanged: true, hash: shortHash(contentHash) };
   }
 
   const ext = path.endsWith(".tsx") ? "tsx" : "ts";
@@ -139,7 +160,65 @@ export async function writeDraftFile(canvasId: string, path: string, source: str
     db.update(canvases).set({ updatedAt: now }).where(eq(canvases.id, canvas.id)),
     db.insert(activity).values(activityRow(canvas.id, actor, previous ? "draft.file.update" : "draft.file.create", "draft_files", `${draft.id}:${path}`, summary(previous), summary(row))),
   ]);
-  return { path, size, imports: compiled.imports, unchanged: false };
+  return { path, size, imports: compiled.imports, unchanged: false, hash: shortHash(contentHash) };
+}
+
+export type TextEdit = { old_text: string; new_text: string };
+
+/** How often needle occurs in text, overlaps included, and where it first does. */
+function occurrences(text: string, needle: string) {
+  const first = text.indexOf(needle);
+  if (first === -1) return { count: 0, at: -1 };
+  let count = 1;
+  for (let i = text.indexOf(needle, first + 1); i !== -1; i = text.indexOf(needle, i + 1)) count++;
+  return { count, at: first };
+}
+
+/** Applies edits in order; each old_text must occur exactly once in the text as it stands then. */
+export function applyEdits(path: string, source: string, edits: TextEdit[]) {
+  let text = source;
+  edits.forEach((edit, i) => {
+    const which = edits.length > 1 ? `Edit ${i + 1} of ${edits.length}` : "The edit";
+    const after = i > 0 ? `, as it stands after edit${i > 1 ? `s 1 to ${i}` : " 1"}` : "";
+    if (!edit.old_text) throw new DraftProblem(`Nothing was saved. ${which} has an empty old_text.`);
+    const { count, at } = occurrences(text, edit.old_text);
+    if (count === 0) throw new DraftProblem(`Nothing was saved. ${which}: its old_text isn't in ${path}${after}. Check it matches the file exactly, spaces and line breaks included.`);
+    if (count > 1) throw new DraftProblem(`Nothing was saved. ${which}: its old_text is in ${path}${after} ${count} times. Include more of the text around it, so it's there once.`);
+    text = text.slice(0, at) + edit.new_text + text.slice(at + edit.old_text.length);
+  });
+  return text;
+}
+
+/**
+ * Changes part of a draft file: applies the edits to its source as stored, then saves it as
+ * writeDraftFile does, converting it first. Only a file already in the draft; nothing is saved
+ * unless every edit applies and the result converts. With base, a file whose hash isn't base is refused.
+ */
+export async function editDraftFile(canvasId: string, path: string, edits: TextEdit[], actor: Actor, base?: string): Promise<WrittenFile> {
+  const { draft } = await draftFor(canvasId);
+  const files = await listDraftFiles(draft.id);
+  const current = files.find((f) => f.path === path);
+  if (!current) throw new DraftProblem(`${path} isn't in the draft, so there's nothing to edit; write it whole with screens_write or mocks_set. Its files: ${files.map((f) => f.path).join(", ") || "none yet"}.`);
+  if (base !== undefined && shortHash(current.contentHash) !== shortHash(base)) {
+    throw new DraftProblem(`Nothing was saved: ${path} has changed since you read it. Its hash is ${shortHash(current.contentHash)}, not ${base}. Read it again with screens_read, then edit it.`);
+  }
+  const ext = path.endsWith(".tsx") ? "tsx" : "ts";
+  const source = await readText(canvasPaths.source(canvasId, current.contentHash, ext));
+  if (source === null) throw new DraftProblem(`The source of ${path} isn't in the store, so it can't be edited. A draft written on a Vercel deployment can't be edited from a local run, or the other way round. Write it whole with screens_write instead.`);
+  return writeDraftFile(canvasId, path, applyEdits(path, source, edits), actor, { base: current.contentHash, edited: true });
+}
+
+/** A draft file's source as stored, and its hash. */
+export async function readDraftFile(canvasId: string, path: string) {
+  const draft = await getDraft(canvasId);
+  if (!draft) throw new DraftProblem(`No canvas with the id ${canvasId} has a draft.`);
+  const files = await listDraftFiles(draft.id);
+  const file = files.find((f) => f.path === path);
+  if (!file) throw new DraftProblem(`${path} isn't in the draft. Its files: ${files.map((f) => f.path).join(", ") || "none yet"}.`);
+  const ext = path.endsWith(".tsx") ? "tsx" : "ts";
+  const source = await readText(canvasPaths.source(canvasId, file.contentHash, ext));
+  if (source === null) throw new DraftProblem(`The source of ${path} isn't in the store. A draft written on a Vercel deployment can't be read from a local run, or the other way round.`);
+  return { path, source, bytes: file.size, hash: shortHash(file.contentHash), updatedAt: file.updatedAt };
 }
 
 /** Takes a file out of the draft. Its source stays in the store, so the activity row can bring it back. */
