@@ -4369,7 +4369,7 @@ function FullScreenPage() {
   );
 }
 
-/** A frame full screen, from a button: the page fills the window, its controls in a pill people drag to the top or bottom. */
+/** A frame full screen, from a button: the page fills the window, its controls in a pill people move to the top or bottom. */
 function FrameFullScreenDemo() {
   const [open, setOpen] = useState(false);
   const [placement, setPlacement] = useState<"top" | "bottom">("bottom");

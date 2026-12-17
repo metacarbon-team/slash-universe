@@ -325,7 +325,7 @@ function usePlacement() {
 /**
  * A topic's Prototype full screen: a frame of its own, over everything, from its start or a step,
  * filling the window as it runs in a browser. Its theme is the Prototype's on the canvas too. A
- * floating toolbar, which people drag to the top or bottom, has the
+ * floating toolbar, which people move to the top or bottom, has the
  * direction, when the topic has several; the flow and step, to jump to any step or step through;
  * the screen size; the theme; Restart; and Exit. Switching direction keeps the step when the other
  * direction has one with the same key.
@@ -514,7 +514,7 @@ export function PrototypePlayer({ topic, prototype: first, from, onClose }: { to
 
 export function TopicNodeView({ data }: NodeProps<TopicNode>) {
   return (
-    <div className="board-label-above flex h-full items-end [--label-gap:20px] [--label-size:1.25]">
+    <div className="board-topic flex h-full items-end">
       <CanvasTopic title={data.title} note={data.note} />
     </div>
   );

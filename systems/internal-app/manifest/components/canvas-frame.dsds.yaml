@@ -89,7 +89,7 @@ entries:
         traitType: variant
         id: fullScreen
         name: Full screen
-        description: The frame's page over everything, filling the window at its real size, as it runs in a browser, with nothing of the canvas around it. Its controls and Exit float in a small pill at the bottom, which people can drag to the top. The main way to play a prototype.
+        description: The frame's page over everything, filling the window at its real size, as it runs in a browser, with nothing of the canvas around it. Its controls and Exit float in a small pill at the bottom, which people can move to the top. The main way to play a prototype.
     sections:
       - kind: slash.spec-tree
         for: all
@@ -191,9 +191,9 @@ entries:
           - term: stage
             definition: "Rendered. The whole window. The page goes in it and fills it at its real size, so nothing of the app shows around it."
           - term: pill
-            definition: "Rendered. Floating 16px from the bottom, or the top with `placement=\"top\"`, centered: `rounded-md`, `bg-primary`, `material-popover`, 4px padding, 4px between controls. The handle, the controls in `actions`, a divider, then Exit: a ghost sm Button with an sm Kbd for Esc. While it's dragged it follows the pointer up and down with `material-modal`."
-          - term: handle
-            definition: "Rendered, with `onPlacementChange`. At the pill's left end: 16px wide, control-sm high, `rounded-sm`, a bold DotsSixVertical in tertiary; `bg-muted` on hover and while held. Drag it, and the pill settles at the nearer edge; a click or Enter moves it to the other."
+            definition: "Rendered. Floating 16px from the bottom, or the top with `placement=\"top\"`, centered: `rounded-md`, `bg-primary`, `material-popover`, 4px padding, 4px between controls. The arrow and a divider, the controls in `actions`, a divider, then Exit: a ghost sm Button with an sm Kbd for Esc."
+          - term: arrow
+            definition: "Rendered, with `onPlacementChange`. At the pill's left end: an sm IconButton, ArrowLineUp at the bottom and ArrowLineDown at the top, labeled for where it goes. It moves the pill to the other edge, gliding there over 320ms with `ease-standard`, or at once with reduced motion."
           - term: CanvasFrameFullScreenDivider
             definition: "Part. A 20px `divider-secondary` line, 2px either side, between groups of the pill's controls."
       - kind: guidelines
@@ -217,7 +217,7 @@ entries:
             statement: Keep full screen to the page and the pill. No title bar or frame; a screen size draws the page at that width in the middle of the window, scaled down only when it's wider.
           - id: full-screen-placement
             level: should
-            statement: Let people drag the pill to the top or bottom, so it doesn't cover what the page shows there, and remember where they left it. Open its menus away from that edge.
+            statement: Let people move the pill to the top or bottom, so it doesn't cover what the page shows there, and remember where they left it. Open its menus away from that edge.
           - id: hover-action
             level: should
             statement: Show a step's play buttons, like Play from here, at the screen's bottom right on hover and on keyboard focus, so the board stays quiet.
@@ -273,7 +273,7 @@ entries:
           - level: should
             refines:
               - to: canvas-frame#one-awake
-            statement: "Open `CanvasFrameFullScreen` with `open` and close it from `onOpenChange`, which also hears Escape. Put the frame awake on the canvas to sleep as it opens, so one page runs. Give it a `title` that names what's playing, and in `actions` ghost Buttons and IconButtons at `size=\"sm\"`, in groups split by `CanvasFrameFullScreenDivider`; Exit is its own. Pass `placement` and `onPlacementChange` for the handle."
+            statement: "Open `CanvasFrameFullScreen` with `open` and close it from `onOpenChange`, which also hears Escape. Put the frame awake on the canvas to sleep as it opens, so one page runs. Give it a `title` that names what's playing, and in `actions` ghost Buttons and IconButtons at `size=\"sm\"`, in groups split by `CanvasFrameFullScreenDivider`; Exit is its own. Pass `placement` and `onPlacementChange` for the arrow."
           - level: should
             refines:
               - to: canvas-frame#full-screen-quiet

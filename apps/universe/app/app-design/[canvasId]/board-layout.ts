@@ -42,8 +42,8 @@ const STEP_GAP = 32;
 const COLUMN_GAP = 80;
 const SECTION_GAP = 36;
 const HEADER = 24;
-/** A title with its note under it: drawn at 1.25, its two lines need about this much. */
-const HEADER_NOTE = 56;
+/** A title with its note under it, at board size: 24 for the title, 4, two 20px lines of note. */
+const HEADER_NOTE = 68;
 const HEADER_GAP = 20;
 const TOPIC_GAP = 88;
 /** A direction's lane: its letter, title and note, then a gap before its frames. */

@@ -31,6 +31,13 @@
         "names": [
           "Canvas frame"
         ],
+        "text": "The full-screen pill moves to the other edge with an arrow instead of a drag handle, gliding there."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Canvas frame"
+        ],
         "text": "CanvasTopic, a topic's title with its note under it."
       },
       {

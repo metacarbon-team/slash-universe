@@ -38,10 +38,11 @@
 //   </CanvasFrameFullScreen>
 
 import { Dialog as Base } from "@base-ui/react/dialog";
-import { DotsSixVertical, Play } from "@phosphor-icons/react";
-import { useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { ArrowLineDown, ArrowLineUp, Play } from "@phosphor-icons/react";
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { cn, tv } from "../lib/tv";
 import { Button } from "./button";
+import { IconButton } from "./icon-button";
 import { Kbd } from "./kbd";
 import { Skeleton } from "./skeleton";
 
@@ -85,11 +86,8 @@ export const canvasFrameStyles = tv({
     fullScreen:
       "fixed inset-0 z-50 bg-primary outline-none transition-opacity duration-(--duration-base) data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
     stage: "absolute inset-0",
-    pill: "absolute left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md bg-primary p-1 material-popover data-dragging:material-modal",
+    pill: "absolute left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md bg-primary p-1 material-popover",
     pillDivider: "mx-0.5 h-5 shrink-0 border-l border-divider-secondary",
-    // The handle at the pill's left end: a narrow grip, filled while it's held.
-    pillHandle:
-      "flex h-control-sm w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-tertiary hover:bg-muted data-dragging:cursor-grabbing data-dragging:bg-muted [&>svg]:size-icon-sm",
   },
   variants: {
     // Awake and selected share the ring: it's the frame people are looking at.
@@ -107,7 +105,7 @@ export const canvasFrameStyles = tv({
       md: { mark: "size-5 text-label-12-semibold" },
       sm: { mark: "size-4 text-label-10-semibold" },
     },
-    // Where the full-screen pill sits: at the bottom, or dragged to the top.
+    // Where the full-screen pill sits: at the bottom, or moved to the top.
     placement: {
       bottom: { pill: "bottom-4" },
       top: { pill: "top-4" },
@@ -321,7 +319,7 @@ export type CanvasFrameFullScreenProps = {
   exitLabel?: string;
   /** Where the pill sits: at the bottom, or the top, so it doesn't cover what the page shows there. */
   placement?: CanvasFrameFullScreenPlacement;
-  /** With it, the pill has a handle: drag it up or down, and it settles at the nearer edge. A click or Enter on the handle moves it to the other. */
+  /** With it, the pill starts with an arrow that moves it to the other edge, gliding there. */
   onPlacementChange?: (placement: CanvasFrameFullScreenPlacement) => void;
   /** The page. It fills the window at its real size, as it would in a browser of its own. */
   children: ReactNode;
@@ -354,65 +352,50 @@ export function CanvasFrameFullScreen({
   // The view itself takes the focus as it opens, not the pill's first button, so no tooltip shows
   // over the page; Tab goes to the page first, then the pill.
   const popup = useRef<HTMLDivElement>(null);
-  // A drag: where the pointer started, and how far it's moved. The pill follows it up and down,
-  // then settles at the edge the pointer's let go nearer. The ref is what the handlers read, so a
-  // quick flick works before a render; the state draws it.
-  const [drag, setDrag] = useState<{ y: number; dy: number; moved: boolean } | null>(null);
-  const live = useRef<{ y: number; dy: number; moved: boolean } | null>(null);
-  const follow = (next: typeof drag) => {
-    live.current = next;
-    setDrag(next);
-  };
-  // The click that ends a drag isn't one that moves the pill to the other edge.
-  const dragged = useRef(false);
+  const pill = useRef<HTMLDivElement>(null);
+  // Where the pill was on screen before it moved, so it glides from there to the other edge.
+  const from = useRef<number | null>(null);
   const other = placement === "bottom" ? "top" : "bottom";
+
+  useLayoutEffect(() => {
+    const el = pill.current;
+    const top = from.current;
+    from.current = null;
+    if (!el || top === null) return;
+    el.style.transition = "none";
+    el.style.transform = "";
+    const delta = top - el.getBoundingClientRect().top;
+    if (!delta || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.style.transform = `translateY(${delta}px)`;
+    el.getBoundingClientRect();
+    el.style.transition = "transform 320ms var(--ease-standard)";
+    el.style.transform = "";
+    const done = () => {
+      el.style.transition = "";
+      el.removeEventListener("transitionend", done);
+    };
+    el.addEventListener("transitionend", done);
+  }, [placement]);
   return (
     <Base.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
       <Base.Portal>
         <Base.Popup ref={popup} initialFocus={popup} className={s.fullScreen({ className })} data-full-screen="">
           <Base.Title className="sr-only">{title}</Base.Title>
           <div className={s.stage()}>{children}</div>
-          <div
-            className={canvasFrameStyles({ placement }).pill()}
-            data-dragging={drag?.moved ? "" : undefined}
-            style={drag?.moved ? { transform: `translateY(${drag.dy}px)` } : undefined}
-          >
+          <div ref={pill} className={canvasFrameStyles({ placement }).pill()}>
             {onPlacementChange ? (
-              <button
-                type="button"
-                className={s.pillHandle()}
-                aria-label={`Move the toolbar to the ${other}`}
-                data-dragging={drag ? "" : undefined}
-                onPointerDown={(event) => {
-                  if (event.button !== 0) return;
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  follow({ y: event.clientY, dy: 0, moved: false });
-                }}
-                onPointerMove={(event) => {
-                  const now = live.current;
-                  if (!now) return;
-                  const dy = event.clientY - now.y;
-                  follow({ y: now.y, dy, moved: now.moved || Math.abs(dy) > 3 });
-                }}
-                onPointerUp={(event) => {
-                  const now = live.current;
-                  if (!now) return;
-                  follow(null);
-                  const moved = now.moved || Math.abs(event.clientY - now.y) > 3;
-                  if (!moved) return;
-                  dragged.current = true;
-                  const next = event.clientY < window.innerHeight / 2 ? "top" : "bottom";
-                  if (next !== placement) onPlacementChange(next);
-                }}
-                onPointerCancel={() => follow(null)}
-                // A click that wasn't a drag, or Enter, moves it to the other edge.
-                onClick={() => {
-                  if (dragged.current) dragged.current = false;
-                  else onPlacementChange(other);
-                }}
-              >
-                <DotsSixVertical weight="bold" />
-              </button>
+              <>
+                <IconButton
+                  size="sm"
+                  icon={placement === "bottom" ? <ArrowLineUp /> : <ArrowLineDown />}
+                  label={`Move the toolbar to the ${other}`}
+                  onClick={() => {
+                    from.current = pill.current?.getBoundingClientRect().top ?? null;
+                    onPlacementChange(other);
+                  }}
+                />
+                <CanvasFrameFullScreenDivider />
+              </>
             ) : null}
             {actions ? (
               <>
