@@ -1,125 +1,147 @@
 {
   "system": "@slash-universe/internal-app",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "unreleased": {
-    "next": "1.2.0",
+    "next": "1.3.0",
     "bump": "minor",
     "changes": [
-      {
-        "bump": "minor",
-        "names": [
-          "Filter"
-        ],
-        "text": "new. A toolbar button that narrows a table of records by one field, one option or several; Tables of records uses it for its filters."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "A screen can take a component's own size, for a frame that shows one component on its own."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Select"
-        ],
-        "text": "a cell variant, for a value changed in place in a table cell, like who a row is assigned to; regular text and no frame until it's hovered."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "The full-screen pill moves to the other edge with an arrow instead of a drag handle, gliding there."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "CanvasTopic, a topic's title with its note under it."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Timestamp"
-        ],
-        "text": "new. When something happened, relative for the last week, like 5m ago or Yesterday, then a date, with the exact time on hover."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "The full-screen pill has a handle to drag it to the top or bottom, CanvasFrameFullScreenDivider between its groups, and Exit with Esc."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table of contents"
-        ],
-        "text": "new. The sections of a long page in a column beside it, marking the one being read; component pages use it."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Table"
-        ],
-        "text": "TableCell takes a caption beside its text and a description under it, for two-line rows like a canvas's title, ticket id and description."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Segmented control"
-        ],
-        "text": "Fill, to span its container with segments sharing the width."
-      },
       {
         "bump": "minor",
         "names": [
           "Canvas frame"
         ],
         "text": "A component full screen takes any width, dragged by a resize handle on each edge."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Sidebar"
-        ],
-        "text": "the nav scrolls in a ScrollArea with fade, so its edges fade out where there's more to scroll."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Property list"
-        ],
-        "text": "A new component, for a label and its value on each row."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "CanvasDirection and CanvasDirectionMark, for a topic's directions."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Page list"
-        ],
-        "text": "A canvas's pages, one picked, in the side panel."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Table"
-        ],
-        "text": "a cell's caption and description are regular, not medium like the text before them, and the description is tertiary."
       }
     ]
   },
   "releases": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-17",
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Filter"
+          ],
+          "text": "new. A toolbar button that narrows a table of records by one field, one option or several; Tables of records uses it for its filters.",
+          "commit": "e422196"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "A screen can take a component's own size, for a frame that shows one component on its own.",
+          "commit": "269bf6d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Select"
+          ],
+          "text": "a cell variant, for a value changed in place in a table cell, like who a row is assigned to; regular text and no frame until it's hovered.",
+          "commit": "2e95d5e"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "The full-screen pill moves to the other edge with an arrow instead of a drag handle, gliding there.",
+          "commit": "0296ca1"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "CanvasTopic, a topic's title with its note under it.",
+          "commit": "8a14983"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Timestamp"
+          ],
+          "text": "new. When something happened, relative for the last week, like 5m ago or Yesterday, then a date, with the exact time on hover.",
+          "commit": "2e95d5e"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "The full-screen pill has a handle to drag it to the top or bottom, CanvasFrameFullScreenDivider between its groups, and Exit with Esc.",
+          "commit": "8a14983"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table of contents"
+          ],
+          "text": "new. The sections of a long page in a column beside it, marking the one being read; component pages use it.",
+          "commit": "e422196"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Table"
+          ],
+          "text": "TableCell takes a caption beside its text and a description under it, for two-line rows like a canvas's title, ticket id and description.",
+          "commit": "e422196"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Segmented control"
+          ],
+          "text": "Fill, to span its container with segments sharing the width.",
+          "commit": "0b86c1d"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Property list"
+          ],
+          "text": "A new component, for a label and its value on each row.",
+          "commit": "c4da808"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "CanvasDirection and CanvasDirectionMark, for a topic's directions.",
+          "commit": "8a14983"
+        },
+        {
+          "bump": "minor",
+          "names": [
+            "Page list"
+          ],
+          "text": "A canvas's pages, one picked, in the side panel.",
+          "commit": "269bf6d"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Sidebar"
+          ],
+          "text": "the nav scrolls in a ScrollArea with fade, so its edges fade out where there's more to scroll.",
+          "commit": "3dc3a1f"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Table"
+          ],
+          "text": "a cell's caption and description are regular, not medium like the text before them, and the description is tertiary.",
+          "commit": "2e95d5e"
+        }
+      ]
+    },
     {
       "version": "1.1.0",
       "date": "2026-12-16",

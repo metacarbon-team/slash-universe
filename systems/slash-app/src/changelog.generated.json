@@ -1,34 +1,39 @@
 {
   "system": "@slash-universe/slash-app",
-  "version": "2.0.0",
-  "unreleased": {
-    "next": "2.1.0",
-    "bump": "minor",
-    "changes": [
-      {
-        "bump": "patch",
-        "names": [
-          "Sidebar"
-        ],
-        "text": "Sits on the subtle surface, without the dotted gradient; the active item's icon stays regular; the nav scrolls in a Scroll area with fade and shows no scrollbar, expanded or collapsed."
-      },
-      {
-        "bump": "patch",
-        "names": [
-          "Scroll area"
-        ],
-        "text": "The browser's own scrollbars never show, even in a frame where Base UI can't add its style."
-      },
-      {
-        "bump": "minor",
-        "names": [
-          "Timestamp"
-        ],
-        "text": "One way to write a date across the product: absolute, relative with the exact time on hover, or accounting's MM/DD/YYYY."
-      }
-    ]
-  },
+  "version": "2.1.0",
+  "unreleased": null,
   "releases": [
+    {
+      "version": "2.1.0",
+      "date": "2026-12-17",
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Timestamp"
+          ],
+          "text": "One way to write a date across the product: absolute, relative with the exact time on hover, or accounting's MM/DD/YYYY.",
+          "commit": "a534059"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Sidebar"
+          ],
+          "text": "Sits on the subtle surface, without the dotted gradient; the active item's icon stays regular; the nav scrolls in a Scroll area with fade and shows no scrollbar, expanded or collapsed.",
+          "commit": "a534059"
+        },
+        {
+          "bump": "patch",
+          "names": [
+            "Scroll area"
+          ],
+          "text": "The browser's own scrollbars never show, even in a frame where Base UI can't add its style.",
+          "commit": "a534059"
+        }
+      ]
+    },
     {
       "version": "2.0.0",
       "date": "2026-12-16",

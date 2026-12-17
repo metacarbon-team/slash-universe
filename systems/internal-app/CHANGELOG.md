@@ -2,6 +2,29 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 1.2.0 (2026-12-17)
+
+### Minor Changes
+
+- e422196: Filter: new. A toolbar button that narrows a table of records by one field, one option or several; Tables of records uses it for its filters.
+- 269bf6d: Canvas frame: A screen can take a component's own size, for a frame that shows one component on its own.
+- 2e95d5e: Select: a cell variant, for a value changed in place in a table cell, like who a row is assigned to; regular text and no frame until it's hovered.
+- 0296ca1: Canvas frame: The full-screen pill moves to the other edge with an arrow instead of a drag handle, gliding there.
+- 8a14983: Canvas frame: CanvasTopic, a topic's title with its note under it.
+- 2e95d5e: Timestamp: new. When something happened, relative for the last week, like 5m ago or Yesterday, then a date, with the exact time on hover.
+- 8a14983: Canvas frame: The full-screen pill has a handle to drag it to the top or bottom, CanvasFrameFullScreenDivider between its groups, and Exit with Esc.
+- e422196: Table of contents: new. The sections of a long page in a column beside it, marking the one being read; component pages use it.
+- e422196: Table: TableCell takes a caption beside its text and a description under it, for two-line rows like a canvas's title, ticket id and description.
+- 0b86c1d: Segmented control: Fill, to span its container with segments sharing the width.
+- c4da808: Property list: A new component, for a label and its value on each row.
+- 8a14983: Canvas frame: CanvasDirection and CanvasDirectionMark, for a topic's directions.
+- 269bf6d: Page list: A canvas's pages, one picked, in the side panel.
+
+### Patch Changes
+
+- 3dc3a1f: Sidebar: the nav scrolls in a ScrollArea with fade, so its edges fade out where there's more to scroll.
+- 2e95d5e: Table: a cell's caption and description are regular, not medium like the text before them, and the description is tertiary.
+
 ## 1.1.0 (2026-12-16)
 
 ### Minor Changes

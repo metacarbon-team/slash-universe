@@ -2,6 +2,17 @@
 
 One version line for the whole system. Tags look like `slash-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.1.0 (2026-12-17)
+
+### Minor Changes
+
+- a534059: Timestamp: One way to write a date across the product: absolute, relative with the exact time on hover, or accounting's MM/DD/YYYY.
+
+### Patch Changes
+
+- a534059: Sidebar: Sits on the subtle surface, without the dotted gradient; the active item's icon stays regular; the nav scrolls in a Scroll area with fade and shows no scrollbar, expanded or collapsed.
+- a534059: Scroll area: The browser's own scrollbars never show, even in a frame where Base UI can't add its style.
+
 ## 2.0.0 (2026-12-16)
 
 ### Major Changes
