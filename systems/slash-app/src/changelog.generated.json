@@ -1,7 +1,61 @@
 {
   "system": "@slash-universe/slash-app",
   "version": "2.2.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "2.3.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Combobox"
+        ],
+        "text": "ghost variant, no edge, fill or shadow until hovered, typed in or opened, with a should rule for when to use it."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Input"
+        ],
+        "text": "the ghost variant takes the hover fill on hover and while typing, as a ghost Select or Combobox does; Filter pill's search field stays plain."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Input group"
+        ],
+        "text": "an open picker keeps its outer corners."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Scroll area",
+          "Select",
+          "Combobox",
+          "Menu",
+          "Filter pill",
+          "Sidebar",
+          "Spreadsheet"
+        ],
+        "text": "every menu's list scrolls in a Scroll area with faded edges and no scrollbar, with a should rule for it."
+      },
+      {
+        "bump": "patch",
+        "names": [
+          "Select",
+          "Combobox"
+        ],
+        "text": "the list is the same at every size; a small field no longer shrinks its rows."
+      },
+      {
+        "bump": "minor",
+        "names": [
+          "Select"
+        ],
+        "text": "search, a search field atop the list that filters it, in either variant."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "2.2.0",

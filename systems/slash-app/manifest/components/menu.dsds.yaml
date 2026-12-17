@@ -181,6 +181,7 @@ entries:
     uses:
       - to: button
       - to: icon-button
+      - to: scroll-area
       - to: checkbox
       - to: color.bg.interactive.neutral.normal.hover
       - to: color.bg.danger.subtle.hover

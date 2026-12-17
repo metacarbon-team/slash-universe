@@ -18,6 +18,7 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { CalendarBlank, CaretDown, Check, MagnifyingGlass, X, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { forwardRef, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { ListScroll } from "../lib/list-scroll";
 import { floating, focusRing, listItem, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { buttonStyles } from "./button";
@@ -41,10 +42,11 @@ export const filterPillStyles = tv({
     caret: "size-icons-md shrink-0 transition-transform duration-200 ease-out group-data-popup-open/pill:rotate-180 motion-reduce:transition-none",
     // The clear button's left edge is the line between it and the pill.
     clear: "h-7 w-7 rounded-l-none p-0 hover:shadow-none",
-    popup: [floating, popupMotion, "flex max-h-(--available-height) min-w-48 flex-col"],
+    popup: [floating, popupMotion, "flex max-h-(--available-height) min-w-48 flex-col overflow-hidden"],
     search: "flex shrink-0 items-center gap-2 border-b border-neutral-normal-default px-3 text-neutral-subtle-default [&_svg]:size-icons-md",
     searchInput: "h-9 min-w-0 flex-1 bg-transparent typography-body-regular text-neutral-prominent-default outline-none placeholder:text-neutral-subtle-default",
-    list: "flex min-h-0 flex-col overflow-y-auto p-1",
+    // Scrolls in a ListScroll, which holds its padding.
+    list: "flex flex-col outline-none",
     // The shared row, as a grid so the check keeps its column; a multiple list's checkbox comes first.
     item: [listItem, "grid grid-cols-[1fr_0.75rem]"],
     checkItem: [listItem, "grid grid-cols-[auto_1fr] gap-2"],
@@ -308,10 +310,12 @@ function ListPill(props: ListPillInternal) {
                   <BaseMenu.Input aria-label={`Search ${label.toLowerCase()}`} placeholder="Search" className={s.searchInput()} />
                 </div>
                 <BaseMenu.Empty className={s.empty()}>No matches</BaseMenu.Empty>
-                <BaseMenu.List className={s.list({ className: "max-h-72" })}>{items}</BaseMenu.List>
+                <ListScroll className="max-h-72">
+                  <BaseMenu.List className={s.list()}>{items}</BaseMenu.List>
+                </ListScroll>
               </>
             ) : (
-              <div className={s.list()}>{items}</div>
+              <ListScroll>{items}</ListScroll>
             )}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
@@ -472,6 +476,8 @@ function Search({ label, value, defaultValue = "", onValueChange, placeholder = 
               <Input.Root size="md">
                 <Input.Field
                   variant="ghost"
+                  // The popover is the frame and the field has focus while it's open, so no fill.
+                  className="hover:bg-transparent focus-within:bg-transparent"
                   iconLeft={MagnifyingGlass}
                   aria-label={label}
                   placeholder={placeholder}

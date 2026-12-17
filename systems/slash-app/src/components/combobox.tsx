@@ -20,6 +20,7 @@
 import { Combobox as Base } from "@base-ui/react/combobox";
 import { CaretUpDown, Check, X } from "@phosphor-icons/react";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { ListScroll } from "../lib/list-scroll";
 import { floating, focusRing, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { Badge, badgeStyles } from "./badge";
@@ -59,10 +60,23 @@ export const comboboxStyles = tv({
     size: {
       lg: { frame: "pr-1.5", end: "size-6" },
       md: { frame: "pr-1", end: "size-6" },
-      sm: { frame: "pr-1", end: "size-5", item: "rounded-xs py-1 pr-2 pl-2 typography-button-small" },
+      // The list is the same at every size; only the field shrinks.
+      sm: { frame: "pr-1", end: "size-5" },
     },
     // Picks wrap onto more lines; the field grows, and the buttons stay on the first line.
     multiple: { true: { frame: "h-auto flex-wrap", ends: "self-start" } },
+    // Ghost: Input's ghost frame, no edge, fill or shadow, with Select ghost's fill on hover, while
+    // typing and while open, so it still reads as something to click. For a picker inside a row or a
+    // popover that is already its frame.
+    variant: {
+      default: {},
+      ghost: {
+        frame: [
+          "hover:bg-interactive-neutral-normal-hover hover:transition-none focus-within:bg-interactive-neutral-normal-hover",
+          "data-[popup-open]:bg-interactive-neutral-normal-hover",
+        ],
+      },
+    },
   },
   compoundVariants: [
     // Picks sit as far in from the left as from the top and bottom.
@@ -72,7 +86,7 @@ export const comboboxStyles = tv({
     { multiple: true, size: "md", class: { frame: "min-h-8 py-0.75 pl-1", ends: "h-6" } },
     { multiple: true, size: "sm", class: { frame: "min-h-6 py-0.25 pl-0.5", ends: "h-5" } },
   ],
-  defaultVariants: { size: "lg", multiple: false },
+  defaultVariants: { size: "lg", multiple: false, variant: "default" },
 });
 
 /** An option: Select's shape, `{ value, label }`, with an icon and a detail if they help. */
@@ -82,8 +96,10 @@ export type ComboboxOptionGroup = { label: string; items: ComboboxOption[] };
 
 const isGrouped = (items: ComboboxOption[] | ComboboxOptionGroup[]): items is ComboboxOptionGroup[] => items.length > 0 && "items" in items[0];
 
+export type ComboboxVariant = "default" | "ghost";
 type ComboboxContextValue = {
   size?: FieldSize;
+  variant: ComboboxVariant;
   validationState?: ValidationState;
   multiple: boolean;
   disabled: boolean;
@@ -91,7 +107,7 @@ type ComboboxContextValue = {
   labels: Map<string, string>;
   options: Map<string, ComboboxOption>;
 };
-const ComboboxContext = createContext<ComboboxContextValue>({ multiple: false, disabled: false, grouped: false, labels: new Map(), options: new Map() });
+const ComboboxContext = createContext<ComboboxContextValue>({ variant: "default", multiple: false, disabled: false, grouped: false, labels: new Map(), options: new Map() });
 
 type CommonRootProps = {
   /** The options, or groups of them: `{ value, label }` or `{ label, items }`. */
@@ -99,6 +115,8 @@ type CommonRootProps = {
   /** The field's height, if it isn't in an Input.Root: lg 40px, md 32px, sm 24px. */
   size?: FieldSize;
   validationState?: ValidationState;
+  /** default: a field. ghost: no edge, fill or shadow until hovered, for a picker inside a row or a popover that is already its frame. */
+  variant?: ComboboxVariant;
   disabled?: boolean;
   /** In a form, it's invalid until something is picked. */
   required?: boolean;
@@ -122,13 +140,13 @@ export type ComboboxRootProps = CommonRootProps &
 
 /** Holds the options and what's picked. Values are the options' `value`s. */
 function Root(props: ComboboxRootProps) {
-  const { items, size, validationState, disabled = false, required, name, children } = props;
+  const { items, size, validationState, variant = "default", disabled = false, required, name, children } = props;
   // Values are the options' ids; the label is what's typed to find one, and what the field shows.
   const collection = useMemo(() => Base.createItems<ComboboxOption, string>(items, { getValue: (o) => o.value, getLabel: (o) => o.label }), [items]);
   const grouped = isGrouped(items);
   const options = useMemo(() => new Map((isGrouped(items) ? items.flatMap((g) => g.items) : items).map((o) => [o.value, o])), [items]);
   const labels = useMemo(() => new Map([...options].map(([value, o]) => [value, o.label])), [options]);
-  const context = { size, validationState, multiple: Boolean(props.multiple), disabled, grouped, labels, options };
+  const context = { size, validationState, variant, multiple: Boolean(props.multiple), disabled, grouped, labels, options };
 
   if (props.multiple) {
     return (
@@ -181,8 +199,8 @@ function Field({ placeholder, iconLeft: icon, className, "aria-label": ariaLabel
   const field = useInputRoot();
   const size = ctx.size ?? field?.size ?? "lg";
   const validationState = ctx.validationState ?? field?.validationState ?? "default";
-  const f = fieldStyles({ size, validationState });
-  const s = comboboxStyles({ size, multiple: ctx.multiple });
+  const f = fieldStyles({ size, validationState, variant: ctx.variant });
+  const s = comboboxStyles({ size, multiple: ctx.multiple, variant: ctx.variant });
 
   const inputProps = {
     id: field?.id,
@@ -304,18 +322,20 @@ function Popup({ empty = "No matches", children, className }: ComboboxPopupProps
     <Base.Portal>
       <Base.Positioner align="start" sideOffset={4} className="z-50 outline-none">
         <Base.Popup className={s.popup({ className })}>
-          <Base.Empty className={s.empty()}>{empty}</Base.Empty>
-          <Base.List className="outline-none">
-            {grouped
-              ? (group: ComboboxOptionGroup) => (
-                  <Base.Group key={group.label} items={group.items} className={s.group()}>
-                    <Base.Separator className={s.separator()} />
-                    <Base.GroupLabel className={s.groupLabel()}>{group.label}</Base.GroupLabel>
-                    <Base.Collection>{row}</Base.Collection>
-                  </Base.Group>
-                )
-              : row}
-          </Base.List>
+          <ListScroll>
+            <Base.Empty className={s.empty()}>{empty}</Base.Empty>
+            <Base.List className="flex flex-col outline-none">
+              {grouped
+                ? (group: ComboboxOptionGroup) => (
+                    <Base.Group key={group.label} items={group.items} className={s.group()}>
+                      <Base.Separator className={s.separator()} />
+                      <Base.GroupLabel className={s.groupLabel()}>{group.label}</Base.GroupLabel>
+                      <Base.Collection>{row}</Base.Collection>
+                    </Base.Group>
+                  )
+                : row}
+            </Base.List>
+          </ListScroll>
         </Base.Popup>
       </Base.Positioner>
     </Base.Portal>

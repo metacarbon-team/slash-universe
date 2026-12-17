@@ -30,8 +30,10 @@ export const inputGroupStyles = tv({
   base: [
     "isolate flex w-full min-w-0 items-stretch",
     // Inner corners square; each field after the first slides 1px back over its neighbour's edge.
-    // Select leaves a hidden form input after its trigger, so the joins skip bare inputs.
-    "[&>:not(input)~*]:-ml-px [&>:not(input)~*]:rounded-l-none [&>*:has(~:not(input))]:rounded-r-none",
+    // Only fields join: a picker's trigger (a button) and a field's frame (a div). Select leaves a hidden
+    // form input after its trigger, and an open list puts focus-guard spans beside it; neither counts.
+    "[&>:is(button,div)~:is(button,div)]:-ml-px [&>:is(button,div)~:is(button,div)]:rounded-l-none",
+    "[&>:is(button,div):has(~:is(button,div))]:rounded-r-none",
     // Pickers keep their width; the text field takes the rest.
     "*:w-auto *:shrink-0 [&>[data-slot=field]]:min-w-0 [&>[data-slot=field]]:flex-1 [&>[data-slot=field]]:shrink",
     // The hovered, focused or open field draws its edge over its neighbours'.

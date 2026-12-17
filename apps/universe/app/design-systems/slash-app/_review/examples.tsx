@@ -1477,6 +1477,28 @@ const GL_ACCOUNTS = [
 const combobox = (rootProps: Record<string, PropValue>, placeholder: string, empty: string, fieldProps: Record<string, PropValue> = {}) =>
   h("Combobox.Root", rootProps, h("Combobox.Field", { placeholder, ...fieldProps }), h("Combobox.Popup", { empty }));
 
+// A bill's line: the vendor picker is part of the row, so it's ghost.
+const COMBOBOX_GHOST: Canvas = {
+  id: "ghost",
+  title: "Ghost",
+  description: "No edge, fill or shadow until hovered, typed in or opened: a picker inside a row, like the vendor on a bill's line. It fills its container.",
+  minHeight: 380,
+  items: [
+    {
+      caption: "in a row",
+      width: 420,
+      tree: h(
+        "div",
+        { style: { display: "flex", alignItems: "center", gap: 12 } },
+        h("div", { style: { flex: 1, minWidth: 0 } }, combobox({ items: VENDORS, defaultValue: "figma", variant: "ghost", size: "md" }, "Search vendors", "No vendors match", { "aria-label": "Vendor" })),
+        h("span", { className: "typography-body-medium text-neutral-prominent-default" }, "$1,200.00"),
+      ),
+    },
+    { caption: "sm", width: 200, tree: combobox({ items: VENDORS, variant: "ghost", size: "sm" }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }) },
+    { caption: "lg", width: 240, tree: combobox({ items: VENDORS, defaultValue: "linear", variant: "ghost" }, "Search vendors", "No vendors match", { "aria-label": "Vendor" }) },
+  ],
+};
+
 const COMBOBOX: Canvas[] = [
   {
     id: "default",
@@ -3650,6 +3672,31 @@ const SELECT_GHOST: Canvas = {
   ],
 };
 
+// Enough currencies that the list scrolls and searching helps.
+const ALL_CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF", "CNY", "HKD", "SGD", "INR", "MXN", "BRL", "SEK", "NOK", "DKK", "PLN", "ZAR"].map((code) => ({
+  value: code.toLowerCase(),
+  label: code,
+}));
+
+const searchSelect = (rootProps: Record<string, unknown>, label: string) =>
+  h(
+    "Select.Root",
+    { items: ALL_CURRENCIES, defaultValue: "usd", search: "Search currencies", ...rootProps },
+    h("Select.Trigger", { "aria-label": label }),
+    h("Select.Popup", { empty: "No currencies match" }),
+  );
+
+const SELECT_SEARCH: Canvas = {
+  id: "search",
+  title: "Search",
+  description: "A search field at the top of the list, for a list long enough to scroll, like a currency out of dozens. Typing filters it; the list renders the items itself. Every menu's list scrolls with faded edges and no scrollbar.",
+  minHeight: 360,
+  items: [
+    { caption: "default · search", width: 220, tree: h("Input.Root", null, h("Input.Label", null, "Currency"), searchSelect({}, "Currency")) },
+    { caption: "ghost · search", tree: searchSelect({ variant: "ghost", size: "sm" }, "Currency") },
+  ],
+};
+
 // ---- Stepper, Flow shell -------------------------------------------------------------------
 
 const SEND_STEPS = [
@@ -4085,7 +4132,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "payment-card": PAYMENT_CARD,
   "crypto-icon": CRYPTO_ICON,
   input: [...INPUT, INPUT_LABEL_ACTION],
-  select: [...SELECT, SELECT_PREFIX, SELECT_ICONS, SELECT_GHOST],
+  select: [...SELECT, SELECT_PREFIX, SELECT_ICONS, SELECT_GHOST, SELECT_SEARCH],
   tabs: TABS,
   // Every table can be narrowed with a handle, to see it truncate and pinned columns hold.
   table: TABLE.map((c) => ({ ...c, resizable: true })),
@@ -4096,7 +4143,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "segmented-control": SEGMENTED_CONTROL,
   popover: POPOVER,
   menu: MENU,
-  combobox: [...COMBOBOX, COMBOBOX_ICONS],
+  combobox: [...COMBOBOX, COMBOBOX_ICONS, COMBOBOX_GHOST],
   alert: ALERT,
   "empty-state": EMPTY_STATE,
   breadcrumbs: BREADCRUMBS,
@@ -4413,6 +4460,7 @@ function InlineChipPlayground({ version }: { version: string }) {
 const INPUT_CONTROLS = {
   label: control.text("Amount"),
   placeholder: control.text("0.00"),
+  variant: control.enum(["default", "ghost"], { default: "default" }),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   prefix: control.text("$", { label: "Prefix" }),
@@ -4428,7 +4476,7 @@ const INPUT_CONTROLS = {
 };
 
 function InputPlayground({ version }: { version: string }) {
-  type P = { label: string; placeholder: string; validationState: string; size: string; prefix: string; suffix: string; counter: string; required: boolean; disabled: boolean } & Record<"iconLeft" | "iconRight" | "button" | "clearable" | "kbd", boolean>;
+  type P = { label: string; placeholder: string; variant: string; validationState: string; size: string; prefix: string; suffix: string; counter: string; required: boolean; disabled: boolean } & Record<"iconLeft" | "iconRight" | "button" | "clearable" | "kbd", boolean>;
   const tree = (p: P) =>
     h(
       "Input.Root",
@@ -4436,6 +4484,7 @@ function InputPlayground({ version }: { version: string }) {
       h("Input.Label", { required: p.required || undefined }, p.label),
       h("Input.Field", {
         placeholder: p.placeholder,
+        variant: p.variant === "ghost" ? "ghost" : undefined,
         defaultValue: p.clearable ? "1250" : undefined,
         disabled: p.disabled || undefined,
         prefix: p.prefix || undefined,
@@ -4457,32 +4506,104 @@ function InputPlayground({ version }: { version: string }) {
   );
 }
 
+const INPUT_GROUP_CONTROLS = {
+  label: control.text("Amount"),
+  placeholder: control.text("0.00"),
+  picker: control.enum(["before", "after"], { default: "before", label: "Picker" }),
+  size: control.enum(["lg", "md", "sm"], { default: "lg" }),
+  validationState: control.enum(["default", "error", "success"], { default: "default" }),
+  prefix: control.text("", { label: "Prefix" }),
+  disabled: control.boolean(),
+};
+
+// A currency before an amount, or a period after a limit.
+function InputGroupPlayground({ version }: { version: string }) {
+  type P = { label: string; placeholder: string; picker: string; size: string; validationState: string; prefix: string; disabled: boolean };
+  const tree = (p: P) => {
+    const after = p.picker === "after";
+    const field = h("Input.Field", { placeholder: p.placeholder, inputMode: "decimal", prefix: p.prefix || undefined, disabled: p.disabled || undefined });
+    const select = after ? picker(LIMIT_PERIODS, "month", "Period") : picker(CURRENCIES, "usd", "Currency");
+    return h(
+      "Input.Root",
+      { size: p.size === "lg" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
+      h("Input.Label", null, p.label),
+      h("InputGroup", null, ...(after ? [field, select] : [select, field])),
+      p.validationState === "error" ? h("Input.ErrorMessage", null, "Over the account's limit of $100,000.") : null,
+      p.validationState === "success" ? h("Input.SuccessMessage", null, "Within the limit.") : null,
+    );
+  };
+  return (
+    <Playground title="Input group" controls={INPUT_GROUP_CONTROLS} code={(p) => toJsx(tree(p))}>
+      {(p) => <SystemFrame system={SYSTEM} version={version} title="Input group playground" items={[{ tree: tree(p), width: 300 }]} minHeight={320} />}
+    </Playground>
+  );
+}
+
+// A list long enough to search.
+const MANY_CARDS = [
+  ...CARDS,
+  ...["Marketing", "Payroll", "Software", "Events", "Hardware", "Office", "Recruiting", "Legal", "Research"].map((name) => ({ value: name.toLowerCase(), label: `${name} card` })),
+];
+
 const SELECT_CONTROLS = {
   label: control.text("Charge to"),
   placeholder: control.text("Pick a card"),
+  variant: control.enum(["default", "ghost"], { default: "default" }),
   size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   picked: control.boolean({ default: true, label: "Picked" }),
+  search: control.boolean({ label: "Search" }),
   iconLeft: control.boolean({ label: "Left icon" }),
   prefix: control.text("", { label: "Prefix" }),
 };
 
+type SelectPlaygroundProps = {
+  label: string;
+  placeholder: string;
+  variant: string;
+  size: string;
+  validationState: string;
+  picked: boolean;
+  search: boolean;
+  iconLeft: boolean;
+  prefix: string;
+};
+
 function SelectPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; placeholder: string; size: string; validationState: string; picked: boolean; iconLeft: boolean; prefix: string }) =>
-    h(
+  const tree = (p: SelectPlaygroundProps) => {
+    const ghost = p.variant === "ghost";
+    const items = p.search ? MANY_CARDS : CARDS;
+    const select = h(
+      "Select.Root",
+      {
+        items,
+        ...(p.picked ? { defaultValue: "ops" } : {}),
+        // A ghost select stands alone, so it takes its size and name itself.
+        ...(ghost ? { variant: "ghost", ...(p.size === "lg" ? {} : { size: p.size }) } : {}),
+        ...(p.search ? { search: "Search cards" } : {}),
+      },
+      h(
+        "Select.Trigger",
+        { iconLeft: p.iconLeft ? icon("CreditCard") : undefined, prefix: p.prefix || undefined, ...(ghost ? { "aria-label": p.label } : {}) },
+        h("Select.Value", p.placeholder ? { placeholder: p.placeholder } : null),
+        h("Select.Icon"),
+      ),
+      p.search ? h("Select.Popup", { empty: "No cards match" }) : h("Select.Popup", null, ...items.map((c) => h("Select.Item", { value: c.value }, c.label))),
+    );
+    if (ghost) return select;
+    return h(
       "Input.Root",
       { size: p.size === "lg" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
       h("Input.Label", null, p.label),
-      h(
-        "Select.Root",
-        { items: CARDS, ...(p.picked ? { defaultValue: "ops" } : {}) },
-        h("Select.Trigger", { iconLeft: p.iconLeft ? icon("CreditCard") : undefined, prefix: p.prefix || undefined }, h("Select.Value", p.placeholder ? { placeholder: p.placeholder } : null), h("Select.Icon")),
-        h("Select.Popup", null, ...CARDS.map((c) => h("Select.Item", { value: c.value }, c.label))),
-      ),
+      select,
     );
+  };
   return (
     <Playground title="Select" controls={SELECT_CONTROLS} code={(p) => toJsx(tree(p))}>
-      {(p) => <SystemFrame system={SYSTEM} version={version} title="Select playground" items={[{ tree: tree(p), width: 260 }]} minHeight={220} />}
+      {(p) => (
+        // A ghost select is as wide as its value, so only the field gets a width.
+        <SystemFrame system={SYSTEM} version={version} title="Select playground" items={[{ tree: tree(p), ...(p.variant === "ghost" ? {} : { width: 260 }) }]} minHeight={360} />
+      )}
     </Playground>
   );
 }
@@ -4917,6 +5038,7 @@ const COMBOBOX_CONTROLS = {
   label: control.text("Vendor"),
   placeholder: control.text("Search vendors"),
   empty: control.text("No vendors match", { label: "Empty text" }),
+  variant: control.enum(["default", "ghost"], { default: "default" }),
   size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   multiple: control.boolean(),
@@ -4924,14 +5046,14 @@ const COMBOBOX_CONTROLS = {
 };
 
 function ComboboxPlayground({ version }: { version: string }) {
-  const tree = (p: { label: string; placeholder: string; empty: string; size: string; validationState: string; multiple: boolean; picked: boolean }) =>
+  const tree = (p: { label: string; placeholder: string; empty: string; variant: string; size: string; validationState: string; multiple: boolean; picked: boolean }) =>
     h(
       "Input.Root",
       { size: p.size === "lg" ? undefined : p.size, validationState: p.validationState === "default" ? undefined : p.validationState },
       h("Input.Label", null, p.label),
       combobox(
         // A new key when multiple or picked flips, so the root starts again with that kind of value.
-        { key: `${p.multiple}-${p.picked}`, items: VENDORS, multiple: p.multiple || undefined, defaultValue: p.picked ? (p.multiple ? ["figma", "linear"] : "figma") : undefined },
+        { key: `${p.multiple}-${p.picked}`, items: VENDORS, variant: p.variant === "ghost" ? "ghost" : undefined, multiple: p.multiple || undefined, defaultValue: p.picked ? (p.multiple ? ["figma", "linear"] : "figma") : undefined },
         p.placeholder,
         p.empty,
       ),
@@ -5737,6 +5859,7 @@ const PLAYGROUNDS: Record<string, (props: { version: string }) => React.ReactNod
   badge: BadgePlayground,
   "inline-chip": InlineChipPlayground,
   input: InputPlayground,
+  "input-group": InputGroupPlayground,
   select: SelectPlayground,
   tabs: TabsPlayground,
   table: TablePlayground,

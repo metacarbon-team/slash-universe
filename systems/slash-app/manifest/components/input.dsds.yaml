@@ -36,7 +36,7 @@ entries:
           - id: default
             description: An edge, a fill and a small shadow. Every field in a form.
           - id: ghost
-            description: No edge, fill or shadow, for a field whose container is its frame, like the search popover of a filter pill.
+            description: No edge, fill or shadow until hovered or typed in, then the hover fill, as on a ghost Select or Combobox. For a field inside a row or a container that is its frame.
       - kind: boolean
         traitType: variant
         id: affixes
