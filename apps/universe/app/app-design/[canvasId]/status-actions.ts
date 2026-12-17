@@ -5,7 +5,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { requireUser, type Viewer } from "@/lib/auth";
 import type { Canvas } from "@/db/schema";
 import { canvasStatusInput, getCanvas, setCanvasAssignee, setCanvasStatus, type Actor } from "@/lib/canvases";
 import { findAssignable } from "@/lib/members";
@@ -16,8 +16,7 @@ export type StatusResult = { ok: true } | { ok: false; problem: string };
 type Editable = { problem: string } | { problem?: undefined; canvas: Canvas; actor: Actor };
 
 /** The canvas, when the viewer may change it, or why not. */
-async function editable(canvasId: string): Promise<Editable> {
-  const viewer = await requireUser();
+async function editable(viewer: Viewer, canvasId: string): Promise<Editable> {
   if (!hasRole(viewer.role, "builder")) return { problem: "Only a Builder or an Admin changes a canvas's status and assignee." };
   const id = z.uuid().safeParse(canvasId);
   const canvas = id.success ? await getCanvas(id.data) : null;
@@ -27,7 +26,8 @@ async function editable(canvasId: string): Promise<Editable> {
 }
 
 export async function saveStatus(canvasId: string, status: string): Promise<StatusResult> {
-  const found = await editable(canvasId);
+  const viewer = await requireUser();
+  const found = await editable(viewer, canvasId);
   if (found.problem !== undefined) return { ok: false, problem: found.problem };
   const parsed = canvasStatusInput.safeParse(status);
   if (!parsed.success) return { ok: false, problem: "That isn't a status a canvas can have." };
@@ -37,7 +37,8 @@ export async function saveStatus(canvasId: string, status: string): Promise<Stat
 }
 
 export async function saveAssignee(canvasId: string, assigneeId: string | null): Promise<StatusResult> {
-  const found = await editable(canvasId);
+  const viewer = await requireUser();
+  const found = await editable(viewer, canvasId);
   if (found.problem !== undefined) return { ok: false, problem: found.problem };
   if (assigneeId !== null) {
     const person = await findAssignable(assigneeId);
