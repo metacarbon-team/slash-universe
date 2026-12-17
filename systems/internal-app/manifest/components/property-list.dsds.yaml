@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml
+schemaVersion: 0.23.1
+name: Internal app
+entries:
+  - kind: component
+    id: property-list
+    name: Property list
+    description: A few properties of one thing, a label and its value on each row.
+    metadata:
+      status: { status: experimental }
+      since: 1.2.0
+      group: display
+      tags: [component]
+      origin:
+        method: generated
+        author: generated
+        note: Made for a canvas's status and who it's assigned to, in the Review panel above its comments, after the properties panels in Linear and Notion. A description list, so screen readers hear each label with its value.
+    sourceFiles:
+      - platform: react
+        file: ../../src/components/property-list.tsx
+    imports:
+      - platform: react
+        code: import { PropertyList, Property } from "@slash-universe/internal-app";
+        package: "@slash-universe/internal-app"
+    traits:
+      - kind: boolean
+        traitType: variant
+        id: control
+        name: Ghost select
+        description: A ghost Select, small, that changes the value in place. Without one, the value is text.
+    sections:
+      - kind: slash.spec-tree
+        for: all
+        title: Spec tree
+        description: Everything Property list has to support. Each case links to the example that shows it; a case without one is a gap.
+        items:
+          - label: Parts
+            items:
+              - { label: "Rows, at least 32px high, 2px apart", example: canvas }
+              - { label: "The label, in a 96px lane, so values line up", example: canvas }
+              - { label: Ghost select, example: canvas }
+              - { label: "A text value, 8px in, where a ghost control's text sits", example: read-only }
+          - label: Content
+            items:
+              - { label: "A value with a colored dot icon", example: canvas }
+              - { label: "A value with an avatar", example: canvas }
+              - { label: "A Timestamp as the value", example: read-only }
+              - { label: "Long labels truncate", example: read-only }
+          - label: Keyboard
+            items:
+              - { label: "Tab moves to each control in turn; text values are skipped", example: canvas }
+          - label: Errors
+            items:
+              - { label: None, none: true }
+      - kind: definitions
+        context: anatomy
+        for: all
+        title: Anatomy
+        items:
+          - term: PropertyList
+            definition: "Part. A description list (`dl`), a column of rows 2px apart (`gap-0.5`). Its panel sets the width."
+          - term: Property
+            definition: "Part. One row, at least 32px high, 8px gap. `label` goes in a `dt`, the value in a `dd`."
+          - term: label
+            definition: "Prop on Property. `text-label-13`, tertiary, 96px wide (`w-24`), truncates."
+          - term: children
+            definition: "Prop on Property. The value: `text-label-13`, primary, takes the rest of the row. Text sits 8px in; a ghost control brings its own padding."
+      - kind: guidelines
+        for: all
+        title: How to use
+        items:
+          - id: ghost-select
+            level: should
+            statement: Use a ghost Select, small, for a value that can change in place. It reads like text until it's hovered.
+          - level: should
+            statement: Keep labels to a word or two, like "Status" or "Assigned to".
+          - id: not-a-form
+            level: should-not
+            statement: Use Property list for a form. It's for a side panel; use Field and Form for a form.
+          - level: should
+            statement: Keep it short, a handful of rows.
+          - id: names
+            level: must
+            statement: Name every control, with the same words as its label. Screen readers hear the control on its own.
+            tags: [accessibility]
+      - kind: guidelines
+        for: agent
+        title: React
+        items:
+          - level: must
+            refines:
+              - to: property-list#ghost-select
+            statement: "Pass `variant=\"ghost\"` and `size=\"sm\"` to a Select in a Property."
+          - level: must
+            refines:
+              - to: property-list#names
+            statement: "Pass `aria-label` to a control in a Property, matching its `label`, like `aria-label=\"Status\"`."
+          - level: should
+            statement: "For a status, give each item a colored dot as its `icon`; for a person, an `avatar`, like `{ name }`."
+    uses:
+      - to: select
+      - to: timestamp
+      - to: field
+      - to: form
+      - to: type.label.13
+      - to: color.content.primary
+      - to: color.content.tertiary

@@ -61,7 +61,7 @@ import { useFrameSource } from "@/components/frames/use-frame-source";
 import { reportRender } from "./actions";
 import type { CanvasStatus } from "@/lib/canvas-status";
 import { CanvasLinks } from "./canvas-links";
-import { CanvasStatusFields, type AssigneeOption } from "./canvas-status";
+import { ReviewPanel, type AssigneeOption } from "./canvas-status";
 import { boardElements, boardModel, layerNodes, shownPage, type BoardModel, type BoardNode, type Flows, type PageModel, type PrototypeModel } from "./board-layout";
 import { BoardComments, CanvasTools, CommentsContext, CommentsPanel, type CommentFilter, type CommentsState, type OpenComment, type Tool } from "./comments";
 import {
@@ -206,6 +206,9 @@ export function CanvasView({ data }: { data: CanvasData }) {
               <CanvasSidePanels side="left">
                 <Summary data={data} shown={null} />
               </CanvasSidePanels>
+              <CanvasSidePanels side="right" aria-label="Review">
+                <Review data={data} />
+              </CanvasSidePanels>
             </>
           )}
         </div>
@@ -291,7 +294,10 @@ function Canvas({ data, shown }: { data: CanvasData; shown: ShownVersion }) {
           /> : null}
         {shown.files.length && page ? <BoardLayers key={page.key} model={model} page={page} movedRef={movedRef} /> : null}
       </CanvasSidePanels>
-      <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
+      <CanvasSidePanels side="right" aria-label="Review and comments">
+        <Review data={data} />
+        <CommentsPanel onPick={comments.pick} onFilter={comments.setFilter} latest={data.comments.latest} />
+      </CanvasSidePanels>
       {shown.files.length ? <CanvasTools tool={comments.state.tool} onTool={comments.setTool} canComment={data.comments.canStart} /> : null}
     </CommentsContext.Provider>
   );
@@ -812,6 +818,10 @@ function Board({ canvasId, model, page, source, versionLabel, onMessage, movedRe
 // ---- The panels ---------------------------------------------------------------------------------
 
 
+function Review({ data }: { data: CanvasData }) {
+  return <ReviewPanel canvasId={data.id} status={data.status} assignee={data.assignee} people={data.assignable} canEdit={data.canEditLinks ?? false} />;
+}
+
 function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null }) {
   return (
     <CanvasSidePanel aria-label="Canvas" className="gap-3">
@@ -820,7 +830,6 @@ function Summary({ data, shown }: { data: CanvasData; shown: ShownVersion | null
         <Breadcrumb render={<h1 />}>{data.title}</Breadcrumb>
       </Breadcrumbs>
       {data.description ? <p className="line-clamp-3 text-body-13 text-secondary">{data.description}</p> : null}
-      <CanvasStatusFields canvasId={data.id} status={data.status} assignee={data.assignee} people={data.assignable} canEdit={data.canEditLinks ?? false} />
       <CanvasLinks canvasId={data.id} links={data.links ?? []} canEdit={data.canEditLinks ?? false} />
       {data.archivedAt ? (
         <p className="text-body-13 text-secondary">

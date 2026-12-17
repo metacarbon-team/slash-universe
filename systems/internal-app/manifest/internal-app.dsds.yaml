@@ -167,6 +167,9 @@ refs:
   - href: ./components/page-list.dsds.yaml
     rel: file
     role: component
+  - href: ./components/property-list.dsds.yaml
+    rel: file
+    role: component
   - href: ./components/menu.dsds.yaml
     rel: file
     role: component

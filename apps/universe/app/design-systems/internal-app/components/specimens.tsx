@@ -172,6 +172,8 @@ import { ArrowCounterClockwise, CornersOut, Cube, DeviceMobile, EnvelopeSimple, 
 import {
   PageList,
   PageListItem,
+  PropertyList,
+  Property,
   type Key,
   CanvasFrame,
   CanvasFrameCaption,
@@ -5056,6 +5058,138 @@ function PageListPlayground() {
   );
 }
 
+// ---- Property list --------------------------------------------------------------------
+
+const PROPERTY_DOT = { info: "bg-info-solid", warning: "bg-warning-solid", success: "bg-success-solid" } as const;
+const PROPERTY_STATUSES: SelectItem[] = [
+  { value: "in-progress", label: "In progress", icon: <span className={`size-1.5 rounded-full ${PROPERTY_DOT.info}`} /> },
+  { value: "in-review", label: "Waiting for review", icon: <span className={`size-1.5 rounded-full ${PROPERTY_DOT.warning}`} /> },
+  { value: "approved", label: "Approved", icon: <span className={`size-1.5 rounded-full ${PROPERTY_DOT.success}`} /> },
+];
+const PROPERTY_PEOPLE: SelectItem[] = [{ value: "none", label: "Not assigned" }, ...ASSIGNEES];
+
+/** A stand-in for a side panel's width. */
+function PropertyPanel({ children }: { children: ReactNode }) {
+  return <div className="w-72 rounded-md border border-divider-secondary bg-primary p-2">{children}</div>;
+}
+
+function PropertyListSpecimen() {
+  const [status, setStatus] = useState<string | null>("in-review");
+  const [assignee, setAssignee] = useState<string | null>("mc");
+  // Counted back from when the page opened, so it reads as two days ago.
+  const [opened] = useState(() => Date.now());
+  return (
+    <div className="flex flex-col gap-6">
+      <Playground
+        id="example-canvas"
+        title="Canvas"
+        description="A canvas's status and who it's assigned to, in the Review panel above its comments. Each value is a ghost Select, small, that reads like text until it's hovered."
+        code={[
+          `<PropertyList>`,
+          `  <Property label="Status">`,
+          `    <Select variant="ghost" size="sm" aria-label="Status" items={statuses} value={status} onValueChange={setStatus} />`,
+          `  </Property>`,
+          `  <Property label="Assigned to">`,
+          `    <Select variant="ghost" size="sm" aria-label="Assigned to" items={people} value={assignee} onValueChange={setAssignee} />`,
+          `  </Property>`,
+          `</PropertyList>`,
+        ].join("\n")}
+      >
+        <PropertyPanel>
+          <PropertyList>
+            <Property label="Status">
+              <Select variant="ghost" size="sm" aria-label="Status" items={PROPERTY_STATUSES} value={status} onValueChange={setStatus} />
+            </Property>
+            <Property label="Assigned to">
+              <Select variant="ghost" size="sm" aria-label="Assigned to" items={PROPERTY_PEOPLE} value={assignee} onValueChange={setAssignee} />
+            </Property>
+          </PropertyList>
+        </PropertyPanel>
+      </Playground>
+      <Playground
+        id="example-read-only"
+        title="Read-only"
+        description="Text values, for what can't change here. They sit 8px in, where a ghost control's text does, so they line up with the controls. A long label truncates."
+        code={[
+          `<PropertyList>`,
+          `  <Property label="Created"><Timestamp date={canvas.createdAt} /></Property>`,
+          `  <Property label="Version">v4</Property>`,
+          `  <Property label="Design system used">Slash app</Property>`,
+          `</PropertyList>`,
+        ].join("\n")}
+      >
+        <PropertyPanel>
+          <PropertyList>
+            <Property label="Created">
+              <Timestamp date={opened - 2 * 24 * 60 * 60 * 1000} />
+            </Property>
+            <Property label="Version">v4</Property>
+            <Property label="Design system used">Slash app</Property>
+          </PropertyList>
+        </PropertyPanel>
+      </Playground>
+    </div>
+  );
+}
+
+const PROPERTY_LIST_CONTROLS = {
+  controls: control.boolean({ default: true, label: "Ghost selects" }),
+  assignee: control.boolean({ default: true, label: "Assigned to" }),
+  label: control.text("Status", { label: "First label" }),
+};
+
+function PropertyListPlayground() {
+  const [status, setStatus] = useState<string | null>("in-review");
+  const [assignee, setAssignee] = useState<string | null>("mc");
+  const statusLabel = PROPERTY_STATUSES.find((s) => s.value === status)?.label ?? "";
+  const assigneeLabel = PROPERTY_PEOPLE.find((p) => p.value === assignee)?.label ?? "";
+  return (
+    <Playground
+      title="Property list"
+      controls={PROPERTY_LIST_CONTROLS}
+      code={(p) =>
+        [
+          `<PropertyList>`,
+          p.controls
+            ? `  <Property label="${p.label}"><Select variant="ghost" size="sm" aria-label="${p.label}" items={statuses} value={status} onValueChange={setStatus} /></Property>`
+            : `  <Property label="${p.label}">${statusLabel}</Property>`,
+          ...(p.assignee
+            ? [
+                p.controls
+                  ? `  <Property label="Assigned to"><Select variant="ghost" size="sm" aria-label="Assigned to" items={people} value={assignee} onValueChange={setAssignee} /></Property>`
+                  : `  <Property label="Assigned to">${assigneeLabel}</Property>`,
+              ]
+            : []),
+          `</PropertyList>`,
+        ].join("\n")
+      }
+    >
+      {(p) => (
+        <PropertyPanel>
+          <PropertyList>
+            <Property label={p.label || "Untitled"}>
+              {p.controls ? (
+                <Select variant="ghost" size="sm" aria-label={p.label || "Untitled"} items={PROPERTY_STATUSES} value={status} onValueChange={setStatus} />
+              ) : (
+                <span>{statusLabel}</span>
+              )}
+            </Property>
+            {p.assignee && (
+              <Property label="Assigned to">
+                {p.controls ? (
+                  <Select variant="ghost" size="sm" aria-label="Assigned to" items={PROPERTY_PEOPLE} value={assignee} onValueChange={setAssignee} />
+                ) : (
+                  <span>{assigneeLabel}</span>
+                )}
+              </Property>
+            )}
+          </PropertyList>
+        </PropertyPanel>
+      )}
+    </Playground>
+  );
+}
+
 // ---- Canvas side panel ---------------------------------------------------------------------
 
 /** A stand-in for a canvas's board: CanvasSidePanels dock to its edges. */
@@ -9561,6 +9695,8 @@ export function EntryPlayground({ id }: { id: string }) {
       return <LayersPlayground />;
     case "page-list":
       return <PageListPlayground />;
+    case "property-list":
+      return <PropertyListPlayground />;
     case "canvas-side-panel":
       return <CanvasSidePanelPlayground />;
     case "button":
@@ -9731,6 +9867,8 @@ export function Specimen({ id, yaml = "" }: { id: string; yaml?: string }) {
       return <LayersSpecimen />;
     case "page-list":
       return <PageListSpecimen />;
+    case "property-list":
+      return <PropertyListSpecimen />;
     case "canvas-side-panel":
       return <CanvasSidePanelSpecimen />;
     case "table":

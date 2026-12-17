@@ -11448,6 +11448,238 @@
       }
     },
     {
+      "path": "manifest/components/property-list.dsds.yaml",
+      "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: property-list\n    name: Property list\n    description: A few properties of one thing, a label and its value on each row.\n    metadata:\n      status: { status: experimental }\n      since: 1.2.0\n      group: display\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: Made for a canvas's status and who it's assigned to, in the Review panel above its comments, after the properties panels in Linear and Notion. A description list, so screen readers hear each label with its value.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/property-list.tsx\n    imports:\n      - platform: react\n        code: import { PropertyList, Property } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: variant\n        id: control\n        name: Ghost select\n        description: A ghost Select, small, that changes the value in place. Without one, the value is text.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything Property list has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Parts\n            items:\n              - { label: \"Rows, at least 32px high, 2px apart\", example: canvas }\n              - { label: \"The label, in a 96px lane, so values line up\", example: canvas }\n              - { label: Ghost select, example: canvas }\n              - { label: \"A text value, 8px in, where a ghost control's text sits\", example: read-only }\n          - label: Content\n            items:\n              - { label: \"A value with a colored dot icon\", example: canvas }\n              - { label: \"A value with an avatar\", example: canvas }\n              - { label: \"A Timestamp as the value\", example: read-only }\n              - { label: \"Long labels truncate\", example: read-only }\n          - label: Keyboard\n            items:\n              - { label: \"Tab moves to each control in turn; text values are skipped\", example: canvas }\n          - label: Errors\n            items:\n              - { label: None, none: true }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: PropertyList\n            definition: \"Part. A description list (`dl`), a column of rows 2px apart (`gap-0.5`). Its panel sets the width.\"\n          - term: Property\n            definition: \"Part. One row, at least 32px high, 8px gap. `label` goes in a `dt`, the value in a `dd`.\"\n          - term: label\n            definition: \"Prop on Property. `text-label-13`, tertiary, 96px wide (`w-24`), truncates.\"\n          - term: children\n            definition: \"Prop on Property. The value: `text-label-13`, primary, takes the rest of the row. Text sits 8px in; a ghost control brings its own padding.\"\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: ghost-select\n            level: should\n            statement: Use a ghost Select, small, for a value that can change in place. It reads like text until it's hovered.\n          - level: should\n            statement: Keep labels to a word or two, like \"Status\" or \"Assigned to\".\n          - id: not-a-form\n            level: should-not\n            statement: Use Property list for a form. It's for a side panel; use Field and Form for a form.\n          - level: should\n            statement: Keep it short, a handful of rows.\n          - id: names\n            level: must\n            statement: Name every control, with the same words as its label. Screen readers hear the control on its own.\n            tags: [accessibility]\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: property-list#ghost-select\n            statement: \"Pass `variant=\\\"ghost\\\"` and `size=\\\"sm\\\"` to a Select in a Property.\"\n          - level: must\n            refines:\n              - to: property-list#names\n            statement: \"Pass `aria-label` to a control in a Property, matching its `label`, like `aria-label=\\\"Status\\\"`.\"\n          - level: should\n            statement: \"For a status, give each item a colored dot as its `icon`; for a person, an `avatar`, like `{ name }`.\"\n    uses:\n      - to: select\n      - to: timestamp\n      - to: field\n      - to: form\n      - to: type.label.13\n      - to: color.content.primary\n      - to: color.content.tertiary\n",
+      "doc": {
+        "schemaVersion": "0.23.1",
+        "name": "Internal app",
+        "entries": [
+          {
+            "kind": "component",
+            "id": "property-list",
+            "name": "Property list",
+            "description": "A few properties of one thing, a label and its value on each row.",
+            "metadata": {
+              "status": {
+                "status": "experimental"
+              },
+              "since": "1.2.0",
+              "group": "display",
+              "tags": [
+                "component"
+              ],
+              "origin": {
+                "method": "generated",
+                "author": "generated",
+                "note": "Made for a canvas's status and who it's assigned to, in the Review panel above its comments, after the properties panels in Linear and Notion. A description list, so screen readers hear each label with its value."
+              }
+            },
+            "sourceFiles": [
+              {
+                "platform": "react",
+                "file": "../../src/components/property-list.tsx"
+              }
+            ],
+            "imports": [
+              {
+                "platform": "react",
+                "code": "import { PropertyList, Property } from \"@slash-universe/internal-app\";",
+                "package": "@slash-universe/internal-app"
+              }
+            ],
+            "traits": [
+              {
+                "kind": "boolean",
+                "traitType": "variant",
+                "id": "control",
+                "name": "Ghost select",
+                "description": "A ghost Select, small, that changes the value in place. Without one, the value is text."
+              }
+            ],
+            "sections": [
+              {
+                "kind": "slash.spec-tree",
+                "for": "all",
+                "title": "Spec tree",
+                "description": "Everything Property list has to support. Each case links to the example that shows it; a case without one is a gap.",
+                "items": [
+                  {
+                    "label": "Parts",
+                    "items": [
+                      {
+                        "label": "Rows, at least 32px high, 2px apart",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "The label, in a 96px lane, so values line up",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "Ghost select",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "A text value, 8px in, where a ghost control's text sits",
+                        "example": "read-only"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Content",
+                    "items": [
+                      {
+                        "label": "A value with a colored dot icon",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "A value with an avatar",
+                        "example": "canvas"
+                      },
+                      {
+                        "label": "A Timestamp as the value",
+                        "example": "read-only"
+                      },
+                      {
+                        "label": "Long labels truncate",
+                        "example": "read-only"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Keyboard",
+                    "items": [
+                      {
+                        "label": "Tab moves to each control in turn; text values are skipped",
+                        "example": "canvas"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Errors",
+                    "items": [
+                      {
+                        "label": "None",
+                        "none": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "definitions",
+                "context": "anatomy",
+                "for": "all",
+                "title": "Anatomy",
+                "items": [
+                  {
+                    "term": "PropertyList",
+                    "definition": "Part. A description list (`dl`), a column of rows 2px apart (`gap-0.5`). Its panel sets the width."
+                  },
+                  {
+                    "term": "Property",
+                    "definition": "Part. One row, at least 32px high, 8px gap. `label` goes in a `dt`, the value in a `dd`."
+                  },
+                  {
+                    "term": "label",
+                    "definition": "Prop on Property. `text-label-13`, tertiary, 96px wide (`w-24`), truncates."
+                  },
+                  {
+                    "term": "children",
+                    "definition": "Prop on Property. The value: `text-label-13`, primary, takes the rest of the row. Text sits 8px in; a ghost control brings its own padding."
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "all",
+                "title": "How to use",
+                "items": [
+                  {
+                    "id": "ghost-select",
+                    "level": "should",
+                    "statement": "Use a ghost Select, small, for a value that can change in place. It reads like text until it's hovered."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep labels to a word or two, like \"Status\" or \"Assigned to\"."
+                  },
+                  {
+                    "id": "not-a-form",
+                    "level": "should-not",
+                    "statement": "Use Property list for a form. It's for a side panel; use Field and Form for a form."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "Keep it short, a handful of rows."
+                  },
+                  {
+                    "id": "names",
+                    "level": "must",
+                    "statement": "Name every control, with the same words as its label. Screen readers hear the control on its own.",
+                    "tags": [
+                      "accessibility"
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "guidelines",
+                "for": "agent",
+                "title": "React",
+                "items": [
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "property-list#ghost-select"
+                      }
+                    ],
+                    "statement": "Pass `variant=\"ghost\"` and `size=\"sm\"` to a Select in a Property."
+                  },
+                  {
+                    "level": "must",
+                    "refines": [
+                      {
+                        "to": "property-list#names"
+                      }
+                    ],
+                    "statement": "Pass `aria-label` to a control in a Property, matching its `label`, like `aria-label=\"Status\"`."
+                  },
+                  {
+                    "level": "should",
+                    "statement": "For a status, give each item a colored dot as its `icon`; for a person, an `avatar`, like `{ name }`."
+                  }
+                ]
+              }
+            ],
+            "uses": [
+              {
+                "to": "select"
+              },
+              {
+                "to": "timestamp"
+              },
+              {
+                "to": "field"
+              },
+              {
+                "to": "form"
+              },
+              {
+                "to": "type.label.13"
+              },
+              {
+                "to": "color.content.primary"
+              },
+              {
+                "to": "color.content.tertiary"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "path": "manifest/components/radio-group.dsds.yaml",
       "yaml": "# yaml-language-server: $schema=../../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: component\n    id: radio-group\n    name: Radio group\n    description: Picks one of two to five options in a form, all of them in view, under a legend that names the choice. Saved when the form is.\n    metadata:\n      status: { status: experimental }\n      since: 0.2.0\n      group: form\n      tags: [component]\n      origin:\n        method: generated\n        author: generated\n        note: After shadcn/ui's Radio Group, Base UI's Radio Group and Geist's Radio. The box, row and legend match Checkbox.\n    sourceFiles:\n      - platform: react\n        file: ../../src/components/radio-group.tsx\n    imports:\n      - platform: react\n        code: import { Radio, RadioGroup } from \"@slash-universe/internal-app\";\n        package: \"@slash-universe/internal-app\"\n    traits:\n      - kind: boolean\n        traitType: state\n        id: checked\n        name: Selected\n        description: An inverse circle with a dot in the middle. One option at a time.\n      - kind: boolean\n        traitType: variant\n        id: description\n        name: Description\n        description: A line under an option's label that says more about it.\n      - kind: boolean\n        traitType: state\n        id: hover\n        name: Hover\n        description: The circle fills `bg-tertiary` while the row is hovered.\n      - kind: boolean\n        traitType: state\n        id: focus\n        name: Keyboard focus\n        description: The system's 2px focus ring around the circle.\n      - kind: boolean\n        traitType: state\n        id: invalid\n        name: Invalid\n        description: Red borders on the circles, and the error in place of the hint.\n      - kind: boolean\n        traitType: state\n        id: disabled\n        name: Disabled\n        description: A muted circle and a gray label. The whole group, or one option.\n    sections:\n      - kind: slash.spec-tree\n        for: all\n        title: Spec tree\n        description: Everything a radio group has to support. Each case links to the example that shows it; a case without one is a gap.\n        items:\n          - label: Options\n            items:\n              - { label: Selected, example: options }\n              - { label: None selected yet, example: errors }\n              - { label: Description, example: options }\n              - { label: Long label wraps, example: options }\n          - label: Group\n            items:\n              - { label: Legend, example: options }\n              - { label: Hint, example: options }\n          - label: States\n            items:\n              - label: Hover\n              - label: Keyboard focus\n              - { label: Invalid, example: errors }\n              - { label: Disabled, example: disabled }\n              - { label: One option disabled, example: disabled }\n          - label: Keyboard\n            items:\n              - label: Tab moves into the group, to the selected option\n              - label: Arrow keys move to the next option and select it\n              - label: Space selects the focused option\n          - label: Errors\n            items:\n              - { label: Required and none picked, example: errors }\n      - kind: definitions\n        context: anatomy\n        for: all\n        title: Anatomy\n        items:\n          - term: legend\n            definition: \"`text-label-13-medium`, like a field's label. Names the choice.\"\n          - term: circle\n            definition: \"16px, `rounded-full`, a `border-primary` border on `bg-primary`, like a checkbox's box. Selected, an inverse fill over the border with a 6px dot. It sits 2px down, so it lines up with the label's first line.\"\n          - term: label\n            definition: \"`text-label-14`, 8px after the circle. The whole row selects it.\"\n          - term: description\n            definition: Optional. `text-body-13`, tertiary, under the label and lined up with it.\n          - term: hint\n            definition: Optional. Under the options, `text-body-12`, tertiary. The error takes its place when the group is invalid.\n      - kind: guidelines\n        for: all\n        title: How to use\n        items:\n          - id: when\n            level: should\n            statement: Use a radio group for two to five options that people should compare before they pick. For more, use a select; to change what a view shows, a segmented control.\n          - id: legend\n            level: must\n            statement: Name the choice in the legend, like \"Who can comment\", and each option with what it means.\n            tags: [accessibility]\n          - id: default\n            level: should\n            statement: Select the safest or most common option to start with. Leave all of them off only when people must decide, and mark the group required.\n          - level: should\n            statement: Keep options short and parallel, in a logical order, one per line. Put details in a description.\n          - level: should-not\n            statement: Use a radio group for an on or off option. Use a checkbox or a switch.\n          - id: errors\n            level: must\n            statement: When an option has to be picked, say what to pick in the error, like \"Choose who can comment\".\n      - kind: guidelines\n        for: agent\n        title: React\n        items:\n          - level: must\n            refines:\n              - to: radio-group#legend\n            statement: \"Pass `label` for the legend and `name`, and give each `Radio` a `value` and a `label`. Don't wrap the group in `Field`; it carries its own legend, hint and error.\"\n          - level: must\n            refines:\n              - to: radio-group#default\n            statement: \"Use `value` and `onValueChange`, or `defaultValue`. For a choice people must make, leave it unset and pass `required`.\"\n          - level: should\n            refines:\n              - to: radio-group#errors\n            statement: \"Inside a `Form`, a required group with `error` shows it when the form is submitted with none picked. Otherwise pass `invalid` with `error`.\"\n    uses:\n      - to: field\n      - to: checkbox\n      - to: radius.full\n      - to: type.label.13\n      - to: type.label.14\n      - to: type.body.12\n      - to: type.body.13\n      - to: color.border.primary\n      - to: color.border.danger\n      - to: color.bg.primary\n      - to: color.bg.tertiary\n      - to: color.bg.muted\n      - to: color.bg.inverse.primary\n    alternatives:\n      - to: select\n      - to: segmented-control\n      - to: checkbox\n",
       "doc": {
@@ -19279,7 +19511,7 @@
     },
     {
       "path": "manifest/internal-app.dsds.yaml",
-      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 1.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/link-chip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-frame.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-side-panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-of-contents.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/timestamp.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/layers.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/meter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/pagination.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/tables-of-records.dsds.yaml\n    rel: file\n    role: pattern\n",
+      "yaml": "# yaml-language-server: $schema=../../../schemas/dsds-0.23.1.bundled.yaml\nschemaVersion: 0.23.1\nname: Internal app\nentries:\n  - kind: system\n    id: internal-app\n    name: Internal app\n    description: The grayscale system Slash Universe's own screens are built on. Geist at 14px, Phosphor icons, gray selection, and color only for status.\n    metadata:\n      version: 1.1.0\n      organization: Slash\n      platforms:\n        - react\n      status:\n        status: experimental\n      origin:\n        method: generated\n        author: generated\n        note: Drafted by Claude from the Review app screens in Paper; waiting for design review.\n    sections:\n      - kind: guidelines\n        for: all\n        title: Principles\n        items:\n          - level: must\n            statement: Build every screen of Slash Universe from this system's components and tokens. Prototypes on a canvas use the Slash app system instead.\n          - level: should\n            statement: Keep it gray. Color marks a state (pending, live, destructive), never decoration or identity.\n          - level: should\n            statement: Prefer information sitting directly on a surface over boxing it in cards.\n      - kind: guidelines\n        for: agent\n        title: Building with it\n        items:\n          - level: must\n            statement: Import the styles once, after Tailwind, with `@import \"@slash-universe/internal-app/styles.css\"`. Use the utilities each token entry names; the default Tailwind palette, type scale, radii and shadows don't exist here.\n          - level: must\n            statement: Spacing uses Tailwind's standard 4px step. `p-4` is 16px and `gap-1.5` is 6px; stick to the steps in the spacing entry.\n    refs:\n      - href: https://designsystemdocspec.org\n        rel: relates-to\n        note: DSDS 0.23.1, the format these files follow.\nrefs:\n  - href: ./foundations/color.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/typography.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/space.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/size.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/radius.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/material.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/motion.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./foundations/icons.dsds.yaml\n    rel: file\n    role: foundation\n  - href: ./components/accordion.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/alert.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/app-shell.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/avatar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/badge.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/link-chip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/breadcrumbs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/calendar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-frame.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-side-panel.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/canvas-toolbar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/checkbox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/code-block.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/collapsible.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/combobox.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/command-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/comments.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/context-menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/date-picker.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/dialog.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/drawer.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/empty-state.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/field.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/filter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table-of-contents.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/timestamp.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/form.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/hover-card.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/icon-button.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/input.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/kbd.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/layers.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/property-list.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/menu.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/meter.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/page-header.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/pagination.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/playground.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/popover.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/progress.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/radio-group.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/segmented-control.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/scroll-area.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/select.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/separator.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/sidebar.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/skeleton.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/slider.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spec-tree.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/spinner.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/switch.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/table.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tabs.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/textarea.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/toast.dsds.yaml\n    rel: file\n    role: component\n  - href: ./components/tooltip.dsds.yaml\n    rel: file\n    role: component\n  - href: ./patterns/new-component.dsds.yaml\n    rel: file\n    role: pattern\n  - href: ./patterns/tables-of-records.dsds.yaml\n    rel: file\n    role: pattern\n",
       "doc": {
         "schemaVersion": "0.23.1",
         "name": "Internal app",
@@ -19557,6 +19789,11 @@
           },
           {
             "href": "./components/page-list.dsds.yaml",
+            "rel": "file",
+            "role": "component"
+          },
+          {
+            "href": "./components/property-list.dsds.yaml",
             "rel": "file",
             "role": "component"
           },

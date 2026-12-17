@@ -57,6 +57,13 @@
       {
         "bump": "minor",
         "names": [
+          "Property list"
+        ],
+        "text": "A new component, for a label and its value on each row."
+      },
+      {
+        "bump": "minor",
+        "names": [
           "Page list"
         ],
         "text": "A canvas's pages, one picked, in the side panel."

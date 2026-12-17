@@ -111,6 +111,7 @@ export { Input, type InputProps } from "./components/input";
 export { Kbd, kbdStyles, type KbdProps } from "./components/kbd";
 export { Layer, Layers, layersStyles, type LayerProps, type LayersProps } from "./components/layers";
 export { PageList, PageListItem, pageListStyles, type PageListItemProps, type PageListProps } from "./components/page-list";
+export { Property, PropertyList, propertyListStyles, type PropertyListProps, type PropertyProps } from "./components/property-list";
 export {
   Menu,
   MenuCheckboxItem,

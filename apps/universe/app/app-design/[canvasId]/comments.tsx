@@ -19,7 +19,6 @@ import { ArrowCounterClockwise, CaretDown, ChatCircle, CheckCircle, Cursor, Hand
 import {
   Button,
   CanvasSidePanel,
-  CanvasSidePanels,
   Comment,
   CommentPin,
   CommentPopup,
@@ -362,9 +361,9 @@ function NewComment({ frameKey, x, y }: { frameKey: FrameKey | null; x: number; 
 // ---- The panel -----------------------------------------------------------------------
 
 /**
- * The right panel: the version's threads, open ones first by default, resolved ones behind the
- * filter. A row zooms to its frame and opens the thread there; a thread whose frame isn't on the
- * board opens in the panel.
+ * The Comments panel, in the right column under Review: the version's threads, open ones first by
+ * default, resolved ones behind the filter. A row zooms to its frame and opens the thread there; a
+ * thread whose frame isn't on the board opens in the panel.
  */
 export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: ThreadView) => void; onFilter: (filter: CommentFilter) => void; latest: number | null }) {
   const c = useComments();
@@ -376,8 +375,7 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
   const selected = c.open?.kind === "thread" ? c.open.id : null;
 
   return (
-    <CanvasSidePanels side="right" aria-label="Comments">
-      <CanvasSidePanel title="Comments" meta={c.threads.length || null} padding="none" className="max-h-full min-h-0">
+    <CanvasSidePanel aria-label="Comments" title="Comments" meta={c.threads.length || null} padding="none" className="min-h-0">
         <div className="flex shrink-0 items-center justify-between px-1.5 pt-1.5 pb-1">
           <Menu>
             <MenuTrigger render={<Button size="sm" variant="ghost" iconEnd={<CaretDown />}>{c.filter === "open" ? "Open" : "Resolved"}</Button>} />
@@ -425,7 +423,6 @@ export function CommentsPanel({ onPick, onFilter, latest }: { onPick: (thread: T
           ) : null}
         </div>
       </CanvasSidePanel>
-    </CanvasSidePanels>
   );
 }
 

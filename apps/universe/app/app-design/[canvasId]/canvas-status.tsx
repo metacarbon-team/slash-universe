@@ -1,10 +1,13 @@
 "use client";
 
-// A canvas's status and who it's assigned to, in its panel under the title. A Builder and up picks
-// them; everyone else reads them. Claude sets them with canvases_set_status and canvases_assign.
+// The Review panel, at the top of the right column above Comments: where the canvas's work stands,
+// who it's assigned to, and a button that copies a link to it. A Builder and up changes status and
+// assignee in place; everyone else reads them. Claude sets them with canvases_set_status and
+// canvases_assign.
 
-import { useState, useTransition } from "react";
-import { Avatar, Badge, Select, type SelectItem } from "@slash-universe/internal-app";
+import { useEffect, useState, useTransition } from "react";
+import { Check, LinkSimple } from "@phosphor-icons/react";
+import { Avatar, Button, CanvasSidePanel, Property, PropertyList, Select, type SelectItem } from "@slash-universe/internal-app";
 import { CANVAS_STATUS, CANVAS_STATUS_VALUES, type CanvasStatus } from "@/lib/canvas-status";
 import { saveAssignee, saveStatus } from "./status-actions";
 
@@ -14,13 +17,15 @@ const NO_ONE = "none";
 
 const DOT = { info: "bg-info-solid", warning: "bg-warning-solid", success: "bg-success-solid" } as const;
 
+const dot = (status: CanvasStatus) => <span className={`size-1.5 rounded-full ${DOT[CANVAS_STATUS[status].dot]}`} />;
+
 const statusItems: SelectItem<CanvasStatus>[] = CANVAS_STATUS_VALUES.map((value) => ({
   value,
   label: CANVAS_STATUS[value].label,
-  icon: <span className={`size-1.5 rounded-full ${DOT[CANVAS_STATUS[value].dot]}`} />,
+  icon: dot(value),
 }));
 
-export function CanvasStatusFields({
+export function ReviewPanel({
   canvasId,
   status,
   assignee,
@@ -42,22 +47,6 @@ export function CanvasStatusFields({
       setProblem(result.ok ? null : result.problem);
     });
 
-  if (!canEdit) {
-    return (
-      <div className="flex flex-wrap items-center gap-2 text-label-13 text-secondary">
-        <Badge dot={CANVAS_STATUS[status].dot}>{CANVAS_STATUS[status].label}</Badge>
-        {assignee ? (
-          <span className="flex items-center gap-1.5">
-            <Avatar size="sm" name={assignee.name} src={assignee.imageUrl ?? undefined} />
-            {assignee.name}
-          </span>
-        ) : (
-          <span className="text-tertiary">Not assigned</span>
-        )}
-      </div>
-    );
-  }
-
   // The current assignee stays in the list even if they've since lost their role.
   const everyone = assignee && !people.some((p) => p.id === assignee.id) ? [assignee, ...people] : people;
   const assigneeItems: SelectItem[] = [
@@ -66,26 +55,75 @@ export function CanvasStatusFields({
   ];
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-2">
-        <Select<CanvasStatus>
-          size="sm"
-          aria-label="Status"
-          items={statusItems}
-          value={status}
-          onValueChange={(next) => next && save(() => saveStatus(canvasId, next))}
-          className="min-w-0 flex-1"
-        />
-        <Select
-          size="sm"
-          aria-label="Assigned to"
-          items={assigneeItems}
-          value={assignee?.id ?? NO_ONE}
-          onValueChange={(next) => save(() => saveAssignee(canvasId, !next || next === NO_ONE ? null : next))}
-          className="min-w-0 flex-1"
-        />
-      </div>
-      {problem ? <p className="text-body-12 text-danger">{problem}</p> : null}
-    </div>
+    <CanvasSidePanel title="Review" actions={<CopyLink />}>
+      <PropertyList className="pt-1">
+        <Property label="Status">
+          {canEdit ? (
+            <Select<CanvasStatus>
+              variant="ghost"
+              size="sm"
+              aria-label="Status"
+              items={statusItems}
+              value={status}
+              onValueChange={(next) => next && save(() => saveStatus(canvasId, next))}
+              className="w-full"
+            />
+          ) : (
+            <span className="flex items-center gap-2">
+              {dot(status)}
+              {CANVAS_STATUS[status].label}
+            </span>
+          )}
+        </Property>
+        <Property label="Assigned to">
+          {canEdit ? (
+            <Select
+              variant="ghost"
+              size="sm"
+              aria-label="Assigned to"
+              items={assigneeItems}
+              value={assignee?.id ?? NO_ONE}
+              onValueChange={(next) => save(() => saveAssignee(canvasId, !next || next === NO_ONE ? null : next))}
+              className="w-full"
+            />
+          ) : assignee ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <Avatar size="sm" name={assignee.name} src={assignee.imageUrl ?? undefined} />
+              <span className="truncate">{assignee.name}</span>
+            </span>
+          ) : (
+            <span className="text-tertiary">Not assigned</span>
+          )}
+        </Property>
+      </PropertyList>
+      {problem ? <p className="pt-1 text-body-12 text-danger">{problem}</p> : null}
+    </CanvasSidePanel>
+  );
+}
+
+/** Copies the page's address, with the page of the canvas it's on, and says how it went for a moment. */
+function CopyLink() {
+  const [result, setResult] = useState<"copied" | "failed" | null>(null);
+  useEffect(() => {
+    if (!result) return;
+    const timer = setTimeout(() => setResult(null), result === "copied" ? 2000 : 4000);
+    return () => clearTimeout(timer);
+  }, [result]);
+
+  return (
+    <Button
+      size="sm"
+      icon={result === "copied" ? <Check /> : <LinkSimple />}
+      onClick={() => {
+        navigator.clipboard.writeText(window.location.href).then(
+          () => setResult("copied"),
+          () => setResult("failed"),
+        );
+      }}
+      title={result === "failed" ? "The browser didn't allow copying. Copy the address bar instead." : undefined}
+      aria-live="polite"
+    >
+      {result === "copied" ? "Link copied" : result === "failed" ? "Couldn't copy" : "Copy link"}
+    </Button>
   );
 }
