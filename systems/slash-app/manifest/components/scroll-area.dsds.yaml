@@ -106,6 +106,9 @@ entries:
             statement: Use a scroll area when a part of the page has a fixed size and more content than fits, like a list in a popover or a row of filters. Let the page itself scroll everything else.
           - level: should
             statement: Turn on fade where the cut-off edge could read as the end, like a row of chips or a list without a border.
+          - id: menus
+            level: should
+            statement: Scroll a floating list, like a select's, a combobox's or a menu's, in a scroll area with fade on and the scrollbar off. Select, Combobox, Menu and Filter pill already do.
           - level: should-not
             statement: Nest scroll areas that scroll the same way.
       - kind: guidelines

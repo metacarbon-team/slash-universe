@@ -2,6 +2,20 @@
 
 One version line for the whole system. Tags look like `slash-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 2.3.0 (2026-12-17)
+
+### Minor Changes
+
+- 7e3154e: Combobox: ghost variant, no edge, fill or shadow until hovered, typed in or opened, with a should rule for when to use it.
+- 7e3154e: Scroll area, Select, Combobox, Menu, Filter pill, Sidebar, Spreadsheet: every menu's list scrolls in a Scroll area with faded edges and no scrollbar, with a should rule for it.
+- 7e3154e: Select: search, a search field atop the list that filters it, in either variant.
+
+### Patch Changes
+
+- 7e3154e: Input: the ghost variant takes the hover fill on hover and while typing, as a ghost Select or Combobox does; Filter pill's search field stays plain.
+- 7e3154e: Input group: an open picker keeps its outer corners.
+- 7e3154e: Select, Combobox: the list is the same at every size; a small field no longer shrinks its rows.
+
 ## 2.2.0 (2026-12-17)
 
 ### Minor Changes

@@ -126,7 +126,10 @@ form        Form.Root (onSubmit; never leaves the page) / Section (title, descri
             (Root holds validationState default · error · success and size lg 40 · md 32 · sm 24)
             Select.Root (items, value) / Trigger / Value / Icon / Popup / Item / Group / GroupLabel /
             Separator; put it in an Input.Root for its label. variant="ghost" (on Root): borderless until hovered,
-            as wide as its value, for a picker in a row like a total's currency; size sm, aria-label on Trigger
+            as wide as its value, for a picker in a row like a total's currency; size sm, aria-label on Trigger.
+            search="Search currencies" (on Root) for a list over about 10: a search field atop the list, and
+            <Select.Popup empty="No currencies match" /> with no children renders the items, filtered.
+            Every menu's list scrolls with faded edges and no scrollbar, built in
             UploadZone.Root (accept ".pdf,.jpg", multiple, disabled, icon, onFilesChange(files)) / Title (icon) /
             Description, or no children for the default text / File (name, size, uploading, error, onRemove) rows under it
             Stepper (value, defaultValue, onValueChange, min, max, step, format): a number with minus and plus,

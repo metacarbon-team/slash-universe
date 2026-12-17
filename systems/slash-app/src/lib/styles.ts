@@ -26,8 +26,8 @@ export const listSeparator = "mx-2 my-1 h-px bg-neutral-muted-default";
  *  fixed 12px slot, so labels line up whether the row is picked or not. */
 export const listIndicator = "flex size-3 shrink-0 items-center justify-center text-accent-normal-default [&_svg]:size-icons-xs";
 
-/** A floating list's popup: the surface, scrolling past the space it has. */
-export const listPopup = "flex max-h-(--available-height) flex-col overflow-y-auto p-1";
+/** A floating list's popup: no taller than the space it has. Its list scrolls in a ListScroll. */
+export const listPopup = "flex max-h-(--available-height) flex-col overflow-hidden";
 
 /** Open and close: a quick fade and a small scale from where it opens. */
 export const popupMotion =

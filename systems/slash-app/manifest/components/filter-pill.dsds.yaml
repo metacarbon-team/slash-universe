@@ -176,6 +176,7 @@ entries:
     uses:
       - to: button
       - to: calendar
+      - to: scroll-area
       - to: checkbox
       - to: select
       - to: input

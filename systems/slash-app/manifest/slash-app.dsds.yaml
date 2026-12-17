@@ -7,7 +7,7 @@ entries:
     name: Slash app
     description: Slash's product look, for prototypes on App design canvases. Warm neutrals, gold for the brand, Inter at 14px, IBM Plex Mono for numbers, and Slash's own class names, like `bg-neutral-subtle-default` and `typography-body-regular`.
     metadata:
-      version: 2.2.0
+      version: 2.3.0
       organization: Slash
       platforms:
         - react

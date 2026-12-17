@@ -33,6 +33,7 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { CaretDown, CaretUpDown, CheckCircle, SidebarSimple, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, useId, useState, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
+import { ListScroll } from "../lib/list-scroll";
 import { floating, focusRing, hoverMotion, listGroupLabel, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import { Counter } from "./counter";
@@ -219,6 +220,7 @@ function AccountSwitcher({ accounts, value, defaultValue, onValueChange, user, c
       <Menu.Portal>
         <Menu.Positioner side="bottom" align="start" sideOffset={4} className="z-50 outline-none">
           <Menu.Popup className={s.popup()}>
+            <ListScroll>
             {user ? (
               <>
                 <div className={s.user()}>
@@ -248,6 +250,7 @@ function AccountSwitcher({ accounts, value, defaultValue, onValueChange, user, c
                 ))}
               </Menu.RadioGroup>
             </Menu.Group>
+            </ListScroll>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

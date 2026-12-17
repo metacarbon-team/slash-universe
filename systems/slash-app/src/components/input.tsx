@@ -103,12 +103,13 @@ export const fieldStyles = tv({
         ],
       },
     },
-    // Ghost: no edge, fill or shadow, for a field whose container is the frame, like a search popover.
+    // Ghost: no edge, fill or shadow until hovered or typed in, then Select ghost's hover fill, for a
+    // field inside a row or a container that is its frame.
     variant: {
       default: {},
       ghost: {
         frame: [
-          "border-transparent bg-transparent shadow-none hover:bg-transparent",
+          "border-transparent bg-transparent shadow-none hover:bg-interactive-neutral-normal-hover hover:transition-none focus-within:bg-interactive-neutral-normal-hover",
           "hover:not-focus-within:border-transparent focus-within:border-transparent data-[popup-open]:border-transparent",
           "has-[:disabled]:border-transparent has-[:disabled]:bg-transparent",
         ],

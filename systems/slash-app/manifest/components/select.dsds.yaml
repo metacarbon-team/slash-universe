@@ -45,6 +45,11 @@ entries:
         description: An option's `icon` shows before its label in the list and in the field once it's picked, and Select.Trigger's `iconLeft` stands in while nothing is. In the field it's a leading icon, and the field's left padding tightens so the icon sets the edge. For what kind of thing each option is, like an account or a person.
       - kind: boolean
         traitType: variant
+        id: search
+        name: Search
+        description: Select.Root's `search` puts a search field at the top of the list, with a magnifier and a line under it; typing filters the options, and Select.Popup's `empty` says when none match. The trigger stays a button, default or ghost. Built on Base UI's combobox with its field inside the popup.
+      - kind: boolean
+        traitType: variant
         id: prefix
         name: Prefix
         description: Select.Trigger's `prefix` is text before the value, like Sort by in a toolbar, in the subtle text color.
@@ -64,7 +69,7 @@ entries:
           - id: md
             description: 32px.
           - id: sm
-            description: 24px, with smaller rows in the list.
+            description: 24px. The list is the same at every size.
       - kind: enum
         traitType: variant
         id: validationState
@@ -121,6 +126,7 @@ entries:
               - { label: Icon, example: icons }
               - { label: Detail, example: icons }
               - { label: Prefix, example: prefix }
+              - { label: Search, example: search }
           - label: Sizes
             items:
               - { label: lg }
@@ -172,7 +178,10 @@ entries:
         items:
           - id: short-lists
             level: should
-            statement: Use a select for a short list of choices people know, like a card or a role. For a long list, search.
+            statement: Use a select for a list of choices people know, like a card or a role. For hundreds, or to pick several, use a Combobox.
+          - id: search
+            level: should
+            statement: Add search when the list is long enough to scroll, more than about 10 options, like a currency out of dozens. Leave it off a short list.
           - level: must
             statement: Label it, with an Input.Label in the Input.Root around it, or an aria-label.
             tags: [accessibility]
@@ -197,8 +206,13 @@ entries:
             refines:
               - to: select#ghost-in-context
             statement: "For a ghost select, write `<Select.Root variant=\"ghost\" size=\"sm\" items defaultValue>` outside an Input.Root, with `aria-label` on Select.Trigger, like `aria-label=\"Currency\"`."
+          - level: should
+            refines:
+              - to: select#search
+            statement: "For search, write `<Select.Root items search=\"Search currencies\">` and `<Select.Popup empty=\"No currencies match\" />` with no children: the popup renders the items, filtered. Select.Item children aren't searched."
     uses:
       - to: input
+      - to: scroll-area
       - to: color.bg.interactive.neutral.normal.hover
       - to: color.content.accent.normal.default
       - to: shadow.lg

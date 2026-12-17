@@ -30,6 +30,16 @@ entries:
         code: import { Combobox } from "@slash-universe/slash-app";
         package: "@slash-universe/slash-app"
     traits:
+      - kind: enum
+        traitType: variant
+        id: variant
+        name: Variant
+        description: How the field looks, set on Combobox.Root.
+        values:
+          - id: default
+            description: A field, like Input's, with an edge, a fill and a small shadow. The default, in a form.
+          - id: ghost
+            description: No edge, fill or shadow until hovered, typed in or opened, then the hover wash. As wide as its container. For a picker inside a row or a popover that is already its frame.
       - kind: boolean
         traitType: variant
         id: icon
@@ -51,7 +61,7 @@ entries:
           - id: md
             description: 32px.
           - id: sm
-            description: 24px, with extra small Badges and smaller rows in the list.
+            description: 24px, with extra small Badges. The list is the same at every size.
       - kind: enum
         traitType: variant
         id: validationState
@@ -104,6 +114,10 @@ entries:
         for: all
         title: Spec tree
         items:
+          - label: Variant
+            items:
+              - { label: default, example: default }
+              - { label: ghost, example: ghost }
           - label: Options
             items:
               - { label: Icon, example: icons }
@@ -172,6 +186,9 @@ entries:
             statement: Write a placeholder that says what to search, like "Search vendors", and empty text that says what was searched, like "No vendors match".
           - level: should
             statement: Use multiple for a handful of picks, like the cardholders on a policy. For dozens, use a table with checkboxes.
+          - id: ghost-in-context
+            level: should
+            statement: Use the ghost variant for a picker inside a row or a popover that is already its frame, like the vendor on a bill's line. In a form's fields, use the default.
       - kind: guidelines
         for: agent
         title: React
@@ -189,6 +206,7 @@ entries:
     uses:
       - to: input
       - to: select
+      - to: scroll-area
       - to: badge
       - to: color.bg.interactive.neutral.normal.hover
       - to: color.content.accent.normal.default

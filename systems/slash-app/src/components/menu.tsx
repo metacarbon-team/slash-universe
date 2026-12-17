@@ -22,6 +22,7 @@
 import { Menu as Base } from "@base-ui/react/menu";
 import { CaretRight, Check, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { createContext, useContext, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { ListScroll } from "../lib/list-scroll";
 import { floating, listGroupLabel, listIndicator, listItem, listPopup, listSeparator, popupMotion } from "../lib/styles";
 import { tv } from "../lib/tv";
 import { Checkbox } from "./checkbox";
@@ -98,7 +99,9 @@ function Popup({ children, side, align = "start", sideOffset, className }: MenuP
         alignOffset={submenu ? -5 : 0}
         className={s.positioner()}
       >
-        <Base.Popup className={s.popup({ className })}>{children}</Base.Popup>
+        <Base.Popup className={s.popup({ className })}>
+          <ListScroll>{children}</ListScroll>
+        </Base.Popup>
       </Base.Positioner>
     </Base.Portal>
   );

@@ -185,6 +185,7 @@ entries:
     uses:
       - to: table
       - to: combobox
+      - to: scroll-area
       - to: tooltip
       - to: checkbox
       - to: icon-button

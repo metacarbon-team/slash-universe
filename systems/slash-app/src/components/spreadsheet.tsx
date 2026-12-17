@@ -45,7 +45,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
-import { floating, listIndicator, listItem, listPopup, popupMotion } from "../lib/styles";
+import { ListScroll } from "../lib/list-scroll";
+import { floating, listIndicator, listItem, popupMotion } from "../lib/styles";
 import { cn, tv } from "../lib/tv";
 import type { CheckboxControlProps } from "./checkbox";
 import type { ComboboxOption } from "./combobox";
@@ -86,7 +87,8 @@ export const spreadsheetStyles = tv({
     search: "flex h-10 shrink-0 items-center gap-2 border-b border-neutral-normal-default px-3",
     searchIcon: "size-icons-md shrink-0 text-neutral-subtle-default",
     searchInput: "min-w-0 flex-1 bg-transparent typography-body-regular text-neutral-prominent-default outline-none placeholder:text-neutral-subtle-default",
-    list: [listPopup, "outline-none"],
+    // Scrolls in a ListScroll, which holds its padding.
+    list: "flex flex-col outline-none",
     item: [listItem, "grid grid-cols-[1fr_0.75rem]"],
     itemLabel: "min-w-0 truncate",
     indicator: listIndicator,
@@ -693,16 +695,18 @@ function ComboboxCell({ items, value: valueProp, defaultValue = null, onValueCha
                   placeholder={searchPlaceholder} className={s.searchInput()} />
               </div>
               <Base.Empty className={s.empty()}>{empty}</Base.Empty>
-              <Base.List className={s.list()}>
-                {(option: ComboboxOption) => (
-                  <Base.Item key={option.value} value={option.value} disabled={option.disabled} className={s.item()}>
-                    <span className={s.itemLabel()}>{option.label}</span>
-                    <Base.ItemIndicator className={s.indicator()}>
-                      <Check aria-hidden />
-                    </Base.ItemIndicator>
-                  </Base.Item>
-                )}
-              </Base.List>
+              <ListScroll>
+                <Base.List className={s.list()}>
+                  {(option: ComboboxOption) => (
+                    <Base.Item key={option.value} value={option.value} disabled={option.disabled} className={s.item()}>
+                      <span className={s.itemLabel()}>{option.label}</span>
+                      <Base.ItemIndicator className={s.indicator()}>
+                        <Check aria-hidden />
+                      </Base.ItemIndicator>
+                    </Base.Item>
+                  )}
+                </Base.List>
+              </ListScroll>
             </Base.Popup>
           </Base.Positioner>
         </Base.Portal>
