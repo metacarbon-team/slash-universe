@@ -1,7 +1,19 @@
 {
   "system": "@slash-universe/slash-app",
   "version": "2.3.0",
-  "unreleased": null,
+  "unreleased": {
+    "next": "2.4.0",
+    "bump": "minor",
+    "changes": [
+      {
+        "bump": "minor",
+        "names": [
+          "Select"
+        ],
+        "text": "width, fit or full. Full fills the container with the icon and value at the left and the caret at the right edge; with a should rule for ghost selects."
+      }
+    ]
+  },
   "releases": [
     {
       "version": "2.3.0",

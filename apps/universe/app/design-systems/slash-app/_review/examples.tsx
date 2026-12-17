@@ -3642,6 +3642,26 @@ const INPUT_LABEL_ACTION: Canvas = {
   items: [{ width: 320, tree: pick("Vendor", BILL_VENDORS, {}, { required: true, action: newVendor() }, "Select vendor") }],
 };
 
+// A ghost card picker with the card icon, fit or full.
+const ghostCard = (width?: string) =>
+  h(
+    "Select.Root",
+    { items: CARDS, defaultValue: "ops", variant: "ghost", ...(width ? { width } : {}) },
+    h("Select.Trigger", { "aria-label": "Card", iconLeft: icon("CreditCard") }),
+    h("Select.Popup", null, ...CARDS.map((c) => h("Select.Item", { value: c.value }, c.label))),
+  );
+
+const SELECT_WIDTH: Canvas = {
+  id: "width",
+  title: "Width",
+  description: "fit is as wide as its value, the caret right after it; ghost selects fit by default. full fills its container: the icon and value stay at the left and the caret goes to the right edge.",
+  minHeight: 260,
+  items: [
+    { caption: "ghost · fit", tree: ghostCard() },
+    { caption: "ghost · full", width: 260, tree: ghostCard("full") },
+  ],
+};
+
 const ghostCurrency = (size?: string) =>
   h(
     "Select.Root",
@@ -4132,7 +4152,7 @@ const EXAMPLES: Record<string, Canvas[]> = {
   "payment-card": PAYMENT_CARD,
   "crypto-icon": CRYPTO_ICON,
   input: [...INPUT, INPUT_LABEL_ACTION],
-  select: [...SELECT, SELECT_PREFIX, SELECT_ICONS, SELECT_GHOST, SELECT_SEARCH],
+  select: [...SELECT, SELECT_PREFIX, SELECT_ICONS, SELECT_GHOST, SELECT_WIDTH, SELECT_SEARCH],
   tabs: TABS,
   // Every table can be narrowed with a handle, to see it truncate and pinned columns hold.
   table: TABLE.map((c) => ({ ...c, resizable: true })),
@@ -4549,6 +4569,8 @@ const SELECT_CONTROLS = {
   label: control.text("Charge to"),
   placeholder: control.text("Pick a card"),
   variant: control.enum(["default", "ghost"], { default: "default" }),
+  // auto: the variant's own, fit for ghost and full for a field.
+  width: control.enum(["auto", "fit", "full"], { default: "auto" }),
   size: control.enum(["lg", "md", "sm"], { default: "lg" }),
   validationState: control.enum(["default", "error", "success"], { default: "default" }),
   picked: control.boolean({ default: true, label: "Picked" }),
@@ -4561,6 +4583,7 @@ type SelectPlaygroundProps = {
   label: string;
   placeholder: string;
   variant: string;
+  width: string;
   size: string;
   validationState: string;
   picked: boolean;
@@ -4581,6 +4604,7 @@ function SelectPlayground({ version }: { version: string }) {
         // A ghost select stands alone, so it takes its size and name itself.
         ...(ghost ? { variant: "ghost", ...(p.size === "lg" ? {} : { size: p.size }) } : {}),
         ...(p.search ? { search: "Search cards" } : {}),
+        ...(p.width === "auto" ? {} : { width: p.width }),
       },
       h(
         "Select.Trigger",
@@ -4602,7 +4626,7 @@ function SelectPlayground({ version }: { version: string }) {
     <Playground title="Select" controls={SELECT_CONTROLS} code={(p) => toJsx(tree(p))}>
       {(p) => (
         // A ghost select is as wide as its value, so only the field gets a width.
-        <SystemFrame system={SYSTEM} version={version} title="Select playground" items={[{ tree: tree(p), ...(p.variant === "ghost" ? {} : { width: 260 }) }]} minHeight={360} />
+        <SystemFrame system={SYSTEM} version={version} title="Select playground" items={[{ tree: tree(p), ...(p.variant === "ghost" && p.width !== "full" ? {} : { width: 260 }) }]} minHeight={360} />
       )}
     </Playground>
   );
