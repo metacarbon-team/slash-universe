@@ -55,6 +55,18 @@ export const nodeIds = {
   waiting: (topic: string, section: string) => `waiting:${topic}/${section}`,
 };
 
+/**
+ * A components row's frames all take its tallest frame's height, keeping their own widths, so the
+ * row lines up instead of stepping up and down. Each row keeps its own: a compact row isn't made as
+ * tall as a big one beside it.
+ */
+function evenRow(row: RowModel): RowModel {
+  const height = Math.max(0, ...[row.prototype?.frame, ...row.sections.map((s) => s.frame)].map((f) => f?.height ?? 0));
+  if (!height) return row;
+  const even = <T extends Sized>(item: T): T => (item.frame ? { ...item, frame: { ...item.frame, height } } : item);
+  return { ...row, prototype: row.prototype ? even(row.prototype) : null, sections: row.sections.map(even) };
+}
+
 /** A direction's letter: A for the first. */
 export const directionMark = (index: number) => String.fromCharCode(65 + index);
 
@@ -104,7 +116,9 @@ function topicModel(topic: StructureTopic, page: { key: string; kind: PageKind }
         }),
     };
   };
-  const rows = directions.length ? directions.map((d) => row(d, topic.sections.filter((s) => s.direction === d.key))) : [row(null, topic.sections)];
+  const rows = (directions.length ? directions.map((d) => row(d, topic.sections.filter((s) => s.direction === d.key))) : [row(null, topic.sections)]).map(
+    evenRow,
+  );
   return {
     nodeId: nodeIds.topic(topic.key),
     key: topic.key,
