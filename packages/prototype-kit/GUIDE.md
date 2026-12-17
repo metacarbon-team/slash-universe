@@ -9,6 +9,8 @@ flows/approve-request.ts           a flow: steps, each a route at a scenario    
 mocks/requests.ts                  seed data, scenarios and request handlers               (mocks_set)
 ```
 
+Write a new file whole. To change one that's already in the draft, use `screens_edit` for any of these folders: a list of `old_text` and `new_text` pairs, each `old_text` exactly as it is in the file and there once. It's converted and checked like a write, and nothing is saved unless every edit applies. Send a whole file again only when most of it changes. `screens_read` gives a file's current text and hash; pass the hash as `base_hash` so an edit fails if the file changed since.
+
 Then `pages_set`, `topics_set` and `sections_set` lay the canvas out: pages, a row per topic on each, each with a Prototype section and a Flow section per flow, a frame per step.
 
 ## Imports

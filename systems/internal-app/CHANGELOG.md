@@ -2,6 +2,12 @@
 
 One version line for the whole system. Tags look like `internal-app@0.1.0`. Each change adds a changeset, and `pnpm ds:version` writes them here as a release with its date. Every line starts with the entries it changes.
 
+## 1.3.0 (2026-12-17)
+
+### Minor Changes
+
+- 6f2c0c7: Canvas frame: A component full screen takes any width, dragged by a resize handle on each edge.
+
 ## 1.2.0 (2026-12-17)
 
 ### Minor Changes

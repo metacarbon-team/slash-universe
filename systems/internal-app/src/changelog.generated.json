@@ -1,20 +1,23 @@
 {
   "system": "@slash-universe/internal-app",
-  "version": "1.2.0",
-  "unreleased": {
-    "next": "1.3.0",
-    "bump": "minor",
-    "changes": [
-      {
-        "bump": "minor",
-        "names": [
-          "Canvas frame"
-        ],
-        "text": "A component full screen takes any width, dragged by a resize handle on each edge."
-      }
-    ]
-  },
+  "version": "1.3.0",
+  "unreleased": null,
   "releases": [
+    {
+      "version": "1.3.0",
+      "date": "2026-12-17",
+      "bump": "minor",
+      "changes": [
+        {
+          "bump": "minor",
+          "names": [
+            "Canvas frame"
+          ],
+          "text": "A component full screen takes any width, dragged by a resize handle on each edge.",
+          "commit": "6f2c0c7"
+        }
+      ]
+    },
     {
       "version": "1.2.0",
       "date": "2026-12-17",
